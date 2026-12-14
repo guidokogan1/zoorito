@@ -1,0 +1,102 @@
+// Uses an isolated Chromium context. No changes to the developer's saves.
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+async function main() {
+  const url = new URL(process.argv[2] || "http://127.0.0.1:3000/");
+  assert.ok(["localhost", "127.0.0.1"].includes(url.hostname), "Use a local server");
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+    args: ["--enable-unsafe-swiftshader"],
+  });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 375, height: 740 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const issues = [];
+    page.setDefaultTimeout(90000);
+    page.on("pageerror", (e) => {
+      console.error(e);
+      issues.push(e.message);
+    });
+    page.on("response", (r) => {
+      if (r.status() >= 400) issues.push(r.url());
+    });
+    page.on("console", (m) => {
+      if (m.type() === "error") issues.push(m.text());
+    });
+    async function go(rel) {
+      await page.goto(new URL(rel, url).href);
+      assert.deepEqual(issues, []);
+    }
+    const click = (selector) => page.evaluate((sel) => document.querySelector(sel).click(), selector);
+    await go("gen.html#vaca");
+    await page.waitForSelector("[data-id=vaca][aria-pressed=true]");
+    const ids = await page.locator("#strip button").evaluateAll((items) => items.map((i) => i.dataset.id));
+    assert.equal(new Set(ids).size, 22);
+    assert.ok(
+      await page.evaluate(
+        () => document.querySelector("#actions").getBoundingClientRect().width <= innerWidth,
+      ),
+    );
+    await click("#baby");
+    await click("#walk");
+    for (const id of ids) {
+      await click("[data-id=" + id + "]");
+      await page.waitForFunction(
+        (id) => document.querySelector("[data-id=" + id + "]").getAttribute("aria-pressed") === "true",
+        id,
+      );
+      await click("#eat");
+      await page.evaluate(
+        () =>
+          new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)))),
+      );
+      await click("#walk");
+      assert.deepEqual(issues, []);
+    }
+    await click("#seed");
+    await click("#in");
+    await click("#reset");
+    assert.ok(
+      await page.evaluate(() =>
+        [...document.querySelectorAll("#strip img")].every((i) => i.naturalWidth > 0),
+      ),
+    );
+    console.log("OK — laboratorio, 22 especies, crías, caminar y comer");
+    await go("corrales.html");
+    await page.waitForSelector("[data-id=oveja]");
+    await click("#baby");
+    await click("[data-id=oveja]");
+    assert.equal(await page.locator(".chip.on").getAttribute("data-id"), "oveja");
+    console.log("OK — corrales");
+    await page.setViewportSize({ width: 810, height: 590 });
+    await go("./");
+    await page.waitForSelector("#mGo");
+    await click("#mGo");
+    const saves = () => page.evaluate(() => ({ ...localStorage }));
+    const before = await saves();
+    assert.equal(JSON.parse(before["zoorito-v5-s-0"]).lv, 0);
+    console.log("OK — primer nivel y guardado");
+    await go("?demo");
+    await page.waitForSelector(".tag.ok");
+    assert.equal(await page.locator(".tag.ok").count(), 12);
+    for (const tab of ["animales", "deco"]) {
+      await click("[data-t=" + tab + "]");
+      await page.waitForSelector(".tile .sprite");
+      await page.evaluate(() =>
+        Promise.all([...document.querySelectorAll(".sprite")].map((i) => i.decode())),
+      );
+    }
+    assert.deepEqual(await saves(), before);
+    assert.deepEqual(issues, []);
+    console.log("OK — demo con 12 animales felices, catálogo y partida intacta");
+  } finally {
+    await browser.close();
+  }
+}
+main().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

@@ -11,16 +11,45 @@ python3 -m http.server 3000 --directory look-test --bind 127.0.0.1
 ```
 
 - [Jugar](http://127.0.0.1:3000/)
-- [Abrir el laboratorio de animales](http://127.0.0.1:3000/gen.html)
+- [Recorrer un zoo de muestra](http://127.0.0.1:3000/?demo) con cuatro corrales y doce animales. Los cambios de esta demo se pierden al recargar y tu partida queda intacta.
+- [Abrir el laboratorio con la vaca](http://127.0.0.1:3000/gen.html#vaca)
+- [Ver los corrales de prueba](http://127.0.0.1:3000/corrales.html)
 
 Usá un navegador con WebGL. El sitio se sirve por HTTP porque carga módulos y archivos GLB. Las partidas se guardan en el navegador y quedan asociadas a esa dirección y puerto.
+
+## Laboratorio
+
+Arrastrá para girar la cámara, usá la rueda o dos dedos para acercarte y presioná Mayús mientras arrastrás para ajustar el encuadre con zoom. Las flechas cambian la especie y Escape restablece la cámara. Podés alternar entre caminar y comer, mostrar una cría o cambiar de camada.
+
+El laboratorio muestra las 22 especies del juego. En la vista de corrales se agrupan las 15 especies generadas por código, la criatura del lago y los árboles de prueba.
 
 ## Trabajo en equipo
 
 Actualizá `main` con `git pull --ff-only` y creá una rama por cambio con `git switch -c nombre-del-cambio`. Probá el juego y el laboratorio en escritorio y celular antes de abrir un pull request. Para subir un sitio estático, usá todo el contenido de `look-test/`.
 
+### Dónde ajustar el aspecto
+
+- `look-test/species.js` define proporciones, colores y rasgos. `sculpt.js` arma las mallas y `animals.js` articula y anima los modelos.
+- `imported.js` carga los siete modelos GLB del laboratorio. `finish.js` unifica el sombreado de los animales del juego y del laboratorio.
+- `habitat.js` genera vegetación, agua y objetos. `demo.js` define el parque de muestra.
+- `viewer.js` y `lab.css` controlan la cámara y la interfaz del laboratorio.
+
+### Pruebas y recursos generados
+
+Para jugar alcanza con el servidor de Python. Para trabajar en los gráficos, con Node y el servidor anterior activo, ejecutá en otra terminal desde la raíz del repo
+
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+node tools/sprites.cjs
+node tools/smoke.cjs
+```
+
+El primer script renderiza miniaturas transparentes desde los modelos 3D y genera las variantes de pelaje definidas en `coats.js`. Si modificás los modelos, los materiales o las texturas, incluí también los cambios de `look-test/sprites/` y `look-test/coats/`. El segundo script prueba el laboratorio, los corrales, el primer nivel y el aislamiento del guardado en la demo con un perfil temporal de Chromium.
+
 ## Recursos y créditos
 
+- Los fondos del laboratorio, `sabana.png` y `pradera.png`, se generaron para Zoorito con la herramienta de imágenes de OpenAI.
 - [Three.js 0.160.0](https://github.com/mrdoob/three.js/tree/r160), [MIT](look-test/lib/LICENSE). La carpeta `lib` incluye el módulo y una compilación de GLTFLoader y SkeletonUtils con esbuild, con `three` como dependencia externa.
 - [Archivo](https://github.com/Omnibus-Type/Archivo), [SIL Open Font License](look-test/lib/Archivo-OFL.txt).
 - Modelos animados de [Quaternius, Ultimate Animated Animals](https://quaternius.com/packs/ultimateanimatedanimals.html), CC0, optimizados en GLB.

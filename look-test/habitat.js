@@ -1,0 +1,772 @@
+import * as THREE from "three";
+import { rng } from "./coats.js";
+
+const tau = Math.PI * 2;
+const r = rng(915);
+function paint(size, draw) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  draw(ctx, size);
+  const t = new THREE.CanvasTexture(canvas);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 4;
+  return t;
+}
+// Layered ground cover, with matching edges so adjoining tiles can share a map.
+export function surface(kind) {
+  return paint(256, (ctx, w) => {
+    const grass = kind === "grass",
+      timber = kind === "wood",
+      path = kind === "path";
+    ctx.fillStyle = grass ? "#f3f7d9" : timber ? "#f6ebd9" : path ? "#ecd9b3" : "#f9eedb";
+    ctx.fillRect(0, 0, w, w);
+    for (let i = 0; i < 165; i++) {
+      const x = r() * w,
+        y = r() * w,
+        d = 4 + r() * 43;
+      for (const dx of [-w, 0, w])
+        for (const dy of [-w, 0, w]) {
+          if (x + dx < -d || x + dx > w + d || y + dy < -d || y + dy > w + d) continue;
+          const g = ctx.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, d);
+          g.addColorStop(0, i % 2 ? "#fffadd34" : grass ? "#28522e31" : "#74402826");
+          g.addColorStop(1, "#ffffff00");
+          ctx.fillStyle = g;
+          ctx.fillRect(x + dx - d, y + dy - d, 2 * d, 2 * d);
+        }
+    }
+    if (path) {
+      for (let row = 0; row < 8; row++)
+        for (let col = -1; col < 4; col++) {
+          const x = col * 64 + (row % 2) * 32,
+            y = row * 32;
+          ctx.beginPath();
+          ctx.roundRect(x + 1, y + 1, 62, 30, 5);
+          ctx.fillStyle = ["#bd7b4526", "#ffffff26", "#dba76831", "#ebbd8a45"][Math.floor(r() * 4)];
+          ctx.fill();
+          ctx.strokeStyle = "#99683c61";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.fillStyle = "#fff6cb82";
+          ctx.fillRect(x + 6, y + 3, 50, 1.8);
+        }
+    }
+    for (let i = 0; i < (timber ? 830 : 5100); i++) {
+      const x = r() * w,
+        y = r() * w;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      if (timber) ctx.bezierCurveTo(x + 12, y + 2, x + 17, y - 1, x + 18 + 45 * r(), y + r() * 2);
+      else if (grass) {
+        const h = 2 + r() * 5;
+        ctx.lineTo(x + r() * 4, y - h);
+        ctx.lineTo(x + 1.7, y);
+      } else ctx.lineTo(x + 1 + r() * 2, y + r());
+      ctx.strokeStyle = ctx.fillStyle = r() < 0.47 ? "#49361a28" : "#fffacd55";
+      ctx.lineWidth = 0.35 + r();
+      if (grass) ctx.fill();
+      else ctx.stroke();
+    }
+  });
+}
+export function clump() {
+  const v = [],
+    colors = [],
+    color = new THREE.Color();
+  for (let i = 0; i < 8; i++) {
+    const a = (tau * i) / 8,
+      h = 0.12 + r() * 0.24,
+      x = Math.cos(a),
+      z = Math.sin(a),
+      t = r() * 0.13;
+    v.push(
+      x * t - z * 0.034,
+      -0.18,
+      z * t + x * 0.034,
+      x * t + z * 0.034,
+      -0.18,
+      z * t - x * 0.034,
+      x * (t + 0.127),
+      h - 0.17,
+      z * (t + 0.127),
+    );
+    for (const c of ["#41752c", "#4e892e", i % 2 ? "#b5cf42" : "#94bf39"])
+      colors.push(...color.set(c).toArray());
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+export function pond(capacity, tile) {
+  const time = { value: 0 },
+    edges = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
+  const geo = new THREE.BoxGeometry(tile, 0.4, tile);
+  geo.setAttribute("shore", edges);
+  const mat = new THREE.MeshPhongMaterial({ color: "#ffffff", shininess: 48, specular: "#72b5bc" });
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.rippleTime = time;
+    const vary = "varying vec2 vPond; varying float vSurface; varying vec4 vEdge; varying vec4 vShore;\n";
+    shader.vertexShader =
+      vary +
+      "attribute vec4 shore;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        `
+ #include <begin_vertex>
+ vPond = (instanceMatrix*vec4(position,1.)).xz;
+ vShore=shore;
+ vEdge=vec4(1.+position.x,1.-position.x,1.+position.z,1.-position.z);
+ vSurface=normal.y;
+ `,
+      );
+    // Compute the closest dry edge in the fragment, never along an internal tile seam.
+    shader.fragmentShader =
+      vary +
+      "uniform float rippleTime;\n" +
+      shader.fragmentShader.replace(
+        "#include <color_fragment>",
+        `
+ #include <color_fragment>
+ vec4 dist=vEdge+3.*vShore;
+ float d=min(min(dist.x,dist.y),min(dist.z,dist.w));
+ vec2 p=vPond;
+ float t=rippleTime;
+ float ripple=sin(p.y*8.+p.x*2.+t*1.4+sin(p.x*3.-t*.55))*.5+.5;
+ float wave=sin(p.x*2.8-p.y*1.65+t*.95+sin(p.y*2.6+t*.7))*.5+.5;
+ float shimmer=sin(p.x*4.6+p.y*1.1+cos(p.y*5.-t)+t*.84)*.5+.5;
+ float curl=.035*sin(p.y*5.+t)+.02*sin(p.x*6.-t);
+ float beach=1.-smoothstep(.03,.56,d+curl);
+ vec3 deep=mix(vec3(.018,.31,.42),vec3(.026,.48,.55),wave*.56+ripple*.24);
+ vec3 water=mix(deep,vec3(.21,.77,.66),beach);
+ water+=.265*smoothstep(.91,.987,ripple)*smoothstep(.67,.92,shimmer)*smoothstep(.2,.9,wave);
+ water+=.27*(1.-smoothstep(.008,.031,abs(d+curl-.063)));
+ diffuseColor.rgb=mix(deep,water,max(0.,vSurface));
+ `,
+      );
+  };
+  const mesh = new THREE.InstancedMesh(geo, mat, capacity);
+  mesh.frustumCulled = false;
+  return { mesh, time, edges };
+}
+
+// Bake props into a single vertex-colored mesh. Identical placements reuse
+// geometry, so adding a flower bed costs one draw, even with all the petals.
+const propMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 });
+const primitives = new Map();
+class Model {
+  p = [];
+  n = [];
+  color = [];
+  indices = [];
+  add(g, color, x, y, z, a = 1, b = 1, c = 1, rx = 0, ry = 0, rz = 0) {
+    const p = g.attributes.position,
+      n = g.attributes.normal;
+    const offset = this.p.length / 3,
+      rot = new THREE.Euler(rx, ry, rz),
+      v = new THREE.Vector3();
+    const col = new THREE.Color(color);
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i);
+      v.set(v.x * a, v.y * b, v.z * c).applyEuler(rot);
+      this.p.push(v.x + x, v.y + y, v.z + z);
+      v.fromBufferAttribute(n, i);
+      v.set(v.x / a, v.y / b, v.z / c)
+        .normalize()
+        .applyEuler(rot);
+      this.n.push(v.x, v.y, v.z);
+      const k = 0.92 + 0.08 * v.y;
+      this.color.push(col.r * k, col.g * k, col.b * k);
+    }
+    for (let i = 0; i < (g.index?.count || p.count); i++)
+      this.indices.push(offset + (g.index ? g.index.getX(i) : i));
+  }
+  block(...v) {
+    this.add(cube, ...v);
+  }
+  oval(...v) {
+    this.add(ball, ...v);
+  }
+  pole(...v) {
+    this.add(cylinder, ...v);
+  }
+  mesh() {
+    const g = new THREE.BufferGeometry();
+    for (const [k, v] of [
+      ["position", this.p],
+      ["normal", this.n],
+      ["color", this.color],
+    ])
+      g.setAttribute(k, new THREE.Float32BufferAttribute(v, 3));
+    g.setIndex(this.indices);
+    const o = new THREE.Mesh(g, propMaterial);
+    o.castShadow = o.receiveShadow = true;
+    return o;
+  }
+}
+const cube = new THREE.BoxGeometry(),
+  ball = new THREE.SphereGeometry(1, 9, 6),
+  cylinder = new THREE.CylinderGeometry(1, 1, 1, 12),
+  stone = new THREE.DodecahedronGeometry(1, 0);
+function cached(name, draw) {
+  if (!primitives.has(name)) {
+    const m = new Model();
+    draw(m);
+    primitives.set(name, m.mesh());
+  }
+  return primitives.get(name).clone();
+}
+const bark = "#875537",
+  timber = "#c08850",
+  cream = "#fff1c1",
+  metal = "#35514a";
+const sides = [-1, 1];
+function crown(m, x, y, z, s) {
+  m.oval("#418346", x, y, z, s, s * 0.77, s);
+  for (let i = 0; i < 10; i++) {
+    const a = i * 2.4,
+      d = (0.83 - i * 0.054) * s,
+      w = (0.32 + r() * 0.19) * s;
+    m.oval(
+      ["#377843", "#448d45", "#619e3d", "#7ead3f", "#94ba49"][i >> 1],
+      x + Math.cos(a) * d,
+      y + (i * 0.093 - 0.19) * s,
+      z + Math.sin(a) * d,
+      w,
+      w * 0.9,
+      w,
+    );
+  }
+}
+function petal(m, x, y, z, k, color) {
+  m.pole("#478035", x, y * 0.5, z, 0.021, y, 0.021);
+  for (let i = 0; i < 5; i++) {
+    const a = (tau * i) / 5;
+    m.oval(color, x + Math.cos(a) * k, y, z + Math.sin(a) * k, k * 0.88, k * 0.44, k * 0.88);
+  }
+  m.oval("#ffb435", x, y + 0.03, z, k * 0.82, k * 0.7, k * 0.82);
+}
+export const props = {
+  tronco: () =>
+    cached("log", (m) => {
+      m.pole("#674432", 0, 0.351, 0, 0.346, 1.781, 0.346, 0, 0, Math.PI / 2);
+      for (let i = 0; i < 10; i++) {
+        const a = (tau * i) / 10;
+        m.pole(
+          i % 2 ? bark : "#976445",
+          0,
+          0.354 + 0.301 * Math.sin(a),
+          0.301 * Math.cos(a),
+          0.062,
+          1.76,
+          0.062,
+          0,
+          0,
+          Math.PI / 2,
+        );
+      }
+      for (const side of sides)
+        for (let i = 0; i < 5; i++) {
+          const r = 0.303 - i * 0.064;
+          m.pole(
+            i % 2 ? "#c58d58" : "#edbe7c",
+            side * (0.895 + i * 0.005),
+            0.351,
+            0,
+            r,
+            0.012,
+            r,
+            0,
+            0,
+            Math.PI / 2,
+          );
+        }
+      m.pole(bark, -0.32, 0.703, 0, 0.109, 0.349, 0.106, 0, 0, -0.61);
+      m.oval("#8bb343", -0.12, 0.812, 0, 0.159, 0.055, 0.081, 0.47);
+    }),
+  fuente: () =>
+    cached("fountain", (m) => {
+      const light = "#eee0bc",
+        sandstone = "#c7a179",
+        pool = "#45c8ce";
+      for (const [r, y, h, c] of [
+        [1, 0.084, 0.16, "#a77a58"],
+        [0.935, 0.228, 0.18, sandstone],
+        [0.953, 0.366, 0.143, light],
+        [0.846, 0.451, 0.034, pool],
+        [0.321, 0.508, 0.109, light],
+        [0.177, 0.921, 0.822, sandstone],
+        [0.224, 1.23, 0.13, light],
+        [0.347, 1.336, 0.127, sandstone],
+        [0.491, 1.446, 0.143, light],
+        [0.43, 1.529, 0.028, pool],
+      ])
+        m.pole(c, 0, y, 0, r, h, r);
+      m.oval("#77e6e9", 0, 1.706, 0, 0.057, 0.273, 0.055);
+      for (let i = 0; i < 6; i++) {
+        const a = (tau * i) / 6;
+        const at = (d, y) => new THREE.Vector3(d * Math.cos(a), y, d * Math.sin(a));
+        const flow = new THREE.CatmullRomCurve3([
+          at(0.347, 1.52),
+          at(0.542, 1.556),
+          at(0.659, 1.327),
+          at(0.74, 0.472),
+        ]);
+        m.add(new THREE.TubeGeometry(flow, 10, 0.024, 5, false), "#78e4f8", 0, 0, 0);
+        m.oval("#b7f6ec", ...at(0.74, 0.48).toArray(), 0.093, 0.04, 0.09);
+        m.oval("#7edeee", ...at(0.124, 1.875 + 0.087 * Math.sin(i * 9)).toArray(), 0.045, 0.068, 0.044);
+      }
+    }),
+
+  arbol: () =>
+    cached("oak", (m) => {
+      m.add(new THREE.CylinderGeometry(0.128, 0.256, 2.58, 9), bark, 0, 1.29, 0);
+      for (const s of sides) {
+        m.pole(bark, s * 0.36, 2.06, s * 0.13, 0.095, 1.45, 0.095, 0, 0, -s * 0.61);
+        crown(m, s * 0.72, 2.75 + s * 0.14, s * 0.22, 0.84);
+      }
+      crown(m, -0.04, 3.44, 0, 1.06);
+      for (let i = 0; i < 6; i++)
+        m.oval("#629739", Math.cos(i) * 0.31, 0.093, Math.sin(i) * 0.29, 0.19, 0.16, 0.135);
+    }),
+  pino: () =>
+    cached("pine", (m) => {
+      m.pole(bark, 0, 0.83, 0, 0.185, 1.66, 0.185);
+      for (let i = 0; i < 5; i++) {
+        const w = 1.29 - i * 0.205;
+        const color = ["#245c43", "#236b46", "#2d794b", "#3a8c52", "#589e58"][i];
+        m.add(new THREE.ConeGeometry(w, 1.66, 12), color, 0, 1.64 + i * 0.54, 0);
+        for (let j = 0; j < 8; j++) {
+          const a = (j * Math.PI) / 4 + i;
+          m.oval(
+            color,
+            Math.cos(a) * w * 0.66,
+            1.18 + i * 0.54,
+            Math.sin(a) * w * 0.66,
+            w * 0.47,
+            0.27,
+            w * 0.328,
+            0,
+            -a,
+            -0.43,
+          );
+        }
+      }
+    }),
+  arbusto: () =>
+    cached("shrub", (m) => {
+      crown(m, 0, 0.45, 0, 0.69);
+      for (let i = 0; i < 10; i++)
+        m.oval(
+          "#ff8460",
+          0.62 * Math.cos(i * 2.4),
+          0.44 + 0.28 * r(),
+          0.62 * Math.sin(i * 2.4),
+          0.068,
+          0.064,
+          0.068,
+        );
+    }),
+  flores: () =>
+    cached("flowers", (m) => {
+      m.pole("#81583d", 0, 0.095, 0, 0.77, 0.19, 0.77);
+      for (let i = 0; i < 16; i++) {
+        const a = (tau * i) / 16;
+        m.pole(
+          i % 2 ? timber : "#ae6d3b",
+          Math.cos(a) * 0.776,
+          0.132,
+          Math.sin(a) * 0.776,
+          0.161,
+          0.26,
+          0.161,
+        );
+      }
+      for (let i = 0; i < 13; i++) {
+        const d = Math.sqrt(i / 13) * 0.627,
+          x = d * Math.sin(i * 2.4),
+          z = d * Math.cos(i * 2.4);
+        m.oval("#599436", x, 0.245, z, 0.194, 0.158, 0.174);
+        petal(m, x, 0.4 + r() * 0.23, z, 0.091, ["#f56463", "#fff7db", "#ffb430", "#c261b6"][i % 4]);
+      }
+    }),
+  juguete: () =>
+    cached("ball", (m) => {
+      for (let i = 0; i < 8; i++)
+        m.add(
+          new THREE.SphereGeometry(0.616, 6, 20, (i * tau) / 8, tau / 8),
+          [cream, "#e64c34", cream, "#2898c0", cream, "#ffc23b", cream, "#38a782"][i],
+          0,
+          0.628,
+          0,
+          1,
+          1,
+          1,
+          0.18,
+          0,
+          -0.48,
+        );
+      m.oval("#ed6743", 0.272, 1.156, 0.094, 0.117, 0.058, 0.114, 0, 0, -0.46);
+    }),
+  agua: () =>
+    cached("trough", (m) => {
+      m.block("#3c95ad", 0, 0.364, 0, 1.52, 0.331, 0.796);
+      for (const s of sides) {
+        m.block(timber, 0, 0.306, s * 0.432, 1.76, 0.517, 0.09);
+        m.block(bark, s * 0.818, 0.306, 0, 0.114, 0.518, 0.8);
+        m.block("#eab271", 0, 0.585, s * 0.433, 1.77, 0.07, 0.115);
+        for (const x of [-0.61, 0.61]) {
+          m.block(metal, x, 0.3, s * 0.489, 0.081, 0.55, 0.037);
+          m.oval("#b6c8bc", x, 0.458, s * 0.512, 0.031, 0.034, 0.019);
+        }
+      }
+      for (let i = 0; i < 5; i++)
+        m.oval("#a0e5ea", r() - 0.5, 0.532, r() * 0.6 - 0.3, 0.07 + r() * 0.12, 0.009, 0.021);
+    }),
+  comida: () =>
+    cached("feeder", (m) => {
+      m.block("#915832", 0, 0.164, 0, 1.5, 0.246, 0.92);
+      for (const s of sides)
+        for (let i = 0; i < 2; i++) {
+          m.block(i ? timber : bark, 0, 0.24 + i * 0.214, 0.435 * s, 1.56, 0.18, 0.082);
+          m.block(timber, s * 0.72, 0.24 + i * 0.214, 0, 0.082, 0.18, 0.801);
+        }
+      for (let i = 0; i < 29; i++)
+        m.block(
+          i % 2 ? "#e7b951" : "#ffda74",
+          r() * 1.18 - 0.59,
+          0.475 + r() * 0.077,
+          r() * 0.66 - 0.33,
+          0.035,
+          0.026,
+          0.52,
+          0.33,
+          r() * 3,
+        );
+      for (let i = 0; i < 5; i++) {
+        const x = (i - 2) * 0.245,
+          z = i % 2 ? 0.17 : -0.112;
+        m.oval(i % 2 ? "#e04d2b" : "#a3c942", x, 0.667, z, 0.149, 0.144, 0.145);
+        m.oval("#498341", x + 0.056, 0.819, z, 0.084, 0.028, 0.036, 0, 0, 0.5);
+      }
+    }),
+  sombra: () =>
+    cached("umbrella", (m) => {
+      m.pole(bark, 0, 1.296, 0, 0.066, 2.6, 0.066);
+      m.pole("#bc9165", 0, 0.1, 0, 0.254, 0.2, 0.254);
+      for (let i = 0; i < 12; i++) {
+        const a = (i * tau) / 12,
+          color = i % 2 ? "#f9663d" : cream;
+        m.add(
+          new THREE.SphereGeometry(1, 4, 7, a, tau / 12, 0, Math.PI * 0.5),
+          color,
+          0,
+          2.41,
+          0,
+          1.493,
+          0.715,
+          1.493,
+        );
+        m.oval(
+          color,
+          -Math.cos(a + tau / 24) * 1.443,
+          2.407,
+          Math.sin(a + tau / 24) * 1.443,
+          0.411,
+          0.144,
+          0.084,
+          0,
+          a + tau / 24 + Math.PI / 2,
+        );
+      }
+      m.oval("#ffbf37", 0, 3.133, 0, 0.115, 0.121, 0.115);
+    }),
+  banco: () =>
+    cached("bench", (m) => {
+      for (let i = -1; i <= 1; i++) m.block(timber, 0, 0.636, 0.206 * i, 1.785, 0.09, 0.18);
+      for (const s of sides) {
+        m.block(metal, s * 0.663, 0.778, -0.297, 0.084, 1.104, 0.088, -0.138);
+        for (const z of [-0.21, 0.21]) m.block(metal, s * 0.663, 0.3, z, 0.11, 0.6, 0.105);
+        m.block(metal, s * 0.663, 0.543, 0, 0.122, 0.09, 0.643);
+        m.block("#b5773c", 0, 1.052 + s * 0.13, -0.311 - s * 0.02, 1.785, 0.226, 0.087, -0.138);
+      }
+    }),
+  piedra: () =>
+    cached("rock", (m) => {
+      m.add(stone, "#928c81", 0, 0.428, 0, 0.897, 0.651, 0.663, 0.143, 0.4, 0.32);
+      m.add(stone, "#b5a18c", 0.601, 0.221, 0.519, 0.409, 0.372, 0.37, 0.6, 0.14, 0.8);
+      for (let i = 0; i < 5; i++)
+        m.oval("#788b43", r() * 0.66 - 0.33, 0.988, r() * 0.43 - 0.23, 0.226, 0.044, 0.146);
+    }),
+};
+
+const signTexture = paint(512, (ctx, w) => {
+  ctx.fillStyle = "#16483f";
+  ctx.fillRect(0, 0, w, w);
+  ctx.strokeStyle = "#ffc854";
+  ctx.lineWidth = 10;
+  ctx.strokeRect(9, 35, 494, 442);
+  ctx.fillStyle = "#fff4d2";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.scale(1, 4.06);
+  ctx.font = "900 96px system-ui";
+  ctx.fillText("ZOORITO", 256, 63, 426);
+});
+const signMat = new THREE.MeshLambertMaterial({ map: signTexture });
+export function entrance() {
+  const g = new THREE.Group();
+  g.add(
+    cached("entrance", (m) => {
+      for (const side of sides) {
+        const x = 2.36 * side;
+        m.block(bark, x, 2.14, 0, 0.464, 4.25, 0.56);
+        for (let i = 0; i < 3; i++)
+          m.block(
+            i % 2 ? "#be9370" : "#deb480",
+            x,
+            0.18 + i * 0.36,
+            0,
+            0.91 - i * 0.081,
+            0.353,
+            0.934 - i * 0.082,
+          );
+        m.block(cream, x, 3.41, 0, 0.533, 0.13, 0.617);
+        m.block(timber, x, 4.45, 0, 0.61, 0.4, 0.66);
+        m.block(bark, x - side * 0.48, 3.12, 0, 0.21, 1.59, 0.31, 0, 0, -side * 0.79);
+        m.pole(metal, x, 5.18, 0, 0.044, 1.49, 0.044);
+        m.block(side < 0 ? "#e65532" : "#ffc54e", x + side * 0.43, 5.57, 0, 0.83, 0.48, 0.074);
+        m.oval("#ffc04a", x, 5.94, 0, 0.098, 0.097, 0.097);
+      }
+      m.block("#5e3b27", 0, 4.063, 0, 5.95, 1.13, 0.54);
+      m.block("#aa5731", 0, 4.704, 0, 6.236, 0.174, 0.856);
+      m.block("#ffb94a", 0, 4.823, 0, 6.024, 0.076, 0.655);
+    }),
+  );
+  for (const d of sides) {
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(5.7, 1.062), signMat);
+    board.rotation.y = d === 1 ? 0 : Math.PI;
+    board.position.set(0, 4.05, d * 0.349);
+    g.add(board);
+  }
+  return g;
+}
+
+export function garden(hx, hz) {
+  const m = new Model();
+  const random = rng(71);
+  for (const side of sides) {
+    for (const horizontal of [true, false]) {
+      const edge = horizontal ? hz : hx,
+        length = horizontal ? hx : hz;
+      for (let i = -length; i <= length; i += 0.55) {
+        if (horizontal && side > 0 && Math.abs(i) < 4.65) continue;
+        const dist = side * (edge + 5.24 + random() * 0.72);
+        const x = horizontal ? i : dist,
+          z = horizontal ? dist : i;
+        const size = 0.29 + random() * 0.48;
+        m.add(stone, i % 2 > 1 ? "#64a63d" : "#478142", x, 0.19, z, size, size * 0.89, size);
+        if (random() > 0.52)
+          petal(m, x, size + 0.19, z, 0.094, ["#ffa423", "#fc7666", "#ffefb1"][Math.floor(random() * 3)]);
+      }
+      for (let i = -length; i <= length; i += 1.21) {
+        const off = side * (edge + 0.794),
+          x = horizontal ? i : off,
+          z = horizontal ? off : i;
+        m.block(
+          i % 2 > 1 ? "#b8946b" : "#ccab7e",
+          x,
+          0.062,
+          z,
+          horizontal ? 1.176 : 0.221,
+          0.14,
+          horizontal ? 0.221 : 1.176,
+        );
+      }
+    }
+  }
+  return m.mesh();
+}
+export function pathStrip(a, b, w, y) {
+  const dx = b[0] - a[0],
+    dz = b[1] - a[1],
+    len = Math.hypot(dx, dz) + w;
+  const g = new THREE.PlaneGeometry(w, len),
+    uv = g.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i), (uv.getY(i) * len) / w);
+  const m = new THREE.Mesh(g, pathMat);
+  m.rotation.x = -Math.PI / 2;
+  m.rotation.z = -Math.atan2(dx, dz);
+  m.position.set((a[0] + b[0]) / 2, y, (a[1] + b[1]) / 2);
+  m.receiveShadow = true;
+  return m;
+}
+const pathMat = new THREE.MeshLambertMaterial({ map: surface("path") });
+
+// A single, shared plane grounds animals even when sun shadows are off.
+const shadowShape = new THREE.PlaneGeometry(1, 1);
+const shadowMat = new THREE.MeshBasicMaterial({
+  transparent: true,
+  depthWrite: false,
+  color: "#482516",
+  opacity: 0.39,
+  map: paint(64, (ctx) => {
+    const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gradient.addColorStop(0, "white");
+    gradient.addColorStop(0.55, "#ffffff78");
+    gradient.addColorStop(1, "#ffffff00");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 64, 64);
+  }),
+});
+export function contact(size) {
+  const m = new THREE.Mesh(shadowShape, shadowMat);
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = 0.011;
+  m.scale.set(0.62 * size, size, 1);
+  return m;
+}
+
+// Only one draw call for all the shoreline plants. Choose a dry bank and
+// move a cluster towards it, staying inside the water tile.
+export function banks(capacity, tile) {
+  const m = new Model();
+  for (let i = -1; i <= 1; i++) {
+    const h = 0.55 + Math.cos(3 * i) * 0.13;
+    m.pole("#779037", i * 0.15, h * 0.5, 0, 0.023, h, 0.023);
+    m.oval("#85552e", i * 0.15, h, 0, 0.041, 0.13, 0.042);
+    for (const d of sides)
+      m.oval(
+        "#96b33f",
+        i * 0.15 + 0.068 * d,
+        0.177,
+        d * 0.04,
+        0.052,
+        0.237,
+        0.039,
+        0.27,
+        d * 0.36,
+        -0.49 * d,
+      );
+  }
+  for (const i of [-1, 0, 1])
+    m.add(stone, i ? "#ae9a83" : "#847973", 0.266 * i, 0.048, 0.145, 0.185, 0.115, 0.15);
+  const mesh = new THREE.InstancedMesh(m.mesh().geometry, propMaterial, capacity);
+  mesh.count = 0;
+  mesh.frustumCulled = false;
+  mesh.castShadow = mesh.receiveShadow = true;
+  const dummy = new THREE.Object3D();
+  function rebuild(water, y) {
+    mesh.count = 0;
+    const { mesh: tiles, edges } = water;
+    for (let i = 0; i < tiles.count; i++) {
+      tiles.getMatrixAt(i, dummy.matrix);
+      dummy.position.setFromMatrixPosition(dummy.matrix);
+      const { x, z } = dummy.position;
+      const random = rng((x + 127) * 4099 + z);
+      if (random() > 0.43) continue;
+      const start = Math.floor(random() * 4);
+      for (let j = 0; j < 4; j++) {
+        const k = (start + j) % 4;
+        if (edges.array[i * 4 + k]) continue;
+        const d = (k % 2 ? 1 : -1) * (tile * 0.5 - 0.24),
+          u = (random() - 0.5) * tile * 0.49;
+        dummy.position.set(x + (k < 2 ? d : u), y, z + (k < 2 ? u : d));
+        dummy.rotation.y = (k < 2 ? Math.PI * 0.5 : 0) + random() * 0.6 - 0.3;
+        dummy.scale.setScalar(0.72 + 0.44 * random());
+        dummy.updateMatrix();
+        mesh.setMatrixAt(mesh.count++, dummy.matrix);
+        break;
+      }
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  }
+  return { mesh, rebuild };
+}
+
+export function forestGeometry(pine) {
+  const m = new Model();
+  if (pine) {
+    const cone = new THREE.ConeGeometry(1, 1, 9);
+    for (let i = 0; i < 4; i++) {
+      const radius = 1.52 - i * 0.278;
+      m.add(
+        cone,
+        ["#b3c4be", "#ccdbd3", "#e1e9df", "#fffbe2"][i],
+        0,
+        -1.17 + i * 0.816,
+        0,
+        radius,
+        2.41 - i * 0.121,
+        radius,
+        0,
+        i * 1.5,
+      );
+    }
+  } else {
+    m.add(stone, "#c2d5ba", 0, 0, 0, 1.46, 1.32, 1.468);
+    for (let i = 0; i < 6; i++) {
+      const a = i * 2.4,
+        k = 0.82 + i * 0.04;
+      m.add(
+        stone,
+        i < 3 ? "#d1dfbc" : "#fffbd6",
+        Math.cos(a) * 0.87,
+        0.327 * i - 0.55,
+        Math.sin(a) * 0.87,
+        k,
+        k * 0.93,
+        k,
+        0,
+        a,
+      );
+    }
+  }
+  return m.mesh().geometry;
+}
+
+export function stallTrim() {
+  return cached("trim", (m) => {
+    for (const s of sides) {
+      m.block(bark, 0, 0.104, 0.56 * s, 1.56, 0.154, 0.105);
+      m.block(timber, 0.756 * s, 0.105, -0.05, 0.056, 0.198, 1.08);
+      m.block(bark, 0.756 * s, 1.041, -0.05, 0.09, 0.085, 1.195);
+      m.block("#245148", 0.762 * s, 0.621, -0.072, 0.036, 0.556, 0.703);
+      for (let i = -1; i <= 1; i++)
+        m.block(
+          i ? "#fff1c1" : "#ffbc35",
+          0.788 * s,
+          0.622 + 0.124 * i,
+          -0.082,
+          0.028,
+          0.035,
+          0.37 + i * 0.09,
+        );
+      for (let j = -2; j <= 2; j++)
+        m.block(
+          j % 2 ? "#b7733f" : "#d19552",
+          j * 0.287,
+          0.57,
+          s === 1 ? 0.504 : -0.604,
+          0.274,
+          0.819,
+          0.042,
+        );
+    }
+    for (let i = 0; i < 4; i++)
+      m.oval(
+        ["#f1a331", "#d54a25", "#ecc03b", "#839c3f"][i],
+        -0.44 + i * 0.166,
+        1.24,
+        0.445,
+        0.099,
+        0.097,
+        0.094,
+      );
+    m.block("#35453c", 0.467, 1.287, 0.421, 0.292, 0.191, 0.223);
+    m.block("#bce2ce", 0.463, 1.324, 0.535, 0.223, 0.062, 0.024);
+  });
+}

@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <link rel="icon" href="sprites/leon.webp" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Zoorito · laboratorio de animales</title>
+    <link rel="stylesheet" href="fonts.css" />
+    <style>
+      :root {
+        --bg: rgba(18, 44, 37, 0.96);
+        --bg2: #25443b;
+        --hi: #36594a;
+        --tx: #fff9e9;
+        --tx2: #c3d7cd;
+        --tx3: #9eb9ac;
+        --ln: rgba(255, 255, 255, 0.08);
+        --ln2: rgba(255, 255, 255, 0.14);
+        --acc: #ffd264;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #5f8f42;
+        color: var(--tx);
+        font:
+          500 15px/1.35 "Archivo",
+          system-ui,
+          sans-serif;
+        overflow: hidden;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+        font-variant-numeric: tabular-nums;
+      }
+      #c {
+        position: fixed;
+        inset: 0;
+      }
+      button,
+      a.b {
+        font:
+          600 0.94em "Archivo",
+          system-ui,
+          sans-serif;
+        min-height: 40px;
+        padding: 0 12px;
+        border-radius: 6px;
+        border: 1px solid var(--ln);
+        background: var(--bg2);
+        color: var(--tx);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      @media (hover: hover) {
+        button:hover,
+        a.b:hover {
+          background: var(--hi);
+          border-color: var(--ln2);
+        }
+      }
+      button:active,
+      a.b:active {
+        transform: translateY(1px);
+      }
+      button:focus-visible,
+      a.b:focus-visible {
+        outline: 2px solid var(--acc);
+        outline-offset: 2px;
+      }
+      button[aria-pressed="true"] {
+        background: var(--acc);
+        color: #1b1707;
+        border-color: transparent;
+      }
+      .top {
+        position: fixed;
+        left: 0;
+        right: 0;
+        top: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: max(8px, env(safe-area-inset-top)) 12px 8px;
+        background: var(--bg);
+        border-bottom: 1px solid var(--ln);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+      }
+      .ttl {
+        flex: 1;
+        min-width: 0;
+      }
+      .ttl h1 {
+        margin: 0;
+        font-weight: 800;
+        font-size: 1.25em;
+        letter-spacing: -0.015em;
+      }
+      .ttl p {
+        margin: 1px 0 0;
+        color: var(--tx3);
+        font-size: 0.86em;
+      }
+      .acts {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .strip {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        padding: 6px 10px max(8px, env(safe-area-inset-bottom));
+        background: var(--bg);
+        border-top: 1px solid var(--ln);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        scrollbar-width: none;
+      }
+      .strip::-webkit-scrollbar {
+        display: none;
+      }
+      .chip {
+        flex: 0 0 auto;
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
+        width: 84px;
+        padding: 6px 3px;
+        min-height: 0;
+        background: transparent;
+        border-color: transparent;
+      }
+      .chip img {
+        width: 56px;
+        height: 56px;
+        display: block;
+        background: #e9ece4;
+        border-radius: 6px;
+      }
+      .chip span {
+        font-size: 0.76em;
+        line-height: 1.15;
+        text-align: center;
+        color: var(--tx2);
+      }
+      .chip small {
+        font-size: 0.7em;
+        color: var(--tx3);
+        font-weight: 500;
+      }
+      .chip.on {
+        background: var(--hi);
+        border-color: var(--ln2);
+        box-shadow: inset 0 -2px 0 var(--acc);
+      }
+      .chip.on span {
+        color: var(--tx);
+      }
+      #lbl {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+      }
+      .lb {
+        position: absolute;
+        transform: translate(-50%, -100%);
+        background: var(--bg);
+        border: 1px solid var(--ln);
+        border-radius: 5px;
+        padding: 2px 8px;
+        font-weight: 600;
+        font-size: 0.8em;
+        white-space: nowrap;
+        color: var(--tx);
+      }
+      .lb i {
+        font-style: normal;
+        color: var(--acc);
+      }
+      @media (max-width: 640px) {
+        .top {
+          flex-wrap: wrap;
+        }
+        .ttl {
+          flex: 1 1 100%;
+        }
+        .ttl p {
+          display: none;
+        }
+        .acts {
+          justify-content: flex-start;
+        }
+        .acts > * {
+          min-height: 36px;
+          padding: 0 10px;
+        }
+      }
+    </style>
+    <script type="importmap">
+      { "imports": { "three": "./lib/three.module.min.js" } }
+    </script>
+  </head>
+  <body>
+    <div id="c"></div>
+    <div id="lbl"></div>
+    <div class="top">
+      <div class="ttl">
+        <h1>Corrales</h1>
+        <p>Cada animal sale de un generador: especie real, y cada uno un poco distinto.</p>
+      </div>
+      <div class="acts">
+        <button id="seed">Otra camada</button><button id="baby" aria-pressed="false">Con crías</button
+        ><a class="b" href="gen.html">Ver de cerca</a>
+      </div>
+    </div>
+    <div class="strip" id="strip"></div>
+    <script type="module">
+      import * as THREE from "three";
+      import { loadCoats } from "./coats.js";
+      import { SPEC, buildAnimal, ORDER, animate, release } from "./animals.js";
+      const rng = (seed) => {
+        let a = seed >>> 0;
+        return () => {
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      };
+      const blob = (x, y, z, round = 0.6, seg = 3) => {
+        const g = new THREE.BoxGeometry(x, y, z, seg, seg, seg);
+        const p = g.attributes.position,
+          v = new THREE.Vector3(),
+          h = new THREE.Vector3(x / 2, y / 2, z / 2);
+        for (let i = 0; i < p.count; i++) {
+          v.fromBufferAttribute(p, i);
+          const n = v.clone().divide(h);
+          const l = n.length() || 1;
+          n.divideScalar(l).multiply(h);
+          v.lerp(n, round);
+          p.setXYZ(i, v.x, v.y, v.z);
+        }
+        g.computeVertexNormals();
+        return g;
+      };
+      const MC = new Map();
+      const mat = (c) => {
+        const k = typeof c === "string" ? c : "#" + c.getHexString();
+        if (!MC.has(k))
+          MC.set(k, new THREE.MeshStandardMaterial({ color: k, flatShading: true, roughness: 0.88 }));
+        return MC.get(k);
+      };
+      const tone = (c, r, v) =>
+        "#" +
+        new THREE.Color(c).offsetHSL((r() - 0.5) * 0.02, (r() - 0.5) * 0.06, (r() - 0.5) * v).getHexString();
+      const mesh = (g, m, x, y, z, par) => {
+        const o = new THREE.Mesh(g, m);
+        o.position.set(x, y, z);
+        o.castShadow = true;
+        par.add(o);
+        return o;
+      };
+      const piv = (x, y, z, par) => {
+        const g = new THREE.Group();
+        g.position.set(x, y, z);
+        par.add(g);
+        return g;
+      };
+      const LEG = { nessie: { n: "Monstruo del lago", hab: "lago", legend: 1 } };
+      const buildNessie = (seed) => {
+        const r = rng(seed);
+        const root = new THREE.Group();
+        const m = mat(tone("#4c6a55", r, 0.05)),
+          belly = mat("#7f9a7c");
+        const humps = [];
+        for (let i = 0; i < 3; i++) {
+          const h = mesh(
+            blob(1.1 - i * 0.2, 0.9 - i * 0.15, 0.8 - i * 0.1, 0.85, 3),
+            m,
+            -i * 1.05 - 0.6,
+            -0.05,
+            0,
+            root,
+          );
+          humps.push(h);
+        }
+        let par = piv(0.3, -0.1, 0, root);
+        par.rotation.z = -0.35;
+        const neck = [];
+        for (let i = 0; i < 6; i++) {
+          const w = 0.42 - i * 0.035;
+          mesh(blob(w, 0.5, w * 0.9, 0.6, 2), i % 2 ? m : m, 0, 0.25, 0, par);
+          const nx = piv(0, 0.45, 0, par);
+          nx.rotation.z = i < 3 ? 0.12 : 0.2;
+          neck.push(nx);
+          par = nx;
+        }
+        const hd = piv(0, 0, 0, par);
+        hd.rotation.z = -1.1 + 0.2;
+        mesh(blob(0.55, 0.3, 0.3, 0.6, 2), m, 0.18, 0, 0, hd);
+        for (const s of [1, -1])
+          mesh(new THREE.IcosahedronGeometry(0.045, 0), mat("#1a1612"), 0.3, 0.08, s * 0.14, hd);
+        for (const s of [1, -1]) {
+          const f = mesh(blob(0.5, 0.08, 0.35, 0.6, 1), belly, -0.4, -0.25, s * 0.55, root);
+          f.rotation.y = s * 0.4;
+        }
+        root.userData = { legend: 1, humps, neck, t: r() * 10 };
+        return root;
+      };
+
+      const TREE = [
+        ["acacia", "Acacia"],
+        ["palmera", "Palmera"],
+        ["frondoso", "Roble"],
+        ["pino", "Pino"],
+        ["bambu", "Bambú"],
+        ["cactus", "Cactus"],
+      ];
+      const buildTree = (kind, seed) => {
+        const r = rng(seed);
+        const g = new THREE.Group();
+        const s = 0.85 + r() * 0.35;
+        const bark = mat(tone("#6b4a2e", r, 0.06)),
+          leaf = (c) => mat(tone(c, r, 0.08));
+        if (kind === "acacia") {
+          const h = 1.6 * s;
+          const t = mesh(blob(0.16, h, 0.16, 0.4, 1), bark, 0, h / 2, 0, g);
+          for (const a of [-0.45, 0.5]) {
+            const b = piv(0, h * 0.75, 0, g);
+            b.rotation.z = a;
+            mesh(blob(0.1, 0.8, 0.1, 0.4, 1), bark, 0, 0.4, 0, b);
+          }
+          const cw = 2.4 * s;
+          mesh(blob(cw, 0.35, cw * 0.8, 0.8, 3), leaf("#6f8f3a"), 0, h + 0.55, 0, g);
+          mesh(blob(cw * 0.7, 0.25, cw * 0.6, 0.8, 2), leaf("#7e9c44"), 0.3, h + 0.8, 0.1, g);
+        }
+        if (kind === "palmera") {
+          let par = piv(0, 0, 0, g);
+          const n = 6;
+          const lean = (r() - 0.5) * 0.25;
+          for (let i = 0; i < n; i++) {
+            mesh(blob(0.2 - i * 0.012, 0.42, 0.2 - i * 0.012, 0.3, 1), bark, 0, 0.21, 0, par);
+            const nx = piv(0, 0.4, 0, par);
+            nx.rotation.z = lean + 0.04;
+            par = nx;
+          }
+          for (let i = 0; i < 7; i++) {
+            const f = piv(0, 0, 0, par);
+            f.rotation.y = (i / 7) * Math.PI * 2 + r() * 0.3;
+            const q = piv(0, 0, 0, f);
+            q.rotation.z = -0.35 - r() * 0.3;
+            mesh(blob(1.3, 0.06, 0.32, 0.4, 2), leaf("#4f8a32"), 0.62, 0, 0, q);
+          }
+          for (let i = 0; i < 3; i++)
+            mesh(
+              new THREE.IcosahedronGeometry(0.09, 0),
+              mat("#6b4a2e"),
+              (r() - 0.5) * 0.2,
+              -0.08,
+              (r() - 0.5) * 0.2,
+              par,
+            );
+        }
+        if (kind === "frondoso") {
+          const h = 1 * s;
+          mesh(blob(0.24, h, 0.24, 0.4, 1), bark, 0, h / 2, 0, g);
+          const n = 3 + Math.floor(r() * 3);
+          for (let i = 0; i < n; i++) {
+            const rr = 0.55 + r() * 0.35;
+            mesh(
+              new THREE.IcosahedronGeometry(rr * s, 1),
+              leaf("#4f8f3a"),
+              (r() - 0.5) * 0.8 * s,
+              h + 0.45 + r() * 0.6 * s,
+              (r() - 0.5) * 0.8 * s,
+              g,
+            );
+          }
+        }
+        if (kind === "pino") {
+          mesh(blob(0.18, 0.6, 0.18, 0.3, 1), bark, 0, 0.3, 0, g);
+          const n = 3 + Math.floor(r() * 2);
+          for (let i = 0; i < n; i++) {
+            const w = (1.05 - i * 0.22) * s;
+            mesh(new THREE.ConeGeometry(w, 0.9 * s, 7), leaf("#2f6b3a"), 0, 0.75 + i * 0.55 * s, 0, g);
+          }
+        }
+        if (kind === "bambu") {
+          const n = 5 + Math.floor(r() * 4);
+          for (let i = 0; i < n; i++) {
+            const x = (r() - 0.5) * 0.8,
+              z = (r() - 0.5) * 0.8,
+              h = 1.6 + r() * 1.4;
+            let par = piv(x, 0, z, g);
+            par.rotation.z = (r() - 0.5) * 0.12;
+            par.rotation.x = (r() - 0.5) * 0.12;
+            const seg = Math.round(h / 0.4);
+            for (let j = 0; j < seg; j++) {
+              mesh(new THREE.CylinderGeometry(0.05, 0.055, 0.38, 6), mat("#7fa548"), 0, 0.2, 0, par);
+              mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.03, 6), mat("#5d8236"), 0, 0.395, 0, par);
+              const nx = piv(0, 0.4, 0, par);
+              par = nx;
+              if (j > seg - 3) {
+                const l = mesh(blob(0.4, 0.03, 0.1, 0.4, 1), leaf("#6f9e3a"), 0.18, 0, 0, par);
+                l.rotation.y = r() * 6;
+              }
+            }
+          }
+        }
+        if (kind === "cactus") {
+          const h = 1.3 * s;
+          mesh(blob(0.34, h, 0.34, 0.6, 2), mat(tone("#5e8f48", r, 0.05)), 0, h / 2, 0, g);
+          const n = 1 + Math.floor(r() * 2);
+          for (let i = 0; i < n; i++) {
+            const sd = i ? -1 : 1;
+            const y = h * (0.35 + r() * 0.25);
+            mesh(blob(0.4, 0.22, 0.22, 0.6, 1), mat("#5e8f48"), sd * 0.3, y, 0, g);
+            mesh(blob(0.22, 0.6, 0.22, 0.6, 1), mat("#5e8f48"), sd * 0.45, y + 0.3, 0, g);
+          }
+        }
+        g.traverse((o) => {
+          if (o.isMesh) o.castShadow = true;
+        });
+        return g;
+      };
+
+      const HABS = {
+        sabana: "#d6bf78",
+        rio: "#8fae55",
+        selva: "#5f9a42",
+        bosque: "#6c9446",
+        desierto: "#e2cc8e",
+        bambu: "#79a650",
+        granja: "#7fb052",
+        montana: "#a9a196",
+        lago: "#7fb052",
+        arboles: "#7fb052",
+      };
+      const host = document.getElementById("c");
+      const ren = new THREE.WebGLRenderer({ antialias: true });
+      ren.setPixelRatio(Math.min(2, devicePixelRatio));
+      ren.shadowMap.enabled = true;
+      ren.shadowMap.type = THREE.PCFSoftShadowMap;
+      ren.outputColorSpace = THREE.SRGBColorSpace;
+      host.appendChild(ren.domElement);
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color("#6d9a4c");
+      const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -400, 600);
+      scene.add(new THREE.HemisphereLight("#fff7e0", "#4a6b38", 1.15));
+      const sun = new THREE.DirectionalLight("#fff1d2", 2.1);
+      sun.position.set(40, 70, 20);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(2048, 2048);
+      Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 200 });
+      scene.add(sun);
+      scene.add(sun.target);
+      const PEN = 9,
+        GAP = 1.2,
+        COLS = 4;
+      const pens = [];
+      const ids = [...ORDER, "nessie", "arboles"];
+      ids.forEach((id, i) => {
+        const cx = (i % COLS) * (PEN + GAP),
+          cz = Math.floor(i / COLS) * (PEN + GAP);
+        pens.push({ id, cx, cz });
+      });
+      const span = [(COLS - 1) * (PEN + GAP), Math.floor((ids.length - 1) / COLS) * (PEN + GAP)];
+      pens.forEach((p) => {
+        p.cx -= span[0] / 2;
+        p.cz -= span[1] / 2;
+      });
+      const ground = new THREE.Mesh(
+        new THREE.BoxGeometry(span[0] + PEN + 8, 0.4, span[1] + PEN + 8),
+        mat("#5f8f42"),
+      );
+      ground.position.y = -0.25;
+      ground.receiveShadow = true;
+      scene.add(ground);
+      const postG = new THREE.BoxGeometry(0.18, 0.9, 0.18),
+        railG = new THREE.BoxGeometry(1, 0.1, 0.08);
+      const fenceM = mat("#8a6440");
+      const penGroup = new THREE.Group();
+      scene.add(penGroup);
+      pens.forEach((p) => {
+        const hab = p.id === "nessie" ? "lago" : p.id === "arboles" ? "arboles" : SPEC[p.id].hab;
+        const pl = new THREE.Mesh(new THREE.BoxGeometry(PEN, 0.12, PEN), mat(HABS[hab]));
+        pl.position.set(p.cx, -0.02, p.cz);
+        pl.receiveShadow = true;
+        penGroup.add(pl);
+        if (hab === "rio" || hab === "lago") {
+          const w = new THREE.Mesh(
+            new THREE.BoxGeometry(
+              hab === "lago" ? PEN - 1.2 : PEN * 0.45,
+              0.1,
+              hab === "lago" ? PEN - 1.2 : PEN * 0.55,
+            ),
+            new THREE.MeshStandardMaterial({
+              color: "#3f9fc9",
+              roughness: 0.3,
+              transparent: true,
+              opacity: 0.92,
+            }),
+          );
+          w.position.set(
+            p.cx + (hab === "lago" ? 0 : PEN * 0.2),
+            0.03,
+            p.cz + (hab === "lago" ? 0 : PEN * 0.15),
+          );
+          w.receiveShadow = true;
+          penGroup.add(w);
+          p.water = w;
+        }
+        const h = PEN / 2;
+        for (let s = -h; s <= h; s += 1.5) {
+          for (const [x, z] of [
+            [s, -h],
+            [s, h],
+            [-h, s],
+            [h, s],
+          ]) {
+            const o = new THREE.Mesh(postG, fenceM);
+            o.position.set(p.cx + x, 0.45, p.cz + z);
+            o.castShadow = true;
+            penGroup.add(o);
+          }
+        }
+        for (const [x, z, ry] of [
+          [0, -h, 0],
+          [0, h, 0],
+          [-h, 0, Math.PI / 2],
+          [h, 0, Math.PI / 2],
+        ])
+          for (const y of [0.35, 0.7]) {
+            const o = new THREE.Mesh(railG, fenceM);
+            o.scale.x = PEN;
+            o.position.set(p.cx + x, y, p.cz + z);
+            o.rotation.y = ry;
+            penGroup.add(o);
+          }
+      });
+      const decoFor = {
+        sabana: "acacia",
+        rio: "palmera",
+        selva: "frondoso",
+        bosque: "pino",
+        desierto: "cactus",
+        bambu: "bambu",
+        granja: "frondoso",
+        montana: "pino",
+      };
+      let seedBase = Date.now() % 100000,
+        withBaby = false;
+      const live = new THREE.Group();
+      scene.add(live);
+      const animals = [];
+      const populate = () => {
+        release(live);
+        live.clear();
+        animals.length = 0;
+        let s = seedBase;
+        pens.forEach((p) => {
+          if (p.id === "arboles") {
+            TREE.forEach(([k], i) => {
+              for (let j = 0; j < 2; j++) {
+                const t = buildTree(k, ++s * 7);
+                t.position.set(
+                  p.cx - 3 + (i % 3) * 3 + (j ? 0.9 : -0.6),
+                  0,
+                  p.cz - 2.2 + Math.floor(i / 3) * 4.2 + (j ? 1.1 : -0.4),
+                );
+                t.rotation.y = s;
+                live.add(t);
+              }
+            });
+            return;
+          }
+          if (p.id === "nessie") {
+            const n = buildNessie(++s);
+            n.position.set(p.cx, 0, p.cz);
+            live.add(n);
+            animals.push({ o: n, p });
+            return;
+          }
+          const hab = SPEC[p.id].hab;
+          const tk = decoFor[hab];
+          if (tk) {
+            const t = buildTree(tk, ++s * 13);
+            t.position.set(p.cx - PEN / 2 + 1.4, 0, p.cz - PEN / 2 + 1.4);
+            live.add(t);
+          }
+          const n = withBaby ? 3 : 2;
+          for (let i = 0; i < n; i++) {
+            const a = buildAnimal(p.id, ++s * 31 + i, withBaby && i === 2);
+            a.position.set(p.cx + (i - 1) * 1.6, 0, p.cz + (i % 2 ? 1.2 : -0.8));
+            live.add(a);
+            animals.push({ o: a, p });
+          }
+        });
+      };
+      const tick = (A, dt) => {
+        const o = A.o,
+          U = o.userData;
+        if (U.legend) {
+          U.t += dt;
+          U.humps.forEach((h, i) => (h.position.y = -0.15 + Math.sin(U.t * 1.4 + i * 0.9) * 0.12));
+          U.neck.forEach((n, i) => (n.rotation.x = Math.sin(U.t * 0.9 + i * 0.5) * 0.06));
+          const a = U.t * 0.18;
+          o.position.x = A.p.cx + Math.cos(a) * 1.6;
+          o.position.z = A.p.cz + Math.sin(a) * 1.4;
+          o.rotation.y = -a - Math.PI / 2;
+          return;
+        }
+        U.timer -= dt;
+        if (U.timer <= 0) {
+          if (U.state === "walk") {
+            U.state = U.graze && Math.random() < 0.6 ? "eat" : "idle";
+            U.timer = 2 + Math.random() * 3;
+          } else {
+            U.state = "walk";
+            const h = PEN / 2 - 1.6;
+            U.tx = A.p.cx + (Math.random() * 2 - 1) * h;
+            U.tz = A.p.cz + (Math.random() * 2 - 1) * h;
+            U.timer = 8;
+          }
+        }
+        let mv = 0;
+        if (U.state === "walk") {
+          const dx = U.tx - o.position.x,
+            dz = U.tz - o.position.z,
+            d = Math.hypot(dx, dz);
+          if (d < 0.2) {
+            U.timer = 0;
+          } else {
+            const st = Math.min(d, U.speed * dt);
+            o.position.x += (dx / d) * st;
+            o.position.z += (dz / d) * st;
+            const want = Math.atan2(-dz, dx);
+            let df = want - o.rotation.y;
+            df = Math.atan2(Math.sin(df), Math.cos(df));
+            o.rotation.y += df * Math.min(1, dt * 4);
+            mv = 1;
+          }
+        }
+        animate(o, dt, mv, U.state === "eat" ? 1 : 0);
+      };
+      const target = new THREE.Vector3(),
+        tgt = new THREE.Vector3();
+      let zoom = 26,
+        wantZoom = 26;
+      const resize = () => {
+        const w = innerWidth,
+          h = innerHeight;
+        ren.setSize(w, h);
+        const a = w / h;
+        cam.left = (-zoom * a) / 2;
+        cam.right = (zoom * a) / 2;
+        cam.top = zoom / 2;
+        cam.bottom = -zoom / 2;
+        cam.updateProjectionMatrix();
+      };
+      const place = () => {
+        const a = innerWidth / innerHeight;
+        cam.left = (-zoom * a) / 2;
+        cam.right = (zoom * a) / 2;
+        cam.top = zoom / 2;
+        cam.bottom = -zoom / 2;
+        cam.updateProjectionMatrix();
+        cam.position.copy(target).add(new THREE.Vector3(30, 30, 30));
+        cam.lookAt(target);
+      };
+      addEventListener("resize", resize);
+      const pts = new Map();
+      let pinch = 0;
+      ren.domElement.addEventListener("pointerdown", (e) => {
+        pts.set(e.pointerId, [e.clientX, e.clientY]);
+        ren.domElement.setPointerCapture(e.pointerId);
+      });
+      ren.domElement.addEventListener("pointermove", (e) => {
+        if (!pts.has(e.pointerId)) return;
+        const [px, py] = pts.get(e.pointerId);
+        pts.set(e.pointerId, [e.clientX, e.clientY]);
+        if (pts.size === 2) {
+          const [a, b] = [...pts.values()];
+          const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+          if (pinch) wantZoom = THREE.MathUtils.clamp((wantZoom * pinch) / d, 7, 60);
+          pinch = d;
+          return;
+        }
+        const s = zoom / innerHeight;
+        const dx = (e.clientX - px) * s,
+          dy = (e.clientY - py) * s;
+        const right = new THREE.Vector3(1, 0, -1).normalize(),
+          fwd = new THREE.Vector3(-1, 0, -1).normalize();
+        tgt.addScaledVector(right, -dx).addScaledVector(fwd, dy * 1.41);
+        target.copy(tgt);
+      });
+      const up = (e) => {
+        pts.delete(e.pointerId);
+        pinch = 0;
+      };
+      ren.domElement.addEventListener("pointerup", up);
+      ren.domElement.addEventListener("pointercancel", up);
+      ren.domElement.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          wantZoom = THREE.MathUtils.clamp(wantZoom * (1 + e.deltaY * 0.0012), 7, 60);
+        },
+        { passive: false },
+      );
+
+      const strip = document.getElementById("strip");
+      const lbl = document.getElementById("lbl");
+      const iconR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      iconR.setSize(128, 128);
+      iconR.outputColorSpace = THREE.SRGBColorSpace;
+      const iS = new THREE.Scene();
+      iS.add(new THREE.HemisphereLight("#fff7e0", "#6b7a58", 1.4));
+      const iL = new THREE.DirectionalLight("#fff1d2", 2);
+      iL.position.set(3, 6, 5);
+      iS.add(iL);
+      const iC = new THREE.OrthographicCamera(-1, 1, 1, -1, -50, 50);
+      const icon = (obj) => {
+        iS.add(obj);
+        obj.rotation.y = -0.6;
+        const bb = new THREE.Box3().setFromObject(obj),
+          c = bb.getCenter(new THREE.Vector3()),
+          sz = bb.getSize(new THREE.Vector3());
+        const m = Math.max(sz.x, sz.y, sz.z) * 0.62;
+        iC.left = -m;
+        iC.right = m;
+        iC.top = m;
+        iC.bottom = -m;
+        iC.position.copy(c).add(new THREE.Vector3(4, 2.4, 6));
+        iC.lookAt(c);
+        iC.updateProjectionMatrix();
+        iL.position.copy(c).add(new THREE.Vector3(3, 6, 5));
+        iL.target.position.copy(c);
+        iL.target.updateMatrixWorld();
+        iconR.render(iS, iC);
+        const u = iconR.domElement.toDataURL();
+        iS.remove(obj);
+        release(obj);
+        return u;
+      };
+      const chips = {};
+      const focus = (id) => {
+        const p = pens.find((q) => q.id === id);
+        tgt.set(p.cx, 0, p.cz);
+        wantZoom = innerWidth < 640 ? 11 : 14;
+        Object.values(chips).forEach((c) => c.classList.toggle("on", c.dataset.id === id));
+      };
+      ids.forEach((id) => {
+        const b = document.createElement("button");
+        b.className = "chip";
+        b.dataset.id = id;
+        const obj = id === "nessie" ? buildNessie(3) : id === "arboles" ? buildTree("acacia", 5) : null;
+        const name = id === "nessie" ? LEG.nessie.n : id === "arboles" ? "Árboles" : SPEC[id].n;
+        b.innerHTML =
+          '<img alt="" src="' +
+          (obj ? icon(obj) : "sprites/" + id + ".webp") +
+          '"><span>' +
+          name +
+          "</span>" +
+          (id === "nessie" ? "<small>Leyenda</small>" : "");
+        b.onclick = () => focus(id);
+        strip.appendChild(b);
+        chips[id] = b;
+      });
+      iconR.dispose();
+      const labels = pens.map((p) => {
+        const d = document.createElement("div");
+        d.className = "lb";
+        d.innerHTML =
+          p.id === "nessie"
+            ? LEG.nessie.n + " <i>· carta rara</i>"
+            : p.id === "arboles"
+              ? "Árboles"
+              : SPEC[p.id].n;
+        lbl.appendChild(d);
+        return d;
+      });
+      document.getElementById("seed").onclick = () => {
+        seedBase = (seedBase * 7919 + 13) % 1000003;
+        populate();
+      };
+      const bb = document.getElementById("baby");
+      bb.onclick = () => {
+        withBaby = !withBaby;
+        bb.setAttribute("aria-pressed", withBaby);
+        populate();
+      };
+      await loadCoats();
+      populate();
+      resize();
+      let last = performance.now();
+      const v = new THREE.Vector3();
+      const loop = (now) => {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        target.lerp(tgt, Math.min(1, dt * 5));
+        zoom += (wantZoom - zoom) * Math.min(1, dt * 6);
+        place();
+        animals.forEach((a) => tick(a, dt));
+        ren.render(scene, cam);
+        pens.forEach((p, i) => {
+          v.set(p.cx, 0, p.cz - PEN / 2).project(cam);
+          const d = labels[i];
+          const show = zoom < 40;
+          d.style.display = show ? "" : "none";
+          d.style.left = ((v.x + 1) / 2) * innerWidth + "px";
+          d.style.top = ((1 - v.y) / 2) * innerHeight + "px";
+        });
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+      if (location.search.includes("test"))
+        window.gz = {
+          focus,
+          ids,
+          reseed: () => document.getElementById("seed").click(),
+          baby: () => bb.click(),
+          zoom: (z) => {
+            wantZoom = z;
+          },
+        };
+    </script>
+  </body>
+</html>
