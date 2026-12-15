@@ -4,7 +4,7 @@ import { groom, finish } from "./finish.js";
 import { ager, babyStage, STAGES } from "./ager.js";
 
 export const rigs = {
-  caballo: ["Horse", "Caballo", "granja"],
+  caballo: ["HorseH", "Caballo", "granja"],
   burro: ["Donkey", "Burro", "granja"],
   alpaca: ["Alpaca", "Alpaca", "montana"],
   ciervo: ["Deer", "Ciervo", "bosque"],
@@ -19,11 +19,12 @@ const AGES = {
   viejo: { size: 0.98, tone: [-0.1, 0.035] },
 };
 const params = new URLSearchParams(location.search);
-if (params.has("z")) rigs.cebra = ["Zebra", "Cebra", "sabana"];
+if (params.has("viejos")) rigs.caballo[0] = "Horse";
+else rigs.cebra = ["Zebra", "Cebra", "sabana"];
 const cache = new Map(),
   loader = new GLTFLoader(),
   remodeled = {
-    ...(params.has("h") ? { caballo: "HorseH" } : params.has("v2") ? { caballo: "HorseV2" } : {}),
+    ...(params.has("v2") ? { caballo: "HorseV2" } : {}),
     ...Object.fromEntries(params.getAll("m").map((pair) => pair.split(":"))),
   };
 export function preload(id) {
