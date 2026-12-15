@@ -46,6 +46,8 @@ scene.collection.objects.link(camera)
 scene.camera = camera
 target = Vector([float(v) for v in os.environ.get("ZOO_TARGET", "0,-0.4,2.3").split(",")])
 views = {"side": (90, 0), "three": (55, 18), "front": (0, 8), "top": (90, 70)}
+if os.environ.get("ZOO_FLAT"):
+    views = {"side": (90, 0), "frontflat": (0, 0), "topflat": (90, 89.9)}
 for name, (yaw, pitch) in views.items():
     yaw_r, pitch_r = math.radians(yaw), math.radians(pitch)
     offset = Vector((math.sin(yaw_r) * math.cos(pitch_r), -math.cos(yaw_r) * math.cos(pitch_r), math.sin(pitch_r))) * 20
