@@ -836,6 +836,16 @@ body.modal-on .lsigns{display:none}
 body.loading{cursor:progress}
 #tags .tag{background:none;border:0;border-radius:0;padding:0;box-shadow:none}
 @media (min-width:601px) and (max-width:1360px){.tool{min-width:58px;padding:7px 3px 6px;font-size:.7em}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px 2px}
+.chip{min-height:32px;min-width:0;padding:5px 12px;border-radius:999px;background:transparent;border:1px solid var(--ln);color:var(--tx2);font:600 .82em var(--ui);box-shadow:none;display:inline-flex;align-items:center;gap:5px}
+.chip:hover{color:var(--tx);border-color:var(--tx3)}
+.chip.on{background:var(--tx);border-color:var(--tx);color:#1b1d1b}
+.chip.aff{margin-left:auto}
+@media (max-width:600px){.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 12px 2px}.chips::-webkit-scrollbar{display:none}.chip{flex:none}}
+.cat .empty{margin:18px 4px;color:var(--tx3);font-size:.9em}
+.box:has(.dlg.sm){width:min(380px,100%)}
+.dlg.sm .dnote.in{padding:0;margin:6px 0 0}
+.hapv .hv b{font-size:1.6em}
 </style></head>
 <body>
 <div id="load"><div class="logo">Zoorito</div><div>Abriendo el zoo… <span id="lp"></span></div></div>
@@ -1435,12 +1445,16 @@ const previewIcon=k=>{
  return preview?'<img class="sprite" width="62" height="48" alt="" src="sprites/'+name+'.webp">':svgI(TOOLS[k].i,40)
 };
 const tileHtml=k=>{const t=TOOLS[k];if(lockedA(k)){const tr=SP[k.slice(2)].tier;return '<button class="tile lockd" disabled aria-label="'+t.n+': se abre con '+TIERN[tr].toLowerCase()+'">'+previewIcon(k)+'<b>'+t.n+'</b><span class="pr">'+svgI('lockk',14)+TIERN[tr]+'</span></button>';}const poor=t.cost>S.money;const dots=k.startsWith('a:')?'<span class="dots" aria-hidden="true">'+Object.keys(SP[k.slice(2)].terr).map(q=>'<i style="background:'+TER[q].c+'"></i>').join('')+'</span>':'';return '<button class="tile'+(poor?' poor':'')+(stepTool===k?' pulse':'')+'" data-k="'+k+'" title="'+t.d+'" aria-label="'+(t.long||t.n)+', '+(k==='recinto'?'desde 160':t.cost)+'. '+t.d+'">'+previewIcon(k)+'<b>'+t.n+'</b>'+dots+'<span class="pr">'+svgI('coin',15)+(k==='recinto'?'<small>desde</small>160':fmt(t.cost)+(isPathTool(k)?'<small>c/u</small>':''))+'</span></button>';};
+const catF={};let catAff=false;
 const renderCat=()=>{if(openGroup==='land'){renderLand();return;}landG.clear();if(openGroup!=='cat'){subEl.classList.remove('open');subEl.innerHTML='';return;}const ts=tabsAllowed();const items=ALL.filter(k=>TOOLS[k].g===catTab&&allowed(k));
 const tn=ts.find(([t])=>t===catTab);let h='<div class="ph">'+svgI(tn?tn[2]:'plus',30)+'<div style="flex:1"><h3>'+(tn?tn[1]:'Construir')+'</h3><div class="sub">'+(tool&&TOOLS[tool]?'<b>'+(TOOLS[tool].long||TOOLS[tool].n)+'</b> · '+hintOf(tool):catEnc?'Para el corral que elegiste. Podés traer varios.':'Elegí algo y tocá el mapa. Podés poner varios seguidos.')+'</div></div><button class="x" id="catX" aria-label="Cerrar">'+svgI('x',20)+'</button></div><div class="pb">';
-const secs=SECS[catTab];
-if(secs){for(const [sc,sn] of secs){const its=items.filter(k=>TOOLS[k].s===sc);if(its.length)h+='<div class="sec">'+(sn?'<h4>'+sn+'</h4>':'')+'<div class="tiles">'+its.map(tileHtml).join('')+'</div></div>';}}else h+='<div class="tiles">'+items.map(tileHtml).join('')+(catTab==='animales'&&S.lv==='free'?SOON.map(([k,n])=>'<button class="tile soon" disabled>'+svgI('lock',40)+'<b>'+n+'</b><span class="pr"><small>Pronto</small></span></button>').join(''):'')+'</div>';h+='</div>';
-subEl.innerHTML=h;subEl.classList.add('open');{const mx=Math.max(1,...[...subEl.querySelectorAll('.tiles')].map(t=>t.children.length));subEl.style.width='min(calc(100vw - 16px),'+Math.max(400,34+Math.min(6,mx)*110)+'px)';}
-$('catX').onclick=()=>{sClick();closeCat();};
+const secs=SECS[catTab];const wideN=secs?Math.max(1,...secs.map(([sc])=>items.filter(k=>TOOLS[k].s===sc).length)):items.length;
+if(secs){const has=secs.filter(([sc])=>items.some(k=>TOOLS[k].s===sc));const f=has.some(([sc])=>sc===catF[catTab])?catF[catTab]:'all';const ord=L0=>L0.filter(k=>!lockedA(k)).concat(L0.filter(lockedA));const vis=k=>!catAff||(!lockedA(k)&&TOOLS[k].cost<=S.money);
+h=h.replace('<div class="pb">','<div class="chips" role="group" aria-label="Filtrar">'+(has.length>1?[['all','Todos']].concat(has).map(([sc,sn])=>'<button class="chip'+(f===sc?' on':'')+'" data-f="'+sc+'" aria-pressed="'+(f===sc)+'">'+(sn||'Todos').replace(/,.*| y .*/,'')+'</button>').join(''):'')+'<button class="chip aff'+(catAff?' on':'')+'" data-aff="1" aria-pressed="'+catAff+'">'+svgI('coin',14)+'Me alcanza</button></div><div class="pb">');
+let shown=0;for(const [sc,sn] of has){if(f!=='all'&&f!==sc)continue;const its=ord(items.filter(k=>TOOLS[k].s===sc)).filter(vis);shown+=its.length;if(its.length)h+='<div class="sec">'+(sn&&f==='all'?'<h4>'+sn+'</h4>':'')+'<div class="tiles">'+its.map(tileHtml).join('')+'</div></div>';}
+if(!shown)h+='<p class="empty">Con $'+fmt(S.money)+' todavía no te alcanza para nada de acá. Esperá a juntar un poco más.</p>';}else h+='<div class="tiles">'+items.map(tileHtml).join('')+(catTab==='animales'&&S.lv==='free'?SOON.map(([k,n])=>'<button class="tile soon" disabled>'+svgI('lock',40)+'<b>'+n+'</b><span class="pr"><small>Pronto</small></span></button>').join(''):'')+'</div>';h+='</div>';
+subEl.innerHTML=h;subEl.classList.add('open');{const mx=wideN;subEl.style.width='min(calc(100vw - 16px),'+Math.max(400,34+Math.min(6,mx)*110)+'px)';}
+$('catX').onclick=()=>{sClick();closeCat();};subEl.querySelectorAll('.chip[data-f]').forEach(b=>b.onclick=()=>{sClick();catF[catTab]=b.dataset.f;renderCat();});subEl.querySelectorAll('.chip[data-aff]').forEach(b=>b.onclick=()=>{sClick();catAff=!catAff;renderCat();});
 subEl.querySelectorAll('.tile[data-k]').forEach(b=>b.onclick=()=>{sClick();const k=b.dataset.k;if(k.startsWith('a:')&&catEnc&&S.encs.includes(catEnc)){const e=catEnc;const [c,r]=[e.c0,e.r0];if(doAct(()=>addAnimal(c,r,k.slice(2)))){refresh();const [x,z]=tw(e.c0+(e.w-1)/2,e.r0+(e.h-1)/2);floatText(x,2.5,z,'-'+fmt(TOOLS[k].cost));renderTray();return;}renderTray();return;}setTool(tool===k?null:k);renderTray();});
 subEl.querySelectorAll('.tile[data-k]').forEach(b=>{const on=!!tool&&b.dataset.k===tool;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on));});};
 
@@ -1620,27 +1634,36 @@ return '<svg class="spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" 
 let tipEl=null,tipOn=null;const tipFor=el=>{const k=el.dataset.tipk;const T2=(t,d,kb)=>'<b>'+t+'</b>'+(d?'<span>'+d+'</span>':'')+(kb?'<kbd>'+kb+'</kbd>':'');
 if(el.id==='eraseB')return T2('Quitar','Tocá lo que quieras sacar. Te devuelven la mitad.','Clic derecho: más opciones');if(k==='goal')return T2('Objetivos','Estrellas del nivel y reiniciar.');if(k==='plata')return T2('$'+fmt(S.money)+' en caja','Ganás $'+fmt(incomeRate())+' por segundo. Tocá para ver de dónde sale.');if(k==='vis')return T2(fmt(Math.round(shownAll))+' visitas','El '+satCache+'% está contento. Tocá para ver qué dicen.');if(k==='hap'){const na=S.anims.length;return na?T2(happyAll()+' de '+na+' animales felices','El globito arriba de cada uno dice qué le falta.'):T2('Sin animales todavía');}if(k==='bel')return T2('Belleza '+belCache+' de 100','Suma hasta un 60% a lo que recaudás.');return el.getAttribute('aria-label')||'';};
 if(matchMedia('(hover:hover)').matches){tipEl=$('tip');document.addEventListener('pointerover',ev=>{const el=ev.target.closest&&ev.target.closest('[data-tipk],.tb .tool,.br button,#menuB,.seg button');if(!el||!S||(el.matches('.tb .tool')&&($('sub').classList.contains('open')||$('sheet').classList.contains('open')))){tipEl.style.display='none';tipOn=null;return;}if(el===tipOn)return;tipOn=el;tipEl.innerHTML=tipFor(el);tipEl.style.display='block';const r=el.getBoundingClientRect(),tw2=tipEl.offsetWidth,th=tipEl.offsetHeight;const below=r.top<innerHeight/2;tipEl.style.left=Math.max(6,Math.min(innerWidth-tw2-6,r.left+r.width/2-tw2/2))+'px';tipEl.style.top=(below?r.bottom+8:r.top-th-8)+'px';});document.addEventListener('pointerdown',()=>{tipEl.style.display='none';tipOn=null;},true);}
-const showZoo=()=>{const bel=beauty();const by={};(S.deco||[]).forEach(x=>by[x.t]=(by[x.t]||0)+1);const ideas=[];
+const zooIdeas=()=>{const bel=beauty();const by={};(S.deco||[]).forEach(x=>by[x.t]=(by[x.t]||0)+1);const ideas=[];
 const idea=(t,a)=>{if(!a||!a.startsWith('k:')||allowed(a.slice(2)))ideas.push([t,a]);};
+const svcN={comida:'comida',bebida:'bebidas',bano:'baños'};
+for(const k of svcMissing())idea('Falta '+svcN[k]+': recaudás un 12% menos','k:'+SVCT[k]);
 if(!(S.deco||[]).length)idea('Decorá al lado de los caminos','tab:deco');
 if(S.encs.some(e=>{const st=statsOf(e);return st.f.tierra/st.n>.5;}))idea('Hay corrales con el piso pelado','k:p:pasto');
 if(!by.banco&&allowed('d:banco'))idea('La gente quiere sentarse a mirar','k:d:banco');
 if(!Object.values(S.paths||{}).some(v=>skinOf(v)!=='arena')&&allowed('c:piedra'))idea('Los caminos de piedra se ven mejor','k:c:piedra');
 if(!by.fuente&&bel>40&&allowed('d:fuente'))idea('Una fuente es lo que más suma','k:d:fuente');
 if(Object.keys(by).length&&Object.keys(by).length<5)idea('La variedad suma más que repetir','tab:deco');
-const an=groupsCache.reduce((t,g)=>t+groupRate(g),0),stn=standRate(),tx=TIX()?tixRate():0,zb=zooBonus(),em=evMul(),tot=incomeRate();const base=an+stn+tx||1;
+return ideas;};
+const ideaList=L0=>'<ul class="says">'+L0.map(([t,a])=>'<li class="sayr"><span class="q">'+t+'</span><button class="mini" data-go="'+a+'">'+actName(a)+'</button></li>').join('')+'</ul>';
+const showMoney=()=>{const an=groupsCache.reduce((t,g)=>t+groupRate(g),0),stn=standRate(),tx=TIX()?tixRate():0,zb=zooBonus(),em=evMul(),tot=incomeRate();
 const parts=[['Animales',an,'#7cc46a'],['Puestos',stn,'#e9a24b'],['Entradas',tx,'#6fb7e0']].filter(p=>p[1]>0||p[0]==='Animales');
 const pct=v=>(v>=1?'+':'−')+Math.abs(Math.round((v-1)*100))+'%';
-const miss=svcMissing();const svcN={comida:['Comida','puesto'],bebida:['Bebidas','bebidas'],bano:['Baños','banos']};
-showModal('<div class="dlg">'+dHead('Tu zoo','<button class="ghost sm" id="zF">'+svgI('cam',18)+'Foto</button>')
+showModal('<div class="dlg sm">'+dHead('Plata')
 +'<section class="hero inc"><div class="hv"><b>+$'+fmt(tot)+'</b><span>por segundo</span></div>'+sparkHtml()+'</section>'
 +'<section class="dsec"><div class="stack" role="img" aria-label="De dónde sale la plata">'+parts.map(p=>'<i style="flex:'+Math.max(.001,p[1])+';background:'+p[2]+'"></i>').join('')+'</div><ul class="leg">'+parts.map(p=>'<li><i style="background:'+p[2]+'"></i><span>'+p[0]+'</span><b>$'+fmt(p[1])+'/s</b></li>').join('')+'<li class="mul"><i></i><span>Belleza y servicios</span><b class="'+(zb>=1?'up':'dn')+'">'+pct(zb)+'</b></li>'+(em!==1?'<li class="mul"><i></i><span>Carta en juego</span><b class="'+(em>=1?'up':'dn')+'">'+pct(em)+'</b></li>':'')+'</ul></section>'
-+'<section class="dsec two"><div><span>Recaudado</span><b>$'+fmt(S.earned)+'</b></div><div><span>Gastado</span><b>$'+fmt(Math.max(0,S.spent))+'</b></div></section>'
-+'<section class="dsec"><div class="belrow"><h3>Belleza</h3><b>'+bel+'</b><div class="bar1"><i style="width:'+bel+'%"></i></div></div><p class="dnote">Suma hasta un 60% a todo lo que recaudás.</p></section>'
-+(allowed('d:puesto')?'<section class="dsec"><h3>Servicios</h3><div class="svc2">'+['comida','bebida','bano'].filter(k=>allowed(SVCT[k])).map(k=>svcHave(k)?'<span class="on">'+svgI(svcN[k][1],22)+svcN[k][0]+'</span>':'<button class="off" data-go="k:'+SVCT[k]+'">'+svgI(svcN[k][1],22)+svcN[k][0]+'<small>Poner</small></button>').join('')+'</div>'+(miss.length?'<p class="dnote bad">Sin '+miss.map(k=>svcN[k][0].toLowerCase()).join(' ni ')+' recaudás un '+12*miss.length+'% menos.</p>':'')+'</section>':'')
-+(ideas.length?'<section class="dsec"><h3>Para mejorar</h3><ul class="says">'+ideas.slice(0,3).map(([t,a])=>'<li class="sayr"><span class="q">'+t+'</span><button class="mini" data-go="'+a+'">'+actName(a)+'</button></li>').join('')+'</ul></section>':'')
-+(S.lv==='free'?'<footer class="df"><button class="ghost" id="zShop">'+svgI('ticket',18)+'Tienda · '+tixN()+' tickets</button></footer>':'')+'</div>');
-bindDlg();$('zF').onclick=()=>{hideModal();enterPhoto();};if($('zShop'))$('zShop').onclick=()=>{sClick();showShop();};};
++'<section class="dsec two"><div><span>Recaudado</span><b>$'+fmt(S.earned)+'</b></div><div><span>Gastado</span><b>$'+fmt(Math.max(0,S.spent))+'</b></div></section></div>');
+bindDlg();};
+const showBetter=()=>{const bel=beauty();const ideas=zooIdeas().slice(0,4);
+showModal('<div class="dlg sm">'+dHead('Belleza')
++'<section class="dsec"><div class="belrow"><b>'+bel+'</b><div class="bar1"><i style="width:'+bel+'%"></i></div></div><p class="dnote in">Suma hasta un 60% a todo lo que recaudás.</p></section>'
++'<section class="dsec"><h3>Para mejorar</h3>'+(ideas.length?ideaList(ideas):'<p class="dnote in">Está todo en orden. Seguí sumando decoración variada.</p>')+'</section></div>');
+bindDlg();};
+const showAnimals=()=>{const na=S.anims.length,h=happyAll();const sad=groupsCache.filter(g=>g.mood!=='feliz').sort((a,b)=>(b.mood==='enojado')-(a.mood==='enojado')||b.cnt-a.cnt).slice(0,4);
+const body=!na?'<p class="dnote in">Todavía no hay animales.</p>'+ideaList([['Armá un corral y traé los primeros','tab:animales']]):sad.length?'<ul class="says">'+sad.map(g=>'<li class="sayr'+(g.mood==='enojado'?' neg':'')+'"><span class="q"><b>'+TOOLS['a:'+g.k].n+(g.cnt>1?' ×'+g.cnt:'')+'</b> · '+g.P[0].txt+'</span><button class="mini" data-go="enc:'+g.e.id+'">Ver corral</button></li>').join('')+'</ul>':'<p class="dnote in">Todos están contentos.</p>';
+showModal('<div class="dlg sm">'+dHead('Animales')+'<section class="hero hapv"><div class="hv"><b>'+h+' de '+na+'</b><span>felices</span></div></section><section class="dsec">'+(sad.length?'<h3>Les falta algo</h3>':'')+body+'</section></div>');
+bindDlg();};
+const showZoo=showMoney;
 const LIGHT={lluvia:{bg:'#9fb0b8',sun:'#dfe4e6',si:1.05,hi:.95,hg:'#4a5b48',hs:'#e3e9ec',pos:[50,80,25],lamp:.5,n:'Lluvia'},dia:{bg:'#a9d3e8',sun:'#fff1d2',si:2.32,hi:1.45,hg:'#b09a70',hs:'#fffcf2',pos:[52,74,-28],lamp:.15,n:'Día'},tarde:{bg:'#f2c08a',sun:'#ffb36b',si:2.3,hi:.85,hg:'#5a4a38',hs:'#ffd7a8',pos:[70,30,-10],lamp:.6,n:'Atardecer'},noche:{bg:'#1d2a44',sun:'#8fa8ff',si:.45,hi:.45,hg:'#1a2230',hs:'#6f86c0',pos:[-40,60,30],lamp:1.6,n:'Noche'}};
 let lightNow='dia';const lampLights=[];
 const setLight=k=>{lightNow=k;const Lt=LIGHT[k==='dia'&&wxNow()==='calor'?'dia':k];const bg=k==='dia'&&wxNow()==='calor'?'#f1d9a6':Lt.bg;scene.background.set(bg);scene.fog.color.copy(scene.background);sun.color.set(k==='dia'&&wxNow()==='calor'?'#ffd79a':Lt.sun);sun.intensity=k==='dia'&&wxNow()==='calor'?2.5:Lt.si;sun.position.set(...Lt.pos);bounce.intensity=Lt.hi*.41;hemi.intensity=Lt.hi;hemi.color.set(Lt.hs);hemi.groundColor.set(Lt.hg);pm.bulb.emissiveIntensity=Lt.lamp;
@@ -1653,7 +1676,7 @@ $('pShot').onclick=()=>{if(evOn('influencer'))setTimeout(()=>endEv(true),500);to
 let dlApi=null;if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dlApi=d;}).catch(()=>{});
 async function saveShot(url){const b=$('zDl');try{if(dlApi){const blob=await (await fetch(url)).blob();await dlApi.save({filename:'mi-zoo.jpg',data:blob});b.textContent='¡Guardada!';return;}if(window.claude){b.textContent='Mantené apretada la foto para guardarla';return;}const a=document.createElement('a');a.download='mi-zoo.jpg';a.href=url;document.body.appendChild(a);a.click();a.remove();}catch(e){b.textContent='No se pudo guardar, mantené apretada la foto';}}
 $('fotoB').onclick=()=>{sClick();enterPhoto();};
-$('zooB').onclick=()=>{sClick();showZoo();};$('belB').onclick=()=>{sClick();showZoo();};$('visB').onclick=()=>{sClick();showPeople();};$('hapB').onclick=()=>{sClick();showZoo();};
+$('zooB').onclick=()=>{sClick();showMoney();};$('belB').onclick=()=>{sClick();showBetter();};$('visB').onclick=()=>{sClick();showPeople();};$('hapB').onclick=()=>{sClick();showAnimals();};
 let hubOpen=false;const hub=$('hub');
 const hideHub=()=>{hubOpen=false;hub.classList.remove('open');hub.innerHTML='';};
 const showMenu=()=>{const p=prog();hideModal();if(document.body.classList.contains('photoing'))exitPhoto();setTool(null);openGroup=null;catEnc=null;closeSheet();renderTray();hubOpen=true;
