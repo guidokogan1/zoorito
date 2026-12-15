@@ -1332,6 +1332,7 @@ export function dress(group, corrals, world) {
           shore: shore?.length ? shore : null,
           landNext,
           busy: world.busy(c, r),
+          held: world.busy(c, r),
           edge: c === e.c0 || r === e.r0 || c === e.c0 + e.w - 1 || r === e.r0 + e.h - 1,
           leaf(m, color, q) {
             m.oval(color, x - 0.75 + hash(c, r, q + 90) * 1.5, this.y + 0.02, z - 0.75 + hash(r, c, q + 91) * 1.5, 0.1, 0.02, 0.07);
@@ -1395,7 +1396,7 @@ export function dress(group, corrals, world) {
     const rim = rims[biome];
     if (rim)
       for (const t of tiles) {
-        if (t.busy || t.wet || !t.back) continue;
+        if (t.held || t.wet || !t.back) continue;
         const outs = [];
         if (t.c === (toCamX > 0 ? e.c0 : e.c0 + e.w - 1)) outs.push([toCamX > 0 ? -1 : 1, 0]);
         if (t.r === (toCamZ > 0 ? e.r0 : e.r0 + e.h - 1)) outs.push([0, toCamZ > 0 ? -1 : 1]);

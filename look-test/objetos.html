@@ -15,7 +15,8 @@
       figure { margin: 0; background: #7aa84e; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; }
       canvas { display: block; width: 100%; aspect-ratio: 1; }
       figcaption { flex: 1; padding: 8px; background: #25443b; }
-      figcaption code { display: block; color: #c3d7cd; font: 500 12px ui-monospace, monospace; }
+      figcaption span { display: block; min-height: 2.5em; }
+      figcaption code { display: block; margin-top: 4px; color: #c3d7cd; font: 500 12px ui-monospace, monospace; }
     </style>
   </head>
   <body>
@@ -28,8 +29,8 @@
       const groups = [
         ["Cuidado · mejoras del corral", [["comidaAuto", "Comida automática"], ["bebederoGrande", "Bebedero grande"], ["puerta", "Puerta de servicio"], ["refugio", "Refugio"], ["loma", "Loma"], ["cueva", "Cueva de roca"], ["velaSombra", "Sombrilla grande"], ["madriguera", "Madriguera"], ["barro", "Revolcadero de barro"], ["pileta", "Pileta profunda"], ["aspersor", "Aspersor de niebla"], ["cuarentena", "Rincón de cuarentena"], ["comidaAlta", "Comida en altura"], ["nido", "Nido"], ["aguaFria", "Agua fría con hielo"], ["cartel", "Cartel educativo"]]],
         ["Cuidado · juguetes", [["pelotaGrande", "Pelota grande"], ["trepar", "Tronco para trepar"], ["hamaca", "Cuerdas y hamaca"], ["rompecabezas", "Rompecabezas de comida"], ["rascador", "Poste para rascar"], ["rocasCalientes", "Rocas calientes"], ["hieloPescado", "Hielo con pescado"], ["heno", "Montón de heno"]]],
-        ["Servicios", [["tacho", "Tacho de basura"], ["tiendaRegalos", "Tienda de regalos"], ["mirador", "Mirador"], ["juegos", "Juegos para chicos"], ["cafe", "Café con mesas"], ["estacionCuidadores", "Estación de cuidadores"]]],
-        ["Decoración", [["estatua", "Estatua del zoo"], ["arco", "Arco de flores"], ["banderines", "Banderines"], ["faroColor", "Farol de colores"]]],
+        ["Servicios", [["tiendaRegalos", "Tienda de regalos"], ["mirador", "Mirador"], ["juegos", "Juegos para chicos"], ["cafe", "Café con mesas"], ["estacionCuidadores", "Estación de cuidadores"]]],
+        ["Decoración", [["tacho", "Tacho de basura"], ["estatua", "Estatua del zoo"], ["arco", "Arco de flores"], ["banderines", "Banderines"], ["faroColor", "Farol de colores"]]],
       ];
       const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
       renderer.setPixelRatio(Math.min(2, devicePixelRatio));
@@ -61,12 +62,18 @@
           const model = props[id]();
           return { id, name, model, box: new THREE.Box3().setFromObject(model) };
         });
-        const span = Math.max(...built.map(({ box }) => Math.max(box.max.x - box.min.x, box.max.z - box.min.z, box.max.y))),
-          reach = span * 0.62 + 0.4,
-          mid = new THREE.Vector3(0, span * 0.32, 0);
-        Object.assign(cam, { left: -reach, right: reach, top: reach, bottom: -reach });
-        cam.position.set(7, mid.y + 6, 7);
-        cam.lookAt(mid);
+        cam.position.set(7, 6, 7);
+        cam.lookAt(0, 0, 0);
+        cam.updateMatrixWorld();
+        const view = new THREE.Box3();
+        for (const { box } of built)
+          for (const x of [box.min.x, box.max.x])
+            for (const y of [0, box.max.y])
+              for (const z of [box.min.z, box.max.z]) view.expandByPoint(new THREE.Vector3(x, y, z).applyMatrix4(cam.matrixWorldInverse));
+        const reach = Math.max(view.max.x - view.min.x, view.max.y - view.min.y) / 2 + 0.25,
+          midX = (view.max.x + view.min.x) / 2,
+          midY = (view.max.y + view.min.y) / 2;
+        Object.assign(cam, { left: midX - reach, right: midX + reach, top: midY + reach, bottom: midY - reach });
         cam.updateProjectionMatrix();
         for (const { id, name, model } of built) {
           scene.add(model);
@@ -77,7 +84,9 @@
           img.width = img.height = size * renderer.getPixelRatio();
           img.getContext("2d").drawImage(renderer.domElement, 0, 0);
           const cap = document.createElement("figcaption");
-          cap.textContent = name;
+          const label = document.createElement("span");
+          label.textContent = name;
+          cap.append(label);
           const code = document.createElement("code");
           code.textContent = id;
           cap.append(code);
