@@ -76,11 +76,11 @@ async function main() {
     await page.waitForSelector("#mGo");
     await click("#mGo");
     const saves = () => page.evaluate(() => ({ ...localStorage }));
-    const before = await saves();
-    assert.equal(JSON.parse(before["zoorito-v5-s-0"]).lv, 0);
-    console.log("OK — primer nivel y guardado");
     await go("?demo");
     await page.waitForSelector(".tag.ok");
+    const before = await saves();
+    assert.equal(JSON.parse(before["zoorito-v5-s-0"]).lv, 0);
+    console.log("OK — primer nivel guardado al salir");
     assert.equal(await page.locator(".tag.ok").count(), 12);
     // Compare the actual 3D frames. Checking just the clock misses walking visitors.
     await page.setViewportSize({ width: 375, height: 740 });

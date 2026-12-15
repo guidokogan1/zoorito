@@ -103,12 +103,14 @@ export function clump() {
 
 export function pond(capacity, tile) {
   const time = { value: 0 },
+    waves = { value: Array.from({ length: 24 }, () => new THREE.Vector4(0, 0, -99, 0)) },
     edges = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
   const geo = new THREE.BoxGeometry(tile, 0.4, tile);
   geo.setAttribute("shore", edges);
   const mat = new THREE.MeshPhongMaterial({ color: "#ffffff", shininess: 48, specular: "#72b5bc" });
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.rippleTime = time;
+    shader.uniforms.waves = waves;
     const vary = "varying vec2 vPond; varying float vSurface; varying vec4 vEdge; varying vec4 vShore;\n";
     shader.vertexShader =
       vary +
@@ -126,7 +128,7 @@ export function pond(capacity, tile) {
     // Compute the closest dry edge in the fragment, never along an internal tile seam.
     shader.fragmentShader =
       vary +
-      "uniform float rippleTime;\n" +
+      "uniform float rippleTime;\nuniform vec4 waves[24];\n" +
       shader.fragmentShader.replace(
         "#include <color_fragment>",
         `
@@ -144,13 +146,16 @@ export function pond(capacity, tile) {
  vec3 water=mix(deep,vec3(.21,.77,.66),beach);
  water+=.265*smoothstep(.91,.987,ripple)*smoothstep(.67,.92,shimmer)*smoothstep(.2,.9,wave);
  water+=.27*(1.-smoothstep(.008,.031,abs(d+curl-.063)));
+ float wk=0.;
+ for(int i=0;i<24;i++){vec4 w=waves[i];float age=(t-w.z)/1.7;if(age<0.||age>1.)continue;float rad=w.w*(.18+age*.62);float dd=abs(length(p-w.xy)-rad);wk+=(1.-smoothstep(.0,.045+w.w*.02,dd))*(1.-age)*(1.-age);}
+ water+=vec3(.55,.62,.6)*min(wk,1.)*.7;
  diffuseColor.rgb=mix(deep,water,max(0.,vSurface));
  `,
       );
   };
   const mesh = new THREE.InstancedMesh(geo, mat, capacity);
   mesh.frustumCulled = false;
-  return { mesh, time, edges };
+  return { mesh, time, edges, waves };
 }
 
 // Bake props into a single vertex-colored mesh. Identical placements reuse
