@@ -540,7 +540,7 @@ button.danger{background:var(--tom);color:#fff;border-color:transparent}
 .pf .hint{color:var(--tx3);font-size:.8em;margin-left:4px}
 @media(max-width:600px){.pf .hint{display:none}}
 .hdl{position:fixed;z-index:1;display:none;transform:translate(-50%,-50%);width:34px;height:34px;min-width:0;min-height:0;padding:0;border-radius:50%;background:var(--tx);color:#1b1d1b;border:2px solid #1b1d1b;box-shadow:0 3px 10px rgba(0,0,0,.4);cursor:grab;touch-action:none;align-items:center;justify-content:center}
-.hdl:active{cursor:grabbing}
+.hdl:active{cursor:grabbing;transform:translate(-50%,-50%)}
 .hdl svg{width:18px;height:18px;display:block;transform:rotate(var(--a,0rad))}
 @media(hover:hover){button.hdl:hover{background:#fff;border-color:#1b1d1b}}
 body.resizing .tag,body.resizing #sheet,body.resizing .coach{opacity:.25;pointer-events:none}
@@ -826,7 +826,7 @@ button.ghost.warn{color:var(--bad);border-color:rgba(234,106,80,.5)}
 .lsign .pr{font:700 1.15em/1.2 var(--ui);font-variant-numeric:tabular-nums;color:#2b2112}
 .lsign .sz{font-size:.74em;color:#6b5434}
 .lsign i{display:block;width:5px;height:18px;background:#6b4a2e;border-radius:0 0 2px 2px}
-.lsign:hover .bd{transform:translateY(-2px)}
+.lsign:hover .bd{transform:translateY(-2px)}.lsigns .lsign,.lsigns .lsign:active,.lsigns .lsign:hover{transform:translate(-50%,-100%)}.lsigns .lsign:active .bd{transform:translateY(1px)}
 .lsign.on .bd{background:var(--acc);border-color:#3b2a06;box-shadow:0 3px 0 #3b2a06,0 8px 18px rgba(0,0,0,.3)}
 .lsign.on small{color:#3b2a06}
 .lsign.short .pr{color:#9a3b2a}
