@@ -1130,8 +1130,8 @@ const rims = {
     m.add(stone, "#7a7d82", x + 0.22, y + 0.06, z - 0.12, 0.16, 0.11, 0.14, 0, k, 0);
   },
   desert(m, x, y, z, turn) {
-    m.oval("#c99a62", x, y, z, 0.42, 0.3, 0.3, 0, turn, 0);
-    m.oval(sand[0], x, y + 0.06, z, 0.34, 0.26, 0.2, 0, turn, 0);
+    m.oval("#b98552", x, y, z, 0.46, 0.42, 0.32, 0, turn, 0);
+    m.oval("#d6ad72", x, y + 0.08, z, 0.36, 0.36, 0.22, 0, turn, 0);
   },
   swamp(m, x, y, z, turn, k) {
     reeds(m, x, y, z, k);
@@ -1225,7 +1225,7 @@ const biomes = {
     },
   },
   arctic: {
-    ground: { pasto: "#eef3f7", tierra: "#c5d0da", roca: "#a9bccb", arena: "#bfe3f0" },
+    ground: { pasto: "#eef3f7", tierra: "#c5d0da", roca: "#8fa3b3", arena: "#bfe3f0" },
     ownGrass: true,
     water: [0.015, 0.045, 0.08, 0.8],
     landmarks: [
@@ -1395,12 +1395,10 @@ export function dress(group, corrals, world) {
     const rim = rims[biome];
     if (rim)
       for (const t of tiles) {
-        if (t.busy || t.wet) continue;
+        if (t.busy || t.wet || !t.back) continue;
         const outs = [];
-        if (t.c === e.c0) outs.push([-1, 0]);
-        if (t.c === e.c0 + e.w - 1) outs.push([1, 0]);
-        if (t.r === e.r0) outs.push([0, -1]);
-        if (t.r === e.r0 + e.h - 1) outs.push([0, 1]);
+        if (t.c === (toCamX > 0 ? e.c0 : e.c0 + e.w - 1)) outs.push([toCamX > 0 ? -1 : 1, 0]);
+        if (t.r === (toCamZ > 0 ? e.r0 : e.r0 + e.h - 1)) outs.push([0, toCamZ > 0 ? -1 : 1]);
         const spots = [];
         for (const [ox, oz] of outs) {
           const [ax, az] = [oz, ox];
