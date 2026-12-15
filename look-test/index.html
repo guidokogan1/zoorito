@@ -868,7 +868,7 @@ body.modal-on #needs,body.photoing #needs,body.loading #needs{display:none}
 .free #reB{display:none}
 .costs .kr{align-items:center}
 .kstep{display:inline-flex;align-items:center;gap:8px;margin-left:auto;margin-right:12px}
-.kstep button{min-height:34px;min-width:34px;padding:0;border-radius:10px}
+.kstep button{min-height:40px;min-width:40px;padding:0;border-radius:10px}
 .dh3{margin:0 0 6px;font-size:1em}
 @media(max-width:600px){#reB{grid-row:2;grid-column:1;min-width:48px;padding:0 4px;justify-content:center;border-top:1px solid var(--ln)}.bar .quest{grid-column:2/3}.free .bar .quest{grid-column:1/3}}
 </style></head>
@@ -1678,7 +1678,7 @@ showModal('<div class="dlg sm">'+dHead('Plata')
 +'<section class="dsec"><div class="stack" role="img" aria-label="De dónde sale la plata">'+parts.map(p=>'<i style="flex:'+Math.max(.001,p[1])+';background:'+p[2]+'"></i>').join('')+'</div><ul class="leg">'+parts.map(p=>'<li><i style="background:'+p[2]+'"></i><span>'+p[0]+'</span><b>$'+fmt(p[1])+'/s</b></li>').join('')+'<li class="mul"><i></i><span>Belleza y servicios</span><b class="'+(zb>=1?'up':'dn')+'">'+pct(zb)+'</b></li>'+(em!==1?'<li class="mul"><i></i><span>Carta en juego</span><b class="'+(em>=1?'up':'dn')+'">'+pct(em)+'</b></li>':'')+'</ul></section>'
 +costsHtml()+'<section class="dsec two"><div><span>Recaudado</span><b>$'+fmt(S.earned)+'</b></div><div><span>Gastado</span><b>$'+fmt(Math.max(0,S.spent))+'</b></div></section></div>');
 bindDlg();bindCosts();};
-const costsHtml=()=>{if(!costRate())return '';const rows=['<li><span>Alimento</span><b>−$'+fmt1(foodRate())+'/s</b></li>'];if(careOn())rows.push('<li class="kr"><span>Cuidadores</span><span class="kstep"><button id="kMinus" aria-label="Despedir un cuidador"'+(keeperN()?'':' disabled')+'>−</button><b>'+keeperN()+'</b><button id="kPlus" aria-label="Contratar un cuidador">+</button></span><b>−$'+fmt1(wageRate())+'/s</b></li>');if(standsN()+banosN())rows.push('<li><span>Puestos y baños</span><b>−$'+fmt1(upkeepRate())+'/s</b></li>');return '<section class="dsec"><h3 class="dh3">Gastos</h3><ul class="leg costs">'+rows.join('')+'</ul>'+(careOn()?'<p class="dnote">Cada cuidador repone y limpia hasta 3 corrales.</p>':'')+'</section>';};
+const costsHtml=()=>{if(!costRate())return '';const rows=['<li><span>Alimento</span><b>−$'+fmt1(foodRate())+'/s</b></li>'];if(careOn())rows.push('<li class="kr"><span>Cuidadores</span><span class="kstep"><button id="kMinus" aria-label="Despedir un cuidador"'+(keeperN()?'':' disabled')+'>−</button><b>'+keeperN()+'</b><button id="kPlus" aria-label="Contratar un cuidador">+</button></span><b>'+(keeperN()?'−$'+fmt1(wageRate()):'$0')+'/s</b></li>');if(standsN()+banosN())rows.push('<li><span>Puestos y baños</span><b>−$'+fmt1(upkeepRate())+'/s</b></li>');return '<section class="dsec"><h3 class="dh3">Gastos</h3><ul class="leg costs">'+rows.join('')+'</ul>'+(careOn()?'<p class="dnote">Cada cuidador repone y limpia hasta 3 corrales.</p>':'')+'</section>';};
 const bindCosts=()=>{const m=$('kMinus'),pl=$('kPlus');if(m)m.onclick=()=>{fire();showMoney();};if(pl)pl.onclick=()=>{hire();showMoney();};};
 const showBetter=()=>{const bel=beauty();const ideas=zooIdeas().slice(0,4);
 showModal('<div class="dlg sm">'+dHead('Belleza')
