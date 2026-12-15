@@ -34,6 +34,10 @@ Actualizá `main` con `git pull --ff-only` y creá una rama por cambio con `git 
 - `habitat.js` genera vegetación, agua y objetos. `demo.js` define el parque de muestra.
 - `viewer.js` y `lab.css` controlan la cámara y la interfaz del laboratorio.
 
+### Animales nuevos
+
+Para crear un animal o rehacer uno con un modelo 3D, seguí [docs/new-animal.md](docs/new-animal.md). Los agentes de código arrancan por [AGENTS.md](AGENTS.md).
+
 ### Pruebas y recursos generados
 
 Para jugar alcanza con el servidor de Python. Para trabajar en los gráficos, con Node y el servidor anterior activo, ejecutá en otra terminal desde la raíz del repo
@@ -53,4 +57,5 @@ El primer script renderiza miniaturas transparentes desde los modelos 3D y gener
 - [Three.js 0.160.0](https://github.com/mrdoob/three.js/tree/r160), [MIT](look-test/lib/LICENSE). La carpeta `lib` incluye el módulo y una compilación de GLTFLoader y SkeletonUtils con esbuild, con `three` como dependencia externa.
 - [Archivo](https://github.com/Omnibus-Type/Archivo), [SIL Open Font License](look-test/lib/Archivo-OFL.txt).
 - Modelos animados de [Quaternius, Ultimate Animated Animals](https://quaternius.com/packs/ultimateanimatedanimals.html), CC0, optimizados en GLB.
+- Caballo (`HorseH.glb`) y cebra (`Zebra.glb`): mallas generadas con [Tencent Hunyuan3D 2.0](https://github.com/Tencent-Hunyuan/Hunyuan3D-2) (Hunyuan3D-2mv) a partir de hojas de vistas hechas con la herramienta de imágenes de OpenAI, montadas sobre el esqueleto de Quaternius con `tools/blender`. Licencia Tencent Hunyuan 3D 2.0 Community License, que no aplica en la Unión Europea, el Reino Unido ni Corea del Sur.
 - Iconos de Lorc, Delapouite y otros autores de [Game-icons.net](https://game-icons.net/), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Se adaptaron el tamaño y el color.

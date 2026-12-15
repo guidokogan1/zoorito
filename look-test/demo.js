@@ -81,13 +81,18 @@ export function demoZoo(s) {
   const pen = (c0, r0, w, h, species, floor, items) => {
     const id = ++s.nid;
     s.encs.push({ id, c0, r0, w, h });
-    for (const sp of species) s.anims.push({ sp, enc: id, id: ++s.nid });
+    for (const entry of species) {
+      const [sp, age] = entry.split(":");
+      s.anims.push({ sp, enc: id, id: ++s.nid, ...(age === "cria" ? { baby: true } : {}) });
+    }
     for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) s.terr[[c0 + i, r0 + j]] = floor(i, j);
     for (const [t, i, j] of items) s.objs.push({ t, c: c0 + i, r: r0 + j });
   };
   for (let c = 0; c < s.W; c++) s.paths[[c, 5]] = "piedra";
   for (let r = 0; r < s.H; r++) s.paths[[8, r]] = "ladrillo";
-  pen(1, 0, 6, 5, ["jirafa", "cebra", "cebra", "cebra"], (i, j) => (i + j > 5 ? "arena" : "pasto"), [
+  const query = new URLSearchParams(location.search);
+  const savanna = query.has("cria") ? ["jirafa", "cebra", "cebra", "cebra:cria"] : ["jirafa", "cebra", "cebra", "cebra"];
+  pen(1, 0, 6, 5, savanna, (i, j) => (i + j > 5 ? "arena" : "pasto"), [
     ["agua", 2, 1],
     ["comida", 4, 4],
     ["juguete", 1, 3],
@@ -96,7 +101,15 @@ export function demoZoo(s) {
     ["comida", 5, 3],
     ["juguete", 4, 4],
   ]);
-  pen(1, 6, 6, 5, ["vaca", "vaca", "oveja", "oveja"], () => "pasto", [
+  const guest = query.get("especie");
+  const farm = guest
+    ? [guest, guest, ...(query.has("cria") ? [guest + ":cria"] : [])]
+    : query.has("cria")
+    ? ["caballo", "caballo:cria"]
+    : query.has("caballo")
+      ? ["caballo", "vaca", "caballo", "oveja"]
+      : ["vaca", "vaca", "oveja", "oveja"];
+  pen(1, 6, 6, 5, farm, () => "pasto", [
     ["agua", 2, 0],
     ["comida", 5, 1],
     ["juguete", 1, 2],

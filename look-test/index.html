@@ -960,6 +960,7 @@ import {groom} from './finish.js';
 import * as habitat from './habitat.js';
 import * as GEN from './animals.js';
 import {GLTFLoader, SkeletonUtils} from './lib/addons.js';
+import {ager,babyStage} from './ager.js';
 {
 const $=id=>document.getElementById(id);
 const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -1094,7 +1095,7 @@ const objG=new THREE.Group();scene.add(objG);
 
 
 const SP={
-caballo:{hab:'granja',file:'m/Horse.glb',name:'Caballo',pl:'caballos',art:'un',size:4.2,walk:1.5,run:5,price:250,space:5,terr:{pasto:.6},food:3,heat:3,graze:true,prey:true,d:'Come pasto. Mucho espacio.'},
+caballo:{hab:'granja',file:'m/HorseH.glb',name:'Caballo',pl:'caballos',art:'un',size:4.2,walk:1.5,run:5,price:250,space:5,terr:{pasto:.6},food:3,heat:3,graze:true,prey:true,d:'Come pasto. Mucho espacio.'},
 burro:{hab:'granja',file:'m/Donkey.glb',name:'Burro',pl:'burros',art:'un',size:3.3,walk:1.2,run:4,price:150,space:4,terr:{pasto:.3,tierra:.2},food:3,heat:3,graze:true,prey:true,d:'Pasto y un poco de tierra.'},
 alpaca:{hab:'granja',file:'m/Alpaca.glb',name:'Alpaca',pl:'alpacas',art:'una',size:3,walk:1.1,run:3.8,price:200,space:4,terr:{pasto:.4,roca:.3},food:3,heat:2,graze:true,prey:true,d:'De montaña: pasto y roca.'},
 ciervo:{hab:'bosque',file:'m/Deer.glb',name:'Ciervo',pl:'ciervos',art:'un',size:3.3,walk:1.3,run:5,price:220,space:5,terr:{pasto:.5},food:3,heat:3,graze:true,prey:true,shy:true,d:'Pasto y árboles. Asustadizo.'},
@@ -1106,7 +1107,7 @@ oveja:{hab:'granja',gen:'oveja',name:'Oveja',pl:'ovejas',art:'una',size:2.3,walk
 cerdo:{hab:'granja',gen:'cerdo',name:'Cerdo',pl:'cerdos',art:'un',size:2.2,walk:.9,run:3,price:120,space:3,terr:{tierra:.4},food:2,heat:2,prey:true,tier:0,d:'Le encanta el barro: tierra y sombra.'},
 cabra:{hab:'granja',gen:'cabra',name:'Cabra',pl:'cabras',art:'una',size:2.2,walk:1.1,run:4,price:130,space:3,terr:{roca:.3,pasto:.2},food:3,heat:3,graze:true,prey:true,tier:0,d:'Trepadora: roca y pasto.'},
 camello:{hab:'desierto',gen:'camello',name:'Camello',pl:'camellos',art:'un',size:4.4,walk:1,run:4,price:420,space:7,terr:{arena:.6},food:4,heat:0,graze:true,prey:true,tier:1,d:'Del desierto: arena. El calor no le molesta.'},
-cebra:{hab:'sabana',gen:'cebra',name:'Cebra',pl:'cebras',art:'una',size:3.4,walk:1.3,run:5.5,price:380,space:6,terr:{pasto:.4,arena:.2},food:3,heat:4,graze:true,prey:true,herd:3,tier:1,d:'De la sabana. Va en manada: mejor de a 3.'},
+cebra:{hab:'sabana',file:'m/Zebra.glb',name:'Cebra',pl:'cebras',art:'una',size:3.4,walk:1.3,run:5.5,price:380,space:6,terr:{pasto:.4,arena:.2},food:3,heat:4,graze:true,prey:true,herd:3,tier:1,d:'De la sabana. Va en manada: mejor de a 3.'},
 mono:{hab:'mono',gen:'mono',name:'Babuino',pl:'babuinos',art:'un',size:2.2,walk:1.2,run:5,price:300,space:3,terr:{roca:.3,arena:.2},food:3,heat:3,toy:true,tier:1,d:'Inquietos: rocas y un juguete.'},
 oso:{hab:'bosque',gen:'oso',name:'Oso pardo',pl:'osos',art:'un',size:3.8,walk:.9,run:5,price:700,space:9,terr:{pasto:.3,roca:.2},food:2,heat:2,predator:true,swim:true,sink:.24,tier:2,d:'Bosque y rocas. Nada. No convive con nadie.'},
 jirafa:{hab:'sabana',gen:'jirafa',name:'Jirafa',pl:'jirafas',art:'una',size:6,walk:1.1,run:4,price:650,space:9,terr:{pasto:.3,arena:.2},food:3,heat:4,prey:true,browse:true,tier:2,d:'Come hojas altas: quiere árboles en el corral.'},
@@ -1116,6 +1117,8 @@ leon:{hab:'sabana',gen:'leon',name:'León',pl:'leones',art:'un',size:3.8,walk:1,
 tigre:{hab:'selva',gen:'tigre',name:'Tigre',pl:'tigres',art:'un',size:4,walk:1,run:6,price:950,space:10,terr:{pasto:.5,agua:.1},food:2,heat:2,predator:true,swim:true,sink:.22,tier:3,d:'Le gusta nadar: pasto y agua. Solo.'},
 elefante:{hab:'sabana',gen:'elefante',name:'Elefante',pl:'elefantes',art:'un',size:5.6,walk:.8,run:3,price:1100,space:14,terr:{tierra:.3,agua:.1},food:2,heat:2,tier:3,d:'Mucho espacio y agua para bañarse.'},
 panda:{hab:'bambu',gen:'panda',name:'Panda',pl:'pandas',art:'un',size:3,walk:.7,run:2.5,price:1400,space:7,terr:{pasto:.5},food:1,heat:2,shy:true,tier:3,d:'Come muchísimo y quiere árboles cerca.'}};
+if(new URLSearchParams(location.search).has('v2'))SP.caballo.file='m/HorseV2.glb';
+if(new URLSearchParams(location.search).has('viejos')){SP.caballo.file='m/Horse.glb';SP.cebra.gen='cebra';delete SP.cebra.file;}
 const HAB={granja:'de granja',bosque:'del bosque',zorro:'zorros',lobo:'lobos',sabana:'de la sabana',desierto:'del desierto',rio:'de río',selva:'de la selva',bambu:'del bosque de bambú',mono:'babuinos'};
 const APART={zorro:1,mono:1};
 const TIERN=['','Fama 2','Fama 3','Fama 4'];
@@ -1374,7 +1377,14 @@ const saveS=()=>{if(S)store.set('s-'+S.lv,S);};
 let undoStack=[];
 
 const loader=new GLTFLoader();
-const loadP=([k,s])=>new Promise(res=>s.gen?(()=>{const o=GEN.buildAnimal(s.gen,1,false);o.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(o),sz=new THREE.Vector3();box.getSize(sz);GEN.release(o);protos[k]={gen:true,k:s.size/Math.max(sz.x,sz.y,sz.z)};res();})():loader.load(s.file,g=>{groom(g.scene);g.scene.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(g.scene,true),sz=new THREE.Vector3();box.getSize(sz);protos[k]={scene:g.scene,anims:g.animations,k:s.size/Math.max(sz.x,sz.y,sz.z)};$('lp').textContent=Object.keys(protos).length+' de '+Object.keys(SP).length;res();},undefined,err=>{
+const SHOULDER={caballo:1.55,burro:1.2,alpaca:.95,ciervo:.9,real:1.2,zorro:.43,lobo:.83,vaca:1.45,oveja:.75,cerdo:.85,cabra:.8,camello:1.9,cebra:1.34,mono:.63,oso:1.3,jirafa:3,rinoceronte:1.75,hipopotamo:1.4,leon:1.1,tigre:.95,elefante:2.9,panda:.75};
+const SCALE_MODE=new URLSearchParams(location.search).get('escala')||'real',BACK_PER_M=1.677,BACK_SHAPE={jirafa:.85,camello:1.13};
+const backHeight=root=>{root.updateMatrixWorld(true);const pts=[],v=new THREE.Vector3();root.traverse(m=>{if(!m.isMesh)return;const n=m.geometry.attributes.position.count,step=Math.max(1,Math.floor(n/4000));for(let i=0;i<n;i+=step){m.getVertexPosition(i,v);pts.push(v.clone().applyMatrix4(m.matrixWorld));}});
+if(!pts.length)return 0;let y0=Infinity,y1=-Infinity,x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;for(const p of pts){y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z);}
+const ax=(x1-x0)>(z1-z0)?'x':'z',bx=ax==='x'?'z':'x',feet=pts.filter(p=>p.y<y0+(y1-y0)*.1);let f0=Infinity,f1=-Infinity,w0=Infinity,w1=-Infinity;for(const p of feet){f0=Math.min(f0,p[ax]);f1=Math.max(f1,p[ax]);w0=Math.min(w0,p[bx]);w1=Math.max(w1,p[bx]);}
+const mid=(f0+f1)/2,wid=(w0+w1)/2,half=Math.max((f1-f0)*.1,.02),side=Math.max((w1-w0)*.3,.02);let top=-Infinity;for(const p of pts)if(Math.abs(p[ax]-mid)<half&&Math.abs(p[bx]-wid)<side)top=Math.max(top,p.y);return top>y0?top-y0:y1-y0;};
+const fitScale=(k,s,root,sz)=>{const old=s.size/Math.max(sz.x,sz.y,sz.z);if(SCALE_MODE==='vieja'||!SHOULDER[k])return old;const real=SHOULDER[k]*(BACK_SHAPE[k]||1),want=BACK_PER_M*real;const back=backHeight(root);if(!back)return old;const kk=want/back;s.size=kk*Math.max(sz.x,sz.y,sz.z);(window.__scale||(window.__scale={}))[k]={back:+back.toFixed(3),old:+old.toFixed(3),k:+kk.toFixed(3),size:+s.size.toFixed(2),tall:+(kk*sz.y).toFixed(2),backGame:+(kk*back).toFixed(2)};return kk;};
+const loadP=([k,s])=>new Promise(res=>s.gen?(()=>{const o=GEN.buildAnimal(s.gen,1,false);o.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(o),sz=new THREE.Vector3();box.getSize(sz);protos[k]={gen:true,k:fitScale(k,s,o,sz)};GEN.release(o);res();})():loader.load(s.file,g=>{groom(g.scene);g.scene.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(g.scene,true),sz=new THREE.Vector3();box.getSize(sz);protos[k]={scene:g.scene,anims:g.animations,k:fitScale(k,s,g.scene,sz)};$('lp').textContent=Object.keys(protos).length+' de '+Object.keys(SP).length;res();},undefined,err=>{
   console.error(s.file,err);
   $('lp').textContent='No se pudo cargar '+s.name+'. Recargá la página para volver a intentar.';
 }));
@@ -1390,7 +1400,7 @@ const jab=n.startsWith('Attack')&&a.time<.9?Math.sin(a.time/.9*Math.PI):0;
 body.position.x=jab*.25;if(jab){U.nb.rotation.z-=jab*.55;U.flex?.(U.nb.rotation.z)}
 if(n==='Idle_HitReact1')body.rotation.x+=Math.exp(-a.time*3)*Math.sin(a.time*32)*.12;};
 const spawnProc=(a,p)=>{const go=GEN.buildAnimal(SP[a.sp].gen,a.id*7919+13,!!a.baby);go.traverse(n=>{if(n.isMesh){n.castShadow=true;n.frustumCulled=false;}});const inner=new THREE.Group();inner.rotation.y=-Math.PI/2;inner.scale.setScalar(p.k);inner.add(go);const root=new THREE.Group();root.add(inner);scene.add(root);const b={id:a.id,sp:a.sp,baby:!!a.baby,root,go,cur:null,plan:null,t:R(0,6),fq:Math.sqrt(3.2/SP[a.sp].size)};b.acts=procActs(b);b.mx={update:dt=>procTick(b,dt)};beasts.push(b);playB(b,'Idle');return b;};
-const spawnBeast=a=>{const p=protos[a.sp];if(!p)return null;if(p.gen)return spawnProc(a,p);const o=SkeletonUtils.clone(p.scene);o.scale.setScalar(p.k*(a.baby?.55:1));o.traverse(n=>{if(n.isMesh){n.castShadow=true;n.frustumCulled=false;}});const root=new THREE.Group();root.add(o);scene.add(root);const mx=new THREE.AnimationMixer(o);const acts={};for(const c of p.anims)acts[c.name]=mx.clipAction(c);const b={id:a.id,sp:a.sp,baby:!!a.baby,root,mx,acts,cur:null,plan:null,t:R(0,6)};beasts.push(b);playB(b,'Idle');if(b.cur)b.cur.time=R(0,b.cur.getClip().duration);return b;};
+const spawnBeast=a=>{const p=protos[a.sp];if(!p)return null;if(p.gen)return spawnProc(a,p);const o=SkeletonUtils.clone(p.scene);const stage=a.baby?babyStage(a.sp):null;const pose=stage?ager(o,stage):null;o.scale.setScalar(p.k*(pose?stage.height/pose.height:1));o.traverse(n=>{if(n.isMesh){n.castShadow=true;n.frustumCulled=false;}});const root=new THREE.Group();root.add(o);scene.add(root);const mixer=new THREE.AnimationMixer(o);const mx=pose?{update:dt=>{mixer.update(dt);pose();}}:mixer;const acts={};for(const c of p.anims)acts[c.name]=mixer.clipAction(c);const b={id:a.id,sp:a.sp,baby:!!a.baby,root,mx,acts,cur:null,plan:null,t:R(0,6)};beasts.push(b);playB(b,'Idle');if(b.cur)b.cur.time=R(0,b.cur.getClip().duration);return b;};
 const LOW=['Idle_Headlow','Idle_2_HeadLow'];
 const playB=(b,name,once)=>{let a=b.acts[name];if(!a&&name==='Low')a=b.acts[LOW.find(n=>b.acts[n])];a=a||b.acts.Idle;if(!a)return;if(b.cur===a&&!once)return;if(b.cur&&b.cur!==a)b.cur.fadeOut(.35);a.reset();a.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat);a.clampWhenFinished=!!once;a.fadeIn(.35).play();b.cur=a;};
 const tilesIn=(e,pred)=>{const o=[];for(let c=e.c0;c<e.c0+e.w;c++)for(let r=e.r0;r<e.r0+e.h;r++)if(pred(S.terr[key(c,r)]||'tierra',c,r))o.push([c,r]);return o;};

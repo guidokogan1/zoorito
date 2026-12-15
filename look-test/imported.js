@@ -1,9 +1,10 @@
 import * as THREE from "three";
 import { GLTFLoader, SkeletonUtils } from "./lib/addons.js";
 import { groom, finish } from "./finish.js";
+import { ager, babyStage, STAGES } from "./ager.js";
 
 export const rigs = {
-  caballo: ["Horse", "Caballo", "granja"],
+  caballo: ["HorseH", "Caballo", "granja"],
   burro: ["Donkey", "Burro", "granja"],
   alpaca: ["Alpaca", "Alpaca", "montana"],
   ciervo: ["Deer", "Ciervo", "bosque"],
@@ -11,14 +12,27 @@ export const rigs = {
   zorro: ["Fox", "Zorro", "bosque"],
   lobo: ["Wolf", "Lobo", "bosque"],
 };
+const AGES = {
+  cria: { size: 0.57, tone: [-0.05, 0.05] },
+  joven: { size: 0.8, tone: [-0.02, 0.025] },
+  adulto: { size: 1, tone: [0, 0] },
+  viejo: { size: 0.98, tone: [-0.1, 0.035] },
+};
+const params = new URLSearchParams(location.search);
+if (params.has("viejos")) rigs.caballo[0] = "Horse";
+else rigs.cebra = ["Zebra", "Cebra", "sabana"];
 const cache = new Map(),
-  loader = new GLTFLoader();
+  loader = new GLTFLoader(),
+  remodeled = {
+    ...(params.has("v2") ? { caballo: "HorseV2" } : {}),
+    ...Object.fromEntries(params.getAll("m").map((pair) => pair.split(":"))),
+  };
 export function preload(id) {
   if (!cache.has(id))
     cache.set(
       id,
       loader
-        .loadAsync("./m/" + rigs[id][0] + ".glb")
+        .loadAsync("./m/" + (remodeled[id] || rigs[id][0]) + ".glb")
         .then((asset) => {
           groom(asset.scene);
           return asset;
@@ -30,7 +44,9 @@ export function preload(id) {
     );
   return cache.get(id);
 }
-export function rigged(asset, seed, baby) {
+export function rigged(asset, seed, baby, age = params.get("edad"), species) {
+  const key = baby ? "cria" : AGES[age] ? age : "adulto";
+  const stage = AGES[key];
   const model = SkeletonUtils.clone(asset.scene),
     root = new THREE.Group();
   root.add(model);
@@ -42,15 +58,19 @@ export function rigged(asset, seed, baby) {
     eat = clip("Eating");
   let current = idle;
   idle.play();
+  const pose = ager(model, key === "cria" ? babyStage(species) : STAGES[key]);
   mixer.update((seed % 11) * 0.13);
+  pose();
   const box = new THREE.Box3().setFromObject(root, true);
-  const scale = (baby ? 0.57 : 1) / box.getSize(new THREE.Vector3()).y;
+  const scale = stage.size / box.getSize(new THREE.Vector3()).y;
   model.position.y -= box.min.y;
   model.traverse((o) => {
     if (!o.isMesh) return;
     o.frustumCulled = false;
     o.material = finish(o.material.clone());
-    o.material.color.offsetHSL(0, ((seed % 7) - 3) * 0.015, 0).multiplyScalar(0.94 + (seed % 5) * 0.032);
+    o.material.color
+      .offsetHSL(0, ((seed % 7) - 3) * 0.015 + stage.tone[0], stage.tone[1])
+      .multiplyScalar(0.94 + (seed % 5) * 0.032);
   });
   root.scale.setScalar(scale);
   root.userData.update = (dt, moving, eating) => {
@@ -61,6 +81,7 @@ export function rigged(asset, seed, baby) {
       current = next;
     }
     mixer.update(dt);
+    pose();
   };
   return root;
 }

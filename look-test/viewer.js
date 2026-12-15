@@ -4,10 +4,10 @@ import { rigs, preload, rigged } from "./imported.js";
 import { SPEC as generated, ORDER as order, animate, buildAnimal, release } from "./animals.js";
 const SPEC = { ...generated };
 for (const [id, [, n, hab]] of Object.entries(rigs)) SPEC[id] = { n, hab };
-const ORDER = [...order, ...Object.keys(rigs)],
+const ORDER = [...new Set([...order, ...Object.keys(rigs)])],
   assets = {};
 const create = (sp, seed, baby = false, detail = false) =>
-  rigs[sp] ? rigged(assets[sp], seed, baby) : buildAnimal(sp, seed, baby, detail);
+  rigs[sp] ? rigged(assets[sp], seed, baby, undefined, sp) : buildAnimal(sp, seed, baby, detail);
 function dispose(model) {
   if (!model.userData.update) return release(model);
   model.traverse((o) => {
@@ -91,7 +91,7 @@ let id = ORDER.includes(location.hash.slice(1)) ? location.hash.slice(1) : "leon
 const fit = () => {
   const w = host.clientWidth,
     h = host.clientHeight;
-  if (!w || !h) return;
+  if (!w || !h || span === undefined) return;
   renderer.setSize(w, h);
   const portrait = w < h;
   const half =

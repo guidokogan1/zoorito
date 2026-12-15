@@ -48,13 +48,13 @@ async function main() {
         const texture = makeTex(id, SPEC[id], seed).map;
         out["coats/" + id + seed + ".png"] = texture.image.toDataURL().split(",")[1];
       }
-      for (const id of [...ORDER, ...Object.keys(rigs), ...Object.keys(props)]) {
+      for (const id of new Set([...ORDER, ...Object.keys(rigs), ...Object.keys(props)])) {
         const o = props[id]
           ? props[id]()
           : rigs[id]
             ? rigged(await preload(id), 1, false)
             : buildAnimal(id, 1, false, true);
-        if (ORDER.includes(id)) animate(o, 0.016);
+        if (ORDER.includes(id) && !rigs[id]) animate(o, 0.016);
         o.rotation.y = props[id] ? -0.53 : -0.628;
         scene.add(o);
         const box = new T.Box3().setFromObject(o, true),
