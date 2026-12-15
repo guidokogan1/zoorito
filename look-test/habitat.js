@@ -105,7 +105,7 @@ export function pond(capacity, tile) {
   const time = { value: 0 },
     waves = { value: Array.from({ length: 24 }, () => new THREE.Vector4(0, 0, -99, 0)) },
     edges = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4),
-    murk = new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1);
+    murk = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
   const geo = new THREE.BoxGeometry(tile, 0.4, tile);
   geo.setAttribute("shore", edges);
   geo.setAttribute("murk", murk);
@@ -113,10 +113,10 @@ export function pond(capacity, tile) {
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.rippleTime = time;
     shader.uniforms.waves = waves;
-    const vary = "varying vec2 vPond; varying float vSurface; varying vec4 vEdge; varying vec4 vShore; varying float vMurk;\n";
+    const vary = "varying vec2 vPond; varying float vSurface; varying vec4 vEdge; varying vec4 vShore; varying vec4 vMurk;\n";
     shader.vertexShader =
       vary +
-      "attribute vec4 shore;\nattribute float murk;\n" +
+      "attribute vec4 shore;\nattribute vec4 murk;\n" +
       shader.vertexShader.replace(
         "#include <begin_vertex>",
         `
@@ -146,8 +146,8 @@ export function pond(capacity, tile) {
  float curl=.035*sin(p.y*5.+t)+.02*sin(p.x*6.-t);
  float beach=1.-smoothstep(.03,.56,d+curl);
  vec3 deep=mix(vec3(.018,.31,.42),vec3(.026,.48,.55),wave*.56+ripple*.24);
- deep=mix(deep,vec3(.035,.075,.025)+vec3(.012,.022,.008)*wave,vMurk);
- vec3 water=mix(deep,mix(vec3(.21,.77,.66),vec3(.12,.16,.05),vMurk),beach);
+ deep=mix(deep,vMurk.rgb+vec3(.012,.022,.008)*wave,vMurk.a);
+ vec3 water=mix(deep,mix(vec3(.21,.77,.66),vMurk.rgb*2.6+.02,vMurk.a),beach);
  water+=.265*smoothstep(.91,.987,ripple)*smoothstep(.67,.92,shimmer)*smoothstep(.2,.9,wave);
  water+=.27*(1.-smoothstep(.008,.031,abs(d+curl-.063)));
  float wk=0.;
@@ -157,7 +157,7 @@ export function pond(capacity, tile) {
  `,
       ).replace(
         "#include <lights_fragment_end>",
-        "#include <lights_fragment_end>\n reflectedLight.directSpecular*=1.-.8*vMurk;",
+        "#include <lights_fragment_end>\n reflectedLight.directSpecular*=1.-.8*vMurk.a;",
       );
   };
   const mesh = new THREE.InstancedMesh(geo, mat, capacity);
@@ -894,7 +894,301 @@ function sunkLog(m) {
   m.pole("#4a3a2a", 0.85, 0.12, 0.05, 0.07, 0.5, 0.07, 0, 0, -0.9);
 }
 
+function barn(m) {
+  m.block("#c4442f", 0, 0.62, 0, 1.7, 1.24, 1.3);
+  m.block("#c4442f", 0, 1.24, 0, 0.86, 0.86, 1.3, 0, 0, Math.PI / 4);
+  for (const s of sides) m.block("#5a3a2e", s * 0.46, 1.58, 0, 1.1, 0.1, 1.42, 0, 0, -s * Math.PI / 4);
+  for (const z of [0.66, -0.66]) {
+    m.block("#f3ead8", 0, 0.48, z, 0.62, 0.86, 0.02);
+    m.block("#8e2f22", 0, 0.48, z * 1.01, 0.5, 0.76, 0.02);
+    m.block("#f3ead8", 0, 0.48, z * 1.02, 0.66, 0.06, 0.02, 0, 0, 0.9);
+    m.block("#f3ead8", 0, 1.3, z, 0.3, 0.3, 0.02);
+  }
+}
+const hay = ["#e2c15a", "#d6b24b"];
+function hayBales(m) {
+  for (const [x, y, z] of [
+    [-0.4, 0.36, 0],
+    [0.4, 0.36, 0.05],
+    [0, 0.98, 0.02],
+  ]) {
+    m.pole(hay[0], x, y, z, 0.36, 0.62, 0.36, Math.PI / 2, 0, 0);
+    for (const s of sides) m.pole(hay[1], x, y, z + s * 0.31, 0.3, 0.02, 0.3, Math.PI / 2, 0, 0);
+  }
+}
+function sunflower(m, x, y, z, k) {
+  const h = 1 + hash(k, 3) * 0.4;
+  m.pole("#5f8f35", x, y + h * 0.5, z, 0.03, h, 0.03);
+  m.oval("#5f8f35", x + 0.08, y + h * 0.5, z, 0.1, 0.03, 0.06);
+  m.oval("#f2c230", x, y + h, z, 0.26, 0.06, 0.26, 0.5, 0, 0);
+  m.oval("#6b4423", x, y + h + 0.04, z + 0.03, 0.12, 0.05, 0.12, 0.5, 0, 0);
+}
+function mossLog(m) {
+  m.pole("#5a4632", 0, 0.3, 0, 0.3, 2, 0.3, 0, 0, Math.PI / 2);
+  for (const s of sides) m.pole("#a07a52", s * 1.0, 0.3, 0, 0.27, 0.03, 0.27, 0, 0, Math.PI / 2);
+  for (let i = 0; i < 4; i++) m.oval("#5e8b3a", -0.6 + i * 0.4, 0.56, (i % 2) * 0.08 - 0.04, 0.26, 0.08, 0.2);
+  for (const [x, z, k] of [
+    [-0.3, 0.3, 0.12],
+    [0.1, 0.32, 0.09],
+    [0.45, 0.28, 0.1],
+  ]) {
+    m.pole("#f3ead8", x, 0.2, z, 0.03, 0.2, 0.03);
+    m.oval("#d8432f", x, 0.32, z, k, k * 0.55, k);
+    m.oval("#fff1c1", x + k * 0.4, 0.36, z, 0.025, 0.02, 0.025);
+  }
+}
+function birch(m) {
+  m.add(new THREE.CylinderGeometry(0.1, 0.15, 3.4, 8), "#f1eee4", 0, 1.7, 0);
+  for (let i = 0; i < 7; i++) m.block("#2f2a26", (i % 2 ? 0.1 : -0.1), 0.4 + i * 0.42, (i % 3) * 0.04, 0.08, 0.05, 0.2, 0, i, 0);
+  for (const s of sides) m.pole("#f1eee4", s * 0.3, 2.7, 0, 0.05, 0.9, 0.05, 0, 0, -s * 0.6);
+  for (let i = 0; i < 6; i++) {
+    const a = i * 2.4,
+      d = i ? 0.55 : 0;
+    m.oval(["#a8c24a", "#94b13e", "#bccf5a"][i % 3], Math.cos(a) * d, 3.5 + (i % 3) * 0.3, Math.sin(a) * d, 0.55, 0.75, 0.5);
+  }
+}
+function stump(m) {
+  m.add(new THREE.CylinderGeometry(0.38, 0.5, 0.55, 10), "#6b5039", 0, 0.27, 0);
+  m.pole("#c49a6a", 0, 0.56, 0, 0.36, 0.02, 0.36);
+  for (let i = 0; i < 3; i++) {
+    const a = 1 + i * 0.7;
+    m.oval("#a8743f", Math.cos(a) * 0.5, 0.18 + i * 0.07, Math.sin(a) * 0.5, 0.12, 0.05, 0.1);
+  }
+}
+function mossBoulder(m) {
+  m.add(stone, "#8a8f84", 0, 0.45, 0, 0.8, 0.6, 0.7, 0.2, 0.5, 0.1);
+  m.oval("#5e8b3a", 0.05, 0.86, 0, 0.5, 0.12, 0.42);
+}
+const fernGreen = ["#4f7f3f", "#5e9445", "#46743a"];
+function fern(m, x, y, z, k, colors = fernGreen) {
+  for (let i = 0; i < 7; i++) {
+    const a = (tau * i) / 7 + k;
+    m.block(colors[i % 3], x + Math.cos(a) * 0.18, y + 0.16, z + Math.sin(a) * 0.18, 0.4, 0.03, 0.12, 0, -a, 0.55);
+  }
+}
+const slate = ["#8c8f94", "#a3a6aa", "#7a7d82"];
+function ledge(m) {
+  for (const [x, y, z, s, k] of [
+    [0, 0.45, 0, 0.95, 0],
+    [0.7, 0.32, 0.4, 0.7, 1],
+    [-0.6, 0.3, -0.35, 0.65, 2],
+    [0.15, 1.15, -0.05, 0.6, 1],
+    [-0.1, 1.7, 0.05, 0.38, 2],
+  ])
+    m.add(stone, slate[k], x, y, z, s, s * 0.75, s * 0.9, 0.3, x * 2, 0.15);
+  m.add(stone, "#f2f5f8", -0.1, 1.96, 0.05, 0.3, 0.12, 0.28, 0.3, 0.4, 0.1);
+  m.add(stone, "#f2f5f8", 0.15, 1.5, -0.05, 0.42, 0.1, 0.4, 0.2, 0.2, 0);
+}
+function fir(m) {
+  m.pole("#5a4632", 0, 0.5, 0, 0.12, 1, 0.12);
+  for (let i = 0; i < 5; i++) {
+    const w = 0.85 - i * 0.14,
+      y = 1.0 + i * 0.62;
+    m.add(new THREE.ConeGeometry(w, 0.95, 8), i % 2 ? "#2f5d3a" : "#284f33", 0, y, 0);
+    m.add(new THREE.ConeGeometry(w * 0.55, 0.25, 8), "#f2f5f8", 0, y + 0.38, 0);
+  }
+}
+function bamboo(m) {
+  for (let i = 0; i < 7; i++) {
+    const a = i * 2.4,
+      d = 0.15 + (i % 3) * 0.18,
+      h = 2.2 + (i % 4) * 0.4,
+      x = Math.cos(a) * d,
+      z = Math.sin(a) * d;
+    m.pole("#8fbf4a", x, h * 0.5, z, 0.06, h, 0.06);
+    for (let n = 1; n < 5; n++) m.pole("#6f9a3a", x, (h * n) / 5, z, 0.075, 0.04, 0.075);
+    for (const s of sides) m.block("#7fb03f", x + s * 0.18, h - 0.2, z, 0.34, 0.02, 0.08, 0, a, s * 0.4);
+  }
+}
+function alpineFlower(m, x, y, z) {
+  m.pole("#6f8f45", x, y + 0.08, z, 0.015, 0.16, 0.015);
+  m.oval("#fafaf2", x, y + 0.17, z, 0.06, 0.02, 0.06);
+  m.oval("#f2c230", x, y + 0.19, z, 0.02, 0.015, 0.02);
+}
+const sand = ["#e3c58e", "#efd6a3", "#d6b67c"];
+function dune(m) {
+  m.oval(sand[2], 0, 0.04, 0, 1.6, 0.26, 0.8);
+  m.oval(sand[0], 0.1, 0.12, -0.1, 1.35, 0.3, 0.55, 0, 0.15, 0);
+  m.block(sand[1], 0.1, 0.4, -0.12, 2.1, 0.05, 0.1, 0, 0.15, 0);
+  m.oval(sand[1], 0.1, 0.3, -0.3, 1.1, 0.18, 0.3, 0, 0.15, 0);
+}
+function datePalm(m) {
+  let x = 0,
+    y = 0;
+  for (let i = 0; i < 9; i++) {
+    const lean = 0.06 + i * 0.012;
+    m.pole(i % 2 ? "#8a6a45" : "#7a5b3a", x, y + 0.2, 0, 0.13 - i * 0.004, 0.42, 0.13 - i * 0.004, 0, 0, -lean);
+    x += Math.sin(lean) * 0.42;
+    y += Math.cos(lean) * 0.42;
+  }
+  for (let i = 0; i < 9; i++) {
+    const a = (tau * i) / 9;
+    m.block(i % 2 ? "#6e8b3d" : "#7f9c46", x + Math.cos(a) * 0.62, y - 0.08, Math.sin(a) * 0.62, 1.3, 0.04, 0.22, 0, -a, -0.38);
+  }
+  for (let i = 0; i < 5; i++) m.oval("#a0522d", x + Math.cos(i) * 0.14, y - 0.25, Math.sin(i) * 0.14, 0.08, 0.1, 0.08);
+}
+const sandstoneTone = ["#c77b4a", "#d18a58", "#b86d3f"];
+function sandstone(m) {
+  for (let i = 0; i < 5; i++) {
+    const w = 0.85 - i * 0.12;
+    m.oval(sandstoneTone[i % 3], (i % 2) * 0.12, 0.18 + i * 0.3, -(i % 3) * 0.05, w, 0.17, w * 0.8);
+  }
+}
+function ripple(m, x, y, z, k) {
+  m.block("#c9a66a", x, y + 0.015, z, 1 + hash(k, 2) * 0.4, 0.03, 0.08, 0, 0.5, 0);
+}
+function dryShrub(m, x, y, z) {
+  for (let i = 0; i < 4; i++) m.oval(i % 2 ? "#9a8a4a" : "#a89a58", x + Math.cos(i * 1.7) * 0.12, y + 0.12, z + Math.sin(i * 1.7) * 0.12, 0.14, 0.12, 0.14);
+}
+function buttressTree(m) {
+  m.add(new THREE.CylinderGeometry(0.22, 0.34, 4.4, 9), "#6b5a45", 0, 2.2, 0);
+  for (let i = 0; i < 4; i++) {
+    const a = (tau * i) / 4 + 0.4;
+    m.block("#5e4e3c", Math.cos(a) * 0.4, 0.45, Math.sin(a) * 0.4, 0.7, 0.9, 0.07, 0, -a, 0);
+  }
+  for (let i = 0; i < 7; i++) {
+    const a = i * 2.4,
+      d = i ? 0.9 : 0;
+    m.oval(i % 2 ? "#2e7d32" : "#3a8a3a", Math.cos(a) * d, 4.5 + (i % 2) * 0.2, Math.sin(a) * d * 0.85, 0.95, 0.5, 0.85);
+  }
+  for (let i = 0; i < 8; i++) {
+    const a = (tau * i) / 8 + 0.2,
+      len = 1.4 + (i % 3) * 0.6;
+    m.pole("#4f8a3a", Math.cos(a) * 1.2, 4.3 - len * 0.5, Math.sin(a) * 1.05, 0.03, len, 0.03);
+  }
+}
+function giantLeaves(m) {
+  m.pole("#6b8f3a", 0, 0.4, 0, 0.1, 0.8, 0.1);
+  for (let i = 0; i < 6; i++) {
+    const a = (tau * i) / 6;
+    m.oval(i % 2 ? "#5da03c" : "#4a8f33", Math.cos(a) * 0.75, 0.75 + (i % 2) * 0.25, Math.sin(a) * 0.75, 0.85, 0.05, 0.34, 0, -a, -0.45);
+  }
+  m.oval("#e4572e", 0.1, 0.95, 0.05, 0.12, 0.14, 0.12);
+}
+function bromeliad(m, x, y, z, k) {
+  fern(m, x, y, z, k, ["#2f6b2a", "#3c7d32", "#285e25"]);
+  if (k % 3 === 0) m.oval("#e4572e", x, y + 0.24, z, 0.07, 0.09, 0.07);
+}
+const snow = ["#f4f7fa", "#e6eef5"];
+function drift(m) {
+  for (const [x, y, z, s, k] of [
+    [0, 0.2, 0, 0.9, 0],
+    [0.6, 0.15, 0.3, 0.6, 1],
+    [-0.5, 0.12, -0.2, 0.55, 1],
+    [0.1, 0.45, -0.05, 0.5, 0],
+  ])
+    m.oval(snow[k], x, y, z, s, s * 0.45, s * 0.8);
+}
+function snowRock(m) {
+  m.add(stone, "#4b5560", 0, 0.45, 0, 0.75, 0.6, 0.65, 0.2, 0.7, 0.1);
+  m.add(stone, "#5b6670", 0.6, 0.25, 0.35, 0.4, 0.32, 0.38, 0.5, 0.3, 0.6);
+  m.oval("#f4f7fa", 0, 0.88, 0, 0.48, 0.12, 0.42);
+}
+function iceBlocks(m) {
+  for (const [x, y, z, s, r] of [
+    [0, 0.4, 0, 0.7, 0.2],
+    [0.55, 0.28, 0.25, 0.5, -0.3],
+    [-0.4, 0.22, 0.3, 0.42, 0.5],
+  ])
+    m.block(r > 0 ? "#bfe3f0" : "#a8d6e8", x, y, z, s, s * 1.1, s * 0.9, r * 0.3, r, r * 0.2);
+}
+function floe(m, x, y, z, k) {
+  const s = 0.3 + hash(k, 4) * 0.25;
+  m.add(stone, "#eef5fa", x, y, z, s, 0.06, s * 0.8, 0, hash(k, 5) * tau, 0);
+}
+
 const biomes = {
+  farm: {
+    ground: { pasto: "#7dbe4e", tierra: "#9a6b43" },
+    stripes: "#66a63c",
+    landmarks: [
+      { make: () => cached("barn", barn), per: 25, scale: 1.7 },
+      { make: () => cached("hay", hayBales), per: 14, scale: 1 },
+    ],
+    fill(m, tile) {
+      if (tile.edge && tile.ground === "pasto" && hash(tile.c, tile.r, 31) < 0.35)
+        sunflower(m, tile.x + (hash(tile.c, tile.r, 32) - 0.5) * 1.2, tile.y, tile.z + (hash(tile.r, tile.c, 33) - 0.5) * 1.2, tile.c * 3 + tile.r);
+    },
+  },
+  forest: {
+    ground: { pasto: "#4f8a3a", tierra: "#8a5a2e" },
+    landmarks: [
+      { make: () => cached("birch", birch), per: 10, scale: 1 },
+      { make: () => cached("moss-log", mossLog), per: 14, scale: 1.3 },
+      { make: () => cached("stump", stump), per: 20, scale: 1.1 },
+      { make: () => cached("moss-boulder", mossBoulder), per: 25, scale: 1 },
+    ],
+    fill(m, tile) {
+      if (tile.ground === "pasto")
+        for (let q = 0; q < 2; q++)
+          if (hash(tile.c, tile.r, q + 40) < 0.7)
+            fern(m, tile.x - 0.6 + hash(tile.c, tile.r, q + 41) * 1.2, tile.y, tile.z - 0.6 + hash(tile.r, tile.c, q + 42) * 1.2, q + tile.c);
+      if (tile.ground === "tierra")
+        for (let q = 0; q < 7; q++)
+          tile.leaf(m, ["#c8742e", "#a85a26", "#d99a3a"][q % 3], q);
+    },
+  },
+  mountain: {
+    ground: { pasto: "#7fa35a", tierra: "#8a8478", roca: "#8c8f94" },
+    landmarks: [
+      { make: () => cached("ledge", ledge), per: 12, scale: 1.1 },
+      { make: () => cached("fir", fir), per: 16, scale: 1 },
+      { make: () => cached("bamboo", bamboo), per: 25, scale: 1 },
+    ],
+    fill(m, tile) {
+      if (tile.ground === "pasto")
+        for (let q = 0; q < 4; q++)
+          if (hash(tile.c, tile.r, q + 50) < 0.5)
+            alpineFlower(m, tile.x - 0.7 + hash(tile.c, tile.r, q + 51) * 1.4, tile.y, tile.z - 0.7 + hash(tile.r, tile.c, q + 52) * 1.4);
+    },
+  },
+  desert: {
+    ground: { arena: "#e3c58e", roca: "#c08a5e", pasto: "#b9a55e", tierra: "#c99a62" },
+    ownGrass: true,
+    landmarks: [
+      { make: () => cached("dune", dune), per: 12, scale: 1.1 },
+      { make: () => cached("date-palm", datePalm), per: 14, scale: 1 },
+      { make: () => cached("sandstone", sandstone), per: 25, scale: 1.1 },
+    ],
+    fill(m, tile) {
+      if (tile.ground === "arena") {
+        for (let q = 0; q < 3; q++) ripple(m, tile.x - 0.4 + q * 0.4, tile.y, tile.z - 0.5 + q * 0.5, tile.c + q * 7 + tile.r);
+        if (hash(tile.c, tile.r, 60) < 0.25) dryShrub(m, tile.x + 0.4, tile.y, tile.z - 0.3);
+      }
+      if (tile.ground === "pasto" && hash(tile.c, tile.r, 61) < 0.6) dryShrub(m, tile.x, tile.y, tile.z);
+    },
+  },
+  jungle: {
+    ground: { pasto: "#3f6e2c", tierra: "#4a3a26", arena: "#6b5a3a" },
+    water: [0.02, 0.12, 0.09, 0.45],
+    landmarks: [
+      { make: () => cached("buttress-tree", buttressTree), per: 12, scale: 1 },
+      { make: () => cached("giant-leaves", giantLeaves), per: 10, scale: 1.1 },
+    ],
+    fill(m, tile) {
+      if (tile.ground !== "pasto") return;
+      for (let q = 0; q < 2; q++)
+        if (hash(tile.c, tile.r, q + 70) < 0.6)
+          bromeliad(m, tile.x - 0.6 + hash(tile.c, tile.r, q + 71) * 1.2, tile.y, tile.z - 0.6 + hash(tile.r, tile.c, q + 72) * 1.2, tile.c * 5 + tile.r + q);
+    },
+  },
+  arctic: {
+    ground: { pasto: "#eef3f7", tierra: "#dfe7ee", roca: "#4b5560", arena: "#bfe3f0" },
+    ownGrass: true,
+    water: [0.015, 0.045, 0.08, 0.8],
+    landmarks: [
+      { make: () => cached("drift", drift), per: 12, scale: 1.1 },
+      { make: () => cached("snow-rock", snowRock), per: 16, scale: 1 },
+      { make: () => cached("ice-blocks", iceBlocks), per: 25, scale: 1 },
+    ],
+    fill(m, tile, near) {
+      if (tile.wet) {
+        if (hash(tile.c, tile.r, 80) < 0.7) floe(m, tile.x + (hash(tile.c, tile.r, 81) - 0.5), near.water, tile.z + (hash(tile.r, tile.c, 82) - 0.5), tile.c * 3 + tile.r);
+        return;
+      }
+      if (tile.ground !== "roca" && hash(tile.c, tile.r, 83) < 0.5) tile.leaf(m, "#ffffff", 0);
+    },
+  },
   savanna: {
     ground: { pasto: "#c9a64c", tierra: "#b8703f", arena: "#d79a5b" },
     ownGrass: true,
@@ -913,7 +1207,7 @@ const biomes = {
   },
   swamp: {
     ground: { pasto: "#7b8c45", tierra: "#5e4a31", arena: "#8a7a52" },
-    murk: 0.85,
+    water: [0.035, 0.075, 0.025, 0.85],
     landmarks: [{ make: () => cached("swamp-tree", swampTree), per: 14, scale: 1, wading: true }],
     fill(m, tile, near) {
       if (tile.wet) {
@@ -935,9 +1229,14 @@ const biomes = {
     },
   },
 };
-export const groundTint = (biome, ground) => biomes[biome]?.ground[ground];
+export function groundTint(biome, ground, c, r) {
+  const sheet = biomes[biome];
+  if (sheet?.stripes && ground === "pasto" && c % 2) return sheet.stripes;
+  return sheet?.ground[ground];
+}
 export const ownGrass = (biome) => !!biomes[biome]?.ownGrass;
-export const murk = (biome) => biomes[biome]?.murk || 0;
+const clearWater = [0, 0, 0, 0];
+export const waterTint = (biome) => biomes[biome]?.water || clearWater;
 
 const around = [
   [1, 0],
@@ -979,6 +1278,10 @@ export function dress(group, corrals, world) {
           shore: shore?.length ? shore : null,
           landNext,
           busy: world.busy(c, r),
+          edge: c === e.c0 || r === e.r0 || c === e.c0 + e.w - 1 || r === e.r0 + e.h - 1,
+          leaf(m, color, q) {
+            m.oval(color, x - 0.75 + hash(c, r, q + 90) * 1.5, this.y + 0.02, z - 0.75 + hash(r, c, q + 91) * 1.5, 0.1, 0.02, 0.07);
+          },
           mixed: around.some(([dc, dr]) => inside(c + dc, r + dr) && world.ground(c + dc, r + dr) !== ground),
           back: c === (toCamX > 0 ? e.c0 : e.c0 + e.w - 1) || r === (toCamZ > 0 ? e.r0 : e.r0 + e.h - 1),
           inward: [c === e.c0 ? 1 : c === e.c0 + e.w - 1 ? -1 : 0, r === e.r0 ? 1 : r === e.r0 + e.h - 1 ? -1 : 0],

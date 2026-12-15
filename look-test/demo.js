@@ -6,7 +6,44 @@ export function demoStore() {
     set: (k, v) => data.set(k, structuredClone(v)),
   };
 }
+function biomeZoo(s) {
+  Object.assign(s, { W: 25, H: 12, money: 20000, fame: 4, tierU: 3 });
+  const pen = (c0, r0, species, floor, items, bio) => {
+    const id = ++s.nid;
+    s.encs.push(bio ? { id, c0, r0, w: 5, h: 5, bio } : { id, c0, r0, w: 5, h: 5 });
+    for (const sp of species) s.anims.push({ sp, enc: id, id: ++s.nid });
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) s.terr[[c0 + i, r0 + j]] = floor(i, j);
+    for (const [t, i, j] of items) s.objs.push({ t, c: c0 + i, r: r0 + j });
+  };
+  for (let c = 0; c < s.W; c++) s.paths[[c, 5]] = "piedra";
+  for (const c of [6, 12, 18]) for (let r = 0; r < s.H; r++) s.paths[[c, r]] = "ladrillo";
+  const care = [
+    ["agua", 3, 4],
+    ["comida", 4, 3],
+  ];
+  pen(1, 0, ["vaca", "oveja", "oveja"], (i, j) => (i === 0 && j > 2 ? "tierra" : "pasto"), care);
+  pen(7, 0, ["ciervo", "ciervo"], (i, j) => (i + j < 3 ? "tierra" : "pasto"), care);
+  pen(13, 0, ["panda"], (i, j) => (i + j < 3 ? "roca" : "pasto"), [...care, ["juguete", 2, 2]]);
+  pen(19, 0, ["camello", "camello"], (i, j) => (i === 4 && j === 0 ? "agua" : i + j > 6 ? "roca" : "arena"), care);
+  pen(1, 6, ["tigre"], (i, j) => (i < 2 && j < 2 ? "agua" : "pasto"), [...care, ["juguete", 2, 3]]);
+  pen(7, 6, ["cebra", "cebra", "cebra"], (i, j) => (i + j > 5 ? "arena" : "pasto"), care);
+  pen(13, 6, ["hipopotamo"], (i, j) => (i + j < 4 ? "agua" : "pasto"), care);
+  pen(19, 6, ["lobo", "lobo"], (i, j) => (i < 2 && j < 2 ? "agua" : i + j > 5 ? "roca" : "pasto"), care, "arctic");
+  for (const [t, c, r] of [
+    ["banco", 6, 4],
+    ["farol", 12, 4],
+    ["banco", 18, 7],
+    ["farol", 6, 7],
+    ["puesto", 12, 7],
+    ["fuente", 0, 5],
+    ["arbol", 11, 4],
+    ["pino", 17, 4],
+  ])
+    s.deco.push({ t, c, r });
+  return s;
+}
 export function demoZoo(s) {
+  if (new URLSearchParams(location.search).get("demo") === "biomes") return biomeZoo(s);
   Object.assign(s, { W: 16, H: 12, money: 8500, fame: 4, tierU: 3 });
   const add = (t, c, r) => s.deco.push({ t, c, r });
   const pen = (c0, r0, w, h, species, floor, items) => {
