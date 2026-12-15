@@ -1,4 +1,5 @@
 import math
+import os
 import sys
 
 import bpy
@@ -39,11 +40,11 @@ scene.render.resolution_y = 700
 
 camera_data = bpy.data.cameras.new("cam")
 camera_data.type = "ORTHO"
-camera_data.ortho_scale = 7.2
+camera_data.ortho_scale = float(os.environ.get("ZOO_SCALE", "7.2"))
 camera = bpy.data.objects.new("cam", camera_data)
 scene.collection.objects.link(camera)
 scene.camera = camera
-target = Vector((0, -0.4, 2.3))
+target = Vector([float(v) for v in os.environ.get("ZOO_TARGET", "0,-0.4,2.3").split(",")])
 views = {"side": (90, 0), "three": (55, 18), "front": (0, 8), "top": (90, 70)}
 for name, (yaw, pitch) in views.items():
     yaw_r, pitch_r = math.radians(yaw), math.radians(pitch)
