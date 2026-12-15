@@ -814,15 +814,15 @@ function hash(c, row, salt = 0) {
 
 const acaciaLeaf = ["#7f9a3e", "#8fa846", "#6f8b36", "#9db352"];
 function acacia(m) {
-  m.add(new THREE.CylinderGeometry(0.09, 0.16, 2.2, 7), "#7a5a3c", 0.1, 1.1, 0, 1, 1, 1, 0, 0, -0.1);
-  for (const s of sides) m.pole("#7a5a3c", 0.25 + s * 0.55, 2.55, s * 0.15, 0.06, 1.4, 0.06, 0, 0, -s * 0.85);
-  m.add(new THREE.CylinderGeometry(1.75, 1.55, 0.22, 11), "#62802f", 0.22, 3.05, 0, 1, 1, 0.8);
+  m.add(new THREE.CylinderGeometry(0.1, 0.18, 3.2, 7), "#7a5a3c", 0.1, 1.6, 0, 1, 1, 1, 0, 0, -0.08);
+  for (const s of sides) m.pole("#7a5a3c", 0.22 + s * 0.5, 3.45, s * 0.12, 0.06, 1.3, 0.06, 0, 0, -s * 0.85);
+  m.add(new THREE.CylinderGeometry(1.55, 1.4, 0.22, 11), "#62802f", 0.2, 3.95, 0, 1, 1, 0.8);
   for (let i = 0; i < 7; i++) {
     const a = (tau * i) / 7,
-      w = 0.62 + (i % 3) * 0.1;
-    m.add(new THREE.CylinderGeometry(w, w * 0.92, 0.16, 9), acaciaLeaf[i % 4], 0.22 + Math.cos(a) * 1.05, 3.2 + (i % 2) * 0.05, Math.sin(a) * 0.82);
+      w = 0.55 + (i % 3) * 0.09;
+    m.add(new THREE.CylinderGeometry(w, w * 0.92, 0.16, 9), acaciaLeaf[i % 4], 0.2 + Math.cos(a) * 0.92, 4.1 + (i % 2) * 0.05, Math.sin(a) * 0.72);
   }
-  m.add(new THREE.CylinderGeometry(0.9, 0.85, 0.16, 10), acaciaLeaf[3], 0.22, 3.3, 0, 1, 1, 0.8);
+  m.add(new THREE.CylinderGeometry(0.8, 0.75, 0.16, 10), acaciaLeaf[3], 0.2, 4.2, 0, 1, 1, 0.8);
 }
 const granite = ["#a79a86", "#b9ac96", "#968b79", "#c2b39b"];
 function kopje(m) {
@@ -837,23 +837,21 @@ function kopje(m) {
   for (let i = 0; i < 6; i++) m.block("#d6b45a", -0.9 + i * 0.12, 0.25, 0.75, 0.035, 0.5, 0.035, 0.2, 0, (i - 3) * 0.12);
 }
 function termites(m) {
-  for (let i = 0; i < 6; i++) {
-    const w = 0.62 - i * 0.09;
-    m.oval(i % 2 ? "#b8733f" : "#c6854b", 0, 0.22 + i * 0.27, 0, w, 0.32, w * 0.9);
-  }
-  m.pole("#b0693a", 0.36, 0.7, 0.12, 0.12, 1.1, 0.12, 0, 0, -0.18);
-  m.oval("#b0693a", 0.47, 1.26, 0.12, 0.11, 0.18, 0.11);
-  m.pole("#c07c45", -0.32, 0.48, -0.15, 0.1, 0.8, 0.1, 0, 0, 0.2);
+  m.add(new THREE.CylinderGeometry(0.16, 0.42, 1.9, 7), "#b9703f", 0, 0.95, 0);
+  m.add(new THREE.ConeGeometry(0.16, 0.35, 7), "#b9703f", 0, 2.07, 0);
+  m.add(new THREE.CylinderGeometry(0.09, 0.24, 1.2, 6), "#c47d48", 0.36, 0.6, 0.1, 1, 1, 1, 0, 0, -0.12);
+  m.add(new THREE.CylinderGeometry(0.07, 0.2, 0.85, 6), "#a9653a", -0.3, 0.42, -0.14, 1, 1, 1, 0.1, 0, 0.15);
+  for (let i = 0; i < 4; i++) m.block("#a9653a", 0, 0.35 + i * 0.4, 0, 0.62 - i * 0.12, 0.05, 0.62 - i * 0.12, 0, i * 0.7, 0);
 }
 const straw = ["#e6c86a", "#d6b252", "#c9a045", "#f0d683"];
 function strawTuft(m, x, y, z, k) {
   for (let i = 0; i < 9; i++) {
     const a = (tau * i) / 9 + k * 3,
-      h = 0.55 + hash(i, k * 97) * 0.45;
+      h = 0.4 + hash(i, k * 97) * 0.35;
     m.block(straw[(i + k) % 4], x + Math.cos(a) * 0.1, y + h * 0.45, z + Math.sin(a) * 0.1, 0.08, h, 0.03, Math.sin(a) * 0.4, a, Math.cos(a) * 0.4);
   }
 }
-const swampLeaf = ["#56713f", "#617d46", "#4b6638"];
+const swampLeaf = ["#7d9450", "#8b9f5a", "#6e8746"];
 function swampTree(m) {
   m.add(new THREE.CylinderGeometry(0.16, 0.6, 1, 9), "#6b5a45", 0, 0.5, 0);
   m.add(new THREE.CylinderGeometry(0.1, 0.17, 1.9, 8), "#6b5a45", 0, 1.9, 0);
@@ -870,10 +868,10 @@ function swampTree(m) {
   for (let i = 0; i < 16; i++) {
     const a = (tau * i) / 16,
       len = 0.9 + (i % 3) * 0.35;
-    m.block("#a8b27e", Math.cos(a) * 1.55, 2.75 - len * 0.5, Math.sin(a) * 1.2, 0.07, len, 0.07);
+    m.block("#bcc48e", Math.cos(a) * 1.55, 2.75 - len * 0.5, Math.sin(a) * 1.2, 0.07, len, 0.07);
   }
 }
-const reedGreen = ["#8da05a", "#7b9150", "#a3b263"];
+const reedGreen = ["#a2b562", "#8fa456", "#b9c66f"];
 function reeds(m, x, y, z, k) {
   for (let i = 0; i < 16; i++) {
     const a = hash(i, k, 1) * tau,
@@ -882,7 +880,7 @@ function reeds(m, x, y, z, k) {
       px = x + Math.cos(a) * d,
       pz = z + Math.sin(a) * d;
     m.pole(reedGreen[i % 3], px, y + h * 0.5, pz, 0.035, h, 0.035, (hash(i, k, 4) - 0.5) * 0.25, 0, (hash(i, k, 5) - 0.5) * 0.25);
-    if (i % 3 === 0) m.oval("#6e4a2c", px, y + h + 0.08, pz, 0.05, 0.16, 0.05);
+    if (i % 3 === 0) m.oval("#7d5631", px, y + h + 0.08, pz, 0.05, 0.16, 0.05);
   }
 }
 function lily(m, x, y, z, k) {
@@ -901,20 +899,22 @@ const biomes = {
     ground: { pasto: "#c9a64c", tierra: "#b8703f", arena: "#d79a5b" },
     ownGrass: true,
     landmarks: [
-      { make: () => cached("acacia", acacia), per: 12, scale: 1.05 },
+      { make: () => cached("acacia", acacia), per: 15, scale: 1.05 },
       { make: () => cached("kopje", kopje), per: 22, scale: 1 },
-      { make: () => cached("termites", termites), per: 26, scale: 1.35 },
+      { make: () => cached("termites", termites), per: 26, scale: 1 },
     ],
     fill(m, tile) {
+      if (tile.ground === "tierra" && hash(tile.c, tile.r, 21) < 0.5)
+        strawTuft(m, tile.x - 0.5 + hash(tile.c, tile.r, 22), tile.y, tile.z - 0.5 + hash(tile.r, tile.c, 23), tile.c + tile.r * 11);
       if (tile.ground !== "pasto") return;
-      for (let q = 0; q < 6; q++)
+      for (let q = 0; q < 4; q++)
         strawTuft(m, tile.x - 0.7 + hash(tile.c, tile.r, q) * 1.4, tile.y, tile.z - 0.7 + hash(tile.r, tile.c, q) * 1.4, tile.c * 7 + tile.r * 3 + q);
     },
   },
   swamp: {
-    ground: { pasto: "#647538", tierra: "#5a4630", arena: "#837350" },
+    ground: { pasto: "#7b8c45", tierra: "#5e4a31", arena: "#8a7a52" },
     murk: 0.85,
-    landmarks: [{ make: () => cached("swamp-tree", swampTree), per: 14, scale: 1 }],
+    landmarks: [{ make: () => cached("swamp-tree", swampTree), per: 14, scale: 1, wading: true }],
     fill(m, tile, near) {
       if (tile.wet) {
         for (let q = 0; q < 3; q++)
@@ -975,20 +975,27 @@ export function dress(group, corrals, world) {
           shore: shore?.length ? shore : null,
           landNext,
           busy: world.busy(c, r),
-          edge: c === e.c0 || r === e.r0 || c === e.c0 + e.w - 1 || r === e.r0 + e.h - 1,
+          back: c === e.c0 || r === e.r0,
+          inward: [c === e.c0 ? 1 : 0, r === e.r0 ? 1 : 0],
         });
       }
-    const free = tiles.filter((t) => !t.busy && !t.wet && t.edge).sort((a, b) => hash(a.c, a.r, e.id) - hash(b.c, b.r, e.id));
-    for (const mark of sheet.landmarks)
-      for (let n = Math.max(1, Math.round(tiles.length / mark.per)); n > 0 && free.length; n--) {
-        const t = free.shift(),
-          m = mark.make();
-        m.position.set(t.x + (hash(t.c, t.r, 3) - 0.5) * 0.6, t.y, t.z + (hash(t.c, t.r, 4) - 0.5) * 0.6);
+    const placed = [];
+    sheet.landmarks.forEach((mark, kind) => {
+      const spots = tiles
+        .filter((t) => !t.busy && (!t.wet || mark.wading) && t.back)
+        .sort((a, b) => hash(a.c, a.r, e.id * 31 + kind) - hash(b.c, b.r, e.id * 31 + kind));
+      for (let n = Math.max(1, Math.round(tiles.length / mark.per)); n > 0; n--) {
+        const t = spots.find((s) => !s.busy && placed.every((p) => Math.abs(p.c - s.c) + Math.abs(p.r - s.r) >= 2));
+        if (!t) break;
+        const m = mark.make();
+        m.position.set(t.x + t.inward[0] * 0.5, t.wet ? near.water - 0.25 : t.y, t.z + t.inward[1] * 0.5);
         m.rotation.y = hash(t.c, t.r, 5) * tau;
-        m.scale.setScalar(mark.scale * (0.9 + hash(t.c, t.r, 6) * 0.2));
+        m.scale.setScalar(mark.scale * (0.92 + hash(t.c, t.r, 6) * 0.12));
         t.busy = true;
+        placed.push(t);
         group.add(m);
       }
+    });
     const fill = new Model();
     for (const t of tiles) if (!t.busy) sheet.fill(fill, t, near);
     if (fill.p.length) {
