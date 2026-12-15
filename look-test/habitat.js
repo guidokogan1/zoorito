@@ -814,15 +814,15 @@ function hash(c, row, salt = 0) {
 
 const acaciaLeaf = ["#7f9a3e", "#8fa846", "#6f8b36", "#9db352"];
 function acacia(m) {
-  m.add(new THREE.CylinderGeometry(0.1, 0.18, 3.2, 7), "#7a5a3c", 0.1, 1.6, 0, 1, 1, 1, 0, 0, -0.08);
-  for (const s of sides) m.pole("#7a5a3c", 0.22 + s * 0.5, 3.45, s * 0.12, 0.06, 1.3, 0.06, 0, 0, -s * 0.85);
-  m.add(new THREE.CylinderGeometry(1.55, 1.4, 0.22, 11), "#62802f", 0.2, 3.95, 0, 1, 1, 0.8);
+  m.add(new THREE.CylinderGeometry(0.1, 0.18, 3.6, 7), "#7a5a3c", 0.1, 1.8, 0, 1, 1, 1, 0, 0, -0.08);
+  for (const s of sides) m.pole("#7a5a3c", 0.22 + s * 0.5, 3.85, s * 0.12, 0.06, 1.3, 0.06, 0, 0, -s * 0.85);
+  m.add(new THREE.CylinderGeometry(1.55, 1.4, 0.22, 11), "#62802f", 0.2, 4.35, 0, 1, 1, 0.8);
   for (let i = 0; i < 7; i++) {
     const a = (tau * i) / 7,
       w = 0.55 + (i % 3) * 0.09;
-    m.add(new THREE.CylinderGeometry(w, w * 0.92, 0.16, 9), acaciaLeaf[i % 4], 0.2 + Math.cos(a) * 0.92, 4.1 + (i % 2) * 0.05, Math.sin(a) * 0.72);
+    m.add(new THREE.CylinderGeometry(w, w * 0.92, 0.16, 9), acaciaLeaf[i % 4], 0.2 + Math.cos(a) * 0.92, 4.5 + (i % 2) * 0.05, Math.sin(a) * 0.72);
   }
-  m.add(new THREE.CylinderGeometry(0.8, 0.75, 0.16, 10), acaciaLeaf[3], 0.2, 4.2, 0, 1, 1, 0.8);
+  m.add(new THREE.CylinderGeometry(0.8, 0.75, 0.16, 10), acaciaLeaf[3], 0.2, 4.6, 0, 1, 1, 0.8);
 }
 const granite = ["#a79a86", "#b9ac96", "#968b79", "#c2b39b"];
 function kopje(m) {
@@ -904,10 +904,10 @@ const biomes = {
       { make: () => cached("termites", termites), per: 26, scale: 1 },
     ],
     fill(m, tile) {
-      if (tile.ground === "tierra" && hash(tile.c, tile.r, 21) < 0.5)
+      if (tile.ground === "tierra" && hash(tile.c, tile.r, 21) < (tile.mixed ? 0.9 : 0.5))
         strawTuft(m, tile.x - 0.5 + hash(tile.c, tile.r, 22), tile.y, tile.z - 0.5 + hash(tile.r, tile.c, 23), tile.c + tile.r * 11);
       if (tile.ground !== "pasto") return;
-      for (let q = 0; q < 4; q++)
+      for (let q = 0; q < (tile.mixed ? 2 : 4); q++)
         strawTuft(m, tile.x - 0.7 + hash(tile.c, tile.r, q) * 1.4, tile.y, tile.z - 0.7 + hash(tile.r, tile.c, q) * 1.4, tile.c * 7 + tile.r * 3 + q);
     },
   },
@@ -975,8 +975,9 @@ export function dress(group, corrals, world) {
           shore: shore?.length ? shore : null,
           landNext,
           busy: world.busy(c, r),
+          mixed: around.some(([dc, dr]) => inside(c + dc, r + dr) && world.ground(c + dc, r + dr) !== ground),
           back: c === e.c0 || r === e.r0,
-          inward: [c === e.c0 ? 1 : 0, r === e.r0 ? 1 : 0],
+          inward: [c === e.c0 ? 1 : c === e.c0 + e.w - 1 ? -1 : 0, r === e.r0 ? 1 : r === e.r0 + e.h - 1 ? -1 : 0],
         });
       }
     const placed = [];
@@ -988,7 +989,7 @@ export function dress(group, corrals, world) {
         const t = spots.find((s) => !s.busy && placed.every((p) => Math.abs(p.c - s.c) + Math.abs(p.r - s.r) >= 2));
         if (!t) break;
         const m = mark.make();
-        m.position.set(t.x + t.inward[0] * 0.5, t.wet ? near.water - 0.25 : t.y, t.z + t.inward[1] * 0.5);
+        m.position.set(t.x + t.inward[0] * 0.75, t.wet ? near.water - 0.25 : t.y, t.z + t.inward[1] * 0.75);
         m.rotation.y = hash(t.c, t.r, 5) * tau;
         m.scale.setScalar(mark.scale * (0.92 + hash(t.c, t.r, 6) * 0.12));
         t.busy = true;
