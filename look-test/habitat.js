@@ -1123,7 +1123,8 @@ const rims = {
     m.pole(hay[(k + 1) % 2], x, y + 0.2, z, 0.16, 0.38, 0.16, Math.PI / 2, turn, 0);
   },
   forest(m, x, y, z, turn, k) {
-    fern(m, x, y, z, k);
+    m.pole(["#6b4a2e", "#5c3f27"][k % 2], x, y + 0.13, z, 0.15, 0.62, 0.15, Math.PI / 2, turn, 0);
+    m.oval("#8fae46", x, y + 0.25, z, 0.22, 0.06, 0.12, 0, turn, 0);
   },
   mountain(m, x, y, z, turn, k) {
     m.add(stone, ["#6f7378", "#8c8f94"][k % 2], x, y + 0.14, z, 0.3, 0.24, 0.26, k, turn, 0.2);
@@ -1134,14 +1135,16 @@ const rims = {
     m.oval("#d6ad72", x, y + 0.08, z, 0.36, 0.36, 0.22, 0, turn, 0);
   },
   swamp(m, x, y, z, turn, k) {
-    reeds(m, x, y, z, k);
+    m.oval("#4e3f2b", x, y, z, 0.46, 0.34, 0.32, 0, turn, 0);
+    m.oval(["#6a5636", "#5f4d31"][k % 2], x, y + 0.07, z, 0.36, 0.28, 0.24, 0, turn, 0);
   },
   jungle(m, x, y, z, turn, k) {
-    if (k % 2) bromeliad(m, x, y, z, k);
-    else fern(m, x, y, z, k, ["#2f6b2a", "#3c7d32", "#285e25"]);
+    m.add(stone, ["#8a7d5e", "#7b7055"][k % 2], x, y + 0.13, z, 0.32, 0.24, 0.26, k, turn, 0.2);
+    m.oval("#6fb43a", x, y + 0.26, z, 0.22, 0.07, 0.18, 0, turn, 0);
   },
   savanna(m, x, y, z, turn, k) {
-    for (let i = 0; i < 5; i++) m.block(i % 2 ? "#e8cf6a" : "#d9b84f", x + (i - 2) * 0.07, y + 0.3, z + ((i * 3) % 5 - 2) * 0.05, 0.03, 0.6, 0.03, (i - 2) * 0.12, k, 0);
+    m.oval("#9c5530", x, y, z, 0.46, 0.4, 0.32, 0, turn, 0);
+    m.oval(["#b8703f", "#ad6638"][k % 2], x, y + 0.08, z, 0.36, 0.34, 0.24, 0, turn, 0);
   },
   arctic(m, x, y, z, turn) {
     m.oval("#b9c8d6", x, y, z, 0.42, 0.34, 0.3, 0, turn, 0);
@@ -1396,7 +1399,7 @@ export function dress(group, corrals, world) {
     const rim = rims[biome];
     if (rim)
       for (const t of tiles) {
-        if (t.held || t.wet || !t.back) continue;
+        if (t.held || (t.wet && biome !== "swamp") || !t.back) continue;
         const outs = [];
         if (t.c === (toCamX > 0 ? e.c0 : e.c0 + e.w - 1)) outs.push([toCamX > 0 ? -1 : 1, 0]);
         if (t.r === (toCamZ > 0 ? e.r0 : e.r0 + e.h - 1)) outs.push([0, toCamZ > 0 ? -1 : 1]);
@@ -1409,7 +1412,7 @@ export function dress(group, corrals, world) {
               z = t.z + oz * 0.72 + az * along;
             if (spots.some(([px, pz]) => Math.hypot(px - x, pz - z) < 0.4)) continue;
             spots.push([x, z]);
-            rim(fill, x, t.y, z, Math.atan2(-az, ax), t.c * 17 + t.r * 5 + q + ox + oz * 2 + 9);
+            rim(fill, x, t.wet ? near.water - 0.08 : t.y, z, Math.atan2(-az, ax), t.c * 17 + t.r * 5 + q + ox + oz * 2 + 9);
           }
         }
       }
