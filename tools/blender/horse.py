@@ -2,6 +2,7 @@ import math
 import os
 import sys
 
+import bmesh
 import bpy
 from mathutils import Vector
 
@@ -13,27 +14,31 @@ SOURCE = os.path.join(ROOT, "look-test", "m", "Horse.glb")
 TARGET = os.environ.get("ZOO_OUT", os.path.join(ROOT, "look-test", "m", "HorseV2.glb"))
 BODY_TRIS = int(os.environ.get("ZOO_TRIS", "6000"))
 
-COAT = Vector((0.196, 0.089, 0.032))
-COAT_DARK = Vector((0.111, 0.052, 0.021))
-COAT_LIGHT = Vector((0.326, 0.145, 0.05))
-POINTS = Vector((0.036, 0.026, 0.02))
-HOOF = Vector((0.15, 0.14, 0.13))
-MUZZLE = Vector((0.03, 0.022, 0.016))
-HAIR = Vector((0.018, 0.014, 0.012))
+COAT = Vector((0.34, 0.12, 0.035))
+COAT_DARK = Vector((0.2, 0.068, 0.02))
+COAT_LIGHT = Vector((0.5, 0.2, 0.06))
+POINTS = Vector((0.16, 0.055, 0.017))
+HOOF = Vector((0.045, 0.045, 0.05))
+MUZZLE = Vector((0.07, 0.05, 0.045))
+NOSTRIL = Vector((0.012, 0.008, 0.007))
+EAR_INNER = Vector((0.55, 0.2, 0.05))
+GLINT = Vector((1.0, 1.0, 1.0))
+HAIR = Vector((0.085, 0.033, 0.014))
+HAIR_LIGHT = Vector((0.16, 0.07, 0.03))
 EYE = Vector((0.008, 0.006, 0.005))
 
 POLL = Vector((0, -2.5, 4.12))
-MUZZLE_TIP = Vector((0, -3.38, 3.28))
+MUZZLE_TIP = Vector((0, -3.3, 3.36))
 HEAD_AXIS = MUZZLE_TIP - POLL
 FACE = Vector((0, -0.69, 0.723))
 
 
 NECK = [
-    (0, -1.38, 2.66, 0.46, 0.7, 0.25, 0.02),
-    (0, -1.74, 3.06, 0.38, 0.54, 0.18, 0.04),
-    (0, -2.03, 3.43, 0.3, 0.41, 0.12, 0.05),
-    (0, -2.26, 3.76, 0.25, 0.32, 0.1, 0.04),
-    (0, -2.42, 3.99, 0.22, 0.25, 0.05, 0.02),
+    (0, -1.38, 2.66, 0.5, 0.75, 0.25, 0.02),
+    (0, -1.74, 3.06, 0.42, 0.59, 0.18, 0.04),
+    (0, -2.03, 3.43, 0.34, 0.46, 0.12, 0.05),
+    (0, -2.26, 3.76, 0.29, 0.37, 0.1, 0.04),
+    (0, -2.42, 3.99, 0.26, 0.3, 0.05, 0.02),
 ]
 
 
@@ -64,15 +69,15 @@ def body_parts():
     torso = loft(
         "torso",
         [
-            (0, -1.98, 2.52, 0.22, 0.3, 0, 0),
-            (0, -1.84, 2.56, 0.38, 0.52, 0.1, 0),
-            (0, -1.5, 2.64, 0.48, 0.71, 0.3, 0),
-            (0, -1.0, 2.62, 0.54, 0.76, 0.28, 0),
-            (0, -0.4, 2.52, 0.62, 0.62, 0.1, 0),
-            (0, 0.3, 2.52, 0.62, 0.56, 0.05, 0),
-            (0, 0.9, 2.66, 0.57, 0.5, 0.0, 0),
-            (0, 1.3, 2.78, 0.57, 0.49, -0.08, 0),
-            (0, 1.62, 2.74, 0.5, 0.47, -0.08, 0),
+            (0, -1.98, 2.52, 0.26, 0.35, 0, 0),
+            (0, -1.84, 2.56, 0.42, 0.57, 0.1, 0),
+            (0, -1.5, 2.64, 0.58, 0.83, 0.3, 0),
+            (0, -1, 2.62, 0.64, 0.88, 0.28, 0),
+            (0, -0.4, 2.52, 0.72, 0.74, 0.1, 0),
+            (0, 0.3, 2.52, 0.68, 0.63, 0.05, 0),
+            (0, 0.9, 2.66, 0.63, 0.57, 0, 0),
+            (0, 1.3, 2.78, 0.63, 0.56, -0.08, 0),
+            (0, 1.62, 2.74, 0.56, 0.54, -0.08, 0),
             (0, 1.84, 2.72, 0.32, 0.33, 0, 0),
             (0, 1.94, 2.74, 0.12, 0.14, 0, 0),
         ],
@@ -84,21 +89,21 @@ def body_parts():
     head = loft(
         "head",
         [
-            head_section(-0.06, 0.17, 0.21, 0),
-            head_section(0.12, 0.26, 0.31, -0.11),
-            head_section(0.28, 0.27, 0.29, -0.06),
-            head_section(0.45, 0.21, 0.23, -0.02),
-            head_section(0.65, 0.17, 0.195, -0.01),
-            head_section(0.85, 0.17, 0.185, -0.01),
-            head_section(0.96, 0.18, 0.19, -0.02),
-            head_section(1.04, 0.11, 0.11, -0.03),
+            head_section(-0.08, 0.2, 0.276, 0.02),
+            head_section(0.1, 0.3, 0.391, -0.08),
+            head_section(0.28, 0.31, 0.368, -0.04),
+            head_section(0.48, 0.23, 0.287, -0.01),
+            head_section(0.68, 0.2, 0.253, 0),
+            head_section(0.86, 0.22, 0.276, -0.01),
+            head_section(0.98, 0.21, 0.253, -0.02),
+            head_section(1.06, 0.12, 0.12, -0.03),
         ],
         sides=28,
     )
     parts = [torso, neck, head]
     jowl = ellipsoid("jowl.L", head_point(0.15, -0.16, 0.15), (0.12, 0.24, 0.24))
-    brow = ellipsoid("brow.L", head_point(0.25, 0.1, 0.22), (0.06, 0.09, 0.045))
-    nostril = ellipsoid("nostril.L", head_point(0.91, 0.08, 0.105), (0.07, 0.09, 0.08))
+    brow = ellipsoid("brow.L", head_point(0.24, 0.12, 0.25), (0.07, 0.11, 0.05))
+    nostril = ellipsoid("nostril.L", head_point(0.93, 0.08, 0.12), (0.07, 0.09, 0.08))
     chin = ellipsoid("chin", head_point(0.95, -0.15, 0.0), (0.1, 0.1, 0.075))
     shoulder = ellipsoid("shoulder.L", (0.3, -1.5, 2.85), (0.13, 0.27, 0.52), rotation=(math.radians(-28), 0, 0))
     hip = ellipsoid("hip.L", (0.3, 1.32, 2.75), (0.2, 0.46, 0.46), rotation=(math.radians(15), 0, 0))
@@ -109,14 +114,14 @@ def body_parts():
             (0.32, -1.45, 2.0, 0.2, 0.27),
             (0.34, -1.44, 1.78, 0.17, 0.21),
             (0.33, -1.43, 1.5, 0.14, 0.16),
-            (0.32, -1.43, 1.1, 0.115, 0.125),
-            (0.32, -1.43, 0.9, 0.085, 0.1),
-            (0.32, -1.43, 0.58, 0.085, 0.1),
+            (0.32, -1.43, 1.1, 0.135, 0.15),
+            (0.32, -1.43, 0.9, 0.1, 0.115),
+            (0.32, -1.43, 0.58, 0.1, 0.115),
             (0.32, -1.43, 0.45, 0.11, 0.14),
             (0.32, -1.45, 0.31, 0.08, 0.09),
             (0.32, -1.47, 0.2, 0.1, 0.12),
-            (0.32, -1.49, 0.04, 0.13, 0.16),
-            (0.32, -1.49, 0.0, 0.12, 0.15),
+            (0.32, -1.49, 0.04, 0.15, 0.18),
+            (0.32, -1.49, 0.0, 0.14, 0.17),
         ],
         sides=20,
     )
@@ -126,14 +131,14 @@ def body_parts():
             (0.36, 1.28, 2.68, 0.3, 0.5),
             (0.36, 1.22, 2.2, 0.25, 0.42),
             (0.35, 1.42, 1.78, 0.15, 0.27),
-            (0.33, 1.78, 1.38, 0.11, 0.16),
-            (0.32, 1.76, 1.15, 0.09, 0.11),
-            (0.32, 1.74, 0.7, 0.085, 0.1),
+            (0.33, 1.78, 1.38, 0.13, 0.18),
+            (0.32, 1.76, 1.15, 0.1, 0.12),
+            (0.32, 1.74, 0.7, 0.1, 0.115),
             (0.32, 1.73, 0.46, 0.11, 0.14),
             (0.32, 1.71, 0.31, 0.08, 0.09),
             (0.32, 1.69, 0.2, 0.1, 0.12),
-            (0.32, 1.67, 0.04, 0.13, 0.16),
-            (0.32, 1.67, 0.0, 0.12, 0.15),
+            (0.32, 1.67, 0.04, 0.15, 0.18),
+            (0.32, 1.67, 0.0, 0.14, 0.17),
         ],
         sides=20,
     )
@@ -143,54 +148,98 @@ def body_parts():
     return parts
 
 
+def hair_lock(name, points, widths, thickness, lateral):
+    return loft(
+        name,
+        [(p.x, p.y, p.z, w, thickness) for p, w in zip(points, widths)],
+        sides=8,
+        steps=3,
+        lateral=lateral,
+    )
+
+
+def mane_locks():
+    ridge = crest(-0.02)
+    path = [Vector(p) for p in ridge[1:]] + [Vector((0, -2.46, 4.24))]
+    locks = []
+    count = 15
+    for i in range(count):
+        f = i / (count - 1) * (len(path) - 1)
+        k = min(int(f), len(path) - 2)
+        base = path[k].lerp(path[k + 1], f - k)
+        back = (path[k] - path[k + 1]).normalized()
+        up = Vector((1, 0, 0)).cross(back).normalized()
+        if up.z < 0:
+            up = -up
+        side = Vector((1 if i % 3 == 0 else -1, 0, 0))
+        length = 1.3 + 0.3 * math.sin(i * 1.7)
+        points = [
+            base - up * 0.04,
+            base + up * 0.07 + side * 0.03 + back * 0.02,
+            base + up * 0.06 + side * 0.13 * length + back * 0.07,
+            base - up * 0.06 + side * 0.2 * length + back * 0.11,
+            base - up * 0.2 * length + side * 0.22 * length + back * 0.12,
+        ]
+        locks.append(hair_lock(f"mane{i}", points, (0.12, 0.13, 0.11, 0.08, 0.02), 0.05, back))
+    for i, dx in enumerate((-0.05, 0.05)):
+        start = Vector((dx * 0.5, -2.5, 4.27))
+        points = [start, start + Vector((dx, -0.08, -0.06)), start + Vector((dx * 1.4, -0.14, -0.2)), start + Vector((dx * 1.6, -0.17, -0.3))]
+        locks.append(hair_lock(f"forelock{i}", points, (0.06, 0.065, 0.05, 0.012), 0.025, Vector((1, 0, 0))))
+    return locks
+
+
+def tail_locks():
+    spine = [Vector(p) for p in ((0, 1.55, 3.0), (0, 1.82, 3.1), (0, 2.0, 3.06), (0, 2.12, 2.85), (0, 2.16, 2.5), (0, 2.14, 2.1), (0, 2.1, 1.7), (0, 2.05, 1.32))]
+    locks = []
+    for i, (dx, reach) in enumerate(((-0.07, 1.0), (0.07, 0.92), (0.0, 0.85), (-0.03, 0.75), (0.05, 0.7))):
+        points = []
+        for j, p in enumerate(spine):
+            t = j / (len(spine) - 1)
+            if t > reach:
+                break
+            fan = dx * (0.3 + 1.6 * t) + 0.03 * math.sin(t * 5 + i)
+            points.append(p + Vector((fan, 0.04 * t * (i % 2), 0)))
+        widths = [0.07 + 0.06 * math.sin(math.pi * min(1, j / max(1, len(points) - 1)) * 0.9) for j in range(len(points))]
+        widths[-1] = 0.015
+        locks.append(hair_lock(f"tail{i}", points, [w * 1.4 for w in widths], 0.08, Vector((1, 0, 0))))
+    return locks
+
+
+def eye_parts():
+    center = head_point(0.27, 0.06, 0.29)
+    ball = ellipsoid("eye.L", center, (0.07, 0.11, 0.105), segments=16, rings=10)
+    glint = ellipsoid("glint.L", center + Vector((0.065, -0.04, 0.045)), (0.014, 0.026, 0.026), segments=8, rings=6)
+    lid = ellipsoid("lid.L", center + Vector((0.005, 0, 0.014)), (0.08, 0.124, 0.118), segments=16, rings=10)
+    bm = bmesh.new()
+    bm.from_mesh(lid.data)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < center.z + 0.012], context="VERTS")
+    bm.to_mesh(lid.data)
+    bm.free()
+    nostril = ellipsoid("nostrilhole.L", head_point(0.97, 0.06, 0.13), (0.035, 0.05, 0.04), segments=10, rings=6)
+    return ball, glint, lid, nostril
+
+
 def accessory_parts():
     ear = loft(
         "ear.L",
         [
-            (0.12, -2.5, 4.14, 0.1, 0.07),
-            (0.14, -2.53, 4.3, 0.105, 0.065),
-            (0.17, -2.57, 4.48, 0.065, 0.04),
-            (0.19, -2.6, 4.6, 0.01, 0.01),
-        ],
-        sides=10,
-        steps=3,
-    )
-    eye = ellipsoid("eye.L", head_point(0.27, 0.05, 0.245), (0.04, 0.06, 0.05), segments=12, rings=8)
-    ridge = crest(-0.05)
-    mane = loft(
-        "mane",
-        [(-0.03, p.y, p.z, w, h) for p, w, h in zip(ridge[1:], (0.07, 0.075, 0.07, 0.05), (0.12, 0.14, 0.12, 0.08))]
-        + [(-0.02, -2.46, 4.22, 0.05, 0.07)],
-        sides=10,
-        steps=4,
-    )
-    forelock = loft(
-        "forelock",
-        [(0, -2.5, 4.26, 0.07, 0.035), (0, -2.6, 4.14, 0.075, 0.035), (0, -2.68, 4.02, 0.05, 0.025)],
-        sides=10,
-        steps=3,
-    )
-    tail = loft(
-        "tail",
-        [
-            (0, 1.55, 3.0, 0.1, 0.1),
-            (0, 1.8, 3.08, 0.09, 0.09),
-            (0, 1.96, 3.1, 0.09, 0.09),
-            (0, 2.1, 2.92, 0.11, 0.1),
-            (0, 2.15, 2.58, 0.13, 0.11),
-            (0, 2.13, 2.15, 0.15, 0.12),
-            (0, 2.1, 1.75, 0.15, 0.12),
-            (0, 2.06, 1.38, 0.12, 0.1),
-            (0, 2.03, 1.12, 0.04, 0.04),
+            (0.13, -2.5, 4.12, 0.11, 0.07),
+            (0.15, -2.53, 4.3, 0.12, 0.07),
+            (0.18, -2.57, 4.48, 0.075, 0.05),
+            (0.2, -2.6, 4.62, 0.012, 0.012),
         ],
         sides=12,
         steps=3,
     )
+    ball, glint, lid, nostril = eye_parts()
+    face = []
+    for piece, color in ((ball, EYE), (glint, GLINT), (lid, None), (nostril, NOSTRIL)):
+        face += [(piece, color), (mirror_x(piece), color)]
     return {
-        "ears": [ear, mirror_x(ear)],
-        "eyes": [eye, mirror_x(eye)],
-        "mane": [mane, forelock],
-        "tail": [tail],
+        "ears": [(ear, None), (mirror_x(ear), None)],
+        "face": face,
+        "mane": [(lock, HAIR if i % 2 else HAIR_LIGHT) for i, lock in enumerate(mane_locks())],
+        "tail": [(lock, HAIR if i % 2 else HAIR_LIGHT) for i, lock in enumerate(tail_locks())],
     }
 
 
@@ -204,7 +253,7 @@ def head_t(co):
     return rel.dot(HEAD_AXIS) / HEAD_AXIS.length_squared
 
 
-def coat_color(co):
+def coat_color(co, normal=None):
     color = COAT.copy()
     on_head = co.y < -2.3 and co.z > 3.1
     color = color.lerp(COAT_DARK, 0.45 * smoothstep(2.95, 3.35, co.z) * (0 if on_head else 1))
@@ -226,7 +275,7 @@ def coat_color(co):
 def paint(obj, rule):
     attribute = obj.data.color_attributes.new("Col", "BYTE_COLOR", "POINT")
     for i, v in enumerate(obj.data.vertices):
-        c = rule(v.co)
+        c = rule(v.co, v.normal)
         attribute.data[i].color = (c.x, c.y, c.z, 1.0)
 
 
@@ -313,22 +362,20 @@ def main():
     bpy.ops.object.parent_set(type="ARMATURE_AUTO")
     tidy_weights(body)
 
-    extras = accessory_parts()
-    colors = {"eyes": EYE, "mane": HAIR, "tail": HAIR}
     pieces = []
-    for kind, objects in extras.items():
-        for obj in objects:
+    for kind, entries in accessory_parts().items():
+        for obj, color in entries:
             if kind == "ears":
                 side = "L" if obj.name.endswith(".L") else "R"
-                names = ["Head"] + [f"Ear{i}.{side}" for i in range(1, 5)]
-                paint(obj, lambda co: COAT.lerp(HAIR, smoothstep(4.35, 4.55, co.z)))
-                nearest_bone_weights(obj, arm, names)
+                paint(obj, lambda co, n: EAR_INNER.lerp(COAT_DARK, smoothstep(4.45, 4.62, co.z)) if n.y < -0.35 else COAT.lerp(COAT_DARK, smoothstep(4.4, 4.62, co.z)))
+                nearest_bone_weights(obj, arm, ["Head"] + [f"Ear{i}.{side}" for i in range(1, 5)])
+                pieces.append(obj)
+                continue
+            paint(obj, (lambda co, n: COAT) if color is None else (lambda co, n, c=color: c))
+            if kind == "tail":
+                nearest_bone_weights(obj, arm, ["Back"] + [f"Tail{i}" for i in range(1, 8)])
             else:
-                paint(obj, lambda co, c=colors[kind]: c)
-                if kind == "tail":
-                    nearest_bone_weights(obj, arm, ["Back"] + [f"Tail{i}" for i in range(1, 8)])
-                else:
-                    inherit_weights(obj, body)
+                inherit_weights(obj, body)
             pieces.append(obj)
     for b in skipped:
         b.use_deform = True
