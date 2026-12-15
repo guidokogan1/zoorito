@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader, SkeletonUtils } from "./lib/addons.js";
 import { groom, finish } from "./finish.js";
+import { ager, babyStage, STAGES } from "./ager.js";
 
 export const rigs = {
   caballo: ["Horse", "Caballo", "granja"],
@@ -12,10 +13,10 @@ export const rigs = {
   lobo: ["Wolf", "Lobo", "bosque"],
 };
 const AGES = {
-  cria: { size: 0.57, head: 1.32, neck: 0.86, tail: 0.6, tone: [-0.05, 0.05] },
-  joven: { size: 0.8, head: 1.13, neck: 0.94, tail: 0.85, tone: [-0.02, 0.025] },
-  adulto: { size: 1, head: 1, neck: 1, tail: 1, tone: [0, 0] },
-  viejo: { size: 0.98, head: 1, neck: 1, tail: 0.92, tone: [-0.1, 0.035], droop: 0.16 },
+  cria: { size: 0.57, tone: [-0.05, 0.05] },
+  joven: { size: 0.8, tone: [-0.02, 0.025] },
+  adulto: { size: 1, tone: [0, 0] },
+  viejo: { size: 0.98, tone: [-0.1, 0.035] },
 };
 const params = new URLSearchParams(location.search);
 const cache = new Map(),
@@ -38,20 +39,9 @@ export function preload(id) {
     );
   return cache.get(id);
 }
-function ager(model, stage) {
-  const bone = (name) => model.getObjectByName(name);
-  const neck = bone("Neck1"),
-    head = bone("Head"),
-    tail = bone("Tail1");
-  return () => {
-    neck?.scale.setScalar(stage.neck);
-    head?.scale.setScalar(stage.head / stage.neck);
-    tail?.scale.setScalar(stage.tail);
-    if (stage.droop) neck?.rotateX(stage.droop);
-  };
-}
-export function rigged(asset, seed, baby, age = params.get("edad")) {
-  const stage = AGES[baby ? "cria" : age] || AGES.adulto;
+export function rigged(asset, seed, baby, age = params.get("edad"), species) {
+  const key = baby ? "cria" : AGES[age] ? age : "adulto";
+  const stage = AGES[key];
   const model = SkeletonUtils.clone(asset.scene),
     root = new THREE.Group();
   root.add(model);
@@ -63,7 +53,7 @@ export function rigged(asset, seed, baby, age = params.get("edad")) {
     eat = clip("Eating");
   let current = idle;
   idle.play();
-  const pose = ager(model, stage);
+  const pose = ager(model, key === "cria" ? babyStage(species) : STAGES[key]);
   mixer.update((seed % 11) * 0.13);
   pose();
   const box = new THREE.Box3().setFromObject(root, true);

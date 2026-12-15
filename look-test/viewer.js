@@ -7,7 +7,7 @@ for (const [id, [, n, hab]] of Object.entries(rigs)) SPEC[id] = { n, hab };
 const ORDER = [...order, ...Object.keys(rigs)],
   assets = {};
 const create = (sp, seed, baby = false, detail = false) =>
-  rigs[sp] ? rigged(assets[sp], seed, baby) : buildAnimal(sp, seed, baby, detail);
+  rigs[sp] ? rigged(assets[sp], seed, baby, undefined, sp) : buildAnimal(sp, seed, baby, detail);
 function dispose(model) {
   if (!model.userData.update) return release(model);
   model.traverse((o) => {

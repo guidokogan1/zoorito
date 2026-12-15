@@ -875,6 +875,7 @@ import {groom} from './finish.js';
 import * as habitat from './habitat.js';
 import * as GEN from './animals.js';
 import {GLTFLoader, SkeletonUtils} from './lib/addons.js';
+import {ager,babyStage} from './ager.js';
 {
 const $=id=>document.getElementById(id);
 const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -1314,7 +1315,7 @@ const jab=n.startsWith('Attack')&&a.time<.9?Math.sin(a.time/.9*Math.PI):0;
 body.position.x=jab*.25;if(jab){U.nb.rotation.z-=jab*.55;U.flex?.(U.nb.rotation.z)}
 if(n==='Idle_HitReact1')body.rotation.x+=Math.exp(-a.time*3)*Math.sin(a.time*32)*.12;};
 const spawnProc=(a,p)=>{const go=GEN.buildAnimal(SP[a.sp].gen,a.id*7919+13,!!a.baby);go.traverse(n=>{if(n.isMesh){n.castShadow=true;n.frustumCulled=false;}});const inner=new THREE.Group();inner.rotation.y=-Math.PI/2;inner.scale.setScalar(p.k);inner.add(go);const root=new THREE.Group();root.add(inner);scene.add(root);const b={id:a.id,sp:a.sp,baby:!!a.baby,root,go,cur:null,plan:null,t:R(0,6),fq:Math.sqrt(3.2/SP[a.sp].size)};b.acts=procActs(b);b.mx={update:dt=>procTick(b,dt)};beasts.push(b);playB(b,'Idle');return b;};
-const spawnBeast=a=>{const p=protos[a.sp];if(!p)return null;if(p.gen)return spawnProc(a,p);const o=SkeletonUtils.clone(p.scene);o.scale.setScalar(p.k*(a.baby?.55:1));o.traverse(n=>{if(n.isMesh){n.castShadow=true;n.frustumCulled=false;}});const root=new THREE.Group();root.add(o);scene.add(root);const mx=new THREE.AnimationMixer(o);const acts={};for(const c of p.anims)acts[c.name]=mx.clipAction(c);const b={id:a.id,sp:a.sp,baby:!!a.baby,root,mx,acts,cur:null,plan:null,t:R(0,6)};beasts.push(b);playB(b,'Idle');if(b.cur)b.cur.time=R(0,b.cur.getClip().duration);return b;};
+const spawnBeast=a=>{const p=protos[a.sp];if(!p)return null;if(p.gen)return spawnProc(a,p);const o=SkeletonUtils.clone(p.scene);const stage=a.baby?babyStage(a.sp):null;const pose=stage?ager(o,stage):null;o.scale.setScalar(p.k*(pose?stage.height/pose.height:1));o.traverse(n=>{if(n.isMesh){n.castShadow=true;n.frustumCulled=false;}});const root=new THREE.Group();root.add(o);scene.add(root);const mixer=new THREE.AnimationMixer(o);const mx=pose?{update:dt=>{mixer.update(dt);pose();}}:mixer;const acts={};for(const c of p.anims)acts[c.name]=mixer.clipAction(c);const b={id:a.id,sp:a.sp,baby:!!a.baby,root,mx,acts,cur:null,plan:null,t:R(0,6)};beasts.push(b);playB(b,'Idle');if(b.cur)b.cur.time=R(0,b.cur.getClip().duration);return b;};
 const LOW=['Idle_Headlow','Idle_2_HeadLow'];
 const playB=(b,name,once)=>{let a=b.acts[name];if(!a&&name==='Low')a=b.acts[LOW.find(n=>b.acts[n])];a=a||b.acts.Idle;if(!a)return;if(b.cur===a&&!once)return;if(b.cur&&b.cur!==a)b.cur.fadeOut(.35);a.reset();a.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat);a.clampWhenFinished=!!once;a.fadeIn(.35).play();b.cur=a;};
 const tilesIn=(e,pred)=>{const o=[];for(let c=e.c0;c<e.c0+e.w;c++)for(let r=e.r0;r<e.r0+e.h;r++)if(pred(S.terr[key(c,r)]||'tierra',c,r))o.push([c,r]);return o;};
