@@ -1287,6 +1287,7 @@ export function groundTint(biome, ground, c, r) {
   if (sheet?.stripes && ground === "pasto" && c % 2) return sheet.stripes;
   return sheet?.ground[ground];
 }
+export const groundColor = (biome, ground) => biomes[biome]?.ground[ground];
 export const ownGrass = (biome) => !!biomes[biome]?.ownGrass;
 const clearWater = [0, 0, 0, 0];
 export const waterTint = (biome) => biomes[biome]?.water || clearWater;
