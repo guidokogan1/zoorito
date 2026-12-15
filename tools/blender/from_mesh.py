@@ -17,6 +17,7 @@ TRIS = int(os.environ.get("ZOO_TRIS", "4500"))
 HEIGHT = float(os.environ.get("ZOO_HEIGHT", "4.72"))
 EYE_AT = float(os.environ.get("ZOO_EYE_AT", "0.4"))
 EYE_RADIUS = float(os.environ.get("ZOO_EYE_R", "0.065"))
+MANE_DEPTH = float(os.environ.get("ZOO_MANE_DEPTH", "0.32"))
 HOOF_Z = float(os.environ.get("ZOO_HOOF_Z", "0.05"))
 TAIL_HALF = float(os.environ.get("ZOO_TAIL_HALF", "0.3"))
 TAIL_CUT = float(os.environ.get("ZOO_TAIL_CUT", "0.35"))
@@ -26,10 +27,10 @@ FRONT_FOOT_Y = -1.41
 HIND_FOOT_Y = 1.72
 
 COAT = Vector((0.44, 0.2, 0.11))
-POINTS = Vector((0.12, 0.045, 0.03))
+POINTS = Vector((0.06, 0.024, 0.016))
 HOOF = Vector((0.36, 0.33, 0.4))
 MUZZLE = Vector((0.1, 0.06, 0.055))
-HAIR = Vector((0.1, 0.04, 0.025))
+HAIR = Vector((0.045, 0.018, 0.012))
 EYE = Vector((0.02, 0.014, 0.012))
 GLINT = Vector((0.85, 0.85, 0.85))
 
@@ -136,7 +137,7 @@ def coat_rule(tip, neck, in_tail, eyes):
         if (co - tip).length < 0.42:
             color = color.lerp(MUZZLE, smoothstep(0.42, 0.3, (co - tip).length))
         top = neck.get(round(co.y / 0.08))
-        if top is not None and mane_from < co.y < mane_to and abs(co.x) < 0.16 and co.z > top - 0.22:
+        if top is not None and mane_from < co.y < mane_to and abs(co.x) < 0.16 and co.z > top - MANE_DEPTH:
             color = HAIR.copy()
         if in_tail(co):
             color = HAIR.copy()
