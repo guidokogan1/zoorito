@@ -923,7 +923,10 @@ function windmill(m) {
   m.pole("#5a3a2e", 0, 2.75, 0.45, 0.07, 0.3, 0.07, Math.PI / 2, 0, 0);
   for (let i = 0; i < 4; i++) {
     const a = (tau * i) / 4 + 0.3;
-    m.block(i % 2 ? "#f3ead8" : "#e7dcc4", Math.cos(a) * 0.7, 2.75 + Math.sin(a) * 0.7, 0.62, 1.3, 0.22, 0.03, 0, 0, a);
+    const [cx, cy] = [Math.cos(a), Math.sin(a)];
+    m.block("#4a2f24", cx * 0.95, 2.75 + cy * 0.95, 0.62, 1.9, 0.08, 0.05, 0, 0, a);
+    m.block("#e7dcc4", cx * 1.1 - cy * 0.2, 2.75 + cy * 1.1 + cx * 0.2, 0.6, 1.3, 0.34, 0.03, 0, 0, a);
+    for (const k of [0.6, 1.1, 1.6]) m.block("#4a2f24", cx * k - cy * 0.2, 2.75 + cy * k + cx * 0.2, 0.64, 0.05, 0.36, 0.04, 0, 0, a);
   }
 }
 function sunflower(m, x, y, z, k) {
@@ -1120,7 +1123,7 @@ const biomes = {
     stripes: "#62a23a",
     landmarks: [
       { make: () => cached("barn", barn), per: 25, scale: 1.7, wide: true },
-      { make: () => cached("windmill", windmill), per: 25, scale: 1 },
+      { make: () => cached("windmill", windmill), per: 25, scale: 1, face: true },
       { make: () => cached("hay", hayBales), per: 14, scale: 1 },
     ],
     fill(m, tile) {
@@ -1129,7 +1132,7 @@ const biomes = {
     },
   },
   forest: {
-    ground: { pasto: "#76723a", tierra: "#8a5a2e" },
+    ground: { pasto: "#8a6c38", tierra: "#6e4626" },
     landmarks: [
       { make: () => cached("birch", birch), per: 14, scale: 1 },
       { make: () => cached("moss-log", mossLog), per: 14, scale: 1.3 },
@@ -1181,7 +1184,7 @@ const biomes = {
     water: [0.02, 0.12, 0.09, 0.45],
     landmarks: [
       { make: () => cached("buttress-tree", buttressTree), per: 12, scale: 1 },
-      { make: () => cached("giant-leaves", giantLeaves), per: 10, scale: 1.1, wide: true },
+      { make: () => cached("giant-leaves", giantLeaves), per: 10, scale: 1.1, wide: true, round: true },
     ],
     fill(m, tile) {
       if (tile.ground !== "pasto") return;
@@ -1191,7 +1194,7 @@ const biomes = {
     },
   },
   arctic: {
-    ground: { pasto: "#eef3f7", tierra: "#dfe7ee", roca: "#4b5560", arena: "#bfe3f0" },
+    ground: { pasto: "#eef3f7", tierra: "#dfe7ee", roca: "#a9bccb", arena: "#bfe3f0" },
     ownGrass: true,
     water: [0.015, 0.045, 0.08, 0.8],
     landmarks: [
@@ -1308,37 +1311,53 @@ export function dress(group, corrals, world) {
       }
     const placed = [];
     const room = Math.max(1, Math.floor(tiles.length / 8));
+    const blockable = Math.max(1, Math.floor(tiles.length / 4));
+    let blocked = 0;
     const tileAt = (c, r) => tiles.find((t) => t.c === c && t.r === r);
-    const footprint = (t, mark) =>
-      mark.wide
-        ? [t, tileAt(t.c + t.inward[0], t.r), tileAt(t.c, t.r + t.inward[1]), tileAt(t.c + t.inward[0], t.r + t.inward[1])].filter(
-            (f, i, all) => f && all.indexOf(f) === i,
-          )
-        : [t];
-    sheet.landmarks.forEach((mark, kind) => {
-      const spots = tiles
-        .filter((t) => !t.busy && (!t.wet || mark.wading) && t.back)
-        .sort((a, b) => hash(a.c, a.r, e.id * 31 + kind) - hash(b.c, b.r, e.id * 31 + kind));
-      for (let n = Math.max(1, Math.round(tiles.length / mark.per)); n > 0 && placed.length < room; n--) {
-        const t = spots.find(
-          (s) =>
-            !s.busy &&
-            footprint(s, mark).every((f) => !f.busy && (!f.wet || mark.wading)) &&
-            placed.every((p) => Math.abs(p.c - s.c) + Math.abs(p.r - s.r) >= 2),
-        );
-        if (!t) break;
+    const alongFence = (t) => (t.inward[0] && !t.inward[1] ? [0, 1] : !t.inward[0] && t.inward[1] ? [1, 0] : null);
+    const footprint = (t, mark) => {
+      if (!mark.wide) return [t];
+      const cells = [t, tileAt(t.c + t.inward[0], t.r), tileAt(t.c, t.r + t.inward[1]), tileAt(t.c + t.inward[0], t.r + t.inward[1])];
+      const along = mark.round && alongFence(t);
+      if (along) for (const s of [-1, 1]) cells.push(tileAt(t.c + along[0] * s, t.r + along[1] * s));
+      return cells.filter((f, i, all) => f && all.indexOf(f) === i);
+    };
+    const apart = (cells) => placed.every((p) => p.cells.every((a) => cells.every((b) => Math.abs(a.c - b.c) + Math.abs(a.r - b.r) >= 2)));
+    const wanted = sheet.landmarks.map((mark) => Math.max(1, Math.round(tiles.length / mark.per)));
+    const orders = sheet.landmarks.map((mark, kind) =>
+      tiles
+        .filter((t) => t.back && (!t.wet || mark.wading))
+        .sort((a, b) => hash(a.c, a.r, e.id * 31 + kind) - hash(b.c, b.r, e.id * 31 + kind)),
+    );
+    const place = (mark, kind) => {
+      for (const s of orders[kind]) {
+        if (s.busy) continue;
+        const cells = footprint(s, mark);
+        if (blocked + cells.length > blockable || !cells.every((f) => !f.busy && (!f.wet || mark.wading)) || !apart(cells)) continue;
         const m = mark.make();
-        m.position.set(t.x + t.inward[0] * 0.75, t.wet ? near.water - 0.25 : t.y, t.z + t.inward[1] * 0.75);
-        m.rotation.y = hash(t.c, t.r, 5) * tau;
-        m.scale.setScalar(mark.scale * (0.92 + hash(t.c, t.r, 6) * 0.12));
-        for (const f of footprint(t, mark)) {
+        m.position.set(s.x + s.inward[0] * 0.75, s.wet ? near.water - 0.25 : s.y, s.z + s.inward[1] * 0.75);
+        const flip = hash(s.c, s.r, 5) < 0.5 ? 0 : Math.PI;
+        m.rotation.y = mark.face
+          ? Math.atan2(toCamX, toCamZ)
+          : mark.wide && (s.inward[0] || s.inward[1])
+            ? Math.atan2(-s.inward[1], s.inward[0]) + flip
+            : hash(s.c, s.r, 5) * tau;
+        m.scale.setScalar(mark.scale * (0.92 + hash(s.c, s.r, 6) * 0.12));
+        for (const f of cells) {
           f.busy = true;
           landmarkTiles.add(f.c + "," + f.r);
         }
-        placed.push(t);
+        blocked += cells.length;
+        placed.push({ c: s.c, r: s.r, cells });
         group.add(m);
+        return true;
       }
-    });
+      return false;
+    };
+    for (let round = 0; placed.length < room && wanted.some((w) => w > round); round++)
+      sheet.landmarks.forEach((mark, kind) => {
+        if (round < wanted[kind] && placed.length < room) place(mark, kind);
+      });
     const fill = new Model();
     for (const t of tiles) if (!t.busy) sheet.fill(fill, t, near);
     if (fill.p.length) {

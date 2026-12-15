@@ -36,8 +36,8 @@ function biomeZoo(s) {
     ["farol", 6, 7],
     ["puesto", 12, 7],
     ["fuente", 0, 5],
-    ["arbol", 11, 4],
-    ["pino", 17, 4],
+    ["arbol", 8, 0],
+    ["pino", 14, 0],
   ])
     s.deco.push({ t, c, r });
   return s;
