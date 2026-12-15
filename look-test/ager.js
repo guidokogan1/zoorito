@@ -1,6 +1,5 @@
 import * as THREE from "three";
 
-const shortLegs = new URLSearchParams(location.search).get("patas") === "cortas";
 const FAMILY = {
   caballo: "equid",
   burro: "equid",
@@ -12,7 +11,7 @@ const FAMILY = {
   lobo: "canid",
 };
 const BABY = {
-  equid: { height: 0.62, body: 0.74, legs: shortLegs ? 0.66 : 0.92, neck: 0.78, head: 1.34, tail: 0.5 },
+  equid: { height: 0.62, body: 0.74, legs: 0.92, neck: 0.78, head: 1.34, tail: 0.5 },
   canid: { height: 0.5, body: 0.82, legs: 0.74, neck: 0.85, head: 1.38, tail: 0.6 },
 };
 export const STAGES = {
