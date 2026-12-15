@@ -8,6 +8,7 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.dirname(__file__))
 from rig_kit import nearest_bone_weights, paint, shift_rear, smoothstep, tidy_weights
 from sculpt_kit import apply_modifier, keep_largest, triangles
+from stripes import bake_coat, park_uvs, whiten
 from head_kit import decimate_with_detail, dig_sockets, eye_pieces, reach, stretch_head
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -26,6 +27,7 @@ TAIL_TOP = float(os.environ.get("ZOO_TAIL_TOP", "0.57"))
 LEGS_BELOW = float(os.environ.get("ZOO_LEGS_BELOW", "0.34"))
 TIP_REACH = float(os.environ.get("ZOO_TIP_REACH", "0"))
 HEAD_DETAIL = os.environ.get("ZOO_HEAD") == "1"
+SHEET = os.environ.get("ZOO_SHEET")
 FRONT_FOOT_Y = -1.41
 HIND_FOOT_Y = 1.72
 
@@ -286,15 +288,21 @@ def join(body, pieces):
     bpy.ops.object.join()
 
 
-def material_for(obj):
+def material_for(obj, coat=None):
     material = bpy.data.materials.new("Coat")
     material.use_nodes = True
     nodes = material.node_tree.nodes
     bsdf = nodes["Principled BSDF"]
-    attribute = nodes.new("ShaderNodeVertexColor")
-    attribute.layer_name = "Col"
-    material.node_tree.links.new(attribute.outputs["Color"], bsdf.inputs["Base Color"])
-    bsdf.inputs["Roughness"].default_value = 0.8
+    if coat:
+        texture = nodes.new("ShaderNodeTexImage")
+        texture.image = coat
+        material.node_tree.links.new(texture.outputs["Color"], bsdf.inputs["Base Color"])
+        bsdf.inputs["Roughness"].default_value = 1.0
+    else:
+        attribute = nodes.new("ShaderNodeVertexColor")
+        attribute.layer_name = "Col"
+        material.node_tree.links.new(attribute.outputs["Color"], bsdf.inputs["Base Color"])
+        bsdf.inputs["Roughness"].default_value = 0.8
     obj.data.materials.clear()
     obj.data.materials.append(material)
 
@@ -348,6 +356,10 @@ def main():
     eyes = eye_centers(body, tip)
     print("EYES", [tuple(round(c, 2) for c in e) for e in eyes])
     paint(body, coat_rule(tip, neck, in_tail, eyes))
+    coat = None
+    if SHEET:
+        coat = bake_coat(body, SHEET, os.path.splitext(os.path.basename(TARGET))[0])
+        whiten(body)
 
     skipped = [b for b in arm.data.bones if b.name.startswith(("Pole", "IK", "Ear"))]
     for b in skipped:
@@ -366,11 +378,14 @@ def main():
     print("ORPHANS", isolate_weights(body, arm, mid_y, in_tail))
     if HEAD_DETAIL:
         dig_sockets(body, eyes, EYE_RADIUS)
-        join(body, eye_pieces(eyes, EYE_RADIUS, EYE, GLINT, LID))
+        pieces = eye_pieces(eyes, EYE_RADIUS, EYE, GLINT, LID)
+        for piece in pieces:
+            park_uvs(piece)
+        join(body, pieces)
     else:
         add_eyes(body, eyes)
     body.data.shade_smooth()
-    material_for(body)
+    material_for(body, coat)
 
     for track in arm.animation_data.nla_tracks:
         track.mute = False
@@ -384,6 +399,7 @@ def main():
         export_animation_mode="ACTIONS",
         export_vertex_color="ACTIVE",
         export_yup=True,
+        export_image_format="JPEG" if SHEET else "AUTO",
     )
     if os.environ.get("ZOO_BLEND"):
         bpy.ops.wm.save_as_mainfile(filepath=os.environ["ZOO_BLEND"])

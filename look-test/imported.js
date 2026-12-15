@@ -21,7 +21,10 @@ const AGES = {
 const params = new URLSearchParams(location.search);
 const cache = new Map(),
   loader = new GLTFLoader(),
-  remodeled = params.has("h") ? { caballo: "HorseH" } : params.has("v2") ? { caballo: "HorseV2" } : {};
+  remodeled = {
+    ...(params.has("h") ? { caballo: "HorseH" } : params.has("v2") ? { caballo: "HorseV2" } : {}),
+    ...Object.fromEntries(params.getAll("m").map((pair) => pair.split(":"))),
+  };
 export function preload(id) {
   if (!cache.has(id))
     cache.set(

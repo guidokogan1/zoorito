@@ -28,7 +28,7 @@ for o in scene.objects:
 scene.render.engine = "BLENDER_WORKBENCH"
 shading = scene.display.shading
 shading.light = "STUDIO"
-shading.color_type = "VERTEX" if any(o.type == "MESH" and o.data.color_attributes for o in scene.objects) else "MATERIAL"
+shading.color_type = "TEXTURE" if os.environ.get("ZOO_TEXTURED") else "VERTEX" if any(o.type == "MESH" and o.data.color_attributes for o in scene.objects) else "MATERIAL"
 shading.show_shadows = True
 shading.show_cavity = True
 shading.cavity_type = "WORLD"
