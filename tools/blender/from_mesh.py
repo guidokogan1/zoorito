@@ -379,7 +379,7 @@ def main():
     if HEAD_DETAIL:
         dig_sockets(body, eyes, EYE_RADIUS)
         pieces = eye_pieces(eyes, EYE_RADIUS, EYE, GLINT, LID)
-        for piece in pieces:
+        for piece in pieces if SHEET else []:
             park_uvs(piece)
         join(body, pieces)
     else:
