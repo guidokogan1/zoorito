@@ -1156,7 +1156,7 @@ const biomes = {
     ground: { pasto: "#93cc58", tierra: "#9a6b43" },
     stripes: "#62a23a",
     landmarks: [
-      { make: () => cached("barn", barn), per: 25, scale: 1.7, wide: true },
+      { make: () => cached("barn", barn), per: 25, scale: 1.25, wide: true, corner: true },
       { make: () => cached("windmill", windmill), per: 25, scale: 1, face: true },
       { make: () => cached("hay", hayBales), per: 14, scale: 1 },
     ],
@@ -1303,9 +1303,32 @@ const around = [
 ];
 const landmarkTiles = new Set();
 export const landmarkAt = (c, r) => landmarkTiles.has(c + "," + r);
+// Atenuar sólo los elementos automáticos que quedan entre la cámara y un animal.
+// La cámara ortográfica tiene una pendiente fija de 0,82.
+const cutaway = propMaterial.clone();
+cutaway.transparent = true;
+cutaway.opacity = 0.18;
+cutaway.depthWrite = false;
+export function revealAnimals(group, beasts, azimuth, placingCare) {
+  if (!group.visible) return;
+  const sx = Math.sin(azimuth), sz = Math.cos(azimuth);
+  for (const m of group.children) {
+    const obstacle = m.userData.obstacle;
+    if (!obstacle) continue;
+    const covers = placingCare || beasts.some(({ root }) => {
+      const dx = m.position.x - root.position.x, dz = m.position.z - root.position.z;
+      const depth = dx * sx + dz * sz;
+      const across = Math.abs(dx * sz - dz * sx);
+      return depth >= 0 && across < obstacle.radius + 0.45 &&
+        (depth - obstacle.radius) * 0.82 + root.position.y < obstacle.height + m.position.y;
+    });
+    m.material = covers ? cutaway : propMaterial;
+  }
+}
 export function dress(group, corrals, world) {
   landmarkTiles.clear();
-  const [toCamX, toCamZ] = world.facing;
+  // El fondo del hábitat se fija al encuadre inicial. Girar la vista no mueve edificios.
+  const toCamX = 1, toCamZ = 1;
   for (const child of [...group.children]) {
     group.remove(child);
     if (child.userData.baked) child.geometry.dispose();
@@ -1346,7 +1369,8 @@ export function dress(group, corrals, world) {
         });
       }
     const placed = [];
-    const room = Math.max(1, Math.floor(tiles.length / 8));
+    // En corrales chicos conservamos el suelo, flores y bordes, sin ocupar baldosas.
+    const room = Math.min(e.w, e.h) < 4 ? 0 : Math.floor(tiles.length / 16);
     const blockable = Math.max(1, Math.floor(tiles.length / 4));
     let blocked = 0;
     const tileAt = (c, r) => tiles.find((t) => t.c === c && t.r === r);
@@ -1359,17 +1383,23 @@ export function dress(group, corrals, world) {
       return cells.filter((f, i, all) => f && all.indexOf(f) === i);
     };
     const apart = (cells) => placed.every((p) => p.cells.every((a) => cells.every((b) => Math.abs(a.c - b.c) + Math.abs(a.r - b.r) >= 2)));
-    const wanted = sheet.landmarks.map((mark) => Math.max(1, Math.round(tiles.length / mark.per)));
+    const wanted = sheet.landmarks.map((mark) =>
+      mark.corner ? Number(Math.min(e.w, e.h) >= 5) : Math.round(tiles.length / mark.per),
+    );
     const orders = sheet.landmarks.map((mark, kind) =>
       tiles
-        .filter((t) => t.back && (!t.wet || mark.wading))
+        .filter((t) => mark.corner ? t.c === e.c0 && t.r === e.r0 : t.back)
         .sort((a, b) => hash(a.c, a.r, e.id * 31 + kind) - hash(b.c, b.r, e.id * 31 + kind)),
     );
     const place = (mark, kind) => {
       for (const s of orders[kind]) {
-        if (s.busy) continue;
         const cells = footprint(s, mark);
-        if (blocked + cells.length > blockable || !cells.every((f) => !f.busy && (!f.wet || mark.wading)) || !apart(cells)) continue;
+        if (blocked + cells.length > blockable || !apart(cells)) continue;
+        // Reservar la misma posición aunque el jugador la use. No trasladar la pieza
+        // a otra baldosa cuando se coloca un bebedero o se pinta una laguna.
+        blocked += cells.length;
+        placed.push({ cells });
+        if (cells.some((f) => f.held || (f.wet && !mark.wading))) return false;
         const m = mark.make();
         m.position.set(s.x + s.inward[0] * 0.75, s.wet ? near.water - 0.25 : s.y, s.z + s.inward[1] * 0.75);
         const flip = hash(s.c, s.r, 5) < 0.5 ? 0 : Math.PI;
@@ -1383,8 +1413,12 @@ export function dress(group, corrals, world) {
           f.busy = true;
           landmarkTiles.add(f.c + "," + f.r);
         }
-        blocked += cells.length;
-        placed.push({ c: s.c, r: s.r, cells });
+        if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+        const bounds = m.geometry.boundingBox;
+        m.userData.obstacle = {
+          radius: Math.max(bounds.max.x, -bounds.min.x, bounds.max.z, -bounds.min.z) * m.scale.x,
+          height: bounds.max.y * m.scale.y,
+        };
         group.add(m);
         return true;
       }

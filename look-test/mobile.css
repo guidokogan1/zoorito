@@ -149,6 +149,21 @@
   }
   .cat .pb>.tiles:only-child>.tile:only-child .pr { margin-left: auto; }
 
+  /* Confirmación táctil: se puede probar otra baldosa sin cerrar la vista previa. */
+  .dock:has(#cfm.on) .row,.dock:has(#cfm.on) .coach { display: none!important; }
+  #cfm.on {
+    position: static; transform: none; align-items: center; gap: 6px; padding: 7px;
+    width: min(100%,540px); border-radius: var(--sheet-radius);
+    border: 1px solid var(--ln2); background: var(--bgs); box-shadow: var(--sh);
+  }
+  #cfm .phOnly { display: block; flex: 1; padding-left: 6px; line-height: 1.2; font-weight: 600; }
+  #cfm button { min-width: var(--tap); min-height: 48px; border-radius: 12px; box-shadow: none; }
+  #cfX { background: var(--bg2); }
+  #cfOk { background: var(--acc); color: var(--ink); padding: 0 12px; }
+  #cfOk[data-label="Quitar"] { background: var(--tom); color: white; }
+  #cfOk svg { display: none; }
+  #cfOk::after { content: attr(data-label); font-weight: 700; }
+
   /* Ficha de corral: el área central tiene su propio desplazamiento. */
   .hdl { width: var(--tap); height: var(--tap); }
   .sheet { max-height: 53dvh; }

@@ -15,9 +15,13 @@ Mediciones en píxeles CSS con Chromium táctil a 392 × 674, texto normal y sin
 
 ## Primer corral
 
-| Pintar el piso | Después de colocar el primer caballo |
+| Pintar el piso | Vista previa del bebedero |
 | --- | --- |
-| <img alt="El precio queda debajo de los indicadores mientras se pintan 12 baldosas" src="mobile/pasto.png" width="290"> | <img alt="El corral se ve completo y la guía ofrece el bebedero" src="mobile/bebedero.png" width="290"> |
+| <img alt="El precio queda debajo de los indicadores mientras se pintan 12 baldosas" src="mobile/pasto.png" width="290"> | <img alt="El caballo y el bebedero quedan a la vista con el precio y Confirmar debajo del mapa" src="mobile/bebedero.png" width="290"> |
+
+En la ficha del caballo, tocá **Bebedero**. Las baldosas libres se marcan con un **+**. Podés tocar otra para cambiar la ubicación. **Confirmar** cobra el precio indicado. La **×** descarta la vista previa sin gastar.
+
+Las estructuras automáticas se reservan para corrales de al menos 4 × 4. El establo necesita 5 × 5 y una esquina libre. Si usás su espacio, se retira sin saltar a otra baldosa. Al girar la cámara se conserva la distribución.
 
 ## Reglas para nuevas acciones
 
@@ -32,6 +36,6 @@ Mediciones en píxeles CSS con Chromium táctil a 392 × 674, texto normal y sin
 
 ## Verificación
 
-Con el servidor local activo, ejecutá `node tools/mobile.cjs` y `node tools/smoke.cjs`. Usan contextos de Chromium aislados. La prueba de pintura reproduce un arrastre sobre las esquinas del primer corral. Si cambia la cámara inicial, revisá esas coordenadas.
+Con el servidor local activo, ejecutá `node tools/mobile.cjs`, `node tools/habitat.cjs` y `node tools/smoke.cjs`. Usan contextos de Chromium aislados. La prueba de pintura reproduce un arrastre sobre las esquinas del primer corral. Si cambia la cámara inicial, revisá esas coordenadas.
 
 Para la revisión visual, alterná vertical y horizontal, activá Texto grande y probá el catálogo de la demo, la tienda, el mapa y el laboratorio. En un teléfono físico revisá también los márgenes de la cámara frontal y la barra inferior del navegador.

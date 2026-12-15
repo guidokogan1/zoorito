@@ -77,6 +77,21 @@ async function main() {
     ]) {
       assert.equal(await page.locator("#guideAction").textContent(), name);
       await tap("#guideAction");
+      if (name === "Comida") {
+        // El bebedero ocupa esa baldosa. La comida sólo se puede poner en otra.
+        await page.touchscreen.tap(178, 275);
+        await visible("#cfOk");
+        assert.ok(await page.locator("#cfOk").isDisabled());
+        await tap("#cfX");
+      }
+      if (name === "Bebedero") {
+        const money = await page.locator("#money").textContent();
+        await page.touchscreen.tap(x, y);
+        const confirmation = await size("#cfm");
+        assert.ok(confirmation.y > y && confirmation.y + confirmation.height <= 674);
+        await tap("#cfX");
+        assert.equal(await page.locator("#money").textContent(), money);
+      }
       await page.touchscreen.tap(x, y);
       if (name !== "Caballo") await tap("#cfOk");
     }
