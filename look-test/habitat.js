@@ -945,7 +945,11 @@ const around = [
   [0, 1],
   [0, -1],
 ];
+const landmarkTiles = new Set();
+export const landmarkAt = (c, r) => landmarkTiles.has(c + "," + r);
 export function dress(group, corrals, world) {
+  landmarkTiles.clear();
+  const [toCamX, toCamZ] = world.facing;
   for (const child of [...group.children]) {
     group.remove(child);
     if (child.userData.baked) child.geometry.dispose();
@@ -976,7 +980,7 @@ export function dress(group, corrals, world) {
           landNext,
           busy: world.busy(c, r),
           mixed: around.some(([dc, dr]) => inside(c + dc, r + dr) && world.ground(c + dc, r + dr) !== ground),
-          back: c === e.c0 || r === e.r0,
+          back: c === (toCamX > 0 ? e.c0 : e.c0 + e.w - 1) || r === (toCamZ > 0 ? e.r0 : e.r0 + e.h - 1),
           inward: [c === e.c0 ? 1 : c === e.c0 + e.w - 1 ? -1 : 0, r === e.r0 ? 1 : r === e.r0 + e.h - 1 ? -1 : 0],
         });
       }
@@ -993,6 +997,7 @@ export function dress(group, corrals, world) {
         m.rotation.y = hash(t.c, t.r, 5) * tau;
         m.scale.setScalar(mark.scale * (0.92 + hash(t.c, t.r, 6) * 0.12));
         t.busy = true;
+        landmarkTiles.add(t.c + "," + t.r);
         placed.push(t);
         group.add(m);
       }
