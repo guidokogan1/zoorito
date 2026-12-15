@@ -8,6 +8,7 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.dirname(__file__))
 from rig_kit import nearest_bone_weights, paint, shift_rear, smoothstep, tidy_weights
 from sculpt_kit import apply_modifier, keep_largest, triangles
+from head_kit import decimate_with_detail, dig_sockets, eye_pieces, reach, stretch_head
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 RIG = os.path.join(ROOT, "look-test", "m", "Horse.glb")
@@ -23,6 +24,8 @@ TAIL_HALF = float(os.environ.get("ZOO_TAIL_HALF", "0.3"))
 TAIL_CUT = float(os.environ.get("ZOO_TAIL_CUT", "0.35"))
 TAIL_TOP = float(os.environ.get("ZOO_TAIL_TOP", "0.57"))
 LEGS_BELOW = float(os.environ.get("ZOO_LEGS_BELOW", "0.34"))
+TIP_REACH = float(os.environ.get("ZOO_TIP_REACH", "0"))
+HEAD_DETAIL = os.environ.get("ZOO_HEAD") == "1"
 FRONT_FOOT_Y = -1.41
 HIND_FOOT_Y = 1.72
 
@@ -33,6 +36,7 @@ MUZZLE = Vector((0.1, 0.06, 0.055))
 HAIR = Vector((0.045, 0.018, 0.012))
 EYE = Vector((0.02, 0.014, 0.012))
 GLINT = Vector((0.85, 0.85, 0.85))
+LID = COAT * 0.72
 
 LEG_BONES = {
     "front": ("FrontUpperLeg", "FrontLowerLeg", "IKFrontLeg", "FF.", "PoleTargetFront"),
@@ -270,6 +274,10 @@ def add_eyes(body, eyes):
         paint(ball, lambda co, n, c=eye, s=sign: GLINT if (co.x - c.x) * s > EYE_RADIUS * 0.3 and co.z > c.z + EYE_RADIUS * 0.35 and co.y < c.y else EYE)
         ball.vertex_groups.new(name="Head").add(list(range(len(ball.data.vertices))), 1.0, "REPLACE")
         pieces.append(ball)
+    join(body, pieces)
+
+
+def join(body, pieces):
     bpy.ops.object.select_all(action="DESELECT")
     for piece in pieces:
         piece.select_set(True)
@@ -312,12 +320,18 @@ def main():
     move_legs(arm, centers)
     bpy.context.view_layer.update()
 
+    print("REACH_BEFORE", round(reach(body, HEIGHT), 3))
+    if TIP_REACH:
+        print("STRETCH", round(stretch_head(body, HEIGHT, TIP_REACH), 3), "REACH_AFTER", round(reach(body, HEIGHT), 3))
     original = body.copy()
     original.data = body.data.copy()
     bpy.context.scene.collection.objects.link(original)
     keep_largest(body)
     apply_modifier(body, "TRIANGULATE")
-    apply_modifier(body, "DECIMATE", ratio=TRIS / len(body.data.polygons))
+    if HEAD_DETAIL:
+        decimate_with_detail(body, TRIS, HEIGHT)
+    else:
+        apply_modifier(body, "DECIMATE", ratio=TRIS / len(body.data.polygons))
     wrap = body.modifiers.new("wrap", "SHRINKWRAP")
     wrap.target = original
     wrap.wrap_method = "NEAREST_SURFACEPOINT"
@@ -350,7 +364,11 @@ def main():
     tidy_weights(body)
     mid_y = sum(c.y for c in centers.values()) / 4
     print("ORPHANS", isolate_weights(body, arm, mid_y, in_tail))
-    add_eyes(body, eyes)
+    if HEAD_DETAIL:
+        dig_sockets(body, eyes, EYE_RADIUS)
+        join(body, eye_pieces(eyes, EYE_RADIUS, EYE, GLINT, LID))
+    else:
+        add_eyes(body, eyes)
     body.data.shade_smooth()
     material_for(body)
 
