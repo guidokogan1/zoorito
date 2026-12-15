@@ -916,6 +916,16 @@ function hayBales(m) {
     for (const s of sides) m.pole(hay[1], x, y, z + s * 0.31, 0.3, 0.02, 0.3, Math.PI / 2, 0, 0);
   }
 }
+function windmill(m) {
+  m.add(new THREE.CylinderGeometry(0.34, 0.55, 2.8, 8), "#f3ead8", 0, 1.4, 0);
+  m.add(new THREE.ConeGeometry(0.48, 0.7, 8), "#c4442f", 0, 3.15, 0);
+  m.block("#8e2f22", 0, 0.45, 0.5, 0.32, 0.6, 0.06);
+  m.pole("#5a3a2e", 0, 2.75, 0.45, 0.07, 0.3, 0.07, Math.PI / 2, 0, 0);
+  for (let i = 0; i < 4; i++) {
+    const a = (tau * i) / 4 + 0.3;
+    m.block(i % 2 ? "#f3ead8" : "#e7dcc4", Math.cos(a) * 0.7, 2.75 + Math.sin(a) * 0.7, 0.62, 1.3, 0.22, 0.03, 0, 0, a);
+  }
+}
 function sunflower(m, x, y, z, k) {
   const h = 1 + hash(k, 3) * 0.4;
   m.pole("#5f8f35", x, y + h * 0.5, z, 0.03, h, 0.03);
@@ -1071,13 +1081,20 @@ function bromeliad(m, x, y, z, k) {
 }
 const snow = ["#f4f7fa", "#e6eef5"];
 function drift(m) {
-  for (const [x, y, z, s, k] of [
-    [0, 0.2, 0, 0.9, 0],
-    [0.6, 0.15, 0.3, 0.6, 1],
-    [-0.5, 0.12, -0.2, 0.55, 1],
-    [0.1, 0.45, -0.05, 0.5, 0],
+  m.add(stone, "#cfdeea", 0, 0.08, 0, 1.5, 0.16, 0.7, 0, 0.2, 0);
+  m.add(stone, "#f4f7fa", 0.1, 0.22, -0.05, 1.3, 0.28, 0.5, 0, 0.2, 0.14);
+  m.add(stone, "#e6eef5", -0.7, 0.14, 0.3, 0.6, 0.18, 0.4, 0, -0.4, 0.1);
+}
+function iceSpire(m) {
+  for (const [x, y, z, w, h, k] of [
+    [0, 0.6, 0, 0.75, 0.9, 0],
+    [0.1, 1.5, -0.05, 0.55, 0.85, 1],
+    [0.05, 2.3, 0.05, 0.38, 0.7, 0],
+    [0.12, 2.95, 0, 0.2, 0.45, 1],
+    [0.6, 0.35, 0.35, 0.4, 0.5, 1],
   ])
-    m.oval(snow[k], x, y, z, s, s * 0.45, s * 0.8);
+    m.add(stone, k ? "#a8d6e8" : "#cfe9f3", x, y, z, w, h, w * 0.85, 0.15, y, 0.08);
+  m.add(stone, "#f4f7fa", 0.1, 3.3, 0, 0.16, 0.12, 0.14);
 }
 function snowRock(m) {
   m.add(stone, "#4b5560", 0, 0.45, 0, 0.75, 0.6, 0.65, 0.2, 0.7, 0.1);
@@ -1099,10 +1116,11 @@ function floe(m, x, y, z, k) {
 
 const biomes = {
   farm: {
-    ground: { pasto: "#7dbe4e", tierra: "#9a6b43" },
-    stripes: "#66a63c",
+    ground: { pasto: "#93cc58", tierra: "#9a6b43" },
+    stripes: "#62a23a",
     landmarks: [
-      { make: () => cached("barn", barn), per: 25, scale: 1.7 },
+      { make: () => cached("barn", barn), per: 25, scale: 1.7, wide: true },
+      { make: () => cached("windmill", windmill), per: 25, scale: 1 },
       { make: () => cached("hay", hayBales), per: 14, scale: 1 },
     ],
     fill(m, tile) {
@@ -1111,9 +1129,9 @@ const biomes = {
     },
   },
   forest: {
-    ground: { pasto: "#4f8a3a", tierra: "#8a5a2e" },
+    ground: { pasto: "#76723a", tierra: "#8a5a2e" },
     landmarks: [
-      { make: () => cached("birch", birch), per: 10, scale: 1 },
+      { make: () => cached("birch", birch), per: 14, scale: 1 },
       { make: () => cached("moss-log", mossLog), per: 14, scale: 1.3 },
       { make: () => cached("stump", stump), per: 20, scale: 1.1 },
       { make: () => cached("moss-boulder", mossBoulder), per: 25, scale: 1 },
@@ -1123,15 +1141,15 @@ const biomes = {
         for (let q = 0; q < 2; q++)
           if (hash(tile.c, tile.r, q + 40) < 0.7)
             fern(m, tile.x - 0.6 + hash(tile.c, tile.r, q + 41) * 1.2, tile.y, tile.z - 0.6 + hash(tile.r, tile.c, q + 42) * 1.2, q + tile.c);
-      if (tile.ground === "tierra")
-        for (let q = 0; q < 7; q++)
+      if (tile.ground === "tierra" || tile.ground === "pasto")
+        for (let q = 0; q < (tile.ground === "tierra" ? 7 : 4); q++)
           tile.leaf(m, ["#c8742e", "#a85a26", "#d99a3a"][q % 3], q);
     },
   },
   mountain: {
     ground: { pasto: "#7fa35a", tierra: "#8a8478", roca: "#8c8f94" },
     landmarks: [
-      { make: () => cached("ledge", ledge), per: 12, scale: 1.1 },
+      { make: () => cached("ledge", ledge), per: 12, scale: 1.1, wide: true },
       { make: () => cached("fir", fir), per: 16, scale: 1 },
       { make: () => cached("bamboo", bamboo), per: 25, scale: 1 },
     ],
@@ -1146,7 +1164,7 @@ const biomes = {
     ground: { arena: "#e3c58e", roca: "#c08a5e", pasto: "#b9a55e", tierra: "#c99a62" },
     ownGrass: true,
     landmarks: [
-      { make: () => cached("dune", dune), per: 12, scale: 1.1 },
+      { make: () => cached("dune", dune), per: 12, scale: 1.1, wide: true },
       { make: () => cached("date-palm", datePalm), per: 14, scale: 1 },
       { make: () => cached("sandstone", sandstone), per: 25, scale: 1.1 },
     ],
@@ -1159,11 +1177,11 @@ const biomes = {
     },
   },
   jungle: {
-    ground: { pasto: "#3f6e2c", tierra: "#4a3a26", arena: "#6b5a3a" },
+    ground: { pasto: "#2d5a22", tierra: "#4a3a26", arena: "#6b5a3a" },
     water: [0.02, 0.12, 0.09, 0.45],
     landmarks: [
       { make: () => cached("buttress-tree", buttressTree), per: 12, scale: 1 },
-      { make: () => cached("giant-leaves", giantLeaves), per: 10, scale: 1.1 },
+      { make: () => cached("giant-leaves", giantLeaves), per: 10, scale: 1.1, wide: true },
     ],
     fill(m, tile) {
       if (tile.ground !== "pasto") return;
@@ -1177,6 +1195,7 @@ const biomes = {
     ownGrass: true,
     water: [0.015, 0.045, 0.08, 0.8],
     landmarks: [
+      { make: () => cached("ice-spire", iceSpire), per: 14, scale: 1 },
       { make: () => cached("drift", drift), per: 12, scale: 1.1 },
       { make: () => cached("snow-rock", snowRock), per: 16, scale: 1 },
       { make: () => cached("ice-blocks", iceBlocks), per: 25, scale: 1 },
@@ -1206,7 +1225,7 @@ const biomes = {
     },
   },
   swamp: {
-    ground: { pasto: "#7b8c45", tierra: "#5e4a31", arena: "#8a7a52" },
+    ground: { pasto: "#8a8f48", tierra: "#5e4a31", arena: "#8a7a52" },
     water: [0.035, 0.075, 0.025, 0.85],
     landmarks: [{ make: () => cached("swamp-tree", swampTree), per: 14, scale: 1, wading: true }],
     fill(m, tile, near) {
@@ -1288,19 +1307,34 @@ export function dress(group, corrals, world) {
         });
       }
     const placed = [];
+    const room = Math.max(1, Math.floor(tiles.length / 8));
+    const tileAt = (c, r) => tiles.find((t) => t.c === c && t.r === r);
+    const footprint = (t, mark) =>
+      mark.wide
+        ? [t, tileAt(t.c + t.inward[0], t.r), tileAt(t.c, t.r + t.inward[1]), tileAt(t.c + t.inward[0], t.r + t.inward[1])].filter(
+            (f, i, all) => f && all.indexOf(f) === i,
+          )
+        : [t];
     sheet.landmarks.forEach((mark, kind) => {
       const spots = tiles
         .filter((t) => !t.busy && (!t.wet || mark.wading) && t.back)
         .sort((a, b) => hash(a.c, a.r, e.id * 31 + kind) - hash(b.c, b.r, e.id * 31 + kind));
-      for (let n = Math.max(1, Math.round(tiles.length / mark.per)); n > 0; n--) {
-        const t = spots.find((s) => !s.busy && placed.every((p) => Math.abs(p.c - s.c) + Math.abs(p.r - s.r) >= 2));
+      for (let n = Math.max(1, Math.round(tiles.length / mark.per)); n > 0 && placed.length < room; n--) {
+        const t = spots.find(
+          (s) =>
+            !s.busy &&
+            footprint(s, mark).every((f) => !f.busy && (!f.wet || mark.wading)) &&
+            placed.every((p) => Math.abs(p.c - s.c) + Math.abs(p.r - s.r) >= 2),
+        );
         if (!t) break;
         const m = mark.make();
         m.position.set(t.x + t.inward[0] * 0.75, t.wet ? near.water - 0.25 : t.y, t.z + t.inward[1] * 0.75);
         m.rotation.y = hash(t.c, t.r, 5) * tau;
         m.scale.setScalar(mark.scale * (0.92 + hash(t.c, t.r, 6) * 0.12));
-        t.busy = true;
-        landmarkTiles.add(t.c + "," + t.r);
+        for (const f of footprint(t, mark)) {
+          f.busy = true;
+          landmarkTiles.add(f.c + "," + f.r);
+        }
         placed.push(t);
         group.add(m);
       }
