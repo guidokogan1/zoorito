@@ -82,6 +82,32 @@ async function main() {
     await go("?demo");
     await page.waitForSelector(".tag.ok");
     assert.equal(await page.locator(".tag.ok").count(), 12);
+    // Compare the actual 3D frames. Checking just the clock misses walking visitors.
+    await page.setViewportSize({ width: 375, height: 740 });
+    const speed = (value) => page.locator(`#speedSeg [data-sp="${value}"]`);
+    for (const n of [0, 1, 3]) assert.ok(await speed(n).isVisible());
+    await speed(3).tap();
+    await speed(0).tap();
+    assert.equal(await speed(0).getAttribute("aria-pressed"), "true");
+    const frozen = await page.evaluate(async () => {
+      const canvas = document.querySelector("#c canvas");
+      const frame = () =>
+        new Promise((resolve) => requestAnimationFrame(() => resolve(canvas.toDataURL())));
+      const stats = () =>
+        ["clk", "money", "vis"].map((id) => document.getElementById(id).textContent).join("|");
+      const first = await frame();
+      const before = stats();
+      await frame();
+      return first === (await frame()) && stats() === before;
+    });
+    assert.ok(frozen, "La escena o los contadores avanzaron en pausa");
+    const money = await page.locator("#money").textContent();
+    await speed(0).tap();
+    assert.equal(await speed(3).getAttribute("aria-pressed"), "true");
+    await page.waitForFunction((prev) => document.getElementById("money").textContent !== prev, money);
+    await speed(1).tap();
+    await page.setViewportSize({ width: 810, height: 590 });
+    console.log("OK — pausa y reanudación a 3× en pantalla chica");
     for (const tab of ["animales", "deco"]) {
       await click("[data-t=" + tab + "]");
       await page.waitForSelector(".tile .sprite");
