@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Zoorito · objetos nuevos</title>
+    <link rel="stylesheet" href="fonts.css" />
+    <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+    <style>
+      html, body { margin: 0; background: #6e9c45; color: #fff9e9; font: 600 13px/1.25 "Archivo", system-ui, sans-serif; }
+      h1 { font-size: 18px; margin: 16px 20px 4px; }
+      p { margin: 0 20px 8px; color: #e7f0d8; font-weight: 500; }
+      h2 { font-size: 15px; margin: 16px 20px 8px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 0 20px; }
+      figure { margin: 0; background: #7aa84e; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; }
+      canvas { display: block; width: 100%; aspect-ratio: 1; }
+      figcaption { flex: 1; padding: 8px; background: #25443b; }
+      figcaption span { display: block; min-height: 2.5em; }
+      figcaption code { display: block; margin-top: 4px; color: #c3d7cd; font: 500 12px ui-monospace, monospace; }
+    </style>
+  </head>
+  <body>
+    <h1>Objetos nuevos</h1>
+    <p>Modelos de habitat.props para el catálogo, a la misma escala dentro de cada grupo. El id es el que usa el juego.</p>
+    <main id="out"></main>
+    <script type="module">
+      import * as THREE from "three";
+      import { props } from "./habitat.js";
+      const groups = [
+        ["Cuidado · mejoras del corral", [["comidaAuto", "Comida automática"], ["bebederoGrande", "Bebedero grande"], ["puerta", "Puerta de servicio"], ["refugio", "Refugio"], ["loma", "Loma"], ["cueva", "Cueva de roca"], ["velaSombra", "Sombrilla grande"], ["madriguera", "Madriguera"], ["barro", "Revolcadero de barro"], ["pileta", "Pileta profunda"], ["aspersor", "Aspersor de niebla"], ["cuarentena", "Rincón de cuarentena"], ["comidaAlta", "Comida en altura"], ["nido", "Nido"], ["aguaFria", "Agua fría con hielo"], ["cartel", "Cartel educativo"]]],
+        ["Cuidado · juguetes", [["pelotaGrande", "Pelota grande"], ["trepar", "Tronco para trepar"], ["hamaca", "Cuerdas y hamaca"], ["rompecabezas", "Rompecabezas de comida"], ["rascador", "Poste para rascar"], ["rocasCalientes", "Rocas calientes"], ["hieloPescado", "Hielo con pescado"], ["heno", "Montón de heno"]]],
+        ["Servicios", [["tiendaRegalos", "Tienda de regalos"], ["mirador", "Mirador"], ["juegos", "Juegos para chicos"], ["cafe", "Café con mesas"], ["estacionCuidadores", "Estación de cuidadores"]]],
+        ["Decoración", [["tacho", "Tacho de basura"], ["estatua", "Estatua del zoo"], ["arco", "Arco de flores"], ["banderines", "Banderines"], ["faroColor", "Farol de colores"]]],
+      ];
+      const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+      renderer.shadowMap.enabled = true;
+      const size = 300;
+      renderer.setSize(size, size);
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color("#7aa84e");
+      scene.add(new THREE.HemisphereLight("#fff6e0", "#4b6b3a", 1.6));
+      const sun = new THREE.DirectionalLight("#fff1d6", 2.4);
+      sun.position.set(6, 10, 4);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(1024, 1024);
+      Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 });
+      scene.add(sun);
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshLambertMaterial({ color: "#7aa84e" }));
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+      const cam = new THREE.OrthographicCamera(-2.6, 2.6, 2.6, -2.6, 0.1, 50);
+      const out = document.getElementById("out");
+      for (const [title, items] of groups) {
+        const h = document.createElement("h2");
+        h.textContent = title;
+        const grid = document.createElement("div");
+        grid.className = "grid";
+        out.append(h, grid);
+        const built = items.map(([id, name]) => {
+          const model = props[id]();
+          return { id, name, model, box: new THREE.Box3().setFromObject(model) };
+        });
+        cam.position.set(7, 6, 7);
+        cam.lookAt(0, 0, 0);
+        cam.updateMatrixWorld();
+        const view = new THREE.Box3();
+        for (const { box } of built)
+          for (const x of [box.min.x, box.max.x])
+            for (const y of [0, box.max.y])
+              for (const z of [box.min.z, box.max.z]) view.expandByPoint(new THREE.Vector3(x, y, z).applyMatrix4(cam.matrixWorldInverse));
+        const reach = Math.max(view.max.x - view.min.x, view.max.y - view.min.y) / 2 + 0.25,
+          midX = (view.max.x + view.min.x) / 2,
+          midY = (view.max.y + view.min.y) / 2;
+        Object.assign(cam, { left: midX - reach, right: midX + reach, top: midY + reach, bottom: midY - reach });
+        cam.updateProjectionMatrix();
+        for (const { id, name, model } of built) {
+          scene.add(model);
+          renderer.render(scene, cam);
+          scene.remove(model);
+          const fig = document.createElement("figure");
+          const img = document.createElement("canvas");
+          img.width = img.height = size * renderer.getPixelRatio();
+          img.getContext("2d").drawImage(renderer.domElement, 0, 0);
+          const cap = document.createElement("figcaption");
+          const label = document.createElement("span");
+          label.textContent = name;
+          cap.append(label);
+          const code = document.createElement("code");
+          code.textContent = id;
+          cap.append(code);
+          fig.append(img, cap);
+          grid.append(fig);
+        }
+      }
+      document.body.dataset.ready = "1";
+    </script>
+  </body>
+</html>

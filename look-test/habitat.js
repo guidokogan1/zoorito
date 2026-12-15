@@ -104,23 +104,26 @@ export function clump() {
 export function pond(capacity, tile) {
   const time = { value: 0 },
     waves = { value: Array.from({ length: 24 }, () => new THREE.Vector4(0, 0, -99, 0)) },
-    edges = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
+    edges = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4),
+    murk = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
   const geo = new THREE.BoxGeometry(tile, 0.4, tile);
   geo.setAttribute("shore", edges);
+  geo.setAttribute("murk", murk);
   const mat = new THREE.MeshPhongMaterial({ color: "#ffffff", shininess: 48, specular: "#72b5bc" });
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.rippleTime = time;
     shader.uniforms.waves = waves;
-    const vary = "varying vec2 vPond; varying float vSurface; varying vec4 vEdge; varying vec4 vShore;\n";
+    const vary = "varying vec2 vPond; varying float vSurface; varying vec4 vEdge; varying vec4 vShore; varying vec4 vMurk;\n";
     shader.vertexShader =
       vary +
-      "attribute vec4 shore;\n" +
+      "attribute vec4 shore;\nattribute vec4 murk;\n" +
       shader.vertexShader.replace(
         "#include <begin_vertex>",
         `
  #include <begin_vertex>
  vPond = (instanceMatrix*vec4(position,1.)).xz;
  vShore=shore;
+ vMurk=murk;
  vEdge=vec4(1.+position.x,1.-position.x,1.+position.z,1.-position.z);
  vSurface=normal.y;
  `,
@@ -143,7 +146,8 @@ export function pond(capacity, tile) {
  float curl=.035*sin(p.y*5.+t)+.02*sin(p.x*6.-t);
  float beach=1.-smoothstep(.03,.56,d+curl);
  vec3 deep=mix(vec3(.018,.31,.42),vec3(.026,.48,.55),wave*.56+ripple*.24);
- vec3 water=mix(deep,vec3(.21,.77,.66),beach);
+ deep=mix(deep,vMurk.rgb+vec3(.012,.022,.008)*wave,vMurk.a);
+ vec3 water=mix(deep,mix(vec3(.21,.77,.66),vMurk.rgb*2.6+.02,vMurk.a),beach);
  water+=.265*smoothstep(.91,.987,ripple)*smoothstep(.67,.92,shimmer)*smoothstep(.2,.9,wave);
  water+=.27*(1.-smoothstep(.008,.031,abs(d+curl-.063)));
  float wk=0.;
@@ -151,11 +155,14 @@ export function pond(capacity, tile) {
  water+=vec3(.55,.62,.6)*min(wk,1.)*.7;
  diffuseColor.rgb=mix(deep,water,max(0.,vSurface));
  `,
+      ).replace(
+        "#include <lights_fragment_end>",
+        "#include <lights_fragment_end>\n reflectedLight.directSpecular*=1.-.8*vMurk.a;",
       );
   };
   const mesh = new THREE.InstancedMesh(geo, mat, capacity);
   mesh.frustumCulled = false;
-  return { mesh, time, edges, waves };
+  return { mesh, time, edges, murk, waves };
 }
 
 // Bake props into a single vertex-colored mesh. Identical placements reuse
@@ -775,3 +782,985 @@ export function stallTrim() {
     m.block("#bce2ce", 0.463, 1.324, 0.535, 0.223, 0.062, 0.024);
   });
 }
+
+const habitatBiome = {
+  granja: "farm",
+  bosque: "forest",
+  zorro: "forest",
+  lobo: "forest",
+  bambu: "mountain",
+  selva: "jungle",
+  desierto: "desert",
+  sabana: "savanna",
+  mono: "savanna",
+  rio: "swamp",
+};
+export function biomeOf(habitats) {
+  const votes = new Map();
+  for (const h of habitats) {
+    const biome = habitatBiome[h];
+    if (biome) votes.set(biome, (votes.get(biome) || 0) + 1);
+  }
+  const ranked = [...votes].sort((a, b) => b[1] - a[1]);
+  if (!ranked.length || ranked[1]?.[1] === ranked[0][1]) return null;
+  return ranked[0][0];
+}
+
+function hash(c, row, salt = 0) {
+  let h = (c * 374761393 + row * 668265263 + salt * 982451653) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+const acaciaLeaf = ["#7f9a3e", "#8fa846", "#6f8b36", "#9db352"];
+function acacia(m) {
+  m.add(new THREE.CylinderGeometry(0.1, 0.18, 3.6, 7), "#7a5a3c", 0.1, 1.8, 0, 1, 1, 1, 0, 0, -0.08);
+  for (const s of sides) m.pole("#7a5a3c", 0.22 + s * 0.5, 3.85, s * 0.12, 0.06, 1.3, 0.06, 0, 0, -s * 0.85);
+  m.add(new THREE.CylinderGeometry(1.55, 1.4, 0.22, 11), "#62802f", 0.2, 4.35, 0, 1, 1, 0.8);
+  for (let i = 0; i < 7; i++) {
+    const a = (tau * i) / 7,
+      w = 0.55 + (i % 3) * 0.09;
+    m.add(new THREE.CylinderGeometry(w, w * 0.92, 0.16, 9), acaciaLeaf[i % 4], 0.2 + Math.cos(a) * 0.92, 4.5 + (i % 2) * 0.05, Math.sin(a) * 0.72);
+  }
+  m.add(new THREE.CylinderGeometry(0.8, 0.75, 0.16, 10), acaciaLeaf[3], 0.2, 4.6, 0, 1, 1, 0.8);
+}
+const granite = ["#a79a86", "#b9ac96", "#968b79", "#c2b39b"];
+function kopje(m) {
+  for (const [x, y, z, s, k] of [
+    [0, 0.5, 0, 0.75, 0],
+    [0.78, 0.38, 0.32, 0.58, 1],
+    [-0.62, 0.32, 0.42, 0.5, 2],
+    [0.2, 1.1, 0.05, 0.5, 3],
+    [-0.25, 0.26, -0.62, 0.42, 1],
+  ])
+    m.oval(granite[k], x, y, z, s * 1.1, s * 0.85, s);
+  for (let i = 0; i < 6; i++) m.block("#d6b45a", -0.9 + i * 0.12, 0.25, 0.75, 0.035, 0.5, 0.035, 0.2, 0, (i - 3) * 0.12);
+}
+function termites(m) {
+  m.add(new THREE.CylinderGeometry(0.16, 0.42, 1.9, 7), "#b9703f", 0, 0.95, 0);
+  m.add(new THREE.ConeGeometry(0.16, 0.35, 7), "#b9703f", 0, 2.07, 0);
+  m.add(new THREE.CylinderGeometry(0.09, 0.24, 1.2, 6), "#c47d48", 0.36, 0.6, 0.1, 1, 1, 1, 0, 0, -0.12);
+  m.add(new THREE.CylinderGeometry(0.07, 0.2, 0.85, 6), "#a9653a", -0.3, 0.42, -0.14, 1, 1, 1, 0.1, 0, 0.15);
+  for (let i = 0; i < 4; i++) m.block("#a9653a", 0, 0.35 + i * 0.4, 0, 0.62 - i * 0.12, 0.05, 0.62 - i * 0.12, 0, i * 0.7, 0);
+}
+const straw = ["#e6c86a", "#d6b252", "#c9a045", "#f0d683"];
+function strawTuft(m, x, y, z, k) {
+  for (let i = 0; i < 9; i++) {
+    const a = (tau * i) / 9 + k * 3,
+      h = 0.4 + hash(i, k * 97) * 0.35;
+    m.block(straw[(i + k) % 4], x + Math.cos(a) * 0.1, y + h * 0.45, z + Math.sin(a) * 0.1, 0.08, h, 0.03, Math.sin(a) * 0.4, a, Math.cos(a) * 0.4);
+  }
+}
+const swampLeaf = ["#7d9450", "#8b9f5a", "#6e8746"];
+function swampTree(m) {
+  m.add(new THREE.CylinderGeometry(0.16, 0.6, 1, 9), "#6b5a45", 0, 0.5, 0);
+  m.add(new THREE.CylinderGeometry(0.1, 0.17, 1.9, 8), "#6b5a45", 0, 1.9, 0);
+  for (let i = 0; i < 5; i++) {
+    const a = (tau * i) / 5 + 0.4;
+    m.add(new THREE.ConeGeometry(0.1, 0.5, 6), "#7a6650", Math.cos(a) * 1, 0.22, Math.sin(a) * 1);
+  }
+  for (const s of sides) m.pole("#6b5a45", s * 0.6, 2.75, 0, 0.06, 1.3, 0.06, 0, 0, -s * 1.05);
+  m.oval(swampLeaf[0], 0, 3.05, 0, 1.6, 0.42, 1.25);
+  for (let i = 0; i < 6; i++) {
+    const a = (tau * i) / 6;
+    m.oval(swampLeaf[i % 3], Math.cos(a) * 1.05, 2.9 - (i % 2) * 0.12, Math.sin(a) * 0.85, 0.75, 0.32, 0.7);
+  }
+  for (let i = 0; i < 16; i++) {
+    const a = (tau * i) / 16,
+      len = 0.9 + (i % 3) * 0.35;
+    m.block("#bcc48e", Math.cos(a) * 1.55, 2.75 - len * 0.5, Math.sin(a) * 1.2, 0.07, len, 0.07);
+  }
+}
+const reedGreen = ["#a2b562", "#8fa456", "#b9c66f"];
+function reeds(m, x, y, z, k) {
+  for (let i = 0; i < 16; i++) {
+    const a = hash(i, k, 1) * tau,
+      d = hash(i, k, 2) * 0.5,
+      h = 0.9 + hash(i, k, 3) * 0.75,
+      px = x + Math.cos(a) * d,
+      pz = z + Math.sin(a) * d;
+    m.pole(reedGreen[i % 3], px, y + h * 0.5, pz, 0.035, h, 0.035, (hash(i, k, 4) - 0.5) * 0.25, 0, (hash(i, k, 5) - 0.5) * 0.25);
+    if (i % 3 === 0) m.oval("#7d5631", px, y + h + 0.08, pz, 0.05, 0.16, 0.05);
+  }
+}
+function lily(m, x, y, z, k) {
+  const s = 0.2 + hash(k, 7) * 0.14;
+  m.pole(k % 2 ? "#5f9e45" : "#78b04f", x, y, z, s, 0.025, s);
+  if (k % 4 === 0) m.oval("#f2a7c3", x + s * 0.3, y + 0.05, z, 0.07, 0.05, 0.07);
+}
+function sunkLog(m) {
+  m.pole("#5a4632", 0, 0, 0, 0.22, 1.7, 0.22, 0, 0, Math.PI / 2 - 0.12);
+  m.oval("#5e8b3a", -0.2, 0.2, 0, 0.35, 0.07, 0.17);
+  m.pole("#4a3a2a", 0.85, 0.12, 0.05, 0.07, 0.5, 0.07, 0, 0, -0.9);
+}
+
+function barn(m) {
+  m.block("#c4442f", 0, 0.62, 0, 1.7, 1.24, 1.3);
+  m.block("#c4442f", 0, 1.24, 0, 0.86, 0.86, 1.3, 0, 0, Math.PI / 4);
+  for (const s of sides) m.block("#5a3a2e", s * 0.46, 1.58, 0, 1.1, 0.1, 1.42, 0, 0, -s * Math.PI / 4);
+  for (const z of [0.66, -0.66]) {
+    m.block("#f3ead8", 0, 0.48, z, 0.62, 0.86, 0.02);
+    m.block("#8e2f22", 0, 0.48, z * 1.01, 0.5, 0.76, 0.02);
+    m.block("#f3ead8", 0, 0.48, z * 1.02, 0.66, 0.06, 0.02, 0, 0, 0.9);
+    m.block("#f3ead8", 0, 1.3, z, 0.3, 0.3, 0.02);
+  }
+}
+const hay = ["#e2c15a", "#d6b24b"];
+function hayBales(m) {
+  for (const [x, y, z] of [
+    [-0.4, 0.36, 0],
+    [0.4, 0.36, 0.05],
+    [0, 0.98, 0.02],
+  ]) {
+    m.pole(hay[0], x, y, z, 0.36, 0.62, 0.36, Math.PI / 2, 0, 0);
+    for (const s of sides) m.pole(hay[1], x, y, z + s * 0.31, 0.3, 0.02, 0.3, Math.PI / 2, 0, 0);
+  }
+}
+function windmill(m) {
+  m.add(new THREE.CylinderGeometry(0.34, 0.55, 2.8, 8), "#f3ead8", 0, 1.4, 0);
+  m.add(new THREE.ConeGeometry(0.48, 0.7, 8), "#c4442f", 0, 3.15, 0);
+  m.block("#8e2f22", 0, 0.45, 0.5, 0.32, 0.6, 0.06);
+  m.pole("#5a3a2e", 0, 2.75, 0.45, 0.07, 0.3, 0.07, Math.PI / 2, 0, 0);
+  for (let i = 0; i < 4; i++) {
+    const a = (tau * i) / 4 + 0.3;
+    const [cx, cy] = [Math.cos(a), Math.sin(a)];
+    m.block("#4a2f24", cx * 0.95, 2.75 + cy * 0.95, 0.62, 1.9, 0.08, 0.05, 0, 0, a);
+    m.block("#e7dcc4", cx * 1.1 - cy * 0.2, 2.75 + cy * 1.1 + cx * 0.2, 0.6, 1.3, 0.34, 0.03, 0, 0, a);
+    for (const k of [0.6, 1.1, 1.6]) m.block("#4a2f24", cx * k - cy * 0.2, 2.75 + cy * k + cx * 0.2, 0.64, 0.05, 0.36, 0.04, 0, 0, a);
+  }
+}
+function sunflower(m, x, y, z, k) {
+  const h = 1 + hash(k, 3) * 0.4;
+  m.pole("#5f8f35", x, y + h * 0.5, z, 0.03, h, 0.03);
+  m.oval("#5f8f35", x + 0.08, y + h * 0.5, z, 0.1, 0.03, 0.06);
+  m.oval("#f2c230", x, y + h, z, 0.26, 0.06, 0.26, 0.5, 0, 0);
+  m.oval("#6b4423", x, y + h + 0.04, z + 0.03, 0.12, 0.05, 0.12, 0.5, 0, 0);
+}
+function mossLog(m) {
+  m.pole("#5a4632", 0, 0.3, 0, 0.3, 2, 0.3, 0, 0, Math.PI / 2);
+  for (const s of sides) m.pole("#a07a52", s * 1.0, 0.3, 0, 0.27, 0.03, 0.27, 0, 0, Math.PI / 2);
+  for (let i = 0; i < 4; i++) m.oval("#5e8b3a", -0.6 + i * 0.4, 0.56, (i % 2) * 0.08 - 0.04, 0.26, 0.08, 0.2);
+  for (const [x, z, k] of [
+    [-0.3, 0.3, 0.12],
+    [0.1, 0.32, 0.09],
+    [0.45, 0.28, 0.1],
+  ]) {
+    m.pole("#f3ead8", x, 0.2, z, 0.03, 0.2, 0.03);
+    m.oval("#d8432f", x, 0.32, z, k, k * 0.55, k);
+    m.oval("#fff1c1", x + k * 0.4, 0.36, z, 0.025, 0.02, 0.025);
+  }
+}
+function birch(m) {
+  m.add(new THREE.CylinderGeometry(0.1, 0.15, 3.4, 8), "#f1eee4", 0, 1.7, 0);
+  for (let i = 0; i < 7; i++) m.block("#2f2a26", (i % 2 ? 0.1 : -0.1), 0.4 + i * 0.42, (i % 3) * 0.04, 0.08, 0.05, 0.2, 0, i, 0);
+  for (const s of sides) m.pole("#f1eee4", s * 0.3, 2.7, 0, 0.05, 0.9, 0.05, 0, 0, -s * 0.6);
+  for (let i = 0; i < 6; i++) {
+    const a = i * 2.4,
+      d = i ? 0.55 : 0;
+    m.oval(["#a8c24a", "#94b13e", "#bccf5a"][i % 3], Math.cos(a) * d, 3.5 + (i % 3) * 0.3, Math.sin(a) * d, 0.55, 0.75, 0.5);
+  }
+}
+function stump(m) {
+  m.add(new THREE.CylinderGeometry(0.38, 0.5, 0.55, 10), "#6b5039", 0, 0.27, 0);
+  m.pole("#c49a6a", 0, 0.56, 0, 0.36, 0.02, 0.36);
+  for (let i = 0; i < 3; i++) {
+    const a = 1 + i * 0.7;
+    m.oval("#a8743f", Math.cos(a) * 0.5, 0.18 + i * 0.07, Math.sin(a) * 0.5, 0.12, 0.05, 0.1);
+  }
+}
+function mossBoulder(m) {
+  m.add(stone, "#8a8f84", 0, 0.45, 0, 0.8, 0.6, 0.7, 0.2, 0.5, 0.1);
+  m.oval("#5e8b3a", 0.05, 0.86, 0, 0.5, 0.12, 0.42);
+}
+const fernGreen = ["#4f7f3f", "#5e9445", "#46743a"];
+function fern(m, x, y, z, k, colors = fernGreen) {
+  for (let i = 0; i < 7; i++) {
+    const a = (tau * i) / 7 + k;
+    m.block(colors[i % 3], x + Math.cos(a) * 0.18, y + 0.16, z + Math.sin(a) * 0.18, 0.4, 0.03, 0.12, 0, -a, 0.55);
+  }
+}
+const slate = ["#8c8f94", "#a3a6aa", "#7a7d82"];
+function ledge(m) {
+  for (const [x, y, z, s, k] of [
+    [0, 0.45, 0, 0.95, 0],
+    [0.7, 0.32, 0.4, 0.7, 1],
+    [-0.6, 0.3, -0.35, 0.65, 2],
+    [0.15, 1.15, -0.05, 0.6, 1],
+    [-0.1, 1.7, 0.05, 0.38, 2],
+  ])
+    m.add(stone, slate[k], x, y, z, s, s * 0.75, s * 0.9, 0.3, x * 2, 0.15);
+  m.add(stone, "#f2f5f8", -0.1, 1.96, 0.05, 0.3, 0.12, 0.28, 0.3, 0.4, 0.1);
+  m.add(stone, "#f2f5f8", 0.15, 1.5, -0.05, 0.42, 0.1, 0.4, 0.2, 0.2, 0);
+}
+function fir(m) {
+  m.pole("#5a4632", 0, 0.5, 0, 0.12, 1, 0.12);
+  for (let i = 0; i < 5; i++) {
+    const w = 0.85 - i * 0.14,
+      y = 1.0 + i * 0.62;
+    m.add(new THREE.ConeGeometry(w, 0.95, 8), i % 2 ? "#2f5d3a" : "#284f33", 0, y, 0);
+    m.add(new THREE.ConeGeometry(w * 0.55, 0.25, 8), "#f2f5f8", 0, y + 0.38, 0);
+  }
+}
+function bamboo(m) {
+  for (let i = 0; i < 7; i++) {
+    const a = i * 2.4,
+      d = 0.15 + (i % 3) * 0.18,
+      h = 2.2 + (i % 4) * 0.4,
+      x = Math.cos(a) * d,
+      z = Math.sin(a) * d;
+    m.pole("#8fbf4a", x, h * 0.5, z, 0.06, h, 0.06);
+    for (let n = 1; n < 5; n++) m.pole("#6f9a3a", x, (h * n) / 5, z, 0.075, 0.04, 0.075);
+    for (const s of sides) m.block("#7fb03f", x + s * 0.18, h - 0.2, z, 0.34, 0.02, 0.08, 0, a, s * 0.4);
+  }
+}
+function alpineFlower(m, x, y, z) {
+  m.pole("#6f8f45", x, y + 0.08, z, 0.015, 0.16, 0.015);
+  m.oval("#fafaf2", x, y + 0.17, z, 0.06, 0.02, 0.06);
+  m.oval("#f2c230", x, y + 0.19, z, 0.02, 0.015, 0.02);
+}
+const sand = ["#e3c58e", "#efd6a3", "#d6b67c"];
+function dune(m) {
+  m.oval(sand[2], 0, 0.04, 0, 1.6, 0.26, 0.8);
+  m.oval(sand[0], 0.1, 0.12, -0.1, 1.35, 0.3, 0.55, 0, 0.15, 0);
+  m.block(sand[1], 0.1, 0.4, -0.12, 2.1, 0.05, 0.1, 0, 0.15, 0);
+  m.oval(sand[1], 0.1, 0.3, -0.3, 1.1, 0.18, 0.3, 0, 0.15, 0);
+}
+function datePalm(m) {
+  let x = 0,
+    y = 0;
+  for (let i = 0; i < 9; i++) {
+    const lean = 0.06 + i * 0.012;
+    m.pole(i % 2 ? "#8a6a45" : "#7a5b3a", x, y + 0.2, 0, 0.13 - i * 0.004, 0.42, 0.13 - i * 0.004, 0, 0, -lean);
+    x += Math.sin(lean) * 0.42;
+    y += Math.cos(lean) * 0.42;
+  }
+  for (let i = 0; i < 9; i++) {
+    const a = (tau * i) / 9;
+    m.block(i % 2 ? "#6e8b3d" : "#7f9c46", x + Math.cos(a) * 0.62, y - 0.08, Math.sin(a) * 0.62, 1.3, 0.04, 0.22, 0, -a, -0.38);
+  }
+  for (let i = 0; i < 5; i++) m.oval("#a0522d", x + Math.cos(i) * 0.14, y - 0.25, Math.sin(i) * 0.14, 0.08, 0.1, 0.08);
+}
+const sandstoneTone = ["#c77b4a", "#d18a58", "#b86d3f"];
+function sandstone(m) {
+  for (let i = 0; i < 5; i++) {
+    const w = 0.85 - i * 0.12;
+    m.oval(sandstoneTone[i % 3], (i % 2) * 0.12, 0.18 + i * 0.3, -(i % 3) * 0.05, w, 0.17, w * 0.8);
+  }
+}
+function ripple(m, x, y, z, k) {
+  m.block("#c9a66a", x, y + 0.015, z, 1 + hash(k, 2) * 0.4, 0.03, 0.08, 0, 0.5, 0);
+}
+function dryShrub(m, x, y, z) {
+  for (let i = 0; i < 4; i++) m.oval(i % 2 ? "#9a8a4a" : "#a89a58", x + Math.cos(i * 1.7) * 0.12, y + 0.12, z + Math.sin(i * 1.7) * 0.12, 0.14, 0.12, 0.14);
+}
+function buttressTree(m) {
+  m.add(new THREE.CylinderGeometry(0.22, 0.34, 4.4, 9), "#6b5a45", 0, 2.2, 0);
+  for (let i = 0; i < 4; i++) {
+    const a = (tau * i) / 4 + 0.4;
+    m.block("#5e4e3c", Math.cos(a) * 0.4, 0.45, Math.sin(a) * 0.4, 0.7, 0.9, 0.07, 0, -a, 0);
+  }
+  for (let i = 0; i < 7; i++) {
+    const a = i * 2.4,
+      d = i ? 0.9 : 0;
+    m.oval(i % 2 ? "#2e7d32" : "#3a8a3a", Math.cos(a) * d, 4.5 + (i % 2) * 0.2, Math.sin(a) * d * 0.85, 0.95, 0.5, 0.85);
+  }
+  for (let i = 0; i < 8; i++) {
+    const a = (tau * i) / 8 + 0.2,
+      len = 1.4 + (i % 3) * 0.6;
+    m.pole("#4f8a3a", Math.cos(a) * 1.2, 4.3 - len * 0.5, Math.sin(a) * 1.05, 0.03, len, 0.03);
+  }
+}
+function giantLeaves(m) {
+  m.pole("#6b8f3a", 0, 0.4, 0, 0.1, 0.8, 0.1);
+  for (let i = 0; i < 6; i++) {
+    const a = (tau * i) / 6;
+    m.oval(i % 2 ? "#5da03c" : "#4a8f33", Math.cos(a) * 0.75, 0.75 + (i % 2) * 0.25, Math.sin(a) * 0.75, 0.85, 0.05, 0.34, 0, -a, -0.45);
+  }
+  m.oval("#e4572e", 0.1, 0.95, 0.05, 0.12, 0.14, 0.12);
+}
+function bromeliad(m, x, y, z, k) {
+  fern(m, x, y, z, k, ["#2f6b2a", "#3c7d32", "#285e25"]);
+  if (k % 3 === 0) m.oval("#e4572e", x, y + 0.24, z, 0.07, 0.09, 0.07);
+}
+const snow = ["#f4f7fa", "#e6eef5"];
+function drift(m) {
+  m.add(stone, "#cfdeea", 0, 0.08, 0, 1.5, 0.16, 0.7, 0, 0.2, 0);
+  m.add(stone, "#f4f7fa", 0.1, 0.22, -0.05, 1.3, 0.28, 0.5, 0, 0.2, 0.14);
+  m.add(stone, "#e6eef5", -0.7, 0.14, 0.3, 0.6, 0.18, 0.4, 0, -0.4, 0.1);
+}
+function iceSpire(m) {
+  for (const [x, y, z, w, h, k] of [
+    [0, 0.6, 0, 0.75, 0.9, 0],
+    [0.1, 1.5, -0.05, 0.55, 0.85, 1],
+    [0.05, 2.3, 0.05, 0.38, 0.7, 0],
+    [0.12, 2.95, 0, 0.2, 0.45, 1],
+    [0.6, 0.35, 0.35, 0.4, 0.5, 1],
+  ])
+    m.add(stone, k ? "#a8d6e8" : "#cfe9f3", x, y, z, w, h, w * 0.85, 0.15, y, 0.08);
+  m.add(stone, "#f4f7fa", 0.1, 3.3, 0, 0.16, 0.12, 0.14);
+}
+function snowRock(m) {
+  m.add(stone, "#4b5560", 0, 0.45, 0, 0.75, 0.6, 0.65, 0.2, 0.7, 0.1);
+  m.add(stone, "#5b6670", 0.6, 0.25, 0.35, 0.4, 0.32, 0.38, 0.5, 0.3, 0.6);
+  m.oval("#f4f7fa", 0, 0.88, 0, 0.48, 0.12, 0.42);
+}
+function iceBlocks(m) {
+  for (const [x, y, z, s, r] of [
+    [0, 0.4, 0, 0.7, 0.2],
+    [0.55, 0.28, 0.25, 0.5, -0.3],
+    [-0.4, 0.22, 0.3, 0.42, 0.5],
+  ])
+    m.block(r > 0 ? "#bfe3f0" : "#a8d6e8", x, y, z, s, s * 1.1, s * 0.9, r * 0.3, r, r * 0.2);
+}
+function floe(m, x, y, z, k) {
+  const s = 0.3 + hash(k, 4) * 0.25;
+  m.add(stone, "#eef5fa", x, y, z, s, 0.06, s * 0.8, 0, hash(k, 5) * tau, 0);
+}
+
+const rims = {
+  farm(m, x, y, z, turn, k) {
+    m.pole(hay[k % 2], x, y + 0.2, z, 0.2, 0.36, 0.2, Math.PI / 2, turn, 0);
+    m.pole(hay[(k + 1) % 2], x, y + 0.2, z, 0.16, 0.38, 0.16, Math.PI / 2, turn, 0);
+  },
+  forest(m, x, y, z, turn, k) {
+    m.pole(["#6b4a2e", "#5c3f27"][k % 2], x, y + 0.13, z, 0.15, 0.62, 0.15, Math.PI / 2, turn, 0);
+    m.oval("#8fae46", x, y + 0.25, z, 0.22, 0.06, 0.12, 0, turn, 0);
+  },
+  mountain(m, x, y, z, turn, k) {
+    m.add(stone, ["#6f7378", "#8c8f94"][k % 2], x, y + 0.14, z, 0.3, 0.24, 0.26, k, turn, 0.2);
+    m.add(stone, "#7a7d82", x + 0.22, y + 0.06, z - 0.12, 0.16, 0.11, 0.14, 0, k, 0);
+  },
+  desert(m, x, y, z, turn) {
+    m.oval("#b98552", x, y, z, 0.46, 0.42, 0.32, 0, turn, 0);
+    m.oval("#d6ad72", x, y + 0.08, z, 0.36, 0.36, 0.22, 0, turn, 0);
+  },
+  swamp(m, x, y, z, turn, k) {
+    m.oval("#4e3f2b", x, y, z, 0.46, 0.34, 0.32, 0, turn, 0);
+    m.oval(["#6a5636", "#5f4d31"][k % 2], x, y + 0.07, z, 0.36, 0.28, 0.24, 0, turn, 0);
+  },
+  jungle(m, x, y, z, turn, k) {
+    m.add(stone, ["#8a7d5e", "#7b7055"][k % 2], x, y + 0.13, z, 0.32, 0.24, 0.26, k, turn, 0.2);
+    m.oval("#6fb43a", x, y + 0.26, z, 0.22, 0.07, 0.18, 0, turn, 0);
+  },
+  savanna(m, x, y, z, turn, k) {
+    m.oval("#9c5530", x, y, z, 0.46, 0.4, 0.32, 0, turn, 0);
+    m.oval(["#b8703f", "#ad6638"][k % 2], x, y + 0.08, z, 0.36, 0.34, 0.24, 0, turn, 0);
+  },
+  arctic(m, x, y, z, turn) {
+    m.oval("#b9c8d6", x, y, z, 0.42, 0.34, 0.3, 0, turn, 0);
+    m.oval(snow[0], x, y + 0.08, z, 0.38, 0.3, 0.24, 0, turn, 0);
+  },
+};
+const biomes = {
+  farm: {
+    ground: { pasto: "#93cc58", tierra: "#9a6b43" },
+    stripes: "#62a23a",
+    landmarks: [
+      { make: () => cached("barn", barn), per: 25, scale: 1.7, wide: true },
+      { make: () => cached("windmill", windmill), per: 25, scale: 1, face: true },
+      { make: () => cached("hay", hayBales), per: 14, scale: 1 },
+    ],
+    fill(m, tile) {
+      if (tile.edge && tile.ground === "pasto" && hash(tile.c, tile.r, 31) < 0.35)
+        sunflower(m, tile.x + (hash(tile.c, tile.r, 32) - 0.5) * 1.2, tile.y, tile.z + (hash(tile.r, tile.c, 33) - 0.5) * 1.2, tile.c * 3 + tile.r);
+    },
+  },
+  forest: {
+    ground: { pasto: "#8a6c38", tierra: "#6e4626" },
+    landmarks: [
+      { make: () => cached("birch", birch), per: 14, scale: 1 },
+      { make: () => cached("moss-log", mossLog), per: 14, scale: 1.3 },
+      { make: () => cached("stump", stump), per: 20, scale: 1.1 },
+      { make: () => cached("moss-boulder", mossBoulder), per: 25, scale: 1 },
+    ],
+    fill(m, tile) {
+      if (tile.ground === "pasto")
+        for (let q = 0; q < 2; q++)
+          if (hash(tile.c, tile.r, q + 40) < 0.7)
+            fern(m, tile.x - 0.6 + hash(tile.c, tile.r, q + 41) * 1.2, tile.y, tile.z - 0.6 + hash(tile.r, tile.c, q + 42) * 1.2, q + tile.c);
+      if (tile.ground === "tierra" || tile.ground === "pasto")
+        for (let q = 0; q < (tile.ground === "tierra" ? 7 : 4); q++)
+          tile.leaf(m, ["#c8742e", "#a85a26", "#d99a3a"][q % 3], q);
+    },
+  },
+  mountain: {
+    ground: { pasto: "#7fa35a", tierra: "#8a8478", roca: "#8c8f94" },
+    landmarks: [
+      { make: () => cached("ledge", ledge), per: 12, scale: 1.1, wide: true },
+      { make: () => cached("fir", fir), per: 16, scale: 1 },
+      { make: () => cached("bamboo", bamboo), per: 25, scale: 1 },
+    ],
+    fill(m, tile) {
+      if (tile.ground === "pasto")
+        for (let q = 0; q < 4; q++)
+          if (hash(tile.c, tile.r, q + 50) < 0.5)
+            alpineFlower(m, tile.x - 0.7 + hash(tile.c, tile.r, q + 51) * 1.4, tile.y, tile.z - 0.7 + hash(tile.r, tile.c, q + 52) * 1.4);
+    },
+  },
+  desert: {
+    ground: { arena: "#e3c58e", roca: "#c08a5e", pasto: "#b9a55e", tierra: "#a06a44" },
+    ownGrass: true,
+    landmarks: [
+      { make: () => cached("dune", dune), per: 12, scale: 1.1, wide: true },
+      { make: () => cached("date-palm", datePalm), per: 14, scale: 1 },
+      { make: () => cached("sandstone", sandstone), per: 25, scale: 1.1 },
+    ],
+    fill(m, tile) {
+      if (tile.ground === "arena") {
+        for (let q = 0; q < 3; q++) ripple(m, tile.x - 0.4 + q * 0.4, tile.y, tile.z - 0.5 + q * 0.5, tile.c + q * 7 + tile.r);
+        if (hash(tile.c, tile.r, 60) < 0.25) dryShrub(m, tile.x + 0.4, tile.y, tile.z - 0.3);
+      }
+      if (tile.ground === "pasto" && hash(tile.c, tile.r, 61) < 0.6) dryShrub(m, tile.x, tile.y, tile.z);
+    },
+  },
+  jungle: {
+    ground: { pasto: "#2d5a22", tierra: "#4a3a26", arena: "#6b5a3a" },
+    water: [0.02, 0.12, 0.09, 0.45],
+    landmarks: [
+      { make: () => cached("buttress-tree", buttressTree), per: 12, scale: 1 },
+      { make: () => cached("giant-leaves", giantLeaves), per: 10, scale: 1.1, wide: true, round: true },
+    ],
+    fill(m, tile) {
+      if (tile.ground !== "pasto") return;
+      for (let q = 0; q < 2; q++)
+        if (hash(tile.c, tile.r, q + 70) < 0.6)
+          bromeliad(m, tile.x - 0.6 + hash(tile.c, tile.r, q + 71) * 1.2, tile.y, tile.z - 0.6 + hash(tile.r, tile.c, q + 72) * 1.2, tile.c * 5 + tile.r + q);
+    },
+  },
+  arctic: {
+    ground: { pasto: "#eef3f7", tierra: "#c5d0da", roca: "#8fa3b3", arena: "#bfe3f0" },
+    ownGrass: true,
+    water: [0.015, 0.045, 0.08, 0.8],
+    landmarks: [
+      { make: () => cached("ice-spire", iceSpire), per: 14, scale: 1 },
+      { make: () => cached("drift", drift), per: 12, scale: 1.1 },
+      { make: () => cached("snow-rock", snowRock), per: 16, scale: 1 },
+      { make: () => cached("ice-blocks", iceBlocks), per: 25, scale: 1 },
+    ],
+    fill(m, tile, near) {
+      if (tile.wet) {
+        if (hash(tile.c, tile.r, 80) < 0.7) floe(m, tile.x + (hash(tile.c, tile.r, 81) - 0.5), near.water, tile.z + (hash(tile.r, tile.c, 82) - 0.5), tile.c * 3 + tile.r);
+        return;
+      }
+      if (tile.ground !== "roca" && hash(tile.c, tile.r, 83) < 0.5) tile.leaf(m, "#ffffff", 0);
+    },
+  },
+  savanna: {
+    ground: { pasto: "#c9a64c", tierra: "#b8703f", arena: "#ead3a4" },
+    ownGrass: true,
+    landmarks: [
+      { make: () => cached("acacia", acacia), per: 15, scale: 1.05 },
+      { make: () => cached("kopje", kopje), per: 22, scale: 1 },
+      { make: () => cached("termites", termites), per: 26, scale: 1 },
+    ],
+    fill(m, tile) {
+      if (tile.ground === "tierra" && hash(tile.c, tile.r, 21) < (tile.mixed ? 0.9 : 0.5))
+        strawTuft(m, tile.x - 0.5 + hash(tile.c, tile.r, 22), tile.y, tile.z - 0.5 + hash(tile.r, tile.c, 23), tile.c + tile.r * 11);
+      if (tile.ground !== "pasto") return;
+      for (let q = 0; q < (tile.mixed ? 2 : 4); q++)
+        strawTuft(m, tile.x - 0.7 + hash(tile.c, tile.r, q) * 1.4, tile.y, tile.z - 0.7 + hash(tile.r, tile.c, q) * 1.4, tile.c * 7 + tile.r * 3 + q);
+    },
+  },
+  swamp: {
+    ground: { pasto: "#8a8f48", tierra: "#5e4a31", arena: "#8a7a52" },
+    water: [0.035, 0.075, 0.025, 0.85],
+    landmarks: [{ make: () => cached("swamp-tree", swampTree), per: 14, scale: 1, wading: true }],
+    fill(m, tile, near) {
+      if (tile.wet) {
+        for (let q = 0; q < 3; q++)
+          if (hash(tile.c, tile.r, q + 10) < 0.6)
+            lily(m, tile.x - 0.6 + hash(tile.c, tile.r, q) * 1.2, near.water, tile.z - 0.6 + hash(tile.r, tile.c, q) * 1.2, tile.c * 5 + tile.r + q);
+        return;
+      }
+      if (!tile.shore) return;
+      for (const [dc, dr] of tile.shore) reeds(m, tile.x + dc * 0.6, tile.y, tile.z + dr * 0.6, tile.c * 13 + tile.r * 7 + dc * 3 + dr);
+    },
+    extra(tiles, near) {
+      const spot = tiles.find((t) => t.wet && t.landNext);
+      if (!spot) return [];
+      const log = cached("sunk-log", sunkLog);
+      log.position.set(spot.x + spot.landNext[0] * 0.4, near.water - 0.06, spot.z + spot.landNext[1] * 0.4);
+      log.rotation.y = Math.atan2(spot.landNext[0], spot.landNext[1]);
+      return [log];
+    },
+  },
+};
+export function groundTint(biome, ground, c, r) {
+  const sheet = biomes[biome];
+  if (sheet?.stripes && ground === "pasto" && c % 2) return sheet.stripes;
+  return sheet?.ground[ground];
+}
+export const groundColor = (biome, ground) => biomes[biome]?.ground[ground];
+export const ownGrass = (biome) => !!biomes[biome]?.ownGrass;
+const clearWater = [0, 0, 0, 0];
+export const waterTint = (biome) => biomes[biome]?.water || clearWater;
+
+const around = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+];
+const landmarkTiles = new Set();
+export const landmarkAt = (c, r) => landmarkTiles.has(c + "," + r);
+export function dress(group, corrals, world) {
+  landmarkTiles.clear();
+  const [toCamX, toCamZ] = world.facing;
+  for (const child of [...group.children]) {
+    group.remove(child);
+    if (child.userData.baked) child.geometry.dispose();
+  }
+  const near = { water: world.height("agua") + 0.04 };
+  for (const { e, biome } of corrals) {
+    const sheet = biomes[biome];
+    if (!sheet) continue;
+    const inside = (c, r) => c >= e.c0 && c < e.c0 + e.w && r >= e.r0 && r < e.r0 + e.h;
+    const wetAt = (c, r) => inside(c, r) && world.ground(c, r) === "agua";
+    const tiles = [];
+    for (let c = e.c0; c < e.c0 + e.w; c++)
+      for (let r = e.r0; r < e.r0 + e.h; r++) {
+        const ground = world.ground(c, r),
+          [x, z] = world.at(c, r),
+          wet = ground === "agua",
+          shore = wet ? null : around.filter(([dc, dr]) => wetAt(c + dc, r + dr)),
+          landNext = wet ? around.find(([dc, dr]) => inside(c + dc, r + dr) && !wetAt(c + dc, r + dr)) : null;
+        tiles.push({
+          c,
+          r,
+          x,
+          z,
+          y: world.height(ground),
+          ground,
+          wet,
+          shore: shore?.length ? shore : null,
+          landNext,
+          busy: world.busy(c, r),
+          held: world.busy(c, r),
+          edge: c === e.c0 || r === e.r0 || c === e.c0 + e.w - 1 || r === e.r0 + e.h - 1,
+          leaf(m, color, q) {
+            m.oval(color, x - 0.75 + hash(c, r, q + 90) * 1.5, this.y + 0.02, z - 0.75 + hash(r, c, q + 91) * 1.5, 0.1, 0.02, 0.07);
+          },
+          mixed: around.some(([dc, dr]) => inside(c + dc, r + dr) && world.ground(c + dc, r + dr) !== ground),
+          back: c === (toCamX > 0 ? e.c0 : e.c0 + e.w - 1) || r === (toCamZ > 0 ? e.r0 : e.r0 + e.h - 1),
+          inward: [c === e.c0 ? 1 : c === e.c0 + e.w - 1 ? -1 : 0, r === e.r0 ? 1 : r === e.r0 + e.h - 1 ? -1 : 0],
+        });
+      }
+    const placed = [];
+    const room = Math.max(1, Math.floor(tiles.length / 8));
+    const blockable = Math.max(1, Math.floor(tiles.length / 4));
+    let blocked = 0;
+    const tileAt = (c, r) => tiles.find((t) => t.c === c && t.r === r);
+    const alongFence = (t) => (t.inward[0] && !t.inward[1] ? [0, 1] : !t.inward[0] && t.inward[1] ? [1, 0] : null);
+    const footprint = (t, mark) => {
+      if (!mark.wide) return [t];
+      const cells = [t, tileAt(t.c + t.inward[0], t.r), tileAt(t.c, t.r + t.inward[1]), tileAt(t.c + t.inward[0], t.r + t.inward[1])];
+      const along = mark.round && alongFence(t);
+      if (along) for (const s of [-1, 1]) cells.push(tileAt(t.c + along[0] * s, t.r + along[1] * s));
+      return cells.filter((f, i, all) => f && all.indexOf(f) === i);
+    };
+    const apart = (cells) => placed.every((p) => p.cells.every((a) => cells.every((b) => Math.abs(a.c - b.c) + Math.abs(a.r - b.r) >= 2)));
+    const wanted = sheet.landmarks.map((mark) => Math.max(1, Math.round(tiles.length / mark.per)));
+    const orders = sheet.landmarks.map((mark, kind) =>
+      tiles
+        .filter((t) => t.back && (!t.wet || mark.wading))
+        .sort((a, b) => hash(a.c, a.r, e.id * 31 + kind) - hash(b.c, b.r, e.id * 31 + kind)),
+    );
+    const place = (mark, kind) => {
+      for (const s of orders[kind]) {
+        if (s.busy) continue;
+        const cells = footprint(s, mark);
+        if (blocked + cells.length > blockable || !cells.every((f) => !f.busy && (!f.wet || mark.wading)) || !apart(cells)) continue;
+        const m = mark.make();
+        m.position.set(s.x + s.inward[0] * 0.75, s.wet ? near.water - 0.25 : s.y, s.z + s.inward[1] * 0.75);
+        const flip = hash(s.c, s.r, 5) < 0.5 ? 0 : Math.PI;
+        m.rotation.y = mark.face
+          ? Math.atan2(toCamX, toCamZ)
+          : mark.wide && (s.inward[0] || s.inward[1])
+            ? Math.atan2(-s.inward[1], s.inward[0]) + flip
+            : hash(s.c, s.r, 5) * tau;
+        m.scale.setScalar(mark.scale * (0.92 + hash(s.c, s.r, 6) * 0.12));
+        for (const f of cells) {
+          f.busy = true;
+          landmarkTiles.add(f.c + "," + f.r);
+        }
+        blocked += cells.length;
+        placed.push({ c: s.c, r: s.r, cells });
+        group.add(m);
+        return true;
+      }
+      return false;
+    };
+    for (let round = 0; placed.length < room && wanted.some((w) => w > round); round++)
+      sheet.landmarks.forEach((mark, kind) => {
+        if (round < wanted[kind] && placed.length < room) place(mark, kind);
+      });
+    const fill = new Model();
+    for (const t of tiles) if (!t.busy) sheet.fill(fill, t, near);
+    const rim = rims[biome];
+    if (rim)
+      for (const t of tiles) {
+        if (t.held || (t.wet && biome !== "swamp") || !t.back) continue;
+        const outs = [];
+        if (t.c === (toCamX > 0 ? e.c0 : e.c0 + e.w - 1)) outs.push([toCamX > 0 ? -1 : 1, 0]);
+        if (t.r === (toCamZ > 0 ? e.r0 : e.r0 + e.h - 1)) outs.push([0, toCamZ > 0 ? -1 : 1]);
+        const spots = [];
+        for (const [ox, oz] of outs) {
+          const [ax, az] = [oz, ox];
+          for (let q = 0; q < 3; q++) {
+            const along = ((q - 1) * 2) / 3,
+              x = t.x + ox * 0.72 + ax * along,
+              z = t.z + oz * 0.72 + az * along;
+            if (spots.some(([px, pz]) => Math.hypot(px - x, pz - z) < 0.4)) continue;
+            spots.push([x, z]);
+            rim(fill, x, t.wet ? near.water - 0.08 : t.y, z, Math.atan2(-az, ax), t.c * 17 + t.r * 5 + q + ox + oz * 2 + 9);
+          }
+        }
+      }
+    if (fill.p.length) {
+      const baked = fill.mesh();
+      baked.userData.baked = true;
+      group.add(baked);
+    }
+    for (const m of sheet.extra?.(tiles, near) || []) group.add(m);
+  }
+}
+
+const scaled = (m, k) => {
+  const add = (g, color, x = 0, y = 0, z = 0, a = 1, b = 1, c = 1, ...turn) => m.add(g, color, x * k, y * k, z * k, a * k, b * k, c * k, ...turn);
+  return { add, block: (...v) => add(cube, ...v), oval: (...v) => add(ball, ...v), pole: (...v) => add(cylinder, ...v) };
+};
+const ring = (m, color, n, rad, y, size) => {
+  for (let i = 0; i < n; i++) {
+    const a = (tau * i) / n;
+    m.add(stone, color, Math.cos(a) * rad, y, Math.sin(a) * rad, size, size * 0.6, size * 0.8, 0, a, 0);
+  }
+};
+const roof = (m, color, x, y, z, w, d, rise) => {
+  for (const s of sides) m.block(color, x, y + rise / 2, z + (s * d) / 4, w, 0.08, Math.hypot(d / 2, rise) + 0.1, (-s * Math.atan2(rise, d / 2)), 0, 0);
+};
+const fish = (m, x, y, z, a) => {
+  m.oval("#f08a3c", x, y, z, 0.16, 0.06, 0.05, 0, a, 0);
+  m.oval("#e0702a", x - Math.cos(a) * 0.17, y, z + Math.sin(a) * 0.17, 0.05, 0.06, 0.02, 0, a, 0);
+};
+Object.assign(props, {
+  comidaAuto: () =>
+    cached("auto-feeder", (m) => {
+      for (const [x, z] of [[-0.4, -0.3], [0.4, -0.3], [-0.4, 0.3], [0.4, 0.3]]) m.pole(metal, x, 0.7, z, 0.05, 1.4, 0.05);
+      m.pole("#9fb3ad", 0, 1.55, 0, 0.5, 0.9, 0.5);
+      m.add(new THREE.ConeGeometry(0.5, 0.4, 12), "#8aa09a", 0, 0.9, 0, 1, 1, 1, Math.PI, 0, 0);
+      m.add(new THREE.ConeGeometry(0.55, 0.35, 12), "#c4442f", 0, 2.17, 0);
+      m.block("#915832", 0, 0.2, 0, 1.4, 0.24, 0.8);
+      for (let i = 0; i < 14; i++) m.block(i % 2 ? "#e7b951" : "#ffda74", (i % 7) * 0.18 - 0.54, 0.34, i < 7 ? -0.15 : 0.15, 0.04, 0.03, 0.4, 0.3, i);
+      m.block(cream, 0, 1.55, 0.5, 0.36, 0.22, 0.02);
+    }),
+  bebederoGrande: () =>
+    cached("big-trough", (m) => {
+      m.block("#9c978a", 0, 0.22, 0, 2.6, 0.44, 1.1);
+      m.block("#3c95ad", 0, 0.4, 0, 2.36, 0.1, 0.86);
+      m.block("#b3ad9f", 0, 0.46, 0.5, 2.64, 0.06, 0.14);
+      m.block("#b3ad9f", 0, 0.46, -0.5, 2.64, 0.06, 0.14);
+      m.pole(metal, -1.05, 0.7, 0, 0.05, 0.6, 0.05);
+      m.pole(metal, -0.9, 0.98, 0, 0.04, 0.32, 0.04, 0, 0, Math.PI / 2);
+      for (let i = 0; i < 6; i++) m.oval("#a0e5ea", (i - 2.5) * 0.36, 0.46, (i % 2) * 0.2 - 0.1, 0.12, 0.01, 0.04);
+    }),
+  puerta: () =>
+    cached("service-gate", (m) => {
+      for (const s of sides) m.pole(bark, s * 0.75, 0.8, 0, 0.09, 1.6, 0.09);
+      m.block(timber, 0, 1.55, 0, 1.7, 0.14, 0.14);
+      for (const y of [0.35, 0.75, 1.15]) m.block(timber, 0, y, 0, 1.4, 0.12, 0.08);
+      m.block(timber, 0, 0.75, 0, 0.1, 1.2, 0.08, 0, 0, 0.62);
+      m.block("#2f6b4a", 0, 1.86, 0.02, 0.9, 0.36, 0.05);
+      m.block(cream, 0, 1.86, 0.05, 0.6, 0.06, 0.01);
+    }),
+  refugio: () =>
+    cached("shelter", (m) => {
+      m.block(bark, 0, 0.6, -0.55, 1.8, 1.2, 0.1);
+      for (const s of sides) m.block(timber, s * 0.86, 0.6, 0, 0.1, 1.2, 1.2);
+      for (let i = 0; i < 4; i++) m.block(i % 2 ? timber : "#a87445", 0, 0.2 + i * 0.3, -0.5, 1.7, 0.04, 0.02);
+      roof(m, "#7a4a2e", 0, 1.2, 0, 2.1, 1.5, 0.55);
+      m.block("#e2c15a", 0, 0.05, -0.1, 1.5, 0.08, 0.8);
+    }),
+  loma: () =>
+    cached("knoll", (m) => {
+      m.oval("#6e9c45", 0, 0, 0, 0.95, 0.55, 0.95);
+      m.oval("#7aa84e", 0.2, 0.25, -0.1, 0.55, 0.42, 0.55);
+      m.add(stone, slate[0], -0.35, 0.4, 0.3, 0.22, 0.14, 0.18, 0.3, 1, 0);
+      m.add(stone, slate[2], 0.4, 0.25, 0.45, 0.16, 0.1, 0.14, 0, 2, 0);
+    }),
+  cueva: () =>
+    cached("cave", (m) => {
+      for (const [x, y, z, s, k] of [[-0.75, 0.55, 0, 0.75, 0], [0.75, 0.55, 0, 0.75, 1], [0, 1.25, -0.1, 0.95, 2], [-0.2, 0.5, -0.6, 0.7, 1], [0.4, 0.45, -0.55, 0.6, 0]])
+        m.add(stone, slate[k], x, y, z, s, s * 0.85, s * 0.9, 0.2, x * 3, 0.1);
+      m.oval("#22272b", 0, 0.42, 0.32, 0.42, 0.45, 0.22);
+      m.add(stone, slate[1], -0.55, 0.12, 0.6, 0.18, 0.1, 0.15, 0, 1, 0);
+    }),
+  velaSombra: () =>
+    cached("shade-sail", (m) => {
+      const pts = [[-1.1, -0.8, 2.2], [1.1, -0.6, 1.9], [0, 1, 2.4]];
+      for (const [x, z, h] of pts) m.pole(bark, x, h / 2, z, 0.06, h, 0.06);
+      const g = new THREE.BufferGeometry();
+      const corner = ([x, z, h]) => [x, h - 0.05, z];
+      g.setAttribute("position", new THREE.Float32BufferAttribute([0, 2, 1, 0, 1, 2].flatMap((i) => corner(pts[i])), 3));
+      g.computeVertexNormals();
+      m.add(g, "#f2e6c9", 0, 0, 0);
+    }),
+  madriguera: () =>
+    cached("burrow", (m) => {
+      m.oval("#b8864f", 0, 0, 0, 0.7, 0.32, 0.6);
+      m.oval("#c99a62", 0.15, 0.08, 0.2, 0.4, 0.22, 0.35);
+      m.oval("#3a2a1c", -0.1, 0.18, 0.32, 0.2, 0.14, 0.1, -0.6, 0, 0);
+      m.oval("#3a2a1c", 0.45, 0.06, -0.3, 0.12, 0.06, 0.1);
+    }),
+  barro: () =>
+    cached("mud-wallow", (m) => {
+      m.oval("#6b4a2e", 0, 0, 0, 1.15, 0.05, 0.85);
+      m.oval("#59391f", 0.2, 0.03, -0.1, 0.75, 0.04, 0.5);
+      for (let i = 0; i < 5; i++) m.oval("#7d5a39", Math.cos(i * 1.3) * 0.95, 0.05, Math.sin(i * 1.3) * 0.7, 0.18, 0.07, 0.14);
+      m.oval("#8a6a45", -0.45, 0.05, 0.3, 0.12, 0.03, 0.08);
+    }),
+  pileta: () =>
+    cached("deep-pool", (m) => {
+      for (const s of sides) {
+        m.block("#b3ad9f", 0, 0.12, s * 0.9, 2, 0.24, 0.22);
+        m.block("#b3ad9f", s * 0.9, 0.12, 0, 0.22, 0.24, 1.6);
+      }
+      m.block("#1f5f86", 0, 0.08, 0, 1.6, 0.04, 1.6);
+      m.block("#2b7aa6", 0, 0.1, 0, 1.2, 0.02, 1.2);
+      for (let i = 0; i < 3; i++) m.block("#9c978a", 0.55, 0.1 - i * 0.03, -0.55 + i * 0.22, 0.4, 0.04, 0.2);
+      for (const s of sides) m.pole(metal, -0.55 + s * 0.15, 0.4, 0.82, 0.025, 0.6, 0.025);
+    }),
+  aspersor: () =>
+    cached("mister", (m) => {
+      m.pole(metal, 0, 1.1, 0, 0.05, 2.2, 0.05);
+      m.pole(metal, 0, 2.2, 0, 0.04, 1.2, 0.04, 0, 0, Math.PI / 2);
+      for (const s of sides) {
+        m.oval("#c5d1cc", s * 0.6, 2.15, 0, 0.06, 0.06, 0.06);
+        for (let i = 0; i < 3; i++) m.oval("#eef6f8", s * (0.6 + i * 0.12), 1.9 - i * 0.25, (i - 1) * 0.12, 0.16 + i * 0.06, 0.1 + i * 0.04, 0.16 + i * 0.06);
+      }
+      m.pole("#5a7a72", 0, 0.08, 0, 0.18, 0.16, 0.18);
+    }),
+  cuarentena: () =>
+    cached("quarantine", (m) => {
+      m.block("#f4f1e8", 0, 0.55, 0, 1.4, 1.1, 1.1);
+      roof(m, "#3d8a6a", 0, 1.1, 0, 1.6, 1.3, 0.4);
+      m.block("#7a5a3e", 0, 0.4, 0.56, 0.5, 0.8, 0.02);
+      m.block("#3d8a6a", 0.45, 0.82, 0.56, 0.08, 0.28, 0.02);
+      m.block("#3d8a6a", 0.45, 0.82, 0.56, 0.28, 0.08, 0.02);
+      for (const s of sides) m.pole(bark, s * 0.95, 0.35, 0.9, 0.04, 0.7, 0.04);
+      m.block(timber, 0, 0.55, 0.9, 1.9, 0.06, 0.04);
+    }),
+  comidaAlta: () =>
+    cached("high-feeder", (m) => {
+      m.pole(bark, 0, 1.9, 0, 0.09, 3.8, 0.09);
+      m.pole(bark, 0.35, 3.55, 0, 0.04, 0.75, 0.04, 0, 0, Math.PI / 2);
+      m.pole(metal, 0.7, 3.25, 0, 0.012, 0.6, 0.012);
+      m.pole("#8a6a45", 0.7, 2.8, 0, 0.32, 0.4, 0.32);
+      for (let i = 0; i < 7; i++) m.oval(i % 2 ? "#5f9a3a" : "#4a8a2f", 0.7 + Math.cos(i) * 0.25, 3.05, Math.sin(i) * 0.25, 0.18, 0.08, 0.1, 0.3, i, 0);
+      m.pole("#bc9165", 0, 0.08, 0, 0.25, 0.16, 0.25);
+    }),
+  nido: () =>
+    cached("nest-box", (m) => {
+      m.block(timber, 0, 0.35, 0, 1.2, 0.7, 0.9);
+      roof(m, "#c4442f", 0, 0.7, 0, 1.4, 1.1, 0.35);
+      m.oval("#3a2a1c", 0, 0.4, 0.46, 0.25, 0.22, 0.02);
+      m.oval("#e2c15a", 0, 0.08, 0.75, 0.55, 0.12, 0.35);
+      for (let i = 0; i < 9; i++) m.block("#d6b24b", Math.cos(i) * 0.4, 0.16, 0.75 + Math.sin(i) * 0.25, 0.3, 0.02, 0.03, 0, i, 0);
+    }),
+  aguaFria: () =>
+    cached("ice-water", (m) => {
+      m.block("#dfe9f1", 0, 0.05, 0, 1.9, 0.1, 1.9);
+      m.block("#1d4e74", 0, 0.08, 0, 1.6, 0.04, 1.6);
+      for (let i = 0; i < 6; i++) m.add(stone, i % 2 ? "#e8f4fb" : "#cfe7f3", Math.cos(i * 2.1) * 0.5, 0.14, Math.sin(i * 2.1) * 0.45, 0.16, 0.1, 0.14, 0, i, 0);
+      fish(m, 0.1, 0.1, 0.2, 1);
+    }),
+  cartel: () =>
+    cached("info-sign", (m) => {
+      for (const s of sides) m.pole(bark, s * 0.45, 0.6, 0, 0.05, 1.2, 0.05);
+      m.block("#2f6b4a", 0, 1.1, 0, 1.2, 0.7, 0.06);
+      m.block("#f2e6c9", -0.3, 1.1, 0.04, 0.4, 0.4, 0.01);
+      m.oval("#875537", -0.3, 1.1, 0.05, 0.12, 0.1, 0.01);
+      for (let i = 0; i < 3; i++) m.block(cream, 0.25, 1.25 - i * 0.14, 0.04, 0.42 - i * 0.08, 0.04, 0.01);
+    }),
+  pelotaGrande: () =>
+    cached("big-ball", (m) => {
+      for (let i = 0; i < 6; i++)
+        m.add(new THREE.SphereGeometry(0.85, 6, 12, (i * tau) / 6, tau / 6), i % 2 ? "#e64c34" : "#2898c0", 0, 0.85, 0, 1, 1, 1, 0.2, 0, -0.3);
+    }),
+  trepar: () =>
+    cached("climb-log", (m) => {
+      for (const s of sides) {
+        m.pole(bark, s * 0.7, 0.75, -0.3, 0.07, 1.6, 0.07, 0.35, 0, 0);
+        m.pole(bark, s * 0.7, 0.75, 0.3, 0.07, 1.6, 0.07, -0.35, 0, 0);
+      }
+      m.pole("#674432", 0, 1.45, 0, 0.16, 1.8, 0.16, 0, 0, Math.PI / 2);
+      m.pole("#7a5236", 0.1, 0.65, 0, 0.13, 2.1, 0.13, 0, 0, 1.05);
+      m.pole("#c58d58", 0, 0.08, 0, 0.5, 0.06, 0.4);
+    }),
+  hamaca: () =>
+    cached("rope-hammock", (m) => {
+      for (const s of sides) m.pole(bark, s * 0.95, 1.1, 0, 0.08, 2.2, 0.08);
+      m.pole(bark, 0, 2.15, 0, 0.06, 1.95, 0.06, 0, 0, Math.PI / 2);
+      for (const x of [-0.4, 0.4]) m.pole("#d9c08a", x, 1.45, 0, 0.02, 1.4, 0.02);
+      m.add(new THREE.SphereGeometry(1, 10, 6, 0, tau, Math.PI / 2, Math.PI / 2), "#e2c15a", 0, 1.15, 0, 0.9, 0.3, 0.35);
+      m.pole("#d9c08a", -0.7, 1.4, 0.3, 0.025, 1.2, 0.025, 0.5, 0, 0.2);
+    }),
+  rompecabezas: () =>
+    cached("food-puzzle", (m) => {
+      m.block(timber, 0, 0.35, 0, 0.9, 0.7, 0.9, 0, 0.3, 0);
+      for (const [x, y] of [[-0.2, 0.5], [0.15, 0.3], [0.2, 0.55]]) m.oval("#3a2a1c", x, y, 0.47, 0.08, 0.08, 0.02, 0, 0.3, 0);
+      m.oval("#e64c34", 0.6, 0.1, 0.4, 0.1, 0.1, 0.1);
+      m.oval("#f2c230", 0.45, 0.1, 0.65, 0.08, 0.08, 0.08);
+    }),
+  rascador: () =>
+    cached("scratch-post", (m) => {
+      m.pole(bark, 0, 0.9, 0, 0.14, 1.8, 0.14);
+      for (let i = 0; i < 7; i++) m.pole(i % 2 ? "#a87445" : "#6b4a2e", 0, 0.45 + i * 0.16, 0, 0.18, 0.1, 0.18);
+      m.pole("#bc9165", 0, 0.06, 0, 0.4, 0.12, 0.4);
+    }),
+  rocasCalientes: () =>
+    cached("warm-rocks", (m) => {
+      for (const [x, z, s, k] of [[0, 0, 0.6, 0], [0.6, 0.3, 0.4, 1], [-0.55, 0.25, 0.42, 2]]) m.add(stone, slate[k], x, s * 0.3, z, s, s * 0.45, s * 0.85, 0, x * 4, 0);
+      for (const [x, z] of [[0, 0], [0.6, 0.3], [-0.55, 0.25]]) m.oval("#f08a3c", x, 0.3, z, 0.14, 0.015, 0.06, 0, 0, 0);
+      m.pole(metal, 0.9, 0.9, -0.5, 0.03, 1.8, 0.03);
+      m.pole("#e0702a", 0.9, 1.75, -0.5, 0.12, 0.18, 0.12);
+    }),
+  hieloPescado: () =>
+    cached("ice-fish", (m) => {
+      m.block("#cfe7f3", 0, 0.35, 0, 0.8, 0.7, 0.7, 0, 0.4, 0);
+      m.block("#e8f4fb", 0, 0.72, 0, 0.82, 0.04, 0.72, 0, 0.4, 0);
+      fish(m, 0.1, 0.77, 0.05, 0.4);
+      fish(m, -0.2, 0.76, -0.15, 2.2);
+      m.oval("#f08a3c", 0.16, 0.4, 0.33, 0.14, 0.06, 0.02, 0, 0.4, 0);
+    }),
+  heno: () =>
+    cached("hay-pile", (m) => {
+      m.oval(hay[0], 0, 0.15, 0, 0.75, 0.35, 0.65);
+      m.oval(hay[1], 0.15, 0.4, -0.05, 0.45, 0.28, 0.4);
+      for (let i = 0; i < 10; i++) m.block(hay[i % 2], Math.cos(i) * 0.6, 0.12, Math.sin(i) * 0.5, 0.35, 0.02, 0.03, 0, i, 0.2);
+    }),
+  tacho: () =>
+    cached("bin", (m) => {
+      m.pole("#2f7a52", 0, 0.42, 0, 0.26, 0.84, 0.26);
+      m.pole("#256244", 0, 0.88, 0, 0.29, 0.08, 0.29);
+      m.pole(metal, 0, 0.42, 0, 0.27, 0.06, 0.27);
+      m.block(cream, 0, 0.55, 0.26, 0.16, 0.16, 0.01);
+    }),
+  tiendaRegalos: () =>
+    cached("gift-shop", (base) => {
+      const m = scaled(base, 1.7);
+      m.block("#f4f1e8", 0, 0.75, 0, 2.2, 1.5, 1.6);
+      roof(m, "#2a8a8a", 0, 1.5, 0, 2.4, 1.8, 0.6);
+      for (let i = 0; i < 8; i++) m.block(i % 2 ? cream : "#2a8a8a", -0.95 + i * 0.27, 1.25, 0.95, 0.27, 0.06, 0.5, 0.4, 0, 0);
+      m.block("#7a5a3e", -0.5, 0.5, 0.81, 0.5, 1, 0.02);
+      m.block("#9fd3e0", 0.45, 0.7, 0.81, 0.8, 0.6, 0.02);
+      m.oval("#e64c34", 0.3, 0.55, 0.85, 0.1, 0.1, 0.06);
+      m.oval("#f2c230", 0.55, 0.55, 0.85, 0.1, 0.12, 0.06);
+      m.block("#e64c34", 0, 2.25, 0.15, 0.6, 0.5, 0.5);
+      m.block("#f2c230", 0, 2.25, 0.15, 0.62, 0.52, 0.1);
+      m.block("#f2c230", 0, 2.25, 0.15, 0.1, 0.52, 0.52);
+      for (const s of sides) m.oval("#f2c230", s * 0.13, 2.56, 0.15, 0.14, 0.08, 0.06, 0, 0, s * 0.5);
+    }),
+  mirador: () =>
+    cached("lookout", (base) => {
+      const m = scaled(base, 1.3);
+      for (const [x, z] of [[-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]]) m.pole(bark, x, 0.9, z, 0.08, 1.8, 0.08);
+      m.block(timber, 0, 1.4, 0, 1.7, 0.12, 1.7);
+      for (const s of sides) {
+        m.block(timber, 0, 1.85, s * 0.8, 1.7, 0.06, 0.06);
+        m.block(timber, s * 0.8, 1.85, 0, 0.06, 0.06, 1.7);
+      }
+      for (const [x, z] of [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]]) m.pole(bark, x, 1.65, z, 0.04, 0.5, 0.04);
+      for (let i = 0; i < 6; i++) m.block("#a87445", 0.5, 0.12 + i * 0.22, 1.05 + (5 - i) * 0.17, 0.5, 0.05, 0.2);
+      roof(m, "#c4442f", 0, 2.3, 0, 1.9, 1.9, 0.5);
+      for (const [x, z] of [[-0.75, -0.75], [0.75, -0.75], [-0.75, 0.75], [0.75, 0.75]]) m.pole(bark, x, 2.05, z, 0.03, 0.5, 0.03);
+    }),
+  juegos: () =>
+    cached("playground", (base) => {
+      const m = scaled(base, 1.3);
+      for (const s of sides) m.pole("#e64c34", -0.5, 0.7, s * 0.35, 0.05, 1.4, 0.05);
+      m.block("#f2c230", -0.5, 1.35, 0, 0.5, 0.06, 0.8);
+      m.block("#2898c0", 0.25, 0.75, 0, 1.6, 0.06, 0.5, 0, 0, -0.65);
+      for (const s of sides) m.block("#1f7aa0", 0.25, 0.82, s * 0.25, 1.6, 0.1, 0.03, 0, 0, -0.65);
+      for (let i = 0; i < 4; i++) m.block("#e64c34", -0.85 - i * 0.04, 0.25 + i * 0.32, 0, 0.04, 0.04, 0.6);
+      for (const s of sides) m.pole(metal, 0.4, 0.75, -0.9 + s * 0.5, 0.04, 1.5, 0.04);
+      m.pole(metal, 0.4, 1.5, -0.9, 0.035, 1.05, 0.035, Math.PI / 2, 0, 0);
+      m.block("#f2c230", 0.4, 0.45, -0.9, 0.3, 0.05, 0.2);
+      for (const s of sides) m.pole("#9c978a", 0.4, 0.97, -0.9 + s * 0.12, 0.01, 1.05, 0.01);
+    }),
+  cafe: () =>
+    cached("cafe", (base) => {
+      const m = scaled(base, 1.6);
+      m.block("#f4f1e8", -0.4, 0.6, -0.5, 1.6, 1.2, 0.9);
+      for (let i = 0; i < 7; i++) m.block(i % 2 ? cream : "#3d8a6a", -1.1 + i * 0.23, 1.2, -0.02, 0.23, 0.05, 0.4, 0.45, 0, 0);
+      m.block("#7a5a3e", -0.4, 0.5, -0.04, 1.4, 0.08, 0.2);
+      for (const [x, z] of [[0.7, 0.5], [-0.5, 0.75]]) {
+        m.pole(metal, x, 0.4, z, 0.03, 0.8, 0.03);
+        m.pole(timber, x, 0.8, z, 0.3, 0.04, 0.3);
+        m.pole(bark, x, 1.1, z, 0.02, 0.6, 0.02);
+        m.add(new THREE.ConeGeometry(0.5, 0.25, 8), "#e64c34", x, 1.45, z);
+        for (const s of sides) m.block(timber, x + s * 0.42, 0.25, z, 0.22, 0.04, 0.22);
+      }
+      m.pole("#f4f1e8", -0.4, 1.55, -0.5, 0.26, 0.4, 0.22);
+      m.pole("#5a3a2e", -0.4, 1.76, -0.5, 0.22, 0.02, 0.18);
+      m.oval("#f4f1e8", -0.12, 1.55, -0.5, 0.09, 0.12, 0.04);
+      m.oval("#f4f1e8", -0.4, 1.36, -0.5, 0.36, 0.04, 0.3);
+    }),
+  estacionCuidadores: () =>
+    cached("keeper-station", (base) => {
+      const m = scaled(base, 1.6);
+      m.block("#5f8f5a", 0, 0.65, 0, 1.6, 1.3, 1.2);
+      roof(m, "#3a5a3a", 0, 1.3, 0, 1.8, 1.4, 0.45);
+      m.block("#7a5a3e", -0.35, 0.45, 0.61, 0.5, 0.9, 0.02);
+      m.block(cream, 0.4, 0.9, 0.61, 0.5, 0.35, 0.02);
+      m.pole("#9fb3ad", 0.95, 0.18, 0.5, 0.16, 0.36, 0.16);
+      m.pole(metal, 0.95, 0.38, 0.5, 0.17, 0.04, 0.17);
+      m.pole("#e2c15a", -0.95, 0.25, 0.4, 0.25, 0.5, 0.25);
+      m.pole(bark, 0, 2.05, 0.2, 0.04, 0.5, 0.04);
+      m.block("#2f6b4a", 0, 2.45, 0.2, 0.8, 0.5, 0.06);
+      m.oval(cream, 0, 2.4, 0.24, 0.12, 0.1, 0.02);
+      for (const [x, y] of [[-0.14, 2.54], [-0.05, 2.6], [0.05, 2.6], [0.14, 2.54]]) m.oval(cream, x, y, 0.24, 0.045, 0.05, 0.02);
+    }),
+  estatua: () =>
+    cached("statue", (m) => {
+      m.block("#b3ad9f", 0, 0.35, 0, 1.2, 0.7, 1);
+      m.block("#c9c3b4", 0, 0.73, 0, 1.3, 0.08, 1.1);
+      const st = "#d8d2c2";
+      m.oval(st, -0.05, 1.35, 0, 0.5, 0.36, 0.32);
+      for (const [x, z] of [[-0.35, -0.17], [0.25, -0.17], [-0.35, 0.17], [0.25, 0.17]]) m.pole(st, x, 0.98, z, 0.1, 0.5, 0.1);
+      m.oval(st, 0.45, 1.55, 0, 0.26, 0.26, 0.24);
+      for (const s of sides) m.oval("#c9c3b4", 0.4, 1.55, s * 0.27, 0.2, 0.24, 0.05, 0, 0, 0);
+      for (let i = 0; i < 4; i++) m.pole(st, 0.68 + i * 0.03, 1.4 - i * 0.16, 0, 0.07 - i * 0.008, 0.2, 0.07 - i * 0.008, 0, 0, 0.15 + i * 0.12);
+      for (const s of sides) m.pole(cream, 0.62, 1.42, s * 0.1, 0.025, 0.18, 0.025, 0, 0, 1.3);
+    }),
+  arco: () =>
+    cached("flower-arch", (m) => {
+      for (const s of sides) m.pole(bark, s * 0.85, 0.9, 0, 0.06, 1.8, 0.06);
+      for (let i = 0; i <= 10; i++) {
+        const a = (Math.PI * i) / 10;
+        m.oval(i % 2 ? "#4a8a2f" : "#5f9a3a", Math.cos(a) * 0.85, 1.8 + Math.sin(a) * 0.55, 0, 0.17, 0.15, 0.17);
+        if (i % 2 === 0) m.oval(["#e64c34", "#f2c230", "#ffffff"][i % 3], Math.cos(a) * 0.85, 1.85 + Math.sin(a) * 0.55, 0.14, 0.07, 0.07, 0.04);
+      }
+      for (const s of sides) for (let i = 0; i < 4; i++) m.oval("#5f9a3a", s * 0.85, 0.3 + i * 0.4, 0.06, 0.12, 0.1, 0.1);
+    }),
+  banderines: () =>
+    cached("bunting", (m) => {
+      for (const s of sides) m.pole(bark, s * 0.9, 1, 0, 0.04, 2, 0.04);
+      const cols = ["#e64c34", "#f2c230", "#2898c0", "#38a782"];
+      for (let i = 0; i < 7; i++) {
+        const x = -0.75 + i * 0.25,
+          y = 1.85 - 0.25 * (1 - ((x / 0.9) ** 2));
+        m.add(new THREE.ConeGeometry(0.1, 0.24, 3), cols[i % 4], x, y - 0.12, 0, 1, 1, 0.2, Math.PI, 0, 0);
+      }
+      m.pole("#d9c08a", 0, 1.78, 0, 0.008, 1.8, 0.008, 0, 0, Math.PI / 2);
+    }),
+  faroColor: () =>
+    cached("color-lantern", (m) => {
+      m.pole(metal, 0, 1.1, 0, 0.04, 2.2, 0.04);
+      m.pole(metal, 0, 2.15, 0, 0.03, 1.1, 0.03, 0, 0, Math.PI / 2);
+      for (const [x, c] of [[-0.45, "#e64c34"], [0.45, "#f2c230"], [0, "#2898c0"]]) {
+        m.pole(metal, x, 2.03, 0, 0.008, 0.2, 0.008);
+        m.oval(c, x, 1.82, 0, 0.16, 0.2, 0.16);
+      }
+      m.pole("#5a7a72", 0, 0.06, 0, 0.16, 0.12, 0.16);
+    }),
+});
