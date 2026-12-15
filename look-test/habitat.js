@@ -1119,33 +1119,33 @@ function floe(m, x, y, z, k) {
 
 const rims = {
   farm(m, x, y, z, turn, k) {
-    m.oval(hay[k % 2], x, y + 0.06, z, 0.56, 0.14, 0.22, 0, turn, 0);
-    if (k % 3 === 0) m.oval(hay[(k + 1) % 2], x, y + 0.16, z, 0.3, 0.1, 0.16, 0, turn + 0.4, 0);
+    m.pole(hay[k % 2], x, y + 0.2, z, 0.2, 0.36, 0.2, Math.PI / 2, turn, 0);
+    m.pole(hay[(k + 1) % 2], x, y + 0.2, z, 0.16, 0.38, 0.16, Math.PI / 2, turn, 0);
   },
   forest(m, x, y, z, turn, k) {
     fern(m, x, y, z, k);
   },
   mountain(m, x, y, z, turn, k) {
-    m.add(stone, slate[k % 3], x, y + 0.08, z, 0.24, 0.16, 0.2, k, turn, 0.2);
-    m.add(stone, slate[(k + 1) % 3], x + 0.24, y + 0.05, z - 0.12, 0.15, 0.1, 0.13, 0, k, 0);
+    m.add(stone, ["#6f7378", "#8c8f94"][k % 2], x, y + 0.14, z, 0.3, 0.24, 0.26, k, turn, 0.2);
+    m.add(stone, "#7a7d82", x + 0.22, y + 0.06, z - 0.12, 0.16, 0.11, 0.14, 0, k, 0);
   },
   desert(m, x, y, z, turn) {
-    m.oval(sand[2], x, y, z, 0.66, 0.2, 0.32, 0, turn, 0);
-    m.oval(sand[1], x, y + 0.05, z, 0.5, 0.16, 0.2, 0, turn, 0);
+    m.oval("#c99a62", x, y, z, 0.42, 0.3, 0.3, 0, turn, 0);
+    m.oval(sand[0], x, y + 0.06, z, 0.34, 0.26, 0.2, 0, turn, 0);
   },
   swamp(m, x, y, z, turn, k) {
-    if (k % 2 === 0) reeds(m, x, y, z, k);
+    reeds(m, x, y, z, k);
   },
   jungle(m, x, y, z, turn, k) {
     if (k % 2) bromeliad(m, x, y, z, k);
     else fern(m, x, y, z, k, ["#2f6b2a", "#3c7d32", "#285e25"]);
   },
   savanna(m, x, y, z, turn, k) {
-    strawTuft(m, x, y, z, k);
+    for (let i = 0; i < 5; i++) m.block(i % 2 ? "#e8cf6a" : "#d9b84f", x + (i - 2) * 0.07, y + 0.3, z + ((i * 3) % 5 - 2) * 0.05, 0.03, 0.6, 0.03, (i - 2) * 0.12, k, 0);
   },
   arctic(m, x, y, z, turn) {
-    m.oval("#d5e1ec", x, y, z, 0.56, 0.2, 0.3, 0, turn, 0);
-    m.oval(snow[0], x, y + 0.05, z, 0.5, 0.18, 0.24, 0, turn, 0);
+    m.oval("#b9c8d6", x, y, z, 0.42, 0.34, 0.3, 0, turn, 0);
+    m.oval(snow[0], x, y + 0.08, z, 0.38, 0.3, 0.24, 0, turn, 0);
   },
 };
 const biomes = {
@@ -1195,7 +1195,7 @@ const biomes = {
     },
   },
   desert: {
-    ground: { arena: "#e3c58e", roca: "#c08a5e", pasto: "#b9a55e", tierra: "#c99a62" },
+    ground: { arena: "#e3c58e", roca: "#c08a5e", pasto: "#b9a55e", tierra: "#a06a44" },
     ownGrass: true,
     landmarks: [
       { make: () => cached("dune", dune), per: 12, scale: 1.1, wide: true },
@@ -1225,7 +1225,7 @@ const biomes = {
     },
   },
   arctic: {
-    ground: { pasto: "#eef3f7", tierra: "#dfe7ee", roca: "#a9bccb", arena: "#bfe3f0" },
+    ground: { pasto: "#eef3f7", tierra: "#c5d0da", roca: "#a9bccb", arena: "#bfe3f0" },
     ownGrass: true,
     water: [0.015, 0.045, 0.08, 0.8],
     landmarks: [
@@ -1243,7 +1243,7 @@ const biomes = {
     },
   },
   savanna: {
-    ground: { pasto: "#c9a64c", tierra: "#b8703f", arena: "#d79a5b" },
+    ground: { pasto: "#c9a64c", tierra: "#b8703f", arena: "#ead3a4" },
     ownGrass: true,
     landmarks: [
       { make: () => cached("acacia", acacia), per: 15, scale: 1.05 },
@@ -1401,11 +1401,16 @@ export function dress(group, corrals, world) {
         if (t.c === e.c0 + e.w - 1) outs.push([1, 0]);
         if (t.r === e.r0) outs.push([0, -1]);
         if (t.r === e.r0 + e.h - 1) outs.push([0, 1]);
+        const spots = [];
         for (const [ox, oz] of outs) {
           const [ax, az] = [oz, ox];
           for (let q = 0; q < 3; q++) {
-            const along = (q - 1) * 0.62 + (hash(t.c, t.r, q + ox * 3 + oz * 5 + 120) - 0.5) * 0.2;
-            rim(fill, t.x + ox * 0.72 + ax * along, t.y, t.z + oz * 0.72 + az * along, Math.atan2(-az, ax), t.c * 17 + t.r * 5 + q + ox + oz * 2 + 9);
+            const along = ((q - 1) * 2) / 3,
+              x = t.x + ox * 0.72 + ax * along,
+              z = t.z + oz * 0.72 + az * along;
+            if (spots.some(([px, pz]) => Math.hypot(px - x, pz - z) < 0.4)) continue;
+            spots.push([x, z]);
+            rim(fill, x, t.y, z, Math.atan2(-az, ax), t.c * 17 + t.r * 5 + q + ox + oz * 2 + 9);
           }
         }
       }
@@ -1621,8 +1626,9 @@ Object.assign(props, {
     cached("ice-fish", (m) => {
       m.block("#cfe7f3", 0, 0.35, 0, 0.8, 0.7, 0.7, 0, 0.4, 0);
       m.block("#e8f4fb", 0, 0.72, 0, 0.82, 0.04, 0.72, 0, 0.4, 0);
-      fish(m, 0, 0.4, 0.05, 0.4);
-      fish(m, 0.1, 0.25, -0.1, 2.2);
+      fish(m, 0.1, 0.77, 0.05, 0.4);
+      fish(m, -0.2, 0.76, -0.15, 2.2);
+      m.oval("#f08a3c", 0.16, 0.4, 0.33, 0.14, 0.06, 0.02, 0, 0.4, 0);
     }),
   heno: () =>
     cached("hay-pile", (m) => {
@@ -1647,6 +1653,10 @@ Object.assign(props, {
       m.block("#9fd3e0", 0.45, 0.7, 0.81, 0.8, 0.6, 0.02);
       m.oval("#e64c34", 0.3, 0.55, 0.85, 0.1, 0.1, 0.06);
       m.oval("#f2c230", 0.55, 0.55, 0.85, 0.1, 0.12, 0.06);
+      m.block("#e64c34", 0, 2.25, 0.15, 0.6, 0.5, 0.5);
+      m.block("#f2c230", 0, 2.25, 0.15, 0.62, 0.52, 0.1);
+      m.block("#f2c230", 0, 2.25, 0.15, 0.1, 0.52, 0.52);
+      for (const s of sides) m.oval("#f2c230", s * 0.13, 2.56, 0.15, 0.14, 0.08, 0.06, 0, 0, s * 0.5);
     }),
   mirador: () =>
     cached("lookout", (base) => {
@@ -1688,6 +1698,10 @@ Object.assign(props, {
         m.add(new THREE.ConeGeometry(0.5, 0.25, 8), "#e64c34", x, 1.45, z);
         for (const s of sides) m.block(timber, x + s * 0.42, 0.25, z, 0.22, 0.04, 0.22);
       }
+      m.pole("#f4f1e8", -0.4, 1.55, -0.5, 0.26, 0.4, 0.22);
+      m.pole("#5a3a2e", -0.4, 1.76, -0.5, 0.22, 0.02, 0.18);
+      m.oval("#f4f1e8", -0.12, 1.55, -0.5, 0.09, 0.12, 0.04);
+      m.oval("#f4f1e8", -0.4, 1.36, -0.5, 0.36, 0.04, 0.3);
     }),
   estacionCuidadores: () =>
     cached("keeper-station", (base) => {
@@ -1699,17 +1713,22 @@ Object.assign(props, {
       m.pole("#9fb3ad", 0.95, 0.18, 0.5, 0.16, 0.36, 0.16);
       m.pole(metal, 0.95, 0.38, 0.5, 0.17, 0.04, 0.17);
       m.pole("#e2c15a", -0.95, 0.25, 0.4, 0.25, 0.5, 0.25);
+      m.pole(bark, 0, 2.05, 0.2, 0.04, 0.5, 0.04);
+      m.block("#2f6b4a", 0, 2.45, 0.2, 0.8, 0.5, 0.06);
+      m.oval(cream, 0, 2.4, 0.24, 0.12, 0.1, 0.02);
+      for (const [x, y] of [[-0.14, 2.54], [-0.05, 2.6], [0.05, 2.6], [0.14, 2.54]]) m.oval(cream, x, y, 0.24, 0.045, 0.05, 0.02);
     }),
   estatua: () =>
     cached("statue", (m) => {
-      m.block("#b3ad9f", 0, 0.35, 0, 1, 0.7, 1);
-      m.block("#c9c3b4", 0, 0.73, 0, 1.1, 0.08, 1.1);
+      m.block("#b3ad9f", 0, 0.35, 0, 1.2, 0.7, 1);
+      m.block("#c9c3b4", 0, 0.73, 0, 1.3, 0.08, 1.1);
       const st = "#d8d2c2";
-      m.oval(st, 0, 1.25, 0, 0.45, 0.32, 0.25);
-      for (const [x, z] of [[-0.28, -0.12], [0.28, -0.12], [-0.28, 0.12], [0.28, 0.12]]) m.pole(st, x, 0.95, z, 0.07, 0.4, 0.07);
-      m.oval("#c9c3b4", 0.42, 1.55, 0, 0.3, 0.3, 0.3);
-      m.oval(st, 0.55, 1.55, 0, 0.18, 0.17, 0.16);
-      m.pole(st, -0.48, 1.35, 0, 0.03, 0.4, 0.03, 0, 0, 0.8);
+      m.oval(st, -0.05, 1.35, 0, 0.5, 0.36, 0.32);
+      for (const [x, z] of [[-0.35, -0.17], [0.25, -0.17], [-0.35, 0.17], [0.25, 0.17]]) m.pole(st, x, 0.98, z, 0.1, 0.5, 0.1);
+      m.oval(st, 0.45, 1.55, 0, 0.26, 0.26, 0.24);
+      for (const s of sides) m.oval("#c9c3b4", 0.4, 1.55, s * 0.27, 0.2, 0.24, 0.05, 0, 0, 0);
+      for (let i = 0; i < 4; i++) m.pole(st, 0.68 + i * 0.03, 1.4 - i * 0.16, 0, 0.07 - i * 0.008, 0.2, 0.07 - i * 0.008, 0, 0, 0.15 + i * 0.12);
+      for (const s of sides) m.pole(cream, 0.62, 1.42, s * 0.1, 0.025, 0.18, 0.025, 0, 0, 1.3);
     }),
   arco: () =>
     cached("flower-arch", (m) => {

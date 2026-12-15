@@ -44,7 +44,6 @@ function biomeZoo(s) {
 }
 function objectZoo(s) {
   biomeZoo(s);
-  s.H = 13;
   const inPen = {
     "1,0": ["comidaAuto", "bebederoGrande", "nido", "heno", "puerta"],
     "7,0": ["refugio", "trepar", "cartel", "loma"],
@@ -67,10 +66,10 @@ function objectZoo(s) {
     s.objs = s.objs.filter((o) => !(o.t === "juguete" && o.c >= c0 && o.c < c0 + 5 && o.r >= r0 && o.r < r0 + 5));
     list.forEach((t, i) => s.objs.push({ t, c: c0 + spots[i][0], r: r0 + spots[i][1] }));
   }
-  ["tacho", "tiendaRegalos", "mirador", "juegos", "cafe", "estacionCuidadores", "estatua", "arco", "banderines", "faroColor"].forEach((t, i) =>
-    s.objs.push({ t, c: 2 + i * 2, r: 12 }),
-  );
-  for (let c = 0; c < s.W; c++) s.paths[[c, 11]] = "piedra";
+  s.H = 16;
+  ["tiendaRegalos", "mirador", "juegos", "cafe", "estacionCuidadores"].forEach((t, i) => s.objs.push({ t, c: 2 + i * 5, r: 12 }));
+  ["tacho", "estatua", "arco", "banderines", "faroColor"].forEach((t, i) => s.objs.push({ t, c: 2 + i * 5, r: 15 }));
+  for (let c = 0; c < s.W; c++) s.paths[[c, 11]] = s.paths[[c, 14]] = "piedra";
   return s;
 }
 export function demoZoo(s) {
