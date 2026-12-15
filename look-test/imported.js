@@ -12,13 +12,14 @@ export const rigs = {
   lobo: ["Wolf", "Lobo", "bosque"],
 };
 const cache = new Map(),
-  loader = new GLTFLoader();
+  loader = new GLTFLoader(),
+  remodeled = new URLSearchParams(location.search).has("v2") ? { caballo: "HorseV2" } : {};
 export function preload(id) {
   if (!cache.has(id))
     cache.set(
       id,
       loader
-        .loadAsync("./m/" + rigs[id][0] + ".glb")
+        .loadAsync("./m/" + (remodeled[id] || rigs[id][0]) + ".glb")
         .then((asset) => {
           groom(asset.scene);
           return asset;
