@@ -27,7 +27,8 @@ export function demoZoo(s) {
     ["comida", 5, 3],
     ["juguete", 4, 4],
   ]);
-  pen(1, 6, 6, 5, ["vaca", "vaca", "oveja", "oveja"], () => "pasto", [
+  const farm = new URLSearchParams(location.search).has("caballo") ? ["caballo", "vaca", "caballo", "oveja"] : ["vaca", "vaca", "oveja", "oveja"];
+  pen(1, 6, 6, 5, farm, () => "pasto", [
     ["agua", 2, 0],
     ["comida", 5, 1],
     ["juguete", 1, 2],

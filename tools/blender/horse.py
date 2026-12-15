@@ -180,31 +180,39 @@ def on_surface(tree, point, offset):
     return location + normal * offset
 
 
+def lock_along_neck(tree, name, f, angles, widths, depths, sweep, sides):
+    center, up, back, width, height = neck_frame(f)
+    points = []
+    for angle, lift in angles:
+        r = math.radians(angle)
+        guess = center + up * height * math.cos(r) + Vector((1, 0, 0)) * width * math.sin(r) + back * (sweep * max(0, angle) / 60)
+        points.append(on_surface(tree, guess, lift))
+    return loft(name, [(p.x, p.y, p.z, w, d) for p, w, d in zip(points, widths, depths)], sides=sides, steps=2, power=1.8, lateral=back)
+
+
 def mane_locks(tree):
     locks = []
-    ridge = []
-    for i in range(9):
-        center, up, back, width, height = neck_frame(0.1 + i * 3.85 / 8)
-        ridge.append(on_surface(tree, center + up * height, 0.05))
-    locks.append(loft("crest", [(p.x + 0.04, p.y, p.z, 0.15, 0.09) for p in ridge], sides=10, steps=2))
-    count = 11
-    for i in range(count):
-        f = 0.1 + i / (count - 1) * 3.85
-        center, up, back, width, height = neck_frame(f)
-        length = 1.0 + 0.12 * math.sin(i * 2.3)
-        sweep = 0.08 + 0.04 * math.sin(i * 1.3)
-        points = []
-        for angle, lift in ((-12, 0.06), (12, 0.08), (32, 0.07), (50 * length, 0.05), (62 * length, 0.02)):
-            r = math.radians(angle)
-            guess = center + up * height * math.cos(r) + Vector((1, 0, 0)) * width * math.sin(r) + back * (sweep * max(0, angle) / 60)
-            points.append(on_surface(tree, guess, lift))
-        widths = (0.15, 0.2, 0.2, 0.15, 0.05)
-        depths = (0.06, 0.08, 0.075, 0.055, 0.02)
-        locks.append(loft(f"mane{i}", [(p.x, p.y, p.z, w, d) for p, w, d in zip(points, widths, depths)], sides=8, steps=2, lateral=back))
+    span = (0.1, 3.95)
+    under = 7
+    for i in range(under):
+        f = span[0] + i / (under - 1) * (span[1] - span[0])
+        locks.append((lock_along_neck(tree, f"maneunder{i}", f, ((-14, 0.04), (10, 0.06), (28, 0.05), (42, 0.03)), (0.24, 0.3, 0.28, 0.14), (0.06, 0.07, 0.06, 0.035), 0.04, 6), HAIR))
+    primary = 9
+    for i in range(primary):
+        f = span[0] + (i + 0.5) / primary * (span[1] - span[0])
+        reach = 1.0 + 0.14 * math.sin(i * 2.3)
+        angles = ((-10, 0.07), (14, 0.1), (34, 0.09), (50 * reach, 0.07), (60 * reach, 0.04))
+        locks.append((lock_along_neck(tree, f"mane{i}", f, angles, (0.16, 0.21, 0.2, 0.15, 0.07), (0.05, 0.075, 0.07, 0.05, 0.03), 0.1 + 0.04 * math.sin(i * 1.3), 8), HAIR if i % 2 else HAIR_LIGHT))
+    fine = 6
+    for i in range(fine):
+        f = span[0] + 0.3 + i / (fine - 1) * (span[1] - span[0] - 0.6)
+        reach = 1.12 + 0.1 * math.cos(i * 1.9)
+        angles = ((6, 0.11), (24, 0.11), (40 * reach, 0.09), (52 * reach, 0.07))
+        locks.append((lock_along_neck(tree, f"manefine{i}", f, angles, (0.07, 0.09, 0.08, 0.045), (0.03, 0.04, 0.035, 0.025), 0.12, 6), HAIR_LIGHT))
     for i, dx in enumerate((-0.06, 0.06)):
         start = Vector((dx * 0.5, -2.52, 4.26))
         points = [start, start + Vector((dx, -0.1, -0.04)), start + Vector((dx * 1.4, -0.17, -0.18)), start + Vector((dx * 1.5, -0.2, -0.3))]
-        locks.append(hair_lock(f"forelock{i}", points, (0.09, 0.1, 0.07, 0.02), 0.04, Vector((1, 0, 0))))
+        locks.append((hair_lock(f"forelock{i}", points, (0.09, 0.1, 0.07, 0.02), 0.04, Vector((1, 0, 0))), HAIR_LIGHT if i else HAIR))
     return locks
 
 
@@ -226,16 +234,32 @@ def tail_locks():
     return locks
 
 
-def eye_parts():
-    center = head_point(0.24, 0.09, 0.34)
-    ball = ellipsoid("eye.L", center, (0.1, 0.15, 0.15), segments=14, rings=8)
-    glint = ellipsoid("glint.L", center + Vector((0.092, -0.06, 0.06)), (0.02, 0.038, 0.038), segments=8, rings=6)
-    lid = ellipsoid("lid.L", center + Vector((0.004, 0, 0.006)), (0.106, 0.158, 0.156), segments=14, rings=8)
+def pancake(name, center, normal, radius, depth, segments=14, rings=8, keep_above=None):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=segments, ring_count=rings)
+    obj = bpy.context.active_object
+    obj.name = name
+    frame = normal.to_track_quat("Z", "Y")
     bm = bmesh.new()
-    bm.from_mesh(lid.data)
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < center.z + 0.1], context="VERTS")
-    bm.to_mesh(lid.data)
+    bm.from_mesh(obj.data)
+    if keep_above is not None:
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < keep_above], context="VERTS")
+    for v in bm.verts:
+        local = Vector((v.co.x * radius, v.co.y * radius, v.co.z * depth))
+        local.rotate(frame)
+        v.co = center + local
+    bm.to_mesh(obj.data)
     bm.free()
+    return obj
+
+
+def eye_parts(tree):
+    location, normal, _, _ = tree.find_nearest(head_point(0.24, 0.09, 0.34))
+    normal = (normal + Vector((0, -0.25, 0.1))).normalized()
+    seat = location - normal * 0.01
+    ball = pancake("eye.L", seat, normal, 0.15, 0.065)
+    lift = Vector((0, -0.45, 0.6)).normalized()
+    glint = pancake("glint.L", seat + normal * 0.058 + lift * 0.06, normal, 0.035, 0.012, 8, 6)
+    lid = pancake("lid.L", seat + normal * 0.004, normal, 0.162, 0.075, keep_above=0.62)
     nostril = ellipsoid("nostrilhole.L", head_point(1.03, 0.13, 0.14), (0.05, 0.1, 0.045), segments=10, rings=6, rotation=(math.radians(-40), 0, math.radians(-25)))
     return ball, glint, lid, nostril
 
@@ -259,14 +283,14 @@ def accessory_parts(body):
     tree = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
     ear = leaf_ear("ear.L", (0.16, 0.07, 0.33), 0.0)
     inner = leaf_ear("earinner.L", (0.1, 0.035, 0.25), -0.05)
-    ball, glint, lid, nostril = eye_parts()
+    ball, glint, lid, nostril = eye_parts(tree)
     face = []
     for piece, color in ((ball, EYE), (glint, GLINT), (lid, None), (nostril, NOSTRIL)):
         face += [(piece, color), (mirror_x(piece), color)]
     return {
         "ears": [(ear, None), (mirror_x(ear), None), (inner, EAR_INNER), (mirror_x(inner), EAR_INNER)],
         "face": face,
-        "mane": [(lock, HAIR if i % 2 else HAIR_LIGHT) for i, lock in enumerate(mane_locks(tree))],
+        "mane": mane_locks(tree),
         "tail": [(lock, HAIR if i % 2 else HAIR_LIGHT) for i, lock in enumerate(tail_locks())],
     }
 
@@ -357,6 +381,22 @@ def inherit_weights(obj, source):
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
+def retopo(body, tris):
+    source = body.copy()
+    source.data = body.data.copy()
+    bpy.context.scene.collection.objects.link(source)
+    bpy.ops.object.select_all(action="DESELECT")
+    body.select_set(True)
+    bpy.context.view_layer.objects.active = body
+    bpy.ops.object.quadriflow_remesh(target_faces=tris // 2, use_mesh_symmetry=True, use_preserve_sharp=False, use_preserve_boundary=False, smooth_normals=False, seed=7)
+    wrap = body.modifiers.new("wrap", "SHRINKWRAP")
+    wrap.target = source
+    wrap.wrap_method = "NEAREST_SURFACEPOINT"
+    bpy.ops.object.modifier_apply(modifier=wrap.name)
+    bpy.data.objects.remove(source)
+    apply_modifier(body, "TRIANGULATE")
+
+
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=SOURCE)
@@ -373,10 +413,7 @@ def main():
     body = join(body_parts(), "Horse")
     apply_modifier(body, "REMESH", mode="VOXEL", voxel_size=0.02)
     sdf_fuse(body, 0.02, int(os.environ.get("ZOO_FILLET", "20")), int(os.environ.get("ZOO_MEAN", "2")))
-    apply_modifier(body, "TRIANGULATE")
-    ratio = BODY_TRIS / max(1, triangles(body))
-    apply_modifier(body, "DECIMATE", ratio=min(1.0, ratio), use_symmetry=True, symmetry_axis="X")
-    apply_modifier(body, "SMOOTH", factor=0.5, iterations=3)
+    retopo(body, BODY_TRIS)
     print("ISLANDS_REMOVED", keep_largest(body))
     paint(body, coat_color)
 
