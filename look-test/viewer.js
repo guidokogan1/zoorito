@@ -91,7 +91,7 @@ let id = ORDER.includes(location.hash.slice(1)) ? location.hash.slice(1) : "leon
 const fit = () => {
   const w = host.clientWidth,
     h = host.clientHeight;
-  if (!w || !h) return;
+  if (!w || !h || span === undefined) return;
   renderer.setSize(w, h);
   const portrait = w < h;
   const half =
