@@ -1417,3 +1417,329 @@ export function dress(group, corrals, world) {
     for (const m of sheet.extra?.(tiles, near) || []) group.add(m);
   }
 }
+
+const scaled = (m, k) => {
+  const add = (g, color, x = 0, y = 0, z = 0, a = 1, b = 1, c = 1, ...turn) => m.add(g, color, x * k, y * k, z * k, a * k, b * k, c * k, ...turn);
+  return { add, block: (...v) => add(cube, ...v), oval: (...v) => add(ball, ...v), pole: (...v) => add(cylinder, ...v) };
+};
+const ring = (m, color, n, rad, y, size) => {
+  for (let i = 0; i < n; i++) {
+    const a = (tau * i) / n;
+    m.add(stone, color, Math.cos(a) * rad, y, Math.sin(a) * rad, size, size * 0.6, size * 0.8, 0, a, 0);
+  }
+};
+const roof = (m, color, x, y, z, w, d, rise) => {
+  for (const s of sides) m.block(color, x, y + rise / 2, z + (s * d) / 4, w, 0.08, Math.hypot(d / 2, rise) + 0.1, (-s * Math.atan2(rise, d / 2)), 0, 0);
+};
+const fish = (m, x, y, z, a) => {
+  m.oval("#f08a3c", x, y, z, 0.16, 0.06, 0.05, 0, a, 0);
+  m.oval("#e0702a", x - Math.cos(a) * 0.17, y, z + Math.sin(a) * 0.17, 0.05, 0.06, 0.02, 0, a, 0);
+};
+Object.assign(props, {
+  comidaAuto: () =>
+    cached("auto-feeder", (m) => {
+      for (const [x, z] of [[-0.4, -0.3], [0.4, -0.3], [-0.4, 0.3], [0.4, 0.3]]) m.pole(metal, x, 0.7, z, 0.05, 1.4, 0.05);
+      m.pole("#9fb3ad", 0, 1.55, 0, 0.5, 0.9, 0.5);
+      m.add(new THREE.ConeGeometry(0.5, 0.4, 12), "#8aa09a", 0, 0.9, 0, 1, 1, 1, Math.PI, 0, 0);
+      m.add(new THREE.ConeGeometry(0.55, 0.35, 12), "#c4442f", 0, 2.17, 0);
+      m.block("#915832", 0, 0.2, 0, 1.4, 0.24, 0.8);
+      for (let i = 0; i < 14; i++) m.block(i % 2 ? "#e7b951" : "#ffda74", (i % 7) * 0.18 - 0.54, 0.34, i < 7 ? -0.15 : 0.15, 0.04, 0.03, 0.4, 0.3, i);
+      m.block(cream, 0, 1.55, 0.5, 0.36, 0.22, 0.02);
+    }),
+  bebederoGrande: () =>
+    cached("big-trough", (m) => {
+      m.block("#9c978a", 0, 0.22, 0, 2.6, 0.44, 1.1);
+      m.block("#3c95ad", 0, 0.4, 0, 2.36, 0.1, 0.86);
+      m.block("#b3ad9f", 0, 0.46, 0.5, 2.64, 0.06, 0.14);
+      m.block("#b3ad9f", 0, 0.46, -0.5, 2.64, 0.06, 0.14);
+      m.pole(metal, -1.05, 0.7, 0, 0.05, 0.6, 0.05);
+      m.pole(metal, -0.9, 0.98, 0, 0.04, 0.32, 0.04, 0, 0, Math.PI / 2);
+      for (let i = 0; i < 6; i++) m.oval("#a0e5ea", (i - 2.5) * 0.36, 0.46, (i % 2) * 0.2 - 0.1, 0.12, 0.01, 0.04);
+    }),
+  puerta: () =>
+    cached("service-gate", (m) => {
+      for (const s of sides) m.pole(bark, s * 0.75, 0.8, 0, 0.09, 1.6, 0.09);
+      m.block(timber, 0, 1.55, 0, 1.7, 0.14, 0.14);
+      for (const y of [0.35, 0.75, 1.15]) m.block(timber, 0, y, 0, 1.4, 0.12, 0.08);
+      m.block(timber, 0, 0.75, 0, 0.1, 1.2, 0.08, 0, 0, 0.62);
+      m.block("#2f6b4a", 0, 1.86, 0.02, 0.9, 0.36, 0.05);
+      m.block(cream, 0, 1.86, 0.05, 0.6, 0.06, 0.01);
+    }),
+  refugio: () =>
+    cached("shelter", (m) => {
+      m.block(bark, 0, 0.6, -0.55, 1.8, 1.2, 0.1);
+      for (const s of sides) m.block(timber, s * 0.86, 0.6, 0, 0.1, 1.2, 1.2);
+      for (let i = 0; i < 4; i++) m.block(i % 2 ? timber : "#a87445", 0, 0.2 + i * 0.3, -0.5, 1.7, 0.04, 0.02);
+      roof(m, "#7a4a2e", 0, 1.2, 0, 2.1, 1.5, 0.55);
+      m.block("#e2c15a", 0, 0.05, -0.1, 1.5, 0.08, 0.8);
+    }),
+  loma: () =>
+    cached("knoll", (m) => {
+      m.oval("#6e9c45", 0, 0, 0, 0.95, 0.55, 0.95);
+      m.oval("#7aa84e", 0.2, 0.25, -0.1, 0.55, 0.42, 0.55);
+      m.add(stone, slate[0], -0.35, 0.4, 0.3, 0.22, 0.14, 0.18, 0.3, 1, 0);
+      m.add(stone, slate[2], 0.4, 0.25, 0.45, 0.16, 0.1, 0.14, 0, 2, 0);
+    }),
+  cueva: () =>
+    cached("cave", (m) => {
+      for (const [x, y, z, s, k] of [[-0.75, 0.55, 0, 0.75, 0], [0.75, 0.55, 0, 0.75, 1], [0, 1.25, -0.1, 0.95, 2], [-0.2, 0.5, -0.6, 0.7, 1], [0.4, 0.45, -0.55, 0.6, 0]])
+        m.add(stone, slate[k], x, y, z, s, s * 0.85, s * 0.9, 0.2, x * 3, 0.1);
+      m.oval("#22272b", 0, 0.42, 0.32, 0.42, 0.45, 0.22);
+      m.add(stone, slate[1], -0.55, 0.12, 0.6, 0.18, 0.1, 0.15, 0, 1, 0);
+    }),
+  velaSombra: () =>
+    cached("shade-sail", (m) => {
+      const pts = [[-1.1, -0.8, 2.2], [1.1, -0.6, 1.9], [0, 1, 2.4]];
+      for (const [x, z, h] of pts) m.pole(bark, x, h / 2, z, 0.06, h, 0.06);
+      const g = new THREE.BufferGeometry();
+      const corner = ([x, z, h]) => [x, h - 0.05, z];
+      g.setAttribute("position", new THREE.Float32BufferAttribute([0, 2, 1, 0, 1, 2].flatMap((i) => corner(pts[i])), 3));
+      g.computeVertexNormals();
+      m.add(g, "#f2e6c9", 0, 0, 0);
+    }),
+  madriguera: () =>
+    cached("burrow", (m) => {
+      m.oval("#b8864f", 0, 0, 0, 0.7, 0.32, 0.6);
+      m.oval("#c99a62", 0.15, 0.08, 0.2, 0.4, 0.22, 0.35);
+      m.oval("#3a2a1c", -0.1, 0.18, 0.32, 0.2, 0.14, 0.1, -0.6, 0, 0);
+      m.oval("#3a2a1c", 0.45, 0.06, -0.3, 0.12, 0.06, 0.1);
+    }),
+  barro: () =>
+    cached("mud-wallow", (m) => {
+      m.oval("#6b4a2e", 0, 0, 0, 1.15, 0.05, 0.85);
+      m.oval("#59391f", 0.2, 0.03, -0.1, 0.75, 0.04, 0.5);
+      for (let i = 0; i < 5; i++) m.oval("#7d5a39", Math.cos(i * 1.3) * 0.95, 0.05, Math.sin(i * 1.3) * 0.7, 0.18, 0.07, 0.14);
+      m.oval("#8a6a45", -0.45, 0.05, 0.3, 0.12, 0.03, 0.08);
+    }),
+  pileta: () =>
+    cached("deep-pool", (m) => {
+      for (const s of sides) {
+        m.block("#b3ad9f", 0, 0.12, s * 0.9, 2, 0.24, 0.22);
+        m.block("#b3ad9f", s * 0.9, 0.12, 0, 0.22, 0.24, 1.6);
+      }
+      m.block("#1f5f86", 0, 0.08, 0, 1.6, 0.04, 1.6);
+      m.block("#2b7aa6", 0, 0.1, 0, 1.2, 0.02, 1.2);
+      for (let i = 0; i < 3; i++) m.block("#9c978a", 0.55, 0.1 - i * 0.03, -0.55 + i * 0.22, 0.4, 0.04, 0.2);
+      for (const s of sides) m.pole(metal, -0.55 + s * 0.15, 0.4, 0.82, 0.025, 0.6, 0.025);
+    }),
+  aspersor: () =>
+    cached("mister", (m) => {
+      m.pole(metal, 0, 1.1, 0, 0.05, 2.2, 0.05);
+      m.pole(metal, 0, 2.2, 0, 0.04, 1.2, 0.04, 0, 0, Math.PI / 2);
+      for (const s of sides) {
+        m.oval("#c5d1cc", s * 0.6, 2.15, 0, 0.06, 0.06, 0.06);
+        for (let i = 0; i < 3; i++) m.oval("#eef6f8", s * (0.6 + i * 0.12), 1.9 - i * 0.25, (i - 1) * 0.12, 0.16 + i * 0.06, 0.1 + i * 0.04, 0.16 + i * 0.06);
+      }
+      m.pole("#5a7a72", 0, 0.08, 0, 0.18, 0.16, 0.18);
+    }),
+  cuarentena: () =>
+    cached("quarantine", (m) => {
+      m.block("#f4f1e8", 0, 0.55, 0, 1.4, 1.1, 1.1);
+      roof(m, "#3d8a6a", 0, 1.1, 0, 1.6, 1.3, 0.4);
+      m.block("#7a5a3e", 0, 0.4, 0.56, 0.5, 0.8, 0.02);
+      m.block("#3d8a6a", 0.45, 0.82, 0.56, 0.08, 0.28, 0.02);
+      m.block("#3d8a6a", 0.45, 0.82, 0.56, 0.28, 0.08, 0.02);
+      for (const s of sides) m.pole(bark, s * 0.95, 0.35, 0.9, 0.04, 0.7, 0.04);
+      m.block(timber, 0, 0.55, 0.9, 1.9, 0.06, 0.04);
+    }),
+  comidaAlta: () =>
+    cached("high-feeder", (m) => {
+      m.pole(bark, 0, 1.9, 0, 0.09, 3.8, 0.09);
+      m.pole(bark, 0.35, 3.55, 0, 0.04, 0.75, 0.04, 0, 0, Math.PI / 2);
+      m.pole(metal, 0.7, 3.25, 0, 0.012, 0.6, 0.012);
+      m.pole("#8a6a45", 0.7, 2.8, 0, 0.32, 0.4, 0.32);
+      for (let i = 0; i < 7; i++) m.oval(i % 2 ? "#5f9a3a" : "#4a8a2f", 0.7 + Math.cos(i) * 0.25, 3.05, Math.sin(i) * 0.25, 0.18, 0.08, 0.1, 0.3, i, 0);
+      m.pole("#bc9165", 0, 0.08, 0, 0.25, 0.16, 0.25);
+    }),
+  nido: () =>
+    cached("nest-box", (m) => {
+      m.block(timber, 0, 0.35, 0, 1.2, 0.7, 0.9);
+      roof(m, "#c4442f", 0, 0.7, 0, 1.4, 1.1, 0.35);
+      m.oval("#3a2a1c", 0, 0.4, 0.46, 0.25, 0.22, 0.02);
+      m.oval("#e2c15a", 0, 0.08, 0.75, 0.55, 0.12, 0.35);
+      for (let i = 0; i < 9; i++) m.block("#d6b24b", Math.cos(i) * 0.4, 0.16, 0.75 + Math.sin(i) * 0.25, 0.3, 0.02, 0.03, 0, i, 0);
+    }),
+  aguaFria: () =>
+    cached("ice-water", (m) => {
+      m.block("#dfe9f1", 0, 0.05, 0, 1.9, 0.1, 1.9);
+      m.block("#1d4e74", 0, 0.08, 0, 1.6, 0.04, 1.6);
+      for (let i = 0; i < 6; i++) m.add(stone, i % 2 ? "#e8f4fb" : "#cfe7f3", Math.cos(i * 2.1) * 0.5, 0.14, Math.sin(i * 2.1) * 0.45, 0.16, 0.1, 0.14, 0, i, 0);
+      fish(m, 0.1, 0.1, 0.2, 1);
+    }),
+  cartel: () =>
+    cached("info-sign", (m) => {
+      for (const s of sides) m.pole(bark, s * 0.45, 0.6, 0, 0.05, 1.2, 0.05);
+      m.block("#2f6b4a", 0, 1.1, 0, 1.2, 0.7, 0.06);
+      m.block("#f2e6c9", -0.3, 1.1, 0.04, 0.4, 0.4, 0.01);
+      m.oval("#875537", -0.3, 1.1, 0.05, 0.12, 0.1, 0.01);
+      for (let i = 0; i < 3; i++) m.block(cream, 0.25, 1.25 - i * 0.14, 0.04, 0.42 - i * 0.08, 0.04, 0.01);
+    }),
+  pelotaGrande: () =>
+    cached("big-ball", (m) => {
+      for (let i = 0; i < 6; i++)
+        m.add(new THREE.SphereGeometry(0.85, 6, 12, (i * tau) / 6, tau / 6), i % 2 ? "#e64c34" : "#2898c0", 0, 0.85, 0, 1, 1, 1, 0.2, 0, -0.3);
+    }),
+  trepar: () =>
+    cached("climb-log", (m) => {
+      for (const s of sides) {
+        m.pole(bark, s * 0.7, 0.75, -0.3, 0.07, 1.6, 0.07, 0.35, 0, 0);
+        m.pole(bark, s * 0.7, 0.75, 0.3, 0.07, 1.6, 0.07, -0.35, 0, 0);
+      }
+      m.pole("#674432", 0, 1.45, 0, 0.16, 1.8, 0.16, 0, 0, Math.PI / 2);
+      m.pole("#7a5236", 0.1, 0.65, 0, 0.13, 2.1, 0.13, 0, 0, 1.05);
+      m.pole("#c58d58", 0, 0.08, 0, 0.5, 0.06, 0.4);
+    }),
+  hamaca: () =>
+    cached("rope-hammock", (m) => {
+      for (const s of sides) m.pole(bark, s * 0.95, 1.1, 0, 0.08, 2.2, 0.08);
+      m.pole(bark, 0, 2.15, 0, 0.06, 1.95, 0.06, 0, 0, Math.PI / 2);
+      for (const x of [-0.4, 0.4]) m.pole("#d9c08a", x, 1.45, 0, 0.02, 1.4, 0.02);
+      m.add(new THREE.SphereGeometry(1, 10, 6, 0, tau, Math.PI / 2, Math.PI / 2), "#e2c15a", 0, 1.15, 0, 0.9, 0.3, 0.35);
+      m.pole("#d9c08a", -0.7, 1.4, 0.3, 0.025, 1.2, 0.025, 0.5, 0, 0.2);
+    }),
+  rompecabezas: () =>
+    cached("food-puzzle", (m) => {
+      m.block(timber, 0, 0.35, 0, 0.9, 0.7, 0.9, 0, 0.3, 0);
+      for (const [x, y] of [[-0.2, 0.5], [0.15, 0.3], [0.2, 0.55]]) m.oval("#3a2a1c", x, y, 0.47, 0.08, 0.08, 0.02, 0, 0.3, 0);
+      m.oval("#e64c34", 0.6, 0.1, 0.4, 0.1, 0.1, 0.1);
+      m.oval("#f2c230", 0.45, 0.1, 0.65, 0.08, 0.08, 0.08);
+    }),
+  rascador: () =>
+    cached("scratch-post", (m) => {
+      m.pole(bark, 0, 0.9, 0, 0.14, 1.8, 0.14);
+      for (let i = 0; i < 7; i++) m.pole(i % 2 ? "#a87445" : "#6b4a2e", 0, 0.45 + i * 0.16, 0, 0.18, 0.1, 0.18);
+      m.pole("#bc9165", 0, 0.06, 0, 0.4, 0.12, 0.4);
+    }),
+  rocasCalientes: () =>
+    cached("warm-rocks", (m) => {
+      for (const [x, z, s, k] of [[0, 0, 0.6, 0], [0.6, 0.3, 0.4, 1], [-0.55, 0.25, 0.42, 2]]) m.add(stone, slate[k], x, s * 0.3, z, s, s * 0.45, s * 0.85, 0, x * 4, 0);
+      for (const [x, z] of [[0, 0], [0.6, 0.3], [-0.55, 0.25]]) m.oval("#f08a3c", x, 0.3, z, 0.14, 0.015, 0.06, 0, 0, 0);
+      m.pole(metal, 0.9, 0.9, -0.5, 0.03, 1.8, 0.03);
+      m.pole("#e0702a", 0.9, 1.75, -0.5, 0.12, 0.18, 0.12);
+    }),
+  hieloPescado: () =>
+    cached("ice-fish", (m) => {
+      m.block("#cfe7f3", 0, 0.35, 0, 0.8, 0.7, 0.7, 0, 0.4, 0);
+      m.block("#e8f4fb", 0, 0.72, 0, 0.82, 0.04, 0.72, 0, 0.4, 0);
+      fish(m, 0, 0.4, 0.05, 0.4);
+      fish(m, 0.1, 0.25, -0.1, 2.2);
+    }),
+  heno: () =>
+    cached("hay-pile", (m) => {
+      m.oval(hay[0], 0, 0.15, 0, 0.75, 0.35, 0.65);
+      m.oval(hay[1], 0.15, 0.4, -0.05, 0.45, 0.28, 0.4);
+      for (let i = 0; i < 10; i++) m.block(hay[i % 2], Math.cos(i) * 0.6, 0.12, Math.sin(i) * 0.5, 0.35, 0.02, 0.03, 0, i, 0.2);
+    }),
+  tacho: () =>
+    cached("bin", (m) => {
+      m.pole("#2f7a52", 0, 0.42, 0, 0.26, 0.84, 0.26);
+      m.pole("#256244", 0, 0.88, 0, 0.29, 0.08, 0.29);
+      m.pole(metal, 0, 0.42, 0, 0.27, 0.06, 0.27);
+      m.block(cream, 0, 0.55, 0.26, 0.16, 0.16, 0.01);
+    }),
+  tiendaRegalos: () =>
+    cached("gift-shop", (base) => {
+      const m = scaled(base, 1.7);
+      m.block("#f4f1e8", 0, 0.75, 0, 2.2, 1.5, 1.6);
+      roof(m, "#2a8a8a", 0, 1.5, 0, 2.4, 1.8, 0.6);
+      for (let i = 0; i < 8; i++) m.block(i % 2 ? cream : "#2a8a8a", -0.95 + i * 0.27, 1.25, 0.95, 0.27, 0.06, 0.5, 0.4, 0, 0);
+      m.block("#7a5a3e", -0.5, 0.5, 0.81, 0.5, 1, 0.02);
+      m.block("#9fd3e0", 0.45, 0.7, 0.81, 0.8, 0.6, 0.02);
+      m.oval("#e64c34", 0.3, 0.55, 0.85, 0.1, 0.1, 0.06);
+      m.oval("#f2c230", 0.55, 0.55, 0.85, 0.1, 0.12, 0.06);
+    }),
+  mirador: () =>
+    cached("lookout", (base) => {
+      const m = scaled(base, 1.3);
+      for (const [x, z] of [[-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]]) m.pole(bark, x, 0.9, z, 0.08, 1.8, 0.08);
+      m.block(timber, 0, 1.4, 0, 1.7, 0.12, 1.7);
+      for (const s of sides) {
+        m.block(timber, 0, 1.85, s * 0.8, 1.7, 0.06, 0.06);
+        m.block(timber, s * 0.8, 1.85, 0, 0.06, 0.06, 1.7);
+      }
+      for (const [x, z] of [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]]) m.pole(bark, x, 1.65, z, 0.04, 0.5, 0.04);
+      for (let i = 0; i < 6; i++) m.block("#a87445", 0.5, 0.12 + i * 0.22, 1.05 + (5 - i) * 0.17, 0.5, 0.05, 0.2);
+      roof(m, "#c4442f", 0, 2.3, 0, 1.9, 1.9, 0.5);
+      for (const [x, z] of [[-0.75, -0.75], [0.75, -0.75], [-0.75, 0.75], [0.75, 0.75]]) m.pole(bark, x, 2.05, z, 0.03, 0.5, 0.03);
+    }),
+  juegos: () =>
+    cached("playground", (base) => {
+      const m = scaled(base, 1.3);
+      for (const s of sides) m.pole("#e64c34", -0.5, 0.7, s * 0.35, 0.05, 1.4, 0.05);
+      m.block("#f2c230", -0.5, 1.35, 0, 0.5, 0.06, 0.8);
+      m.block("#2898c0", 0.25, 0.75, 0, 1.6, 0.06, 0.5, 0, 0, -0.65);
+      for (const s of sides) m.block("#1f7aa0", 0.25, 0.82, s * 0.25, 1.6, 0.1, 0.03, 0, 0, -0.65);
+      for (let i = 0; i < 4; i++) m.block("#e64c34", -0.85 - i * 0.04, 0.25 + i * 0.32, 0, 0.04, 0.04, 0.6);
+      for (const s of sides) m.pole(metal, 0.4, 0.75, -0.9 + s * 0.5, 0.04, 1.5, 0.04);
+      m.pole(metal, 0.4, 1.5, -0.9, 0.035, 1.05, 0.035, Math.PI / 2, 0, 0);
+      m.block("#f2c230", 0.4, 0.45, -0.9, 0.3, 0.05, 0.2);
+      for (const s of sides) m.pole("#9c978a", 0.4, 0.97, -0.9 + s * 0.12, 0.01, 1.05, 0.01);
+    }),
+  cafe: () =>
+    cached("cafe", (base) => {
+      const m = scaled(base, 1.6);
+      m.block("#f4f1e8", -0.4, 0.6, -0.5, 1.6, 1.2, 0.9);
+      for (let i = 0; i < 7; i++) m.block(i % 2 ? cream : "#3d8a6a", -1.1 + i * 0.23, 1.2, -0.02, 0.23, 0.05, 0.4, 0.45, 0, 0);
+      m.block("#7a5a3e", -0.4, 0.5, -0.04, 1.4, 0.08, 0.2);
+      for (const [x, z] of [[0.7, 0.5], [-0.5, 0.75]]) {
+        m.pole(metal, x, 0.4, z, 0.03, 0.8, 0.03);
+        m.pole(timber, x, 0.8, z, 0.3, 0.04, 0.3);
+        m.pole(bark, x, 1.1, z, 0.02, 0.6, 0.02);
+        m.add(new THREE.ConeGeometry(0.5, 0.25, 8), "#e64c34", x, 1.45, z);
+        for (const s of sides) m.block(timber, x + s * 0.42, 0.25, z, 0.22, 0.04, 0.22);
+      }
+    }),
+  estacionCuidadores: () =>
+    cached("keeper-station", (base) => {
+      const m = scaled(base, 1.6);
+      m.block("#5f8f5a", 0, 0.65, 0, 1.6, 1.3, 1.2);
+      roof(m, "#3a5a3a", 0, 1.3, 0, 1.8, 1.4, 0.45);
+      m.block("#7a5a3e", -0.35, 0.45, 0.61, 0.5, 0.9, 0.02);
+      m.block(cream, 0.4, 0.9, 0.61, 0.5, 0.35, 0.02);
+      m.pole("#9fb3ad", 0.95, 0.18, 0.5, 0.16, 0.36, 0.16);
+      m.pole(metal, 0.95, 0.38, 0.5, 0.17, 0.04, 0.17);
+      m.pole("#e2c15a", -0.95, 0.25, 0.4, 0.25, 0.5, 0.25);
+    }),
+  estatua: () =>
+    cached("statue", (m) => {
+      m.block("#b3ad9f", 0, 0.35, 0, 1, 0.7, 1);
+      m.block("#c9c3b4", 0, 0.73, 0, 1.1, 0.08, 1.1);
+      const st = "#d8d2c2";
+      m.oval(st, 0, 1.25, 0, 0.45, 0.32, 0.25);
+      for (const [x, z] of [[-0.28, -0.12], [0.28, -0.12], [-0.28, 0.12], [0.28, 0.12]]) m.pole(st, x, 0.95, z, 0.07, 0.4, 0.07);
+      m.oval("#c9c3b4", 0.42, 1.55, 0, 0.3, 0.3, 0.3);
+      m.oval(st, 0.55, 1.55, 0, 0.18, 0.17, 0.16);
+      m.pole(st, -0.48, 1.35, 0, 0.03, 0.4, 0.03, 0, 0, 0.8);
+    }),
+  arco: () =>
+    cached("flower-arch", (m) => {
+      for (const s of sides) m.pole(bark, s * 0.85, 0.9, 0, 0.06, 1.8, 0.06);
+      for (let i = 0; i <= 10; i++) {
+        const a = (Math.PI * i) / 10;
+        m.oval(i % 2 ? "#4a8a2f" : "#5f9a3a", Math.cos(a) * 0.85, 1.8 + Math.sin(a) * 0.55, 0, 0.17, 0.15, 0.17);
+        if (i % 2 === 0) m.oval(["#e64c34", "#f2c230", "#ffffff"][i % 3], Math.cos(a) * 0.85, 1.85 + Math.sin(a) * 0.55, 0.14, 0.07, 0.07, 0.04);
+      }
+      for (const s of sides) for (let i = 0; i < 4; i++) m.oval("#5f9a3a", s * 0.85, 0.3 + i * 0.4, 0.06, 0.12, 0.1, 0.1);
+    }),
+  banderines: () =>
+    cached("bunting", (m) => {
+      for (const s of sides) m.pole(bark, s * 0.9, 1, 0, 0.04, 2, 0.04);
+      const cols = ["#e64c34", "#f2c230", "#2898c0", "#38a782"];
+      for (let i = 0; i < 7; i++) {
+        const x = -0.75 + i * 0.25,
+          y = 1.85 - 0.25 * (1 - ((x / 0.9) ** 2));
+        m.add(new THREE.ConeGeometry(0.1, 0.24, 3), cols[i % 4], x, y - 0.12, 0, 1, 1, 0.2, Math.PI, 0, 0);
+      }
+      m.pole("#d9c08a", 0, 1.78, 0, 0.008, 1.8, 0.008, 0, 0, Math.PI / 2);
+    }),
+  faroColor: () =>
+    cached("color-lantern", (m) => {
+      m.pole(metal, 0, 1.1, 0, 0.04, 2.2, 0.04);
+      m.pole(metal, 0, 2.15, 0, 0.03, 1.1, 0.03, 0, 0, Math.PI / 2);
+      for (const [x, c] of [[-0.45, "#e64c34"], [0.45, "#f2c230"], [0, "#2898c0"]]) {
+        m.pole(metal, x, 2.03, 0, 0.008, 0.2, 0.008);
+        m.oval(c, x, 1.82, 0, 0.16, 0.2, 0.16);
+      }
+      m.pole("#5a7a72", 0, 0.06, 0, 0.16, 0.12, 0.16);
+    }),
+});
