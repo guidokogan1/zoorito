@@ -27,7 +27,9 @@ async function main() {
       if (m.type() === "error") issues.push(m.text());
     });
     async function go(rel) {
-      await page.goto(new URL(rel, url).href);
+      const target = new URL(rel, url);
+      for (const [key, value] of url.searchParams) target.searchParams.append(key, value);
+      await page.goto(target.href);
       assert.deepEqual(issues, []);
     }
     const click = (selector) => page.evaluate((sel) => document.querySelector(sel).click(), selector);

@@ -13,8 +13,8 @@ frame = float(args[3]) if len(args) > 3 else 0.0
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=source)
 scene = bpy.context.scene
-arm = next(o for o in scene.objects if o.type == "ARMATURE")
-if arm.animation_data:
+arm = next((o for o in scene.objects if o.type == "ARMATURE"), None)
+if arm and arm.animation_data:
     for track in arm.animation_data.nla_tracks:
         track.mute = True
     arm.animation_data.action = bpy.data.actions.get(action) if action else None

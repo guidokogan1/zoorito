@@ -32,7 +32,10 @@ export function demoZoo(s) {
     ["comida", 5, 3],
     ["juguete", 4, 4],
   ]);
-  const farm = query.has("cria")
+  const guest = query.get("especie");
+  const farm = guest
+    ? [guest, guest, ...(query.has("cria") ? [guest + ":cria"] : [])]
+    : query.has("cria")
     ? ["caballo", "caballo:cria"]
     : query.has("caballo")
       ? ["caballo", "vaca", "caballo", "oveja"]
