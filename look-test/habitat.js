@@ -1117,6 +1117,37 @@ function floe(m, x, y, z, k) {
   m.add(stone, "#eef5fa", x, y, z, s, 0.06, s * 0.8, 0, hash(k, 5) * tau, 0);
 }
 
+const rims = {
+  farm(m, x, y, z, turn, k) {
+    m.oval(hay[k % 2], x, y + 0.06, z, 0.56, 0.14, 0.22, 0, turn, 0);
+    if (k % 3 === 0) m.oval(hay[(k + 1) % 2], x, y + 0.16, z, 0.3, 0.1, 0.16, 0, turn + 0.4, 0);
+  },
+  forest(m, x, y, z, turn, k) {
+    fern(m, x, y, z, k);
+  },
+  mountain(m, x, y, z, turn, k) {
+    m.add(stone, slate[k % 3], x, y + 0.08, z, 0.24, 0.16, 0.2, k, turn, 0.2);
+    m.add(stone, slate[(k + 1) % 3], x + 0.24, y + 0.05, z - 0.12, 0.15, 0.1, 0.13, 0, k, 0);
+  },
+  desert(m, x, y, z, turn) {
+    m.oval(sand[2], x, y, z, 0.66, 0.2, 0.32, 0, turn, 0);
+    m.oval(sand[1], x, y + 0.05, z, 0.5, 0.16, 0.2, 0, turn, 0);
+  },
+  swamp(m, x, y, z, turn, k) {
+    if (k % 2 === 0) reeds(m, x, y, z, k);
+  },
+  jungle(m, x, y, z, turn, k) {
+    if (k % 2) bromeliad(m, x, y, z, k);
+    else fern(m, x, y, z, k, ["#2f6b2a", "#3c7d32", "#285e25"]);
+  },
+  savanna(m, x, y, z, turn, k) {
+    strawTuft(m, x, y, z, k);
+  },
+  arctic(m, x, y, z, turn) {
+    m.oval("#d5e1ec", x, y, z, 0.56, 0.2, 0.3, 0, turn, 0);
+    m.oval(snow[0], x, y + 0.05, z, 0.5, 0.18, 0.24, 0, turn, 0);
+  },
+};
 const biomes = {
   farm: {
     ground: { pasto: "#93cc58", tierra: "#9a6b43" },
@@ -1360,6 +1391,23 @@ export function dress(group, corrals, world) {
       });
     const fill = new Model();
     for (const t of tiles) if (!t.busy) sheet.fill(fill, t, near);
+    const rim = rims[biome];
+    if (rim)
+      for (const t of tiles) {
+        if (t.busy || t.wet) continue;
+        const outs = [];
+        if (t.c === e.c0) outs.push([-1, 0]);
+        if (t.c === e.c0 + e.w - 1) outs.push([1, 0]);
+        if (t.r === e.r0) outs.push([0, -1]);
+        if (t.r === e.r0 + e.h - 1) outs.push([0, 1]);
+        for (const [ox, oz] of outs) {
+          const [ax, az] = [oz, ox];
+          for (let q = 0; q < 3; q++) {
+            const along = (q - 1) * 0.62 + (hash(t.c, t.r, q + ox * 3 + oz * 5 + 120) - 0.5) * 0.2;
+            rim(fill, t.x + ox * 0.72 + ax * along, t.y, t.z + oz * 0.72 + az * along, Math.atan2(-az, ax), t.c * 17 + t.r * 5 + q + ox + oz * 2 + 9);
+          }
+        }
+      }
     if (fill.p.length) {
       const baked = fill.mesh();
       baked.userData.baked = true;
