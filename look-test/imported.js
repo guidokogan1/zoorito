@@ -19,6 +19,7 @@ const AGES = {
   viejo: { size: 0.98, tone: [-0.1, 0.035] },
 };
 const params = new URLSearchParams(location.search);
+if (params.has("z")) rigs.cebra = ["Zebra", "Cebra", "sabana"];
 const cache = new Map(),
   loader = new GLTFLoader(),
   remodeled = {

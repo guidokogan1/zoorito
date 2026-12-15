@@ -21,7 +21,9 @@ export function demoZoo(s) {
   };
   for (let c = 0; c < s.W; c++) s.paths[[c, 5]] = "piedra";
   for (let r = 0; r < s.H; r++) s.paths[[8, r]] = "ladrillo";
-  pen(1, 0, 6, 5, ["jirafa", "cebra", "cebra", "cebra"], (i, j) => (i + j > 5 ? "arena" : "pasto"), [
+  const query = new URLSearchParams(location.search);
+  const savanna = query.has("cria") ? ["jirafa", "cebra", "cebra", "cebra:cria"] : ["jirafa", "cebra", "cebra", "cebra"];
+  pen(1, 0, 6, 5, savanna, (i, j) => (i + j > 5 ? "arena" : "pasto"), [
     ["agua", 2, 1],
     ["comida", 4, 4],
     ["juguete", 1, 3],
@@ -30,7 +32,6 @@ export function demoZoo(s) {
     ["comida", 5, 3],
     ["juguete", 4, 4],
   ]);
-  const query = new URLSearchParams(location.search);
   const farm = query.has("cria")
     ? ["caballo", "caballo:cria"]
     : query.has("caballo")

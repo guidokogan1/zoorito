@@ -99,7 +99,10 @@ def projection_material(body, sheet_dir):
     normal = to_object.outputs[0]
 
     color_sum, weight_sum = None, None
+    only = os.environ.get("ZOO_VIEWS")
     for name, spec in VIEWS.items():
+        if only and name not in only.split(","):
+            continue
         image = bpy.data.images.load(os.path.join(sheet_dir, f"{name}.png"))
         color = view_color(tree, body, image, spec, coordinates)
         weight = view_weight(tree, normal, spec["normal"])
@@ -182,6 +185,9 @@ CREAM = (0.88, 0.85, 0.79)
 def finish_coat(image, start=0.965):
     levels = os.environ.get("ZOO_COAT_LEVELS")
     low, high = (float(v) for v in levels.split(",")) if levels else (None, None)
+    median = int(os.environ.get("ZOO_COAT_MEDIAN", "0"))
+    if median:
+        median_filter(image, median)
     pixels = list(image.pixels[:])
     edge = int(SIZE * start)
     for y in range(SIZE):
@@ -193,6 +199,16 @@ def finish_coat(image, start=0.965):
                 pixels[index : index + 4] = two_tone(pixels[index : index + 3], low, high)
     image.pixels[:] = pixels
     image.update()
+
+
+def median_filter(image, size):
+    import numpy
+
+    grid = numpy.array(image.pixels[:], dtype=numpy.float32).reshape(SIZE, SIZE, 4)
+    half = size // 2
+    padded = numpy.pad(grid, ((half, half), (half, half), (0, 0)), mode="edge")
+    windows = [padded[dy : dy + SIZE, dx : dx + SIZE] for dy in range(size) for dx in range(size)]
+    image.pixels[:] = numpy.median(numpy.stack(windows), axis=0).ravel()
 
 
 def shrink_uvs(obj, factor=0.96):

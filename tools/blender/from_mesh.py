@@ -39,6 +39,7 @@ HAIR = Vector((0.045, 0.018, 0.012))
 EYE = Vector((0.02, 0.014, 0.012))
 GLINT = Vector((0.85, 0.85, 0.85))
 LID = COAT * 0.72
+SHEET_LID = Vector((0.04, 0.035, 0.035))
 
 LEG_BONES = {
     "front": ("FrontUpperLeg", "FrontLowerLeg", "IKFrontLeg", "FF.", "PoleTargetFront"),
@@ -124,11 +125,27 @@ def eye_centers(body, tip):
     verts = [v.co for v in body.data.vertices]
     top = max((c for c in verts if c.y < tip.y + 1.0), key=lambda c: c.z)
     probe = top.lerp(tip, EYE_AT)
+    print("EYE_PROBE", tuple(round(c, 2) for c in probe), "TOP", tuple(round(c, 2) for c in top))
     centers = []
     for sign in (1, -1):
         band = [c for c in verts if abs(c.y - probe.y) < 0.08 and abs(c.z - probe.z) < 0.12 and c.x * sign > 0]
+        if not band:
+            band = head_slice(verts, probe.y, sign)
         centers.append(max(band, key=lambda c: abs(c.x)).copy())
-    return centers
+    return mirrored(centers)
+
+
+def mirrored(centers):
+    right, left = centers
+    mean = Vector(((right.x - left.x) / 2, (right.y + left.y) / 2, (right.z + left.z) / 2))
+    return [mean, Vector((-mean.x, mean.y, mean.z))]
+
+
+def head_slice(verts, y, sign):
+    ring = [c for c in verts if abs(c.y - y) < 0.12 and c.z > 0.55 * HEIGHT and c.x * sign > 0]
+    low = min(c.z for c in ring)
+    high = max(c.z for c in ring)
+    return [c for c in ring if c.z > low + 0.5 * (high - low)]
 
 
 def coat_rule(tip, neck, in_tail, eyes):
@@ -378,7 +395,7 @@ def main():
     print("ORPHANS", isolate_weights(body, arm, mid_y, in_tail))
     if HEAD_DETAIL:
         dig_sockets(body, eyes, EYE_RADIUS)
-        pieces = eye_pieces(eyes, EYE_RADIUS, EYE, GLINT, LID)
+        pieces = eye_pieces(eyes, EYE_RADIUS, EYE, GLINT, SHEET_LID if SHEET else LID)
         for piece in pieces if SHEET else []:
             park_uvs(piece)
         join(body, pieces)

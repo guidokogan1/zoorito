@@ -1034,6 +1034,7 @@ elefante:{hab:'sabana',gen:'elefante',name:'Elefante',pl:'elefantes',art:'un',si
 panda:{hab:'bambu',gen:'panda',name:'Panda',pl:'pandas',art:'un',size:3,walk:.7,run:2.5,price:1400,space:7,terr:{pasto:.5},food:1,heat:2,shy:true,tier:3,d:'Come muchísimo y quiere árboles cerca.'}};
 if(new URLSearchParams(location.search).has('v2'))SP.caballo.file='m/HorseV2.glb';
 if(new URLSearchParams(location.search).has('h'))SP.caballo.file='m/HorseH.glb';
+if(new URLSearchParams(location.search).has('z')){SP.cebra.file='m/Zebra.glb';delete SP.cebra.gen;}
 const HAB={granja:'de granja',bosque:'del bosque',zorro:'zorros',lobo:'lobos',sabana:'de la sabana',desierto:'del desierto',rio:'de río',selva:'de la selva',bambu:'del bosque de bambú',mono:'babuinos'};
 const APART={zorro:1,mono:1};
 const TIERN=['','Fama 2','Fama 3','Fama 4'];
