@@ -261,14 +261,14 @@ footer {
     top: 4%;
   }
   .zoom button {
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     font-size: 20px;
   }
   #next,
   #prev {
-    height: 36px;
-    width: 36px;
+    height: 44px;
+    width: 44px;
     font-size: 28px;
     top: 72%;
   }
@@ -339,7 +339,34 @@ main.meadow {
   h1 {
     font-size: 26px;
   }
-  .zoom button {
-    width: 31px;
+}
+
+@media (max-width: 960px), (max-height: 550px) {
+  header {
+    padding: max(5px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 5px max(10px,env(safe-area-inset-left));
   }
+  .brand, nav a, #actions button, .zoom button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .title, #prev { left: max(10px,env(safe-area-inset-left)); }
+  .zoom, #next { right: max(10px,env(safe-area-inset-right)); }
+  #strip {
+    overscroll-behavior-x: contain;
+    padding-inline: max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right));
+    padding-bottom: max(5px,env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 470px) {
+  .zoom { top: 4%; flex-direction: column; }
+  .title { max-width: calc(100% - 78px); }
+  #actions { bottom: 8px; }
+  #next, #prev { top: 65%; }
+}
+@media (max-width: 340px) {
+  #actions button { padding-inline: 5px; }
+  .brand { font-size: 20px; }
 }

@@ -1,0 +1,112 @@
+// Reproduce los gestos de Primer corral con el encuadre inicial en un celular.
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+
+async function main() {
+  const url = new URL(process.argv[2] || "http://127.0.0.1:3000/");
+  assert.ok(["localhost", "127.0.0.1"].includes(url.hostname), "Use a local server");
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+    args: ["--enable-unsafe-swiftshader"],
+  });
+  try {
+    const page = await browser.newPage({
+      isMobile: true,
+      hasTouch: true,
+      viewport: { width: 392, height: 674 },
+    });
+    page.setDefaultTimeout(60000);
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("response", (r) => {
+      if (r.status() >= 400) errors.push(r.url());
+    });
+    const tap = async (s) => page.locator(s).tap();
+    const visible = async (s) => page.locator(s).waitFor({ state: "visible" });
+    const size = async (s) => page.locator(s).boundingBox();
+    const checkDock = async (max) => {
+      const rect = await size(".dock");
+      assert.ok(rect.height <= max, "Altura de los controles: " + rect.height);
+      assert.ok((await page.locator('[aria-label="Deshacer"]:visible').count()) <= 1);
+      assert.equal(await page.locator(".mnav:visible,.row:visible,.panel.open:visible").count(), 1);
+    };
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type, x, y) =>
+      cdp.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: x ? [{ x, y }] : [],
+      });
+    await page.goto(url.href);
+    await tap("#mGo");
+    await tap("[data-mn=mas]");
+    await tap("[data-mrow=gearB]");
+    await tap("#sX");
+    await tap("[data-mn=mas]");
+    await tap("[data-mrow=reB]");
+    await tap(".df .dx");
+    await tap("[data-mn=build]");
+    await tap("[data-t=piso]");
+    await checkDock(150);
+    await tap('[data-k="p:pasto"]');
+    await touch("touchStart", 141, 298);
+    await touch("touchMove", 324, 321);
+    await page.waitForFunction(() => document.querySelector("#toast").textContent.includes("12 baldosas"));
+    // Mantener quieto el dedo no debería ocultar la cotización.
+    await page.waitForTimeout(1800);
+    assert.equal(await page.locator("#toast").evaluate((el) => getComputedStyle(el).opacity), "1");
+    const price = await size("#toast");
+    assert.ok(price.height <= 44 && price.y >= (await size(".bar")).height);
+    await touch("touchEnd");
+    await visible("#guideAction");
+    await tap("[data-mn=anim]");
+    await checkDock(150);
+    await tap('[data-k="a:caballo"]');
+    await checkDock(100);
+    await page.touchscreen.tap(214, 298);
+    await visible("#guideUndo");
+    await checkDock(150);
+    assert.equal(await page.locator("#guideAction").textContent(), "Bebedero");
+    console.log("OK — precio, catálogo y avance al bebedero");
+    await tap("#guideUndo");
+    assert.equal(await page.locator("#guideAction").textContent(), "Caballo");
+    for (const [name, x, y] of [
+      ["Caballo", 214, 298],
+      ["Bebedero", 178, 275],
+      ["Comida", 251, 321],
+      ["Caballo", 214, 298],
+    ]) {
+      assert.equal(await page.locator("#guideAction").textContent(), name);
+      await tap("#guideAction");
+      await page.touchscreen.tap(x, y);
+      if (name !== "Caballo") await tap("#cfOk");
+    }
+    await page.waitForFunction(() => document.querySelector("#hap").textContent === "100%");
+    console.log("OK — deshacer y completar los cinco pasos con dos caballos felices");
+    for (const [width, height] of [
+      [320, 568],
+      [430, 810],
+      [844, 390],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await tap("[data-mn=mas]");
+      const more = await size(".mlist");
+      assert.ok(more.x >= 0 && more.x + more.width <= width);
+      await tap(".dh .dx");
+      for (const selector of [".mnav", ".bar", "#goal", "#speedSeg"]) {
+        const rect = await size(selector);
+        assert.ok(
+          rect.x >= 0 && rect.x + rect.width <= width && rect.y + rect.height <= height,
+          selector + " fuera de pantalla",
+        );
+      }
+    }
+    assert.deepEqual(errors, []);
+    console.log("OK — navegación, ajustes, cancelar reinicio y rotación");
+  } finally {
+    await browser.close();
+  }
+}
+main().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

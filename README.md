@@ -47,9 +47,10 @@ npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 node tools/sprites.cjs
 node tools/smoke.cjs
+node tools/mobile.cjs
 ```
 
-El primer script renderiza miniaturas transparentes desde los modelos 3D y genera las variantes de pelaje definidas en `coats.js`. Si modificás los modelos, los materiales o las texturas, incluí también los cambios de `look-test/sprites/` y `look-test/coats/`. El segundo script prueba el laboratorio, los corrales, el primer nivel y el aislamiento del guardado en la demo con un perfil temporal de Chromium.
+El primer script renderiza miniaturas transparentes desde los modelos 3D y genera las variantes de pelaje definidas en `coats.js`. Si modificás los modelos, los materiales o las texturas, incluí también los cambios de `look-test/sprites/` y `look-test/coats/`. El segundo script prueba el laboratorio, los corrales, el primer nivel y el aislamiento del guardado en la demo con un perfil temporal de Chromium. El tercero reproduce los gestos del tutorial y verifica la navegación al cambiar de tamaño. Las mediciones y los criterios para sumar controles están en la [auditoría móvil](docs/mobile.md).
 
 ## Recursos y créditos
 
