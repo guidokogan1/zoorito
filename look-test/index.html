@@ -2113,7 +2113,7 @@ box.querySelectorAll('.item[data-buy]').forEach(b=>b.onclick=()=>{const id=b.dat
 box.querySelectorAll('.item[data-use]').forEach(b=>b.onclick=()=>{sClick();const [kind,k]=b.dataset.use.split(':');const uu=useOf();uu[kind]=k;store.set('use',uu);applySkins();showShop();});
 box.querySelectorAll('[data-hats]').forEach(b=>b.onchange=()=>{sClick();const uu=useOf();uu.gorros=b.checked;store.set('use',uu);applySkins();});};
 
-const CARE_LV=4,SAL=.8,FOOD_LIFE=240,WATER_LIFE=300;
+const CARE_LV=4,SAL=.8,FOOD_LIFE=240,WATER_LIFE=300,RED_LIMIT=120;
 const careOn=()=>!!S&&(S.lv==='free'||S.lv>=CARE_LV);
 const fixMul=()=>S.lv==='free'?2:S.lv>=10?1.75:1.5;
 const fixPrice=hand=>Math.max(Math.ceil(hand*fixMul()/10)*10,hand+60);
@@ -2224,9 +2224,9 @@ if(worst===80&&!warned.has(id+80)){warned.set(id+80,1);tone(300,.18,'square',.05
 const rescue=S.lv!=='free'||(store.get('rescued',0)<2);if(worst>=130&&rescue){rescueGroup(g,what);return;}if(worst>=240&&!rescue){loseOne(g);return;}}};
 const rescueGroup=(g,what)=>{let fed=false;S.objs.forEach(o=>{if(feeder(o)&&inEnc(g.e,o.c,o.r)&&fillOf(o)<=0){o.f=1;fed=true;}});S.anims.forEach(a=>{if(a.enc===g.e.id)a.nd=0;});if(S.lv==='free')store.set('rescued',store.get('rescued',0)+1);sHappy();say(fed?'Un vecino les trajo '+(what==='hambre'?'comida':'agua')+'. Un cuidador lo hace solo.':'Están muy débiles: poné '+(what==='hambre'?'comida':'un bebedero')+' en su corral ya.',5200);careChanged();};
 const loseOne=g=>{const a=[...S.anims].reverse().find(q=>q.enc===g.e.id&&q.sp===g.k);if(!a)return;const b=beasts.find(q=>q.id===a.id);let [c,r]=b?tileOf(b.root.position.x,b.root.position.z):[g.e.c0,g.e.r0];if(!inEnc(g.e,c,r)){c=g.e.c0;r=g.e.r0;}S.anims.splice(S.anims.indexOf(a),1);S.anims.forEach(q=>{if(q.enc===g.e.id)q.nd=Math.min(q.nd||0,120);});if(b)puff(b.root.position.x,1,b.root.position.z,1.4);S.objs.push({t:'flores',c,r});if(TIX())S.fame=Math.max(0,(S.fame||0)-.3);S.lost=(S.lost||0)+1;sMiss();say('Se nos fue '+(SP[g.k].art==='una'?'una ':'un ')+SP[g.k].name.toLowerCase()+'. Le dejamos flores en su corral.'+(covered(g.e)?'':' Con un cuidador en este corral no vuelve a pasar.'),6000);refresh();};
-const bankTick=()=>{if(S.money>=0){S.red=0;return;}S.red=(S.red||0)+1;if(S.red===1)say(S.lv==='free'?'Estás en rojo: no podés comprar y los sueldos siguen corriendo.':'Te quedás sin plata: despedí un cuidador o vendé algo. En 20 segundos perdés el nivel.',4200);
+const bankTick=()=>{if(S.money>=0){S.red=0;return;}S.red=(S.red||0)+1;if(S.red===1)say(S.lv==='free'?'Estás en rojo: no podés comprar y los sueldos siguen corriendo.':'Te quedás sin plata: despedí un cuidador o vendé algo. En 2 minutos en rojo perdés el nivel.',4200);if(S.lv!=='free'&&S.red===RED_LIMIT-60)say('Sigue en rojo: te queda un minuto para salir.',3600);if(S.lv!=='free'&&S.red===RED_LIMIT-10)say('Últimos 10 segundos en rojo.',3000);
 if(S.lv==='free'){if(S.red>=30&&keeperN()){S.keepers=0;syncKeepers();say('Los cuidadores se fueron: no había plata para los sueldos.',4200);careChanged();}return;}
-if(S.red>=20&&!S.failed&&!S.won){S.failed='plata';S.failInfo={out:costRate(),in:incomeRate(),k:keeperN()};setLosses(lossesOf()+1);saveS();setTimeout(showFail,300);}};
+if(S.red>=RED_LIMIT&&!S.failed&&!S.won){S.failed='plata';S.failInfo={out:costRate(),in:incomeRate(),k:keeperN()};setLosses(lossesOf()+1);saveS();setTimeout(showFail,300);}};
 const failWhy=()=>{const f=S.failInfo||{out:0,in:0,k:0};return 'Gastabas $'+fmt1(f.out)+' por segundo y entraban $'+fmt1(f.in)+'. '+(f.k*SAL>=f.out*.4?'Cada cuidador cobra $'+fmt1(SAL)+' por segundo: contratalo cuando tus animales ya ganen más que eso.':'Juntá animales felices antes de sumar gastos.');};
 const careRefresh=()=>{if(S.failed===true)S.failed=false;syncKeepers();rebuildDung();renderNeeds();};
 // Las acciones destructivas comparten la misma salida y requieren confirmación explícita.
