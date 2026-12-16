@@ -2025,8 +2025,10 @@ const TYN={bueno:'leaf',malo:'tom',reto:'sun',risa:'rose'};
 const evOn=k=>!!(S&&S.ev&&S.ev.k===k);
 const wxNow=()=>evOn('calor')?'calor':S?S.wx:'sol';
 const foodMul=()=>evOn('hambre')?2:1;
-const evMul=()=>evOn('escuela')?1.5:evOn('viral')?2:evOn('escape')?.6:evOn('lluvia')?.8:evOn('apagon')&&(S.deco||[]).filter(d=>d.t==='farol').length<3?.6:1;
-const evCrowd=()=>evOn('lluvia')?.5:evOn('escape')?Math.max(.25,1-.75*(1-S.ev.left/CARDS.escape.dur)):evOn('apagon')&&(S.deco||[]).filter(d=>d.t==='farol').length<3?.6:1;
+const scandalIn=()=>S&&S.scan>0?.5:1;
+const scandalOut=()=>S&&S.flee>0?.5:1;
+const evMul=()=>scandalIn()*evOn('escuela')?1.5:evOn('viral')?2:evOn('escape')?.6:evOn('lluvia')?.8:evOn('apagon')&&(S.deco||[]).filter(d=>d.t==='farol').length<3?.6:1;
+const evCrowd=()=>scandalOut()*evOn('lluvia')?.5:evOn('escape')?Math.max(.25,1-.75*(1-S.ev.left/CARDS.escape.dur)):evOn('apagon')&&(S.deco||[]).filter(d=>d.t==='farol').length<3?.6:1;
 const baseLight=()=>evOn('apagon')?'noche':evOn('lluvia')?'lluvia':'dia';
 const cdOf=()=>S.cd||(S.cd={t:25,T:25,ready:false,last:null,n:0});
 const deckB=$('deckB'),evEl=$('ev');
@@ -2220,7 +2222,7 @@ for(const o of food){o.f=Math.max(0,fillOf(o)-eat/food.length/FOOD_LIFE*gdt);if(
 if(!frac(S,e.id,'agua'))for(const o of water){o.f=Math.max(0,fillOf(o)-drink/water.length/WATER_LIFE*gdt);if(o.f===0)changed=true;}
 for(const a of an){const t=(dungT.get(a.id)??R(30,90))-gdt;if(t>0){dungT.set(a.id,t);continue;}dungT.set(a.id,R(90,150));if(dungIn(e)>=8)continue;const b=beasts.find(q=>q.id===a.id);if(!b)continue;const p=b.root.position;const [c,r]=tileOf(p.x,p.z);if(!inEnc(e,c,r)||(S.terr[key(c,r)]||'tierra')==='agua')continue;(S.dung=S.dung||[]).push({x:p.x-Math.sin(b.root.rotation.y)*sizeOf(b)*.3,z:p.z-Math.cos(b.root.rotation.y)*sizeOf(b)*.3,e:e.id});changed=true;}}
 if(keepersTick(gdt))changed=true;
-accC+=gdt;if(accC>=1){accC=0;needTick();bankTick();}
+accC+=gdt;if(accC>=1){accC=0;needTick();huntTick();bankTick();}
 if(changed)careChanged();};
 const needTick=()=>{for(const g of groupsCache){const hungry=g.P.some(p=>HUNGER.includes(p.k));for(const a of S.anims.filter(q=>q.enc===g.e.id&&q.sp===g.k)){a.nd=hungry?(a.nd||0)+1:0;if(!hungry)warned.delete(a.id);}
 if(!hungry)continue;const worst=Math.max(...S.anims.filter(q=>q.enc===g.e.id&&q.sp===g.k).map(q=>q.nd||0));const what=g.P.some(p=>p.k==='comida'||p.k==='reponer')?'hambre':'sed';const who=g.cnt>1?lpl(g.k):(SP[g.k].art==='una'?'la ':'el ')+SP[g.k].name.toLowerCase();const id=g.e.id+'|'+g.k;
@@ -2229,6 +2231,17 @@ if(worst===80&&!warned.has(id+80)){warned.set(id+80,1);tone(300,.18,'square',.05
 const rescue=S.lv!=='free'||(store.get('rescued',0)<2);if(worst>=130&&rescue){rescueGroup(g,what);return;}if(worst>=240&&!rescue){loseOne(g);return;}}};
 const rescueGroup=(g,what)=>{let fed=false;S.objs.forEach(o=>{if(feeder(o)&&inEnc(g.e,o.c,o.r)&&fillOf(o)<=0){o.f=1;fed=true;}});S.anims.forEach(a=>{if(a.enc===g.e.id)a.nd=0;});if(S.lv==='free')store.set('rescued',store.get('rescued',0)+1);sHappy();say(fed?'Un vecino les trajo '+(what==='hambre'?'comida':'agua')+'. Un cuidador lo hace solo.':'Están muy débiles: poné '+(what==='hambre'?'comida':'un bebedero')+' en su corral ya.',5200);careChanged();};
 const loseOne=g=>{const a=[...S.anims].reverse().find(q=>q.enc===g.e.id&&q.sp===g.k);if(!a)return;const b=beasts.find(q=>q.id===a.id);let [c,r]=b?tileOf(b.root.position.x,b.root.position.z):[g.e.c0,g.e.r0];if(!inEnc(g.e,c,r)){c=g.e.c0;r=g.e.r0;}S.anims.splice(S.anims.indexOf(a),1);S.anims.forEach(q=>{if(q.enc===g.e.id)q.nd=Math.min(q.nd||0,120);});if(b)puff(b.root.position.x,1,b.root.position.z,1.4);S.objs.push({t:'flores',c,r});if(TIX())S.fame=Math.max(0,(S.fame||0)-.3);S.lost=(S.lost||0)+1;sMiss();say('Se nos fue '+(SP[g.k].art==='una'?'una ':'un ')+SP[g.k].name.toLowerCase()+'. Le dejamos flores en su corral.'+(covered(g.e)?'':' Con un cuidador en este corral no vuelve a pasar.'),6000);refresh();};
+const HUNT_WARN=12,HUNT_AT=40,HUNT_FINE=300;
+const huntTick=()=>{if(!S||S.won||S.failed)return;S.hunt=S.hunt||{};if(S.scan>0)S.scan--;if(S.flee>0)S.flee--;const seen=new Set();
+for(const e of S.encs){const here=S.anims.filter(a=>a.enc===e.id);const pr=here.find(a=>SP[a.sp].predator);const prey=here.filter(a=>SP[a.sp].prey&&!SP[a.sp].predator);if(!pr||!prey.length)continue;seen.add(e.id);const t=S.hunt[e.id]=(S.hunt[e.id]||0)+1;
+if(t===HUNT_WARN){tone(300,.18,'square',.05);say('El '+SP[pr.sp].name.toLowerCase()+' está mirando a '+lpl(prey[0].sp)+'. Separalos ya o va a cazar uno.',4800);}
+if(t>=HUNT_AT){S.hunt[e.id]=0;huntOne(e,pr,prey[prey.length-1]);return;}}
+for(const k of Object.keys(S.hunt))if(!seen.has(+k)&&!seen.has(k))delete S.hunt[k];};
+const huntOne=(e,pr,a)=>{const b=beasts.find(q=>q.id===a.id);let [c,r]=b?tileOf(b.root.position.x,b.root.position.z):[e.c0,e.r0];if(!inEnc(e,c,r)){c=e.c0;r=e.r0;}S.anims.splice(S.anims.indexOf(a),1);if(b)puff(b.root.position.x,1,b.root.position.z,1.4);S.objs.push({t:'flores',c,r});
+if(TIX())S.fame=Math.max(0,(S.fame||0)-.6);S.lost=(S.lost||0)+1;S.scan=90;S.flee=60;shown*=.5;shownAll*=.5;S.money-=HUNT_FINE;sMiss();refresh();
+const who=(SP[pr.sp].art==='una'?'La ':'El ')+SP[pr.sp].name.toLowerCase(),prey=(SP[a.sp].art==='una'?'una ':'un ')+SP[a.sp].name.toLowerCase();
+showModal('<div class="card3" id="card3"><div class="ci"><div class="cb"><span>Zoorito</span></div><div class="cf malo"><div class="ch">Mala noticia</div><div class="cart">'+svgI('gente',60)+'</div><h3>Escándalo en el zoo</h3><p>'+who+' cazó '+prey+' y salió en los diarios. La mitad de la gente se fue, por 90 segundos entra la mitad de la plata y el inspector cobró una multa de '+HUNT_FINE+'. Los predadores van en un corral propio.</p></div></div></div><button class="go wide" id="cGo">Entendido</button>');
+setTimeout(()=>{const k=$('card3');if(k)k.classList.add('on');},90);$('cGo').onclick=()=>{sClick();hideModal();};};
 const bankTick=()=>{if(S.money>=0){S.red=0;return;}S.red=(S.red||0)+1;if(S.red===1)say(S.lv==='free'?'Estás en rojo: no podés comprar y los sueldos siguen corriendo.':'Te quedás sin plata: despedí un cuidador o vendé algo. En 2 minutos en rojo perdés el nivel.',4200);if(S.lv!=='free'&&S.red===RED_LIMIT-60)say('Sigue en rojo: te queda un minuto para salir.',3600);if(S.lv!=='free'&&S.red===RED_LIMIT-10)say('Últimos 10 segundos en rojo.',3000);
 if(S.lv==='free'){if(S.red>=30&&keeperN()){S.keepers=0;syncKeepers();say('Los cuidadores se fueron: no había plata para los sueldos.',4200);careChanged();}return;}
 if(S.red>=RED_LIMIT&&!S.failed&&!S.won){S.failed='plata';S.failInfo={out:costRate(),in:incomeRate(),k:keeperN()};setLosses(lossesOf()+1);saveS();setTimeout(showFail,300);}};
