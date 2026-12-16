@@ -3,6 +3,11 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 async function run() {
   const { screens } = await import("../look-test/ui/screens.js");
+  const only = process.argv
+    .find((s) => s.startsWith("--screen="))
+    ?.slice(9)
+    .split(",");
+  for (const id of only ?? []) assert.ok(Object.hasOwn(screens, id), "Pantalla desconocida " + id);
   const url = new URL("?demo&pantallas#parque", process.argv[2] || "http://127.0.0.1:3000/");
   assert.ok(["127.0.0.1", "localhost"].includes(url.hostname));
   const b = await chromium.launch({
@@ -28,6 +33,7 @@ async function run() {
     await p.clock.pauseAt(base + 3600000);
     await p.addStyleTag({ content: "*{transition:none!important;animation-duration:0s!important}" });
     for (const [id, [, , selector]] of Object.entries(screens)) {
+      if (only && !only.includes(id)) continue;
       await p.evaluate((key) => (location.hash = key), id);
       await p.clock.runFor(18);
       await p.waitForSelector('[data-screen="' + id + '"]');
@@ -41,6 +47,11 @@ async function run() {
           quality: 83,
           path: path.join(__dirname, "../look-test/screens/" + id + ".jpg"),
         });
+      }
+      if (id === "carta") {
+        assert.match(await p.locator("#card3 p").textContent(), /15 segundos/);
+        await p.locator("#cGo").evaluate((b) => b.click());
+        assert.match(await p.locator(".ev.on").textContent(), /sombrillas/);
       }
       console.log("OK", id);
     }

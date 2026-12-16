@@ -3,6 +3,7 @@ import { palette } from "./palette.js";
 export const tokens = {
   width: {
     fs: "15px",
+    "fs-large": "18px",
     r: "12px",
     compact: "34px",
     tap: "44px",

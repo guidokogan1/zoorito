@@ -45,6 +45,8 @@ import {charge} from './content/economy.js';
 import {createCareView} from './care-view.js';
 import {SpeedControl,Button,IconButton,PlacementBar,Sparkline} from './ui/components.js';
 import {care,careTools,careFixes,waterCount,inEnc,careIssue,placeCare} from './content/care.js';
+import {createLevels} from './content/levels.js';
+import {eventCards,warningSeconds as WARN_S,counterActions as COUNTER,eventMessage} from './content/events.js';
 import * as THREE from 'three';
 import {loadCoats} from './coats.js';
 import {demoZoo,demoStore} from './demo.js';
@@ -258,87 +260,24 @@ const SECS={animales:[['granja','Granja'],['bosque','Bosque y selva'],['sabana',
 const ALL=Object.keys(TOOLS);
 ALL.forEach(k=>{if(k.startsWith('a:')&&SP[k.slice(2)])TOOLS[k].s=SECA[SP[k.slice(2)].hab]||'granja';});
 
-const LEVELS=[
-{name:'Primer corral',W:10,H:8,money:1400,wx:'sol',tools:['p:pasto','o:agua','o:comida','a:caballo','borrar'],edit:false,news:'Pintar el piso y cuidar caballos.',
-start:S=>{S.encs.push({id:1,c0:3,r0:2,w:4,h:3});},
-goals:[{t:'2 caballos felices',ok:S=>happy(S,'caballo')>=2,prog:S=>happy(S,'caballo')+'/2'},{t:'Gastá menos de 900',ok:S=>S.spent<=900},{t:'Juntá 300 de recaudación',ok:S=>S.earned>=300,prog:S=>fmt(Math.min(300,S.earned))+'/300'}],
-steps:[{mobile:'Los caballos comen pasto. Pintá el corral arrastrando.',t:'Los caballos comen pasto. Abajo, en <b>Piso</b>, elegí <b>Pasto</b> y pintá el corral arrastrando.',tool:'p:pasto',done:S=>frac(S,1,'pasto')>=.6},{mobile:'Traé un caballo y tocá el corral.',t:'Ahora traé un caballo: <b>Animales › Caballo</b> y tocá el corral.',tool:'a:caballo',done:S=>count(S,'caballo')>=1},{mobile:'Tiene sed. Poné un bebedero en el corral.',t:'Mirá su carita: tiene sed. Poné un <b>bebedero</b> en el corral.',tool:'o:agua',done:S=>objs(S,1,'agua')>=1},{mobile:'Dale de comer en el corral.',t:'Y algo de <b>comida</b>. Vas a ver cómo va a comer.',tool:'o:comida',done:S=>objs(S,1,'comida')>=1},{mobile:'¡Está feliz! Traé otro caballo.',t:'¡Está feliz! Traé <b>otro caballo</b> para cumplir el objetivo.',tool:'a:caballo',done:S=>count(S,'caballo')>=2}]},
-{name:'Alpacas de montaña',W:10,H:8,money:1800,wx:'sol',tools:['p:pasto','p:roca','p:arena','p:agua','o:agua','o:comida','a:alpaca','borrar'],edit:false,news:'Cada animal quiere su piso.',
-start:S=>{S.encs.push({id:1,c0:2,r0:2,w:5,h:4});for(let c=2;c<7;c++)for(let r=2;r<6;r++)S.terr[c+','+r]='pasto';},
-goals:[{t:'3 alpacas felices',ok:S=>happy(S,'alpaca')>=3,prog:S=>happy(S,'alpaca')+'/3'},{t:'Gastá menos de 1.100',ok:S=>S.spent<=1100},{t:'Juntá 500 de recaudación',ok:S=>S.earned>=500,prog:S=>fmt(Math.min(500,S.earned))+'/500'}],
-steps:[{t:'Las alpacas viven en la montaña. Pintá <b>roca</b> en una parte del corral.',tool:'p:roca',done:S=>frac(S,1,'roca')>=.3},{t:'Traé <b>3 alpacas</b>.',tool:'a:alpaca',done:S=>count(S,'alpaca')>=3},{t:'Tocá su globito: te dice qué les falta.',done:()=>false}]},
-{name:'Ola de calor',W:12,H:9,money:1500,wx:'calor',tools:['p:pasto','p:roca','p:tierra','o:agua','o:comida','o:sombra','o:juguete','borrar'],edit:true,news:'Agrandar corrales y dar sombra.',
-start:S=>{S.encs.push({id:1,c0:3,r0:3,w:3,h:3});['pasto','pasto','roca','pasto','pasto','pasto','roca','pasto','roca'].forEach((t,i)=>S.terr[(3+i%3)+','+(3+Math.floor(i/3))]=t);for(let i=0;i<4;i++)S.anims.push({id:++S.nid,sp:'zorro',enc:1});},
-goals:[{t:'4 zorros felices',ok:S=>happy(S,'zorro')>=4,prog:S=>happy(S,'zorro')+'/4'},{t:'Gastá menos de 600',ok:S=>S.spent<=600},{t:'Juntá 800 de recaudación',ok:S=>S.earned>=800,prog:S=>fmt(Math.min(800,S.earned))+'/800'}],
-steps:[{mobile:'Los zorros necesitan más espacio. Tocá el corral y elegí <b>Editar › Agrandar</b>.',t:'Hace calor y los zorros están <b>apretados</b>. Tocá el corral y elegí <b>Agrandar</b>.',done:S=>S.encs[0]&&S.encs[0].w*S.encs[0].h>=16},{t:'Con este calor quieren <b>sombra</b>: poné sombrillas.',tool:'o:sombra',done:S=>objs(S,1,'sombra')>=2},{t:'Tocá su globito para ver qué más les falta.',done:()=>false}]},
-{name:'Abrir las puertas',W:12,H:9,money:900,wx:'sol',tools:['camino','c:piedra','d:puesto','d:flores','d:banco','borrar'],edit:false,fix:true,news:'Caminos y el primer puesto.',
-start:S=>{S.encs.push({id:1,c0:4,r0:2,w:4,h:3});for(let c=4;c<8;c++)for(let r=2;r<5;r++)S.terr[c+','+r]='pasto';S.objs.push({t:'agua',c:4,r:2},{t:'comida',c:7,r:4});S.anims.push({id:++S.nid,sp:'caballo',enc:1},{id:++S.nid,sp:'caballo',enc:1});},
-goals:[{t:'Camino al corral y puesto de comida',ok:S=>reachEnc(S)>0&&(S.deco||[]).some(d=>d.t==='puesto')},{t:'Belleza 30',ok:S=>belCache>=30,prog:S=>belCache+'/30'},{t:'Juntá 500 de recaudación',ok:S=>S.earned>=500,prog:S=>fmt(Math.min(500,S.earned))+'/500'}],
-steps:[{t:'La gente quiere ver los caballos de cerca. Abrí <b>Caminos</b> y trazá uno desde el borde de abajo hasta el corral.',tool:'camino',done:S=>reachEnc(S)>0},{t:'Ahora un <b>puesto de comida</b> al lado del camino: <b>Servicios › Comida</b>.',tool:'d:puesto',done:S=>(S.deco||[]).some(d=>d.t==='puesto')},{t:'Poné flores y un banco para que se vea lindo.',done:()=>false}]},
-{name:'Burros y ciervos',W:12,H:9,money:2700,wx:'sol',tools:['recinto','p:pasto','p:tierra','o:agua','o:comida','a:burro','a:ciervo','d:arbol','d:arbusto','borrar'],edit:true,fix:true,news:'Cada especie con los suyos: dos corrales.',
-start:S=>{for(let r=6;r<9;r++)S.paths['6,'+r]='arena';},
-goals:[{t:'2 burros y 2 ciervos felices',ok:S=>happy(S,'burro')>=2&&happy(S,'ciervo')>=2,prog:S=>(happy(S,'burro')+happy(S,'ciervo'))+'/4'},{t:'Gastá menos de 2.200',ok:S=>S.spent<=2200},{t:'Belleza 25',ok:S=>belCache>=25,prog:S=>belCache+'/25'}],
-steps:[{t:'Los burros son de granja y los ciervos del bosque: cada uno va en su corral. Elegí <b>Corral</b> y dibujá uno de 3 por 3 arrastrando.',tool:'recinto',done:S=>S.encs.length>0},{t:'Tocalo, <b>Animales</b>, y traé 2 burros.',done:S=>count(S,'burro')>=2},{t:'Ahora otro <b>corral</b> aparte, de 4 por 3, para los ciervos.',tool:'recinto',done:S=>S.encs.length>1},{t:'Traé 2 ciervos a ese corral.',done:S=>count(S,'ciervo')>=2},{t:'Tocá el corral y usá <b>Arreglar todo</b>: pinta el piso y pone lo que falta. Sale más caro que hacerlo a mano.',done:S=>(S.fixed||0)>0||S.encs.length>1&&groupsCache.length>1&&groupsCache.every(g=>g.mood==='feliz')},{t:'Desde ahora la comida y el agua <b>se gastan</b> y los animales hacen <b>bosta</b>. Cuando arriba de un corral aparezca <b>Reponer</b> o <b>Limpiar</b>, tocalo.',done:S=>(S.refilled||0)+(S.cleaned||0)>0},{t:'Un <b>cuidador</b> repone y limpia solo. Tocá un corral y contratalo: cobra $0,8 por segundo.',done:S=>(S.keepers||0)>0}]},
-{name:'Un zoo lindo',W:12,H:9,money:1300,wx:'sol',tools:['camino','c:piedra','c:ladrillo','c:madera','d:banco','d:farol','d:flores','d:fuente','d:arbol','d:pino','d:arbusto','d:tronco','d:piedra','borrar'],edit:true,fix:true,news:'Decorar: la belleza trae gente.',
-start:S=>{S.encs.push({id:1,c0:1,r0:1,w:4,h:3},{id:2,c0:7,r0:1,w:4,h:3});for(let c=1;c<5;c++)for(let r=1;r<4;r++)S.terr[c+','+r]='pasto';for(let c=7;c<11;c++)for(let r=1;r<4;r++)S.terr[c+','+r]=c<9?'roca':'pasto';S.objs.push({t:'agua',c:1,r:3},{t:'comida',c:4,r:1},{t:'agua',c:10,r:3},{t:'comida',c:10,r:1});S.anims.push({id:++S.nid,sp:'caballo',enc:1},{id:++S.nid,sp:'caballo',enc:1},{id:++S.nid,sp:'alpaca',enc:2},{id:++S.nid,sp:'alpaca',enc:2});for(let c=0;c<12;c++)S.paths[c+',5']='arena';for(let r=6;r<9;r++)S.paths['6,'+r]='arena';},
-goals:[{t:'Belleza 70',ok:S=>belCache>=70,prog:S=>belCache+'/70'},{t:'Una fuente',ok:S=>(S.deco||[]).some(d=>d.t==='fuente')},{t:'Juntá 600 de recaudación',ok:S=>S.earned>=600,prog:S=>fmt(Math.min(600,S.earned))+'/600'}],
-steps:[{t:'Tocá la <b>belleza</b> arriba a la derecha para ver cómo está tu zoo. Decorá con bancos, faroles y flores al lado del camino.',done:S=>belCache>=45},{t:'Cambiá el camino a <b>piedra</b> o <b>ladrillo</b>: pasalo por encima.',done:S=>Object.values(S.paths).some(v=>v!=='arena')},{t:'Cuando puedas, una <b>fuente</b>.',done:()=>false}]},
-{name:'El lobo',hard:true,W:14,H:10,money:2000,wx:'sol',tools:['recinto','p:pasto','p:roca','o:agua','o:comida','a:lobo','d:arbol','d:arbusto','borrar'],edit:true,fix:true,news:'Un cazador: necesita su propio corral.',
-start:S=>{S.encs.push({id:1,c0:2,r0:2,w:4,h:4});for(let c=2;c<6;c++)for(let r=2;r<6;r++)S.terr[c+','+r]='pasto';S.objs.push({t:'agua',c:2,r:5},{t:'comida',c:5,r:2});S.anims.push({id:++S.nid,sp:'caballo',enc:1},{id:++S.nid,sp:'caballo',enc:1});for(let r=7;r<10;r++)S.paths['7,'+r]='arena';},
-goals:[{t:'2 lobos felices sin asustar a los caballos',ok:S=>happy(S,'lobo')>=2&&happy(S,'caballo')>=2,prog:S=>(happy(S,'lobo')+happy(S,'caballo'))+'/4'},{t:'Gastá menos de 1.300',ok:S=>S.spent<=1300},{t:'Juntá 600 de recaudación',ok:S=>S.earned>=600,prog:S=>fmt(Math.min(600,S.earned))+'/600'}],
-steps:[{t:'Los lobos cazan: si los ponés con los caballos, se asustan. Dibujá un <b>corral aparte</b>.',tool:'recinto',done:S=>S.encs.length>1},{t:'Traé <b>2 lobos</b> a ese corral nuevo.',done:S=>count(S,'lobo')>=2},{t:'Tocá su globito para ver qué les falta.',done:()=>false}]},
-{name:'La laguna',W:12,H:9,money:2100,wx:'sol',tools:['recinto','p:pasto','p:tierra','p:agua','o:comida','a:caballo','a:burro','d:arbol','d:arbusto','borrar'],edit:true,fix:true,news:'Sin bebederos: el agua sale de una laguna.',
-start:S=>{S.encs.push({id:1,c0:3,r0:2,w:6,h:4});},
-goals:[{t:'2 caballos y 1 burro felices',ok:S=>happy(S,'caballo')>=2&&happy(S,'burro')>=1,prog:S=>(happy(S,'caballo')+happy(S,'burro'))+'/3'},{t:'Gastá menos de 1.500',ok:S=>S.spent<=1500},{t:'Belleza 35',ok:S=>belCache>=35,prog:S=>belCache+'/35'}],
-steps:[{t:'Acá no hay bebederos. Pintá un poco de <b>Agua</b> en un rincón: es su laguna.',tool:'p:agua',done:S=>Object.values(S.terr).includes('agua')},{t:'El resto de <b>pasto</b> con un poco de <b>tierra</b>. Caballos y burros son de granja: pueden vivir juntos. Traé 2 caballos y un burro.',done:S=>count(S,'caballo')>=2&&count(S,'burro')>=1},{t:'Tocá su globito para ver qué les falta.',done:()=>false}]},
-{name:'Día de visitas',W:14,H:10,money:1500,wx:'sol',tools:['camino','c:piedra','c:ladrillo','d:puesto','d:bebidas','d:banos','d:banco','d:farol','d:flores','d:arbol','borrar'],edit:true,fix:true,news:'Mucha gente: comida, bebidas y baños.',
-start:S=>{const E=[[1,1,4,3,'caballo',2,'pasto'],[6,1,4,3,'alpaca',3,'roca'],[1,6,4,3,'burro',2,'pasto']];E.forEach(([c0,r0,w,h,sp,n,t],i)=>{S.encs.push({id:i+1,c0,r0,w,h});for(let c=c0;c<c0+w;c++)for(let r=r0;r<r0+h;r++)S.terr[c+','+r]=(t==='roca'&&c<c0+2)?'roca':(sp==='burro'&&(c+r)%4===0)?'tierra':'pasto';S.objs.push({t:'agua',c:c0,r:r0},{t:'comida',c:c0+w-1,r:r0+h-1});if(n>2)S.objs.push({t:'comida',c:c0+w-1,r:r0});for(let k=0;k<n;k++)S.anims.push({id:++S.nid,sp,enc:i+1});});for(let c=0;c<14;c++)S.paths[c+',4']='arena';for(let r=5;r<10;r++)S.paths['6,'+r]='arena';},
-goals:[{t:'Comida, bebidas y baños para la gente',ok:S=>svcHave('comida')&&svcHave('bebida')&&svcHave('bano')},{t:'Juntá 1.500 de recaudación',ok:S=>S.earned>=1500,prog:S=>fmt(Math.min(1500,S.earned))+'/1500'},{t:'Belleza 50',ok:S=>belCache>=50,prog:S=>belCache+'/50'}],
-steps:[{t:'Vino mucha gente. Tocá la <b>belleza</b> arriba: te dice qué servicios faltan.',done:S=>(S.deco||[]).some(d=>DECO[d.t].svc)},{t:'Poné <b>comida</b>, <b>bebidas</b> y <b>baños</b> al lado del camino.',done:()=>false}]},
-{name:'Gran zoo',hard:true,W:16,H:11,money:3200,wx:'calor',tools:ALL.filter(k=>k!=='a:lobo'),edit:true,fix:true,news:'Calor, tres especies y un zoo lindo.',
-start:S=>{for(let r=7;r<11;r++)S.paths['8,'+r]='arena';},
-goals:[{t:'8 animales felices de 3 especies',ok:S=>happyAll()>=8&&new Set(groupsCache.filter(g=>g.mood==='feliz').map(g=>g.k)).size>=3,prog:S=>happyAll()+'/8'},{t:'Belleza 45',ok:S=>belCache>=45,prog:S=>belCache+'/45'},{t:'Juntá 1.200 de recaudación',ok:S=>S.earned>=1200,prog:S=>fmt(Math.min(1200,S.earned))+'/1200'}],
-steps:[{t:'Último desafío: hace calor y la plata es justa. Planeá los corrales antes de comprar.',done:S=>S.encs.length>0},{t:'Usá <b>Arreglar todo</b> en cada corral y no te olvides de la sombra.',done:()=>false}]},
-{name:'La granja grande',W:14,H:10,money:3000,wx:'sol',tix:true,tools:['recinto','p:pasto','p:tierra','p:roca','o:agua','o:comida','a:vaca','a:oveja','a:cerdo','a:cabra','d:arbol','borrar'],edit:true,fix:true,news:'Vacas, ovejas, cerdos y cabras.',
-start:S=>{for(let r=6;r<10;r++)S.paths['7,'+r]='arena';for(let c=0;c<14;c++)S.paths[c+',5']='arena';},
-goals:[{t:'6 animales de granja felices de 3 especies',ok:S=>hapIn(['vaca','oveja','cerdo','cabra'])>=6&&spHappy()>=3,prog:S=>hapIn(['vaca','oveja','cerdo','cabra'])+'/6'},{t:'Gastá menos de 2.000',ok:S=>S.spent<=2000},{t:'Juntá 8.000 en caja',ok:S=>S.money>=8000,prog:S=>fmt(Math.max(0,Math.min(8000,Math.floor(S.money))))+'/8000'}],
-steps:[{t:'Llegaron animales nuevos. Los de <b>granja</b> pueden vivir juntos: dibujá un corral grande.',tool:'recinto',done:S=>S.encs.length>0},{t:'Traé animales de <b>tres especies</b> distintas. Mirá los colores de cada uno: es el piso que quieren.',done:S=>new Set(S.anims.map(a=>a.sp)).size>=3},{t:'Usá <b>Arreglar todo</b> en el corral para darles lo que falta.',done:()=>false}]},
-{name:'Lo que dice la gente',W:14,H:10,money:1400,wx:'sol',tix:true,tools:['camino','c:piedra','c:ladrillo','d:puesto','d:bebidas','d:banos','d:banco','d:farol','d:flores','d:arbol','d:fuente','borrar'],edit:true,fix:true,news:'La gente paga entrada y opina.',
-start:S=>{const E=[[1,1,5,3,'vaca',2,'pasto'],[8,1,5,3,'oveja',3,'pasto'],[1,6,4,3,'cabra',3,'roca']];E.forEach(([c0,r0,w,h,sp,n,t],i)=>{S.encs.push({id:i+1,c0,r0,w,h});for(let c=c0;c<c0+w;c++)for(let r=r0;r<r0+h;r++)S.terr[c+','+r]=(t==='roca'&&c<c0+2)?'roca':'pasto';S.objs.push({t:'agua',c:c0,r:r0},{t:'comida',c:c0+w-1,r:r0+h-1});if(n>2)S.objs.push({t:'comida',c:c0+w-1,r:r0});for(let k=0;k<n;k++)S.anims.push({id:++S.nid,sp,enc:i+1});});for(let c=0;c<14;c++)S.paths[c+',4']='arena';},
-goals:[{t:'70% de la gente contenta',ok:S=>satCache>=70,prog:S=>satCache+'%/70%'},{t:'Entrada a $20 o más con 60% contentos',ok:S=>priceOf()>=20&&satCache>=60},{t:'Juntá 1.500 de recaudación',ok:S=>S.earned>=1500,prog:S=>fmt(Math.min(1500,S.earned))+'/1500'}],
-steps:[{t:'Desde ahora la gente paga entrada. Tocá <b>visitas</b>, arriba, y mirá qué dice.',done:S=>!!S.sawPeople},{t:'Arreglá lo que más se repite en las quejas.',done:S=>satCache>=70},{t:'Probá subir la entrada en el mismo panel, sin que dejen de estar contentos.',done:()=>false}]},
-{name:'El desierto',W:14,H:10,money:2800,wx:'calor',tix:true,tools:['recinto','p:arena','p:roca','p:tierra','o:agua','o:comida','o:sombra','a:camello','a:cabra','d:arbusto','d:piedra','d:flores','d:banco','borrar'],edit:true,fix:true,news:'Camellos: el calor no les molesta.',
-start:S=>{for(let c=0;c<14;c++)S.paths[c+',6']='arena';S.encs.push({id:1,c0:1,r0:7,w:4,h:3});for(let c=1;c<5;c++)for(let r=7;r<10;r++)S.terr[c+','+r]=c<3?'roca':'pasto';S.objs.push({t:'agua',c:1,r:7},{t:'comida',c:4,r:9},{t:'sombra',c:4,r:7});for(let k=0;k<2;k++)S.anims.push({id:++S.nid,sp:'cabra',enc:1});},
-goals:[{t:'3 camellos felices',ok:S=>happy(S,'camello')>=3,prog:S=>happy(S,'camello')+'/3'},{t:'Las cabras siguen felices',ok:S=>happy(S,'cabra')>=2&&happy(S,'camello')>=3},{t:'Belleza 30',ok:S=>belCache>=30,prog:S=>belCache+'/30'}],
-steps:[{t:'Los camellos son del <b>desierto</b>: no pueden vivir con las cabras. Dibujá un corral para ellos.',tool:'recinto',done:S=>S.encs.length>1},{t:'Traé <b>3 camellos</b>. Quieren mucha <b>arena</b> y no les hace falta sombra.',done:S=>count(S,'camello')>=3},{t:'Tocá su globito para ver qué les falta.',done:()=>false}]},
-{name:'La sabana',W:16,H:11,money:4400,wx:'sol',tix:true,tools:['recinto','p:pasto','p:arena','p:tierra','o:agua','o:comida','a:cebra','a:jirafa','d:arbol','d:arbusto','d:flores','d:banco','borrar'],edit:true,fix:true,news:'Cebras en manada y jirafas que comen hojas.',
-start:S=>{for(let r=0;r<11;r++)S.paths['8,'+r]='arena';},
-goals:[{t:'3 cebras y 2 jirafas felices',ok:S=>happy(S,'cebra')>=3&&happy(S,'jirafa')>=2,prog:S=>(Math.min(3,happy(S,'cebra'))+Math.min(2,happy(S,'jirafa')))+'/5'},{t:'Gastá menos de 3.800',ok:S=>S.spent<=3800},{t:'Juntá 1.500 de recaudación',ok:S=>S.earned>=1500,prog:S=>fmt(Math.min(1500,S.earned))+'/1500'}],
-steps:[{t:'Cebras y jirafas son de la <b>sabana</b>: pueden compartir corral, pero necesitan mucho lugar.',tool:'recinto',done:S=>S.encs.length>0},{t:'Las cebras viven en <b>manada</b>: traé 3 o más. Las jirafas comen hojas: quieren un <b>árbol</b> adentro.',done:S=>count(S,'cebra')>=3&&count(S,'jirafa')>=1},{t:'Usá <b>Arreglar todo</b> y fijate que nadie quede apretado.',done:()=>false}]},
-{name:'Más terreno',W:12,H:9,land:{mw:20,mh:13},money:3800,wx:'sol',tix:true,tools:['recinto','p:pasto','p:tierra','p:agua','o:agua','o:comida','a:elefante','d:arbol','borrar'],edit:true,fix:true,news:'Los elefantes necesitan lugar: comprá terreno.',
-start:S=>{const E=[[1,1,4,3,'caballo',2,'pasto'],[7,1,4,3,'burro',2,'pasto'],[1,5,4,3,'alpaca',2,'pasto'],[7,5,4,3,'vaca',2,'pasto']];E.forEach(([c0,r0,w,h,sp,n,t],i)=>{S.encs.push({id:i+1,c0,r0,w,h});for(let c=c0;c<c0+w;c++)for(let r=r0;r<r0+h;r++)S.terr[c+','+r]=sp==='alpaca'&&c<c0+2?'roca':sp==='burro'&&(c+r)%4===0?'tierra':'pasto';S.objs.push({t:'agua',c:c0,r:r0},{t:'comida',c:c0+w-1,r:r0+h-1});for(let k=0;k<n;k++)S.anims.push({id:++S.nid,sp,enc:i+1});});for(let r=0;r<9;r++)S.paths['6,'+r]='arena';},
-goals:[{t:'2 elefantes felices',ok:S=>happy(S,'elefante')>=2,prog:S=>happy(S,'elefante')+'/2'},{t:'Gastá menos de 3.400',ok:S=>S.spent<=3400},{t:'Juntá 2.000 de recaudación',ok:S=>S.earned>=2000,prog:S=>fmt(Math.min(2000,S.earned))+'/2000'}],
-steps:[{mobile:'Los elefantes necesitan espacio. Abrí <b>Más › Comprar terreno</b>.',t:'No queda lugar para los elefantes. Tocá <b>Terreno</b>, abajo a la derecha, y comprá una franja.',done:S=>(S.bought||0)>0},{t:'Dibujá un corral grande en el terreno nuevo y traé <b>2 elefantes</b>.',done:S=>count(S,'elefante')>=2},{t:'Tocá su globito para ver qué les falta.',done:()=>false}]},
-{name:'Los babuinos',W:14,H:10,money:2600,wx:'sol',tix:true,tools:['recinto','p:pasto','p:roca','p:arena','o:agua','o:comida','o:juguete','a:mono','d:arbol','d:piedra','d:flores','borrar'],edit:true,fix:true,news:'Inquietos: viven aparte y quieren jugar.',
-start:S=>{for(let c=0;c<14;c++)S.paths[c+',5']='arena';S.encs.push({id:1,c0:1,r0:1,w:5,h:3});for(let c=1;c<6;c++)for(let r=1;r<4;r++)S.terr[c+','+r]='pasto';S.objs.push({t:'agua',c:1,r:1},{t:'comida',c:5,r:3});for(let k=0;k<2;k++)S.anims.push({id:++S.nid,sp:'oveja',enc:1});},
-goals:[{t:'4 babuinos felices',ok:S=>happy(S,'mono')>=4,prog:S=>happy(S,'mono')+'/4'},{t:'Gastá menos de 2.000',ok:S=>S.spent<=2000},{t:'Belleza 30',ok:S=>belCache>=30,prog:S=>belCache+'/30'}],
-steps:[{t:'Los babuinos no conviven con nadie: dibujales un corral propio.',tool:'recinto',done:S=>S.encs.length>1},{t:'Traé <b>4 babuinos</b>. Quieren rocas, arena y un <b>juguete</b>.',done:S=>count(S,'mono')>=4},{t:'Tocá su globito para ver qué les falta.',done:()=>false}]},
-{name:'El río',W:14,H:10,money:3200,wx:'calor',tix:true,tools:['recinto','p:pasto','p:agua','p:tierra','o:comida','o:sombra','a:hipopotamo','d:arbol','d:arbusto','d:flores','d:banco','d:fuente','borrar'],edit:true,fix:true,news:'Hipopótamos: medio día en el agua.',
-start:S=>{for(let c=0;c<14;c++)S.paths[c+',6']='arena';},
-goals:[{t:'2 hipopótamos felices',ok:S=>happy(S,'hipopotamo')>=2,prog:S=>happy(S,'hipopotamo')+'/2'},{t:'Gastá menos de 2.600',ok:S=>S.spent<=2600},{t:'Belleza 40',ok:S=>belCache>=40,prog:S=>belCache+'/40'}],
-steps:[{t:'Los hipopótamos quieren un río: pintá mucha <b>agua</b> adentro del corral.',tool:'recinto',done:S=>S.encs.length>0},{t:'Traé <b>2 hipopótamos</b> y dales sombra: hace calor.',done:S=>count(S,'hipopotamo')>=2},{t:'Decorá alrededor para que el zoo quede lindo.',done:()=>false}]},
-{name:'El rey de la sabana',hard:true,W:16,H:11,money:3600,wx:'sol',tix:true,tools:['recinto','p:pasto','p:arena','p:tierra','o:agua','o:comida','a:leon','a:cebra','d:arbol','d:arbusto','borrar'],edit:true,fix:true,news:'Leones: cazadores, con su propio corral.',
-start:S=>{S.encs.push({id:1,c0:1,r0:1,w:6,h:5});for(let c=1;c<7;c++)for(let r=1;r<6;r++)S.terr[c+','+r]=c<3?'arena':'pasto';S.objs.push({t:'agua',c:1,r:1},{t:'comida',c:6,r:5},{t:'comida',c:6,r:1});for(let k=0;k<3;k++)S.anims.push({id:++S.nid,sp:'cebra',enc:1});for(let r=0;r<11;r++)S.paths['8,'+r]='arena';},
-goals:[{t:'2 leones felices sin asustar a las cebras',ok:S=>happy(S,'leon')>=2&&happy(S,'cebra')>=3,prog:S=>(happy(S,'leon')+Math.min(3,happy(S,'cebra')))+'/5'},{t:'Gastá menos de 3.000',ok:S=>S.spent<=3000},{t:'Juntá 2.500 de recaudación',ok:S=>S.earned>=2500,prog:S=>fmt(Math.min(2500,S.earned))+'/2500'}],
-steps:[{t:'Los leones cazan: lejos de las cebras. Dibujá un corral aparte.',tool:'recinto',done:S=>S.encs.length>1},{t:'Traé <b>2 leones</b> a ese corral.',done:S=>count(S,'leon')>=2},{t:'Tocá su globito para ver qué les falta.',done:()=>false}]},
-{name:'Oso y tigre',W:16,H:11,money:4200,wx:'sol',tix:true,tools:['recinto','p:pasto','p:agua','p:tierra','p:roca','o:agua','o:comida','a:oso','a:tigre','d:arbol','d:pino','d:arbusto','d:flores','d:banco','d:puesto','d:bebidas','d:banos','camino','c:piedra','borrar'],edit:true,fix:true,news:'Dos cazadores y un zoo famoso.',
-start:S=>{for(let c=0;c<16;c++)S.paths[c+',5']='arena';},
-goals:[{t:'Un oso y un tigre felices',ok:S=>happy(S,'oso')>=1&&happy(S,'tigre')>=1,prog:S=>(Math.min(1,happy(S,'oso'))+Math.min(1,happy(S,'tigre')))+'/2'},{t:'Fama 1,5',ok:S=>(S.fame||0)>=1.5,prog:S=>fameTxt()+'/1,5'},{t:'Juntá 3.000 de recaudación',ok:S=>S.earned>=3000,prog:S=>fmt(Math.min(3000,S.earned))+'/3000'}],
-steps:[{t:'Osos y tigres son cazadores: cada uno en su corral. A los dos les gusta nadar.',tool:'recinto',done:S=>S.encs.length>1},{t:'Traé un <b>oso</b> y un <b>tigre</b>.',done:S=>count(S,'oso')>=1&&count(S,'tigre')>=1},{t:'La fama sube si la gente está contenta: tocá <b>visitas</b> y mirá de qué se quejan.',done:()=>false}]},
-{name:'El panda',hard:true,W:16,H:11,land:{mw:24,mh:15},money:6000,wx:'sol',tix:true,tools:ALL.filter(k=>k!=='a:real'),edit:true,fix:true,news:'Tímido, caro y muy famoso.',
-start:S=>{for(let r=0;r<11;r++)S.paths['8,'+r]='arena';},
-goals:[{t:'Un panda y 4 especies más felices',ok:S=>happy(S,'panda')>=1&&spHappy()>=5,prog:S=>spHappy()+'/5'},{t:'Fama 2,5',ok:S=>(S.fame||0)>=2.5,prog:S=>fameTxt()+'/2,5'},{t:'Juntá 5.000 de recaudación',ok:S=>S.earned>=5000,prog:S=>fmt(Math.min(5000,S.earned))+'/5000'}],
-steps:[{t:'Último desafío: el panda es tímido y quiere árboles cerca. Planeá antes de gastar.',done:S=>S.encs.length>0},{t:'Para la fama: muchas especies felices, servicios y un zoo lindo.',done:()=>false}]}];
+const LEVELS=createLevels(ALL,{
+ get DECO(){return DECO},
+ get belCache(){return belCache},
+ get count(){return count},
+ get fameTxt(){return fameTxt},
+ get fmt(){return fmt},
+ get frac(){return frac},
+ get groupsCache(){return groupsCache},
+ get hapIn(){return hapIn},
+ get happy(){return happy},
+ get happyAll(){return happyAll},
+ get objs(){return objs},
+ get priceOf(){return priceOf},
+ get reachEnc(){return reachEnc},
+ get satCache(){return satCache},
+ get spHappy(){return spHappy},
+ get svcHave(){return svcHave}
+});
 const hapIn=ks=>groupsCache.filter(g=>ks.includes(g.k)&&g.mood==='feliz').reduce((t,g)=>t+g.cnt,0);
 const spHappy=()=>new Set(groupsCache.filter(g=>g.mood==='feliz').map(g=>g.k)).size;
 const happyAll=()=>groupsCache.filter(g=>g.mood==='feliz').reduce((t,g)=>t+g.cnt,0);
@@ -377,7 +316,6 @@ let groupsCache=[];
 const computeGroups=()=>{groupsCache=[];for(const e of S.encs){const st=statsOf(e);for(const k of Object.keys(st.sp)){const P=problemsOf(st,k,wxNow());groupsCache.push({e,k,cnt:st.sp[k],P,mood:moodOf(P),sc:scoreOf(st,k,P)});}}return groupsCache;};
 const happy=(S0,k)=>groupsCache.filter(g=>g.k===k&&g.mood==='feliz').reduce((t,g)=>t+g.cnt,0);
 
-for(const lv of LEVELS)for(const g of lv.goals){const m=/^Gastá menos de ([\d.]+)/.exec(g.t);if(m)g.budget=+m[1].replace(/\./g,'');}
 const budgetOf=()=>S.lv==='free'?null:(L.goals.find(g=>g.budget)||null);
 const freshState=lv=>{const D=lv==='free'?FREE:LEVELS[lv];const s={lv,money:D.money,spent:0,earned:0,wx:D.wx,encs:[],terr:{},objs:[],deco:[],paths:{},anims:[],nid:10,got:[false,false,false],won:false};D.start(s);return s;};
 const demo=new URLSearchParams(location.search).has('demo');
@@ -745,7 +683,7 @@ const nextGoal=()=>{
 };
 let qCache='';const renderHud=()=>{beauty();$('money').textContent=(S.money<0?'−':'')+fmt(Math.abs(S.money));$('zooB').classList.toggle('red',S.money<0);$('bel').textContent=belCache;const rate=netRate(),gross=incomeRate();$('inc').textContent=Math.abs(rate)<.05&&!gross?'sin ingresos':(rate>=0?'+':'−')+fmt1(Math.abs(rate))+'/s';$('inc').classList.toggle('up',rate>=.05);$('inc').classList.toggle('dn',rate<=-.05);$('vis').textContent=fmt(Math.round(shownAll));const na=S.anims.length;$('hap').textContent=na?Math.round(happyAll()/na*100)+'%':'–';const gm=9*60+Math.floor((S.gt||0)*4);$('clk').textContent=String(Math.floor(gm/60)%24).padStart(2,'0')+':'+String(gm%60).padStart(2,'0');$('day').textContent='Día '+(1+Math.floor(gm/1440));if(tipEl&&tipEl.style.display==='block'&&tipFor)tipEl.innerHTML=tipFor(tipOn);const u=$('undo');if(u)u.disabled=!undoStack.length;
 let hd,tx,fr,stars='',pr0='';if(S.lv==='free'){const h=groupsCache.filter(g=>g.mood==='feliz').reduce((t,g)=>t+g.cnt,0),n=S.anims.length;const md=groupsCache.filter(g=>g.mood==='regular').reduce((t,g)=>t+g.cnt,0);hd='Mi zoo';tx=n?h+' de '+n+' felices'+(md?' · a '+md+' les falta algo':''):'Dibujá tu primer corral';fr=n?h/n:0;}
-else{const gi0=nextGoal(),gi=gi0<0?0:gi0,g=L.goals[gi];hd='Nivel '+(S.lv+1)+' · '+L.name;tx=S.failed?'Te quedaste sin plata':g.budget?'Gastá menos de '+fmt(g.budget)+' · vas '+fmt(S.spent):g.t;const pr=g.prog&&!g.budget&&!S.failed?String(g.prog(S)):'';const m=/([\d.]+)\s*\/\s*([\d.]+)/.exec(pr);fr=S.got[gi]?1:g.budget?Math.min(1,S.spent/g.budget):m?Math.min(1,+m[1].replace(/\./g,'')/+m[2].replace(/\./g,'')):0;if(pr){tx+=' · '+pr;pr0=pr;}stars=L.goals.map((_,i)=>starSvg(S.got[i],16)).join('');}const q=hd+'|'+tx+'|'+stars;if(q!==qCache){qCache=q;$('qh').textContent=hd;$('qs').innerHTML=stars;const qa=document.createElement('span'),qb=document.createElement('b');qa.className='qtt';qb.className='qtp';const cut=tx.lastIndexOf(' · ');qa.textContent=cut>0&&pr0?tx.slice(0,cut):tx;qb.textContent=cut>0&&pr0?tx.slice(cut):'';$('qt').replaceChildren(qa,qb);}$('qp').style.width=Math.round(fr*100)+'%';};
+else{const gi0=nextGoal(),gi=gi0<0?0:gi0,g=L.goals[gi];hd='Nivel '+(S.lv+1)+' · '+L.name;tx=S.failed?'Te quedaste sin plata':g.budget?g.t+' · vas '+fmt(S.spent):g.t;const pr=g.prog&&!g.budget&&!S.failed?String(g.prog(S)):'';const m=/([\d.]+)\s*\/\s*([\d.]+)/.exec(pr);fr=S.got[gi]?1:g.budget?Math.min(1,S.spent/g.budget):m?Math.min(1,+m[1].replace(/\./g,'')/+m[2].replace(/\./g,'')):0;if(pr){tx+=' · '+pr;pr0=pr;}stars=L.goals.map((_,i)=>starSvg(S.got[i],16)).join('');}const q=hd+'|'+tx+'|'+stars;if(q!==qCache){qCache=q;$('qh').textContent=hd;$('qs').innerHTML=stars;const qa=document.createElement('span'),qb=document.createElement('b');qa.className='qtt';qb.className='qtp';const cut=tx.lastIndexOf(' · ');qa.textContent=cut>0&&pr0?tx.slice(0,cut):tx;qb.textContent=cut>0&&pr0?tx.slice(cut):'';$('qt').replaceChildren(qa,qb);}$('qp').style.width=Math.round(fr*100)+'%';};
 // El atajo elige la herramienta, nunca compra ni coloca por sí solo.
 const guideAction=()=>{
  if(!PHONE.matches||!stepTool||!allowed(stepTool)||lockedA(stepTool)||tool||mover||mvEnc||openGroup==='land')return;
@@ -852,15 +790,17 @@ L.goals.forEach((g,i)=>{if(S.got[i]||g.budget||!g.ok(S))return;S.got[i]=true;cha
 if(bg){const bi=L.goals.indexOf(bg);if(!S.got[bi]&&L.goals.every((g,i)=>i===bi||S.got[i])&&bg.ok(S)){S.got[bi]=true;changed=true;}}
 if(changed){const p=prog();const was=p.stars[S.lv]||0;p.stars[S.lv]=Math.max(was,S.got.filter(Boolean).length);if(p.stars[S.lv]>was)addTix(10*(p.stars[S.lv]-was));store.set('prog',p);}
 if(S.got.filter(Boolean).length>=2&&!S.won){S.won=true;setLosses(0);saveS();setTimeout(showWin,600);}};
-const showFail=()=>{if(!S.failed)return;sMiss();setTool(null);openGroup=null;catEnc=null;renderTray();showModal('<div class="dlg">'+dHead(L.name,'<span class="lvl'+(L.hard?' hard':'')+'">Nivel '+(S.lv+1)+'</span>')+'<div class="hero fail"><div class="hv"><b>Te quedaste sin plata</b><span>'+failWhy()+'</span></div></div><div class="df"><button class="ghost" id="fMap">Ver el mapa</button><button class="go" id="fRe">Reiniciar nivel</button></div></div>');
+const levelInfo=()=>({title:L.name,level:S.lv+1,hard:!!L.hard});
+const levelGoals=(progress=false)=>L.goals.map((g,i)=>({label:g.t,done:!!S.got[i],progress:progress&&g.prog&&!S.got[i]?g.prog(S):''}));
+const showFail=()=>{if(!S.failed)return;sMiss();setTool(null);openGroup=null;catEnc=null;renderTray();showModal(UI.LevelFail({...levelInfo(),detail:failWhy()}));
 box.querySelector('.dx').onclick=()=>{hideModal();renderCoach();};$('fRe').onclick=ev=>{goLevel(S.lv,true,true,ev.currentTarget,()=>say('Nivel reiniciado.',1800));};
 if($('fMap'))$('fMap').onclick=()=>{hideModal();showMenu();};};
 const showWin=()=>{sWin();setTool(null);openGroup=null;catEnc=null;renderTray();const n=S.got.filter(Boolean).length;const next=LEVELS[S.lv+1];
 const cols=['#ffc23d','#e9789f','#5fb3dc','#7fbf4d','#fbf4e2'];for(let i=0;i<40;i++){const c=document.createElement('div');c.className='conf';c.style.left=R(0,100)+'vw';c.style.background=cols[i%5];c.style.animationDelay=R(0,.8)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3200);}
-showModal('<div class="rib sun"><small>Nivel '+(S.lv+1)+' · '+L.name+'</small><h2>¡Superado!</h2></div><div class="bigstars pop" aria-label="'+n+' de 3 estrellas">'+[0,1,2].map(i=>'<span>'+starSvg(i<n,i===1?78:62)+'</span>').join('')+'</div><ul class="goals">'+L.goals.map((g,i)=>'<li>'+starSvg(S.got[i],26)+'<span>'+g.t+'</span></li>').join('')+'</ul>'+'<button class="go wide" id="mNext">'+(next?'Siguiente nivel':'Ir a Mi zoo')+'</button><button class="wide" id="mStay">'+(n<3?(budgetOf()&&S.overB&&!S.got[L.goals.indexOf(budgetOf())]?'Reiniciar por la tercera estrella':'Ir por la tercera estrella'):'Seguir en este nivel')+'</button><button class="link wide" id="mMenu">Ver el mapa</button>');
-$('mNext').onclick=ev=>{if(next)goLevel(S.lv+1,true,false,ev.currentTarget);else goLevel('free',false,false,ev.currentTarget);};$('mStay').onclick=ev=>{if(n<3&&budgetOf()&&S.overB&&!S.got[L.goals.indexOf(budgetOf())]){confirmRestart();return;}hideModal();renderCoach();};$('mMenu').onclick=showMenu;};
-const showGoals=()=>{if(S.lv==='free'){showMenu();return;}if(S.failed){showFail();return;}const n=S.got.filter(Boolean).length;
-showModal('<div class="dlg">'+dHead(L.name,'<span class="lvl'+(L.hard?' hard':'')+'">Nivel '+(S.lv+1)+(L.hard?' · difícil':'')+'</span>')+'<div class="gstars" role="img" aria-label="'+n+' de 3 estrellas">'+[0,1,2].map(i=>starSvg(S.got[i],40)).join('')+'</div><ol class="gl">'+L.goals.map((g,i)=>'<li class="'+(S.got[i]?'done':'')+'">'+starSvg(S.got[i],22)+'<span>'+g.t+'</span>'+(g.prog&&!S.got[i]?'<em>'+g.prog(S)+'</em>':S.got[i]?'<em class="ok">Hecho</em>':'')+'</li>').join('')+'</ol><footer class="df"><button class="ghost" id="mRe">Reiniciar nivel</button><button class="go" id="mOk2">Seguir jugando</button></footer></div>');bindDlg();$('mOk2').onclick=()=>{sClick();hideModal();};$('mRe').onclick=confirmRestart;};
+const restart=!!(n<3&&budgetOf()&&S.overB&&!S.got[L.goals.indexOf(budgetOf())]);showModal(UI.LevelWin({...levelInfo(),goals:levelGoals(),next:!!next,restart}));
+$('mNext').onclick=ev=>{if(next)goLevel(S.lv+1,true,false,ev.currentTarget);else goLevel('free',false,false,ev.currentTarget);};$('mStay').onclick=ev=>{if(restart){confirmRestart();return;}hideModal();renderCoach();};$('mMenu').onclick=showMenu;};
+const showGoals=()=>{if(S.lv==='free'){showMenu();return;}if(S.failed){showFail();return;}
+showModal(UI.LevelGoals({...levelInfo(),goals:levelGoals(true)}));bindDlg();$('mOk2').onclick=()=>{sClick();hideModal();};$('mRe').onclick=confirmRestart;};
 const freeOpen=()=>lvOpen(prog(),3);
 const hist=[];let accG=0;const gtick=gdt=>{S.gt=(S.gt||0)+gdt;accG+=gdt;if(accG>2){accG=0;hist.push(S.money);if(hist.length>90)hist.shift();}};
 const ledgerHtml=()=>{const an=groupsCache.reduce((t,g)=>t+groupRate(g),0),st=standRate(),zb=zooBonus(),em=evMul(),tot=incomeRate();const pct=v=>(v>=1?'+':'−')+Math.abs(Math.round((v-1)*100))+'%';
@@ -937,8 +877,8 @@ $('sX').onclick=hideModal;$('tBig').onclick=()=>{document.documentElement.classL
 $('tSnd').onclick=()=>{soundOn=!soundOn;store.set('sound',soundOn);showSettings();};
 const resetZoo=box.querySelector('[data-new]');
 if(resetZoo)resetZoo.onclick=()=>confirmAction('¿Borrar tu zoo?','Vas a perder el parque del modo libre. El progreso de los niveles se conserva.','Borrar mi zoo',button=>goLevel('free',false,true,button));};
-const showIntro=()=>{if(S.lv==='free'){showModal('<div class="rib"><small>Modo libre</small><h2>Mi zoo</h2></div><p class="lead">Terreno grande, todo desbloqueado y sin objetivo.</p><p class="small" style="text-align:center">Se guarda solo. Desde Ajustes, en el mapa, podés empezar de cero.</p><button class="go wide" id="mGo">Empezar</button>');$('mGo').onclick=()=>{hideModal();sClick();};return;}
-const nw=L.tools.filter(k=>k!=='borrar'&&!LEVELS.slice(0,S.lv).some(l=>l.tools.includes(k)));showModal('<div class="rib'+(L.hard?' tom':'')+'"><small>Nivel '+(S.lv+1)+(L.hard?' · Difícil':'')+'</small><h2>'+L.name+'</h2></div><p class="lead">'+L.news+'</p><ul class="goals">'+L.goals.map((g,i)=>'<li>'+starSvg(false,26)+'<span>'+g.t+'<small>'+(i===0?'Objetivo del nivel':'Estrella extra')+'</small></span></li>').join('')+'</ul>'+(nw.length&&S.lv>0?'<h4 class="h">Nuevo en este nivel</h4><div class="newt">'+nw.map(k=>'<span>'+svgI(TOOLS[k].i,22)+(TOOLS[k].long||TOOLS[k].n)+'</span>').join('')+'</div>':'')+'<button class="go wide" id="mGo">Jugar</button>');$('mGo').onclick=()=>{hideModal();sClick();};};
+const showIntro=()=>{if(S.lv==='free'){showModal(UI.LevelIntro({free:true}));$('mGo').onclick=()=>{hideModal();sClick();};return;}
+const nw=L.tools.filter(k=>k!=='borrar'&&!LEVELS.slice(0,S.lv).some(l=>l.tools.includes(k)));showModal(UI.LevelIntro({...levelInfo(),detail:L.news,goals:levelGoals(),tools:S.lv?nw.map(k=>({icon:TOOLS[k].i,label:TOOLS[k].long||TOOLS[k].n})):[]}));$('mGo').onclick=()=>{hideModal();sClick();};};
 
 const fitCam=()=>{target.set(0,0,innerWidth<innerHeight?1:2);zoomGoal=null;zoom=(W+H)*T*(innerWidth<innerHeight?.2:.28)*(LV==='free'?.8:1);resize();};
 const goLevel=(lv,intro,reset,btn,after)=>{if(btn){btn.classList.add('busy');btn.setAttribute('aria-busy','true');}document.body.classList.add('loading');requestAnimationFrame(()=>setTimeout(()=>{hideModal();hideHub();startLevel(lv,intro,reset);document.body.classList.remove('loading');if(after)after();},0));};
@@ -1069,18 +1009,18 @@ const hidePend=()=>{clearPreview();pend=null;hover.material.opacity=.35;cfmEl.cl
 const confirmPend=()=>{if(!pend)return;const q=pend;const [x,z]=tw(q.c,q.r);const [sx,sy]=toScreen(x,.2,z);pendGo=true;tap(sx,sy);pendGo=false;hidePend();hover.visible=false;};
 
 const CARDS={
-real:{ty:'reto',i:'real',h:'Desafío',t:'Te eligió el comité',d:'La Sociedad Protectora del Ciervo Real te confía uno, rarísimo. Va a ser la estrella del zoo y recauda como seis, pero es exigente: corral propio, pasto, un juguete y un zoo lindo.',w:s=>s.encs.length&&!s.gift&&!s.anims.some(a=>a.sp==='real')?2.5:0,go:'Ubicarlo'},
-escape:{ty:'malo',i:'run',h:'Mala suerte',t:'¡Se escapó un animal!',d:'Saltó el cerco y anda suelto por el zoo. La gente se asusta y corre, y mientras más tardás más visitantes se van. Tocalo rápido o te cobran multa.',w:s=>s.anims.length?3:0,dur:50,go:'¡A buscarlo!'},
-hambre:{ty:'malo',i:'comida',h:'Mala suerte',t:'Escasea la comida',d:'El proveedor se atrasó: por un minuto cada comida rinde la mitad y los animales se enojan. Sumá comida o aguantá.',w:s=>s.anims.length?2:0,dur:60},
-calor:{ty:'malo',i:'sunh',h:'Mala suerte',t:'Ola de calor',d:'Un minuto de calor fuerte: los animales piden sombrillas.',w:s=>s.anims.length&&s.wx!=='calor'?2:0,dur:60},
-lluvia:{ty:'malo',i:'cloud',h:'Mala suerte',t:'Se largó a llover',d:'Durante 45 segundos viene la mitad de la gente.',w:()=>1.5,dur:45},
-apagon:{ty:'malo',i:'bolt',h:'Mala suerte',t:'Apagón',d:'Se cortó la luz y se hizo de noche por 40 segundos. Con 3 faroles o más la gente se queda igual.',w:()=>1.2,dur:40},
-escuela:{ty:'bueno',i:'bus',h:'Buena suerte',t:'Excursión escolar',d:'Llegó un micro lleno de chicos: recaudás 50% más durante un minuto.',w:()=>2,dur:60},
-donacion:{ty:'bueno',i:'coin',h:'Buena suerte',t:'Una donación',d:'Una vecina que viene todos los domingos dejó plata para el zoo.',w:()=>2,inst:()=>{const v=300+S.anims.length*40;S.money+=v;S.earned+=v;return 'Donación: +'+fmt(v);}},
-cria:{ty:'bueno',i:'heart',h:'Buena suerte',t:'¡Nació una cría!',d:'Una de tus parejas tuvo un bebé. Viene gratis, pero también come.',w:s=>s.anims.some(a=>!a.baby&&!SP[a.sp].star)?2:0,inst:()=>{const ad=pick(S.anims.filter(a=>!a.baby&&!SP[a.sp].star));S.anims.push({id:++S.nid,sp:ad.sp,enc:ad.enc,baby:true});refresh();return '¡Nació un '+SP[ad.sp].name.toLowerCase()+' bebé!';}},
-viral:{ty:'risa',i:'note',h:'Qué risa',t:'¡Se hizo viral!',d:'Alguien filmó a uno de tus animales bailando y explotó en redes: el doble de recaudación por 30 segundos.',w:s=>s.anims.length?1.5:0,dur:30},
-influencer:{ty:'reto',i:'cam',h:'Desafío',t:'Viene una influencer',d:'Sacale una foto linda al zoo en el próximo minuto: botón Foto y después Sacar foto.',w:()=>1.5,dur:60,go:'Dale'},
-inspector:{ty:'reto',i:'clip',h:'Desafío',t:'Inspección sorpresa',d:'En un minuto llega el inspector: todos los animales tienen que estar felices. Si está todo bien, premio. Si no, multa.',w:s=>s.anims.length>=2?2:0,dur:60,go:'Aceptar'}};
+real:{...eventCards.real,w:s=>s.encs.length&&!s.gift&&!s.anims.some(a=>a.sp==='real')?2.5:0},
+escape:{...eventCards.escape,w:s=>s.anims.length?3:0,dur:50},
+hambre:{...eventCards.hambre,w:s=>s.anims.length?2:0,dur:60},
+calor:{...eventCards.calor,w:s=>s.anims.length&&s.wx!=='calor'?2:0,dur:60},
+lluvia:{...eventCards.lluvia,w:()=>1.5,dur:45},
+apagon:{...eventCards.apagon,w:()=>1.2,dur:40},
+escuela:{...eventCards.escuela,w:()=>2,dur:60},
+donacion:{...eventCards.donacion,w:()=>2,inst:()=>{const v=300+S.anims.length*40;S.money+=v;S.earned+=v;return 'Donación: +'+fmt(v);}},
+cria:{...eventCards.cria,w:s=>s.anims.some(a=>!a.baby&&!SP[a.sp].star)?2:0,inst:()=>{const ad=pick(S.anims.filter(a=>!a.baby&&!SP[a.sp].star));S.anims.push({id:++S.nid,sp:ad.sp,enc:ad.enc,baby:true});refresh();return '¡Nació un '+SP[ad.sp].name.toLowerCase()+' bebé!';}},
+viral:{...eventCards.viral,w:s=>s.anims.length?1.5:0,dur:30},
+influencer:{...eventCards.influencer,w:()=>1.5,dur:60},
+inspector:{...eventCards.inspector,w:s=>s.anims.length>=2?2:0,dur:60}};
 const TYN={bueno:'leaf',malo:'tom',reto:'sun',risa:'rose'};
 const evOn=k=>!!(S&&S.ev&&S.ev.k===k);
 const wxNow=()=>evOn('calor')?'calor':S?S.wx:'sol';
@@ -1090,9 +1030,8 @@ const scandalOut=()=>S&&S.flee>0?.5:1;
 const evMul=()=>scandalIn()*(evOn('escuela')?1.5:evOn('viral')?2:evOn('escape')?.6:evOn('lluvia')?.8:evOn('apagon')&&(S.deco||[]).filter(d=>d.t==='farol').length<3?.6:1);
 const evCrowd=()=>scandalOut()*(evOn('lluvia')?.5:evOn('escape')?Math.max(.25,1-.75*(1-S.ev.left/CARDS.escape.dur)):evOn('apagon')&&(S.deco||[]).filter(d=>d.t==='farol').length<3?.6:1);
 const baseLight=()=>evOn('apagon')?'noche':evOn('lluvia')?'lluvia':'dia';
-const AUTO_LV=5,WARN_S=15;
+const AUTO_LV=5;
 const autoOn=()=>!!S&&S.lv!=='free'&&S.lv>=AUTO_LV;
-const COUNTER={calor:['o:sombra','Poné sombrillas en los corrales.'],apagon:['d:farol','Con 3 faroles la gente se queda.'],hambre:['o:comida','Sumá comida en los corrales.']};
 const cardFits=k=>k!=='real'&&!(COUNTER[k]&&!L.tools.includes(COUNTER[k][0]))&&CARDS[k].w(S)>0;
 const cdOf=()=>S.cd||(S.cd=autoOn()?{t:45,T:45,bag:[],lastBad:false,warn:null,n:0}:{t:25,T:25,ready:false,last:null,n:0});
 const deckB=$('deckB'),evEl=$('ev');
@@ -1112,8 +1051,8 @@ const fillBag=()=>Object.keys(CARDS).filter(k=>k!=='real'&&!(COUNTER[k]&&!L.tool
 const autoPick=C=>{C.bag=C.bag||[];if(!C.bag.length)C.bag=fillBag();let pool=C.bag.map((k,i)=>[k,i]).filter(([k])=>cardFits(k)&&!(C.lastBad&&CARDS[k].ty==='malo'));if(!pool.length){C.bag=fillBag();pool=C.bag.map((k,i)=>[k,i]).filter(([k])=>cardFits(k)&&!(C.lastBad&&CARDS[k].ty==='malo'));}if(!pool.length)return null;const [k,i]=pick(pool);C.bag.splice(i,1);C.lastBad=CARDS[k].ty==='malo';return k;};
 const autoDraw=C=>{C.t=C.T=R(55,80);const k=autoPick(C);if(!k)return;C.n++;showCard(k,true);};
 const showCard=(k,auto)=>{const K=CARDS[k];drawn={k};let t=K.t,d=K.d;if(k==='escape'){const cand=beasts.filter(b=>b.enc&&!SP[b.sp].star);const b=pick(cand.length?cand:beasts);drawn.id=b.id;drawn.n=SP[b.sp].name.toLowerCase();t='¡Se escapó un '+drawn.n+'!';}if(k==='viral'){const a=pick(S.anims);drawn.n=SP[a.sp].pl;t='¡Los '+drawn.n+' son virales!';}
-const warn=auto&&COUNTER[k];if(warn)d+=' Llega en '+WARN_S+' segundos.';const tix=!auto?(K.ty==='malo'?5:3):TIX()&&K.ty!=='malo'?3:0;if(tix)addTix(tix);tone(392,.08,'triangle',.06);
-showModal('<div class="card3" id="card3"><div class="ci"><div class="cb"><span>Zoorito</span></div><div class="cf '+K.ty+'"><div class="ch">'+K.h+'</div><div class="cart">'+svgI(K.i,60)+'</div><h3>'+t+'</h3><p>'+d+'</p>'+(tix?'<span class="crew">'+svgI('ticket',22)+'+'+tix+' tickets'+(K.ty==='reto'?' · si lo lográs, +15':'')+'</span>':'')+'</div></div></div><button class="go wide" id="cGo">'+(K.go||'Ok')+'</button>');
+const warn=auto&&COUNTER[k];d=eventMessage(d,warn);const tix=!auto?(K.ty==='malo'?5:3):TIX()&&K.ty!=='malo'?3:0;if(tix)addTix(tix);tone(392,.08,'triangle',.06);
+showModal(UI.EventCard({type:K.ty,heading:K.h,icon:K.i,title:t,detail:d,tickets:tix,action:K.go||'Ok'}));
 setTimeout(()=>{const c=$('card3');if(c)c.classList.add('on');tone(660,.1,'triangle',.05);},90);const dr=drawn;$('cGo').onclick=()=>{sClick();hideModal();if(warn){cdOf().warn={dr,left:WARN_S};renderDeck(true);}else startEv(dr);};renderDeck(true);};
 const startEv=dr=>{const k=dr.k,K=CARDS[k],C=cdOf();C.t=C.T=R(55,80);if(K.inst){const m=K.inst();sHappy();say(m,2800);renderHud();renderDeck(true);return;}
 if(k==='real'){S.gift='real';openGroup=null;closeSheet();setTool('a:real');renderTray();say('Tocá un corral para dejarlo. Mejor uno vacío.',3000);renderDeck(true);return;}
@@ -1307,7 +1246,7 @@ for(const k of Object.keys(S.hunt))if(!seen.has(+k)&&!seen.has(k))delete S.hunt[
 const huntOne=(e,pr,a)=>{const b=beasts.find(q=>q.id===a.id);let [c,r]=b?tileOf(b.root.position.x,b.root.position.z):[e.c0,e.r0];if(!inEnc(e,c,r)){c=e.c0;r=e.r0;}S.anims.splice(S.anims.indexOf(a),1);if(b)puff(b.root.position.x,1,b.root.position.z,1.4);S.objs.push({t:'flores',c,r});
 if(TIX())S.fame=Math.max(0,(S.fame||0)-.6);S.lost=(S.lost||0)+1;S.scan=90;S.flee=60;shown*=.5;shownAll*=.5;S.money-=HUNT_FINE;sMiss();refresh();
 const who=(SP[pr.sp].art==='una'?'La ':'El ')+SP[pr.sp].name.toLowerCase(),prey=(SP[a.sp].art==='una'?'una ':'un ')+SP[a.sp].name.toLowerCase();
-showModal('<div class="card3" id="card3"><div class="ci"><div class="cb"><span>Zoorito</span></div><div class="cf malo"><div class="ch">Mala noticia</div><div class="cart">'+svgI('gente',60)+'</div><h3>Escándalo en el zoo</h3><p>'+who+' cazó '+prey+' y salió en los diarios. La mitad de la gente se fue, por 90 segundos entra la mitad de la plata y el inspector cobró una multa de '+HUNT_FINE+'. Los predadores van en un corral propio.</p></div></div></div><button class="go wide" id="cGo">Entendido</button>');
+showModal(UI.EventCard({type:'malo',heading:'Mala noticia',icon:'gente',title:'Escándalo en el zoo',detail:who+' cazó '+prey+' y salió en los diarios. La mitad de la gente se fue, por 90 segundos entra la mitad de la plata y el inspector cobró una multa de '+HUNT_FINE+'. Los predadores van en un corral propio.',action:'Entendido'}));
 setTimeout(()=>{const k=$('card3');if(k)k.classList.add('on');},90);$('cGo').onclick=()=>{sClick();hideModal();};};
 const bankTick=()=>{if(S.money>=0){S.red=0;return;}S.red=(S.red||0)+1;if(S.red===1)say(S.lv==='free'?'Estás en rojo: no podés comprar y los sueldos siguen corriendo.':'Te quedás sin plata: despedí un cuidador o vendé algo. En 2 minutos en rojo perdés el nivel.',4200);if(S.lv!=='free'&&S.red===RED_LIMIT-60)say('Sigue en rojo: te queda un minuto para salir.',3600);if(S.lv!=='free'&&S.red===RED_LIMIT-10)say('Últimos 10 segundos en rojo.',3000);
 if(S.lv==='free'){if(S.red>=30&&keeperN()){S.keepers=0;syncKeepers();say('Los cuidadores se fueron: no había plata para los sueldos.',4200);careChanged();}return;}
@@ -1378,6 +1317,7 @@ if(demo&&new URLSearchParams(location.search).has('pantallas')){
   piso:()=>openCat('piso'),cuidado:()=>openCat('cuidado'),especies:()=>openCat('animales'),
   caminos:()=>openCat('caminos'),servicios:()=>openCat('servicios'),deco:()=>openCat('deco'),
   mapa:showMenu,inicio:showIntro,tutorial:()=>{},metas:showGoals,reinicio:confirmRestart,
+  carta:()=>{startLevel(AUTO_LV,false,true);showCard('calor',true);$('card3').classList.add('on')},
   victoria:()=>{
    const e=S.encs[0];
    for(let x=0;x<e.w;x++)for(let y=0;y<e.h;y++)S.terr[[e.c0+x,e.r0+y]]='pasto';

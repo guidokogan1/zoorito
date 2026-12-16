@@ -12,7 +12,7 @@
   overflow-wrap: anywhere;
 }
 .example-game.big {
-  font-size: 18px;
+  font-size: var(--fs-large);
 }
 .example-game :is(.bar, .modal, .coach, #toast, .photo, .ev) {
   position: static;

@@ -687,7 +687,7 @@ nav svg {
   width: 100%;
   min-width: 0;
 }
-.stage:is(.foto, .animo, .guia, .aviso, .objeto, .especie) {
+#collection .stage:is(.foto, .animo, .guia, .aviso, .objeto, .especie) {
   background:
     linear-gradient(var(--ln), var(--neutral-1000-a30)),
     url(../pradera.png) center/cover;
@@ -765,7 +765,7 @@ nav {
 .screens small {
   padding: 0 6px;
 }
-#collection.overview .stage:is(.ajustes, .menu, .confirmar) .pattern {
+#collection.overview .stage:is(.ajustes, .menu, .confirmar, .inicio, .metas, .victoria, .derrota, .carta) .pattern {
   zoom: 0.58;
   max-height: none;
   overflow: visible;
@@ -793,4 +793,44 @@ nav {
     flex: 1;
     min-width: 0;
   }
+}
+#environment:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: .86rem;
+}
+#environment label {
+  display: flex;
+  min-height: 44px;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+}
+#environment select {
+  width: auto;
+  min-height: 44px;
+}
+#actualWidth {
+  color: var(--muted-text);
+  font-variant-numeric: tabular-nums;
+}
+#stage { --preview-width: 400px; }
+#stage .pattern { max-width: var(--preview-width); }
+#stage[data-large] .pattern { --fs: var(--fs-large); }
+#stage[data-landscape]:has(.pattern) {
+  background: linear-gradient(var(--ln), var(--neutral-1000-a30)), url(../pradera.png) center/cover;
+}
+#cases:has(select) {
+  min-width: 0;
+  flex: 1 1 10rem;
+  max-width: 26rem;
+}
+#cases select {
+  min-width: 0;
+  min-height: var(--tap);
+  text-overflow: ellipsis;
 }

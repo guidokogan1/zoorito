@@ -291,6 +291,65 @@ async function verify() {
                   "tiempo restante",
                 );
                 break;
+              case "inicio":
+                if (!props.free) {
+                  check(
+                    q(".rib h2").textContent === props.title &&
+                      q(".lead").textContent === props.detail &&
+                      q(".rib").classList.contains("tom") === props.hard,
+                    "datos del nivel",
+                  );
+                  check(
+                    [...root.querySelectorAll(".goals li span")].every(
+                      (span, i) => span.firstChild.textContent === [props.goal, props.extra, props.bonus][i],
+                    ) && root.querySelectorAll(".goals li").length === 3,
+                    "tres metas",
+                  );
+                }
+                check(
+                  q("#mGo").textContent === (props.free ? "Empezar" : "Jugar") &&
+                    !!q(".newt") === props.unlock &&
+                    !!q(".goals") === !props.free,
+                  "inicio",
+                );
+                break;
+              case "metas":
+                check(
+                  [...root.querySelectorAll(".gl li")].map((li) => li.classList.contains("done")).join() ===
+                    [props.first, props.second, props.third].join(),
+                  "orden de metas",
+                );
+                check(q(".gl li em").textContent === (props.first ? "Hecho" : props.progressText), "avance");
+                break;
+              case "victoria":
+                check(
+                  q("#mNext").textContent === (props.next ? "Siguiente nivel" : "Ir a Mi zoo") &&
+                    q("#mStay").textContent.startsWith(
+                      props.third ? "Seguir" : props.restart ? "Reiniciar" : "Ir por",
+                    ),
+                  "acciones de victoria",
+                );
+                break;
+              case "derrota":
+                check(
+                  q("#fRe") && q("#fMap") && q(".hero span").textContent === props.detail,
+                  "recuperación",
+                );
+                break;
+              case "carta":
+                check(
+                  !!q(".crew") === !!props.tickets &&
+                    q(".cf p").textContent.includes("15 segundos") === props.warning,
+                  "premio y alerta",
+                );
+                check(
+                  q(".cf h3").textContent === (props.customTitle || story.title) || props.warning,
+                  "título de carta",
+                );
+                check(q(".cf").scrollHeight <= q(".cf").clientHeight + 1, "texto cortado");
+                q("#cGo").click();
+                check(status().includes(q("#cGo").textContent), "acción de carta");
+                break;
               case "nivel":
                 check(q(".node").disabled === props.locked && !!q(".cur") === props.current, "progreso");
                 break;
@@ -315,6 +374,26 @@ async function verify() {
         }
         return count;
       });
+      await page.goto(url.href + "#inicio/primercorral");
+      await page.selectOption("#cases select", "elpanda");
+      await page.waitForSelector("#stage .rib.tom");
+      assert.equal(await page.locator("#stage .rib h2").textContent(), "El panda");
+      await page.goto(url.href + "#carta/largo");
+      await page.selectOption("#sizeLimit", "280");
+      await page.check("#largeType");
+      await page.check("#landscape");
+      const card = page.locator("#stage .cf");
+      assert.ok(
+        await card.evaluate(
+          (el) =>
+            el.offsetWidth <= 280 &&
+            el.scrollHeight <= el.clientHeight + 1 &&
+            getComputedStyle(el).fontSize === "18px",
+        ),
+      );
+      await page.fill('#controls [name="customTitle"]', "<em>Ensayo</em>");
+      assert.equal(await page.locator("#stage .cf h3").textContent(), "<em>Ensayo</em>");
+      assert.ok(await page.locator("#stage[data-landscape] .pattern").isVisible());
       await page.goto(url.href + "#pantallas");
       await page.waitForSelector(".screens a");
       const { screens } = await import("../look-test/ui/screens.js");

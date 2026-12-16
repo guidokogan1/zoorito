@@ -1,3 +1,4 @@
+import { eventCards, eventMessage } from "../content/events.js";
 import * as UI from "./game.js";
 import { Button } from "./components.js";
 import { AssetCard, SpeciesChip } from "./assets.js";
@@ -141,6 +142,52 @@ export function patternView({ id, stage, status, props, code }) {
             "</div>",
         );
         break;
+      case "inicio":
+      case "metas":
+      case "victoria":
+      case "derrota": {
+        const level = { title: p.title, level: p.level, hard: p.hard };
+        const won = id === "victoria";
+        const goals = [
+          { label: p.goal, done: won || p.first, progress: p.progressText },
+          { label: p.extra, done: won ? !p.restart || p.third : p.second },
+          { label: p.bonus, done: won ? p.restart || p.third : p.third },
+        ];
+        if (id === "inicio")
+          dialog(
+            use(
+              "LevelIntro",
+              p.free
+                ? { free: true }
+                : {
+                    ...level,
+                    goals,
+                    detail: p.detail,
+                    tools: p.unlock ? [{ icon: "sunh", label: "Sombrilla" }] : [],
+                  },
+            ),
+          );
+        if (id === "metas") dialog(use("LevelGoals", { ...level, goals }));
+        if (won) dialog(use("LevelWin", { ...level, goals, next: p.next, restart: p.restart }));
+        if (id === "derrota") dialog(use("LevelFail", { ...level, detail: p.detail }));
+        break;
+      }
+      case "carta": {
+        const card = eventCards[p.eventKey];
+        dialog(
+          use("EventCard", {
+            type: card.ty,
+            heading: card.h,
+            icon: card.i,
+            title: p.customTitle || card.t,
+            detail: eventMessage(p.customDetail || card.d, p.warning),
+            action: p.action || card.go || "Ok",
+            tickets: p.tickets,
+          }),
+        );
+        q("#card3").classList.add("on");
+        break;
+      }
       case "nivel":
         surface(
           '<div id="hub">' +

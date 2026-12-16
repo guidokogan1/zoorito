@@ -1,3 +1,5 @@
+import { createLevels } from "../content/levels.js";
+import { eventCards } from "../content/events.js";
 // Cada patrón registra su contrato, guía y ejemplos junto al componente que ejercita.
 import { SPEC, ORDER } from "../species.js";
 import { rigs } from "../content/rigs.js";
@@ -52,6 +54,21 @@ export const patternLabels = {
   capacity: "Capacidad",
   photo: "Vista",
   toneEvent: "Tipo",
+  free: "Modo libre",
+  unlock: "Nueva herramienta",
+  extra: "Segunda meta",
+  bonus: "Tercera meta",
+  first: "Primera cumplida",
+  second: "Segunda cumplida",
+  third: "Tercera cumplida",
+  progressText: "Progreso de la primera",
+  next: "Hay otro nivel",
+  restart: "Exige reinicio",
+  eventKey: "Carta",
+  tickets: "Tickets",
+  warning: "Aviso de 15 segundos",
+  customTitle: "Reemplazar título",
+  customDetail: "Reemplazar texto",
   terrain: "Terreno",
 };
 let group = "Indicadores";
@@ -381,6 +398,153 @@ define(
     ["dia", "Día", "En la muestra, la captura solo informa la acción.", { mode: "Día" }],
   ],
 );
+group = "Partida";
+// Solo metadatos. La escena aporta las herramientas y los cálculos al iniciar el juego.
+const levelData = createLevels([]);
+const campaign = levelData.map(({ name, hard, news, goals }, idx) => ({
+  title: name,
+  level: idx + 1,
+  hard: !!hard,
+  detail: news,
+  goal: goals[0].t,
+  extra: goals[1].t,
+  bonus: goals[2].t,
+}));
+const firstLevel = campaign[0];
+const baseLevel = { level: firstLevel.level, title: firstLevel.title, hard: firstLevel.hard };
+const targets = { goal: firstLevel.goal, extra: firstLevel.extra, bonus: firstLevel.bonus };
+define(
+  "inicio",
+  "Inicio del nivel",
+  "map",
+  { ...firstLevel, free: false, unlock: false },
+  "Presentá el objetivo principal antes de las estrellas extra.",
+  [
+    ...campaign.map((level, index) => [
+      levelData[index].key,
+      level.level + " · " + level.title,
+      "Revisá la dificultad, la introducción y las tres metas.",
+      level,
+    ]),
+    [
+      "novedad",
+      "Nueva herramienta",
+      "La sombrilla aparece antes de jugar.",
+      { ...campaign[2], unlock: true },
+    ],
+    ["libre", "Mi zoo", "El modo libre explica el guardado y oculta los objetivos.", { free: true }],
+  ],
+);
+function resultExample(data) {
+  const { level, title, goal, extra, bonus } = data;
+  return { level, title, goal, extra, bonus };
+}
+const noBudget = resultExample(campaign.find((_, i) => !levelData[i].goals.some((g) => g.budget)));
+const completed = { first: false, second: false, third: false };
+define(
+  "metas",
+  "Objetivos",
+  "star",
+  { ...baseLevel, ...targets, ...completed, progressText: "1/2" },
+  "Cada estrella corresponde a un objetivo concreto.",
+  [
+    ["curso", "En curso", "Verificá el avance de la primera meta."],
+    [
+      "extra",
+      "Extra primero",
+      "Solo la segunda meta tiene que figurar hecha.",
+      { ...noBudget, second: true, progressText: "En curso" },
+    ],
+    [
+      "completo",
+      "Completo",
+      "El progreso parcial desaparece al completar las metas.",
+      { first: true, second: true, third: true },
+    ],
+  ],
+);
+define(
+  "victoria",
+  "Nivel superado",
+  "star",
+  { level: 1, title: baseLevel.title, ...targets, third: false, next: true, restart: false },
+  "El presupuesto define si se puede conseguir la última estrella sin reiniciar.",
+  [
+    ["seguir", "Dos estrellas", "Se puede seguir en el mismo nivel.", noBudget],
+    ["reiniciar", "Presupuesto agotado", "La acción secundaria anticipa el reinicio.", { restart: true }],
+    ["perfecto", "Tres estrellas", "La opción de seguir ya no menciona estrellas.", { third: true }],
+    [
+      "final",
+      "Final",
+      "El último nivel da paso al modo libre.",
+      { ...resultExample(campaign.at(-1)), next: false, third: true },
+    ],
+  ],
+);
+define(
+  "derrota",
+  "Fin de partida",
+  "coin",
+  { ...baseLevel, detail: "Juntá animales felices antes de sumar gastos." },
+  "Explicá la causa y ofrecé un camino de recuperación.",
+  [
+    ["saldo", "Sin plata", "Reiniciar es la acción principal."],
+    [
+      "costos",
+      "Costos altos",
+      "La explicación completa debe quedar accesible.",
+      {
+        hard: true,
+        detail:
+          "Gastabas $12 por segundo y entraban $4. Cada cuidador cobra $5 por segundo. Contratalo cuando tus animales ya ganen más que eso.",
+      },
+    ],
+  ],
+);
+define(
+  "carta",
+  "Cartas de evento",
+  "ticket",
+  {
+    eventKey: Object.fromEntries(Object.entries(eventCards).map(([k, c]) => [k, c.t])),
+    tickets: 3,
+    warning: false,
+    customTitle: "",
+    customDetail: "",
+    action: "",
+  },
+  "Probá los textos del mazo, la recompensa y el botón de cada carta.",
+  [
+    ...Object.entries(eventCards).map(([key, c]) => [
+      key,
+      c.t,
+      c.ty === "reto"
+        ? "Mostrá el premio adicional al cumplir el desafío."
+        : "Comprobá el mensaje y la acción al cerrar.",
+      { eventKey: key, tickets: c.ty === "malo" ? 5 : 3 },
+    ]),
+    [
+      "alerta",
+      "Aviso automático",
+      "Sin tickets, con tiempo de reacción.",
+      { eventKey: "calor", warning: true, tickets: 0 },
+    ],
+    [
+      "largo",
+      "Mensaje largo",
+      "El texto y la acción quedan accesibles en pantallas chicas.",
+      {
+        eventKey: "escape",
+        tickets: 0,
+        customTitle: "Escándalo en el zoo",
+        customDetail:
+          "Un león cazó una cebra y salió en los diarios. La mitad de la gente se fue, por 90 segundos entra la mitad de la plata y el inspector cobró una multa. Los predadores van en un corral propio.",
+        action: "Entendido",
+      },
+    ],
+  ],
+);
+
 group = "Laboratorios";
 define(
   "especie",

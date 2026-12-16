@@ -27,4 +27,5 @@ export const screens = {
   reinicio: ["Progreso", "Reiniciar", "#confirmAction"],
   victoria: ["Progreso", "Victoria", ".bigstars"],
   derrota: ["Progreso", "Derrota", ".dlg"],
+  carta: ["Progreso", "Alerta de calor", "#card3.on"],
 };

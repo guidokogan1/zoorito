@@ -19,6 +19,16 @@ Abrí [el playground](http://127.0.0.1:3000/system.html). La vista general muest
 
 La ruta `system.html#ficha/caso` abre una historia. `system.html#ficha/comparar` muestra las variantes de esa ficha. Las propiedades numéricas, booleanas, de texto y de lista se reconstruyen desde los controles de la ficha. El código copiable usa rutas relativas a `look-test/`.
 
+### Probar en poco espacio
+
+En las fichas de patrones del juego elegí el ancho máximo, activá **Texto grande** y alterná **Paisaje**. El indicador informa el ancho disponible para el componente. El control modifica su contenedor. Para probar los gestos, la cámara y las reglas de pantalla usá la demo. Estas preferencias se mantienen al cambiar de caso en la vista individual y quedan fuera del enlace compartido.
+
+### Editar la campaña y el mazo
+
+- [Inicio del nivel](http://127.0.0.1:3000/system.html#inicio/primercorral) lee la campaña desde `content/levels.js`. Conservá el orden para que las partidas guardadas sigan abriendo el nivel correcto y mantené la clave de cada historia al renombrarla. El caso de herramienta nueva usa una sombrilla de ejemplo. En el juego, los desbloqueos se calculan según las herramientas de los niveles anteriores.
+- Usá `budgetGoal(límite)` para la estrella de presupuesto. El límite es inclusivo. Probá [objetivos en distinto orden](http://127.0.0.1:3000/system.html#metas/extra), [presupuesto agotado](http://127.0.0.1:3000/system.html#victoria/reiniciar) y [derrota](http://127.0.0.1:3000/system.html#derrota/costos).
+- Editá las cartas en `content/events.js`. Ahí también están la duración del aviso y las acciones preventivas. En `index.html` se deciden la probabilidad, los efectos y el momento de activación. [Compará el mazo](http://127.0.0.1:3000/system.html#carta/comparar) y abrí [la alerta de calor](http://127.0.0.1:3000/?demo&pantallas#carta) para verla en la partida.
+
 ## Pantallas y laboratorios
 
 [Explorá las pantallas completas](http://127.0.0.1:3000/system.html#pantallas). El filtro por categoría separa parque, gestión, construcción y progreso. Abrí una captura para probar los controles reales de la pantalla. Las rutas usan `?demo&pantallas#ruta` y solo se habilitan en la demo en memoria. Las acciones simuladas del catálogo son independientes de las acciones en el juego.
@@ -44,6 +54,7 @@ Las rutas de esta tabla son relativas a `look-test/`. La página de prueba carga
 | Navegación, menú, ajustes y confirmación | `ui/game.js`, `mobile.css` | Las plantillas comparten identificadores con los gestos y atajos del juego |
 | Compra, ánimo, necesidades y ficha del corral | `ui/game.js` | Cada control recibe valores ya calculados por la simulación |
 | Reputación, entrada, eventos, tickets y mapa | `ui/game.js` | La escena mantiene los contratos de interacción y el progreso |
+| Partida | `content/levels.js`, `content/events.js`, `ui/game.js` | Inicio, objetivos, victoria, derrota y cartas |
 | Visores y recursos | `ui/assets.js`, `content/objects.js`, `content/rigs.js`, `species.js` | Tarjetas, recursos, identificadores y nombres |
 | Pantallas y recorridos | `ui/screens.js`, `index.html`, `screens/` | Cada entrada tiene una ruta de demo, una comprobación visible y una captura generada |
 
@@ -101,6 +112,7 @@ node tools/stories.cjs
 node tools/screens.cjs
 node tools/labs.cjs
 node tools/habitat.cjs
+node tools/levels.mjs
 node tools/mobile.cjs
 node tools/smoke.cjs
 ```
@@ -109,6 +121,7 @@ Para actualizar los recursos después de cambiar una pantalla o un modelo, ejecu
 
 ```sh
 node tools/screens.cjs http://127.0.0.1:3000/ --write
+node tools/screens.cjs http://127.0.0.1:3000/ --write --screen=inicio,metas,victoria,carta
 node tools/object-sprites.cjs
 ```
 
@@ -118,4 +131,4 @@ Para identificar usos pendientes, ejecutá `node tools/inventory.mjs`. Con `--js
 
 ## Límites actuales
 
-La galería de pantallas verifica composiciones completas. La migración de cada plantilla es gradual. Quedan fragmentos HTML y estilos locales dentro de la lógica de niveles, cartas, paneles y algunos modales. Los materiales 3D, las reglas de simulación y el guardado tienen sus propios registros. El verificador de tokens cubre los colores hexadecimales y RGB de las hojas de estilo de producto. No cubre los colores internos de texturas, SVG o materiales de Three.js.
+La galería de pantallas verifica composiciones completas. La migración de cada plantilla es gradual. Quedan fragmentos HTML y estilos locales en el mapa, los paneles de gestión y algunos modales. Los materiales 3D, las reglas de simulación y el guardado tienen sus propios registros. El verificador de tokens cubre los colores hexadecimales y RGB de las hojas de estilo de producto. No cubre los colores internos de texturas, SVG o materiales de Three.js.

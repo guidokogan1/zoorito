@@ -67,10 +67,31 @@ function card(id, story, overview, custom) {
     };
   }
 }
+// El entorno se mantiene entre casos sin modificar las props de producción.
+const stage = $("#stage");
+function setEnvironment() {
+  stage.style.setProperty("--preview-width", $("#sizeLimit").value + "px");
+  stage.toggleAttribute("data-large", $("#largeType").checked);
+  stage.toggleAttribute("data-landscape", $("#landscape").checked);
+}
+$("#environment").onchange = setEnvironment;
+setEnvironment();
+const widthObserver = new ResizeObserver((entries) => {
+  for (const entry of entries)
+    if (entry.target.isConnected)
+      $("#actualWidth").textContent = Math.round(entry.contentRect.width) + " px disponibles";
+});
+function trackExample() {
+  widthObserver.disconnect();
+  const pattern = stage.querySelector(".pattern");
+  $("#environment").hidden = !pattern;
+  if (pattern) widthObserver.observe(pattern);
+}
 function editor(id, story, query) {
   const page = pages[id];
   const props = argsFor(id, story, query);
   const update = mount({ id, story, props, stage: $("#stage"), status: $("output"), code: $("code") });
+  trackExample();
   const baseline = argsFor(id, story);
   const delta = () =>
     new URLSearchParams(Object.entries(props).filter(([key, value]) => value !== baseline[key]));
@@ -123,6 +144,7 @@ function editor(id, story, query) {
       $("#copy").textContent = "Copiar";
       describe();
       update(key);
+      trackExample();
     };
     label.append(field);
     controls.append(label);
@@ -219,6 +241,7 @@ function open() {
   collection.classList.toggle("overview", overview);
   collection.replaceChildren();
   $("#cases").replaceChildren();
+  widthObserver.disconnect();
   $("#stage").replaceChildren();
   controls.replaceChildren();
   if (overview) {
@@ -228,13 +251,25 @@ function open() {
     return;
   }
   const story = stories[id].find((s) => s.key === (compare ? origin : key)) ?? stories[id][0];
-  for (const s of stories[id]) {
-    const a = document.createElement("a");
-    a.href = "#" + id + "/" + s.key;
-    a.textContent = s.title;
-    if (!compare && s === story) a.setAttribute("aria-current", "page");
-    $("#cases").append(a);
-  }
+  // Las colecciones largas no deben desplazar la vista previa fuera del celular.
+  if (stories[id].length > 6) {
+    const picker = document.createElement("select");
+    picker.setAttribute("aria-label", "Elegir caso");
+    if (compare) picker.add(new Option("Todos los casos", ""));
+    for (const s of stories[id]) picker.add(new Option(s.title, s.key));
+    picker.value = compare ? "" : story.key;
+    picker.onchange = () => {
+      if (picker.value) location.hash = id + "/" + picker.value;
+    };
+    $("#cases").append(picker);
+  } else
+    for (const s of stories[id]) {
+      const a = document.createElement("a");
+      a.href = "#" + id + "/" + s.key;
+      a.textContent = s.title;
+      if (!compare && s === story) a.setAttribute("aria-current", "page");
+      $("#cases").append(a);
+    }
   const toggle = $("#compare");
   toggle.textContent = compare ? "Vista individual" : "Comparar";
   toggle.setAttribute("aria-pressed", String(compare));

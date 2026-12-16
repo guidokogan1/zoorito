@@ -43,6 +43,19 @@
               <strong>Vista previa</strong>
               <div><button id="link">Copiar enlace</button><button id="reset">Restablecer</button></div>
             </div>
+            <div id="environment" role="group" aria-label="Entorno de prueba" hidden>
+              <label>Ancho máximo
+                <select id="sizeLimit">
+                  <option value="400">400 px</option>
+                  <option value="360">360 px</option>
+                  <option value="320">320 px</option>
+                  <option value="280">280 px</option>
+                </select>
+              </label>
+              <label><input type="checkbox" id="largeType"> Texto grande</label>
+              <label><input type="checkbox" id="landscape"> Paisaje</label>
+              <span id="actualWidth"></span>
+            </div>
             <div id="stage"></div>
             <p id="expect"></p>
           </div>

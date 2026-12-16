@@ -324,3 +324,63 @@ export const faceSvg = (m, badge) => {
 const DOTS =
   '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="5" cy="12" r="2.4" fill="currentColor"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><circle cx="19" cy="12" r="2.4" fill="currentColor"/></svg>';
 export const starSvg = (on, sz) => svgI(on ? "star" : "stare", sz);
+
+function levelHeader({ level, hard, title }) {
+  return DialogHeader(
+    title,
+    `<span class="lvl${hard ? " hard" : ""}">Nivel ${text(level)}${hard ? " · Difícil" : ""}</span>`,
+  );
+}
+function goalList(goals, intro = false) {
+  return (
+    '<ul class="goals">' +
+    goals
+      .map(
+        ({ label, done }, i) =>
+          `<li>${starSvg(!intro && done, 26)}<span>${text(label)}${intro ? "<small>" + (i ? "Estrella extra" : "Objetivo del nivel") + "</small>" : ""}</span></li>`,
+      )
+      .join("") +
+    "</ul>"
+  );
+}
+export function LevelIntro({ free = false, title, level, hard, detail, goals = [], tools = [] }) {
+  if (free)
+    return '<div class="rib"><small>Modo libre</small><h2>Mi zoo</h2></div><p class="lead">Terreno grande, todo desbloqueado y sin objetivo.</p><p class="small free-note">Se guarda solo. Desde Ajustes, en el mapa, podés empezar de cero.</p><button class="go wide" id="mGo">Empezar</button>';
+  const unlocked = tools.length
+    ? '<h4 class="h">Nuevo en este nivel</h4><div class="newt">' +
+      tools.map(({ icon, label }) => "<span>" + svgI(icon, 22) + text(label) + "</span>").join("") +
+      "</div>"
+    : "";
+  return `<div class="rib${hard ? " tom" : ""}"><small>Nivel ${text(level)}${hard ? " · Difícil" : ""}</small><h2>${text(title)}</h2></div><p class="lead">${text(detail)}</p>${goalList(goals, true)}${unlocked}<button class="go wide" id="mGo">Jugar</button>`;
+}
+function results(goals, large = false) {
+  const count = goals.filter((g) => g.done).length;
+  return `<div class="${large ? "bigstars pop" : "gstars"}" role="img" aria-label="${count} de ${goals.length} estrellas">${goals.map(({ done }, i) => (large ? "<span>" + starSvg(i < count, i === 1 ? 78 : 62) + "</span>" : starSvg(done, 40))).join("")}</div>`;
+}
+export function LevelGoals({ goals, ...level }) {
+  const rows = goals
+    .map(
+      ({ label, done, progress = "" }) =>
+        `<li class="${done ? "done" : ""}">${starSvg(done, 22)}<span>${text(label)}</span>${done ? '<em class="ok">Hecho</em>' : progress !== "" ? "<em>" + text(progress) + "</em>" : ""}</li>`,
+    )
+    .join("");
+  return `<div class="dlg">${levelHeader(level)}${results(goals)}<ol class="gl">${rows}</ol><footer class="df"><button class="ghost" id="mRe">Reiniciar nivel</button><button class="go" id="mOk2">Seguir jugando</button></footer></div>`;
+}
+export function LevelWin({ title, level, goals, next = true, restart = false }) {
+  const stay = goals.every((g) => g.done)
+    ? "Seguir en este nivel"
+    : restart
+      ? "Reiniciar por la tercera estrella"
+      : "Ir por la tercera estrella";
+  return `<div class="rib sun"><small>Nivel ${text(level)} · ${text(title)}</small><h2>¡Superado!</h2></div>${results(goals, true)}${goalList(goals)}<button class="go wide" id="mNext">${next ? "Siguiente nivel" : "Ir a Mi zoo"}</button><button class="wide" id="mStay">${stay}</button><button class="link wide" id="mMenu">Ver el mapa</button>`;
+}
+export function LevelFail({ detail, ...level }) {
+  return `<div class="dlg">${levelHeader(level)}<div class="hero fail"><div class="hv"><b>Te quedaste sin plata</b><span>${text(detail)}</span></div></div><div class="df"><button class="ghost" id="fMap">Ver el mapa</button><button class="go" id="fRe">Reiniciar nivel</button></div></div>`;
+}
+export function EventCard({ type, heading, icon, title, detail, tickets = 0, action = "Ok" }) {
+  const reward =
+    tickets > 0
+      ? `<span class="crew">${svgI("ticket", 22)}+${text(tickets)} tickets${type === "reto" ? " · si lo lográs, +15" : ""}</span>`
+      : "";
+  return `<div class="card3" id="card3"><div class="ci"><div class="cb" aria-hidden="true"><span>Zoorito</span></div><div class="cf ${text(type)}"><div class="ch">${text(heading)}</div><div class="cart">${svgI(icon, 60)}</div><h3>${text(title)}</h3><p>${text(detail)}</p>${reward}</div></div></div><button class="go wide" id="cGo">${text(action)}</button>`;
+}

@@ -2,6 +2,7 @@
 :root {
   color-scheme: dark;
   --fs: 15px;
+  --fs-large: 18px;
   --r: 12px;
   --compact: 34px;
   --tap: 44px;
