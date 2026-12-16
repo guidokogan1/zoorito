@@ -954,6 +954,7 @@ const tileOf=(x,z)=>[Math.floor(x/T+W/2),Math.floor(z/T+H/2)];
 const inPlot=(c,r)=>c>=0&&r>=0&&c<W&&r<H;
 
 const world=new THREE.Group();scene.add(world);
+let borderM=null,borderKey=null;
 const strip=(a,b,w,y=.112)=>world.add(habitat.pathStrip(a,b,w,y));
 let route=null;
 const kiosk=(x,z,roof,wall,rot)=>{const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(3,2.2,2.6),new THREE.MeshLambertMaterial({color:wall}));b.position.y=1.1;const r=new THREE.Mesh(new THREE.ConeGeometry(2.6,1.6,4),new THREE.MeshLambertMaterial({color:roof,flatShading:true}));r.position.y=3;r.rotation.y=Math.PI/4;for(const d of [-1,1]){
@@ -966,7 +967,7 @@ const kiosk=(x,z,roof,wall,rot)=>{const g=new THREE.Group();const b=new THREE.Me
 const meadow=habitat.surface('grass');
 const buildWorld=()=>{
 world.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(o.isInstancedMesh)o.dispose();if(o.material.map===meadow)o.material.dispose();}});
-world.clear();const hx=W*T/2,hz=H*T/2,m=2.8;
+world.clear();borderM=null;borderKey=null;const hx=W*T/2,hz=H*T/2,m=2.8;
 const radius=Math.max(hx,hz)*1.36+8;shadowMax=radius;shadowR=0;
 Object.assign(sun.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius});sun.shadow.camera.updateProjectionMatrix();
 const c=[[-hx-m,-hz-m],[hx+m,-hz-m],[hx+m,hz+m],[-hx-m,hz+m]];for(let i=0;i<4;i++)strip(c[i],c[(i+1)%4],3.2);strip([0,hz+m+1.6],[0,hz+m+90],3.6);
@@ -1445,7 +1446,22 @@ const pathEdge=(c,r)=>[[0,1],[1,0],[-1,0],[0,-1]].find(([a,b])=>!onPath(c+a,r+b)
 const placeDecoMesh=(m,d)=>{const [x,z]=tw(d.c,d.r);if(onPath(d.c,d.r)){const ed=pathEdge(d.c,d.r);const [a,b]=ed||[0,0];m.position.set(x+a*T*.36,.11,z+b*T*.36);m.rotation.y=ed?Math.atan2(-a,-b):0;return;}const de=encAt(d.c,d.r);m.position.set(x,de?TER[S.terr[key(d.c,d.r)]||'tierra'].y:.04,z);m.rotation.y=(DECO[d.t].svc||DECO[d.t].face)?faceAng(d.c,d.r):((d.c*3+d.r*5)%8)*.7;};
 const faceAng=(c,r)=>{for(const [a,b] of [[0,1],[1,0],[-1,0],[0,-1]]){if(S.paths&&S.paths[key(c+a,r+b)])return Math.atan2(a,b);}if(r===H-1)return 0;if(c===W-1)return Math.PI/2;if(c===0)return -Math.PI/2;if(r===0)return Math.PI;return 0;};
 const skinOf=v=>PATHS[v]?v:'arena';
-const rebuildPaths=()=>{const n={};let nr=0;for(const k of Object.keys(PATHS))n[k]=0;for(const [k,v] of Object.entries(S.paths||{})){const sk=skinOf(v);const [c,r]=k.split(',').map(Number);const [x,z]=tw(c,r);dm.position.set(x,.05,z);dm.rotation.set(0,sk==='ladrillo'||sk==='madera'?((c+r)%2?0:0):0,0);dm.scale.set(1,1,1);dm.updateMatrix();pathMs[sk].setMatrixAt(n[sk]++,dm.matrix);for(const [dc,dr] of [[-1,0],[1,0],[0,-1],[0,1]]){if(inPlot(c+dc,r+dr))continue;dm.position.set(x+dc*(T/2+.68),.05,z+dr*(T/2+.68));dm.scale.set(dc?.68:1,1,dr?.68:1);dm.updateMatrix();ringM.setMatrixAt(nr++,dm.matrix);}}ringM.count=nr;ringM.instanceMatrix.needsUpdate=true;for(const [k,m] of Object.entries(pathMs)){m.count=n[k];m.instanceMatrix.needsUpdate=true;}const P=S.paths||{};let nc=0;for(const [k,v] of Object.entries(P)){const [c,r]=k.split(',').map(Number);const [x,z]=tw(c,r);for(const [dc,dr] of [[1,0],[0,1]]){const o=P[key(c+dc,r+dr)];if(!o||skinOf(o)===skinOf(v))continue;dm.position.set(x+dc*T/2,.105,z+dr*T/2);dm.rotation.set(0,0,0);dm.scale.set(dc?.16:T,1,dr?.16:T);dm.updateMatrix();curbM.setMatrixAt(nc++,dm.matrix);}}curbM.count=nc;curbM.instanceMatrix.needsUpdate=true;walkers.forEach(w=>{if(w.c!==null&&(!P[key(w.c,w.r)]||!P[key(w.tc,w.tr)]))w.c=null;});};
+const updateGardenBorder=()=>{
+  const exits=Object.keys(S.paths||{}).filter(k=>{const [c,r]=k.split(',').map(Number);return c===0||r===0||c===W-1||r===H-1;}).sort();
+  const signature=exits.join('|');
+  if(signature===borderKey)return;
+  const openings={north:[],south:[[-1.8,1.8]],east:[],west:[]};
+  for(const k of exits){const [c,r]=k.split(',').map(Number);const x=(c-W/2)*T,z=(r-H/2)*T;
+    if(r===0)openings.north.push([x,x+T]);
+    if(r===H-1)openings.south.push([x,x+T]);
+    if(c===0)openings.west.push([z,z+T]);
+    if(c===W-1)openings.east.push([z,z+T]);
+  }
+  const next=habitat.gardenBorder(W*T/2,H*T/2,openings);
+  if(borderM){world.remove(borderM);borderM.geometry.dispose();}
+  borderM=next;borderKey=signature;world.add(borderM);
+};
+const rebuildPaths=()=>{const n={};let nr=0;for(const k of Object.keys(PATHS))n[k]=0;for(const [k,v] of Object.entries(S.paths||{})){const sk=skinOf(v);const [c,r]=k.split(',').map(Number);const [x,z]=tw(c,r);dm.position.set(x,.05,z);dm.rotation.set(0,sk==='ladrillo'||sk==='madera'?((c+r)%2?0:0):0,0);dm.scale.set(1,1,1);dm.updateMatrix();pathMs[sk].setMatrixAt(n[sk]++,dm.matrix);for(const [dc,dr] of [[-1,0],[1,0],[0,-1],[0,1]]){if(inPlot(c+dc,r+dr))continue;dm.position.set(x+dc*(T/2+.68),.05,z+dr*(T/2+.68));dm.scale.set(dc?.68:1,1,dr?.68:1);dm.updateMatrix();ringM.setMatrixAt(nr++,dm.matrix);}}ringM.count=nr;ringM.instanceMatrix.needsUpdate=true;for(const [k,m] of Object.entries(pathMs)){m.count=n[k];m.instanceMatrix.needsUpdate=true;}const P=S.paths||{};let nc=0;for(const [k,v] of Object.entries(P)){const [c,r]=k.split(',').map(Number);const [x,z]=tw(c,r);for(const [dc,dr] of [[1,0],[0,1]]){const o=P[key(c+dc,r+dr)];if(!o||skinOf(o)===skinOf(v))continue;dm.position.set(x+dc*T/2,.105,z+dr*T/2);dm.rotation.set(0,0,0);dm.scale.set(dc?.16:T,1,dr?.16:T);dm.updateMatrix();curbM.setMatrixAt(nc++,dm.matrix);}}curbM.count=nc;curbM.instanceMatrix.needsUpdate=true;updateGardenBorder();walkers.forEach(w=>{if(w.c!==null&&(!P[key(w.c,w.r)]||!P[key(w.tc,w.tr)]))w.c=null;});};
 const refresh=fresh=>{careRefresh();beauty();rebuildTiles();rebuildPaths();rebuildFences();rebuildObjs(fresh);rebuildDeco(fresh);updateCareSlots();syncBeasts();computeGroups();renderTags();renderHud();checkGoals();renderCoach();if(openEnc)renderSheet();saveS();};
 
 let ac=null,soundOn=store.get('sound',true);
