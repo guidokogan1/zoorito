@@ -1,0 +1,120 @@
+# Playbooks de componentes y recetas
+
+[Volver al plan](README.md) · [Cobertura](coverage.md)
+
+Contratos propuestos para orientar la implementación. Los ejemplos ilustran la API objetivo. Cada pieza tendrá su propia ficha junto al código y una página generada en el catálogo.
+
+## 1. Qué contiene cada ficha
+
+| Archivo propuesto | Qué debe responder |
+|---|---|
+| `contract.js` | ¿Qué props, valores por defecto, unidades, eventos y combinaciones inválidas tiene? Tipos verificables y validación de datos externos |
+| `index.js` | ¿Cómo se crea, actualiza y destruye? ¿Quién posee el estado? |
+| `recipe.css` o `recipe.js` | ¿Qué tokens usa? ¿Qué capas, materiales o recursos consume? |
+| `examples.js` | ¿Cómo se ve en funcionamiento normal, límites, error, carga, bloqueo y pantallas chicas? Ejemplos deterministas con datos ficticios |
+| `test.*` | ¿Qué garantiza? Pruebas de interacción, accesibilidad, integración y costos relevantes |
+| `PLAYBOOK.md` | Cuándo usar, cuándo evitar, composición recomendada, contenido, usos reales, responsable, cambios incompatibles y cómo ampliarlo |
+
+El catálogo deriva las tablas de props del contrato y los ejemplos de la misma implementación del juego. Los controles de edición se derivan de tipo, rango y opciones. Para el mundo se suman cámara, semilla, luz, animación, escala y límites de geometría. Las piezas sin sentido visual se documentan con entradas, salidas y casos reproducibles.
+
+## 2. Tokens y recetas
+
+Una sola fuente tipada y versionada, con alias y generación reproducible. CSS consume propiedades personalizadas y JS consume módulos derivados. Ambos llevan huella de la misma fuente. Probar que regenerar no deja diferencias. Los valores siguientes son ejemplos a confirmar contra el inventario.
+
+| Nivel | Ejemplo | Regla |
+|---|---|---|
+| Primitivo | `color.honey.400 = #ffd264`, `space.2 = 8px` | Sólo se define acá |
+| Semántico | `action.primary.surface → color.honey.400`, `control.gap → space.2` | Expresa una función y tiene pareja de texto o ícono legible |
+| Componente | `button.primary.fill → action.primary.surface` | Existe si hace falta poder cambiar esa pieza independientemente |
+| Receta | `button.compact` combina fuente, radio, espaciado y tamaño de ícono | Combina decisiones sin duplicar valores |
+| Contexto | Entrada táctil, alto disponible, texto grande, contraste y movimiento reducido | Resuelve adaptaciones mediante reglas comunes, sin bifurcar cada pantalla |
+
+**Familias que hay que cubrir.** Paletas, superficies, texto, bordes, estados y foco. Tipografía y números tabulares. Espaciado, radios, tamaños, elevación, orden de capas, zonas seguras y puntos de corte. Duración, curva, distancia de gesto y respuesta háptica cuando exista. Colores de series, patrones, grillas y formatos. Para 3D, separar unidades físicas, parámetros artísticos y perfiles de calidad. Un segundo de simulación no depende de la duración de un efecto CSS.
+
+Los puntos de corte usados por JS y las media queries se generan desde la misma definición. No asumir que `var()` funciona dentro de la condición de una media query. Para colores de Three.js, documentar origen sRGB, conversión y espacio de salida.
+
+## 3. Button, IconButton y ButtonGroup
+
+**Usar** una acción primaria para avanzar, una secundaria para otra opción y una destructiva para una operación con consecuencias. Para navegación usar enlaces. Para seleccionar un valor persistente usar un control de selección.
+
+| Prop | Valores y comportamiento |
+|---|---|
+| `label` | Texto visible resuelto. Obligatorio para Button |
+| `intent` | `primary / secondary / quiet / destructive`. Por defecto `secondary` |
+| `size` | `compact / regular / large`. Por defecto `regular`. Compacto reduce el dibujo y conserva al menos 44 × 44 px de interacción táctil sin superposición |
+| `icon`, `iconSide` | ID registrado y posición `start / end`. IconButton exige nombre accesible |
+| `disabled`, `busy`, `disabledReason` | Bloquear activación repetida. Explicar impedimentos importantes sin depender de hover |
+| `width` | `content / fill`. El contenedor decide el reparto |
+| `onPress` | Emite intención una vez, también con teclado. Nunca debita saldo |
+
+```js
+Button({ label: t("care.water"), icon: "trough", size: "compact",
+  onPress: () => selectTool("o:agua") })
+
+ButtonGroup({ label: t("game.speed"), mode: "single", size: "compact",
+  value: speed, options: speedOptions, onChange: requestSpeed })
+```
+
+**Estados de catálogo.** Normal, foco visible, presionado, deshabilitado, ocupado, icono solo, texto largo y texto grande. ButtonGroup distingue acciones independientes de selección única. Si la velocidad es cero, volver a tocar pausa recupera la velocidad anterior. Probarlo con teclado y táctil. Los controles en diálogo recuperan foco al cerrar.
+
+## 4. Icon, Sprite y Cost
+
+- `Icon({name, size, tone, decorative, label})` resuelve un ID con viewBox original, variantes, fuente y licencia. Normalizar los dos registros actuales `GI` e `ICON` sin perder proporciones ni créditos. Rechazar IDs inexistentes al validar. Un ícono decorativo se oculta del lector.
+- `Sprite({assetId, variant, fit, alt, fallback})` usa el manifiesto de miniaturas. Probar recorte, fondo, recurso ausente y carga lenta. Una tarjeta de catálogo no crea un renderer 3D.
+- `Cost({amount, currency, unit, affordability, format})` recibe el valor calculado. Mostrar gratis, costo unitario, tickets, falta de saldo y reembolso de forma distinguible. No recalcula reglas ni infiere la moneda por color.
+
+**Composición.** Un botón con costo usa una posición para contenido secundario no interactivo. No anidar botones. Para agregar un ícono, registrar el recurso, generar su miniatura de catálogo, verificar contraste, nombre y licencia y ejecutar la búsqueda de usos.
+
+## 5. Gráficos componibles
+
+Construir las piezas de abajo hacia arriba. Primero el saldo histórico y el reparto de ingresos de Plata. La primera implementación puede usar SVG para series cortas y DOM para tablas. Evaluar Canvas sólo si perfilar justifica la complejidad.
+
+| Pieza | Props principales | Responsabilidad |
+|---|---|---|
+| `ChartFrame` | title, description, ranges, emptyState, summary | Título, unidades, tamaño adaptable, resumen y espacio para tabla |
+| `Scale`, `Axis`, `Grid` | domain, range, ticks, formatter, orientation | Traducir valores a coordenadas y evitar etiquetas encimadas |
+| `BarMark`, `LineMark`, `PointMark`, `Band` | series, x, y, colorRole, pattern, baseline | Geometría, sin conocimiento del zoológico |
+| `Legend`, `Tooltip`, `DataTable` | series, activeKey, format, onSelect | Misma selección y mismos datos para foco, toque y lectura |
+| `BarChart`, `StackedBar`, `Sparkline`, `LineChart` | data, keys, valueFormat, orientation, stack, interaction | Recetas que componen las piezas anteriores |
+| `Progress`, `Meter`, `Distribution` | value, target, thresholds, label, status | Objetivos, ocupación y bienestar con texto explícito |
+
+```js
+const report = selectIncomeBySource(state, period)
+BarChart({ title: t("income.bySource"), data: report.rows,
+  categoryKey: "label", valueKey: "rate", orientation: "horizontal",
+  valueFormat: "coinsPerSecond", baseline: 0, showTable: true })
+Sparkline({ data: selectBalanceSeries(history), x: "simTime",
+  y: "balance", valueFormat: "coins", summary: report.balanceSummary })
+```
+
+**Reglas.** Un saldo es una cantidad y el ingreso por segundo es una tasa. Nunca compartir un eje entre ambos. Las barras incluyen cero y distinguen pérdidas. Los porcentajes apilados requieren denominador positivo. Distinguir cero de dato ausente, no interpolar huecos silenciosamente y separar base, bonificaciones y neto. Mantener precisión hasta el formateo. El color no puede ser la única clave.
+
+**Pruebas.** Lista vacía, un valor, toda la serie igual, negativos, huecos, textos largos, picos y categorías numerosas. Tabla y gráfico deben coincidir con el selector. Probar foco, toque, rotación y 320 px. Muestrear por tiempo de simulación, limitar historial, suspender trabajo oculto y garantizar que abrir el gráfico no modifica la economía.
+
+## 6. Del átomo al flujo de cuidado
+
+| Pieza | Recibe | Emite o produce |
+|---|---|---|
+| `NeedRow` | animalCount, needId, severity, message, availableActions | Elegir una acción por ID. Singular y plural probados |
+| `ItemTile` | itemId, name, sprite, cost, lockedReason, selected | Selección. Nunca compra al navegar |
+| `PlacementPolicy` | estado, itemId, corralId, baldosa | Permitido, motivo, huella y costo |
+| `PlacementPreview` | candidatos válidos, selección, recurso, orientación | Marcas con contraste y un solo objeto provisional |
+| `PlacementBar` | nombre, precio, validez, motivo | Confirmar o cancelar. En móvil conserva visible la baldosa |
+| `PlaceItem` | ID de operación, objeto, destino | Revalidación, débito, evento y datos para deshacer |
+
+**Casos obligatorios.** El mismo bebedero desde la guía, desde la necesidad y desde el catálogo. Probar saldo que cambia durante la selección, segundo dedo, toque repetido, cancelación, rotación, objeto ocupado y partida migrada. La vista previa y el objeto definitivo usan la misma transformación. El cierre libera recursos y manejadores.
+
+## 7. Recetas del mundo y generadores
+
+| Receta | Campos editables | Qué puede generar |
+|---|---|---|
+| Material | ID, paleta, textura, rugosidad, escala UV, calidad | Madera, piedra, tela y sus variantes compartidas |
+| Prop | Modelo o receta, materiales, pivote, escala, huella, colisión, anclajes, LOD | Objeto de catálogo, miniatura, fantasma de colocación y objeto definitivo |
+| Biome | Terrenos, densidad, bordes, candidatos, mínimos de espacio, prioridades, semilla | Suelo y vegetación, estructuras y variantes de escena |
+| Animal | ID, proveedor, rig, medidas, variantes, etapas, poses, sonido y reglas de bienestar referenciadas | Actor de juego, ficha, miniatura y vista de laboratorio |
+| Nivel | ID, mapa inicial, objetos permitidos, objetivos, recompensas y tutorial | Nodo de mapa, introducción, objetivos, guía y resultados |
+| Indicador | Selector, unidad, formato, umbrales, ícono, representación | KPI del HUD, detalle, barra, serie, alerta y tabla |
+
+**Ejemplo de extensión.** Para un bebedero de piedra con idéntica función, agregar una variante visual de Prop que reutilice la política, anclaje y acción del bebedero. Si cambia su capacidad, crear una definición de objeto con su balance explícito. No duplicar el flujo de compra. Para un nuevo animal, seguir la [guía de producción](../new-animal.md) y validar escala, animaciones y créditos.
+
+**Herramientas previstas.** Un generador de componentes crea contrato, ejemplo, receta, prueba y playbook. Otro generador crea fichas de contenido con ID único y referencias verificadas. Ambos ofrecen vista previa de diferencias, se niegan a sobrescribir archivos de autor y producen índices reproducibles. El catálogo lista los consumidores reales de cada token, componente y recurso. Los archivos generados llevan aviso y se regeneran desde sus fuentes.
