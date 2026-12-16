@@ -591,10 +591,10 @@ export function garden(hx, hz) {
         m.block(
           i % 2 > 1 ? "#b8946b" : "#ccab7e",
           x,
-          0.062,
+          0.035,
           z,
           horizontal ? 1.176 : 0.221,
-          0.14,
+          0.13,
           horizontal ? 0.221 : 1.176,
         );
       }
