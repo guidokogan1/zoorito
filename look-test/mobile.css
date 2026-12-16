@@ -86,6 +86,8 @@
   }
   .br,.bl,.rots,.deckB { display: none!important; }
   .row,.tray .tb .sep,.tray [data-t=animales] { display: none; }
+  .tray .tb #undo { order: 99; }
+  .tray .tb #undo:disabled { display: none; }
   .row { grid-template-columns: minmax(0,1fr); }
   .row>.tray { grid-column: 1; width: 100%; min-width: 0; }
   body.mbuild .row,.dock:has(.placing) .row { display: grid; }

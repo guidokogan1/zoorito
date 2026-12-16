@@ -133,6 +133,27 @@ export function Tabs({ active, count, alert }) {
     "</div>"
   );
 }
+export function FixList({ rows }) {
+  return (
+    '<div class="fixl">' +
+    rows
+      .map((row) => {
+        const attrs = (row.id ? ' id="' + text(row.id) + '"' : "") + (row.pfix ? ' data-pfix="' + text(row.pfix) + '"' : "");
+        const body =
+          svgI(row.icon, 22) +
+          '<span class="fn">' +
+          text(row.label) +
+          (row.detail ? "<small>" + text(row.detail) + "</small>" : "") +
+          "</span>" +
+          (row.price ? '<span class="fc">' + svgI("coin", 15) + text(row.price) + "</span>" : "");
+        return row.passive
+          ? '<div class="frow passive">' + body + "</div>"
+          : '<button class="frow' + (row.primary ? " go" : "") + '"' + attrs + ">" + body + "</button>";
+      })
+      .join("") +
+    "</div>"
+  );
+}
 export function Need({ detail, actionHtml = "" }) {
   return "<li><span>" + text(detail) + "</span>" + actionHtml + "</li>";
 }
@@ -331,13 +352,15 @@ function levelHeader({ level, hard, title }) {
     `<span class="lvl${hard ? " hard" : ""}">Nivel ${text(level)}${hard ? " · Difícil" : ""}</span>`,
   );
 }
-function goalList(goals, intro = false) {
+const PAST = { Juntá: "Juntaste", Gastá: "Gastaste", Ganá: "Ganaste", Traé: "Trajiste", Poné: "Pusiste", Tené: "Tuviste", Usá: "Usaste", Llegá: "Llegaste", Hacé: "Hiciste", Conseguí: "Conseguiste", Mantené: "Mantuviste" };
+const pastGoal = (label) => label.replace(/^(\S+)/, (verb) => (verb in PAST ? PAST[verb] : verb));
+function goalList(goals, intro = false, past = false) {
   return (
     '<ul class="goals">' +
     goals
       .map(
         ({ label, done }, i) =>
-          `<li>${starSvg(!intro && done, 26)}<span>${text(label)}${intro ? "<small>" + (i ? "Estrella extra" : "Objetivo del nivel") + "</small>" : ""}</span></li>`,
+          `<li>${starSvg(!intro && done, 26)}<span>${text(past && done ? pastGoal(label) : label)}${intro ? "<small>" + (i ? "Estrella extra" : "Objetivo del nivel") + "</small>" : ""}</span></li>`,
       )
       .join("") +
     "</ul>"
@@ -372,7 +395,7 @@ export function LevelWin({ title, level, goals, next = true, restart = false }) 
     : restart
       ? "Reiniciar por la tercera estrella"
       : "Ir por la tercera estrella";
-  return `<div class="rib sun"><small>Nivel ${text(level)} · ${text(title)}</small><h2>¡Superado!</h2></div>${results(goals, true)}${goalList(goals)}<button class="go wide" id="mNext">${next ? "Siguiente nivel" : "Ir a Mi zoo"}</button><button class="wide" id="mStay">${stay}</button><button class="link wide" id="mMenu">Ver el mapa</button>`;
+  return `<div class="rib sun"><small>Nivel ${text(level)} · ${text(title)}</small><h2>¡Superado!</h2></div>${results(goals, true)}${goalList(goals, false, true)}<button class="go wide" id="mNext">${next ? "Siguiente nivel" : "Ir a Mi zoo"}</button><div class="wlinks"><button class="link" id="mStay">${stay}</button><button class="link" id="mMenu">Ver el mapa</button></div>`;
 }
 export function LevelFail({ detail, ...level }) {
   return `<div class="dlg">${levelHeader(level)}<div class="hero fail"><div class="hv"><b>Te quedaste sin plata</b><span>${text(detail)}</span></div></div><div class="df"><button class="ghost" id="fMap">Ver el mapa</button><button class="go" id="fRe">Reiniciar nivel</button></div></div>`;

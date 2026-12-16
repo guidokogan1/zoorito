@@ -417,6 +417,21 @@ button.danger{background:var(--tom);color:var(--white);border-color:transparent}
 .gg em{font-style:normal;text-align:right;font-weight:600;color:var(--tx)}
 .gg.bad i b{background:var(--bad)}
 .gg.bad em{color:var(--bad)}
+.pb .counts{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}
+.wlinks{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-top:6px}
+.gact2{display:flex;gap:6px;margin-top:6px}
+.ptl{margin:0 0 4px;font-size:.9em;font-weight:600;color:var(--tx2)}
+.probs+.grp{border-top:1px solid var(--ln);margin-top:8px;padding-top:10px}
+#sheet .probs li .mini{flex:none;width:104px;min-width:104px;justify-content:center}
+.fixl{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}
+.fixl .frow{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 14px;text-align:left;justify-content:flex-start}
+.fixl .frow>svg{flex:none;color:currentColor}
+.fixl .fn{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;font-weight:600}
+.fixl .fn small{font-weight:500;font-size:.82em;color:var(--tx2)}
+.fixl .go .fn small{color:inherit;opacity:.8}
+.fixl .fc{flex:none;display:inline-flex;align-items:center;gap:4px;font-weight:700}
+.fixl .go .fc svg{color:var(--action-ink)}
+.fixl .passive{color:var(--tx2);border:1px dashed var(--ln);border-radius:12px}
 .quick{gap:6px}
 .quick button{min-height:42px}
 .quick svg,.pf svg,.fixB svg{color:currentColor}
