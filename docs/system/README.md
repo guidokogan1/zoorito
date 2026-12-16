@@ -1,6 +1,6 @@
 # Zoorito · Plan de migración al sistema de diseño y juego
 
-**Propuesta** basada sobre `955ac40`. Los nombres de módulos, contratos, comandos y controles futuros son ejemplos de diseño. No están implementados. El juego sigue funcionando con HTML, módulos ES, Three.js y un servidor estático.
+**Plan basado en `955ac40`.** Consultá la [guía de lo implementado](implemented.md) para conocer los nombres y contratos actuales. Las secciones siguientes describen el destino de la migración. El juego sigue funcionando con HTML, módulos ES, Three.js y un servidor estático.
 
 [Mapa de cobertura y entregas](coverage.md) · [Playbooks y ejemplos de uso](playbooks.md)
 

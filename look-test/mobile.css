@@ -14,12 +14,9 @@
 /* Mismo criterio que PHONE en index.html, incluido el teléfono apaisado. */
 @media (max-width: 760px), (max-width: 960px) and (pointer: coarse) {
   :root {
-    --tap: 44px;
-    --gap: 8px;
     --edge: max(var(--gap), env(safe-area-inset-bottom));
     --left: max(var(--gap), env(safe-area-inset-left));
     --right: max(var(--gap), env(safe-area-inset-right));
-    --sheet-radius: 18px;
   }
   button { min-height: var(--tap); border-radius: 11px; touch-action: manipulation; }
   .go, .danger { font-size: 1em; font-weight: 700; }

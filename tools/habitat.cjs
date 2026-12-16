@@ -18,7 +18,7 @@ async function main() {
         if (!ok) throw Error(message);
       };
       const { Group } = await import("three");
-      const { dress, landmarkAt, revealAnimals } = await import("./habitat.js");
+      const { props, dress, landmarkAt, revealAnimals } = await import("./habitat.js");
       const group = new Group();
       const world = {
         at: (c, r) => [2 * c, 2 * r],
@@ -26,6 +26,22 @@ async function main() {
         height: () => 0.24,
         busy: () => false,
       };
+      const { createCareView } = await import("./care-view.js");
+      const { care } = await import("./content/care.js");
+      const view = createCareView({ ...world, factories: props });
+      for (const t of Object.keys(care)) {
+        const preview = view({ c: 2, r: 1, t });
+        const placed = view({ c: 2, r: 1, t });
+        check(
+          preview !== placed && preview.isMesh && preview.geometry === placed.geometry,
+          t + " necesita dos instancias",
+        );
+        check(
+          preview.position.equals(placed.position) && preview.rotation.equals(placed.rotation),
+          t + " cambió al confirmar",
+        );
+        check(placed.position.y === world.height(), t + " no respeta el terreno");
+      }
       const draw = (biome, w, h, busy = world.busy) => {
         const e = { id: 1, c0: 0, r0: 0, w, h };
         dress(group, [{ e, biome }], { ...world, busy });

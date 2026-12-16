@@ -10,6 +10,7 @@ Con Python 3 instalado, ejecutá desde la raíz del repo
 python3 -m http.server 3000 --directory look-test --bind 127.0.0.1
 ```
 
+- [Probar el sistema de diseño](http://127.0.0.1:3000/system.html) · [Guía de edición y pruebas](docs/system/implemented.md)
 - [Jugar](http://127.0.0.1:3000/)
 - [Recorrer un zoo de muestra](http://127.0.0.1:3000/?demo) con cuatro corrales y doce animales. Los cambios de esta demo se pierden al recargar y tu partida queda intacta.
 - [Abrir el laboratorio con la vaca](http://127.0.0.1:3000/gen.html#vaca)
@@ -49,6 +50,8 @@ node tools/sprites.cjs
 node tools/smoke.cjs
 node tools/mobile.cjs
 node tools/habitat.cjs
+node tools/tokens.mjs --check
+node tools/system.cjs
 ```
 
 El primer script renderiza miniaturas transparentes desde los modelos 3D y genera las variantes de pelaje definidas en `coats.js`. Si modificás los modelos, los materiales o las texturas, incluí también los cambios de `look-test/sprites/` y `look-test/coats/`. El segundo script prueba el laboratorio, los corrales, el primer nivel y el aislamiento del guardado en la demo con un perfil temporal de Chromium. El tercero reproduce los gestos del tutorial y verifica la navegación al cambiar de tamaño. El cuarto comprueba la distribución de los ocho biomas y la visibilidad de los animales. Las mediciones y los criterios para sumar controles están en la [auditoría móvil](docs/mobile.md).

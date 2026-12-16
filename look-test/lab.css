@@ -1,11 +1,6 @@
 * {
   box-sizing: border-box;
 }
-:root {
-  --forest: #142f29;
-  --honey: #ffd264;
-  --ivory: #fff8e6;
-}
 body {
   margin: 0;
   background: var(--forest);

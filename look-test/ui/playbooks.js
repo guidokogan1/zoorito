@@ -1,0 +1,137 @@
+import { care } from "../content/care.js";
+import { iconNames } from "./icons.js";
+const tone = { primary: "Principal", secondary: "Secundario", danger: "Peligro" };
+const sizes = { regular: "Normal", compact: "Compacto" };
+const icons = Object.fromEntries(iconNames.map((k) => [k, k]));
+const names = Object.fromEntries(Object.entries(care).map(([id, o]) => [id, o.name]));
+const actions = { tone, size: sizes, disabled: false };
+const series = { label: "Saldo por turno", values: "15, 23, 18, -6, 8, 19, 29, 25, 38" };
+/**
+ * Las listas se muestran como selectores. El primer valor es el predeterminado
+ * salvo que la ficha lo cambie en defaults.
+ * @typedef {string|number|boolean|Record<string,string>} Control
+ * @type {Record<string,{group:string,title:string,icon:string,desc:string,
+ * fields:Record<string,Control>,defaults?:Record<string,string>,guide:string,check:string}>}
+ */
+export const pages = {
+  corral: {
+    group: "Juego",
+    title: "Cuidado del corral",
+    icon: "caballo",
+    desc: "Elegí un objeto y tocá una baldosa para probar la compra.",
+    fields: { item: names, money: 180 },
+    guide:
+      "La vista previa consulta el terreno. Al confirmar, placeCare vuelve a validar la casilla y el saldo antes de cobrar. El corral de prueba usa datos aislados y sprites 2D.",
+    check: "Probá el agua, el árbol y un saldo insuficiente. Cambiar el saldo reinicia la prueba.",
+  },
+  barra: {
+    group: "Juego",
+    title: "Confirmación",
+    icon: "okw",
+    desc: "Una decisión por vez, con el costo a la vista.",
+    fields: { label: "Bebedero · " + care.agua.price, valid: true, remove: false },
+    guide:
+      "Usá PlacementBar al elegir una posición en el mapa. Conectá onCancel y onConfirm al controlador y llamá a update al cambiar la selección.",
+    check: "Con una posición inválida se puede cancelar. Quitar cambia el texto y el color de confirmación.",
+  },
+  boton: {
+    defaults: { icon: "caballo" },
+    group: "Controles",
+    title: "Botón",
+    icon: "plus",
+    desc: "Una acción con texto y un ícono opcional.",
+    fields: { label: "Traer animales", icon: { "": "Sin ícono", ...icons }, ...actions },
+    guide:
+      "Usá un verbo corto y reservá el tono principal para el siguiente paso. El botón compacto conserva el área táctil en dispositivos de puntero grueso.",
+    check:
+      "Probá teclado, texto largo y el estado deshabilitado. El callback onClick recibe el evento nativo.",
+  },
+  icono: {
+    defaults: { icon: "undo" },
+    group: "Controles",
+    title: "Botón de ícono",
+    icon: "undo",
+    desc: "Acciones conocidas en espacios reducidos.",
+    fields: { label: "Deshacer", icon: icons, ...actions },
+    guide:
+      "Usá IconButton cuando el símbolo tenga un significado claro. La etiqueta da nombre al control para lectores de pantalla.",
+    check: "Verificá el nombre accesible y el foco. Evitá depender de un tooltip en pantallas táctiles.",
+  },
+  grupo: {
+    group: "Controles",
+    title: "Grupo de botones",
+    icon: "gear",
+    desc: "Varias acciones relacionadas en una fila adaptable.",
+    fields: { size: { compact: "Compacto", regular: "Normal" }, disabled: false },
+    guide:
+      "ButtonGroup agrupa acciones independientes. Cada entrada tiene un id estable y acepta las propiedades de Button. onSelect recibe el id y el evento.",
+    check: "Probá que cada acción tenga su propio foco y que el grupo se adapte al ancho disponible.",
+  },
+  precio: {
+    group: "Controles",
+    title: "Precio",
+    icon: "coin",
+    desc: "El importe que aparece en el catálogo de construcción.",
+    fields: { amount: care.agua.price, from: false, perUnit: false },
+    guide:
+      "Usá from para un mínimo y perUnit para el valor de cada tramo. El monto llega desde el catálogo y se formatea en español de Argentina.",
+    check: "Comprobá cómo se ven cero, miles y los calificadores con texto grande.",
+  },
+  barras: {
+    group: "Gráficos",
+    title: "Barras",
+    icon: "precio",
+    desc: "Compará importes por turno, incluidas las pérdidas.",
+    fields: series,
+    guide:
+      "BarChart ancla las barras en cero. Pasá números en orden cronológico y explicá la unidad con label.",
+    check: "Probá números negativos, todos ceros y una serie vacía. El nombre accesible incluye los valores.",
+  },
+  linea: {
+    group: "Gráficos",
+    title: "Tendencia",
+    icon: "fama",
+    desc: "El mismo gráfico que resume la caja del zoo.",
+    fields: series,
+    guide:
+      "Sparkline escala la línea entre el mínimo y el máximo. Usalo para mostrar la evolución de una sola métrica.",
+    check: "Una muestra se ve como punto. Una serie constante queda centrada.",
+  },
+  iconos: {
+    group: "Fundamentos",
+    title: "Íconos",
+    icon: "star",
+    desc: iconNames.length + " símbolos del juego. Tocá uno para ver cómo se usa.",
+    fields: { search: "", pixels: { 24: "24 px", 32: "32 px", 44: "44 px" } },
+    guide:
+      "Usá el ID del registro en la prop icon. El SVG suelto es decorativo y necesita texto asociado si transmite información.",
+    check: "Revisá el contraste y la escala. Los nombres desconocidos no generan HTML.",
+  },
+  tokens: {
+    group: "Fundamentos",
+    title: "Tokens",
+    icon: "gear",
+    desc: "Variables compartidas del tema de Zoorito.",
+    fields: { search: "" },
+    guide:
+      "Elegí una variable por su función. Cambiá el valor en ui/tokens.js, ejecutá node tools/tokens.mjs y revisá tanto el juego como el catálogo.",
+    check: "Tocá un valor para obtener su referencia CSS. Los alias muestran su valor resuelto.",
+  },
+};
+export const labels = {
+  amount: "Importe",
+  from: "Desde",
+  perUnit: "Por unidad",
+  item: "Objeto",
+  money: "Saldo inicial",
+  label: "Etiqueta",
+  icon: "Ícono",
+  size: "Tamaño",
+  tone: "Estilo",
+  disabled: "Deshabilitado",
+  values: "Valores separados por coma",
+  valid: "Posición válida",
+  remove: "Quitar",
+  pixels: "Tamaño",
+  search: "Buscar",
+};

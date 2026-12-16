@@ -2,7 +2,7 @@
 
 [Volver al plan](README.md) · [Cobertura](coverage.md)
 
-Contratos propuestos para orientar la implementación. Los ejemplos ilustran la API objetivo. Cada pieza tendrá su propia ficha junto al código y una página generada en el catálogo.
+Las fichas interactivas disponibles se describen en la [guía de edición](implemented.md). El resto de este documento contiene contratos propuestos. Los ejemplos ilustran la API objetivo. Cada pieza tendrá su propia ficha junto al código y una página generada en el catálogo.
 
 ## 1. Qué contiene cada ficha
 

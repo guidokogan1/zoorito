@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sistema de diseño · Zoorito</title>
+    <link rel="icon" href="sprites/leon.webp" />
+    <link rel="stylesheet" href="fonts.css" />
+    <link rel="stylesheet" href="ui/tokens.css" />
+    <link rel="stylesheet" href="ui/components.css" />
+    <link rel="stylesheet" href="ui/catalog.css" />
+  </head>
+  <body>
+    <aside>
+      <header>
+        <img src="sprites/leon.webp" alt="" />
+        <div>Zoorito<small>Sistema de diseño</small></div>
+      </header>
+      <select id="sections" aria-label="Sección del catálogo"></select>
+      <nav aria-label="Catálogo"></nav>
+      <a class="game" href="./">Abrir el juego</a>
+    </aside>
+    <main>
+      <div id="crumb"></div>
+      <h1></h1>
+      <p id="intro"></p>
+      <section class="work">
+        <div class="preview">
+          <div class="strip"><strong>Vista previa</strong><button id="reset">↺ Restablecer</button></div>
+          <div id="stage"></div>
+        </div>
+        <div class="settings">
+          <strong>Propiedades</strong>
+          <div id="controls"></div>
+          <output aria-live="polite"></output>
+        </div>
+      </section>
+      <section class="detail">
+        <div>
+          <h2>Guía de uso</h2>
+          <p id="guide"></p>
+          <p id="check"></p>
+        </div>
+        <div class="example">
+          <div class="strip"><strong>Ejemplo</strong><button id="copy">Copiar</button></div>
+          <pre><code></code></pre>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="ui/catalog.js"></script>
+  </body>
+</html>
