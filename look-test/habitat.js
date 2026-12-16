@@ -633,7 +633,7 @@ export function worldUV(mat, size) {
   mat.customProgramCacheKey = () => "worlduv" + size;
   return mat;
 }
-const pathMat = worldUV(new THREE.MeshLambertMaterial({ map: surface("path") }), 2);
+const pathMat = worldUV(new THREE.MeshLambertMaterial({ color: "#e8dfd0", map: surface("path") }), 2);
 
 // A single, shared plane grounds animals even when sun shadows are off.
 const shadowShape = new THREE.PlaneGeometry(1, 1);

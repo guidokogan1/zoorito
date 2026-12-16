@@ -916,7 +916,7 @@ import {ager,babyStage} from './ager.js';
 const $=id=>document.getElementById(id);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;
 $('c').appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 scene.background=new THREE.Color('#a9d3e8');scene.fog=new THREE.Fog(scene.background.clone(),146,232);
@@ -1022,7 +1022,7 @@ else if(k==='madera'){for(let j=0;j<6;j++){x.fillStyle='rgb('+Math.floor(R(225,2
 else{for(let i=0;i<500;i++){const v=Math.floor(R(215,245));x.fillStyle='rgb('+v+','+v+','+v+')';x.beginPath();x.arc(R(0,128),R(0,128),R(.8,2.2),0,7);x.fill();}}
 const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;};
 const pathMs={};for(const [k,v] of Object.entries(PATHS)){const m=new THREE.InstancedMesh(new THREE.BoxGeometry(T,.12,T),habitat.worldUV(new THREE.MeshLambertMaterial({color:k==='piedra'?'#bfc4bd':v.c,map:k==='piedra'?habitat.surface('path'):pathTex(k)}),T),MAXT+2*(36+26));m.frustumCulled=false;m.receiveShadow=true;m.count=0;scene.add(m);pathMs[k]=m;}
-const ringM=new THREE.InstancedMesh(new THREE.BoxGeometry(T,.12,T),habitat.worldUV(new THREE.MeshLambertMaterial({map:habitat.surface('path')}),T),2*(36+26)+8);ringM.count=0;ringM.receiveShadow=true;ringM.frustumCulled=false;scene.add(ringM);
+const ringM=new THREE.InstancedMesh(new THREE.BoxGeometry(T,.12,T),habitat.worldUV(new THREE.MeshLambertMaterial({color:'#e8dfd0',map:habitat.surface('path')}),T),2*(36+26)+8);ringM.count=0;ringM.receiveShadow=true;ringM.frustumCulled=false;scene.add(ringM);
 const curbM=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.16,1),new THREE.MeshLambertMaterial({color:'#c8b58f'}),MAXT*2);curbM.count=0;curbM.receiveShadow=true;curbM.frustumCulled=false;scene.add(curbM);
 const hover=new THREE.Mesh(new THREE.BoxGeometry(T,.08,T),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.35,depthWrite:false}));hover.visible=false;scene.add(hover);
 
