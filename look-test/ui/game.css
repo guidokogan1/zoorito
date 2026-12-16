@@ -223,7 +223,8 @@ body.tooling .bl,body.tooling .br{display:none}
 .row>.br{grid-column:3;grid-row:1}
 .deck{position:fixed;left:max(14px,env(safe-area-inset-left));top:44%;transform:translateY(-50%);z-index:2;display:none;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none}
 .deck>*{pointer-events:auto}
-body.free .deck{display:flex}
+body.free .deck,body.autocards .deck{display:flex}
+body.autocards .deckB{display:none}
 body.tooling .deck,body.photoing .deck{display:none}
 .deckB{flex-direction:column;gap:3px;width:66px;min-height:0;height:auto;padding:0;border:0;background:none;box-shadow:none}
 .deckB:active{transform:none;box-shadow:none}

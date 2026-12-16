@@ -591,10 +591,10 @@ export function garden(hx, hz) {
         m.block(
           i % 2 > 1 ? "#b8946b" : "#ccab7e",
           x,
-          0.062,
+          0.035,
           z,
           horizontal ? 1.176 : 0.221,
-          0.14,
+          0.13,
           horizontal ? 0.221 : 1.176,
         );
       }
@@ -606,17 +606,34 @@ export function pathStrip(a, b, w, y) {
   const dx = b[0] - a[0],
     dz = b[1] - a[1],
     len = Math.hypot(dx, dz) + w;
-  const g = new THREE.PlaneGeometry(w, len),
-    uv = g.attributes.uv;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i), (uv.getY(i) * len) / w);
-  const m = new THREE.Mesh(g, pathMat);
+  const g = new THREE.PlaneGeometry(w, len);
+    const m = new THREE.Mesh(g, pathMat);
   m.rotation.x = -Math.PI / 2;
   m.rotation.z = -Math.atan2(dx, dz);
   m.position.set((a[0] + b[0]) / 2, y, (a[1] + b[1]) / 2);
   m.receiveShadow = true;
   return m;
 }
-const pathMat = new THREE.MeshLambertMaterial({ map: surface("path") });
+export function worldUV(mat, size) {
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace(
+      "#include <project_vertex>",
+      `#include <project_vertex>
+      vec4 wuvP = vec4(transformed, 1.0);
+      vec3 wuvN = objectNormal;
+      #ifdef USE_INSTANCING
+      wuvP = instanceMatrix * wuvP;
+      wuvN = mat3(instanceMatrix) * wuvN;
+      #endif
+      wuvP = modelMatrix * wuvP;
+      wuvN = normalize(mat3(modelMatrix) * wuvN);
+      vMapUv = (abs(wuvN.y) > 0.5 ? wuvP.xz : vec2(wuvP.x + wuvP.z, wuvP.y)) / ${size.toFixed(3)};`,
+    );
+  };
+  mat.customProgramCacheKey = () => "worlduv" + size;
+  return mat;
+}
+const pathMat = worldUV(new THREE.MeshLambertMaterial({ color: "#e8dfd0", map: surface("path") }), 2);
 
 // A single, shared plane grounds animals even when sun shadows are off.
 const shadowShape = new THREE.PlaneGeometry(1, 1);
