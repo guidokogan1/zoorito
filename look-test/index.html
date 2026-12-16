@@ -919,6 +919,17 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;
 $('c').appendChild(renderer.domElement);
 const scene=new THREE.Scene();
+let gradeTex=new THREE.FramebufferTexture(1,1);const gradeAt=new THREE.Vector2();
+const gradeU={tDiffuse:{value:gradeTex},sat:{value:1},contrast:{value:1},tint:{value:new THREE.Color(1,1,1)},lift:{value:new THREE.Color(0,0,0)}};
+const gradeScene=new THREE.Scene(),gradeCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+gradeScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:gradeU,depthTest:false,depthWrite:false,toneMapped:false,
+vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+fragmentShader:`uniform sampler2D tDiffuse;uniform float sat,contrast;uniform vec3 tint,lift;varying vec2 vUv;
+void main(){vec4 t=texture2D(tDiffuse,vUv);vec3 c=t.rgb;float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,sat);c=max((c-.5)*contrast+.5,0.);c=c*tint+lift*(1.-smoothstep(0.,.5,l));gl_FragColor=vec4(c,1.);}`})));
+const gradeSz=new THREE.Vector2();
+const GRADE={dia:{sat:1.06,contrast:1.04,tint:[1.02,1,.97],lift:[0,.004,.014]},calor:{sat:1.04,contrast:1.03,tint:[1.06,1,.9],lift:[.012,.004,0]},tarde:{sat:1.1,contrast:1.05,tint:[1.06,.98,.9],lift:[.012,0,.02]},noche:{sat:.86,contrast:1.06,tint:[.92,.96,1.1],lift:[0,.006,.024]},lluvia:{sat:.8,contrast:.96,tint:[.97,1,1.04],lift:[0,.004,.01]}};
+const setGrade=k=>{const G=GRADE[k]||GRADE.dia;gradeU.sat.value=G.sat;gradeU.contrast.value=G.contrast;gradeU.tint.value.setRGB(...G.tint);gradeU.lift.value.setRGB(...G.lift);};
+const renderFrame=()=>{renderer.render(scene,cam);renderer.getDrawingBufferSize(gradeSz);if(gradeTex.image.width!==gradeSz.x||gradeTex.image.height!==gradeSz.y){gradeTex.dispose();gradeTex=new THREE.FramebufferTexture(gradeSz.x,gradeSz.y);gradeU.tDiffuse.value=gradeTex;}renderer.copyFramebufferToTexture(gradeAt,gradeTex);const ac=renderer.autoClear;renderer.autoClear=false;renderer.render(gradeScene,gradeCam);renderer.autoClear=ac;};
 scene.background=new THREE.Color('#a9d3e8');scene.fog=new THREE.Fog(scene.background.clone(),146,232);
 const cam=new THREE.OrthographicCamera(-1,1,1,-1,-400,600);
 const target=new THREE.Vector3();
@@ -1835,13 +1846,13 @@ bindDlg();};
 const showZoo=showMoney;
 const LIGHT={lluvia:{bg:'#9fb0b8',sun:'#dfe4e6',si:1.05,hi:.95,hg:'#4a5b48',hs:'#e3e9ec',pos:[50,80,25],lamp:.5,n:'Lluvia'},dia:{bg:'#a9d3e8',sun:'#fff1d2',si:2.32,hi:1.45,hg:'#b09a70',hs:'#fffcf2',pos:[52,74,-28],lamp:.15,n:'Día'},tarde:{bg:'#f2c08a',sun:'#ffb36b',si:2.3,hi:.85,hg:'#5a4a38',hs:'#ffd7a8',pos:[70,30,-10],lamp:.6,n:'Atardecer'},noche:{bg:'#1d2a44',sun:'#8fa8ff',si:.45,hi:.45,hg:'#1a2230',hs:'#6f86c0',pos:[-40,60,30],lamp:1.6,n:'Noche'}};
 let lightNow='dia';const lampLights=[];
-const setLight=k=>{lightNow=k;const Lt=LIGHT[k==='dia'&&wxNow()==='calor'?'dia':k];const bg=k==='dia'&&wxNow()==='calor'?'#f1d9a6':Lt.bg;scene.background.set(bg);scene.fog.color.copy(scene.background);sun.color.set(k==='dia'&&wxNow()==='calor'?'#ffd79a':Lt.sun);sun.intensity=k==='dia'&&wxNow()==='calor'?2.5:Lt.si;SUN_OFF.set(...Lt.pos);bounce.intensity=Lt.hi*.41;hemi.intensity=Lt.hi;hemi.color.set(Lt.hs);hemi.groundColor.set(Lt.hg);pm.bulb.emissiveIntensity=Lt.lamp;
+const setLight=k=>{lightNow=k;const Lt=LIGHT[k==='dia'&&wxNow()==='calor'?'dia':k];const bg=k==='dia'&&wxNow()==='calor'?'#f1d9a6':Lt.bg;scene.background.set(bg);scene.fog.color.copy(scene.background);sun.color.set(k==='dia'&&wxNow()==='calor'?'#ffd79a':Lt.sun);sun.intensity=k==='dia'&&wxNow()==='calor'?2.5:Lt.si;SUN_OFF.set(...Lt.pos);setGrade(k==='dia'&&wxNow()==='calor'?'calor':k);bounce.intensity=Lt.hi*.41;hemi.intensity=Lt.hi;hemi.color.set(Lt.hs);hemi.groundColor.set(Lt.hg);pm.bulb.emissiveIntensity=Lt.lamp;
 lampLights.forEach(l=>scene.remove(l));lampLights.length=0;if(k==='noche'){const lamps=(S.deco||[]).filter(d=>d.t==='farol').slice(0,8);for(const d of lamps){const [x,z]=tw(d.c,d.r);const pl=new THREE.PointLight('#ffcf7a',30,14,1.6);pl.position.set(x,4.6,z);scene.add(pl);lampLights.push(pl);}}};
 const enterPhoto=()=>{setTool(null);openGroup=null;closeSheet();renderTray();document.body.classList.add('photoing');$('pMode').textContent=LIGHT[lightNow==='dia'?'tarde':lightNow==='tarde'?'noche':'dia'].n;};
 const exitPhoto=()=>{document.body.classList.remove('photoing');setLight(baseLight());};
 $('pMode').onclick=()=>{sClick();setLight(lightNow==='dia'?'tarde':lightNow==='tarde'?'noche':'dia');$('pMode').textContent=LIGHT[lightNow==='dia'?'tarde':lightNow==='tarde'?'noche':'dia'].n;};
 $('pOut').onclick=()=>{sClick();exitPhoto();};
-$('pShot').onclick=()=>{if(evOn('influencer'))setTimeout(()=>endEv(true),500);tone(1200,.05,'square',.05);renderer.render(scene,cam);const url=renderer.domElement.toDataURL('image/jpeg',.9);showModal('<div class="rib sun"><h2>¡Qué lindo te quedó!</h2></div><img class="snap" alt="Foto de tu zoo" src="'+url+'"><p class="small">En el celular también podés mantener apretada la foto.</p><button class="go wide" id="zDl">Descargar</button><button class="wide" id="zB">Volver a la foto</button>');$('zB').onclick=hideModal;$('zDl').onclick=()=>saveShot(url);};
+$('pShot').onclick=()=>{if(evOn('influencer'))setTimeout(()=>endEv(true),500);tone(1200,.05,'square',.05);renderFrame();const url=renderer.domElement.toDataURL('image/jpeg',.9);showModal('<div class="rib sun"><h2>¡Qué lindo te quedó!</h2></div><img class="snap" alt="Foto de tu zoo" src="'+url+'"><p class="small">En el celular también podés mantener apretada la foto.</p><button class="go wide" id="zDl">Descargar</button><button class="wide" id="zB">Volver a la foto</button>');$('zB').onclick=hideModal;$('zDl').onclick=()=>saveShot(url);};
 let dlApi=null;if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dlApi=d;}).catch(()=>{});
 async function saveShot(url){const b=$('zDl');try{if(dlApi){const blob=await (await fetch(url)).blob();await dlApi.save({filename:'mi-zoo.jpg',data:blob});b.textContent='¡Guardada!';return;}if(window.claude){b.textContent='Mantené apretada la foto para guardarla';return;}const a=document.createElement('a');a.download='mi-zoo.jpg';a.href=url;document.body.appendChild(a);a.click();a.remove();}catch(e){b.textContent='No se pudo guardar, mantené apretada la foto';}}
 $('fotoB').onclick=()=>{sClick();enterPhoto();};
@@ -2300,7 +2311,7 @@ if(S){
  placeBubbles(speed?dt:0);
  accS+=dt;if(accS>5){accS=0;saveS();}
 }
-if(!hubOpen){habitat.revealAnimals(dressG,beasts,az,careSlots.count>0);placeTags();placeFx();fitShadow();renderer.render(scene,cam);}requestAnimationFrame(tick);};
+if(!hubOpen){habitat.revealAnimals(dressG,beasts,az,careSlots.count>0);placeTags();placeFx();fitShadow();renderFrame();}requestAnimationFrame(tick);};
 let lastCoach='';const renderCoachLite=()=>{const i=nextGoal();const h=i>=0&&L.goals[i].budget?'Nivel superado. Volvé a jugar para ganar la estrella de presupuesto.':i>=0?'Estrella extra: <b>'+L.goals[i].t.toLowerCase()+'</b>'+(L.goals[i].prog?' ('+L.goals[i].prog(S)+')':'')+'. Con <b>3×</b>, arriba a la derecha, va más rápido.':'¡Tres estrellas! Abrí el <b>Mapa de niveles</b> para seguir.';if(h!==lastCoach){lastCoach=h;coachEl.innerHTML=h;coachEl.style.display='block';}};
 if(store.get('big',false))document.documentElement.classList.add('bigtext');
 addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.style.display==='grid'){const x=box.querySelector('.x,.dx');if(x){x.click();return;}}if(hubOpen){if(e.key==='Escape'&&S&&modal.style.display!=='grid')hideHub();return;}if(!document.body.classList.contains('photoing')&&modal.style.display!=='grid'&&!e.metaKey&&!e.ctrlKey&&(e.key==='q'||e.key==='Q'||e.key==='e'||e.key==='E')){azGoal+=(e.key==='q'||e.key==='Q'?1:-1)*Math.PI/2;return;}if(!document.body.classList.contains('photoing')&&modal.style.display!=='grid'&&!e.metaKey&&!e.ctrlKey){if(e.key==='b'||e.key==='B'){openGroup==='cat'?closeCat():openCat();return;}if(e.key==='f'||e.key==='F'){enterPhoto();return;}}if(e.key==='Escape'&&document.body.classList.contains('photoing')){exitPhoto();return;}if(e.key==='Escape'){if(pend){hidePend();hover.visible=false;return;}if(tool&&openGroup==='cat'){setTool(null);renderTray();}else if(tool||openGroup){setTool(null);openGroup=null;catEnc=null;renderTray();}else if(openEnc)closeSheet();}});
