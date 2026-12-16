@@ -20,7 +20,7 @@ Usá un navegador con WebGL. El sitio se sirve por HTTP porque carga módulos y 
 
 ## Playground
 
-Abrí [la galería](http://127.0.0.1:3000/system.html) y elegí una ficha. Podés modificar propiedades, comparar estados y copiar un enlace a tu variante. Para empezar, probá [el corral con distintos saldos](http://127.0.0.1:3000/system.html#corral/comparar) o [la pausa a 3×](http://127.0.0.1:3000/system.html#velocidad/reanudar). El catálogo usa ejemplos aislados y los componentes reales. Ejecutá `node tools/stories.cjs` para recorrer todos los casos en Chromium a 320, 390 y 1280 px.
+Abrí [el playground](http://127.0.0.1:3000/system.html) y buscá una ficha por nombre, caso o categoría. En [Pantallas del juego](http://127.0.0.1:3000/system.html#pantallas), cada captura abre una demo jugable con almacenamiento en memoria. Podés modificar propiedades, comparar estados y copiar un enlace a tu variante. Para empezar, probá [el corral con distintos saldos](http://127.0.0.1:3000/system.html#corral/comparar) o [la pausa a 3×](http://127.0.0.1:3000/system.html#velocidad/reanudar). El catálogo usa ejemplos aislados y los componentes reales. Ejecutá `node tools/stories.cjs` para recorrer todos los casos en Chromium a 320, 390 y 1280 px.
 
 ## Laboratorio
 
@@ -57,6 +57,8 @@ node tools/habitat.cjs
 node tools/tokens.mjs --check
 node tools/system.cjs
 node tools/stories.cjs
+node tools/screens.cjs
+node tools/labs.cjs
 ```
 
 El primer script renderiza miniaturas transparentes desde los modelos 3D y genera las variantes de pelaje definidas en `coats.js`. Si modificás los modelos, los materiales o las texturas, incluí también los cambios de `look-test/sprites/` y `look-test/coats/`. El segundo script prueba el laboratorio, los corrales, el primer nivel y el aislamiento del guardado en la demo con un perfil temporal de Chromium. El tercero reproduce los gestos del tutorial y verifica la navegación al cambiar de tamaño. El cuarto comprueba la distribución de los ocho biomas y la visibilidad de los animales. Las mediciones y los criterios para sumar controles están en la [auditoría móvil](docs/mobile.md).

@@ -19,13 +19,19 @@ Abrí [el playground](http://127.0.0.1:3000/system.html). La vista general muest
 
 La ruta `system.html#ficha/caso` abre una historia. `system.html#ficha/comparar` muestra las variantes de esa ficha. Las propiedades numéricas, booleanas, de texto y de lista se reconstruyen desde los controles de la ficha. El código copiable usa rutas relativas a `look-test/`.
 
+## Pantallas y laboratorios
+
+[Explorá las pantallas completas](http://127.0.0.1:3000/system.html#pantallas). El filtro por categoría separa parque, gestión, construcción y progreso. Abrí una captura para probar los controles reales de la pantalla. Las rutas usan `?demo&pantallas#ruta` y solo se habilitan en la demo en memoria. Las acciones simuladas del catálogo son independientes de las acciones en el juego.
+
+Los visores de [especies](http://127.0.0.1:3000/system.html#especie), [corrales](http://127.0.0.1:3000/system.html#corrales) y [objetos](http://127.0.0.1:3000/system.html#objeto) usan miniaturas para comparar sin cargar decenas de escenas WebGL. **Ver en 3D** monta el visor solicitado. Cerrar el diálogo retira el visor. El laboratorio de corrales acepta las especies de generación procedural. El visor de especies incluye también las importadas.
+
 ## Dónde editar
 
 Las rutas de esta tabla son relativas a `look-test/`. La página de prueba carga las piezas del juego y sus propios datos de ejemplo. El juego nunca importa el catálogo.
 
 | Ficha | Origen | Uso en esta entrega |
 |---|---|---|
-| [Tokens](http://127.0.0.1:3000/system.html#tokens) | `ui/tokens.js` | Tema base del juego, colores del laboratorio, tamaños táctiles y catálogo |
+| [Tokens](http://127.0.0.1:3000/system.html#tokens) | `ui/tokens.js` y `ui/palette.js` | Tema base del juego, colores del laboratorio, tamaños táctiles y catálogo |
 | [Íconos](http://127.0.0.1:3000/system.html#iconos) | `ui/icons.js` | Registro compartido. Conservá los ID de los dibujos de 24 y 512 unidades. La variante de 512 tiene prioridad |
 | [Button](http://127.0.0.1:3000/system.html#boton) y [IconButton](http://127.0.0.1:3000/system.html#icono) | `ui/components.js` y `ui/components.css` | Guía del nivel, deshacer, acciones para resolver necesidades y confirmación |
 | [ButtonGroup](http://127.0.0.1:3000/system.html#grupo) | Mismos módulos | Disponible para adopción. Admite acciones independientes y un callback por ID |
@@ -34,6 +40,12 @@ Las rutas de esta tabla son relativas a `look-test/`. La página de prueba carga
 | [Sparkline](http://127.0.0.1:3000/system.html#linea) y [BarChart](http://127.0.0.1:3000/system.html#barras) | Mismos módulos | La línea se usa en Plata. Las barras están disponibles en el catálogo. Ambos aceptan una serie y una etiqueta |
 | [SpeedControl](http://127.0.0.1:3000/system.html#velocidad/reanudar) | `ui/components.js` y `ui/components.css` | Pausa y velocidad del HUD. El juego conserva el reloj y recibe los cambios por `onChange` |
 | [Corral de prueba](http://127.0.0.1:3000/system.html#corral) | `content/care.js`, `content/economy.js`, `care-view.js` | Precio, compra, ubicación y consumo de objetos. La maqueta 2D usa las reglas de compra. Los modelos 3D se prueban en el juego y con `tools/habitat.cjs` |
+| Indicadores, objetivo, guía y aviso | `ui/game.js`, `ui/game.css` | El controlador actualiza las cifras durante la partida. El aviso usa el posicionamiento del juego |
+| Navegación, menú, ajustes y confirmación | `ui/game.js`, `mobile.css` | Las plantillas comparten identificadores con los gestos y atajos del juego |
+| Compra, ánimo, necesidades y ficha del corral | `ui/game.js` | Cada control recibe valores ya calculados por la simulación |
+| Reputación, entrada, eventos, tickets y mapa | `ui/game.js` | La escena mantiene los contratos de interacción y el progreso |
+| Visores y recursos | `ui/assets.js`, `content/objects.js`, `content/rigs.js`, `species.js` | Tarjetas, recursos, identificadores y nombres |
+| Pantallas y recorridos | `ui/screens.js`, `index.html`, `screens/` | Cada entrada tiene una ruta de demo, una comprobación visible y una captura generada |
 
 ### Cambiar el tamaño de los botones compactos
 
@@ -71,7 +83,14 @@ story("vender", "Venta", "La acción de venta usa el tono de peligro.", {
 
 - En `tools/stories.cjs`, agregá las comprobaciones de comportamiento para la ficha. El recorrido toma todas las historias del registro y falla si encuentra una ficha sin prueba. Usá `tools/system.cjs` para los recorridos que combinan varias interacciones.
 
-## Verificación y trabajo pendiente
+### Agregar un patrón del juego
+
+1. Definí la plantilla en `ui/game.js`. Escapá cada texto del usuario y reservá los argumentos terminados en `Html` para fragmentos internos confiables.
+2. Usá `define` en `ui/patterns.js` para registrar controles, guía, estados y resultados esperados juntos. Cada ID de caso forma parte de un enlace.
+3. Montá la plantilla en `ui/pattern-view.js`. Cada tarjeta usa Shadow DOM para aislar los estilos y los ID. El archivo `ui/pattern-view.css` adapta el encuadre y el montaje al catálogo.
+4. Probá los cambios en `tools/stories.cjs` y en el flujo real. Para sumar una pantalla, agregá la entrada a `ui/screens.js` y la ruta de demo en `index.html`.
+
+## Verificación
 
 Con Node 22.18+ o 24 y Playwright instalado según el [README](../../README.md), mantené el servidor activo y ejecutá las pruebas desde la raíz.
 
@@ -79,11 +98,24 @@ Con Node 22.18+ o 24 y Playwright instalado según el [README](../../README.md),
 node tools/tokens.mjs --check
 node tools/system.cjs
 node tools/stories.cjs
+node tools/screens.cjs
+node tools/labs.cjs
 node tools/habitat.cjs
 node tools/mobile.cjs
 node tools/smoke.cjs
 ```
 
+Para actualizar los recursos después de cambiar una pantalla o un modelo, ejecutá desde la raíz y revisá las imágenes modificadas antes de versionarlas.
+
+```sh
+node tools/screens.cjs http://127.0.0.1:3000/ --write
+node tools/object-sprites.cjs
+```
+
+Las capturas se generan en Chromium a 390 × 760 y verifican cada destino. La simulación, las animaciones y las variantes visuales pueden producir diferencias entre capturas. Las pruebas comprueban estados y elementos visibles, sin comparación automática píxel por píxel.
+
 Para identificar usos pendientes, ejecutá `node tools/inventory.mjs`. Con `--json` obtenés archivo, línea, columna y fragmento por coincidencia. El relevamiento estático incluye definiciones, plantillas y recursos generados. Puede contar coincidencias en comentarios y omitir elementos construidos dinámicamente. No mide el porcentaje de migración.
 
-Quedan por migrar controles del HUD, menús, paneles, pantallas de progreso, estilos locales, otros dominios de simulación, materiales y herramientas de autoría. El registro de especies, la persistencia y la política de distribución de los biomas conservan su implementación actual. El próximo bloque previsto incluye los indicadores del HUD y la navegación del juego.
+## Límites actuales
+
+La galería de pantallas verifica composiciones completas. La migración de cada plantilla es gradual. Quedan fragmentos HTML y estilos locales dentro de la lógica de niveles, cartas, paneles y algunos modales. Los materiales 3D, las reglas de simulación y el guardado tienen sus propios registros. El verificador de tokens cubre los colores hexadecimales y RGB de las hojas de estilo de producto. No cubre los colores internos de texturas, SVG o materiales de Three.js.

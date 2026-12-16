@@ -1,3 +1,4 @@
+import {SpeciesChip} from "./ui/assets.js";
 import * as THREE from "three";
 import { loadCoats } from "./coats.js";
 import { rigs, preload, rigged } from "./imported.js";
@@ -257,9 +258,7 @@ function render() {
 }
 await loadCoats();
 for (const sp of ORDER) {
-  const b = document.createElement("button");
-  b.dataset.id = sp;
-  b.innerHTML = '<img alt="" src="sprites/' + sp + '.webp">' + SPEC[sp].n;
+  const b=SpeciesChip({id:sp,name:SPEC[sp].n,compact:true});
   b.onclick = () => select(sp);
   $("strip").append(b);
 }

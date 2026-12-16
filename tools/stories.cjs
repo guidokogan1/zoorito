@@ -38,6 +38,9 @@ async function verify() {
       });
       await page.goto(url.href);
       assert.equal(await page.locator(".overview article").count(), Object.keys(pages).length);
+      await page.fill("#find", "animo");
+      assert.equal(await page.locator("#collection article:visible").count(), 1);
+      await page.fill("#find", "");
       const count = await page.evaluate(async () => {
         const { stories, argsFor } = await import("./ui/stories.js");
         const { care } = await import("./content/care.js");
@@ -77,7 +80,8 @@ async function verify() {
           for (const story of cases) {
             await go(id + "/" + story.key);
             const el = document.querySelector("#stage");
-            const q = (s) => el.querySelector(s);
+            const root = el.querySelector(".pattern")?.shadowRoot ?? el;
+            const q = (s) => root.querySelector(s);
             const status = () => document.querySelector("#single output").textContent;
             const props = argsFor(id, story);
             check(document.querySelector("#expect").textContent === story.expect, "guía del caso");
@@ -183,6 +187,126 @@ async function verify() {
                   if (id === "iconos") check(q("svg").getAttribute("width") === props.pixels, "tamaño");
                 }
                 break;
+              case "recursos":
+                check(
+                  q("#money").textContent === props.moneyText &&
+                    q("#vis").textContent === String(props.visitors),
+                  "recursos",
+                );
+                q("#zooB").click();
+                check(status().includes("Plata"), "abrir caja");
+                break;
+              case "objetivo":
+                check(
+                  q("#qp").style.width === props.progress + "%" && q("#qt").textContent === props.goal,
+                  "objetivo",
+                );
+                break;
+              case "guia":
+                check(
+                  !!q(".coach .n") === props.total > 1 && q(".coach").textContent.includes(props.detail),
+                  "guía",
+                );
+                break;
+              case "aviso":
+                check(q("#toast").textContent === props.detail, "mensaje");
+                break;
+              case "navegar":
+                check(q("[data-mn=anim]").disabled === !props.animals, "bloqueo");
+                q("[data-mn=build]").click();
+                check(q("[data-mn=build]").ariaPressed === "true", "construir");
+                break;
+              case "menu":
+                check(
+                  q("h2").textContent === (props.section === "more" ? "Más" : "Resumen del zoo"),
+                  "destino",
+                );
+                q("[data-mrow]").click();
+                check(status().includes("Acción"), "navegar");
+                break;
+              case "confirmar":
+                q(".df .dx").click();
+                check(status().includes("Cancelar"), "cancelar");
+                q("#confirmAction").click();
+                check(status().includes(props.label), "confirmar");
+                break;
+              case "ajustes":
+                check(!!q("[data-new]") === props.saved, "partida guardada");
+                q("#tSnd").click();
+                check(q("#tSnd").ariaPressed === String(!props.sound), "sonido");
+                break;
+              case "interruptor":
+                q("button").click();
+                check(q("button").ariaPressed === String(!props.checked), "cambio de estado");
+                break;
+              case "catalogo":
+                check(
+                  q("button").disabled === props.locked &&
+                    q("button").classList.contains("poor") === props.poor,
+                  "estado de tarjeta",
+                );
+                q("button").click();
+                check(!!status() === !props.locked, "compra bloqueada");
+                break;
+              case "pestanas":
+                check(!!q(".dot") === props.alert && !!q(".n") === !!props.count, "estado de la ficha");
+                q("[data-st2=piso]").click();
+                check(q("[aria-selected=true]").dataset.st2 === "piso", "cambio de pestaña");
+                break;
+              case "medidor":
+                check(
+                  q(".gg b").style.width === (props.have >= props.need ? "100%" : "50%") &&
+                    !!q(".bad") === props.have < props.need,
+                  "proporción",
+                );
+                break;
+              case "necesidad":
+                check(
+                  !!q("button") === !!props.action && q("li").textContent.includes(props.detail),
+                  "necesidad",
+                );
+                break;
+              case "animo":
+                check(q("[role=img]").ariaLabel.includes(props.mood) && !!q("svg"), "gesto");
+                break;
+              case "entrada":
+                check(q("#pMinus").disabled === (props.value === 1), "límite inferior");
+                q("#pPlus").click();
+                check(q("output").textContent === "$" + (props.value + 1), "incremento");
+                break;
+              case "fama":
+                check(
+                  q(".fstars").children.length === 5 &&
+                    q(".fstars").lastElementChild.querySelector("b").style.width ===
+                      (props.value === 4.5 ? "50%" : "0%"),
+                  "fracción",
+                );
+                break;
+              case "tienda":
+                check(!!q(".short") === props.balance < props.price, "tickets");
+                break;
+              case "evento":
+                check(
+                  q(".ev").classList.contains(props.toneEvent) && q(".tm").textContent === props.time,
+                  "tiempo restante",
+                );
+                break;
+              case "nivel":
+                check(q(".node").disabled === props.locked && !!q(".cur") === props.current, "progreso");
+                break;
+              case "foto":
+                q("#pMode").click();
+                check(q("#pMode").textContent !== props.mode, "iluminación");
+                break;
+              case "corrales":
+              case "especie":
+              case "objeto":
+                check(
+                  q("img").src.endsWith("/" + (props.species || props.object) + ".webp") &&
+                    q("[data-url]").dataset.url.endsWith(props.species || props.object),
+                  "modelo vinculado",
+                );
+                break;
               default:
                 throw Error("Falta prueba para " + id);
             }
@@ -191,6 +315,29 @@ async function verify() {
         }
         return count;
       });
+      await page.goto(url.href + "#pantallas");
+      await page.waitForSelector(".screens a");
+      const { screens } = await import("../look-test/ui/screens.js");
+      const links = await page
+        .locator(".screens a")
+        .evaluateAll((items) => items.map((a) => a.getAttribute("href")));
+      assert.deepEqual(
+        links,
+        Object.keys(screens).map((id) => "./?demo&pantallas#" + id),
+      );
+      await page.evaluate(async () =>
+        Promise.all(
+          Array.from(document.querySelectorAll(".screens img"), (image) => {
+            image.loading = "eager";
+            return image.decode();
+          }),
+        ),
+      );
+      await page.selectOption("#category", "Gestión");
+      assert.equal(
+        await page.locator(".screens a:visible").count(),
+        Object.values(screens).filter(([group]) => group === "Gestión").length,
+      );
       await page.goto(url.href + "#velocidad/reanudar");
       const pause = page.locator('#stage [data-sp="0"]');
       await pause.focus();

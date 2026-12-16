@@ -45,7 +45,7 @@ header {
   gap: 23px;
   padding: max(12px, env(safe-area-inset-top)) 3vw 12px;
   font-size: 16px;
-  box-shadow: 0 2px 6px #18362655;
+  box-shadow: 0 2px 6px var(--mint-847-a33);
   z-index: 1;
 }
 .brand {
@@ -59,9 +59,9 @@ header {
   width: 32px;
 }
 header > span {
-  border-left: 1px solid #ffffff42;
+  border-left: 1px solid var(--neutral-0-a26);
   padding: 6px 0 6px 22px;
-  color: #c7dac8;
+  color: var(--grass-182);
 }
 nav {
   margin-left: auto;
@@ -83,7 +83,7 @@ main {
   position: relative;
   min-height: 0;
   overflow: hidden;
-  background: #eabb79 url(sabana.png) center 54% / cover;
+  background: var(--amber-304) url(sabana.png) center 54% / cover;
 }
 #stage {
   position: absolute;
@@ -104,8 +104,8 @@ canvas {
   top: 6%;
   color: white;
   text-shadow:
-    0 2px 6px #22341f88,
-    0 1px 24px #142f2988;
+    0 2px 6px var(--grass-837-a53),
+    0 1px 24px var(--teal-869-a53);
   pointer-events: none;
 }
 small {
@@ -130,9 +130,9 @@ h1 {
 #prev,
 #next {
   position: absolute;
-  background: #112b25f5;
-  box-shadow: 0 4px 12px #31180039;
-  border: 1px solid #ffeccc42;
+  background: var(--teal-882-a96);
+  box-shadow: 0 4px 12px var(--amber-904-a22);
+  border: 1px solid var(--amber-100-a26);
   border-radius: 15px;
 }
 #actions {
@@ -154,7 +154,7 @@ h1 {
   width: 43px;
   height: 43px;
   font-size: 24px;
-  border-radius: 12px;
+  border-radius:var(--r);
 }
 #prev,
 #next {
@@ -174,7 +174,7 @@ h1 {
   right: 3%;
 }
 footer {
-  border-top: 3px solid #fbd076;
+  border-top: 3px solid var(--amber-276);
   justify-content: center;
   min-width: 0;
 }
@@ -184,14 +184,14 @@ footer {
   gap: 6px;
   padding: 12px 14px max(12px, env(safe-area-inset-bottom));
   scrollbar-width: thin;
-  scrollbar-color: #496251 transparent;
+  scrollbar-color: var(--mint-665) transparent;
 }
 #strip button {
   flex: 0 0 clamp(84px, 5.9vw, 118px);
   padding: 3px 2px 7px;
   font-size: 12px;
   letter-spacing: -0.25px;
-  background: #214239;
+  background: var(--mint-806);
   border-radius: 11px;
 }
 #strip img {
@@ -201,7 +201,7 @@ footer {
   height: 64px;
   object-fit: contain;
   pointer-events: none;
-  filter: drop-shadow(0 2px 2px #0003);
+  filter: drop-shadow(0 2px 2px var(--neutral-1000-a20-2));
 }
 #loading {
   position: absolute;
@@ -210,13 +210,13 @@ footer {
   width: fit-content;
   background: var(--forest);
   padding: 15px;
-  border-radius: 12px;
+  border-radius:var(--r);
 }
 @media (hover: hover) {
   button:hover,
   nav a:hover,
   #strip button:hover {
-    background: #466253;
+    background: var(--mint-671);
   }
   #prev:hover,
   #next:hover {
@@ -315,7 +315,7 @@ footer {
 }
 main.meadow {
   background-image: url(pradera.png);
-  background-color: #adbd4f;
+  background-color: var(--yellow-475);
 }
 
 @media (max-width: 375px) {
@@ -344,8 +344,8 @@ main.meadow {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 44px;
-    min-width: 44px;
+    min-height:var(--tap);
+    min-width:var(--tap);
   }
   .title, #prev { left: max(10px,env(safe-area-inset-left)); }
   .zoom, #next { right: max(10px,env(safe-area-inset-right)); }

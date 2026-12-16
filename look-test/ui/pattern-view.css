@@ -1,0 +1,239 @@
+:host {
+  display: block;
+  width: 100%;
+  font: 500 var(--fs) / 1.35 var(--ui);
+  color: var(--tx);
+  color-scheme: dark;
+}
+.example-game {
+  margin: auto;
+  width: 100%;
+  max-width: 400px;
+  overflow-wrap: anywhere;
+}
+.example-game.big {
+  font-size: 18px;
+}
+.example-game :is(.bar, .modal, .coach, #toast, .photo, .ev) {
+  position: static;
+  inset: auto;
+  width: 100%;
+  display: flex;
+  transform: none;
+  opacity: 1;
+  margin: 0;
+  pointer-events: auto;
+  max-width: none;
+  height: auto;
+}
+.example-game .bar {
+  border-radius: var(--r);
+  padding: 0;
+  overflow: hidden;
+}
+.example-game .bar .tr {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.example-game .bar .res {
+  padding: 6px;
+  justify-content: center;
+}
+.example-game .bar .rv small {
+  display: block;
+}
+.example-game .bar #goal {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  padding: 10px;
+  border: none;
+}
+.example-game .qt,
+.example-game .qh {
+  max-width: 100%;
+  white-space: normal;
+}
+.example-game .coach,
+.example-game #toast {
+  display: block;
+  white-space: normal;
+  padding: 14px;
+}
+.example-game .modal {
+  background: transparent;
+  padding: 0;
+  backdrop-filter: none;
+}
+.example-game .modal .box {
+  box-shadow: none;
+  max-height: none;
+  overflow: visible;
+}
+.example-game .mnav {
+  display: flex;
+  background: var(--bgs);
+  border-radius: var(--r);
+  padding: 4px;
+}
+.example-game .mnav button {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 54px;
+  gap: 4px;
+  border: none;
+  padding: 4px 0;
+  font-size: clamp(10px, 2vw, 12px);
+  background: transparent;
+}
+.example-game .mnav button[aria-pressed="true"] {
+  background: var(--hi);
+  color: var(--acc);
+}
+.example-game .mlist {
+  display: grid;
+  gap: 4px;
+}
+.example-game .mlist button {
+  justify-content: flex-start;
+  padding: 8px;
+  gap: 8px;
+  text-align: left;
+}
+.example-game .mlist button small {
+  margin-left: auto;
+}
+:is(.interruptor, .medidor, .entrada, .fama, .pestanas, .necesidad, .tienda) {
+  background: var(--bgs);
+  padding: 14px;
+  border-radius: var(--r);
+}
+.example-game .gg {
+  grid-template-columns: minmax(45px, auto) 1fr auto;
+}
+.example-game .probs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.example-game .probs li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.example-game .shtabs {
+  padding: 0;
+  gap: 0;
+}
+.example-game .shtabs button {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 4px;
+  font-size: 13px;
+}
+.example-game .fstars,
+.example-game .stepper {
+  width: fit-content;
+  margin: auto;
+}
+.example-game .ev {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bgs);
+  padding: 12px;
+  border-radius: var(--r);
+}
+.example-game .tm {
+  margin-left: auto;
+}
+.example-game .photo .pbar {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.example-game .photo button {
+  padding: 0 8px;
+}
+.example-game .tiles {
+  display: flex;
+  justify-content: center;
+}
+.example-game .tile {
+  width: 132px;
+}
+.example-game .item {
+  min-height: 0;
+}
+.example-game .pp.short {
+  color: var(--bad);
+}
+.example-game #hub {
+  position: relative;
+  display: block;
+  height: 128px;
+  border-radius: var(--r);
+}
+.example-game .animo,
+.animo svg {
+  width: 72px;
+  display: block;
+  margin: auto;
+}
+.corrales,
+.especie,
+.objeto {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.example-game .chip,
+.example-game figure {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  padding: 8px 18px;
+  border-radius: var(--r);
+  color: var(--tx);
+  background: var(--forest);
+  height: auto;
+}
+.example-game img:not(.sprite) {
+  width: 96px;
+  height: 84px;
+  object-fit: contain;
+}
+.example-game figcaption {
+  display: grid;
+  text-align: center;
+}
+.example-game code {
+  font-size: 12px;
+  color: var(--tx2);
+}
+dialog {
+  width: min(1000px, 94vw);
+  background: var(--forest);
+  border: none;
+  border-radius: var(--r);
+  padding: 8px;
+}
+dialog::backdrop {
+  background: var(--neutral-1000-a40);
+}
+dialog iframe {
+  border: none;
+  width: 100%;
+  height: 74dvh;
+  display: block;
+  margin-top: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

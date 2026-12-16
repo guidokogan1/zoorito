@@ -3,15 +3,8 @@ import { GLTFLoader, SkeletonUtils } from "./lib/addons.js";
 import { groom, finish } from "./finish.js";
 import { ager, babyStage, STAGES } from "./ager.js";
 
-export const rigs = {
-  caballo: ["HorseH", "Caballo", "granja"],
-  burro: ["Donkey", "Burro", "granja"],
-  alpaca: ["Alpaca", "Alpaca", "montana"],
-  ciervo: ["Deer", "Ciervo", "bosque"],
-  real: ["Stag", "Ciervo real", "bosque"],
-  zorro: ["Fox", "Zorro", "bosque"],
-  lobo: ["Wolf", "Lobo", "bosque"],
-};
+import {rigs} from "./content/rigs.js"
+export {rigs}
 const AGES = {
   cria: { size: 0.57, tone: [-0.05, 0.05] },
   joven: { size: 0.8, tone: [-0.02, 0.025] },

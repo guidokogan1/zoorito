@@ -6,32 +6,25 @@
     <title>Zoorito · objetos nuevos</title>
     <link rel="stylesheet" href="fonts.css" />
     <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
-    <style>
-      html, body { margin: 0; background: #6e9c45; color: #fff9e9; font: 600 13px/1.25 "Archivo", system-ui, sans-serif; }
-      h1 { font-size: 18px; margin: 16px 20px 4px; }
-      p { margin: 0 20px 8px; color: #e7f0d8; font-weight: 500; }
-      h2 { font-size: 15px; margin: 16px 20px 8px; }
-      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 0 20px; }
-      figure { margin: 0; background: #7aa84e; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; }
-      canvas { display: block; width: 100%; aspect-ratio: 1; }
-      figcaption { flex: 1; padding: 8px; background: #25443b; }
-      figcaption span { display: block; min-height: 2.5em; }
-      figcaption code { display: block; margin-top: 4px; color: #c3d7cd; font: 500 12px ui-monospace, monospace; }
-    </style>
+    <link rel="stylesheet" href="ui/tokens.css" />
+    <link rel="stylesheet" href="ui/objetos.css" />
   </head>
   <body>
     <h1>Objetos nuevos</h1>
     <p>Modelos de habitat.props para el catálogo, a la misma escala dentro de cada grupo. El id es el que usa el juego.</p>
     <main id="out"></main>
     <script type="module">
+      import {AssetCard} from "./ui/assets.js";
       import * as THREE from "three";
       import { props } from "./habitat.js";
-      const groups = [
-        ["Cuidado · mejoras del corral", [["comidaAuto", "Comida automática"], ["bebederoGrande", "Bebedero grande"], ["puerta", "Puerta de servicio"], ["refugio", "Refugio"], ["loma", "Loma"], ["cueva", "Cueva de roca"], ["velaSombra", "Sombrilla grande"], ["madriguera", "Madriguera"], ["barro", "Revolcadero de barro"], ["pileta", "Pileta profunda"], ["aspersor", "Aspersor de niebla"], ["cuarentena", "Rincón de cuarentena"], ["comidaAlta", "Comida en altura"], ["nido", "Nido"], ["aguaFria", "Agua fría con hielo"], ["cartel", "Cartel educativo"]]],
-        ["Cuidado · juguetes", [["pelotaGrande", "Pelota grande"], ["trepar", "Tronco para trepar"], ["hamaca", "Cuerdas y hamaca"], ["rompecabezas", "Rompecabezas de comida"], ["rascador", "Poste para rascar"], ["rocasCalientes", "Rocas calientes"], ["hieloPescado", "Hielo con pescado"], ["heno", "Montón de heno"]]],
-        ["Servicios", [["tiendaRegalos", "Tienda de regalos"], ["mirador", "Mirador"], ["juegos", "Juegos para chicos"], ["cafe", "Café con mesas"], ["estacionCuidadores", "Estación de cuidadores"]]],
-        ["Decoración", [["tacho", "Tacho de basura"], ["estatua", "Estatua del zoo"], ["arco", "Arco de flores"], ["banderines", "Banderines"], ["faroColor", "Farol de colores"]]],
-      ];
+      import {groups as allGroups,objects} from "./content/objects.js";
+      const groups=allGroups.slice()
+      const key=new URLSearchParams(location.search).get("preview");
+      if (key && Object.hasOwn(props,key)) {
+
+        groups.splice(0,groups.length,["Vista del objeto",[[key,objects[key]||key]]]);
+        document.body.classList.add("single");
+      }
       const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
       renderer.setPixelRatio(Math.min(2, devicePixelRatio));
       renderer.shadowMap.enabled = true;
@@ -79,18 +72,10 @@
           scene.add(model);
           renderer.render(scene, cam);
           scene.remove(model);
-          const fig = document.createElement("figure");
           const img = document.createElement("canvas");
           img.width = img.height = size * renderer.getPixelRatio();
           img.getContext("2d").drawImage(renderer.domElement, 0, 0);
-          const cap = document.createElement("figcaption");
-          const label = document.createElement("span");
-          label.textContent = name;
-          cap.append(label);
-          const code = document.createElement("code");
-          code.textContent = id;
-          cap.append(code);
-          fig.append(img, cap);
+          const fig = AssetCard({id,name,preview:img});
           grid.append(fig);
         }
       }

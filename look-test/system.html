@@ -17,16 +17,21 @@
         <div>Zoorito<small>Sistema de diseño</small></div>
       </header>
       <select id="sections" aria-label="Sección del catálogo">
-        <option value="todo">Vista general</option>
+        <option value="todo">Vista general</option><option value="pantallas">Pantallas del juego</option>
       </select>
-      <nav aria-label="Catálogo"><a href="#todo">Vista general</a></nav>
+      <nav aria-label="Catálogo"><a href="#todo">Vista general</a><a href="#pantallas">Pantallas del juego</a></nav>
       <a class="game" href="./">Abrir el juego</a>
     </aside>
     <main>
       <div id="crumb"></div>
       <h1></h1>
       <p id="intro"></p>
-      <div id="toolbar">
+      <div id="finder" hidden>
+<input type="search" id="find" aria-label="Buscar en el catálogo" placeholder="Buscar componentes o casos…">
+<select id="category" aria-label="Filtrar por categoría"></select>
+<span role="status" id="matches"></span>
+</div>
+<div id="toolbar">
         <div id="cases" role="group" aria-label="Casos"></div>
         <button id="compare" aria-pressed="false">Comparar</button>
       </div>

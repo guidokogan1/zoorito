@@ -2,11 +2,11 @@
   box-sizing: border-box;
 }
 body {
-  --border: #dbe1d7;
-  --muted-text: #52685f;
-  --surface: #fffefa;
+  --border: var(--border-light);
+  --muted-text: var(--text-light-muted);
+  --surface: var(--canvas-light);
   color-scheme: light;
-  background: #f5f6ee;
+  background: var(--page-light);
   color: var(--forest);
   margin: 0;
   font: 500 16px/1.45 var(--ui);
@@ -70,7 +70,7 @@ a {
   gap: 12px;
   text-decoration: none;
   color: var(--tx2);
-  min-height: 44px;
+  min-height: var(--tap);
   padding: 0 14px;
   border-radius: 10px;
   font-size: 15px;
@@ -93,7 +93,7 @@ main {
 }
 #crumb {
   margin: 0;
-  color: #557263;
+  color: var(--mint-610);
 }
 h1 {
   font-size: clamp(34px, 4vw, 56px);
@@ -118,7 +118,7 @@ p {
   overflow: hidden;
   background: var(--surface);
   margin: 28px 0;
-  box-shadow: 0 6px 20px #152e2210;
+  box-shadow: 0 6px 20px var(--mint-869-a6);
 }
 .strip {
   display: flex;
@@ -132,7 +132,7 @@ p {
   background: transparent;
   font-size: 14px;
   font-weight: 600;
-  min-height: 44px;
+  min-height: var(--tap);
   padding: 0;
 }
 .strip button:hover {
@@ -163,7 +163,7 @@ select {
   color: var(--forest);
   border-radius: 10px;
   padding: 0 10px;
-  min-height: 44px;
+  min-height: var(--tap);
   width: 100%;
   font-size: 16px;
   margin-top: 6px;
@@ -173,7 +173,7 @@ label:has([type="checkbox"]) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 44px;
+  min-height: var(--tap);
 }
 input[type="checkbox"] {
   accent-color: var(--forest);
@@ -183,8 +183,8 @@ input[type="checkbox"] {
 .stage {
   min-height: 385px;
   padding: 24px;
-  background-color: #e7eee2;
-  background-image: radial-gradient(#b5c9b7 1px, transparent 1px);
+  background-color: var(--lime-90-2);
+  background-image: radial-gradient(var(--grass-251) 1px, transparent 1px);
   background-size: 16px 16px;
   display: flex;
   align-items: center;
@@ -195,7 +195,7 @@ input[type="checkbox"] {
 }
 .stage.corral {
   background:
-    linear-gradient(#fff2, #273f1633),
+    linear-gradient(var(--neutral-0-a13-2), var(--lime-833-a20)),
     url(../pradera.png) center/cover;
   min-height: 410px;
   padding: 52px 12px 12px;
@@ -228,12 +228,12 @@ input[type="checkbox"] {
   width: min(100%, 345px);
   gap: 3px;
   padding: 6px;
-  background: #52602c;
-  border: 4px solid #ffde93;
+  background: var(--lime-725);
+  border: 4px solid var(--amber-212);
   border-radius: 18px;
   box-shadow:
-    0 6px #825832,
-    0 16px 30px #25300166;
+    0 6px var(--amber-647),
+    0 16px 30px var(--yellow-904-a40);
   transform: perspective(850px) rotateX(16deg);
   margin: auto;
 }
@@ -241,11 +241,11 @@ input[type="checkbox"] {
   aspect-ratio: 1;
   border-radius: 6px;
   position: relative;
-  background: linear-gradient(155deg, #bfdb62, #93ba47);
-  box-shadow: inset 0 2px #fff5;
+  background: linear-gradient(155deg, var(--yellow-378), var(--lime-496));
+  box-shadow: inset 0 2px var(--neutral-0-a33);
 }
 .board .water {
-  background: linear-gradient(150deg, #7cd6e8, #3790ad);
+  background: linear-gradient(150deg, var(--teal-302), var(--teal-553));
 }
 .board img {
   width: 100%;
@@ -319,7 +319,7 @@ pre {
   min-height: 88px;
   background: var(--forest);
   color: var(--tx);
-  border-radius: 12px;
+  border-radius: var(--r);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -459,7 +459,7 @@ nav a span {
   border: 1px solid var(--border);
   border-radius: 22px;
   padding: 0 15px;
-  min-height: 44px;
+  min-height: var(--tap);
 }
 #cases a[aria-current="page"],
 #compare[aria-pressed="true"] {
@@ -494,7 +494,7 @@ nav a span {
   border-radius: 18px;
   border: 1px solid var(--border);
   min-width: 0;
-  box-shadow: 0 3px 6px #1c392506;
+  box-shadow: 0 3px 6px var(--mint-833-a2);
 }
 #collection article > a {
   color: var(--forest);
@@ -511,7 +511,7 @@ nav a span {
   letter-spacing: 0;
   border-radius: 16px;
   color: var(--forest);
-  background: #e6eee3;
+  background: var(--lime-88);
   padding: 4px 10px;
 }
 #collection article > a:hover {
@@ -550,7 +550,7 @@ nav a span {
   transition: box-shadow 0.16s;
 }
 #collection.overview article:is(:hover, :focus-within) {
-  box-shadow: 0 4px 18px #14332726;
+  box-shadow: 0 4px 18px var(--mint-861-a15);
   border-color: var(--hi);
 }
 #collection.overview .stage {
@@ -681,5 +681,116 @@ nav svg {
   }
   .preview .grid {
     max-height: 290px;
+  }
+}
+.pattern {
+  width: 100%;
+  min-width: 0;
+}
+.stage:is(.foto, .animo, .guia, .aviso, .objeto, .especie) {
+  background:
+    linear-gradient(var(--ln), var(--neutral-1000-a30)),
+    url(../pradera.png) center/cover;
+}
+#collection.overview .pattern {
+  max-height: 100%;
+  overflow: hidden;
+  display: grid;
+  align-items: start;
+}
+#collection.overview .stage:has(.pattern) {
+  padding: 10px;
+}
+nav {
+  max-height: calc(100dvh - 230px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+@media (min-width: 1051px) {
+  aside {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+  }
+}
+#finder {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+#finder input,
+#finder select {
+  margin: 0;
+}
+#finder input {
+  flex: 1 1 260px;
+  cursor: text;
+}
+#finder select {
+  width: auto;
+  cursor: pointer;
+}
+#matches {
+  font-size: 14px;
+  color: var(--muted-text);
+  min-width: 65px;
+}
+#collection.screens {
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+}
+.screens a {
+  display: block;
+  background: var(--surface);
+  padding: 10px 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  color: var(--forest);
+}
+.screens a:hover {
+  border-color: var(--forest);
+}
+.screens img {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  display: block;
+  margin-bottom: 12px;
+}
+.screens small {
+  color: var(--muted-text);
+}
+.screens strong,
+.screens small {
+  padding: 0 6px;
+}
+#collection.overview .stage:is(.ajustes, .menu, .confirmar) .pattern {
+  zoom: 0.58;
+  max-height: none;
+  overflow: visible;
+}
+#collection.overview .stage.objeto .pattern {
+  zoom: 0.9;
+}
+@media (max-width: 600px) {
+  #collection.screens {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .screens a {
+    font-size: 13px;
+    padding: 6px 6px 10px;
+  }
+  .screens small {
+    font-size: 12px;
+  }
+  #finder {
+    gap: 8px;
+    margin: 14px 0;
+  }
+  #finder select {
+    flex: 1;
+    min-width: 0;
   }
 }

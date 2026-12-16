@@ -1,0 +1,326 @@
+// Plantillas del juego. Los campos de texto se escapan en este límite.
+// Los argumentos terminados en Html pertenecen al compositor, nunca a campos editables.
+import { ICON, svgI } from "./icons.js";
+import { Price } from "./components.js";
+const text = (value) =>
+  String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+const percent = (value) => Math.round(Math.max(0, Math.min(1, value)) * 100);
+export function Resources({ money = "", income = "", visitors = 0, happy = "–", beauty = "" } = {}) {
+  const entries = [
+    ["zooB", "money", "plata", "Plata del zoo", "coin", money, income, ""],
+    ["visB", "vis", "vis", "Visitantes", "gente", visitors, "visitas", "kp"],
+    ["hapB", "hap", "hap", "Animales felices", "feliz", happy, "felices", "kp"],
+    ["belB", "bel", "bel", "Belleza del zoo", "flor", beauty, "belleza", "bel"],
+  ];
+  return (
+    '<div class="tr">' +
+    entries
+      .map(
+        ([id, field, tip, label, icon, value, detail, variant]) =>
+          `<button class="res ${variant}" id="${id}" aria-label="${label}" data-tipk="${tip}"><span class="rc">${svgI(icon, 22)}</span><span class="rv"><b id="${field}">${text(value)}</b><small${field === "money" ? ' id="inc"' : ""}>${text(detail)}</small></span></button>`,
+      )
+      .join("") +
+    "</div>"
+  );
+}
+export function Objective({ title = "", goal = "", progress = 0, stars = 0 } = {}) {
+  return `<button class="quest" id="goal" aria-label="Ver objetivos" data-tipk="goal"><span class="qh"><span id="qh">${text(title)}</span><span class="qs" id="qs">${[0, 1, 2].map((i) => starSvg(i < stars, 16)).join("")}</span></span><span class="qt" id="qt">${text(goal)}</span><span class="qbar"><i id="qp" style="width:${percent(progress)}%"></i></span></button>`;
+}
+export function Navigation({ active = "", animals = true } = {}) {
+  return [
+    ["build", svgI("recinto", 26), "Construir"],
+    ["anim", svgI("caballo", 26), "Animales"],
+    ["zoo", svgI("feliz", 26), "Resumen"],
+    ["mas", DOTS, "Más"],
+  ]
+    .map(
+      ([k, ic, n]) =>
+        `<button data-mn="${k}" aria-pressed="${k === active}"${k === "anim" && !animals ? " disabled" : ""}>${ic}<span>${n}</span></button>`,
+    )
+    .join("");
+}
+export function DialogHeader(title, extraHtml = "") {
+  return (
+    '<header class="dh"><h2>' +
+    text(title) +
+    "</h2>" +
+    extraHtml +
+    '<button class="x dx" aria-label="Cerrar">' +
+    svgI("x", 20) +
+    "</button></header>"
+  );
+}
+export function Menu({ title, rows }) {
+  return (
+    '<div class="dlg sm">' +
+    DialogHeader(title) +
+    '<section class="dsec mlist">' +
+    rows
+      .map(
+        ([id, icon, label, detail]) =>
+          '<button data-mrow="' +
+          text(id) +
+          '">' +
+          svgI(icon, 22) +
+          "<span>" +
+          text(label) +
+          "</span>" +
+          (detail ? "<small>" + text(detail) + "</small>" : "") +
+          "</button>",
+      )
+      .join("") +
+    "</section></div>"
+  );
+}
+export function Confirm({ title, detail, label }) {
+  return (
+    '<div class="dlg sm">' +
+    DialogHeader(title) +
+    '<section class="dsec">' +
+    text(detail) +
+    '</section><footer class="df"><button class="ghost dx">Cancelar</button><button class="danger" id="confirmAction">' +
+    text(label) +
+    "</button></footer></div>"
+  );
+}
+export function Toggle({ label, checked, id }) {
+  return `<div class="toggle"><span>${text(label)}</span><button id="${text(id)}" aria-label="${text(label)}" aria-pressed="${!!checked}">${checked ? "Sí" : "No"}</button></div>`;
+}
+export function Settings({ sound, big, saved }) {
+  return (
+    '<button class="x" id="sX" aria-label="Cerrar">' +
+    svgI("x", 20) +
+    '</button><div class="rib"><h2>Ajustes</h2></div>' +
+    Toggle({ label: "Sonido", checked: sound, id: "tSnd" }) +
+    Toggle({ label: "Texto grande", checked: big, id: "tBig" }) +
+    (saved
+      ? '<div class="toggle"><span>Mi zoo</span><button class="link warn" data-new="1">Empezar de cero</button></div>'
+      : "") +
+    '<p class="small" style="margin-top:12px">Animales: «Ultimate Animated Animals» de Quaternius (CC0). Íconos: game-icons.net, de Lorc, Delapouite y otros (CC BY 3.0). Letra: Archivo (SIL OFL).</p>'
+  );
+}
+export function Meter({ label, have, need, detail, ratio }) {
+  return `<div class="gg${have >= need ? "" : " bad"}"><span>${text(label)}</span><i><b style="width:${percent(ratio ?? (need ? have / need : 1))}%"></b></i><em>${text(detail ?? have + " / " + need)}</em></div>`;
+}
+export function Tabs({ active, count, alert }) {
+  return (
+    '<div class="shtabs" role="tablist" aria-label="Corral">' +
+    [
+      ["estado", "Estado"],
+      ["animales", "Animales"],
+      ["piso", "Piso"],
+    ]
+      .map(
+        ([k, n]) =>
+          '<button role="tab" aria-selected="' +
+          (k === active) +
+          '" data-st2="' +
+          k +
+          '">' +
+          n +
+          (k === "animales" && count ? '<span class="n">' + text(count) + "</span>" : "") +
+          (k === "animales" && alert
+            ? '<i class="dot" aria-label="hay animales que no están felices"></i>'
+            : "") +
+          "</button>",
+      )
+      .join("") +
+    "</div>"
+  );
+}
+export function Need({ detail, actionHtml = "" }) {
+  return "<li><span>" + text(detail) + "</span>" + actionHtml + "</li>";
+}
+export function Stepper({ value }) {
+  return (
+    '<div class="stepper"><button class="stp" id="pMinus" aria-label="Bajar la entrada"' +
+    (value <= 1 ? " disabled" : "") +
+    '>−</button><output aria-live="polite">$' +
+    text(value) +
+    '</output><button class="stp" id="pPlus" aria-label="Subir la entrada">+</button></div>'
+  );
+}
+export function Fame({ value }) {
+  const score = (Math.round(value * 10) / 10).toLocaleString("es-AR");
+  return (
+    '<span class="fstars" role="img" aria-label="Fama ' +
+    score +
+    ' de 5">' +
+    [0, 1, 2, 3, 4]
+      .map(
+        (i) =>
+          "<i>" +
+          svgI("fama", 18) +
+          '<b style="width:' +
+          percent(value - i) +
+          '%">' +
+          svgI("fama", 18) +
+          "</b></i>",
+      )
+      .join("") +
+    "</span>"
+  );
+}
+export function Tickets({ key, price, balance }) {
+  return (
+    '<span class="pp' +
+    (balance < price ? " short" : "") +
+    '" data-buy="' +
+    text(key) +
+    '" data-p="' +
+    text(price) +
+    '">' +
+    svgI("ticket", 16) +
+    text(price) +
+    "</span>"
+  );
+}
+export function EventBanner({ icon, title, detail = "", time }) {
+  return (
+    svgI(icon, 26) +
+    "<span>" +
+    text(title) +
+    "<small>" +
+    text(detail) +
+    '</small></span><span class="tm">' +
+    text(time) +
+    "</span>"
+  );
+}
+export function Tile({
+  key,
+  label,
+  longLabel,
+  description,
+  price,
+  poor,
+  locked,
+  pulse,
+  from,
+  perUnit,
+  previewHtml,
+  dotsHtml = "",
+}) {
+  const name = text(label);
+  if (locked)
+    return (
+      '<button class="tile lockd" disabled aria-label="' +
+      name +
+      ": se abre con " +
+      text(locked.toLowerCase()) +
+      '">' +
+      previewHtml +
+      "<b>" +
+      name +
+      '</b><span class="pr">' +
+      svgI("lockk", 14) +
+      text(locked) +
+      "</span></button>"
+    );
+  return (
+    '<button class="tile' +
+    (poor ? " poor" : "") +
+    (pulse ? " pulse" : "") +
+    '" data-k="' +
+    text(key) +
+    '" title="' +
+    text(description) +
+    '" aria-label="' +
+    text(longLabel || label) +
+    ", " +
+    (from ? "desde " : "") +
+    text(price) +
+    ". " +
+    text(description) +
+    '">' +
+    previewHtml +
+    "<b>" +
+    name +
+    "</b>" +
+    dotsHtml +
+    Price({ amount: price, from, perUnit }).outerHTML +
+    "</button>"
+  );
+}
+export function LevelNode({ index, name, hard, open, stars, current, x, y }) {
+  return (
+    '<button class="node' +
+    (open ? (stars ? " done" : "") : " lock") +
+    (hard ? " hard" : "") +
+    (current ? " cur" : "") +
+    '" style="left:' +
+    Number(x) +
+    "%;top:" +
+    Number(y) +
+    'px" ' +
+    (open ? 'data-lv="' + Number(index) + '"' : "disabled") +
+    ' aria-label="Nivel ' +
+    (index + 1) +
+    ": " +
+    text(name) +
+    (open ? ", " + stars + " de 3 estrellas" : ", cerrado") +
+    '">' +
+    (open ? index + 1 : svgI("lockw", 26)) +
+    (open && !current
+      ? '<span class="st">' + [0, 1, 2].map((j) => starSvg(j < stars, 16)).join("") + "</span>"
+      : "") +
+    '<span class="nm ' +
+    (x > 50 ? "l" : "r") +
+    '">' +
+    text(name) +
+    (hard ? "<em>Difícil</em>" : "") +
+    "</span></button>"
+  );
+}
+export function PhotoBar({ mode = "Atardecer" } = {}) {
+  return (
+    '<div class="pbar"><button id="pMode">' +
+    text(mode) +
+    '</button><button class="go" id="pShot">Sacar foto</button><button id="pOut">Salir</button></div>'
+  );
+}
+export const CoachStep = (step, total) =>
+  total > 1 ? '<span class="n">' + Number(step) + "/" + Number(total) + "</span>" : "";
+const FCOL = { feliz: "#2f8f3a", regular: "#c48a12", enojado: "#d2491a" };
+export const faceSvg = (m, badge) => {
+  const c = FCOL[m];
+  const mouth =
+    m === "feliz" ? "M7 14 Q12 19 17 14" : m === "regular" ? "M8 15.5 L16 15.5" : "M7 17 Q12 12 17 17";
+  const brows =
+    m === "enojado"
+      ? '<path d="M6.5 7l3.5 1.5M17.5 7l-3.5 1.5" stroke="' +
+        c +
+        '" stroke-width="1.6" stroke-linecap="round"/>'
+      : "";
+  return (
+    '<svg viewBox="0 0 26 30" aria-hidden="true"><path d="M10 22 L13 29 L16 22Z" fill="#fff"/><circle cx="13" cy="13" r="11.5" fill="#fff" stroke="' +
+    c +
+    '" stroke-width="1.8"/><g transform="translate(1 1)"><circle cx="8.5" cy="9.5" r="1.5" fill="' +
+    c +
+    '"/><circle cx="15.5" cy="9.5" r="1.5" fill="' +
+    c +
+    '"/><path d="' +
+    mouth +
+    '" stroke="' +
+    c +
+    '" stroke-width="1.9" fill="none" stroke-linecap="round"/>' +
+    brows +
+    "</g>" +
+    (badge
+      ? '<circle cx="21" cy="5.5" r="5.5" fill="#fff" stroke="' +
+        c +
+        '" stroke-width="1.2"/><g transform="translate(16.4 0.9) scale(.38)">' +
+        ICON[badge] +
+        "</g>"
+      : "") +
+    "</svg>"
+  );
+};
+const DOTS =
+  '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="5" cy="12" r="2.4" fill="currentColor"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><circle cx="19" cy="12" r="2.4" fill="currentColor"/></svg>';
+export const starSvg = (on, sz) => svgI(on ? "star" : "stare", sz);

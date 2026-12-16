@@ -6,234 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Zoorito · laboratorio de animales</title>
     <link rel="stylesheet" href="fonts.css" />
-    <style>
-      :root {
-        --bg: rgba(18, 44, 37, 0.96);
-        --bg2: #25443b;
-        --hi: #36594a;
-        --tx: #fff9e9;
-        --tx2: #c3d7cd;
-        --tx3: #9eb9ac;
-        --ln: rgba(255, 255, 255, 0.08);
-        --ln2: rgba(255, 255, 255, 0.14);
-        --acc: #ffd264;
-      }
-      * {
-        box-sizing: border-box;
-      }
-      html,
-      body {
-        height: 100%;
-        margin: 0;
-        background: #5f8f42;
-        color: var(--tx);
-        font:
-          500 15px/1.35 "Archivo",
-          system-ui,
-          sans-serif;
-        overflow: hidden;
-        touch-action: none;
-        -webkit-user-select: none;
-        user-select: none;
-        font-variant-numeric: tabular-nums;
-      }
-      #c {
-        position: fixed;
-        inset: 0;
-      }
-      button,
-      a.b {
-        font:
-          600 0.94em "Archivo",
-          system-ui,
-          sans-serif;
-        min-height: 44px;
-        padding: 0 12px;
-        border-radius: 6px;
-        border: 1px solid var(--ln);
-        background: var(--bg2);
-        color: var(--tx);
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        text-decoration: none;
-        -webkit-tap-highlight-color: transparent;
-      }
-      @media (hover: hover) {
-        button:hover,
-        a.b:hover {
-          background: var(--hi);
-          border-color: var(--ln2);
-        }
-      }
-      button:active,
-      a.b:active {
-        transform: translateY(1px);
-      }
-      button:focus-visible,
-      a.b:focus-visible {
-        outline: 2px solid var(--acc);
-        outline-offset: 2px;
-      }
-      button[aria-pressed="true"] {
-        background: var(--acc);
-        color: #1b1707;
-        border-color: transparent;
-      }
-      .top {
-        position: fixed;
-        left: 0;
-        right: 0;
-        top: 0;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: max(8px, env(safe-area-inset-top)) 12px 8px;
-        background: var(--bg);
-        border-bottom: 1px solid var(--ln);
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
-        -webkit-backdrop-filter: blur(10px);
-        backdrop-filter: blur(10px);
-      }
-      .ttl {
-        flex: 1;
-        min-width: 0;
-      }
-      .ttl h1 {
-        margin: 0;
-        font-weight: 800;
-        font-size: 1.25em;
-        letter-spacing: -0.015em;
-      }
-      .ttl p {
-        margin: 1px 0 0;
-        color: var(--tx3);
-        font-size: 0.86em;
-      }
-      .acts {
-        display: flex;
-        gap: 6px;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-      }
-      .strip {
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        display: flex;
-        gap: 4px;
-        overflow-x: auto;
-        padding: 6px 10px max(8px, env(safe-area-inset-bottom));
-        background: var(--bg);
-        border-top: 1px solid var(--ln);
-        -webkit-backdrop-filter: blur(10px);
-        backdrop-filter: blur(10px);
-        scrollbar-width: none;
-      }
-      .strip::-webkit-scrollbar {
-        display: none;
-      }
-      .chip {
-        flex: 0 0 auto;
-        flex-direction: column;
-        justify-content: center;
-        gap: 4px;
-        width: 84px;
-        padding: 6px 3px;
-        min-height: 0;
-        background: transparent;
-        border-color: transparent;
-      }
-      .chip img {
-        width: 56px;
-        height: 56px;
-        display: block;
-        background: #e9ece4;
-        border-radius: 6px;
-      }
-      .chip span {
-        font-size: 0.76em;
-        line-height: 1.15;
-        text-align: center;
-        color: var(--tx2);
-      }
-      .chip small {
-        font-size: 0.7em;
-        color: var(--tx3);
-        font-weight: 500;
-      }
-      .chip.on {
-        background: var(--hi);
-        border-color: var(--ln2);
-        box-shadow: inset 0 -2px 0 var(--acc);
-      }
-      .chip.on span {
-        color: var(--tx);
-      }
-      #lbl {
-        position: fixed;
-        inset: 0;
-        pointer-events: none;
-      }
-      .lb {
-        position: absolute;
-        transform: translate(-50%, -100%);
-        background: var(--bg);
-        border: 1px solid var(--ln);
-        border-radius: 5px;
-        padding: 2px 8px;
-        font-weight: 600;
-        font-size: 0.8em;
-        white-space: nowrap;
-        color: var(--tx);
-      }
-      .lb i {
-        font-style: normal;
-        color: var(--acc);
-      }
-      @media (max-width: 640px) {
-        .top {
-          padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
-          gap: 6px;
-          flex-wrap: wrap;
-        }
-        .ttl {
-          flex: 1 1 100%;
-        }
-        .ttl p {
-          display: none;
-        }
-        .acts {
-          width: 100%;
-          display: grid;
-          grid-template-columns: 1fr .9fr 1fr;
-        }
-        .acts > *,
-        .acts a.b {
-          text-align: center;
-          font-size: 13px;
-          border-radius: 11px;
-          justify-content: center;
-          padding: 0 3px;
-        }
-        .chip { width: 78px; border-radius: 12px; }
-        .chip img { width: 50px; height: 46px; object-fit: contain; }
-      }
-      .strip {
-        touch-action: pan-x;
-        overscroll-behavior-x: contain;
-        padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
-      }
-      @media (max-height: 500px) {
-        .chip img { height: 32px; object-fit: contain; }
-        .ttl p { display: none; }
-        .top {
-          padding: 5px max(8px, env(safe-area-inset-right)) 5px max(8px, env(safe-area-inset-left));
-        }
-      }
-    </style>
+    <link rel="stylesheet" href="ui/tokens.css" />
+    <link rel="stylesheet" href="ui/corrales.css" />
     <script type="importmap">
       { "imports": { "three": "./lib/three.module.min.js" } }
     </script>
@@ -253,6 +27,7 @@
     </div>
     <div class="strip" id="strip"></div>
     <script type="module">
+      import {SpeciesChip} from "./ui/assets.js";
       import * as THREE from "three";
       import { loadCoats } from "./coats.js";
       import { SPEC, buildAnimal, ORDER, animate, release } from "./animals.js";
@@ -793,24 +568,15 @@
         chips[id].scrollIntoView({ block: "nearest", inline: "nearest" });
       };
       ids.forEach((id) => {
-        const b = document.createElement("button");
-        b.className = "chip";
-        b.setAttribute("aria-pressed", "false");
-        b.dataset.id = id;
         const obj = id === "nessie" ? buildNessie(3) : id === "arboles" ? buildTree("acacia", 5) : null;
         const name = id === "nessie" ? LEG.nessie.n : id === "arboles" ? "Árboles" : SPEC[id].n;
-        b.innerHTML =
-          '<img alt="" src="' +
-          (obj ? icon(obj) : "sprites/" + id + ".webp") +
-          '"><span>' +
-          name +
-          "</span>" +
-          (id === "nessie" ? "<small>Leyenda</small>" : "");
+        const b=SpeciesChip({id,name,src:obj?icon(obj):undefined,legend:id==="nessie"});
         b.onclick = () => focus(id);
         strip.appendChild(b);
         chips[id] = b;
       });
       iconR.dispose();
+      if(ids.includes(location.hash.slice(1)))focus(location.hash.slice(1));
       const labels = pens.map((p) => {
         const d = document.createElement("div");
         d.className = "lb";

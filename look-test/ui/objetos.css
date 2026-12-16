@@ -1,0 +1,73 @@
+html,
+body {
+  margin: 0;
+  background: var(--lime-559);
+  color: var(--tx);
+  font:
+    600 13px/1.25 "Archivo",
+    system-ui,
+    sans-serif;
+}
+h1 {
+  font-size: 18px;
+  margin: 16px 20px 4px;
+}
+p {
+  margin: 0 20px 8px;
+  color: var(--lime-106);
+  font-weight: 500;
+}
+h2 {
+  font-size: 15px;
+  margin: 16px 20px 8px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  padding: 0 20px;
+}
+figure {
+  margin: 0;
+  background: var(--lime-518);
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+figcaption {
+  flex: 1;
+  padding: 8px;
+  background: var(--bg2);
+}
+figcaption span {
+  display: block;
+  min-height: 2.5em;
+}
+figcaption code {
+  display: block;
+  margin-top: 4px;
+  color: var(--tx2);
+  font:
+    500 12px ui-monospace,
+    monospace;
+}
+
+.single .grid {
+  display: block;
+  width: min(100%, 74vh);
+  margin: auto;
+}
+.single h1,
+.single p,
+.single h2 {
+  display: none;
+}
+.single figure {
+  margin: 0 auto;
+}

@@ -3,6 +3,9 @@
 import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { relative, join } from "node:path";
+import * as game from "../look-test/ui/game.js";
+import * as components from "../look-test/ui/components.js";
+import * as assets from "../look-test/ui/assets.js";
 
 const root = fileURLToPath(new URL("../look-test/", import.meta.url));
 const files = [];
@@ -19,7 +22,10 @@ const patterns = {
   color: /#[\da-f]{3,8}(?![\da-z_-])|\b(?:rgb|hsl)a?\([^)]*\)/gi,
   icon: /\bsvgI\(|\bdata-i=/g,
   event: /\.addEventListener\(|\.on(?:click|input|change|pointerdown|keydown)\s*=/g,
-  component: /\b(?:Button|IconButton|ButtonGroup|Price|PlacementBar|SpeedControl|Sparkline|BarChart)\(/g,
+  component: new RegExp(
+    "\\b(?:" + Object.keys({ ...game, ...components, ...assets }).join("|") + ")\\(",
+    "g",
+  ),
 };
 const counts = [];
 const detailed = process.argv.includes("--json");

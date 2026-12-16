@@ -1,3 +1,4 @@
+import { screens } from "./screens.js";
 import { pages, labels } from "./playbooks.js";
 import { stories, argsFor } from "./stories.js";
 import { mount } from "./preview.js";
@@ -9,7 +10,8 @@ const sections = $("#sections"),
   controls = $("#controls");
 const count = Object.values(stories).flat().length;
 const nav = $("nav");
-nav.firstChild.insertAdjacentHTML("afterbegin", svgI("map", 19));
+nav.lastElementChild.insertAdjacentHTML("afterbegin", svgI("cam", 19));
+nav.firstElementChild.insertAdjacentHTML("afterbegin", svgI("map", 19));
 sections.onchange = () => (location.hash = sections.value);
 let last = "";
 for (const [key, { group, title, icon }] of Object.entries(pages)) {
@@ -35,6 +37,10 @@ for (const [key, { group, title, icon }] of Object.entries(pages)) {
 function card(id, story, overview, custom) {
   const page = pages[id];
   const article = document.createElement("article");
+  article.dataset.group = page.group;
+  article.dataset.keywords = [page.title, page.group, page.desc, ...stories[id].map((s) => s.title)].join(
+    " ",
+  );
   const title = document.createElement("a");
   title.href = overview ? "#" + id : "#" + id + "/" + story.key;
   title.textContent = overview ? page.title : story.title;
@@ -131,13 +137,75 @@ const overviewPage = {
     count +
     " casos. Elegí una ficha para cambiar sus propiedades y comparar estados.",
 };
+
+function screenGallery() {
+  for (const [key, [group, title]] of Object.entries(screens)) {
+    const a = document.createElement("a");
+    a.href = "./?demo&pantallas#" + key;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.dataset.group = group;
+    a.dataset.keywords = group + " " + title;
+    const image = document.createElement("img");
+    image.src = "screens/" + key + ".jpg";
+    image.loading = "lazy";
+    image.width = 390;
+    image.height = 760;
+    image.alt = "";
+    const text = document.createElement("strong");
+    text.textContent = title;
+    const subtitle = document.createElement("small");
+    subtitle.textContent = group + " · Abrir demo";
+    a.append(image, text, subtitle);
+    collection.append(a);
+  }
+}
+function filterControls(screenMode) {
+  const field = $("#find"),
+    select = $("#category");
+  field.value = "";
+  field.placeholder = screenMode ? "Buscar pantallas…" : "Buscar componentes o casos…";
+  const children = [...collection.children];
+  const normalize = (value) =>
+    value
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+  const groups = new Set(children.map((item) => item.dataset.group));
+  select.replaceChildren(new Option("Todas las categorías", ""));
+  for (const group of groups) select.add(new Option(group, group));
+  function filter() {
+    const needle = normalize(field.value.trim());
+    let found = 0;
+    for (const child of children) {
+      child.hidden =
+        !!(select.value && child.dataset.group !== select.value) ||
+        !normalize(child.dataset.keywords).includes(needle);
+      if (!child.hidden) found++;
+    }
+    $("#matches").textContent = found ? found + " de " + children.length : "Sin resultados";
+  }
+  field.oninput = select.onchange = filter;
+  filter();
+}
 function open() {
   const [path, query] = location.hash.slice(1).split("?");
   const [id, key, origin] = path.split("/");
   const overview = !Object.hasOwn(pages, id);
   const compare = !overview && key === "comparar";
-  const current = overview ? "todo" : id;
-  const page = overview ? overviewPage : pages[id];
+  const screenMode = id === "pantallas";
+  const current = screenMode ? "pantallas" : overview ? "todo" : id;
+  collection.classList.toggle("screens", screenMode);
+  $("#finder").hidden = !overview;
+  const page = screenMode
+    ? {
+        title: "Pantallas del juego",
+        group: "Recorridos",
+        desc: "Elegí una captura para abrir la pantalla en una demo independiente. Los cambios duran hasta que recargues.",
+      }
+    : overview
+      ? overviewPage
+      : pages[id];
   sections.value = current;
   for (const a of nav.querySelectorAll("a"))
     a.setAttribute("aria-current", a.hash === "#" + current ? "page" : "false");
@@ -154,7 +222,9 @@ function open() {
   $("#stage").replaceChildren();
   controls.replaceChildren();
   if (overview) {
-    for (const name of Object.keys(pages)) card(name, stories[name][0], true);
+    if (screenMode) screenGallery();
+    else for (const name of Object.keys(pages)) card(name, stories[name][0], true);
+    filterControls(screenMode);
     return;
   }
   const story = stories[id].find((s) => s.key === (compare ? origin : key)) ?? stories[id][0];

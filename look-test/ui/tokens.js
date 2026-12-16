@@ -1,3 +1,4 @@
+import { palette } from "./palette.js";
 // Los alias @nombre deben pertenecer al mismo tipo CSS.
 export const tokens = {
   width: {
@@ -9,6 +10,7 @@ export const tokens = {
     "sheet-radius": "18px",
   },
   color: {
+    ...palette,
     bg: "rgba(18, 44, 37, 0.96)",
     bgs: "@forest",
     bg2: "#25443b",

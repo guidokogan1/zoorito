@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile, readdir } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { tokens } from "../look-test/ui/tokens.js";
 
@@ -38,6 +38,25 @@ function compile(groups) {
 }
 const css = compile(tokens);
 if (process.argv.includes("--check")) {
+  const dir = new URL("../look-test/ui/", import.meta.url);
+  const files = [
+    ...(await readdir(dir)).filter((name) => name.endsWith(".css") && name !== "tokens.css"),
+    "../mobile.css",
+    "../lab.css",
+  ];
+  const defined = new Set(Array.from(css.matchAll(/(--[\w-]+)\s*:/g), (m) => m[1]));
+  for (const file of files) {
+    const source = await readFile(new URL(file, dir), "utf8");
+    const local = new Set(Array.from(source.matchAll(/(--[\w-]+)\s*:/g), (m) => m[1]));
+    for (const [, token] of source.matchAll(/var\(\s*(--[\w-]+)\s*\)/g)) {
+      assert.ok(defined.has(token) || local.has(token), file + " usa " + token + " sin definir");
+    }
+    // Los valores dinámicos y las rutas SVG no son colores del tema.
+    const declarations = source
+      .replace(/\/\*[\s\S]*?\*\/|url\("[^"]*"\)/g, "")
+      .matchAll(/:[^{;]*?(#[\da-f]{3,8}(?![\w-])|rgba?\([\d., ]+\))/gi);
+    for (const match of declarations) assert.fail(file + " usa " + match[1] + ". Definí un token de color.");
+  }
   assert.throws(() => compile({ color: { a: "@b", b: "@a" } }), /Ciclo/);
   assert.throws(() => compile({ color: { a: "@b" } }), /Falta/);
   assert.throws(() => compile({ color: { a: "@b" }, width: { b: "2px" } }), /incompatible/);

@@ -1,3 +1,4 @@
+import { patternPages, patternLabels } from "./patterns.js";
 import { care } from "../content/care.js";
 import { iconNames } from "./icons.js";
 const tone = { primary: "Principal", secondary: "Secundario", danger: "Peligro" };
@@ -14,6 +15,7 @@ const series = { label: "Saldo por turno", values: "15, 23, 18, -6, 8, 19, 29, 2
  * fields:Record<string,Control>,defaults?:Record<string,string>,guide:string,check:string}>}
  */
 export const pages = {
+  ...patternPages,
   corral: {
     group: "Juego",
     title: "Cuidado del corral",
@@ -138,6 +140,7 @@ export const pages = {
   },
 };
 export const labels = {
+  ...patternLabels,
   undo: "Primera acción",
   move: "Segunda acción",
   removeLabel: "Tercera acción",

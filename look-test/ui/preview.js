@@ -1,3 +1,5 @@
+import { patternPages } from "./patterns.js";
+import { patternView } from "./pattern-view.js";
 import { tokens as tokenGroups } from "./tokens.js";
 import { care, placeCare, careIssue, careTools } from "../content/care.js";
 import {
@@ -25,6 +27,10 @@ export function mount({ id, story, props, stage, status, code = document.createE
   function render() {
     stage.className = "stage " + id;
     stage.replaceChildren();
+    if (Object.hasOwn(patternPages, id)) {
+      status.textContent = "";
+      return patternView({ id, stage, status, props, code });
+    }
     status.textContent = "";
 
     if (id === "corral") return sandbox();

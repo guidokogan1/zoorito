@@ -1,3 +1,4 @@
+import { patternStories } from "./patterns.js";
 import { pages } from "./playbooks.js";
 import { care } from "../content/care.js";
 
@@ -22,6 +23,7 @@ function series() {
   ];
 }
 export const stories = {
+  ...patternStories,
   corral: [
     story("libre", "Explorar", "Elegí un lugar libre. El cobro ocurre al confirmar."),
     story(
