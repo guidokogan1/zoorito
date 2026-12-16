@@ -8,7 +8,16 @@ Desde la raíz del repo, serví la carpeta estática con Python 3.
 python3 -m http.server 3000 --directory look-test --bind 127.0.0.1
 ```
 
-Abrí [el catálogo](http://127.0.0.1:3000/system.html). Cada ficha incluye controles, un ejemplo copiable y una guía de uso y verificación. Podés compartir la dirección con su fragmento para señalar la misma ficha en otra instalación. Las propiedades editadas duran hasta cambiar de ficha, restablecer o recargar. Los cambios permanentes se hacen en los archivos de origen.
+Abrí [el playground](http://127.0.0.1:3000/system.html). La vista general muestra una tarjeta por ficha. El menú lateral se convierte en selector en pantallas chicas. Todo funciona con el servidor del juego.
+
+## Probar un caso y compartirlo
+
+1. Abrí [Botón compacto](http://127.0.0.1:3000/system.html#boton/compacto). Cambiá el texto, el ícono y el tono. El ejemplo de código se actualiza al editar.
+2. Elegí **Comparar**. La primera tarjeta muestra tu variante junto a los casos de referencia. Probá las acciones de cada tarjeta. **Vista individual** vuelve a tu edición y **Restablecer** recupera los valores iniciales del caso.
+3. Con **Copiar enlace** compartís una ficha, el caso elegido y sus propiedades. El fragmento de URL incluye el texto que ingresaste. Usá datos ficticios. El enlace necesita que la otra persona tenga acceso al mismo servidor o una copia del proyecto en la misma dirección. Para servidores distintos, compartí el fragmento que empieza con `#`.
+4. Probá [los casos del corral](http://127.0.0.1:3000/system.html#corral/comparar). Cada tarjeta maneja un saldo independiente. Los clics, las compras y los cambios de velocidad son temporales y quedan fuera del enlace y de las partidas del juego.
+
+La ruta `system.html#ficha/caso` abre una historia. `system.html#ficha/comparar` muestra las variantes de esa ficha. Las propiedades numéricas, booleanas, de texto y de lista se reconstruyen desde los controles de la ficha. El código copiable usa rutas relativas a `look-test/`.
 
 ## Dónde editar
 
@@ -23,6 +32,7 @@ Las rutas de esta tabla son relativas a `look-test/`. La página de prueba carga
 | [Price](http://127.0.0.1:3000/system.html#precio) | Mismos módulos | Tarjetas de construcción, incluidos mínimos y precios por tramo |
 | [PlacementBar](http://127.0.0.1:3000/system.html#barra) | Mismos módulos | Confirmación táctil de cuidado, decoración y eliminación. El juego conserva el anclaje y los estilos de la barra inferior |
 | [Sparkline](http://127.0.0.1:3000/system.html#linea) y [BarChart](http://127.0.0.1:3000/system.html#barras) | Mismos módulos | La línea se usa en Plata. Las barras están disponibles en el catálogo. Ambos aceptan una serie y una etiqueta |
+| [SpeedControl](http://127.0.0.1:3000/system.html#velocidad/reanudar) | `ui/components.js` y `ui/components.css` | Pausa y velocidad del HUD. El juego conserva el reloj y recibe los cambios por `onChange` |
 | [Corral de prueba](http://127.0.0.1:3000/system.html#corral) | `content/care.js`, `content/economy.js`, `care-view.js` | Precio, compra, ubicación y consumo de objetos. La maqueta 2D usa las reglas de compra. Los modelos 3D se prueban en el juego y con `tools/habitat.cjs` |
 
 ### Cambiar el tamaño de los botones compactos
@@ -49,7 +59,17 @@ Versioná el CSS generado junto a la fuente. La comprobación detecta CSS desact
 
 Definí la interfaz con JSDoc junto a la función en `ui/components.js`. Usá texto de DOM para etiquetas y el registro de íconos para SVG. Los componentes son nodos nativos. Cuando una vista anterior necesita una cadena HTML, vinculá los eventos después de insertar el contenido porque `outerHTML` descarta los listeners.
 
-En `ui/playbooks.js`, agregá una entrada en `pages` con grupo, título, ícono, descripción, propiedades, guía y casos límite. Registrá las etiquetas de campo y la llamada al componente real en `render` de `ui/catalog.js`. Usá datos ficticios y evitá montar el motor o acceder a partidas. Sumá la interacción a `tools/system.cjs`.
+- En `ui/playbooks.js`, agregá una entrada en `pages` con grupo, título, ícono, descripción, propiedades, guía y casos límite. Registrá los nombres visibles en `labels`.
+- En `ui/preview.js`, conectá el componente real en `mount`. Usá el contenedor y el estado de esa instancia. La comparación monta varias instancias simultáneas. El catálogo nunca inicia el motor 3D.
+- En `ui/stories.js`, definí los casos con ID estable, nombre, resultado esperado y valores que difieren de los predeterminados. La primera entrada alimenta la vista general. Ejemplo para la ficha de botón, dentro de su lista de casos.
+
+```js
+story("vender", "Venta", "La acción de venta usa el tono de peligro.", {
+  label: "Vender", icon: "coin", tone: "danger"
+})
+```
+
+- En `tools/stories.cjs`, agregá las comprobaciones de comportamiento para la ficha. El recorrido toma todas las historias del registro y falla si encuentra una ficha sin prueba. Usá `tools/system.cjs` para los recorridos que combinan varias interacciones.
 
 ## Verificación y trabajo pendiente
 
@@ -58,6 +78,7 @@ Con Node 22.18+ o 24 y Playwright instalado según el [README](../../README.md),
 ```sh
 node tools/tokens.mjs --check
 node tools/system.cjs
+node tools/stories.cjs
 node tools/habitat.cjs
 node tools/mobile.cjs
 node tools/smoke.cjs
@@ -65,4 +86,4 @@ node tools/smoke.cjs
 
 Para identificar usos pendientes, ejecutá `node tools/inventory.mjs`. Con `--json` obtenés archivo, línea, columna y fragmento por coincidencia. El relevamiento estático incluye definiciones, plantillas y recursos generados. Puede contar coincidencias en comentarios y omitir elementos construidos dinámicamente. No mide el porcentaje de migración.
 
-Quedan por migrar controles del HUD, menús, paneles, pantallas de progreso, estilos locales, otros dominios de simulación, materiales y herramientas de autoría. El registro de especies, la persistencia y la política de distribución de los biomas conservan su implementación actual. El siguiente paso previsto es migrar velocidad y pausa manteniendo el foco, los atajos y el congelamiento de la escena.
+Quedan por migrar controles del HUD, menús, paneles, pantallas de progreso, estilos locales, otros dominios de simulación, materiales y herramientas de autoría. El registro de especies, la persistencia y la política de distribución de los biomas conservan su implementación actual. El próximo bloque previsto incluye los indicadores del HUD y la navegación del juego.

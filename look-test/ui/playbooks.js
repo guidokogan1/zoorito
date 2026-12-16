@@ -24,6 +24,17 @@ export const pages = {
       "La vista previa consulta el terreno. Al confirmar, placeCare vuelve a validar la casilla y el saldo antes de cobrar. El corral de prueba usa datos aislados y sprites 2D.",
     check: "Probá el agua, el árbol y un saldo insuficiente. Cambiar el saldo reinicia la prueba.",
   },
+  velocidad: {
+    group: "Juego",
+    title: "Pausa y velocidad",
+    icon: "pause",
+    desc: "Probá cómo se detiene y se reanuda el reloj del zoo.",
+    fields: { speed: { 0: "Pausa", 1: "1×", 3: "3×" }, resumeSpeed: { 1: "1×", 3: "3×" } },
+    defaults: { speed: "1" },
+    guide:
+      "SpeedControl utiliza la última velocidad activa al reanudar. El evento onChange entrega la velocidad y el valor de reanudación.",
+    check: "Probá 3×, pausa y reanudar con el teclado. Solo un botón debe quedar seleccionado.",
+  },
   barra: {
     group: "Juego",
     title: "Confirmación",
@@ -62,7 +73,15 @@ export const pages = {
     title: "Grupo de botones",
     icon: "gear",
     desc: "Varias acciones relacionadas en una fila adaptable.",
-    fields: { size: { compact: "Compacto", regular: "Normal" }, disabled: false },
+    fields: {
+      label: "Edición",
+      size: { compact: "Compacto", regular: "Normal" },
+      undo: "Deshacer",
+      move: "Mover",
+      removeLabel: "Quitar",
+      disabled: false,
+      withIcons: true,
+    },
     guide:
       "ButtonGroup agrupa acciones independientes. Cada entrada tiene un id estable y acepta las propiedades de Button. onSelect recibe el id y el evento.",
     check: "Probá que cada acción tenga su propio foco y que el grupo se adapte al ancho disponible.",
@@ -119,6 +138,12 @@ export const pages = {
   },
 };
 export const labels = {
+  undo: "Primera acción",
+  move: "Segunda acción",
+  removeLabel: "Tercera acción",
+  withIcons: "Mostrar íconos",
+  speed: "Velocidad inicial",
+  resumeSpeed: "Reanudar desde pausa",
   amount: "Importe",
   from: "Desde",
   perUnit: "Por unidad",

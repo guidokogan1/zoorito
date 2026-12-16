@@ -19,7 +19,7 @@ const patterns = {
   color: /#[\da-f]{3,8}(?![\da-z_-])|\b(?:rgb|hsl)a?\([^)]*\)/gi,
   icon: /\bsvgI\(|\bdata-i=/g,
   event: /\.addEventListener\(|\.on(?:click|input|change|pointerdown|keydown)\s*=/g,
-  component: /\b(?:Button|IconButton|ButtonGroup|Price|PlacementBar|Sparkline|BarChart)\(/g,
+  component: /\b(?:Button|IconButton|ButtonGroup|Price|PlacementBar|SpeedControl|Sparkline|BarChart)\(/g,
 };
 const counts = [];
 const detailed = process.argv.includes("--json");

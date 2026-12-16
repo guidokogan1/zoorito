@@ -1,24 +1,22 @@
 import { pages, labels } from "./playbooks.js";
-import { tokens as tokenGroups } from "./tokens.js";
-import { care, placeCare, careIssue, careTools } from "../content/care.js";
-import { Button, ButtonGroup, Price, IconButton, PlacementBar, Sparkline, BarChart } from "./components.js";
-import { iconNames, svgI } from "./icons.js";
+import { stories, argsFor } from "./stories.js";
+import { mount } from "./preview.js";
+import { svgI } from "./icons.js";
+
 const $ = (s) => document.querySelector(s);
-const stage = $("#stage"),
-  controls = $("#controls"),
-  status = $("output"),
-  code = $("code");
-let id, props, state, selected;
-const sections = $("#sections");
-sections.onchange = () => {
-  location.hash = sections.value;
-};
+const sections = $("#sections"),
+  collection = $("#collection"),
+  controls = $("#controls");
+const count = Object.values(stories).flat().length;
+const nav = $("nav");
+nav.firstChild.insertAdjacentHTML("afterbegin", svgI("map", 19));
+sections.onchange = () => (location.hash = sections.value);
 let last = "";
 for (const [key, { group, title, icon }] of Object.entries(pages)) {
   if (group !== last) {
     const h = document.createElement("h2");
     h.textContent = last = group;
-    $("nav").append(h);
+    nav.append(h);
     const list = document.createElement("optgroup");
     list.label = group;
     sections.append(list);
@@ -28,249 +26,166 @@ for (const [key, { group, title, icon }] of Object.entries(pages)) {
   a.href = "#" + key;
   a.innerHTML = svgI(icon, 19);
   a.append(title);
-  $("nav").append(a);
+  const badge = document.createElement("span");
+  badge.textContent = stories[key].length;
+  a.append(badge);
+  nav.append(a);
 }
-function open() {
-  const hash = location.hash.slice(1);
-  id = Object.hasOwn(pages, hash) ? hash : "corral";
-  sections.value = id;
-  const { group, title, desc, fields, defaults, guide, check } = pages[id];
-  document
-    .querySelectorAll("nav a")
-    .forEach((a) => a.setAttribute("aria-current", a.hash === "#" + id ? "page" : "false"));
-  document.title = title + " · Sistema de diseño de Zoorito";
-  $("#crumb").textContent = group;
-  $("h1").textContent = title;
-  $("#intro").textContent = desc;
-  $("#guide").textContent = guide;
-  $("#check").textContent = check;
+
+function card(id, story, overview, custom) {
+  const page = pages[id];
+  const article = document.createElement("article");
+  const title = document.createElement("a");
+  title.href = overview ? "#" + id : "#" + id + "/" + story.key;
+  title.textContent = overview ? page.title : story.title;
+  if (custom) {
+    article.classList.add("custom");
+    title.href += "?" + custom;
+    title.textContent = "Tu variante";
+  }
+  const suffix = document.createElement("span");
+  suffix.textContent = overview ? stories[id].length + " casos" : "Editar";
+  title.append(suffix);
+  const stage = document.createElement("div"),
+    status = document.createElement("output");
+  const desc = document.createElement("p");
+  desc.textContent = overview ? page.desc : story.expect;
+  if (custom) desc.textContent = "Personalización de " + story.title;
+  article.append(title, stage, desc, status);
+  collection.append(article);
+  mount({ id, story, props: argsFor(id, story, custom), stage, status });
+  if (overview) {
+    stage.inert = true;
+    article.onclick = (e) => {
+      if (!e.target.closest("a")) title.click();
+    };
+  }
+}
+function editor(id, story, query) {
+  const page = pages[id];
+  const props = argsFor(id, story, query);
+  const update = mount({ id, story, props, stage: $("#stage"), status: $("output"), code: $("code") });
+  const baseline = argsFor(id, story);
+  const delta = () =>
+    new URLSearchParams(Object.entries(props).filter(([key, value]) => value !== baseline[key]));
+  const describe = () =>
+    ($("#expect").textContent = delta().size ? "Caso personalizado · " + story.title : story.expect);
+  describe();
+  $("#compare").onclick = () => {
+    const changes = delta();
+    location.hash = id + "/comparar/" + story.key + (changes.size ? "?" + changes : "");
+  };
+  $("#guide").textContent = page.guide;
+  $("#check").textContent = page.check;
+  $("#copy").textContent = "Copiar";
+  $("#link").textContent = "Copiar enlace";
+  $("#reset").onclick = () => {
+    history.replaceState(null, "", "#" + id + "/" + story.key);
+    editor(id, story);
+  };
+  $("#link").onclick = () => {
+    const url = new URL(location.href);
+    url.hash = id + "/" + story.key + "?" + new URLSearchParams(props);
+    copy(url.href, $("#link"));
+  };
   controls.replaceChildren();
-  props = {};
-  state = null;
-  selected = null;
-  for (const [key, value] of Object.entries(fields)) {
+  for (const [key, value] of Object.entries(page.fields)) {
     const label = document.createElement("label");
     label.textContent = labels[key];
     const list = typeof value === "object";
     const field = document.createElement(list ? "select" : "input");
     field.name = key;
-    if (list) {
-      for (const [k, v] of Object.entries(value)) field.add(new Option(v, k));
-      field.value = defaults?.[key] ?? Object.keys(value)[0];
-    } else if (typeof value === "boolean") {
+    if (list) for (const [k, v] of Object.entries(value)) field.add(new Option(v, k));
+    if (typeof value === "boolean") {
       field.type = "checkbox";
-      field.checked = value;
+      field.checked = props[key];
     } else {
       if (typeof value === "number") {
         field.type = "number";
         field.min = 0;
       }
-      field.value = value;
+      field.value = props[key];
     }
-    function read() {
+    field.oninput = () => {
       props[key] =
         field.type === "checkbox"
           ? field.checked
           : field.type === "number"
             ? Math.max(0, Number(field.value))
             : field.value;
-    }
-    read();
-    field.oninput = () => {
-      read();
-      if (key === "money") state = null;
-      render();
+      $("#link").textContent = "Copiar enlace";
+      $("#copy").textContent = "Copiar";
+      describe();
+      update(key);
     };
     label.append(field);
     controls.append(label);
   }
-  render();
 }
-function snippet(fn, data) {
-  code.textContent =
-    "import { " + fn + ' } from "./ui/components.js"\n\n' + fn + "(" + JSON.stringify(data, null, 2) + ")";
-}
-function render() {
-  stage.className = id;
-  stage.replaceChildren();
-  status.textContent = "";
-  $("#copy").textContent = "Copiar";
-  if (id === "corral") return sandbox();
-  if (id === "iconos" || id === "tokens") return gallery();
-  if (id === "precio") {
-    stage.append(Price(props));
-    snippet("Price", props);
-    return;
-  }
-  if (id === "grupo") {
-    const data = {
-      label: "Edición",
-      size: props.size,
-      items: [
-        { id: "undo", label: "Deshacer", icon: "undo", disabled: props.disabled },
-        { id: "move", label: "Mover", icon: "move" },
-        { id: "remove", label: "Quitar", icon: "borrar", tone: "danger" },
-      ],
-    };
-    stage.append(ButtonGroup({ ...data, onSelect: (key) => (status.textContent = "Acción · " + key) }));
-    snippet("ButtonGroup", data);
-    return;
-  }
-  if (id === "barra") {
-    const bar = PlacementBar({
-      onConfirm: () => (status.textContent = "Confirmado"),
-      onCancel: () => (status.textContent = "Cancelado"),
-    });
-    bar.update(props);
-    stage.append(bar.element);
-    code.textContent =
-      'import { PlacementBar } from "./ui/components.js"\n\nconst bar = PlacementBar({onConfirm, onCancel})\nbar.update(' +
-      JSON.stringify(props, null, 2) +
-      ")";
-    return;
-  }
-  if (id === "boton" || id === "icono") {
-    const make = id === "boton" ? Button : IconButton;
-    const data = { ...props, label: props.label.trim() || "Acción" };
-    stage.append(make({ ...data, onClick: () => (status.textContent = "Acción ejecutada · " + data.label) }));
-    snippet(make.name, data);
-    return;
-  }
-  const make = id === "linea" ? Sparkline : BarChart;
-  const raw = props.values
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-  const values = raw.map(Number).filter(Number.isFinite);
-  if (raw.length !== values.length) status.textContent = "Se omitieron valores no numéricos.";
-  const data = { ...props, values };
-  const panel = document.createElement("div");
-  panel.className = "chart";
-  const title = document.createElement("strong");
-  title.textContent = props.label;
-  panel.append(title, make(data), values.join("  ·  "));
-  stage.append(panel);
-  snippet(make.name, data);
-}
-function gallery() {
-  const tokens = id === "tokens";
-  const style = getComputedStyle(document.documentElement);
-  const keys = tokens
-    ? Object.values(tokenGroups).flatMap((group) => Object.keys(group).map((key) => "--" + key))
-    : iconNames;
-  code.textContent = "Sin coincidencias";
-  const grid = document.createElement("div");
-  grid.className = "grid";
-  for (const k of Array.from(keys).filter((k) => k.includes(props.search.toLowerCase().trim()))) {
-    const b = document.createElement("button");
-    if (tokens) {
-      const v = style.getPropertyValue(k).trim();
-      const swatch = document.createElement("span");
-      swatch.style.backgroundColor = v;
-      b.append(swatch, k, document.createElement("small"));
-      b.lastChild.textContent = v;
-    } else {
-      b.innerHTML = svgI(k, props.pixels);
-      b.append(k);
-    }
-    b.onclick = () => {
-      grid.querySelector("[aria-pressed=true]")?.setAttribute("aria-pressed", "false");
-      b.setAttribute("aria-pressed", "true");
-      code.textContent = tokens
-        ? "var(" + k + ")"
-        : 'import { svgI } from "./ui/icons.js"\n\nsvgI("' + k + '", ' + props.pixels + ")";
-      status.textContent = k;
-    };
-    grid.append(b);
-  }
-  if (grid.firstChild) grid.firstChild.click();
-  else grid.append("Sin coincidencias");
-  stage.append(grid);
-}
-function sandbox() {
-  state ??= {
-    money: props.money,
-    spent: 0,
-    encs: [{ c0: 0, r0: 0, w: 4, h: 3 }],
-    terr: { "0,2": "agua" },
-    deco: [{ c: 3, r: 0 }],
-    objs: [],
-  };
-  const { item } = props;
-  const board = document.createElement("div");
-  board.className = "board";
-  const wallet = document.createElement("strong");
-  wallet.innerHTML = svgI("coin", 20);
-  wallet.append(state.money);
-  function finish(message) {
-    const [c, r] = selected;
-    selected = null;
-    render();
-    stage.querySelector(".board").children[r * 4 + c].focus({ preventScroll: true });
-    status.textContent = message;
-    $(".hint").textContent = message;
-  }
-  const bar = PlacementBar({
-    onCancel: () => finish("Cancelado · Elegí otra baldosa"),
-    onConfirm: () => {
-      if (!selected) return;
-      const issue = placeCare(state, ...selected, item);
-      finish(issue || "Compra realizada · −" + care[item].price);
-    },
-  });
-  for (let r = 0; r < 3; r++)
-    for (let c = 0; c < 4; c++) {
-      const b = document.createElement("button");
-      const active = selected?.[0] === c && selected[1] === r;
-      const issue = careIssue(state, c, r);
-      const fixed = state.objs.find((o) => o.c === c && o.r === r)?.t;
-      const sprite =
-        fixed || (state.deco.some((d) => d.c === c && d.r === r) ? "arbol" : active && !issue ? item : null);
-      if (state.terr[c + "," + r]) b.className = "water";
-      if (sprite) b.innerHTML = '<img alt="" src="sprites/' + sprite + '.webp">';
-      b.setAttribute("aria-label", "Casilla " + (c + 1) + ", " + (r + 1) + " · " + (issue || "libre"));
-      b.setAttribute("aria-pressed", String(active));
-      b.onclick = () => {
-        selected = [c, r];
-        render();
-        stage.querySelector("[aria-pressed=true]").focus({ preventScroll: true });
-      };
-      board.append(b);
-    }
-  const error = selected ? careIssue(state, ...selected) : "";
-  const tool = careTools["o:" + item];
-  const summary = tool.n + " ·\u00a0" + tool.cost;
-  status.textContent = error || tool.d;
-  bar.update({ label: summary, valid: !error });
-  stage.append(wallet, board);
-  if (error) bar.summary.textContent = error;
-  if (selected) stage.append(bar.element);
-  else {
-    const tip = document.createElement("div");
-    tip.className = "hint";
-    tip.innerHTML = svgI(tool.i);
-    tip.append(summary);
-    stage.append(tip);
-  }
-  code.textContent =
-    'import { placeCare } from "./content/care.js"\n\nconst error = placeCare(state, ' +
-    (selected || [1, 1]).join(", ") +
-    ', "' +
-    item +
-    '")';
-}
-$("#reset").onclick = open;
-$("#copy").onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(code.textContent);
-    $("#copy").textContent = "Copiado";
-  } catch {
-    const range = document.createRange();
-    range.selectNodeContents(code);
-    getSelection().removeAllRanges();
-    getSelection().addRange(range);
-    $("#copy").textContent = "Texto seleccionado";
-  }
+const overviewPage = {
+  group: "Playground",
+  title: "Sistema de diseño",
+  desc:
+    Object.keys(pages).length +
+    " fichas · " +
+    count +
+    " casos. Elegí una ficha para cambiar sus propiedades y comparar estados.",
 };
-addEventListener("hashchange", open);
+function open() {
+  const [path, query] = location.hash.slice(1).split("?");
+  const [id, key, origin] = path.split("/");
+  const overview = !Object.hasOwn(pages, id);
+  const compare = !overview && key === "comparar";
+  const current = overview ? "todo" : id;
+  const page = overview ? overviewPage : pages[id];
+  sections.value = current;
+  for (const a of nav.querySelectorAll("a"))
+    a.setAttribute("aria-current", a.hash === "#" + current ? "page" : "false");
+  document.title = page.title + " · Zoorito";
+  $("#crumb").textContent = page.group;
+  $("h1").textContent = page.title;
+  $("#intro").textContent = page.desc;
+  $("#toolbar").hidden = overview;
+  $("#single").hidden = overview || compare;
+  collection.hidden = !overview && !compare;
+  collection.classList.toggle("overview", overview);
+  collection.replaceChildren();
+  $("#cases").replaceChildren();
+  $("#stage").replaceChildren();
+  controls.replaceChildren();
+  if (overview) {
+    for (const name of Object.keys(pages)) card(name, stories[name][0], true);
+    return;
+  }
+  const story = stories[id].find((s) => s.key === (compare ? origin : key)) ?? stories[id][0];
+  for (const s of stories[id]) {
+    const a = document.createElement("a");
+    a.href = "#" + id + "/" + s.key;
+    a.textContent = s.title;
+    if (!compare && s === story) a.setAttribute("aria-current", "page");
+    $("#cases").append(a);
+  }
+  const toggle = $("#compare");
+  toggle.textContent = compare ? "Vista individual" : "Comparar";
+  toggle.setAttribute("aria-pressed", String(compare));
+  const params = new URLSearchParams(query);
+  if (compare) {
+    toggle.onclick = () => (location.hash = id + "/" + story.key + (params.size ? "?" + params : ""));
+    if (params.size) card(id, story, false, params);
+    for (const s of stories[id]) card(id, s, false);
+  } else editor(id, story, params);
+}
+async function copy(value, button) {
+  try {
+    await navigator.clipboard.writeText(value);
+    button.textContent = "Copiado";
+  } catch {
+    window.prompt("Copiá este texto", value);
+  }
+}
+$("#copy").onclick = () => copy($("code").textContent, $("#copy"));
+addEventListener("hashchange", () => {
+  open();
+  window.scrollTo(0, 0);
+});
 open();

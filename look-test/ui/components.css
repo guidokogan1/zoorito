@@ -89,3 +89,28 @@
 :where(.zu-price) {
   font-variant-numeric: tabular-nums;
 }
+:where(.zu-speed) {
+  display: inline-flex;
+  border-radius: var(--r);
+  overflow: hidden;
+  background: var(--bg3);
+}
+:where(.zu-speed button) {
+  display: grid;
+  place-items: center;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  font: 700 var(--fs) var(--ui);
+  color: var(--tx);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+:where(.zu-speed button.on) {
+  background: var(--action-primary);
+  color: var(--ink);
+}
+.zu-speed button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}

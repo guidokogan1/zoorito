@@ -65,7 +65,7 @@ async function test() {
       p.on("response", (r) => {
         if (r.status() >= 400) errors.push(r.url());
       });
-      await p.goto(url.href);
+      await p.goto(url.href + "#corral");
       const click = (s) => p.locator(s).click();
       const layout = async () =>
         assert.ok(
