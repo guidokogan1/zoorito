@@ -524,12 +524,12 @@ const moveEncTo=(e,c0,r0)=>{const dc=c0-e.c0,dr=r0-e.r0;if(!dc&&!dr)return false
 const removeEnc=e=>{const back=150+S.anims.filter(a=>a.enc===e.id).reduce((t,a)=>t+Math.round(SP[a.sp].price/2),0);S.anims=S.anims.filter(a=>a.enc!==e.id);S.objs=S.objs.filter(o=>!inEnc(e,o.c,o.r));S.deco=(S.deco||[]).filter(d=>!inEnc(e,d.c,d.r));for(let c=e.c0;c<e.c0+e.w;c++)for(let r=e.r0;r<e.r0+e.h;r++)delete S.terr[key(c,r)];S.encs=S.encs.filter(x=>x!==e);const k0=keeperN();syncKeepers();refund(back);sPlop();say('Corral eliminado. Te devuelven '+fmt(back)+'.'+(keeperN()<k0?' Un cuidador se fue (no tenía corral): ya no pagás sus $'+fmt1(SAL)+' por segundo.':''));return true;};
 
 const PHONE=matchMedia('(max-width: 760px), (max-width: 960px) and (pointer: coarse)');
-let mvEnc=null,mover=null,pendPan=null,tool=null,openGroup=null,openEnc=null,stepTool=null,catTab=null,catEnc=null;
+let mvEnc=null,mover=null,camGoal=null,frameBot=null,tool=null,openGroup=null,openEnc=null,stepTool=null,catTab=null,catEnc=null;
 const allowed=k=>L.tools.includes(k)&&(!TOOLS[k]||!TOOLS[k].pack||owns(TOOLS[k].pack));
 const trayEl=$('tray'),subEl=$('sub');
 const hintOf=k=>k==='recinto'?'Arrastrá sobre el pasto para dibujarlo. Un toque hace uno de 3 por 3.':isPathTool(k)?'Arrastrá: sale recto o en L, y se construye al soltar.':k.startsWith('p:')?'Arrastrá para pintar el corral.':k.startsWith('o:')?(!careSlots.count?'Falta espacio libre en tierra firme.':isTouch?'Tocá un + y confirmá.':'Elegí una baldosa con +.'):k==='a:real'?'Tocá un corral, o hacé uno nuevo para él.':k==='recinto'&&giftAfter?'Dibujalo arrastrando: el ciervo real entra solo.':k.startsWith('a:')?'Tocá el corral donde va.':k.startsWith('d:')&&DECO[k.slice(2)].where==='path'?'Al lado de un camino o del borde.':k.startsWith('d:')&&DECO[k.slice(2)].where==='any'?'Afuera o adentro de un corral.':k.startsWith('d:')&&DECO[k.slice(2)].where==='walk'?'Sobre el camino o en el pasto.':k.startsWith('d:')?'Afuera de los corrales.':'Tocá lo que querés sacar. Te devuelven la mitad.';
 const tabsAllowed=()=>TABS.filter(([t])=>ALL.some(k=>TOOLS[k].g===t&&allowed(k)));
-const openCat=(tab,enc)=>{const ts=tabsAllowed();if(!ts.length)return;catEnc=enc||null;const want=tab||(stepTool&&TOOLS[stepTool].g)||catTab;catTab=ts.some(([t])=>t===want)?want:ts[0][0];openGroup='cat';setTool(catTab==='corral'&&allowed('recinto')?'recinto':null);closeSheet();renderTray();};
+const openCat=(tab,enc)=>{const ts=tabsAllowed();if(!ts.length)return;catEnc=enc||null;if(catEnc)frameEnc(catEnc);const want=tab||(stepTool&&TOOLS[stepTool].g)||catTab;catTab=ts.some(([t])=>t===want)?want:ts[0][0];openGroup='cat';setTool(catTab==='corral'&&allowed('recinto')?'recinto':null);closeSheet();renderTray();};
 const closeCat=()=>{openGroup=null;catEnc=null;setTool(null);hover.visible=false;renderTray();};
 const lockedA=k=>k.startsWith('a:')&&!!S&&S.lv==='free'&&(SP[k.slice(2)]&&SP[k.slice(2)].tier||0)>(S.tierU||0);
 const biomeSwatch=(e,t)=>(e&&habitat.groundColor(e.bio||habitat.biomeOf(S.anims.filter(a=>a.enc===e.id).map(a=>SP[a.sp].hab)),t))||TER[t].c;
@@ -627,7 +627,11 @@ const setTool=k=>{if(k){mover=null;mvEnc=null;document.body.classList.remove('mb
 const sheet=$('sheet');
 const closeSheet=()=>{openEnc=null;sheet.classList.remove('open','editing','tall');};
 const openSheet=e=>{document.body.classList.remove('mbuild');if(openEnc!==e)sheet.classList.remove('tall','editing');openEnc=e;setTool(null);openGroup=null;catEnc=null;renderTray();renderSheet();frameEnc(e);};
-const frameEnc=e=>{const [x,z]=tw(e.c0+(e.w-1)/2,e.r0+(e.h-1)/2);const [sx,sy]=toScreen(x,0,z);const top=document.querySelector('.bar').getBoundingClientRect().bottom;const bot=sheet.getBoundingClientRect().top;if(bot-top<60)return;const goalY=top+(bot-top)*.55;if(sy>top+30&&sy<bot-40&&Math.abs(sx-innerWidth/2)<innerWidth*.35)return;pendPan=[innerWidth/2-sx,goalY-sy];};
+const bandBottom=()=>Math.min(innerHeight,...[sheet,subEl,cfmEl,trayEl].map(el=>el.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0&&r.top>0).map(r=>r.top));
+const encBox=e=>{const pts=[];for(const [c,r] of [[e.c0-.5,e.r0-.5],[e.c0+e.w-.5,e.r0-.5],[e.c0-.5,e.r0+e.h-.5],[e.c0+e.w-.5,e.r0+e.h-.5]]){const [x,z]=tw(c,r);pts.push([x,0,z],[x,3,z]);}cam.updateMatrixWorld();const sp=pts.map(q=>toScreen(...q)),xs=sp.map(q=>q[0]),ys=sp.map(q=>q[1]);return [Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)];};
+const encGoal=(e,top,bot)=>{const z0=zoom,t0=target.clone();let [x0,x1,y0,y1]=encBox(e);const fit=Math.max((x1-x0)/(innerWidth-32),(y1-y0)/(bot-top))/.9;if(x0>16&&x1<innerWidth-16&&y0>top&&y1<bot&&fit>.6)return null;zoom=Math.max(6,Math.min(40,z0*Math.min(1.6,Math.max(.55,fit))));resize();for(let i=0;i<3;i++){placeCam();[x0,x1,y0,y1]=encBox(e);panBy(innerWidth/2-(x0+x1)/2,(top+bot)/2-(y0+y1)/2);}const goal={zoom,target:target.clone()};zoom=z0;target.copy(t0);resize();placeCam();return goal;};
+const frameEnc=e=>requestAnimationFrame(()=>{if(!e||!S.encs.includes(e))return;const top=document.querySelector('.bar').getBoundingClientRect().bottom+12,bot=bandBottom()-12;frameBot=bot;if(bot-top<120)return;const g=encGoal(e,top,bot);if(!g)return;zoomGoal=g.zoom;camGoal=g.target;});
+new ResizeObserver(()=>{const e=openEnc||catEnc;if(e&&frameBot!==null&&Math.abs(bandBottom()-12-frameBot)>40)frameEnc(e);}).observe(sheet);
 let handFix=[];const gaugesHtml=(e,st,used)=>{handFix=[];const sps=Object.keys(st.sp);if(!sps.length)return '';const rows=[];const row=(n,have,need,txt,bar,fk)=>{if(fk&&have<need)handFix.push(fk);rows.push(UI.Meter({label:n,have,need,detail:txt,ratio:bar}));};
 row('Espacio',st.n,used,used+' / '+st.n);let fit=1,fitT=null;sps.forEach(k=>{for(const [t,min] of Object.entries(SP[k].terr)){const f=st.f[t]/st.n/min;if(f<fit){fit=f;fitT=t;}}});row('Piso',Math.min(1,fit),1,fit>=1?'Bien':'Falta '+(100-Math.round(fit*100))+'%',undefined,fitT&&TOOLS['p:'+fitT]&&allowed('p:'+fitT)?'p:'+fitT:'piso');
 const fd=Math.max(...sps.map(k=>Math.ceil(st.sp[k]/SP[k].food*foodMul())));stockRow(row,e,'comida','Comida',st.o.comida,fd,'Vacía');
@@ -915,7 +919,7 @@ const SUN_OFF=new THREE.Vector3(50,80,25);let shadowMax=60,shadowR=0,shadowSz=0;
 const fitShadow=()=>{const sz=PHONE.matches?1024:2048;if(sz!==shadowSz){shadowSz=sz;sun.shadow.mapSize.set(sz,sz);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}
 const asp=innerWidth/innerHeight;const zz=cam.top;const r=Math.min(shadowMax,Math.ceil(Math.max(zz*asp,zz*1.6)+6));if(r!==shadowR){shadowR=r;Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r});sun.shadow.camera.updateProjectionMatrix();}
 const tx=r>=shadowMax?0:target.x,tz=r>=shadowMax?0:target.z;const step=2*r/sz;sun.target.position.set(Math.round(tx/step)*step,0,Math.round(tz/step)*step);sun.position.copy(sun.target.position).add(SUN_OFF);};
-const setZoom=z=>{zoom=Math.max(6,Math.min(40,z));resize();};
+const setZoom=z=>{zoomGoal=null;camGoal=null;zoom=Math.max(6,Math.min(40,z));resize();};
 addEventListener('wheel',e=>{if(e.target.closest&&e.target.closest('.panel,.modal,#hub,.bar,.dock,.deck,#tip'))return;e.preventDefault();setZoom(zoom*(e.deltaY>0?1.1:1/1.1));},{passive:false});
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.2),hitP=new THREE.Vector3();
 const worldAt=(x,y)=>{ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(ndc,cam);return ray.ray.intersectPlane(plane,hitP)?[hitP.x,hitP.z]:null;};
@@ -943,7 +947,7 @@ addEventListener('pointerdown',ev=>{if(ctxEl.classList.contains('on')&&!ctxEl.co
 
 let rer=null;const quietErase=(c,r)=>{const k=key(c,r);if(S.paths&&S.paths[k]){delete S.paths[k];refund(2);return 2;}const di=(S.deco||[]).findIndex(d=>d.c===c&&d.r===r);if(di>=0){const back=Math.round(TOOLS['d:'+S.deco[di].t].cost/2);S.deco.splice(di,1);refund(back);return back;}const i=S.objs.findIndex(o=>o.c===c&&o.r===r);if(i>=0){const back=Math.round(TOOLS['o:'+S.objs[i].t].cost/2);S.objs.splice(i,1);refund(back);return back;}return -1;};
 const rerAt=(x,y)=>{const p=worldAt(x,y);if(!p)return;const [c,r]=tileOf(p[0],p[1]);if(!inPlot(c,r))return;const [hx,hz]=tw(c,r);hover.scale.set(1,1,1);hover.position.set(hx,.48,hz);hover.material.color.set('#e2603f');hover.visible=true;const k=key(c,r);if(rer.seen.has(k))return;rer.seen.add(k);const got=quietErase(c,r);if(got>=0){rer.n++;rer.back+=got;sPaint();refresh();}};
-el.addEventListener('pointerdown',e=>{if(e.button===2&&e.pointerType==='mouse'){if(pend)hidePend();closeCtx();rer={snap:snapshot(),n:0,back:0,seen:new Set(),x:e.clientX,y:e.clientY,go:false};el.setPointerCapture(e.pointerId);return;}lastPT=e.pointerType||'mouse';el.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=0;pendPan=null;if(ptrs.size===2){
+el.addEventListener('pointerdown',e=>{if(e.button===2&&e.pointerType==='mouse'){if(pend)hidePend();closeCtx();rer={snap:snapshot(),n:0,back:0,seen:new Set(),x:e.clientX,y:e.clientY,go:false};el.setPointerCapture(e.pointerId);return;}lastPT=e.pointerType||'mouse';el.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=0;camGoal=null;zoomGoal=null;if(ptrs.size===2){
  // Al pasar a zoom o giro, soltar los dedos no debe construir ni comprar.
  moved=99;painting=null;line=null;hideGhost();
  if(rect){rect=null;hover.visible=false;hover.scale.set(1,1,1);}
@@ -1282,7 +1286,7 @@ let accI=0,accF=0,accS=0,accH=0;
 const tick=()=>{
 // Keep consuming wall time for camera input, placement feedback and autosave.
 const dt=Math.min(clock.getDelta(),.05);
-az+=(azGoal-az)*Math.min(1,dt*6);if(zoomGoal){zoom+=(zoomGoal-zoom)*Math.min(1,dt*3);resize();if(Math.abs(zoom-zoomGoal)<.05)zoomGoal=null;}if(pendPan){const k=Math.min(1,dt*7),a=pendPan[0]*k,b=pendPan[1]*k;panBy(a,b);pendPan[0]-=a;pendPan[1]-=b;if(Math.abs(pendPan[0])+Math.abs(pendPan[1])<1)pendPan=null;}placeCam();
+az+=(azGoal-az)*Math.min(1,dt*6);if(zoomGoal){zoom+=(zoomGoal-zoom)*Math.min(1,dt*5);resize();if(Math.abs(zoom-zoomGoal)<.02)zoomGoal=null;}if(camGoal){const k=Math.min(1,dt*5);target.x+=(camGoal.x-target.x)*k;target.z+=(camGoal.z-target.z)*k;if(Math.hypot(camGoal.x-target.x,camGoal.z-target.z)<.01)camGoal=null;}placeCam();
 for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.t+=dt/.4;d.m.scale.setScalar(Math.max(.01,easeBack(Math.min(1,d.t))));if(d.t>=1){d.m.scale.setScalar(1);drops.splice(i,1);}}
 if(S&&speed){
  const gdt=dt*speed;
