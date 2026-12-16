@@ -925,7 +925,7 @@ const target=new THREE.Vector3();
 let zoom=14,zoomGoal=null,az=Math.PI/4,azGoal=az;
 const hemi=new THREE.HemisphereLight('#fff7e0','#4a6b38',1.15);scene.add(hemi);
 const bounce=new THREE.DirectionalLight('#d3e5ff',.53);bounce.position.set(-22,24,52);scene.add(bounce);
-const sun=new THREE.DirectionalLight('#fff1d2',2.1);sun.position.set(50,80,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+const sun=new THREE.DirectionalLight('#fff1d2',2.1);sun.position.set(50,80,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun.target);
 Object.assign(sun.shadow.camera,{left:-50,right:50,top:50,bottom:-50,near:1,far:220});sun.shadow.bias=-.00024;sun.shadow.normalBias=.036;scene.add(sun);
 const R=(a,b)=>a+Math.random()*(b-a);
 const dm=new THREE.Object3D(),cc=new THREE.Color();
@@ -955,7 +955,7 @@ const meadow=habitat.surface('grass');
 const buildWorld=()=>{
 world.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(o.isInstancedMesh)o.dispose();if(o.material.map===meadow)o.material.dispose();}});
 world.clear();const hx=W*T/2,hz=H*T/2,m=2.8;
-const radius=Math.max(hx,hz)*1.36+8;
+const radius=Math.max(hx,hz)*1.36+8;shadowMax=radius;shadowR=0;
 Object.assign(sun.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius});sun.shadow.camera.updateProjectionMatrix();
 const c=[[-hx-m,-hz-m],[hx+m,-hz-m],[hx+m,hz+m],[-hx-m,hz+m]];for(let i=0;i<4;i++)strip(c[i],c[(i+1)%4],3.2);strip([0,hz+m+1.6],[0,hz+m+90],3.6);
 const base=new THREE.Mesh(new THREE.PlaneGeometry(W*T+1.2,H*T+1.2),new THREE.MeshLambertMaterial({color:'#96c454',map:(()=>{meadow.repeat.set(W/3,H/3);return meadow})()}));base.rotation.x=-Math.PI/2;base.position.y=.03;base.receiveShadow=true;world.add(base);
@@ -1835,7 +1835,7 @@ bindDlg();};
 const showZoo=showMoney;
 const LIGHT={lluvia:{bg:'#9fb0b8',sun:'#dfe4e6',si:1.05,hi:.95,hg:'#4a5b48',hs:'#e3e9ec',pos:[50,80,25],lamp:.5,n:'Lluvia'},dia:{bg:'#a9d3e8',sun:'#fff1d2',si:2.32,hi:1.45,hg:'#b09a70',hs:'#fffcf2',pos:[52,74,-28],lamp:.15,n:'Día'},tarde:{bg:'#f2c08a',sun:'#ffb36b',si:2.3,hi:.85,hg:'#5a4a38',hs:'#ffd7a8',pos:[70,30,-10],lamp:.6,n:'Atardecer'},noche:{bg:'#1d2a44',sun:'#8fa8ff',si:.45,hi:.45,hg:'#1a2230',hs:'#6f86c0',pos:[-40,60,30],lamp:1.6,n:'Noche'}};
 let lightNow='dia';const lampLights=[];
-const setLight=k=>{lightNow=k;const Lt=LIGHT[k==='dia'&&wxNow()==='calor'?'dia':k];const bg=k==='dia'&&wxNow()==='calor'?'#f1d9a6':Lt.bg;scene.background.set(bg);scene.fog.color.copy(scene.background);sun.color.set(k==='dia'&&wxNow()==='calor'?'#ffd79a':Lt.sun);sun.intensity=k==='dia'&&wxNow()==='calor'?2.5:Lt.si;sun.position.set(...Lt.pos);bounce.intensity=Lt.hi*.41;hemi.intensity=Lt.hi;hemi.color.set(Lt.hs);hemi.groundColor.set(Lt.hg);pm.bulb.emissiveIntensity=Lt.lamp;
+const setLight=k=>{lightNow=k;const Lt=LIGHT[k==='dia'&&wxNow()==='calor'?'dia':k];const bg=k==='dia'&&wxNow()==='calor'?'#f1d9a6':Lt.bg;scene.background.set(bg);scene.fog.color.copy(scene.background);sun.color.set(k==='dia'&&wxNow()==='calor'?'#ffd79a':Lt.sun);sun.intensity=k==='dia'&&wxNow()==='calor'?2.5:Lt.si;SUN_OFF.set(...Lt.pos);bounce.intensity=Lt.hi*.41;hemi.intensity=Lt.hi;hemi.color.set(Lt.hs);hemi.groundColor.set(Lt.hg);pm.bulb.emissiveIntensity=Lt.lamp;
 lampLights.forEach(l=>scene.remove(l));lampLights.length=0;if(k==='noche'){const lamps=(S.deco||[]).filter(d=>d.t==='farol').slice(0,8);for(const d of lamps){const [x,z]=tw(d.c,d.r);const pl=new THREE.PointLight('#ffcf7a',30,14,1.6);pl.position.set(x,4.6,z);scene.add(pl);lampLights.push(pl);}}};
 const enterPhoto=()=>{setTool(null);openGroup=null;closeSheet();renderTray();document.body.classList.add('photoing');$('pMode').textContent=LIGHT[lightNow==='dia'?'tarde':lightNow==='tarde'?'noche':'dia'].n;};
 const exitPhoto=()=>{document.body.classList.remove('photoing');setLight(baseLight());};
@@ -1909,6 +1909,10 @@ $('rl').onclick=()=>azGoal+=Math.PI/2;$('rr').onclick=()=>azGoal-=Math.PI/2;
 const resize=()=>{const w=innerWidth,h=innerHeight;renderer.setSize(w,h);const asp=w/h;const zz=zoom*Math.max(1,Math.min(2.6,1.05/asp));cam.left=-zz*asp;cam.right=zz*asp;cam.top=zz;cam.bottom=-zz;cam.updateProjectionMatrix();};
 addEventListener('resize',resize);
 const placeCam=()=>{const d=120;cam.position.set(target.x+Math.sin(az)*d,target.y+d*.82,target.z+Math.cos(az)*d);cam.lookAt(target);};
+const SUN_OFF=new THREE.Vector3(50,80,25);let shadowMax=60,shadowR=0,shadowSz=0;
+const fitShadow=()=>{const sz=PHONE.matches?1024:2048;if(sz!==shadowSz){shadowSz=sz;sun.shadow.mapSize.set(sz,sz);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}
+const asp=innerWidth/innerHeight;const zz=cam.top;const r=Math.min(shadowMax,Math.ceil(Math.max(zz*asp,zz*1.6)+6));if(r!==shadowR){shadowR=r;Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r});sun.shadow.camera.updateProjectionMatrix();}
+const tx=r>=shadowMax?0:target.x,tz=r>=shadowMax?0:target.z;const step=2*r/sz;sun.target.position.set(Math.round(tx/step)*step,0,Math.round(tz/step)*step);sun.position.copy(sun.target.position).add(SUN_OFF);};
 const setZoom=z=>{zoom=Math.max(6,Math.min(40,z));resize();};
 addEventListener('wheel',e=>{if(e.target.closest&&e.target.closest('.panel,.modal,#hub,.bar,.dock,.deck,#tip'))return;e.preventDefault();setZoom(zoom*(e.deltaY>0?1.1:1/1.1));},{passive:false});
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.2),hitP=new THREE.Vector3();
@@ -2296,7 +2300,7 @@ if(S){
  placeBubbles(speed?dt:0);
  accS+=dt;if(accS>5){accS=0;saveS();}
 }
-if(!hubOpen){habitat.revealAnimals(dressG,beasts,az,careSlots.count>0);placeTags();placeFx();renderer.render(scene,cam);}requestAnimationFrame(tick);};
+if(!hubOpen){habitat.revealAnimals(dressG,beasts,az,careSlots.count>0);placeTags();placeFx();fitShadow();renderer.render(scene,cam);}requestAnimationFrame(tick);};
 let lastCoach='';const renderCoachLite=()=>{const i=nextGoal();const h=i>=0&&L.goals[i].budget?'Nivel superado. Volvé a jugar para ganar la estrella de presupuesto.':i>=0?'Estrella extra: <b>'+L.goals[i].t.toLowerCase()+'</b>'+(L.goals[i].prog?' ('+L.goals[i].prog(S)+')':'')+'. Con <b>3×</b>, arriba a la derecha, va más rápido.':'¡Tres estrellas! Abrí el <b>Mapa de niveles</b> para seguir.';if(h!==lastCoach){lastCoach=h;coachEl.innerHTML=h;coachEl.style.display='block';}};
 if(store.get('big',false))document.documentElement.classList.add('bigtext');
 addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.style.display==='grid'){const x=box.querySelector('.x,.dx');if(x){x.click();return;}}if(hubOpen){if(e.key==='Escape'&&S&&modal.style.display!=='grid')hideHub();return;}if(!document.body.classList.contains('photoing')&&modal.style.display!=='grid'&&!e.metaKey&&!e.ctrlKey&&(e.key==='q'||e.key==='Q'||e.key==='e'||e.key==='E')){azGoal+=(e.key==='q'||e.key==='Q'?1:-1)*Math.PI/2;return;}if(!document.body.classList.contains('photoing')&&modal.style.display!=='grid'&&!e.metaKey&&!e.ctrlKey){if(e.key==='b'||e.key==='B'){openGroup==='cat'?closeCat():openCat();return;}if(e.key==='f'||e.key==='F'){enterPhoto();return;}}if(e.key==='Escape'&&document.body.classList.contains('photoing')){exitPhoto();return;}if(e.key==='Escape'){if(pend){hidePend();hover.visible=false;return;}if(tool&&openGroup==='cat'){setTool(null);renderTray();}else if(tool||openGroup){setTool(null);openGroup=null;catEnc=null;renderTray();}else if(openEnc)closeSheet();}});
