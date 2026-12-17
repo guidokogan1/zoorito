@@ -11,7 +11,7 @@ python3 -m http.server 3000 --directory look-test --bind 127.0.0.1
 ```
 
 - [Jugar](http://127.0.0.1:3000/)
-- [Recorrer un zoo de muestra](http://127.0.0.1:3000/?demo) con cuatro corrales y doce animales. Los cambios de esta demo se pierden al recargar y tu partida queda intacta.
+- [Probar el juego con todo desbloqueado](http://127.0.0.1:3000/index.html?demo): abre un zoo de muestra con todos los niveles, animales y adornos disponibles. Los cambios se pierden al recargar y tu partida normal queda intacta. Sin `?demo`, se abre la progresión habitual desde el nivel 1.
 - [Abrir el laboratorio con la vaca](http://127.0.0.1:3000/gen.html#vaca)
 - [Ver los corrales de prueba](http://127.0.0.1:3000/corrales.html)
 

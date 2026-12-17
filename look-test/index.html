@@ -931,7 +931,7 @@ body.modal-on #needs,body.photoing #needs,body.loading #needs{display:none}
 <script type="module">
 import * as THREE from 'three';
 import {loadCoats} from './coats.js';
-import {demoZoo,demoStore} from './demo.js';
+import {demoZoo,demoStore} from './demo.js?v=unlock-2';
 import {groom} from './finish.js';
 import * as habitat from './habitat.js';
 import * as GEN from './animals.js';
@@ -1355,6 +1355,7 @@ for(const lv of LEVELS)for(const g of lv.goals){const m=/^Gastá menos de ([\d.]
 const budgetOf=()=>S.lv==='free'?null:(L.goals.find(g=>g.budget)||null);
 const freshState=lv=>{const D=lv==='free'?FREE:LEVELS[lv];const s={lv,money:D.money,spent:0,earned:0,wx:D.wx,encs:[],terr:{},objs:[],deco:[],paths:{},anims:[],nid:10,got:[false,false,false],won:false};D.start(s);return s;};
 const demo=new URLSearchParams(location.search).has('demo');
+if(demo)TOOLS['a:real'].g='animales';
 const makeStore=()=>{const P='zoorito-v5-',mem={},stamp={},dirty=new Set();let cloud=null;
 const lsGet=k=>{try{return localStorage.getItem(P+k);}catch(e){return null;}};
 const lsSet=(k,v)=>{try{localStorage.setItem(P+k,v);}catch(e){}};
@@ -1370,7 +1371,7 @@ for(const d of snap.docs){const r=d.data();const k=(r&&r.k)||d.id;if(!k||!r||typ
 for(const k of Object.keys(stamp))if((stamp[k]||0)>(seen[k]||0)&&raw(k)!=null)dirty.add(k);
 lsSet('_t',JSON.stringify(stamp));cloud={db,dir};st.where='account';st.flush();return got;}catch(e){return [];}}};
 return st;};
-const store=demo?demoStore():makeStore();
+const store=demo?demoStore(LEVELS.length):makeStore();
 const prog=()=>{const p=store.get('prog',{stars:{},seen:false});if(!p.pass){p.pass={};for(const [k,v] of Object.entries(p.stars))if(v>0)p.pass[k]=1;}return p;};
 const lvOpen=(p,i)=>i===0||(p.stars[i-1]||0)>=2||!!(p.pass&&p.pass[i-1]);
 const saveS=()=>{if(S)store.set('s-'+S.lv,S);};
@@ -2390,7 +2391,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.style.display==='grid'
 for(const id of ['jirafa','cebra','hipopotamo'])ICON[id]='<image href="sprites/'+id+'.webp" width="24" height="24"/>';
 resize();
 applySkins();await loadCoats();const cloudFirst=store.sync?Promise.race([store.sync(),new Promise(r=>setTimeout(()=>r([]),6000))]):Promise.resolve([]);if(store.sync){setInterval(()=>store.flush(),8000);const bye=ev=>{if(document.visibilityState==='hidden'||ev.type==='pagehide'){saveS();store.flush();}};addEventListener('visibilitychange',bye);addEventListener('pagehide',bye);}
-Promise.all([Promise.all(Object.entries(SP).map(loadP)),cloudFirst]).then(()=>{if(store.sync)store.booted=true;$('load').style.display='none';const p=prog();const last=store.get('last',null);if(demo){store.set('s-free',demoZoo(freshState('free')));startLevel('free',false);setZoom(17);say('Zoo de muestra · Los cambios duran hasta recargar.',4200);}else if(!p.seen){p.seen=true;store.set('prog',p);startLevel(0,true);}else{startLevel(last===null?0:last,false);showMenu();}tick();setTimeout(warmUp,600);});
+Promise.all([Promise.all(Object.entries(SP).map(loadP)),cloudFirst]).then(()=>{if(store.sync)store.booted=true;$('load').style.display='none';const p=prog();const last=store.get('last',null);if(demo){store.set('s-free',demoZoo(freshState('free')));startLevel('free',false);setZoom(17);say('Prueba libre · Todo desbloqueado. Los cambios duran hasta recargar.',4200);}else if(!p.seen){p.seen=true;store.set('prog',p);startLevel(0,true);}else{startLevel(last===null?0:last,false);showMenu();}tick();setTimeout(warmUp,600);});
 }
 
 </script>
