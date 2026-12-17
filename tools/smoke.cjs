@@ -83,7 +83,9 @@ async function main() {
     const before = await saves();
     assert.equal(JSON.parse(before["zoorito-v5-s-0"]).lv, 0);
     console.log("OK — primer nivel guardado al salir");
-    assert.equal(await page.locator(".tag.ok").count(), 12);
+    const scores = (await page.locator(".tag .score").allTextContents()).map(Number);
+    assert.equal(scores.length, 12);
+    assert.ok(scores.some((n) => n >= 9) && scores.some((n) => n < 6));
     // Compare the actual 3D frames. Checking just the clock misses walking visitors.
     await page.setViewportSize({ width: 375, height: 740 });
     const speed = (value) => page.locator(`#speedSeg [data-sp="${value}"]`);
@@ -119,7 +121,7 @@ async function main() {
     }
     assert.deepEqual(await saves(), before);
     assert.deepEqual(issues, []);
-    console.log("OK — demo con 12 animales felices, catálogo y partida intacta");
+    console.log("OK — demo con 12 indicadores de felicidad, catálogo y partida intacta");
   } finally {
     await browser.close();
   }
