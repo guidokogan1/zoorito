@@ -37,6 +37,16 @@ export function outerCells(w, h, cells) {
   return [...out.values()];
 }
 
+export function entranceCells(w, h) {
+  const left = Math.floor((w - 1) / 2), right = Math.ceil((w - 1) / 2);
+  const out = [];
+  for (let r = h + 1; r <= h + 45; r++) {
+    out.push([left, r]);
+    if (right !== left) out.push([right, r]);
+  }
+  return out;
+}
+
 export function plotBounds(w, h, cells) {
   let minC = 0, minR = 0, maxC = w - 1, maxR = h - 1;
   for (const [c, r] of plotCells(w, h, cells)) {
