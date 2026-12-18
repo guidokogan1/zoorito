@@ -53,7 +53,7 @@ export const pages = {
     title: "Botón",
     icon: "plus",
     desc: "Una acción con texto y un ícono opcional.",
-    fields: { label: "Traer animales", icon: { "": "Sin ícono", ...icons }, ...actions },
+    fields: { label: "Agregar animales", icon: { "": "Sin ícono", ...icons }, ...actions },
     guide:
       "Usá un verbo corto y reservá el tono principal para el siguiente paso. El botón compacto conserva el área táctil en dispositivos de puntero grueso.",
     check:

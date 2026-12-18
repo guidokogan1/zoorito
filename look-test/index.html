@@ -49,6 +49,7 @@ import {SpeedControl,Button,IconButton,PlacementBar,Sparkline} from './ui/compon
 import {care,careTools,careFixes,waterCount,inEnc,careIssue,placeCare} from './content/care.js';
 import {createLevels} from './content/levels.js';
 import {migrateSave,stampSave} from './save-schema.js';
+import {strings as STR} from './content/strings.js';
 import {eventCards,warningSeconds as WARN_S,counterActions as COUNTER,eventMessage} from './content/events.js';
 import * as THREE from 'three';
 import {owned,limits,canBuy,plotCells,outerCells,entranceCells,plotBounds} from './land.js';
@@ -713,7 +714,7 @@ new ResizeObserver(()=>{const e=openEnc||catEnc;if(e&&frameBot!==null&&Math.abs(
 let handFix=[];const gaugesHtml=(e,st,used)=>{handFix=[];const sps=Object.keys(st.sp);if(!sps.length)return '';const rows=[];const row=(n,have,need,txt,bar,fk)=>{if(fk&&have<need)handFix.push(fk);rows.push(UI.Meter({label:n,have,need,detail:txt,ratio:bar}));};
 row('Espacio',st.n,used,used+' / '+st.n);let fit=1,fitT=null;sps.forEach(k=>{for(const [t,min] of Object.entries(SP[k].terr)){const f=st.f[t]/st.n/min;if(f<fit){fit=f;fitT=t;}}});row('Piso',Math.min(1,fit),1,fit>=1?'Bien':'Falta '+(100-Math.round(fit*100))+'%',undefined,fitT&&TOOLS['p:'+fitT]&&allowed('p:'+fitT)?'p:'+fitT:'piso');
 const fd=Math.max(...sps.map(k=>Math.ceil(st.sp[k]/SP[k].food*foodMul())));stockRow(row,e,'comida','Comida',st.o.comida,fd,'Vacía');
-const wt=Math.max(...sps.map(k=>waterCount(st.sp[k])));if(st.f.agua)row('Agua',1,1,'Laguna');else stockRow(row,e,'agua','Agua',st.o.agua,wt,'Vacío');if(careOn())row('Limpieza',st.du<3?1:0,1,st.du?st.du+(st.du>1?' bostas':' bosta'):'Limpio');
+const wt=Math.max(...sps.map(k=>waterCount(st.sp[k])));if(st.f.agua)row('Agua',1,1,'Laguna');else stockRow(row,e,'agua','Agua',st.o.agua,wt,'Vacío');if(careOn())row('Limpieza',st.du<3?1:0,1,st.du?STR.care.cleanRow(st.du):STR.care.clean);
 if(wxNow()==='calor'){const hs=Math.max(...sps.map(k=>SP[k].heat?Math.ceil(st.sp[k]/SP[k].heat):0));if(hs)row('Sombra',st.o.sombra,hs,st.o.sombra+' / '+hs,undefined,'o:sombra');}
 return '<div class="gauges">'+rows.join('')+'</div>';};
 const encRate=e=>groupsCache.filter(g=>g.e===e).reduce((t,g)=>t+groupRate(g),0)*zooBonus()*evMul();
@@ -739,7 +740,7 @@ if(shTab.e!==e){shTab.e=e;shTab.t='estado';}const T=shTab.t;const canA=ALL.some(
 const sumRow=g=>'<button class="gsum" data-gt="animales">'+faceSvg(g.mood)+'<span><b>'+g.cnt+' '+(g.cnt>1?SP[g.k].pl:SP[g.k].name.toLowerCase())+' · '+moodW(g.mood,g.cnt,SP[g.k].art==='una')+' · '+g.score+'/10</b></span></button>';
 sheet.innerHTML='<div class="grab" aria-hidden="true"></div><div class="ph">'+(worst?faceSvg(worst):svgI('recinto',34))+'<div style="flex:1"><h3>'+title+'</h3><div class="sub">'+e.w+' × '+e.h+' · '+st.n+' lugares'+(used?' · recauda <b>+'+fmt1(encRate(e))+'/s</b>':' · sin animales')+'</div></div><button class="x" id="cx" aria-label="Cerrar">'+svgI('x',20)+'</button></div>'+UI.Tabs({active:T,count:gs.reduce((t,g)=>t+g.cnt,0),alert:worst&&worst!=='feliz'})+'<div class="pb">'
 +(T==='estado'?(gs.length?gaugesHtml(e,st,used)+careHtml(e,fixP)+'<div class="gsums">'+gs.map(sumRow).join('')+'</div>':emptyHtml(e)):'')
-+(T==='animales'?(gs.length?probsHtml(gs)+gs.map(grp).join(''):noAn)+(canA?'<div class="quick"><button id="qA">'+svgI('caballo',24)+'Traer animales</button></div>':''):'')
++(T==='animales'?(gs.length?probsHtml(gs)+gs.map(grp).join(''):noAn)+(canA?'<div class="quick"><button id="qA">'+svgI('caballo',24)+'Agregar animales</button></div>':''):'')
 +(T==='piso'?'<div class="terrbar">'+bar+'</div><div class="legend">'+leg+'</div><div class="counts">'+cnt+'</div><div class="quick"><button id="qC">'+svgI('pasto',24)+'Cambiar el piso o agregar cosas</button></div>':'')+'</div>'
 +(L.edit?'<div class="pf"><button id="pfEd">'+(sheet.classList.contains('editing')?'Listo':'Editar')+'</button><button id="gw" title="También podés arrastrar los bordes del corral">Agrandar<span class="cost">'+svgI('coin',14)+'100</span></button><button id="sk">Achicar</button><button id="mvC">Mover</button><span class="sp"></span><button class="del" id="rm" aria-label="Eliminar corral">'+svgI('borrar',16)+'<span>Eliminar</span></button></div>':'');
 sheet.classList.add('open');
@@ -821,7 +822,7 @@ if(!na)add('No hay animales para ver',30,1,'Traé animales: es lo primero que bu
 const bySp={};groupsCache.forEach(g=>{const b=bySp[g.k]=bySp[g.k]||{h:0,r:0,s:0,e:null};b[g.mood==='feliz'?'h':g.mood==='regular'?'r':'s']+=g.cnt;if(g.mood!=='feliz'&&!b.e)b.e=g.e;});
 for(const [k,b] of Object.entries(bySp)){const pl=SP[k].pl,fe=SP[k].art==='una',Lo=fe?'Las ':'Los ',lo=fe?'las ':'los ';const ea=b.e?'enc:'+b.e.id:null;if(b.s)add(Lo+pl+' se ven tristes',b.s*6,1,'Mirá qué les falta a '+lo+pl+': tocá el globito arriba de cada '+(fe?'una':'uno')+'.',ea);else if(b.r)add(Lo+pl+' no parecen muy '+(fe?'contentas':'contentos'),b.r*3,1,Lo+pl+' están a medias: con un arreglo más quedan felices.',ea);if(b.h)add('¡Me encantan '+lo+pl+'!',Math.min(20,b.h*(SP[k].star?4:2)),0);}
 if(ns>=4)add('Hay un montón de animales distintos',ns*2,0);else if(na&&ns<=2)add('Hay pocos animales para ver',10,1,'Sumá especies distintas: la variedad trae más gente.','tab:animales');
-if(bel>=60)add('Qué lindo está el zoo',bel/5,0);else if(na&&bel<25)add('Está todo medio pelado',10,1,'Decorá al lado de los caminos: flores, árboles y una fuente.','tab:deco');
+if(bel>=60)add('Qué lindo está el zoo',bel/5,0);else if(na&&bel<25)add(STR.visitors.wantDecor,10,1,STR.visitors.wantDecorHint,'tab:deco');
 const SV={comida:['Tengo hambre y no hay dónde comer','Poné un puesto de comida cerca de los caminos.'],bebida:['No hay dónde comprar algo para tomar','Un puesto de bebidas y dejan de quejarse.'],bano:['¿Dónde hay un baño?','Hace falta un baño.']};
 svcMissing().forEach(k=>add(SV[k][0],12,1,SV[k][1],'k:'+SVCT[k]));
 const by={};(S.deco||[]).forEach(x=>by[x.t]=(by[x.t]||0)+1);
@@ -862,7 +863,7 @@ if($('pMinus'))$('pMinus').onclick=keep(()=>{S.price=Math.max(1,priceOf()-1);});
 const modal=$('modal'),box=$('box');
 {let downOut=false;modal.addEventListener('pointerdown',ev=>{downOut=ev.target===modal;});modal.addEventListener('click',ev=>{if(ev.target!==modal||!downOut)return;const x=box.querySelector('.x,.dx');if(x)x.click();});}
 const goAct=a=>{if(!a)return;hideModal();if(a.startsWith('enc:')){const e=S.encs.find(q=>String(q.id)===a.slice(4));if(e)openSheet(e);return;}if(a.startsWith('tab:')){openCat(a.slice(4));return;}if(a.startsWith('k:')){const k=a.slice(2);if(!TOOLS[k]||!allowed(k))return;closeSheet();openCat(TOOLS[k].g);setTool(k);renderTray();}};
-const actName=a=>a.startsWith('enc:')?'Ver corral':a==='tab:animales'?'Traer animales':a==='tab:deco'?'Decorar':a==='tab:caminos'?'Hacer camino':a.startsWith('k:')&&TOOLS[a.slice(2)]?'Poner '+(TOOLS[a.slice(2)].n||'').toLowerCase():'Ir';
+const actName=a=>a.startsWith('enc:')?'Ver corral':a==='tab:animales'?'Agregar animales':a==='tab:deco'?'Decorar':a==='tab:caminos'?'Hacer camino':a.startsWith('k:')&&TOOLS[a.slice(2)]?'Poner '+(TOOLS[a.slice(2)].n||'').toLowerCase():'Ir';
 const bindDlg=()=>{box.querySelectorAll('.dx').forEach(b=>b.onclick=()=>{sClick();hideModal();});box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sClick();goAct(b.dataset.go);});};
 const showModal=h=>{
  box.style.position='';box.style.left='';box.style.top='';box.style.transform='';
@@ -908,7 +909,7 @@ const idea=(t,a)=>{if(!a||!a.startsWith('k:')||allowed(a.slice(2)))ideas.push([t
 const svcN={comida:'comida',bebida:'bebidas',bano:'baños'};
 for(const k of svcMissing())idea('Falta '+svcN[k]+': recaudás un 12% menos','k:'+SVCT[k]);
 if(!(S.deco||[]).length)idea('Decorá al lado de los caminos','tab:deco');
-if(S.encs.some(e=>{const st=statsOf(e);return st.f.tierra/st.n>.5;}))idea('Hay corrales con el piso pelado','k:p:pasto');
+if(S.encs.some(e=>{const st=statsOf(e);return st.f.tierra/st.n>.5;}))idea(STR.visitors.barePens,'k:p:pasto');
 if(!by.banco&&allowed('d:banco'))idea('La gente quiere sentarse a mirar','k:d:banco');
 if(!Object.values(S.paths||{}).some(v=>skinOf(v)!=='arena')&&allowed('c:piedra'))idea('Los caminos de piedra se ven mejor','k:c:piedra');
 if(!by.fuente&&bel>40&&allowed('d:fuente'))idea('Una fuente es lo que más suma','k:d:fuente');
@@ -1027,7 +1028,7 @@ if(d){const T0=TOOLS['d:'+d.t],bk=Math.round(T0.cost/2);if(d.t==='banco'||d.t===
 if(o){const T0=TOOLS['o:'+o.t],bk=Math.round(T0.cost/2);tl(T0.i,'Quitar '+T0.n.toLowerCase(),'+'+fmt(bk),()=>ctxDo(()=>{S.objs.splice(S.objs.indexOf(o),1);refund(bk);sPlop();return true;}),true);}
 if(onPath(c,r)&&!d)tl('borrar','Quitar camino','+2',()=>ctxDo(()=>removePath(c,r)),true);
 if(e){if(!a)tl('recinto','Ver corral','',()=>{closeCtx();sClick();openSheet(e);});if(L.edit)tl('run','Mover el corral','',()=>{closeCtx();startMvEnc(e);});if(!o&&(S.terr[k]||'tierra')!=='agua')for(const q of ['o:comida','o:agua','o:sombra','o:juguete'])if(allowed(q))tl(TOOLS[q].i,'Poner '+TOOLS[q].n.toLowerCase(),fmt(TOOLS[q].cost),()=>ctxDo(()=>placeObj(c,r,q.slice(2))));
-if(ALL.some(q=>q.startsWith('a:')&&allowed(q)))tl('caballo','Traer animales…','',()=>{closeCtx();sClick();openCat('animales',e);});if(ALL.some(q=>q.startsWith('p:')&&allowed(q)))tl('pasto','Pintar el piso…','',()=>{closeCtx();sClick();openCat('piso',e);});}
+if(ALL.some(q=>q.startsWith('a:')&&allowed(q)))tl('caballo','Agregar animales…','',()=>{closeCtx();sClick();openCat('animales',e);});if(ALL.some(q=>q.startsWith('p:')&&allowed(q)))tl('pasto','Pintar el piso…','',()=>{closeCtx();sClick();openCat('piso',e);});}
 else if(inPlot(c,r)&&!d&&!onPath(c,r)){if(allowed('recinto'))tl('recinto','Corral '+PEN_DESIGNS[penDesign].n+' de 3 × 3 acá',fmt(encCost(3,3)),()=>{closeCtx();reactAt=null;if(doAct(()=>newEnc(c,r))){refresh();afterEnc();}});const pt=ALL.find(q=>isPathTool(q)&&allowed(q));if(pt)tl(TOOLS[pt].i,'Camino acá',fmt(TOOLS[pt].cost||0),()=>ctxDo(()=>paintPath(c,r,skinOfTool(pt))));
 const ds=['d:arbol','d:flores','d:banco','d:arbusto','d:farol','d:pino'].filter(q=>allowed(q)).slice(0,3);for(const q of ds)tl(TOOLS[q].i,'Poner '+TOOLS[q].n.toLowerCase(),fmt(TOOLS[q].cost),()=>ctxDo(()=>placeDeco(c,r,q.slice(2))));if(tabsAllowed().some(([t])=>t==='deco'))tl('flores','Más decoración…','',()=>{closeCtx();sClick();openCat('deco');});}
 if(!it.length)return;const [hx,hz]=tw(c,r);hover.scale.set(1,1,1);hover.position.set(hx,.48,hz);hover.material.color.set('#ffffff');hover.visible=true;
@@ -1299,7 +1300,7 @@ const fire=()=>{if(!keeperN())return;S.keepers=keeperN()-1;syncKeepers();sClick(
 const handRows=()=>handFix.filter(k=>k==='piso'||TOOLS[k]&&allowed(k)).map(k=>k==='piso'?{id:'qP',icon:'pasto',label:'Pintar el piso'}:{pfix:k,icon:TOOLS[k].i,label:(k.startsWith('p:')?'Pintar ':'Poner ')+TOOLS[k].n.toLowerCase(),price:fmt(TOOLS[k].cost)});
 const careHtml=(e,fixP)=>{const rows=[];const W=fixWork(e,fixP);if(fixP&&W.parts.length){const w=listEs(W.parts);rows.push({id:'qF',icon:'arreglar',label:'Arreglar todo',detail:w[0].toUpperCase()+w.slice(1),price:fixP.cost?fmt(fixP.price):'',primary:true});}
 rows.push(...handRows());if(W.low.length){const food=W.low.some(o=>o.t==='comida'),water=W.low.some(o=>o.t==='agua');rows.push({id:'qR',icon:food?'comida':'bebedero',label:'Reponer '+(food&&water?'comida y agua':food?'comida':'agua')});}
-if(W.du)rows.push({id:'qL',icon:'escoba',label:'Limpiar '+W.du+(W.du>1?' bostas':' bosta')});
+if(W.du)rows.push({id:'qL',icon:'escoba',label:STR.care.cleanAction(W.du)});
 if(careOn()){const caring=W.du||S.objs.some(o=>feeder(o)&&inEnc(e,o.c,o.r));if(covered(e))rows.push({passive:true,icon:'check',label:'Con cuidador'});else if(caring)rows.push({id:'qK',icon:'gente',label:'Contratar cuidador',detail:'Repone y limpia solo',price:fmt1(SAL)+'/s'});}
 return rows.length?UI.FixList({rows}):'';};
 const emptyHtml=e=>{const paint=L.tools.find(k=>k.startsWith('p:')&&allowed(k));const anims=L.tools.filter(k=>k.startsWith('a:')&&allowed(k));const painted=Object.keys(S.terr).some(k=>{const [c,r]=k.split(',').map(Number);return inEnc(e,c,r)&&S.terr[k]!=='tierra';});const rows=[];

@@ -9,7 +9,8 @@
 - Unit: `node --test tools/*.test.mjs`.
 - Tokens: `node tools/tokens.mjs` regenerates `ui/tokens.css`; `--check` fails on drift, undefined `var(--x)` and hex/rgb in CSS.
 - Design-system ratchet: `node tools/ds-check.mjs`. It fails when any count rises above `tools/ds-baseline.json` (raw buttons, font sizes, radii, color literals, px literals, inline styles, inline svgs, `.onclick`). After you reduce a count, run `--ratchet` to lock it in. Never raise the baseline.
-- The pre-commit hook in `.githooks/` runs all three. Enable it with `git config core.hooksPath .githooks`.
+- Copy: `node tools/copy-check.mjs` fails on forbidden words (slang like pelado/bosta, wrong verbs). New user-facing strings go in `look-test/content/strings.js`; do not add inline copy in new code.
+- The pre-commit hook in `.githooks/` runs all four. Enable it with `git config core.hooksPath .githooks`.
 - Commit locally on your own branch. Publishing, pushing or deploying is a person's decision.
 
 ## Where things live

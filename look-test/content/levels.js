@@ -1,3 +1,4 @@
+import { strings } from "./strings.js";
 // Presupuesto inclusivo. El texto puede cambiar sin alterar la condición de victoria.
 function budgetGoal(budget) {
   return { budget, t: "Gastá hasta " + budget.toLocaleString("es-AR"), ok: (state) => state.spent <= budget };
@@ -245,7 +246,7 @@ export function createLevels(ALL, game) {
               game.groupsCache.every((g) => g.mood === "feliz")),
         },
         {
-          t: "Desde ahora la comida y el agua <b>se gastan</b> y los animales hacen <b>bosta</b>. Cuando arriba de un corral aparezca <b>Reponer</b> o <b>Limpiar</b>, tocalo.",
+          t: strings.tutorial.careIntro,
           done: (S) => (S.refilled || 0) + (S.cleaned || 0) > 0,
         },
         {

@@ -2,4 +2,5 @@
 set -e
 node tools/tokens.mjs --check
 node tools/ds-check.mjs
+node tools/copy-check.mjs
 node --test tools/*.test.mjs
