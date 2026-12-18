@@ -43,8 +43,8 @@ function collect(files) {
     colorLiterals.total += colors;
     if (colors) colorLiterals.byFile[name] = colors;
     for (const value of distinct(text, /font-size\s*:\s*([^;}"']+)/gi)) fontSizes.add(value);
-    for (const value of distinct(text, /border-radius\s*:\s*([^;}"']+)/gi)) radii.add(value);
-    if (isCss) pxLiterals += (text.match(/\b\d+(\.\d+)?px\b/g) || []).length;
+    for (const value of distinct(text, /border-radius\s*:\s*([^;}"']+)/gi)) if (!value.startsWith("var(")) radii.add(value);
+    if (isCss) pxLiterals += (text.replace(/--[\w-]+\s*:[^;}]*/g, "").match(/\b\d+(\.\d+)?px\b/g) || []).length;
     inlineStyles += (text.match(/\bstyle\s*=\s*["'`]/g) || []).length;
     inlineSvgs += (text.match(/<svg\b/g) || []).length;
     inlineHandlers += (text.match(/\.onclick\s*=/g) || []).length;

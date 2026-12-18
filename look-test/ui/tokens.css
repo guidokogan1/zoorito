@@ -8,6 +8,9 @@
   --tap: 44px;
   --gap: 8px;
   --sheet-radius: 18px;
+  --btn-height-s: 36px;
+  --btn-height-m: 44px;
+  --btn-height-l: 56px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -203,6 +206,16 @@
   --honey: #ffd264;
   --ivory: #fff8e6;
   --action-primary: var(--honey);
+  --btn-primary-bg: var(--honey);
+  --btn-primary-lip: #b98a21;
+  --btn-primary-ink: var(--action-ink);
+  --btn-secondary-bg: var(--bg2);
+  --btn-secondary-lip: var(--bg3);
+  --btn-secondary-ink: var(--tx);
+  --btn-danger-bg: var(--tom);
+  --btn-danger-lip: var(--red-663);
+  --btn-danger-ink: var(--white);
+  --btn-focus: var(--acc2);
   --disp: "Archivo", system-ui, sans-serif;
   --ui: "Archivo", system-ui, sans-serif;
   --sh: 0 12px 32px rgba(0, 0, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.25);

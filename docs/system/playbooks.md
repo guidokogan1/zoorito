@@ -35,7 +35,9 @@ Los puntos de corte usados por JS y las media queries se generan desde la misma 
 
 ## 3. Button, IconButton y ButtonGroup
 
-**Implementado hoy** (`look-test/ui/components.js`): `Button({label, icon, iconOnly, size: "regular|compact", tone: "primary|secondary|danger", disabled, onClick})`, `IconButton` y `ButtonGroup({label, items, size, onSelect})`. La tabla y los ejemplos de abajo describen la API objetivo (`intent`, `onPress`, `busy`, `width`): no existen en el código todavía. Al migrar, el nombre actual manda hasta que el cambio se haga entero.
+**Implementado hoy** (`look-test/ui/components.js`): `Button({label, icon, iconOnly, size: "compact|regular|large", tone: "primary|secondary|danger|ghost", disabled, onClick})`, `IconButton` y `ButtonGroup({label, items, size, onSelect})`. La tabla y los ejemplos de abajo describen la API objetivo (`intent`, `onPress`, `busy`, `width`): no existen en el código todavía. Al migrar, el nombre actual manda hasta que el cambio se haga entero.
+
+**Receta visual v3** (`look-test/ui/button.css`, capa `v3`). Un solo botón: material mate redondeado con un labio sólido abajo, sin brillo ni degradado. Tres tamaños (`compact` 36, `regular` 44, `large` 56 px de alto) y cuatro tonos. Los botones con clase legacy se pintan con la misma receta mientras se migran: sin clase y `.wide` son secundario, `.go` primario, `.danger` peligro, `.ghost` fantasma, `.mini` compacto y `.go.wide` grande. No agregues clases nuevas de botón: usá `Button` y elegí tono y tamaño. Los colores salen de los tokens `btn-*` y la geometría de las variables `--btn-*` de la receta.
 
 **Usar** una acción primaria para avanzar, una secundaria para otra opción y una destructiva para una operación con consecuencias. Para navegación usar enlaces. Para seleccionar un valor persistente usar un control de selección.
 
