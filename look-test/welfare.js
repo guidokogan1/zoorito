@@ -27,7 +27,29 @@ export const IDEALS={
 
 const around=[[1,0],[-1,0],[0,1],[0,-1]];
 const pos=(c,r)=>c+','+r;
-export function largestPatch(e,kind,tile){const seen=new Set();let best=0;for(let c=e.c0;c<e.c0+e.w;c++)for(let r=e.r0;r<e.r0+e.h;r++){const start=pos(c,r);if(seen.has(start)||tile(c,r)!==kind)continue;let n=0;const stack=[[c,r]];seen.add(start);while(stack.length){const [x,y]=stack.pop();n++;for(const [dx,dy] of around){const a=x+dx,b=y+dy,k=pos(a,b);if(a<e.c0||a>=e.c0+e.w||b<e.r0||b>=e.r0+e.h||seen.has(k)||tile(a,b)!==kind)continue;seen.add(k);stack.push([a,b]);}}best=Math.max(best,n);}return best;}
+export function largestPatchCells(e, kind, tile) {
+  const seen = new Set();
+  let best = [];
+  for (let c = e.c0; c < e.c0 + e.w; c++) {
+    for (let r = e.r0; r < e.r0 + e.h; r++) {
+      if (seen.has(pos(c,r)) || tile(c,r) !== kind) continue;
+      const cells = [[c,r]];
+      seen.add(pos(c,r));
+      for (let i = 0; i < cells.length; i++) {
+        for (const [dc,dr] of around) {
+          const x = cells[i][0] + dc, y = cells[i][1] + dr;
+          if (x < e.c0 || x >= e.c0 + e.w || y < e.r0 || y >= e.r0 + e.h) continue;
+          if (seen.has(pos(x,y)) || tile(x,y) !== kind) continue;
+          seen.add(pos(x,y));
+          cells.push([x,y]);
+        }
+      }
+      if (cells.length > best.length) best = cells;
+    }
+  }
+  return best;
+}
+export const largestPatch = (e, kind, tile) => largestPatchCells(e, kind, tile).length;
 
 // Cuenta dos carriles paralelos y libres; un corral grande pero cuadrado no equivale a una pista larga.
 export function runwayOf(e,tile,blocked){let best={value:0,ends:null};const clear=(c,r)=>tile(c,r)!=='agua'&&!blocked(c,r);for(const vertical of [false,true]){const lanes=vertical?e.w:e.h,long=vertical?e.h:e.w;for(let lane=0;lane<lanes-1;lane++){let start=0;for(let i=0;i<=long;i++){const ok=i<long&&(vertical?clear(e.c0+lane,e.r0+i)&&clear(e.c0+lane+1,e.r0+i):clear(e.c0+i,e.r0+lane)&&clear(e.c0+i,e.r0+lane+1));if(ok)continue;const len=i-start;if(len>best.value){const a=vertical?[e.c0+lane+.5,e.r0+start]:[e.c0+start,e.r0+lane+.5],b=vertical?[e.c0+lane+.5,e.r0+i-1]:[e.c0+i-1,e.r0+lane+.5];best={value:len,ends:[a,b]};}start=i+1;}}}return best;}
