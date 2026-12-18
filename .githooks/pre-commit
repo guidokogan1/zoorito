@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+node tools/tokens.mjs --check
+node tools/ds-check.mjs
+node --test tools/*.test.mjs

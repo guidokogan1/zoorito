@@ -1,8 +1,47 @@
 # Zoorito
 
-Juego web de gestión de un zoológico en 3D: HTML, módulos de JavaScript y Three.js en `look-test/`, sin paso de build.
+3D zoo management game. Plain HTML, ES modules and Three.js in `look-test/`, no build step. The repo is Spanish for players and docs; code identifiers mix both.
 
-- Jugar: `python3 -m http.server 3000 --directory look-test --bind 127.0.0.1` y abrir `http://127.0.0.1:3000/` (`?demo` para un zoo de muestra, `gen.html` para el laboratorio de animales).
-- Probar: `node tools/smoke.cjs` con el servidor activo (ver README, sección Pruebas).
-- Para crear o rehacer un animal, seguí [docs/new-animal.md](docs/new-animal.md) de punta a punta.
-- Commits locales en una rama propia. Publicar, pushear o desplegar lo decide una persona.
+## Run and check
+
+- Play: `python3 -m http.server 3000 --directory look-test --bind 127.0.0.1`, open `http://127.0.0.1:3000/` (`?demo` for a sample zoo, `system.html` for the component playground, `gen.html` for the animal lab).
+- Smoke: `node tools/smoke.cjs` with the server running.
+- Unit: `node --test tools/*.test.mjs`.
+- Tokens: `node tools/tokens.mjs` regenerates `ui/tokens.css`; `--check` fails on drift, undefined `var(--x)` and hex/rgb in CSS.
+- Design-system ratchet: `node tools/ds-check.mjs`. It fails when any count rises above `tools/ds-baseline.json` (raw buttons, font sizes, radii, color literals, px literals, inline styles, inline svgs, `.onclick`). After you reduce a count, run `--ratchet` to lock it in. Never raise the baseline.
+- The pre-commit hook in `.githooks/` runs all three. Enable it with `git config core.hooksPath .githooks`.
+- Commit locally on your own branch. Publishing, pushing or deploying is a person's decision.
+
+## Where things live
+
+| You want to change | Go to |
+|---|---|
+| A color, font, size, radius | `look-test/ui/tokens.js` (source), then `node tools/tokens.mjs`. Never edit `tokens.css` |
+| A button, icon button, price, speed control, placement bar | `look-test/ui/components.js` (`Button`, `IconButton`, `Price`, `ButtonGroup`, `SpeedControl`, `PlacementBar`) and `components.css` |
+| A game surface (modal, tile, tabs, meter, level node, win/fail card) | `look-test/ui/game.js` and `game.css` |
+| An icon | `look-test/ui/icons.js`: registries `ICON` and `GI`, render with `svgI(name, size)` |
+| Prices, needs, levels, events, objects | `look-test/content/*.js` (`economy`, `care`, `levels`, `events`, `objects`, `rigs`) |
+| Welfare and happiness rules | `look-test/welfare.js`, `animal-catalog.js` (per species needs and flags) |
+| Mesh, colors and traits of a species | `look-test/species.js`, `sculpt.js`, `animals.js`; new animal: `docs/new-animal.md` |
+| World generation (vegetation, water, fences) | `look-test/habitat.js` |
+| Game loop, input, save | `look-test/index.html` (large; search by function name) |
+| Phone layout | `look-test/mobile.css` and `docs/mobile.md` |
+
+## Rules for UI code
+
+1. Before writing UI, search `ui/components.js`, `ui/game.js` and `system.html` for an existing piece. Build a new one only if none fits, and add it to the playground with a playbook entry.
+2. Do not write a new raw `<button>`. Use `Button` / `IconButton`. One button language per surface: do not mix sizes or styles inside the same modal footer.
+3. No hex, rgb, raw px font sizes, radii or spacing in CSS that are not tokens. Add the token first.
+4. Icons come from the registries. Do not paste inline `<svg>`.
+5. Do not restyle a design-system element with game CSS; add a variant to the component.
+6. Prefer an icon or a check over a word ("Hecho" is a check). Show a fact once. No game slang in copy; keep it short, es-AR neutral.
+7. One platform contract: layout reacts to device class and input mode, not to scattered `PHONE.matches` or width queries.
+8. Zero inline comments in code you add unless a hidden invariant needs one.
+
+## Docs
+
+- `docs/system/README.md` migration plan and target architecture.
+- `docs/system/implemented.md` what exists today and how to edit it.
+- `docs/system/playbooks.md` component contracts. Proposed APIs are marked as such.
+- `docs/system/coverage.md` what is migrated.
+- Audit and 0-to-100 plan (18/12/2026): `~/Documents/claude-code-guido/projects/personal/zoorito/audit-2026-12-18/plan.md`.

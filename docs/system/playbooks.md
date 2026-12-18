@@ -35,6 +35,8 @@ Los puntos de corte usados por JS y las media queries se generan desde la misma 
 
 ## 3. Button, IconButton y ButtonGroup
 
+**Implementado hoy** (`look-test/ui/components.js`): `Button({label, icon, iconOnly, size: "regular|compact", tone: "primary|secondary|danger", disabled, onClick})`, `IconButton` y `ButtonGroup({label, items, size, onSelect})`. La tabla y los ejemplos de abajo describen la API objetivo (`intent`, `onPress`, `busy`, `width`): no existen en el código todavía. Al migrar, el nombre actual manda hasta que el cambio se haga entero.
+
 **Usar** una acción primaria para avanzar, una secundaria para otra opción y una destructiva para una operación con consecuencias. Para navegación usar enlaces. Para seleccionar un valor persistente usar un control de selección.
 
 | Prop | Valores y comportamiento |
