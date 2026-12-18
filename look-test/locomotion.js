@@ -35,15 +35,15 @@ function isGateEdge(pen, gateOf, inside, outside) {
 function edgeCrossing({ from, to, byCell, gateOf, fenceHeightOf, move }) {
   const fromPen = byCell.get(cellKey(from[0], from[1])) || null;
   const toPen = byCell.get(cellKey(to[0], to[1])) || null;
-  if (fromPen === toPen) return { ok: true, kind: null };
+  if (fromPen === toPen) return { ok: true, kind: null, height: 0 };
   if (toPen && !move.entersPens) return { ok: false };
   const leaving = fromPen && !toPen ? fromPen : null;
   const entering = toPen && !fromPen ? toPen : null;
   const height = Math.max(fromPen ? fenceHeightOf(fromPen) : 0, toPen ? fenceHeightOf(toPen) : 0);
-  if (leaving && isGateEdge(leaving, gateOf, from, to)) return { ok: true, kind: "gate" };
-  if (entering && isGateEdge(entering, gateOf, to, from)) return { ok: true, kind: "gate" };
+  if (leaving && isGateEdge(leaving, gateOf, from, to)) return { ok: true, kind: "gate", height: 0 };
+  if (entering && isGateEdge(entering, gateOf, to, from)) return { ok: true, kind: "gate", height: 0 };
   const kind = crossingKind(move, height);
-  return kind ? { ok: true, kind } : { ok: false };
+  return kind ? { ok: true, kind, height } : { ok: false };
 }
 
 export function findRoute({ start, goals, bounds, pens, gateOf, fenceHeightOf, isPath, isWater, isBlocked, move }) {
@@ -74,7 +74,7 @@ export function findRoute({ start, goals, bounds, pens, gateOf, fenceHeightOf, i
       const nk = cellKey(nc, nr);
       if (next < (best.get(nk) ?? Infinity)) {
         best.set(nk, next);
-        came.set(nk, { from: key, kind: crossing.kind });
+        came.set(nk, { from: key, kind: crossing.kind, height: crossing.height });
         open.push([next, nc, nr]);
       }
     }
@@ -87,10 +87,10 @@ function rebuild(came, endKey, start) {
   let key = endKey;
   while (came.has(key)) {
     const [c, r] = key.split(",").map(Number);
-    const { from, kind } = came.get(key);
-    steps.push({ c, r, kind });
+    const { from, kind, height } = came.get(key);
+    steps.push({ c, r, kind, height });
     key = from;
   }
   steps.reverse();
-  return [{ c: start[0], r: start[1], kind: null }, ...steps];
+  return [{ c: start[0], r: start[1], kind: null, height: 0 }, ...steps];
 }
