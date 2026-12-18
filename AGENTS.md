@@ -5,7 +5,7 @@
 ## Run and check
 
 - Play: `python3 -m http.server 3000 --directory look-test --bind 127.0.0.1`, open `http://127.0.0.1:3000/` (`?demo` for a sample zoo, `?carta=escape` forces an event card, `system.html` for the component playground, `gen.html` for the animal lab).
-- Smoke: `node tools/smoke.cjs` with the server running.
+- Smoke: `node tools/smoke.cjs` with the server running. It needs `npm install --no-save --package-lock=false playwright`; if it says the browser executable is missing, run `npx playwright install chromium` (the cache holds older builds).
 - Unit: `node --test tools/*.test.mjs`.
 - Tokens: `node tools/tokens.mjs` regenerates `ui/tokens.css`; `--check` fails on drift, undefined `var(--x)` and hex/rgb in CSS.
 - Design-system ratchet: `node tools/ds-check.mjs`. It fails when any count rises above `tools/ds-baseline.json` (raw buttons, font sizes, radii, color literals, px literals, inline styles, inline svgs, `.onclick`). After you reduce a count, run `--ratchet` to lock it in. Never raise the baseline.
