@@ -1,0 +1,7 @@
+@layer v3 {
+  :is(.qt, .rv b, .ph h3, .counts, #load .logo, .rib h2, .stat b, .hh .logo, .tot, .ev .tm, .cb span, .cf h3, #hub .node, .tixb b, .hh .ib.tix span, .coach .n, .modal h2, .modal h3) {
+    font-family: var(--disp);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+  }
+}

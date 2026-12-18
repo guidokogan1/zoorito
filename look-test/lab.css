@@ -5,7 +5,7 @@ body {
   margin: 0;
   background: var(--forest);
   font:
-    600 16px Archivo,
+    600 16px Nunito,
     system-ui,
     sans-serif;
   color: var(--ivory);

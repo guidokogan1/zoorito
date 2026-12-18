@@ -96,8 +96,8 @@ export const tokens = {
     "btn-focus": "@acc2",
   },
   "font-family": {
-    disp: '"Archivo", system-ui, sans-serif',
-    ui: '"Archivo", system-ui, sans-serif',
+    disp: '"Lilita One", "Nunito", system-ui, sans-serif',
+    ui: '"Nunito", system-ui, sans-serif',
   },
   "box-shadow": {
     sh: "0 12px 32px rgba(0, 0, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.25)",

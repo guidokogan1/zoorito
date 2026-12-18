@@ -22,7 +22,7 @@
     border-radius: var(--radius-m);
     background: var(--btn-bg);
     color: var(--btn-ink);
-    font: 800 var(--btn-text) / 1.1 var(--ui);
+    font: 400 var(--btn-text) / 1.1 var(--disp);
     letter-spacing: 0;
     box-shadow: 0 var(--btn-depth) 0 var(--btn-lip);
     margin-bottom: var(--btn-depth);

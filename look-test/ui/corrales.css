@@ -8,7 +8,7 @@ body {
   background: var(--lime-590);
   color: var(--tx);
   font:
-    500 15px/1.35 "Archivo",
+    500 15px/1.35 "Nunito",
     system-ui,
     sans-serif;
   overflow: hidden;
@@ -24,7 +24,7 @@ body {
 button,
 a.b {
   font:
-    600 0.94em "Archivo",
+    600 0.94em "Nunito",
     system-ui,
     sans-serif;
   min-height: var(--tap);

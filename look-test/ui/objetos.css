@@ -4,7 +4,7 @@ body {
   background: var(--lime-559);
   color: var(--tx);
   font:
-    600 13px/1.25 "Archivo",
+    600 13px/1.25 "Nunito",
     system-ui,
     sans-serif;
 }

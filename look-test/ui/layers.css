@@ -3,3 +3,4 @@
 @import url("components.css") layer(legacy);
 @import url("../mobile.css") layer(legacy);
 @import url("button.css");
+@import url("type.css");
