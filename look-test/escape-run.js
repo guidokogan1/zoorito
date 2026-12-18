@@ -2,8 +2,8 @@ const CLIMB_UP = 1.1;
 const CLIMB_TOP = 0.35;
 const CLIMB_DOWN = 0.8;
 const HOP_TIME = 0.9;
-const REST_SPEED = 0.45;
-const BURST_SPEED = 0.9;
+const REST_SPEED = 0.3;
+const BURST_SPEED = 0.62;
 const SPOOK_SPEED = 1.5;
 const DOUBLE_TAP_WINDOW = 0.6;
 
