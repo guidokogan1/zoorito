@@ -3,9 +3,6 @@
     --btn-bg: var(--btn-secondary-bg);
     --btn-lip: var(--btn-secondary-lip);
     --btn-ink: var(--btn-secondary-ink);
-    --btn-height: var(--btn-height-m);
-    --btn-pad: var(--space-4);
-    --btn-text: var(--text-m);
     --btn-depth: 4px;
     --btn-press: 3px;
     --btn-ring: 3px;
@@ -15,14 +12,14 @@
     justify-content: center;
     gap: var(--space-2);
     box-sizing: border-box;
-    min-height: var(--btn-height);
-    min-width: var(--btn-height);
-    padding: 0 var(--btn-pad);
+    min-height: var(--btn-height, var(--btn-height-m));
+    min-width: var(--btn-height, var(--btn-height-m));
+    padding: 0 var(--btn-pad, var(--space-4));
     border: 0;
     border-radius: var(--radius-m);
     background: var(--btn-bg);
     color: var(--btn-ink);
-    font: 400 var(--btn-text) / 1.1 var(--disp);
+    font: 400 var(--btn-text, var(--text-m)) / 1.1 var(--disp);
     letter-spacing: 0;
     box-shadow: 0 var(--btn-depth) 0 var(--btn-lip);
     margin-bottom: var(--btn-depth);
@@ -105,5 +102,15 @@
     :is(.zu-button, button:not([class], .zu-speed button), button.go, button.ghost, button.mini, button.danger, button.wide) {
       transition: none;
     }
+  }
+
+  :is(.pf, .careAct) button:not(.del) {
+    --btn-height: var(--btn-height-s);
+    --btn-pad: var(--space-3);
+    --btn-text: var(--text-s);
+  }
+
+  .pf {
+    flex-wrap: wrap;
   }
 }
