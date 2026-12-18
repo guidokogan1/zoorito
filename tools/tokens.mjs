@@ -3,11 +3,24 @@ import assert from "node:assert/strict";
 import { tokens } from "../look-test/ui/tokens.js";
 
 const target = new URL("../look-test/ui/tokens.css", import.meta.url);
+const PIXELS = /^\d+(\.\d+)?px$/;
+const SHAPES = {
+  color: null,
+  "font-family": null,
+  "box-shadow": null,
+  width: PIXELS,
+  space: PIXELS,
+  radius: PIXELS,
+  "font-size": PIXELS,
+  duration: /^\d+ms$/,
+  easing: /^cubic-bezier\(-?[\d.]+(, ?-?[\d.]+){3}\)$/,
+  "z-index": /^\d+$/,
+};
+
 function compile(groups) {
   const all = new Map();
   for (const [type, values] of Object.entries(groups)) {
-    if (!["color", "font-family", "width", "box-shadow"].includes(type))
-      throw Error("Tipo no soportado " + type);
+    if (!Object.hasOwn(SHAPES, type)) throw Error("Tipo no soportado " + type);
     for (const [key, value] of Object.entries(values)) {
       if (!/^[a-z][a-z0-9-]*$/.test(key) || all.has(key)) throw Error("Nombre inválido o repetido " + key);
       if (typeof value !== "string" || !value.trim() || /[;{}\n]|var\(/.test(value))
@@ -31,7 +44,7 @@ function compile(groups) {
       if (all.get(ref).type !== type) throw Error("Tipo incompatible " + ref);
       raw = all.get(ref).value;
     }
-    if (type === "width" && !/^\d+(\.\d+)?px$/.test(raw)) throw Error("Medida inválida " + key);
+    if (SHAPES[type] && !SHAPES[type].test(raw)) throw Error("Valor inválido para " + type + ": " + key);
     lines.push("  --" + key + ": " + (value.startsWith("@") ? "var(--" + value.slice(1) + ")" : value) + ";");
   }
   return lines.concat("}", "").join("\n");

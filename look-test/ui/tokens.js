@@ -10,6 +10,48 @@ export const tokens = {
     gap: "8px",
     "sheet-radius": "18px",
   },
+  space: {
+    "space-1": "4px",
+    "space-2": "8px",
+    "space-3": "12px",
+    "space-4": "16px",
+    "space-5": "24px",
+    "space-6": "32px",
+    "space-7": "48px",
+  },
+  radius: {
+    "radius-s": "8px",
+    "radius-m": "12px",
+    "radius-l": "18px",
+    "radius-xl": "26px",
+    "radius-pill": "999px",
+  },
+  "font-size": {
+    "text-xs": "12px",
+    "text-s": "14px",
+    "text-m": "16px",
+    "text-l": "20px",
+    "text-xl": "28px",
+    "text-display": "40px",
+  },
+  duration: {
+    "motion-fast": "120ms",
+    "motion-base": "200ms",
+    "motion-slow": "360ms",
+  },
+  easing: {
+    "ease-out": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+    "ease-pop": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+  },
+  "z-index": {
+    "layer-world": "0",
+    "layer-hud": "10",
+    "layer-dock": "20",
+    "layer-panel": "30",
+    "layer-modal": "40",
+    "layer-toast": "50",
+    "layer-tip": "60",
+  },
   color: {
     ...palette,
     bg: "rgba(18, 44, 37, 0.96)",
@@ -46,5 +88,9 @@ export const tokens = {
   },
   "box-shadow": {
     sh: "0 12px 32px rgba(0, 0, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.25)",
+    "lip-s": "0 2px 0 rgba(0, 0, 0, 0.35)",
+    "lip-m": "0 4px 0 rgba(0, 0, 0, 0.35)",
+    "lip-l": "0 6px 0 rgba(0, 0, 0, 0.35)",
+    float: "0 10px 24px rgba(0, 0, 0, 0.3)",
   },
 };

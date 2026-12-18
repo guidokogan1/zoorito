@@ -50,6 +50,7 @@ import {care,careTools,careFixes,waterCount,inEnc,careIssue,placeCare} from './c
 import {createLevels} from './content/levels.js';
 import {migrateSave,stampSave} from './save-schema.js';
 import {strings as STR} from './content/strings.js';
+import {bindDevice} from './ui/device.js';
 import {resolveGate,fenceRuns,runEndpoints,gateCells} from './pens.js';
 import {MOVE} from './movement.js';
 import {findRoute} from './locomotion.js';
@@ -606,6 +607,7 @@ const showMv=(c,r)=>{const e=mvEnc.e,c0=c-Math.floor((e.w-1)/2),r0=r-Math.floor(
 const moveEncTo=(e,c0,r0)=>{const dc=c0-e.c0,dr=r0-e.r0;if(!dc&&!dr)return false;const old={...e};const inO=(c,r)=>inEnc(old,c,r);S.objs.forEach(o=>{if(inO(o.c,o.r)){o.c+=dc;o.r+=dr;}});(S.deco||[]).forEach(d=>{if(inO(d.c,d.r)){d.c+=dc;d.r+=dr;}});const nr={c0,r0,w:e.w,h:e.h},nt={},mv={};for(const [k,v] of Object.entries(S.terr)){const [c,r]=k.split(',').map(Number);if(inO(c,r))mv[key(c+dc,r+dr)]=v;else if(!inEnc(nr,c,r))nt[k]=v;}Object.assign(nt,mv);S.terr=nt;e.c0=c0;e.r0=r0;sPlop();return true;};
 const removeEnc=e=>{const back=150+S.anims.filter(a=>a.enc===e.id).reduce((t,a)=>t+Math.round(SP[a.sp].price/2),0);S.anims=S.anims.filter(a=>a.enc!==e.id);S.objs=S.objs.filter(o=>!inEnc(e,o.c,o.r));S.deco=(S.deco||[]).filter(d=>!inEnc(e,d.c,d.r));for(let c=e.c0;c<e.c0+e.w;c++)for(let r=e.r0;r<e.r0+e.h;r++)delete S.terr[key(c,r)];S.encs=S.encs.filter(x=>x!==e);const k0=keeperN();syncKeepers();refund(back);sPlop();say('Corral eliminado. Te devuelven '+fmt(back)+'.'+(keeperN()<k0?' Un cuidador se fue (no tenía corral): ya no pagás sus $'+fmt1(SAL)+' por segundo.':''));return true;};
 
+bindDevice();
 const PHONE=matchMedia('(max-width: 760px), (max-width: 960px) and (pointer: coarse)');
 const TOP_DOCK=matchMedia('(min-width: 761px) and (pointer: fine)');
 let mvEnc=null,mover=null,camGoal=null,frameBot=null,tool=null,openGroup=null,openEnc=null,stepTool=null,catTab=null,catEnc=null,keepPens=false,penDesign='clasico',standDesign='clasico';
