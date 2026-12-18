@@ -48,6 +48,7 @@ import {createCareView} from './care-view.js';
 import {SpeedControl,Button,IconButton,PlacementBar,Sparkline} from './ui/components.js';
 import {care,careTools,careFixes,waterCount,inEnc,careIssue,placeCare} from './content/care.js';
 import {createLevels} from './content/levels.js';
+import {migrateSave,stampSave} from './save-schema.js';
 import {eventCards,warningSeconds as WARN_S,counterActions as COUNTER,eventMessage} from './content/events.js';
 import * as THREE from 'three';
 import {owned,limits,canBuy,plotCells,outerCells,entranceCells,plotBounds} from './land.js';
@@ -350,7 +351,7 @@ const lvOpen=(p,i)=>i===0||(p.stars[i-1]||0)>=2||!!(p.pass&&p.pass[i-1]);
 const freeSlots=()=>{let slots=store.get('free-slots',null);if(!Array.isArray(slots)||!slots.length){slots=[{id:'zoo-1',name:'Mi zoo 1'}];const old=store.get('s-free',null);store.set('free-slots',slots);if(old)store.set('s-free-zoo-1',old);store.set('free-active','zoo-1');}if(!slots.some(q=>q.id===store.get('free-active',null)))store.set('free-active',slots[0].id);return slots;};
 const activeFreeId=()=>{freeSlots();return store.get('free-active','zoo-1');};
 const freeSaveKey=id=>'s-free-'+(id||activeFreeId());
-const saveS=()=>{if(S)store.set(S.lv==='free'?freeSaveKey():'s-'+S.lv,S);};
+const saveS=()=>{if(S){S.v=stampSave(S).v;store.set(S.lv==='free'?freeSaveKey():'s-'+S.lv,S);}};
 let undoStack=[];
 
 const loader=new GLTFLoader();
@@ -981,7 +982,7 @@ const nw=L.tools.filter(k=>k!=='borrar'&&!LEVELS.slice(0,S.lv).some(l=>l.tools.i
 const fitCam=()=>{target.set(0,0,innerWidth<innerHeight?1:2);zoomGoal=null;zoom=(W+H)*T*(innerWidth<innerHeight?.2:.28)*(LV==='free'?.8:1);resize();};
 const goLevel=(lv,intro,reset,btn,after)=>{if(btn){btn.classList.add('busy');btn.setAttribute('aria-busy','true');}document.body.classList.add('loading');requestAnimationFrame(()=>setTimeout(()=>{hideModal();hideHub();startLevel(lv,intro,reset);document.body.classList.remove('loading');if(after)after();},0));};
 const warmUp=()=>{if(renderer.compileAsync)renderer.compileAsync(scene,cam).catch(()=>{});};
-const startLevel=(lv,intro,reset)=>{hideHub();clearPrints();L=lv==='free'?FREE:LEVELS[lv];W=L.W;H=L.H;const saved=reset?null:store.get(lv==='free'?freeSaveKey():'s-'+lv,null);S=saved||freshState(lv);if(reset)S=freshState(lv);W=S.W||L.W;H=S.H||L.H;LV=lv;undoStack=[];tool=null;openGroup=null;closeSheet();
+const startLevel=(lv,intro,reset)=>{hideHub();clearPrints();L=lv==='free'?FREE:LEVELS[lv];W=L.W;H=L.H;const saved=reset?null:migrateSave(store.get(lv==='free'?freeSaveKey():'s-'+lv,null));S=saved||freshState(lv);if(reset)S=freshState(lv);W=S.W||L.W;H=S.H||L.H;LV=lv;undoStack=[];tool=null;openGroup=null;closeSheet();
 hist.length=0;document.body.classList.remove('mbuild','tooling');document.body.classList.toggle('free',lv==='free');document.body.classList.toggle('autocards',lv!=='free'&&lv>=AUTO_LV);document.body.classList.toggle('hasland',!!L.land);landG.clear();people.forEach((p,i)=>{p.walker=!!L.land||i%3===1;p.c=null;});hidePend();setLight(baseLight());document.body.classList.remove('photoing');
 for(const b of beasts){if(b.go)GEN.release(b.go);scene.remove(b.root);}beasts.length=0;for(const [,m] of objMeshes)objG.remove(m);objMeshes.clear();for(const [,m] of decoMeshes)decoG.remove(m);decoMeshes.clear();
 buildWorld();fitCam();refresh();renderTray();store.set('last',lv);if(intro)showIntro();};
