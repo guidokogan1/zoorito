@@ -22,6 +22,7 @@
 | Which device is running | `look-test/ui/device.js`: `<html data-device="compact|medium|expanded" data-input="touch|pointer">`. New CSS keys off these attributes, not raw `@media` widths |
 | A button, icon button, price, speed control, placement bar | `look-test/ui/components.js` (`Button`, `IconButton`, `Price`, `ButtonGroup`, `SpeedControl`, `PlacementBar`) and `components.css` |
 | A game surface (modal, tile, tabs, meter, level node, win/fail card) | `look-test/ui/game.js` and `game.css` |
+| A player notice (something happened, something needs attention) | `look-test/notifications.js` (`createInbox`) and `notify(text, tier, key)` in `index.html`. Never use `say()` for game events: `say()` is only transient feedback for the action in hand. The bell (`#bellB`) shows live attention groups plus unread notices |
 | An icon | `look-test/ui/icons.js`: registries `ICON` and `GI`, render with `svgI(name, size)` |
 | Prices, needs, levels, events, objects | `look-test/content/*.js` (`economy`, `care`, `levels`, `events`, `objects`, `rigs`) |
 | Escapes: species traits, routes, jump/climb, catch | `look-test/movement.js` (`MOVE` per species, set it for every new animal), `locomotion.js` (A* over tiles, pens and gates), `escape-run.js` (burst/rest, hop, climb, tap), `pens.js` (gates, fence runs) |

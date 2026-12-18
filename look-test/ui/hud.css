@@ -1,0 +1,26 @@
+@layer v3 {
+  .ib {
+    position: relative;
+  }
+
+  .bdg {
+    --bdg-size: 18px;
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-width: var(--bdg-size);
+    height: var(--bdg-size);
+    padding: 0 var(--space-1);
+    box-sizing: border-box;
+    border-radius: var(--radius-pill);
+    background: var(--btn-danger-bg);
+    color: var(--btn-danger-ink);
+    font: 400 var(--text-xs) / var(--bdg-size) var(--disp);
+    text-align: center;
+    font-style: normal;
+  }
+
+  .bdg[hidden] {
+    display: none;
+  }
+}

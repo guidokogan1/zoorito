@@ -12,6 +12,7 @@ const ICON = {
     '<circle cx="12" cy="7" r="3.6" fill="#f2e6c8" stroke="#140e09" stroke-width="1.6"/><path d="M5 21v-3.5a7 7 0 0 1 14 0V21z" fill="#7fb1d9" stroke="#140e09" stroke-width="1.6" stroke-linejoin="round"/>',
   feliz:
     '<circle cx="12" cy="12" r="9" fill="#f2c14e" stroke="#140e09" stroke-width="1.6"/><circle cx="9" cy="10" r="1.3" fill="#140e09"/><circle cx="15" cy="10" r="1.3" fill="#140e09"/><path d="M8 14q4 4 8 0" stroke="#140e09" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+  bell: '<path d="M5.5 17h13l-1.7-2.4v-4.1a5.1 5.1 0 0 0-9.6 0v4.1z" fill="#fbf4e2" stroke="#23301f" stroke-width="2" stroke-linejoin="round"/><path d="M10 20a2 2 0 0 0 4 0" fill="none" stroke="#23301f" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="4.6" r="1.4" fill="#d24f37"/>',
   map: '<path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z" fill="#fbf4e2" stroke="#23301f" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v13.5M15 6.5V20" stroke="#23301f" stroke-width="2"/><path d="M5.5 14.5l2-2M11 10.5l2 1.5M17 9l2-1.5" stroke="#d24f37" stroke-width="1.8" stroke-linecap="round"/>',
   undo: '<path d="M8.5 5.5L4 10l4.5 4.5" stroke="currentColor" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 10H14a5 5 0 0 1 0 10h-3.5" stroke="currentColor" stroke-width="2.8" fill="none" stroke-linecap="round"/>',
   resume:
