@@ -4,7 +4,7 @@
 
 ## Run and check
 
-- Play: `python3 -m http.server 3000 --directory look-test --bind 127.0.0.1`, open `http://127.0.0.1:3000/` (`?demo` for a sample zoo, `system.html` for the component playground, `gen.html` for the animal lab).
+- Play: `python3 -m http.server 3000 --directory look-test --bind 127.0.0.1`, open `http://127.0.0.1:3000/` (`?demo` for a sample zoo, `?carta=escape` forces an event card, `system.html` for the component playground, `gen.html` for the animal lab).
 - Smoke: `node tools/smoke.cjs` with the server running.
 - Unit: `node --test tools/*.test.mjs`.
 - Tokens: `node tools/tokens.mjs` regenerates `ui/tokens.css`; `--check` fails on drift, undefined `var(--x)` and hex/rgb in CSS.
@@ -22,6 +22,7 @@
 | A game surface (modal, tile, tabs, meter, level node, win/fail card) | `look-test/ui/game.js` and `game.css` |
 | An icon | `look-test/ui/icons.js`: registries `ICON` and `GI`, render with `svgI(name, size)` |
 | Prices, needs, levels, events, objects | `look-test/content/*.js` (`economy`, `care`, `levels`, `events`, `objects`, `rigs`) |
+| Escapes: species traits, routes, jump/climb, catch | `look-test/movement.js` (`MOVE` per species, set it for every new animal), `locomotion.js` (A* over tiles, pens and gates), `escape-run.js` (burst/rest, hop, climb, tap), `pens.js` (gates, fence runs) |
 | Welfare and happiness rules | `look-test/welfare.js`, `animal-catalog.js` (per species needs and flags) |
 | Mesh, colors and traits of a species | `look-test/species.js`, `sculpt.js`, `animals.js`; new animal: `docs/new-animal.md` |
 | World generation (vegetation, water, fences) | `look-test/habitat.js` |
