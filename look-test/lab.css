@@ -417,3 +417,25 @@ main.meadow {
   #speciesDialog .guide-hero img { width: 88px; height: 88px; }
   #speciesDialog .guide-hero h3 { font-size: 1.45em; }
 }
+
+#activityCaption {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 6px 12px;
+  width: max-content;
+  max-width: min(88vw, 390px);
+  background: #193a32f2;
+  border-radius: 9px;
+  color: var(--ivory);
+  text-align: center;
+  white-space: normal;
+  font-size: 14px;
+  pointer-events: none;
+}
+@media (max-width: 500px) {
+  #actions { flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100% - 16px); }
+  #actions button { padding-inline: 7px; }
+}

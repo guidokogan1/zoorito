@@ -7,7 +7,7 @@
     <title>Zoorito · Laboratorio de animales</title>
     <link rel="stylesheet" href="fonts.css" />
     <link rel="stylesheet" href="species-card.css" />
-    <link rel="stylesheet" href="lab.css?v=species-card-1" />
+    <link rel="stylesheet" href="lab.css?v=lab-activity-1" />
     <script type="importmap">
       { "imports": { "three": "./lib/three.module.min.js" } }
     </script>
@@ -45,8 +45,10 @@
       <div id="actions">
         <button id="walk" aria-pressed="false">Caminar</button>
         <button id="eat" aria-pressed="false">Comer</button>
+        <button id="ideal" aria-pressed="false" aria-label="Conducta 10/10">Conducta 10/10</button>
         <button id="baby" aria-pressed="false">Con cría</button>
         <button id="seed">Otra camada</button>
+        <p id="activityCaption" role="status" hidden></p>
       </div>
       <p id="loading">Preparando el laboratorio…</p>
     </main>
@@ -57,6 +59,6 @@
       </div>
       <div id="cardBody"></div>
     </dialog>
-    <script type="module" src="viewer.js?v=species-card-1"></script>
+    <script type="module" src="viewer.js?v=lab-activity-1"></script>
   </body>
 </html>

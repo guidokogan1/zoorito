@@ -1,7 +1,10 @@
 import * as THREE from "three";
 import { speciesCard } from "./species-card.js";
 import { loadCoats } from "./coats.js";
-import { rigs, preload, rigged } from "./imported.js";
+import { rigs, preload, rigged } from "./imported.js?v=lab-activity-1";
+import { activities } from "./activities.js";
+import { habitatGesture } from "./activity-gestures.js";
+import { labHabitat, sampleActivity } from "./lab-habitat.js";
 import { SPEC as generated, ORDER as order, animate, buildAnimal, release } from "./animals.js";
 const SPEC = { ...generated };
 for (const [id, [, n, hab]] of Object.entries(rigs)) SPEC[id] = { n, hab };
@@ -66,6 +69,8 @@ const ao = new THREE.MeshBasicMaterial({
 });
 const pivot = new THREE.Group();
 scene.add(pivot);
+const preview = labHabitat();
+scene.add(preview.group);
 const habitats = {
   sabana: "Sabana",
   granja: "Granja",
@@ -81,6 +86,9 @@ let id = ORDER.includes(location.hash.slice(1)) ? location.hash.slice(1) : "leon
   baby = false,
   walk = false,
   eat = false,
+  ideal = false,
+  previewTime = 0,
+  displayedSpecies, adultLength, adultOrigin,
   offsetX = 0,
   offsetY = 0,
   yaw = -0.61,
@@ -97,7 +105,7 @@ const fit = () => {
   const portrait = w < h;
   const half =
     Math.max((height + span * 0.11) / (portrait ? 1.02 : 1.35), (span * h) / (w * (portrait ? 1.89 : 1.34))) /
-    zoom;
+    zoom * (ideal ? 1.65 : 1);
   cam.top = half;
   cam.bottom = -half;
   cam.right = (half * w) / h;
@@ -140,6 +148,9 @@ async function display() {
   const scale = 2.8 / Math.max(size.x, size.y);
   pivot.scale.setScalar(scale);
   height = size.y * scale;
+  displayedSpecies = id;
+  adultLength = size.x * scale;
+  adultOrigin = baby ? -.236 : 0;
   span = size.x * scale * (baby ? 1.49 : 1);
   function add(m, x, z, k) {
     m.position.set(x - mid.x * k, 0, z);
@@ -155,6 +166,7 @@ async function display() {
   $("animal").textContent = SPEC[id].n;
   $("habitat").textContent = habitats[SPEC[id].hab];
   for (const el of $("strip").children) el.setAttribute("aria-pressed", el.dataset.id === id);
+  updatePreview();
   fit();
 }
 function select(sp) {
@@ -178,15 +190,29 @@ $("baby").onclick = () => {
   $("baby").setAttribute("aria-pressed", (baby = !baby));
   display();
 };
-function pose(moving, eating) {
+function updatePreview() {
+  previewTime = 0;
+  preview.group.visible = ideal && !!displayedSpecies;
+  $("activityCaption").hidden = !ideal;
+  if (ideal && displayedSpecies) {
+    preview.show(displayedSpecies,adultLength,height,adultOrigin);
+    $("activityCaption").textContent = activities[displayedSpecies][2];
+  }
+}
+function pose(moving, eating, exceptional = false) {
+  ideal = exceptional;
   walk = moving;
   eat = eating;
+  $("ideal").setAttribute("aria-pressed",ideal);
   $("walk").setAttribute("aria-pressed", walk);
   $("eat").setAttribute("aria-pressed", eat);
   $("walk").textContent = walk ? "Detener" : "Caminar";
+  updatePreview();
+  fit();
 }
 $("walk").onclick = () => pose(!walk, false);
 $("eat").onclick = () => pose(false, !eat);
+$("ideal").onclick = () => pose(false, false, !ideal);
 // Keep the point under the pointer or between the fingers in focus.
 const adjust = (k, x, y) => {
   const rect = host.getBoundingClientRect();
@@ -257,10 +283,33 @@ $("strip").onwheel = (e) => {
 const clock = new THREE.Clock();
 function render() {
   const dt = Math.min(0.05, clock.getDelta());
-  pivot.rotation.y = yaw;
-  for (const o of models)
-    if (o.userData.update) o.userData.update(dt, walk, eat);
-    else animate(o, dt, walk ? 1 : 0, eat ? 1 : 0, generated[o.userData.sp].walk);
+  previewTime += dt;
+  const frame = ideal && displayedSpecies ? sampleActivity(displayedSpecies,previewTime) : null;
+  preview.group.rotation.y = yaw;
+  pivot.rotation.y = yaw + (frame?.heading || 0);
+  pivot.position.set(0,0,0);
+  if (frame) {
+    const x = frame.x * adultLength, z = frame.z * adultLength;
+    pivot.position.set(x*Math.cos(yaw)+z*Math.sin(yaw),frame.depth*height,z*Math.cos(yaw)-x*Math.sin(yaw));
+    preview.pushToy(frame.push);
+  }
+  const action = frame?.action;
+  const stride = action==='Gallop' ? 1.45 : Number(action==='Walk' || walk);
+  const grazing = eat || action==='Eating' || action==='Low';
+  for (const model of models) {
+    const rig = model.userData;
+    if (rig.update) rig.update(dt,stride,grazing,action);
+    else {
+      animate(model,dt,stride,Number(grazing),generated[rig.sp].walk);
+      if (frame?.interacting) {
+        habitatGesture(rig,displayedSpecies,previewTime);
+        if (frame.push) {
+          rig.nb.rotation.z -= .45*frame.push;
+          rig.flex?.(rig.nb.rotation.z);
+        }
+      }
+    }
+  }
   renderer.render(scene, cam);
   requestAnimationFrame(render);
 }

@@ -73,8 +73,10 @@ export function rigged(asset, seed, baby, age = params.get("edad"), species) {
       .multiplyScalar(0.94 + (seed % 5) * 0.032);
   });
   root.scale.setScalar(scale);
-  root.userData.update = (dt, moving, eating) => {
-    const next = moving ? walk : eating ? eat : idle;
+  const namedActions = new Map(asset.animations.map(a => [a.name, mixer.clipAction(a)]));
+  root.userData.update = (dt, moving, eating, action) => {
+    const name = action === 'Low' ? 'Idle_Headlow' : action;
+    const next = namedActions.get(name) || (moving ? walk : eating ? eat : idle);
     if (next !== current) {
       current.fadeOut(0.22);
       next.reset().fadeIn(0.22).play();

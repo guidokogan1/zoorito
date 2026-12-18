@@ -61,13 +61,28 @@ async function main() {
       assert.ok(!(await card.isVisible()));
       assert.equal(await page.locator("#eat").getAttribute("aria-pressed"), "true");
       assert.equal(await page.locator("#strip [aria-pressed=true]").getAttribute("data-id"), id);
+      await page.locator("#ideal").tap();
+      assert.equal(await page.locator("#ideal").getAttribute("aria-pressed"), "true");
+      assert.equal(await page.locator("#eat").getAttribute("aria-pressed"), "false");
+      const activity = await page.locator("#activityCaption").innerText();
+      assert.ok(activity.length > 10);
       await page.evaluate(
         () =>
           new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)))),
       );
       await click("#walk");
+      assert.ok(await page.locator("#activityCaption").isHidden());
       assert.deepEqual(issues, []);
     }
+    await click("#ideal");
+    for (const [species, expected] of [["caballo", "Galopa"], ["hipopotamo", "laguna"]]) {
+      await click("[data-id=" + species + "]");
+      await page.waitForFunction(text => document.querySelector("#activityCaption").textContent.includes(text), expected);
+      assert.equal(await page.locator("#ideal").getAttribute("aria-pressed"), "true");
+      assert.equal(await page.locator("#baby").getAttribute("aria-pressed"), "true");
+    }
+    await click("#ideal");
+    assert.ok(await page.locator("#activityCaption").isHidden());
     await click("#seed");
     await click("#in");
     await click("#reset");

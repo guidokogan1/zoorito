@@ -980,6 +980,7 @@ import {SP,GROUP_MIN,SOLO} from './animal-catalog.js';
 import {speciesCard} from './species-card.js';
 import {IDEALS,assessWelfare,largestPatchCells} from './welfare.js';
 import {activities,activityRoute} from './activities.js';
+import {habitatGesture} from './activity-gestures.js';
 {
 const $=id=>document.getElementById(id);
 const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -1436,16 +1437,8 @@ GEN.animate(b.go,dt,walk,eat,b.fq);
 const body=U.legs[0].hip.parent;
 const jab=n.startsWith('Attack')&&a.time<.9?Math.sin(a.time/.9*Math.PI):0;
 body.position.x=jab*.25;if(jab){U.nb.rotation.z-=jab*.55;U.flex?.(U.nb.rotation.z)}
-if(b.sp==='jirafa' && b.plan?.ideal && !b.plan.to && n==='Idle'){
-  U.nb.rotation.z += .16 + .04*Math.sin(a.time*2);
-  U.flex?.(U.nb.rotation.z);
-}
 if(b.plan?.ideal && !b.plan.to && n===b.plan.act){
-  const sway=Math.sin(a.time*2.8);
-  if(b.sp==='cerdo') U.hg.rotation.y+=.32*sway;
-  if(b.sp==='rinoceronte') U.hg.rotation.z+=.12*sway;
-  if(b.sp==='elefante') U.trunk.forEach((joint,i)=>{joint.rotation.z+=.09*Math.sin(a.time*2-i*.4);});
-  if(b.sp==='leon') U.hg.rotation.y+=.35*Math.sin(a.time*.9);
+  habitatGesture(U,b.sp,a.time);
 }
 if(n==='Idle_HitReact1')body.rotation.x+=Math.exp(-a.time*3)*Math.sin(a.time*32)*.12;};
 const spawnProc=(a,p)=>{const go=GEN.buildAnimal(SP[a.sp].gen,a.id*7919+13,!!a.baby);go.traverse(n=>{if(n.isMesh){n.castShadow=true;n.frustumCulled=false;}});const inner=new THREE.Group();inner.rotation.y=-Math.PI/2;inner.scale.setScalar(p.k);inner.add(go);const root=new THREE.Group();root.add(inner);scene.add(root);const b={id:a.id,sp:a.sp,baby:!!a.baby,root,go,cur:null,plan:null,t:R(0,6),fq:Math.sqrt(3.2/SP[a.sp].size)};b.acts=procActs(b);b.mx={update:dt=>procTick(b,dt)};beasts.push(b);playB(b,'Idle');return b;};
