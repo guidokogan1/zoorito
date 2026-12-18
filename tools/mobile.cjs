@@ -95,8 +95,8 @@ async function main() {
       await page.touchscreen.tap(x, y);
       if (name !== "Caballo") await tap("#cfOk");
     }
-    await page.waitForFunction(() => document.querySelector("#hap").textContent === "100%");
-    console.log("OK — deshacer y completar los cinco pasos con dos caballos felices");
+    await page.waitForFunction(() => document.querySelector("#hap").textContent === "7.0/10");
+    console.log("OK — deshacer y completar los cinco pasos con dos caballos en 7/10");
     for (const [width, height] of [
       [320, 568],
       [430, 810],

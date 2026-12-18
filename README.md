@@ -22,6 +22,12 @@ Usá un navegador con WebGL. El sitio se sirve por HTTP porque carga módulos y 
 
 Abrí [el playground](http://127.0.0.1:3000/system.html) y buscá una ficha por nombre, caso o categoría. En [Pantallas del juego](http://127.0.0.1:3000/system.html#pantallas), cada captura abre una demo jugable con almacenamiento en memoria. Podés modificar propiedades, comparar estados y copiar un enlace a tu variante. Para empezar, probá [el corral con distintos saldos](http://127.0.0.1:3000/system.html#corral/comparar) o [la pausa a 3×](http://127.0.0.1:3000/system.html#velocidad/reanudar). El catálogo usa ejemplos aislados y los componentes reales. Ejecutá `node tools/stories.cjs` para recorrer todos los casos en Chromium a 320, 390 y 1280 px.
 
+## Felicidad animal
+
+Con comida, agua, espacio mínimo, convivencia segura y limpieza, un animal alcanza **6/10** y cuenta para los objetivos normales. En días de calor algunas especies necesitan sombra. El piso y las preferencias habituales lo llevan a **7/10**. Para subir a 8 necesita un 50% más de espacio; para llegar a 9 y 10 debe cumplir el objetivo propio de su especie que aparece en la ficha del corral y en la Guía de especies. El 10 exige el doble del espacio mínimo y condiciones adicionales. Cada punto entre 8 y 10 mejora un 10% la recaudación de ese grupo. Un corral de 6 recauda un 10% menos que uno de 7.
+
+Por ejemplo, dos caballos pueden llegar a 10/10 en un corral de **14 × 4** con al menos 60% de pasto y 12 casillas de pasto conectadas. Necesitan comida y agua, con un tramo despejado de **14 casillas de largo y dos de ancho** para galopar. Los corrales admiten hasta 64 casillas, así que esa forma ya es construible en modo libre. El último escenario tiene una tercera estrella opcional por conseguir un panda de 10/10.
+
 ## Laboratorio
 
 Arrastrá para girar la cámara, usá la rueda o dos dedos para acercarte y presioná Mayús mientras arrastrás para ajustar el encuadre con zoom. Las flechas cambian la especie y Escape restablece la cámara. Podés alternar entre caminar y comer, mostrar una cría o cambiar de camada.
@@ -59,9 +65,11 @@ node tools/system.cjs
 node tools/stories.cjs
 node tools/screens.cjs
 node tools/labs.cjs
+node --test tools/welfare.test.mjs
+node tools/welfare-browser.cjs
 ```
 
-El primer script renderiza miniaturas transparentes desde los modelos 3D y genera las variantes de pelaje definidas en `coats.js`. Si modificás los modelos, los materiales o las texturas, incluí también los cambios de `look-test/sprites/` y `look-test/coats/`. El segundo script prueba el laboratorio, los corrales, el primer nivel y el aislamiento del guardado en la demo con un perfil temporal de Chromium. El tercero reproduce los gestos del tutorial y verifica la navegación al cambiar de tamaño. El cuarto comprueba la distribución de los ocho biomas y la visibilidad de los animales. Las mediciones y los criterios para sumar controles están en la [auditoría móvil](docs/mobile.md).
+El primer script renderiza miniaturas transparentes desde los modelos 3D y genera las variantes de pelaje definidas en `coats.js`. Si modificás los modelos, los materiales o las texturas, incluí también los cambios de `look-test/sprites/` y `look-test/coats/`. El segundo script prueba el laboratorio, los corrales, el primer nivel y el aislamiento del guardado en la demo con un perfil temporal de Chromium. El tercero reproduce los gestos del tutorial y verifica la navegación al cambiar de tamaño. El cuarto comprueba la distribución de los ocho biomas y la visibilidad de los animales. Los dos últimos verifican la escala de felicidad y sus efectos en una partida aislada. Las mediciones y los criterios para sumar controles están en la [auditoría móvil](docs/mobile.md).
 
 ## Recursos y créditos
 

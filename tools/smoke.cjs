@@ -51,13 +51,38 @@ async function main() {
         id,
       );
       await click("#eat");
+      await page.locator("#openCard").tap();
+      const card = page.locator("#speciesDialog");
+      assert.equal(await card.locator("h3").textContent(), await page.locator("#animal").textContent());
+      assert.ok(await card.locator(".guide-map").isVisible());
+      assert.match(await card.innerText(), /10\/10/);
+      await page.keyboard.press("ArrowRight");
+      await page.keyboard.press("Escape");
+      assert.ok(!(await card.isVisible()));
+      assert.equal(await page.locator("#eat").getAttribute("aria-pressed"), "true");
+      assert.equal(await page.locator("#strip [aria-pressed=true]").getAttribute("data-id"), id);
+      await page.locator("#ideal").tap();
+      assert.equal(await page.locator("#ideal").getAttribute("aria-pressed"), "true");
+      assert.equal(await page.locator("#eat").getAttribute("aria-pressed"), "false");
+      const activity = await page.locator("#activityCaption").innerText();
+      assert.ok(activity.length > 10);
       await page.evaluate(
         () =>
           new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)))),
       );
       await click("#walk");
+      assert.ok(await page.locator("#activityCaption").isHidden());
       assert.deepEqual(issues, []);
     }
+    await click("#ideal");
+    for (const [species, expected] of [["caballo", "Galopa"], ["hipopotamo", "laguna"]]) {
+      await click("[data-id=" + species + "]");
+      await page.waitForFunction(text => document.querySelector("#activityCaption").textContent.includes(text), expected);
+      assert.equal(await page.locator("#ideal").getAttribute("aria-pressed"), "true");
+      assert.equal(await page.locator("#baby").getAttribute("aria-pressed"), "true");
+    }
+    await click("#ideal");
+    assert.ok(await page.locator("#activityCaption").isHidden());
     await click("#seed");
     await click("#in");
     await click("#reset");
@@ -83,7 +108,9 @@ async function main() {
     const before = await saves();
     assert.equal(JSON.parse(before["zoorito-v5-s-0"]).lv, 0);
     console.log("OK — primer nivel guardado al salir");
-    assert.equal(await page.locator(".tag.ok").count(), 12);
+    const scores = (await page.locator(".tag .score").allTextContents()).map(Number);
+    assert.equal(scores.length, 12);
+    assert.ok(scores.some((n) => n >= 9) && scores.some((n) => n < 6));
     // Compare the actual 3D frames. Checking just the clock misses walking visitors.
     await page.setViewportSize({ width: 375, height: 740 });
     const speed = (value) => page.locator(`#speedSeg [data-sp="${value}"]`);
@@ -119,7 +146,7 @@ async function main() {
     }
     assert.deepEqual(await saves(), before);
     assert.deepEqual(issues, []);
-    console.log("OK — demo con 12 animales felices, catálogo y partida intacta");
+    console.log("OK — demo con 12 indicadores de felicidad, catálogo y partida intacta");
   } finally {
     await browser.close();
   }

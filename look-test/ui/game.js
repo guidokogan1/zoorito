@@ -14,7 +14,7 @@ export function Resources({ money = "", income = "", visitors = 0, happy = "–"
   const entries = [
     ["zooB", "money", "plata", "Plata del zoo", "coin", money, income, ""],
     ["visB", "vis", "vis", "Visitantes", "gente", visitors, "visitas", "kp"],
-    ["hapB", "hap", "hap", "Animales felices", "feliz", happy, "felices", "kp"],
+    ["hapB", "hap", "hap", "Felicidad media de los animales", "feliz", happy, "felicidad", "kp"],
     ["belB", "bel", "bel", "Belleza del zoo", "flor", beauty, "belleza", "bel"],
   ];
   return (

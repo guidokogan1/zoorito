@@ -1,0 +1,85 @@
+// A 10/10 each species uses a feature the player has built in its enclosure.
+export const activities = {
+  caballo: ['pista', 'Gallop', 'Galopa por la pista despejada.'],
+  cebra: ['pista', 'Gallop', 'Cruza la pradera al galope.'],
+  lobo: ['pista', 'Gallop', 'Patrulla el recorrido de la manada a la carrera.'],
+  burro: ['pasto', 'Eating', 'Recorre la pradera y se detiene a pastar.'],
+  vaca: ['pasto', 'Eating', 'Busca un sitio en el pastizal para pastar.'],
+  oveja: ['pasto', 'Eating', 'Camina por el pastizal y mordisquea el pasto.'],
+  ciervo: ['claro', 'Eating', 'Come en el claro, junto a la cobertura de árboles.'],
+  real: ['claro', 'Idle', 'Se detiene a observar desde el claro junto al bosque.'],
+  alpaca: ['roca', 'Idle', 'Recorre la zona rocosa y se detiene a descansar.'],
+  cabra: ['roca', 'Idle_2', 'Explora las rocas de su corral.'],
+  leon: ['roca', 'Idle', 'Se instala en la zona rocosa para observar.'],
+  mono: ['juguete', 'Attack_Headbutt', 'Se acerca a un juguete y lo empuja.'],
+  zorro: ['árbol', 'Low', 'Olfatea el suelo bajo los árboles.'],
+  jirafa: ['árbol', 'Idle', 'Se acerca al follaje y estira el cuello hacia las hojas.'],
+  panda: ['árbol', 'Low', 'Busca un lugar para descansar entre los árboles.'],
+  camello: ['arena', 'Idle_2', 'Atraviesa el arenal y hace una pausa.'],
+  cerdo: ['barro', 'Eating', 'Hoza en la tierra húmeda de la orilla.'],
+  rinoceronte: ['barro', 'Low', 'Recorre el borde de barro y baja la cabeza.'],
+  elefante: ['barro', 'Eating', 'Se acerca al agua desde el barro y baja la trompa.'],
+  oso: ['agua', 'Walk', 'Nada por la laguna del corral.'],
+  tigre: ['agua', 'Walk', 'Se mete en la laguna y la recorre a nado.'],
+  hipopotamo: ['agua', 'Walk', 'Busca una zona de la laguna donde sumergirse.'],
+};
+
+const directions = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const neighbors = ([c, r]) => directions.map(([dc, dr]) => [c + dc, r + dr]);
+
+// Search from the animal, so it can get around trees and feeders to reach its destination.
+export function activityRoute({species, start, inside, ground, item, passable, runway, patch, random = Math.random}) {
+  const [feature, act] = activities[species];
+  const queue = [start];
+  const parent = new Map([[String(start), null]]);
+  for (let i = 0; i < queue.length; i++) {
+    for (const cell of neighbors(queue[i])) {
+      if (!inside(...cell) || parent.has(String(cell)) || !passable(...cell)) continue;
+      parent.set(String(cell), queue[i]);
+      queue.push(cell);
+    }
+  }
+  function pathTo(cell) {
+    const path = [];
+    while (parent.get(String(cell))) {
+      path.push(cell);
+      cell = parent.get(String(cell));
+    }
+    return path.reverse();
+  }
+  if (feature === 'pista') {
+    if (!runway?.ends) return null;
+    const gates = runway.ends.map(point => ({point, tile: point.map(Math.floor)}))
+      .filter(gate => parent.has(String(gate.tile)));
+    if (!gates.length) return null;
+    const distance = cell => Math.abs(cell[0] - start[0]) + Math.abs(cell[1] - start[1]);
+    gates.sort((a,b) => distance(a.tile) - distance(b.tile));
+    const entry = gates[0];
+    return {path: [...pathTo(entry.tile), entry.point], sprint: runway.ends.find(p => p !== entry.point), act: 'Idle'};
+  }
+  const candidates = [];
+  const fallback = [];
+  for (const cell of queue) {
+    if (!passable(...cell)) continue;
+    const terrain = ground(...cell);
+    const adjacent = neighbors(cell).filter(p => inside(...p));
+    const tree = adjacent.find(p => ['arbol','pino'].includes(item(...p)));
+    let face;
+    if (feature === 'árbol' || feature === 'claro') {
+      if (terrain === 'agua' || (feature === 'claro' && !patch.has(String(cell)))) continue;
+      if (!tree && feature === 'claro') fallback.push({cell});
+      if (!tree) continue;
+      face = tree;
+    } else if (feature === 'barro' || feature === 'juguete') {
+      if (terrain === 'agua') continue;
+      if (feature === 'barro' && terrain !== 'tierra') continue;
+      face = adjacent.find(p => feature === 'barro' ? ground(...p) === 'agua' : item(...p) === 'juguete');
+      if (!face) continue;
+    } else if (!patch.has(String(cell))) continue;
+    candidates.push({cell, face});
+  }
+  const options = candidates.length ? candidates : fallback;
+  if (!options.length) return null;
+  const {cell, face} = options[Math.floor(random() * options.length)];
+  return {path: pathTo(cell), face, act};
+}

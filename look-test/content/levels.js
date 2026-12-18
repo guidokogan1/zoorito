@@ -1090,9 +1090,10 @@ export function createLevels(ALL, game) {
         },
         { t: "Fama 2,5", ok: (S) => (S.fame || 0) >= 2.5, prog: (S) => game.fameTxt() + "/2,5" },
         {
-          t: "Juntá 5.000 de recaudación",
-          ok: (S) => S.earned >= 5000,
-          prog: (S) => game.fmt(Math.min(5000, S.earned)) + "/5000",
+          t: "Desafío opcional: panda con 10/10 de felicidad",
+          ok: () => game.groupsCache.some((g) => g.k === "panda" && g.score === 10),
+          prog: () =>
+            Math.max(0, ...game.groupsCache.filter((g) => g.k === "panda").map((g) => g.score)) + "/10",
         },
       ],
       steps: [

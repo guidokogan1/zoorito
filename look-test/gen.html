@@ -7,7 +7,8 @@
     <title>Zoorito · Laboratorio de animales</title>
     <link rel="stylesheet" href="fonts.css" />
     <link rel="stylesheet" href="ui/tokens.css" />
-    <link rel="stylesheet" href="lab.css" />
+    <link rel="stylesheet" href="species-card.css" />
+    <link rel="stylesheet" href="lab.css?v=lab-activity-1" />
     <script type="importmap">
       { "imports": { "three": "./lib/three.module.min.js" } }
     </script>
@@ -35,6 +36,7 @@
       <div class="title" aria-live="polite">
         <small id="habitat"></small>
         <h1 id="animal"></h1>
+        <button id="openCard" aria-haspopup="dialog">ⓘ Ficha de especie</button>
       </div>
       <div class="zoom">
         <button id="in" aria-label="Acercar">+</button><button id="out" aria-label="Alejar">−</button
@@ -44,12 +46,20 @@
       <div id="actions">
         <button id="walk" aria-pressed="false">Caminar</button>
         <button id="eat" aria-pressed="false">Comer</button>
+        <button id="ideal" aria-pressed="false" aria-label="Conducta 10/10">Conducta 10/10</button>
         <button id="baby" aria-pressed="false">Con cría</button>
         <button id="seed">Otra camada</button>
+        <p id="activityCaption" role="status" hidden></p>
       </div>
       <p id="loading">Preparando el laboratorio…</p>
     </main>
     <footer><div id="strip" role="group" aria-label="Especies"></div></footer>
-    <script type="module" src="viewer.js"></script>
+    <dialog id="speciesDialog" aria-labelledby="cardHeading">
+      <div class="card-bar"><h2 id="cardHeading">Ficha de especie</h2>
+        <button id="closeCard" autofocus>Cerrar</button>
+      </div>
+      <div id="cardBody"></div>
+    </dialog>
+    <script type="module" src="viewer.js?v=lab-activity-1"></script>
   </body>
 </html>

@@ -365,3 +365,65 @@ main.meadow {
   #actions button { padding-inline: 5px; }
   .brand { font-size: 20px; }
 }
+
+#openCard, #closeCard {
+  background: var(--forest);
+  color: var(--ivory);
+  padding: 6px 12px;
+  min-height: 44px;
+  border: 1px solid var(--neutral-0-a33);
+  border-radius: 9px;
+  font-size: 14px;
+}
+#openCard { pointer-events: auto; }
+#speciesDialog {
+  width: min(680px, calc(100% - 24px));
+  max-height: min(88dvh, 760px);
+  padding: 0 22px 20px;
+  background: var(--forest);
+  color: var(--ivory);
+  border: 1px solid var(--ln2);
+  border-radius: 14px;
+  overscroll-behavior: contain;
+}
+#speciesDialog::backdrop { background: var(--grass-973-a55); }
+.card-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -22px;
+  padding: 8px 16px;
+  background: var(--forest);
+}
+.card-bar h2 { font-size: 18px; margin: 0; }
+@media (max-width: 600px) {
+  #speciesDialog .guide-facts { grid-template-columns: 1fr; }
+  #speciesDialog .guide-hero { gap: 8px; padding: 12px; }
+  #speciesDialog .guide-hero img { width: 88px; height: 88px; }
+  #speciesDialog .guide-hero h3 { font-size: 1.45em; }
+}
+
+#activityCaption {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 6px 12px;
+  width: max-content;
+  max-width: min(88vw, 390px);
+  background: var(--teal-882-a96);
+  border-radius: 9px;
+  color: var(--ivory);
+  text-align: center;
+  white-space: normal;
+  font-size: 14px;
+  pointer-events: none;
+}
+@media (max-width: 500px) {
+  #actions { flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100% - 16px); }
+  #actions button { padding-inline: 7px; }
+}

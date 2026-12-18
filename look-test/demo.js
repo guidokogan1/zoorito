@@ -95,6 +95,18 @@ export function demoZoo(s) {
     for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) s.terr[[c0 + i, r0 + j]] = floor(i, j);
     for (const [t, i, j] of items) s.objs.push({ t, c: c0 + i, r: r0 + j });
   };
+  if (mode === "bienestar") {
+    Object.assign(s, { W: 18, H: 14 });
+    pen(1, 1, 8, 6, ["hipopotamo", "hipopotamo"], (x,y) =>
+      x >= 1 && x <= 5 && y <= 3 ? "agua" : "pasto", [["comida",7,5]]);
+    pen(10, 1, 7, 6, ["jirafa", "jirafa"], x => x < 2 ? "arena" : "pasto",
+      [["agua",0,0], ["comida",0,5]]);
+    for (const [x,y] of [[11,2],[15,2],[11,5],[15,5]]) add("arbol",x,y);
+    pen(4, 8, 7, 5, ["mono", "mono"], x => x < 4 ? "roca" : "arena",
+      [["agua",0,0], ["comida",6,0], ["juguete",1,2], ["juguete",4,3]]);
+    for (let x=0; x<s.W; x++) s.paths[[x,7]] = "piedra";
+    return s;
+  }
   for (let c = 0; c < s.W; c++) s.paths[[c, 5]] = "piedra";
   for (let r = 0; r < s.H; r++) s.paths[[8, r]] = "ladrillo";
   const query = new URLSearchParams(location.search);
