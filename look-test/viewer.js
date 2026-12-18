@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { speciesCard } from "./species-card.js";
 import { loadCoats } from "./coats.js";
 import { rigs, preload, rigged } from "./imported.js";
 import { SPEC as generated, ORDER as order, animate, buildAnimal, release } from "./animals.js";
@@ -207,7 +208,15 @@ const pan = (dx, dy) => {
 $("in").onclick = () => adjust(1.2);
 $("out").onclick = () => adjust(1 / 1.2);
 $("reset").onclick = () => select(id);
+const speciesDialog = $("speciesDialog");
+$("openCard").onclick = () => {
+  $("cardBody").innerHTML = speciesCard(id);
+  speciesDialog.showModal();
+  speciesDialog.scrollTop = 0;
+};
+$("closeCard").onclick = () => speciesDialog.close();
 addEventListener("keydown", (e) => {
+  if (speciesDialog.open) return;
   if (e.key === "ArrowRight") step(1);
   if (e.key === "ArrowLeft") step(-1);
   if (e.key === "Escape") select(id);

@@ -1,0 +1,25 @@
+export const SP={
+caballo:{hab:'granja',file:'m/HorseH.glb',name:'Caballo',pl:'caballos',art:'un',size:4.2,walk:1.5,run:5,price:250,space:5,terr:{pasto:.6},food:3,heat:3,graze:true,prey:true,d:'Come pasto. Mucho espacio.'},
+burro:{hab:'granja',file:'m/Donkey.glb',name:'Burro',pl:'burros',art:'un',size:3.3,walk:1.2,run:4,price:150,space:4,terr:{pasto:.3,tierra:.2},food:3,heat:3,graze:true,prey:true,d:'Pasto y un poco de tierra.'},
+alpaca:{hab:'granja',file:'m/Alpaca.glb',name:'Alpaca',pl:'alpacas',art:'una',size:3,walk:1.1,run:3.8,price:200,space:4,terr:{pasto:.4,roca:.3},food:3,heat:2,graze:true,prey:true,d:'De montaña: pasto y roca.'},
+ciervo:{hab:'bosque',file:'m/Deer.glb',name:'Ciervo',pl:'ciervos',art:'un',size:3.3,walk:1.3,run:5,price:220,space:5,terr:{pasto:.5},food:3,heat:3,graze:true,prey:true,shy:true,d:'Pasto y árboles. Asustadizo.'},
+zorro:{hab:'zorro',file:'m/Fox.glb',name:'Zorro',pl:'zorros',art:'un',size:2.4,walk:1.1,run:4,price:180,space:4,terr:{pasto:.4,roca:.15},food:3,heat:2,d:'Pasto y roca. Sufre el calor.'},
+real:{hab:'bosque',file:'m/Stag.glb',name:'Ciervo real',pl:'ciervos reales',art:'un',size:4.6,walk:1.3,run:5,price:0,space:8,terr:{pasto:.6},food:2,heat:2,graze:true,prey:true,shy:true,star:true,d:'La estrella del zoo. Exigente.'},
+lobo:{hab:'lobo',file:'m/Wolf.glb',name:'Lobo',pl:'lobos',art:'un',size:3,walk:1.3,run:5,price:320,space:6,terr:{pasto:.3,roca:.2},food:2,heat:3,predator:true,d:'Cazador: lejos de los demás.'},
+vaca:{hab:'granja',gen:'vaca',name:'Vaca',pl:'vacas',art:'una',size:3.6,walk:1,run:3.5,price:180,space:5,terr:{pasto:.5},food:3,heat:3,graze:true,prey:true,tier:0,d:'Pasto y agua. Tranquila.'},
+oveja:{hab:'granja',gen:'oveja',name:'Oveja',pl:'ovejas',art:'una',size:2.3,walk:1,run:3.5,price:110,space:3,terr:{pasto:.5},food:4,heat:2,graze:true,prey:true,tier:0,d:'Pasto. Con la lana sufre el calor.'},
+cerdo:{hab:'granja',gen:'cerdo',name:'Cerdo',pl:'cerdos',art:'un',size:2.2,walk:.9,run:3,price:120,space:3,terr:{tierra:.4},food:2,heat:2,prey:true,tier:0,d:'Le encanta el barro: tierra y sombra.'},
+cabra:{hab:'granja',gen:'cabra',name:'Cabra',pl:'cabras',art:'una',size:2.2,walk:1.1,run:4,price:130,space:3,terr:{roca:.3,pasto:.2},food:3,heat:3,graze:true,prey:true,tier:0,d:'Trepadora: roca y pasto.'},
+camello:{hab:'desierto',gen:'camello',name:'Camello',pl:'camellos',art:'un',size:4.4,walk:1,run:4,price:420,space:7,terr:{arena:.6},food:4,heat:0,graze:true,prey:true,tier:1,d:'Del desierto: arena. El calor no le molesta.'},
+cebra:{hab:'sabana',file:'m/Zebra.glb',name:'Cebra',pl:'cebras',art:'una',size:3.4,walk:1.3,run:5.5,price:380,space:6,terr:{pasto:.4,arena:.2},food:3,heat:4,graze:true,prey:true,herd:3,tier:1,d:'De la sabana. Va en manada: mejor de a 3.'},
+mono:{hab:'mono',gen:'mono',name:'Babuino',pl:'babuinos',art:'un',size:2.2,walk:1.2,run:5,price:300,space:3,terr:{roca:.3,arena:.2},food:3,heat:3,toy:true,tier:1,d:'Inquietos: rocas y un juguete.'},
+oso:{hab:'bosque',gen:'oso',name:'Oso pardo',pl:'osos',art:'un',size:3.8,walk:.9,run:5,price:700,space:9,terr:{pasto:.3,roca:.2},food:2,heat:2,predator:true,swim:true,sink:.24,tier:2,d:'Bosque y rocas. Nada. No convive con nadie.'},
+jirafa:{hab:'sabana',gen:'jirafa',name:'Jirafa',pl:'jirafas',art:'una',size:6,walk:1.1,run:4,price:650,space:9,terr:{pasto:.3,arena:.2},food:3,heat:4,prey:true,browse:true,tier:2,d:'Come hojas altas: quiere árboles en el corral.'},
+rinoceronte:{hab:'sabana',gen:'rinoceronte',name:'Rinoceronte',pl:'rinocerontes',art:'un',size:4.6,walk:.8,run:4,price:800,space:10,terr:{tierra:.4,pasto:.2},food:3,heat:2,tier:2,d:'Tierra para revolcarse y pasto.'},
+hipopotamo:{hab:'rio',gen:'hipopotamo',name:'Hipopótamo',pl:'hipopótamos',art:'un',size:4.2,walk:.7,run:3,price:800,space:10,terr:{agua:.4,pasto:.2},food:3,heat:2,swim:true,sink:.3,tier:2,d:'Pasa el día en el agua: laguna grande.'},
+leon:{hab:'sabana',gen:'leon',name:'León',pl:'leones',art:'un',size:3.8,walk:1,run:6,price:900,space:10,terr:{arena:.4,pasto:.2},food:2,heat:2,predator:true,tier:3,d:'Cazador: corral propio, arena y pasto.'},
+tigre:{hab:'selva',gen:'tigre',name:'Tigre',pl:'tigres',art:'un',size:4,walk:1,run:6,price:950,space:10,terr:{pasto:.5,agua:.1},food:2,heat:2,predator:true,swim:true,sink:.22,tier:3,d:'Le gusta nadar: pasto y agua. Solo.'},
+elefante:{hab:'sabana',gen:'elefante',name:'Elefante',pl:'elefantes',art:'un',size:5.6,walk:.8,run:3,price:1100,space:14,terr:{tierra:.3,agua:.1},food:2,heat:2,tier:3,d:'Mucho espacio y agua para bañarse.'},
+panda:{hab:'bambu',gen:'panda',name:'Panda',pl:'pandas',art:'un',size:3,walk:.7,run:2.5,price:1400,space:7,terr:{pasto:.5},food:1,heat:2,shy:true,tier:3,d:'Come muchísimo y quiere árboles cerca.'}};
+export const GROUP_MIN={caballo:2,burro:2,alpaca:2,ciervo:2,lobo:2,vaca:2,oveja:2,cerdo:2,cabra:2,camello:2,cebra:3,mono:2,jirafa:2,hipopotamo:2,leon:2,elefante:2};
+export const SOLO=new Set(['real','oso','tigre','panda']);

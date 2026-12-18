@@ -651,6 +651,7 @@ body:not(.hasland) #landB{display:none}
 .lrow .go{white-space:nowrap;flex:none}
 </style>
 <link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="species-card.css">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <style>
 .thought{position:absolute;transform:translate(-50%,calc(-100% - 8px));background:#fbf7ee;color:#2b2a26;font:600 12px/1.25 var(--ui);padding:6px 10px;border-radius:10px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.28);animation:thIn .22s ease-out;transition:opacity .35s}
@@ -872,20 +873,7 @@ body.modal-on #needs,body.photoing #needs,body.loading #needs{display:none}
 .guide-entry{min-height:148px;padding:10px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;background:var(--bg2);border:1px solid var(--ln2);border-radius:10px;color:var(--tx);font-size:.93em}
 .guide-entry:hover{background:var(--hi)}
 .guide-entry img{width:68px;height:68px;object-fit:contain;align-self:center;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
-.guide-entry small,.guide-kicker{font-size:.75em;color:var(--acc);letter-spacing:.08em;text-transform:uppercase;font-weight:700}
-.guide-hero{display:flex;gap:20px;align-items:center;padding:20px;margin:0 -22px 18px;background:linear-gradient(115deg,#41674b,#203d34);border-bottom:1px solid var(--ln2)}
-.guide-hero img{width:138px;height:138px;object-fit:contain;filter:drop-shadow(0 12px 15px rgba(0,0,0,.38))}
-.guide-hero h3{font-size:2em;line-height:1.05;margin:5px 0;color:#fff9e9}
-.guide-hero p{color:var(--tx2);margin:0;line-height:1.35}
-.guide-back{margin:12px 0;background:transparent;border:1px solid var(--ln2);color:var(--tx2)}
-.guide-facts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.guide-facts section{padding:15px;background:var(--bg2);border:1px solid var(--ln);border-radius:9px}
-.guide-facts h4{color:var(--acc);font-size:.75em;letter-spacing:.1em;text-transform:uppercase;margin:0 0 7px}
-.guide-facts p{margin:0;line-height:1.45}
-.guide-facts .wide{grid-column:1/-1}
-.guide-map{display:block;width:100%;max-height:240px;margin:8px 0;border-radius:10px}
-.guide-note{font-size:.78em;color:var(--tx3);line-height:1.4;margin:8px 0 0}
-.guide-alert{border-left:3px solid var(--bad);padding-left:10px;margin-top:10px;color:#ffe2d8}
+.guide-entry small{font-size:.75em;color:var(--acc);letter-spacing:.08em;text-transform:uppercase;font-weight:700}
 .guide-link{display:inline-flex;align-items:center;gap:6px;margin-top:10px;color:var(--acc)}
 @media(max-width:600px){.box:has(.guide){padding:0 16px 18px}.guide .dh{margin:0 -16px;padding-left:16px;padding-right:16px}.guide-hero{margin:0 -16px 16px;gap:8px}.guide-hero img{width:100px;height:100px}.guide-hero h3{font-size:1.55em}.guide-facts{grid-template-columns:1fr}.guide-facts .wide{grid-column:auto}}
 @media(max-width:600px){#hubGuide span{display:none}#hubGuide{min-width:42px;padding:0 8px}}
@@ -987,7 +975,9 @@ import * as habitat from './habitat.js';
 import * as GEN from './animals.js';
 import {GLTFLoader, SkeletonUtils} from './lib/addons.js';
 import {ager,babyStage} from './ager.js';
-import {GUIDE,PREDATION,worldMap} from './fieldguide.js';
+import {GUIDE,PREDATION} from './fieldguide.js';
+import {SP,GROUP_MIN,SOLO} from './animal-catalog.js';
+import {speciesCard} from './species-card.js';
 import {IDEALS,assessWelfare,largestPatchCells} from './welfare.js';
 import {activities,activityRoute} from './activities.js';
 {
@@ -1155,35 +1145,10 @@ farol:()=>{const g=new THREE.Group();g.add(mk(new THREE.CylinderGeometry(.08,.12
 const objG=new THREE.Group();scene.add(objG);
 
 
-const SP={
-caballo:{hab:'granja',file:'m/HorseH.glb',name:'Caballo',pl:'caballos',art:'un',size:4.2,walk:1.5,run:5,price:250,space:5,terr:{pasto:.6},food:3,heat:3,graze:true,prey:true,d:'Come pasto. Mucho espacio.'},
-burro:{hab:'granja',file:'m/Donkey.glb',name:'Burro',pl:'burros',art:'un',size:3.3,walk:1.2,run:4,price:150,space:4,terr:{pasto:.3,tierra:.2},food:3,heat:3,graze:true,prey:true,d:'Pasto y un poco de tierra.'},
-alpaca:{hab:'granja',file:'m/Alpaca.glb',name:'Alpaca',pl:'alpacas',art:'una',size:3,walk:1.1,run:3.8,price:200,space:4,terr:{pasto:.4,roca:.3},food:3,heat:2,graze:true,prey:true,d:'De montaña: pasto y roca.'},
-ciervo:{hab:'bosque',file:'m/Deer.glb',name:'Ciervo',pl:'ciervos',art:'un',size:3.3,walk:1.3,run:5,price:220,space:5,terr:{pasto:.5},food:3,heat:3,graze:true,prey:true,shy:true,d:'Pasto y árboles. Asustadizo.'},
-zorro:{hab:'zorro',file:'m/Fox.glb',name:'Zorro',pl:'zorros',art:'un',size:2.4,walk:1.1,run:4,price:180,space:4,terr:{pasto:.4,roca:.15},food:3,heat:2,d:'Pasto y roca. Sufre el calor.'},
-real:{hab:'bosque',file:'m/Stag.glb',name:'Ciervo real',pl:'ciervos reales',art:'un',size:4.6,walk:1.3,run:5,price:0,space:8,terr:{pasto:.6},food:2,heat:2,graze:true,prey:true,shy:true,star:true,d:'La estrella del zoo. Exigente.'},
-lobo:{hab:'lobo',file:'m/Wolf.glb',name:'Lobo',pl:'lobos',art:'un',size:3,walk:1.3,run:5,price:320,space:6,terr:{pasto:.3,roca:.2},food:2,heat:3,predator:true,d:'Cazador: lejos de los demás.'},
-vaca:{hab:'granja',gen:'vaca',name:'Vaca',pl:'vacas',art:'una',size:3.6,walk:1,run:3.5,price:180,space:5,terr:{pasto:.5},food:3,heat:3,graze:true,prey:true,tier:0,d:'Pasto y agua. Tranquila.'},
-oveja:{hab:'granja',gen:'oveja',name:'Oveja',pl:'ovejas',art:'una',size:2.3,walk:1,run:3.5,price:110,space:3,terr:{pasto:.5},food:4,heat:2,graze:true,prey:true,tier:0,d:'Pasto. Con la lana sufre el calor.'},
-cerdo:{hab:'granja',gen:'cerdo',name:'Cerdo',pl:'cerdos',art:'un',size:2.2,walk:.9,run:3,price:120,space:3,terr:{tierra:.4},food:2,heat:2,prey:true,tier:0,d:'Le encanta el barro: tierra y sombra.'},
-cabra:{hab:'granja',gen:'cabra',name:'Cabra',pl:'cabras',art:'una',size:2.2,walk:1.1,run:4,price:130,space:3,terr:{roca:.3,pasto:.2},food:3,heat:3,graze:true,prey:true,tier:0,d:'Trepadora: roca y pasto.'},
-camello:{hab:'desierto',gen:'camello',name:'Camello',pl:'camellos',art:'un',size:4.4,walk:1,run:4,price:420,space:7,terr:{arena:.6},food:4,heat:0,graze:true,prey:true,tier:1,d:'Del desierto: arena. El calor no le molesta.'},
-cebra:{hab:'sabana',file:'m/Zebra.glb',name:'Cebra',pl:'cebras',art:'una',size:3.4,walk:1.3,run:5.5,price:380,space:6,terr:{pasto:.4,arena:.2},food:3,heat:4,graze:true,prey:true,herd:3,tier:1,d:'De la sabana. Va en manada: mejor de a 3.'},
-mono:{hab:'mono',gen:'mono',name:'Babuino',pl:'babuinos',art:'un',size:2.2,walk:1.2,run:5,price:300,space:3,terr:{roca:.3,arena:.2},food:3,heat:3,toy:true,tier:1,d:'Inquietos: rocas y un juguete.'},
-oso:{hab:'bosque',gen:'oso',name:'Oso pardo',pl:'osos',art:'un',size:3.8,walk:.9,run:5,price:700,space:9,terr:{pasto:.3,roca:.2},food:2,heat:2,predator:true,swim:true,sink:.24,tier:2,d:'Bosque y rocas. Nada. No convive con nadie.'},
-jirafa:{hab:'sabana',gen:'jirafa',name:'Jirafa',pl:'jirafas',art:'una',size:6,walk:1.1,run:4,price:650,space:9,terr:{pasto:.3,arena:.2},food:3,heat:4,prey:true,browse:true,tier:2,d:'Come hojas altas: quiere árboles en el corral.'},
-rinoceronte:{hab:'sabana',gen:'rinoceronte',name:'Rinoceronte',pl:'rinocerontes',art:'un',size:4.6,walk:.8,run:4,price:800,space:10,terr:{tierra:.4,pasto:.2},food:3,heat:2,tier:2,d:'Tierra para revolcarse y pasto.'},
-hipopotamo:{hab:'rio',gen:'hipopotamo',name:'Hipopótamo',pl:'hipopótamos',art:'un',size:4.2,walk:.7,run:3,price:800,space:10,terr:{agua:.4,pasto:.2},food:3,heat:2,swim:true,sink:.3,tier:2,d:'Pasa el día en el agua: laguna grande.'},
-leon:{hab:'sabana',gen:'leon',name:'León',pl:'leones',art:'un',size:3.8,walk:1,run:6,price:900,space:10,terr:{arena:.4,pasto:.2},food:2,heat:2,predator:true,tier:3,d:'Cazador: corral propio, arena y pasto.'},
-tigre:{hab:'selva',gen:'tigre',name:'Tigre',pl:'tigres',art:'un',size:4,walk:1,run:6,price:950,space:10,terr:{pasto:.5,agua:.1},food:2,heat:2,predator:true,swim:true,sink:.22,tier:3,d:'Le gusta nadar: pasto y agua. Solo.'},
-elefante:{hab:'sabana',gen:'elefante',name:'Elefante',pl:'elefantes',art:'un',size:5.6,walk:.8,run:3,price:1100,space:14,terr:{tierra:.3,agua:.1},food:2,heat:2,tier:3,d:'Mucho espacio y agua para bañarse.'},
-panda:{hab:'bambu',gen:'panda',name:'Panda',pl:'pandas',art:'un',size:3,walk:.7,run:2.5,price:1400,space:7,terr:{pasto:.5},food:1,heat:2,shy:true,tier:3,d:'Come muchísimo y quiere árboles cerca.'}};
 if(new URLSearchParams(location.search).has('v2'))SP.caballo.file='m/HorseV2.glb';
 if(new URLSearchParams(location.search).has('viejos')){SP.caballo.file='m/Horse.glb';SP.cebra.gen='cebra';delete SP.cebra.file;}
 const HAB={granja:'de granja',bosque:'del bosque',zorro:'zorros',lobo:'lobos',sabana:'de la sabana',desierto:'del desierto',rio:'de río',selva:'de la selva',bambu:'del bosque de bambú',mono:'babuinos'};
 const APART={zorro:1,mono:1};
-const GROUP_MIN={caballo:2,burro:2,alpaca:2,ciervo:2,lobo:2,vaca:2,oveja:2,cerdo:2,cabra:2,camello:2,cebra:3,mono:2,jirafa:2,hipopotamo:2,leon:2,elefante:2};
-const SOLO=new Set(['real','oso','tigre','panda']);
 const TIERN=['','Fama 2','Fama 3','Fama 4'];
 const DECO={puesto:{b:3,where:'path',svc:'comida'},bebidas:{b:3,where:'path',svc:'bebida'},banos:{b:1,where:'path',svc:'bano'},banco:{b:3,where:'walk',face:true},farol:{b:3,where:'walk'},flores:{b:3,where:'out'},fuente:{b:12,where:'out'},arbol:{b:4,where:'any'},pino:{b:4,where:'any'},arbusto:{b:2,where:'any'},tronco:{b:2,where:'any'},piedra:{b:2,where:'any'},xmas:{b:6,where:'any'},regalos:{b:3,where:'out'},muneco:{b:4,where:'out'}};
 const SOON=[['flamenco','Flamenco'],['pinguino','Pingüino'],['leon','León'],['jirafa','Jirafa'],['elefante','Elefante']];
@@ -2028,10 +1993,8 @@ showModal('<div class="dlg sm">'+dHead('Animales')+'<section class="hero hapv"><
 bindDlg();$('guideAll').onclick=()=>{sClick();showGuide();};};
 const showGuide=k=>{const s=SP[k],f=GUIDE[k];let body;
 if(!s||!f){body='<p class="guide-intro">Conocé qué comen, dónde viven y algunos datos curiosos de los animales del juego.</p><div class="guide-grid">'+Object.keys(SP).map(id=>'<button class="guide-entry" data-species="'+id+'"><img src="sprites/'+id+'.webp" alt=""><b>'+SP[id].name+'</b><small>'+((S.anims||[]).filter(a=>a.sp===id).length||'')+(S.anims.some(a=>a.sp===id)?' en tu zoo':'Explorar')+'</small></button>').join('')+'</div>';
-}else{const floor=Object.entries(s.terr).map(([t,n])=>Math.round(n*100)+'% '+TER[t].n.toLowerCase()).join(' · ');const hunters=Object.keys(PREDATION).filter(id=>PREDATION[id].includes(k)).map(id=>SP[id].pl);const hunting=PREDATION[k]?.map(id=>SP[id].pl),ideal=IDEALS[k];
-const measure=(kind,n)=>n+' '+(kind==='run'?'casillas de largo con dos carriles libres':kind==='trees'?'árboles dentro del corral':kind==='toys'?'juguetes':kind==='shore'?'casillas de orilla junto al agua':kind==='mud'?'casillas de tierra junto al agua':'casillas conectadas de '+kind);
-const company=SOLO.has(k)?'Debe vivir solo en su corral.':GROUP_MIN[k]?'Necesita al menos '+GROUP_MIN[k]+' de su especie.':'Puede vivir solo o con compañía compatible.';
-body='<button class="guide-back" id="guideBack">← Todas las especies</button><div class="guide-hero"><img src="sprites/'+k+'.webp" alt=""><div><span class="guide-kicker">Guía de especies</span><h3>'+s.name+'</h3><p>'+f.habitat+'</p></div></div><div class="guide-facts"><section><h4>Qué come</h4><p>'+f.food+'</p></section><section><h4>Dato curioso</h4><p>'+f.fact+'</p></section><section class="wide"><h4>Dónde vive</h4><p>'+f.home+'</p>'+worldMap(f.zones)+'<p class="guide-note">Mapa esquemático: marca regiones amplias, no la distribución exacta. En animales domésticos, indica su origen.</p></section><section class="wide"><h4>Felicidad en Zoorito</h4><p><b>6/10:</b> comida, agua, espacio mínimo, convivencia segura y limpieza. '+(s.heat?'Con calor también necesita sombra. ':'')+company+'<br><b>7/10:</b> piso cómodo ('+floor+').'+(s.browse?' Un árbol dentro del corral.':'')+(s.toy||s.star?' Un juguete.':'')+(s.shy?' Cobertura vegetal.':'')+(s.star?' Belleza 30.':'')+'<br><b>8/10:</b> un 50% más de espacio que el mínimo.<br><b>9/10:</b> '+ideal.label+': '+measure(ideal.kind,ideal.nine)+'.<br><b>10/10:</b> el doble del espacio mínimo, '+measure(ideal.kind,ideal.ten)+' y '+measure(ideal.extra[0],ideal.extra[1])+'. '+activities[k][2]+'</p>'+(hunters.length?'<p class="guide-alert">No lo mezcles con '+hunters.join(', ')+': pueden cazarlo.</p>':'')+(hunting?.length?'<p class="guide-alert">Si comparte corral con una presa, puede cazarla. Mantenelo en su propio corral.</p>':'')+'</section></div>';
+ }else{
+  body='<button class="guide-back" id="guideBack">← Todas las especies</button>'+speciesCard(k);
 }
 showModal('<div class="guide">'+dHead(s?'Ficha de especie':'Guía de especies')+body+'</div>');bindDlg();box.querySelectorAll('[data-species]').forEach(b=>b.onclick=()=>{sClick();showGuide(b.dataset.species);});const back=box.querySelector('#guideBack');if(back)back.onclick=()=>{sClick();showGuide();};};
 const showZoo=showMoney;

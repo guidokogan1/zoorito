@@ -51,6 +51,16 @@ async function main() {
         id,
       );
       await click("#eat");
+      await page.locator("#openCard").tap();
+      const card = page.locator("#speciesDialog");
+      assert.equal(await card.locator("h3").textContent(), await page.locator("#animal").textContent());
+      assert.ok(await card.locator(".guide-map").isVisible());
+      assert.match(await card.innerText(), /10\/10/);
+      await page.keyboard.press("ArrowRight");
+      await page.keyboard.press("Escape");
+      assert.ok(!(await card.isVisible()));
+      assert.equal(await page.locator("#eat").getAttribute("aria-pressed"), "true");
+      assert.equal(await page.locator("#strip [aria-pressed=true]").getAttribute("data-id"), id);
       await page.evaluate(
         () =>
           new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)))),
