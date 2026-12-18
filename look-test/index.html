@@ -767,6 +767,7 @@ let quietUntil=0,reactAt=null;const prevSc=new Map();
 const sayFace=(b,m,delay)=>setTimeout(()=>{if(!b.root.parent||hubOpen)return;const [sx,sy]=toScreen(b.root.position.x,b.root.position.y+SP[b.sp].size*.9+.3,b.root.position.z);if(sx<0||sy<0||sx>innerWidth||sy>innerHeight)return;const el=document.createElement('div');el.className='say';el.innerHTML=faceSvg(m);el.style.left=sx+'px';el.style.top=sy+'px';$('fx').appendChild(el);tone(m==='feliz'?880+Math.random()*120:m==='enojado'?240:520,.07,'triangle',.035);setTimeout(()=>el.remove(),1600);},delay);
 const react=()=>{const at=reactAt;reactAt=null;let n=0;const seen=new Set();for(const g of groupsCache){const key=g.e.id+'|'+g.k;seen.add(key);const was=prevSc.get(key);const here=at&&inEnc(g.e,at[0],at[1]);let m=null;if(was===undefined)m=g.mood;else if(g.sc<was-1e-6)m='feliz';else if(g.sc>was+1e-6)m='enojado';else if(here)m='regular';if(!m)continue;const bs=beasts.filter(b=>b.enc===g.e&&b.sp===g.k);const take=m==='regular'?1:Math.min(4,bs.length);for(let i=0;i<take;i++)sayFace(bs[i],m,n++*120+R(0,60));}if(n)quietUntil=performance.now()+1500+n*120;};
 const noteSc=()=>{prevSc.clear();for(const g of groupsCache)prevSc.set(g.e.id+'|'+g.k,g.sc);};
+const goBtn=(act,label)=>'<button class="mini" data-go="'+act+'">'+label+'</button>';
 const inbox=createInbox();
 const attention=()=>groupsCache.filter(g=>g.mood!=='feliz');
 const renderBell=()=>{const n=attention().length+inbox.unread();const el=$('bellN');el.textContent=n;el.hidden=!n;$('bellB').setAttribute('aria-label',n?'Avisos: '+n:'Avisos');};
@@ -857,7 +858,6 @@ const fameStars=value=>UI.Fame({value});
 const showPeople=()=>{peepCalc();if(S)S.sawPeople=true;const O=[...peepCache].sort((a,b)=>b.w-a.w);const tot=O.reduce((t,o)=>t+o.w,0)||1;const neg=O.filter(o=>o.neg).slice(0,4),pos=O.filter(o=>!o.neg).slice(0,3);const crowdN=Math.max(1,Math.round(shownAll));
 const md=satCache>=70?'feliz':satCache>=45?'regular':'enojado';
 const cnt=o=>{if(crowdN<10)return '';const n=Math.max(1,Math.round(crowdN*o.w/tot));return '<span class="sayn" title="'+n+(n===1?' persona':' personas')+'">'+svgI('gente',13)+n+'</span>';};
-const goBtn=(act,label)=>'<button class="mini" data-go="'+act+'">'+label+'</button>';
 const line=o=>'<li class="sayr'+(o.neg?' neg':'')+'"><span class="q">'+o.t+'</span>'+cnt(o)+(o.neg&&o.act?''+goBtn(o.act,actName(o.act))+'':'')+'</li>';
 let ph='';if(TIX()){const p=priceOf(),f=fairPrice(),m=priceMul();const d=Math.round((m-1)*100);const lo=Math.max(1,Math.round(f*.4)),hi=Math.round(f*2);const pos2=v=>Math.round(Math.max(0,Math.min(1,(v-lo)/(hi-lo)))*100);
 ph='<section class="dsec tixs"><div class="tixrow"><h3>Entrada</h3>'+UI.Stepper({value:p})+'<span class="eff '+(d>0?'up':d<0?'dn':'')+'">'+(d===0?'Gente de siempre':(d>0?'+':'−')+Math.abs(d)+'% gente')+'</span></div>'
