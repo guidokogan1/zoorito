@@ -584,19 +584,32 @@ export function garden(hx, hz) {
         if (random() > 0.52)
           petal(m, x, size + 0.19, z, 0.094, ["#ffa423", "#fc7666", "#ffefb1"][Math.floor(random() * 3)]);
       }
+    }
+  }
+  return m.mesh();
+}
+
+export function gardenBorder(hx, hz, openings) {
+  const m = new Model();
+  for (const side of sides) {
+    for (const horizontal of [true, false]) {
+      const edge = horizontal ? hz : hx;
+      const length = horizontal ? hx : hz;
+      const cuts = openings[horizontal ? (side > 0 ? "south" : "north") : (side > 0 ? "east" : "west")];
       for (let i = -length; i <= length; i += 1.21) {
         const off = side * (edge + 0.794),
-          x = horizontal ? i : off,
-          z = horizontal ? off : i;
-        m.block(
-          i % 2 > 1 ? "#b8946b" : "#ccab7e",
-          x,
-          0.035,
-          z,
-          horizontal ? 1.176 : 0.221,
-          0.13,
-          horizontal ? 0.221 : 1.176,
-        );
+          color = i % 2 > 1 ? "#b8946b" : "#ccab7e";
+        let parts = [[i - 0.588, i + 0.588]];
+        for (const [start, end] of cuts) {
+          parts = parts.flatMap(([a, b]) => b <= start || a >= end
+            ? [[a, b]]
+            : [[a, Math.min(b, start)], [Math.max(a, end), b]].filter(([x, y]) => y - x > 0.001));
+        }
+        for (const [a, b] of parts) {
+          const mid = (a + b) / 2;
+          m.block(color, horizontal ? mid : off, 0.035, horizontal ? off : mid,
+            horizontal ? b - a : 0.221, 0.13, horizontal ? 0.221 : b - a);
+        }
       }
     }
   }

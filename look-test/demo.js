@@ -1,13 +1,20 @@
 // Hands-on preview. This mode never reads or writes the player's local save.
-export function demoStore() {
-  const data = new Map([["prog", { seen: true, stars: { 0: 3, 1: 3, 2: 3 } }]]);
+export function demoStore(levelCount) {
+  const pass = Object.fromEntries(Array.from({ length: levelCount }, (_, i) => [i, 1]));
+  const own = ["navidad", "cerco:blanco", "cerco:piedra", "cerco:bambu", "toldo:azul", "toldo:verde", "toldo:rosa"];
+  const data = new Map([
+    ["prog", { seen: true, stars: { 0: 3, 1: 3, 2: 3 }, pass }],
+    ["own", own],
+    ["tix", 999],
+    ["tix0", true],
+  ]);
   return {
     get: (k, fallback) => (data.has(k) ? structuredClone(data.get(k)) : fallback),
     set: (k, v) => data.set(k, structuredClone(v)),
   };
 }
 function biomeZoo(s) {
-  Object.assign(s, { W: 25, H: 12, money: 20000, fame: 4, tierU: 3 });
+  Object.assign(s, { W: 25, H: 12, money: 100000, fame: 4, tierU: 3 });
   const pen = (c0, r0, species, floor, items, bio) => {
     const id = ++s.nid;
     s.encs.push(bio ? { id, c0, r0, w: 5, h: 5, bio } : { id, c0, r0, w: 5, h: 5 });
@@ -76,7 +83,7 @@ export function demoZoo(s) {
   const mode = new URLSearchParams(location.search).get("demo");
   if (mode === "biomes") return biomeZoo(s);
   if (mode === "objects") return objectZoo(s);
-  Object.assign(s, { W: 16, H: 12, money: 8500, fame: 4, tierU: 3 });
+  Object.assign(s, { W: 16, H: 12, money: 100000, fame: 4, tierU: 3 });
   const add = (t, c, r) => s.deco.push({ t, c, r });
   const pen = (c0, r0, w, h, species, floor, items) => {
     const id = ++s.nid;

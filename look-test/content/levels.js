@@ -770,11 +770,14 @@ export function createLevels(ALL, game) {
       W: 12,
       H: 9,
       land: { mw: 20, mh: 13 },
+      outerPath: "arena",
       money: 3800,
       wx: "sol",
       tix: true,
       tools: [
         "recinto",
+        "camino",
+        "c:piedra",
         "p:pasto",
         "p:tierra",
         "p:agua",
@@ -824,8 +827,8 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          mobile: "Los elefantes necesitan espacio. Abrí <b>Más › Comprar terreno</b>.",
-          t: "No queda lugar para los elefantes. Tocá <b>Terreno</b>, abajo a la derecha, y comprá una franja.",
+          mobile: "Los elefantes necesitan espacio. Abrí <b>Más › Comprar terreno</b> y comprá varios casilleros exteriores.",
+          t: "No queda lugar para los elefantes. Tocá <b>Terreno</b>, arriba a la derecha, y comprá varios casilleros exteriores.",
           done: (S) => (S.bought || 0) > 0,
         },
         {
@@ -1068,6 +1071,7 @@ export function createLevels(ALL, game) {
       W: 16,
       H: 11,
       land: { mw: 24, mh: 15 },
+      outerPath: "arena",
       money: 6000,
       wx: "sol",
       tix: true,

@@ -91,16 +91,18 @@ export function Confirm({ title, detail, label }) {
 export function Toggle({ label, checked, id }) {
   return `<div class="toggle"><span>${text(label)}</span><button id="${text(id)}" aria-label="${text(label)}" aria-pressed="${!!checked}">${checked ? "Sí" : "No"}</button></div>`;
 }
-export function Settings({ sound, big, saved }) {
+export function Settings({ sound, big, saved, zoos }) {
   return (
     '<button class="x" id="sX" aria-label="Cerrar">' +
     svgI("x", 20) +
     '</button><div class="rib"><h2>Ajustes</h2></div>' +
     Toggle({ label: "Sonido", checked: sound, id: "tSnd" }) +
     Toggle({ label: "Texto grande", checked: big, id: "tBig" }) +
-    (saved
-      ? '<div class="toggle"><span>Mi zoo</span><button class="link warn" data-new="1">Empezar de cero</button></div>'
-      : "") +
+    (zoos
+      ? '<div class="toggle"><span>Mi zoo</span><button class="link" id="manageZoos">Ver partidas</button></div>'
+      : saved
+        ? '<div class="toggle"><span>Mi zoo</span><button class="link warn" data-new="1">Empezar de cero</button></div>'
+        : "") +
     '<p class="small" style="margin-top:12px">Animales: «Ultimate Animated Animals» de Quaternius (CC0). Íconos: game-icons.net, de Lorc, Delapouite y otros (CC BY 3.0). Letra: Archivo (SIL OFL).</p>'
   );
 }
@@ -368,7 +370,7 @@ function goalList(goals, intro = false, past = false) {
 }
 export function LevelIntro({ free = false, title, level, hard, detail, goals = [], tools = [] }) {
   if (free)
-    return '<div class="rib"><small>Modo libre</small><h2>Mi zoo</h2></div><p class="lead">Terreno grande, todo desbloqueado y sin objetivo.</p><p class="small free-note">Se guarda solo. Desde Ajustes, en el mapa, podés empezar de cero.</p><button class="go wide" id="mGo">Empezar</button>';
+    return '<div class="rib"><small>Modo libre</small><h2>Mi zoo</h2></div><p class="lead">Terreno grande, todo desbloqueado y sin objetivo.</p><p class="small free-note">Se guarda solo. En Mis zoológicos podés crear otra partida.</p><button class="go wide" id="mGo">Empezar</button>';
   const unlocked = tools.length
     ? '<h4 class="h">Nuevo en este nivel</h4><div class="newt">' +
       tools.map(({ icon, label }) => "<span>" + svgI(icon, 22) + text(label) + "</span>").join("") +
