@@ -1,7 +1,8 @@
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 const migrations = {
   0: (save) => ({ ...save, v: 1 }),
+  1: (save) => ({ ...save, cleaners: save.cleaners ?? save.keepers ?? 0, v: 2 }),
 };
 
 export function migrateSave(save) {

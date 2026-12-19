@@ -250,7 +250,7 @@ export function createLevels(ALL, game) {
           done: (S) => (S.refilled || 0) + (S.cleaned || 0) > 0,
         },
         {
-          t: "Un <b>cuidador</b> repone y limpia solo. Tocá un corral y contratalo: cobra $0,8 por segundo.",
+          t: "Un <b>cuidador</b> repone la comida y el agua solo. Abrí el equipo desde un corral y sumá uno: cobra $0,8 por segundo.",
           done: (S) => (S.keepers || 0) > 0,
         },
       ],
