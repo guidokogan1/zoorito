@@ -50,4 +50,10 @@
   #hub .hh .ib {
     min-width: var(--btn-height-m);
   }
+
+  .need {
+    gap: var(--space-1);
+    min-height: var(--btn-height-s);
+    padding: var(--space-1) var(--space-3);
+  }
 }

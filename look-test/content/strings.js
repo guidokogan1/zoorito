@@ -18,6 +18,6 @@ export const strings = {
   },
   tutorial: {
     careIntro:
-      "Desde ahora la comida y el agua <b>se gastan</b> y los animales <b>ensucian</b>. Cuando arriba de un corral aparezca <b>Reponer</b> o <b>Limpiar</b>, tocalo.",
+      "Desde ahora la comida y el agua <b>se gastan</b> y los animales <b>ensucian</b>. Nadie lo hace solo: hay que contratar un cuidador y un limpiador.",
   },
 };

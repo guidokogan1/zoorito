@@ -247,11 +247,11 @@ export function createLevels(ALL, game) {
         },
         {
           t: strings.tutorial.careIntro,
-          done: (S) => (S.refilled || 0) + (S.cleaned || 0) > 0,
+          done: (S) => (S.keepers || 0) + (S.cleaners || 0) > 0,
         },
         {
-          t: "Un <b>cuidador</b> repone la comida y el agua solo. Abrí el equipo desde un corral y sumá uno: cobra $0,8 por segundo.",
-          done: (S) => (S.keepers || 0) > 0,
+          t: "Abrí el <b>Equipo</b> desde un corral. El <b>cuidador</b> repone comida y agua; el <b>limpiador</b> retira lo que ensucian. Cada uno cobra $0,8 por segundo.",
+          done: (S) => (S.keepers || 0) > 0 && (S.cleaners || 0) > 0,
         },
       ],
     },
