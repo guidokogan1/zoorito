@@ -201,10 +201,10 @@ class Model {
     this.add(cube, ...v);
   }
   oval(...v) {
-    this.add(ball, ...v);
+    this.add(Math.max(v[4] ?? 1, v[5] ?? 1, v[6] ?? 1) <= SMALL_PART_M ? pebble : ball, ...v);
   }
   pole(...v) {
-    this.add(cylinder, ...v);
+    this.add(Math.max(v[4] ?? 1, v[6] ?? 1) <= SMALL_PART_M ? twig : cylinder, ...v);
   }
   mesh() {
     const g = new THREE.BufferGeometry();
@@ -220,9 +220,12 @@ class Model {
     return o;
   }
 }
+const SMALL_PART_M = 0.1;
 const cube = new THREE.BoxGeometry(),
   ball = new THREE.SphereGeometry(1, 9, 6),
+  pebble = new THREE.SphereGeometry(1, 6, 4),
   cylinder = new THREE.CylinderGeometry(1, 1, 1, 12),
+  twig = new THREE.CylinderGeometry(1, 1, 1, 6),
   stone = new THREE.DodecahedronGeometry(1, 0);
 function cached(name, draw) {
   if (!primitives.has(name)) {
