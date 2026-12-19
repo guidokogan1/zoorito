@@ -37,4 +37,17 @@
   [data-device="compact"] .sheet:not(.tall):not(.editing) {
     max-height: 64dvh;
   }
+
+  :is(.bar, .view-controls, .dock .br) .ib > span:not(.bdg) {
+    display: none;
+  }
+
+  :is(.bar, .view-controls, .dock .br) .ib {
+    min-width: var(--btn-height-m);
+    padding-inline: var(--space-3);
+  }
+
+  #hub .hh .ib {
+    min-width: var(--btn-height-m);
+  }
 }

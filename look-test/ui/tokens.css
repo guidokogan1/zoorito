@@ -11,6 +11,11 @@
   --btn-height-s: 36px;
   --btn-height-m: 44px;
   --btn-height-l: 56px;
+  --tab-bar: 68px;
+  --map-lane: 440px;
+  --map-play: 360px;
+  --node-size: 64px;
+  --node-size-current: 84px;
   --dialog-s: 360px;
   --dialog-m: 420px;
   --dialog-l: 560px;
@@ -219,6 +224,13 @@
   --btn-danger-lip: var(--red-663);
   --btn-danger-ink: var(--white);
   --btn-focus: var(--acc2);
+  --biome-pradera: #5c9a47;
+  --biome-zoo: #3f8f73;
+  --biome-sabana: #c8a255;
+  --biome-selva: #2f6b57;
+  --path-edge: #233b2c;
+  --path-sand: #efe3c2;
+  --path-dash: #cdbb8f;
   --disp: "Lilita One", "Nunito", system-ui, sans-serif;
   --ui: "Nunito", system-ui, sans-serif;
   --sh: 0 12px 32px rgba(0, 0, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.25);

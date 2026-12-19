@@ -93,7 +93,7 @@ export function Confirm({ title, detail, label }) {
 export function Toggle({ label, checked, id }) {
   return `<div class="toggle"><span>${text(label)}</span><button id="${text(id)}" aria-label="${text(label)}" aria-pressed="${!!checked}">${checked ? "Sí" : "No"}</button></div>`;
 }
-export function Settings({ sound, big, saved, zoos }) {
+export function Settings({ sound, big, saved, zoos, lab = false }) {
   return (
     '<button class="x" id="sX" aria-label="Cerrar">' +
     svgI("x", 20) +
@@ -105,7 +105,8 @@ export function Settings({ sound, big, saved, zoos }) {
       : saved
         ? '<div class="toggle"><span>Mi zoo</span><button class="link warn" data-new="1">Empezar de cero</button></div>'
         : "") +
-    '<p class="small" style="margin-top:12px">Animales: «Ultimate Animated Animals» de Quaternius (CC0). Íconos: game-icons.net, de Lorc, Delapouite y otros (CC BY 3.0). Letra: Archivo (SIL OFL).</p>'
+    (lab ? '<div class="toggle"><span>Desarrollo</span><button class="link" id="openLab">Laboratorio</button></div>' : "") +
+    '<p class="small" style="margin-top:12px">Animales: «Ultimate Animated Animals» de Quaternius (CC0). Íconos: game-icons.net, de Lorc, Delapouite y otros (CC BY 3.0). Letras: Lilita One y Nunito (SIL OFL).</p>'
   );
 }
 export function Meter({ label, have, need, detail, ratio }) {
@@ -246,34 +247,32 @@ export function Tile({
     "</button>"
   );
 }
-export function LevelNode({ index, name, hard, open, stars, current, x, y }) {
+export function LevelNode({ index, name, hard, open, stars, current, x, y, avatar = "" }) {
+  const state = !open ? "locked" : current ? "current" : stars ? "done" : "open";
+  const starRow = open
+    ? '<span class="st">' + [0, 1, 2].map((j) => starSvg(j < stars, current ? 18 : 16)).join("") + "</span>"
+    : "";
+  const mascot = current && avatar ? `<img class="mascot" src="sprites/${text(avatar)}.webp" alt="" />` : "";
   return (
-    '<button class="node' +
-    (open ? (stars ? " done" : "") : " lock") +
-    (hard ? " hard" : "") +
-    (current ? " cur" : "") +
-    '" style="left:' +
-    Number(x) +
-    "%;top:" +
-    Number(y) +
-    'px" ' +
-    (open ? 'data-lv="' + Number(index) + '"' : "disabled") +
-    ' aria-label="Nivel ' +
-    (index + 1) +
-    ": " +
-    text(name) +
-    (open ? ", " + stars + " de 3 estrellas" : ", cerrado") +
-    '">' +
-    (open ? index + 1 : svgI("lockw", 26)) +
-    (open && !current
-      ? '<span class="st">' + [0, 1, 2].map((j) => starSvg(j < stars, 16)).join("") + "</span>"
-      : "") +
-    '<span class="nm ' +
-    (x > 50 ? "l" : "r") +
-    '">' +
-    text(name) +
-    (hard ? "<em>Difícil</em>" : "") +
-    "</span></button>"
+    `<button class="node" data-state="${state}"${hard ? ' data-hard="true"' : ""} style="left:${Number(x)}%;top:${Number(y)}px" ` +
+    (open ? `data-lv="${Number(index)}"` : "disabled") +
+    ` aria-label="Nivel ${index + 1}: ${text(name)}${open ? ", " + stars + " de 3 estrellas" : ", cerrado"}">` +
+    mascot +
+    `<span class="num">${open ? index + 1 : svgI("lockw", 26)}</span>` +
+    starRow +
+    `<span class="nm ${x > 50 ? "l" : "r"}">${text(name)}${hard ? "<em>Difícil</em>" : ""}</span></button>`
+  );
+}
+export function MapTabs({ active = "map", tabs }) {
+  return (
+    '<nav class="htabs" aria-label="Secciones">' +
+    tabs
+      .map(
+        ({ id, icon, label, badge = "" }) =>
+          `<button data-tab="${text(id)}"${id === active ? ' aria-current="page"' : ""}>${svgI(icon, 26)}<span>${text(label)}</span>${badge ? `<i class="bdg">${text(badge)}</i>` : ""}</button>`,
+      )
+      .join("") +
+    "</nav>"
   );
 }
 export function PhotoBar({ mode = "Atardecer" } = {}) {

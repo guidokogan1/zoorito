@@ -1,0 +1,287 @@
+@layer v3 {
+  #hub {
+    background: var(--biome-pradera);
+    background-image: none;
+  }
+
+  #hub .hh {
+    background: var(--bg3);
+    border: 0;
+    box-shadow: var(--lip-m);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    position: relative;
+    z-index: 3;
+  }
+
+  #hub .hh .logo {
+    font: 400 var(--text-xl) / 1 var(--disp);
+    letter-spacing: 0;
+  }
+
+  #hub .tot {
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--bg2);
+    font: 400 var(--text-l) / 1 var(--disp);
+    padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
+  }
+
+  #hub .hs {
+    flex: 1;
+    overflow: auto;
+    touch-action: pan-y;
+  }
+
+  #hub .map {
+    position: relative;
+    width: 100%;
+    margin: 0;
+  }
+
+  #hub .lane {
+    position: relative;
+    width: min(var(--map-lane), 100%);
+    height: 100%;
+    margin: 0 auto;
+  }
+
+  #hub .band {
+    --band: var(--biome-pradera);
+    overflow: visible;
+    position: absolute;
+    left: 0;
+    right: 0;
+    background: var(--band);
+    border-top: var(--space-2) solid color-mix(in srgb, var(--band) 78%, black);
+  }
+
+  #hub .band[data-biome="zoo"] {
+    --band: var(--biome-zoo);
+  }
+
+  #hub .band[data-biome="sabana"] {
+    --band: var(--biome-sabana);
+  }
+
+  #hub .band[data-biome="selva"] {
+    --band: var(--biome-selva);
+  }
+
+  #hub .chapter {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translate(-50%, 50%);
+    z-index: 1;
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-pill);
+    background: var(--bg3);
+    color: var(--tx);
+    box-shadow: var(--lip-m);
+    white-space: nowrap;
+  }
+
+  #hub .chapter b {
+    font: 400 var(--text-m) / 1 var(--disp);
+    color: var(--acc2);
+  }
+
+  #hub .chapter span {
+    font: 800 var(--text-s) / 1 var(--ui);
+  }
+
+  #hub .chapter.lock {
+    opacity: 0.85;
+  }
+
+  #hub .r-edge {
+    stroke: var(--path-edge);
+  }
+
+  #hub .r-sand {
+    stroke: var(--path-sand);
+  }
+
+  #hub .r-dash {
+    stroke: var(--path-dash);
+  }
+
+  #hub .node {
+    --node-bg: var(--btn-primary-bg);
+    --node-lip: var(--btn-primary-lip);
+    --node-ink: var(--btn-primary-ink);
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: var(--node-size);
+    height: var(--node-size);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--node-bg);
+    color: var(--node-ink);
+    box-shadow: 0 var(--space-1) 0 var(--node-lip);
+    font: 400 var(--text-xl) / 1 var(--disp);
+    cursor: pointer;
+    transition: transform var(--motion-fast) var(--ease-out);
+  }
+
+  #hub .node:active {
+    transform: translate(-50%, calc(-50% + var(--space-1)));
+  }
+
+  #hub .node .num {
+    display: grid;
+    place-items: center;
+    height: 100%;
+  }
+
+  #hub .node[data-state="locked"] {
+    --node-bg: var(--bg2);
+    --node-lip: var(--bg3);
+    --node-ink: var(--tx3);
+    cursor: default;
+  }
+
+  #hub .node[data-state="current"] {
+    width: var(--node-size-current);
+    height: var(--node-size-current);
+    font: 400 var(--text-display) / 1 var(--disp);
+    box-shadow: 0 var(--space-1) 0 var(--node-lip), 0 0 0 var(--space-1) var(--ivory);
+    animation: zu-node-bob 1.4s var(--ease-out) infinite;
+  }
+
+  #hub .node[data-hard="true"]:not([data-state="locked"]) {
+    outline: var(--space-1) solid var(--tom);
+    outline-offset: var(--space-1);
+  }
+
+  #hub .node .st {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translate(-50%, var(--space-2));
+    display: flex;
+  }
+
+  #hub .node .mascot {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - var(--space-1));
+    width: var(--node-size);
+    transform: translateX(-50%);
+    pointer-events: none;
+    filter: drop-shadow(0 var(--space-1) 0 var(--bg3));
+  }
+
+  #hub .node .nm {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    white-space: nowrap;
+    padding: var(--space-1) var(--space-3);
+    border: 0;
+    border-radius: var(--radius-s);
+    background: var(--bg3);
+    color: var(--tx);
+    box-shadow: var(--lip-s);
+    font: 800 var(--text-s) / 1.15 var(--ui);
+    text-align: left;
+  }
+
+  #hub .node[data-state="locked"] .nm {
+    color: var(--tx3);
+  }
+
+  #hub .htabs {
+    display: flex;
+    flex: none;
+    min-height: var(--tab-bar);
+    padding: 0 var(--space-2) env(safe-area-inset-bottom);
+    background: var(--bg3);
+    position: relative;
+    z-index: 3;
+  }
+
+  #hub .htabs button {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-height: var(--tab-bar);
+    margin: 0;
+    padding: 0 var(--space-2);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--tx3);
+    font: 400 var(--text-s) / 1 var(--disp);
+    cursor: pointer;
+  }
+
+  #hub .htabs button[aria-current="page"] {
+    color: var(--acc);
+  }
+
+  #hub .htabs .bdg {
+    position: absolute;
+    top: var(--space-2);
+    left: 50%;
+    margin-left: var(--space-2);
+  }
+
+  #hub .hplay {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(var(--tab-bar) + var(--space-4) + env(safe-area-inset-bottom));
+    width: min(var(--map-play), calc(100% - var(--space-6)));
+    z-index: 2;
+    margin: 0;
+  }
+
+  [data-device="expanded"] #hub .htabs {
+    position: absolute;
+    left: var(--space-4);
+    top: 50%;
+    transform: translateY(-50%);
+    flex-direction: column;
+    min-height: 0;
+    padding: var(--space-2);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--lip-l);
+  }
+
+  [data-device="expanded"] #hub .htabs button {
+    flex: none;
+    width: calc(var(--tab-bar) + var(--space-2));
+    border-radius: var(--radius-l);
+  }
+
+  [data-device="expanded"] #hub .hplay {
+    bottom: var(--space-5);
+  }
+
+  @keyframes zu-node-bob {
+    0%,
+    100% {
+      transform: translate(-50%, -50%);
+    }
+    50% {
+      transform: translate(-50%, calc(-50% - var(--space-2)));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #hub .node[data-state="current"] {
+      animation: none;
+    }
+  }
+}
