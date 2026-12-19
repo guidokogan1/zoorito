@@ -108,6 +108,18 @@ All in layer `v3`. Dialog parts live in `look-test/ui/dialog.js` (styles in `dia
 
 All migrated: Plata, Belleza, Avisos, Animales, Visitantes, Mis zoológicos, Tienda, Ajustes, foto, Menú, objetivos e intro de nivel. No `.dlg`, `.rib`, `.dsec` or `.dnote` markup is left in game code.
 
+## 3d. Terreno: lotes y corrales sobre caminos
+
+**Herramienta.** Terreno vive en el dock con las demás herramientas (`dockTabs` en `index.html`), sólo en niveles con `land`. Abre `renderLand`, que reemplaza el dock por una barra `.zu-land` (estilos en `ui/land.css`, capa `v3`). En el mapa cada lote a la venta lleva un cartel (`Button` compacto con el precio, `.zu-lot-sign`) y los lotes bloqueados que lindan con uno a la venta muestran un candado. Los carteles se posicionan desde JS en `placeLandSigns`, como las etiquetas de grupo.
+
+**Lotes.** `land.js` parte el área comprable en lotes de `LOT_SIDE` = 12 × 12 casilleros (24 × 24 m, 576 m²), anclados en 0,0 y recortados contra `limits`, así que el borde puede dar lotes de 12 × 6. Doce entra justo en las franjas del modo libre (24 a cada lado y 36 al norte) y un lote menos un casillero de margen deja un corral de 10 × 10 (400 m²), donde entra una pareja de 15 de las 21 especies. Un lote está a la venta si algún casillero libre linda con terreno propio; si no, está bloqueado. El precio es `lotPrice(m², m² ya comprados)`: el mismo costo total que la compra por casillero de antes, redondeado a 5. Comprar escribe cada casillero en `landCells`, así que las partidas viejas siguen valiendo y un lote a medio comprar cobra sólo lo que falta.
+
+**Terreno limpio.** Al comprar, el sendero exterior que quedaba adentro del lote desaparece. Si una puerta de corral, un camino o un puesto dependían de ese tramo, `reconnect` conserva sólo los casilleros del viejo borde necesarios para volver al sendero nuevo.
+
+**Corral sobre caminos.** `penPlan` (con `penSite`) deja dibujar un corral encima de un camino: sólo bloquean terreno ajeno, otro corral y decoración que no sea `where: 'any'`. La vista previa pinta en rojo los tramos que se quitan y en verde los que se agregan; al confirmar se quitan con su reintegro y, si algún tramo cortado dejaba de llegar al sendero exterior, `reconnect` lo rodea por el borde del corral. Si no hay por dónde, el corral no se puede poner (`cut`).
+
+**Corral en el lote.** Después de comprar, la barra ofrece "Poner un corral acá": un corral que llena el lote menos un casillero de margen, con la puerta del lado que pide menos camino nuevo (`lotPen`), y abre la ficha del corral. Comprar, el corral del lote y el corral sobre caminos pasan por `doAct`, así que Deshacer los revierte.
+
 ## 4. Icon, Sprite y Cost
 
 - `Icon({name, size, tone, decorative, label})` resuelve un ID con viewBox original, variantes, fuente y licencia. Normalizar los dos registros actuales `GI` e `ICON` sin perder proporciones ni créditos. Rechazar IDs inexistentes al validar. Un ícono decorativo se oculta del lector.

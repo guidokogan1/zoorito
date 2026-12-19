@@ -153,6 +153,17 @@ async function main() {
     assert.deepEqual(await saves(), before);
     assert.deepEqual(issues, []);
     console.log("OK — demo con un indicador por grupo, catálogo y partida intacta");
+    await click("[data-t=terreno]");
+    await page.waitForSelector(".zu-lot-sign", { state: "attached" });
+    assert.ok((await page.locator(".zu-lot-sign").count()) >= 10);
+    await page.evaluate(() => [...document.querySelectorAll(".zu-lot-sign")].find((s) => s.style.visibility !== "hidden").click());
+    await click(".zu-land [data-tone=primary]");
+    await page.waitForFunction(() => document.querySelector(".zu-land [data-tone=primary]")?.textContent.includes("corral"));
+    await click(".zu-land [data-tone=primary]");
+    await page.waitForSelector("#sheet.open");
+    assert.equal(await page.locator(".zu-lot-sign").count(), 0);
+    assert.deepEqual(issues, []);
+    console.log("OK · Terreno: lote comprado y corral puesto en el lote");
   } finally {
     await browser.close();
   }

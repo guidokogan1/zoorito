@@ -1,0 +1,111 @@
+@layer v3 {
+  .zu-lot-signs {
+    position: fixed;
+    inset: 0;
+    z-index: var(--layer-hud);
+    pointer-events: none;
+  }
+
+  .zu-lot-sign,
+  .zu-lot-lock {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+  }
+
+  .zu-lot-sign {
+    box-shadow: var(--lip-s), var(--float);
+  }
+
+  .zu-lot-sign[aria-pressed="true"] {
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+
+  .zu-lot-lock {
+    display: grid;
+    place-items: center;
+    width: var(--btn-height-s);
+    height: var(--btn-height-s);
+    border-radius: var(--radius-pill);
+    background: var(--bg);
+    color: var(--tx3);
+    pointer-events: none;
+    opacity: 0.8;
+  }
+
+  .zu-lot-lock svg {
+    width: var(--icon-s);
+    height: var(--icon-s);
+  }
+
+  .zu-land {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    border-radius: var(--radius-l);
+    background: var(--bg);
+    box-shadow: var(--sh);
+    max-width: min(var(--dialog-l), 100%);
+  }
+
+  .zu-land-info {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+    padding-inline: var(--space-2);
+    color: var(--tx);
+  }
+
+  .zu-land-info > svg {
+    flex: none;
+    color: var(--acc);
+  }
+
+  .zu-land-info b {
+    display: block;
+    font: 400 var(--text-m) / 1.2 var(--disp);
+  }
+
+  .zu-land-info small {
+    display: block;
+    font: 600 var(--text-xs) / 1.3 var(--ui);
+    color: var(--tx2);
+  }
+
+  .zu-land .zu-button {
+    flex: none;
+  }
+
+  [data-device="compact"] .dock:has(.zu-land) .row {
+    display: grid;
+  }
+
+  [data-device="compact"] .dock:has(.zu-land) :is(.mnav, .coach) {
+    display: none;
+  }
+
+  [data-device="compact"] .tray:has(.zu-land) {
+    width: 100%;
+  }
+
+  [data-device="compact"] .zu-land:not([data-idle]) {
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+  }
+
+  [data-device="compact"] .zu-land:not([data-idle]) .zu-land-info {
+    flex-basis: 100%;
+    padding-block: var(--space-1);
+  }
+
+  [data-device="compact"] .zu-land .zu-button[data-tone="primary"] {
+    flex: 1;
+  }
+}

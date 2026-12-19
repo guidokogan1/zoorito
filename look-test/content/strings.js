@@ -113,6 +113,41 @@ export const strings = {
     cardHalf: (real, game) => "En zoológicos reales piden " + real + ". En Zoorito alcanza con " + game + ", la mitad.",
     cardSource: "Fuente",
   },
+  land: {
+    tool: "Terreno",
+    title: "Terreno",
+    hint: "Tocá un lote para comprarlo.",
+    full: "Ya compraste todo el terreno.",
+    locked: "Primero comprá un lote pegado a este.",
+    side: (w, h) => w + " × " + h + " m",
+    sign: (area, price) => "Lote de " + area + ", " + price,
+    cancel: "Cancelar",
+    buy: (price) => "Comprar " + price,
+    short: (missing) => "Te faltan " + missing,
+    bought: "Lote comprado",
+    boughtSay: (area, price) => "Compraste " + area + " por " + price + ".",
+    penHere: "Poner un corral acá",
+    penCost: (area, price) => "Corral de " + area + " por " + price,
+    noPen: "Acá no entra un corral.",
+    done: "Listo",
+    undo: "Deshacer",
+    blocked: {
+      land: "Tiene que ser dentro del terreno del zoo.",
+      pen: "Se pisa con otro corral.",
+      thing: "Ahí hay algo construido: buscá otro lugar.",
+      cut: "Cortaría el camino y no hay lugar para rodearlo.",
+    },
+    why: {
+      land: "fuera del terreno",
+      pen: "pisa otro corral",
+      thing: "hay algo construido",
+      cut: "corta el camino",
+    },
+    pathNote: (gone, added) =>
+      "quita " + gone + (gone === 1 ? " tramo" : " tramos") + " de camino" + (added ? " y lo rodea" : ""),
+    penOverPath: (n) =>
+      "Corral nuevo. Se " + (n === 1 ? "quitó 1 tramo" : "quitaron " + n + " tramos") + " de camino.",
+  },
   tutorial: {
     careIntro:
       "Desde ahora la comida y el agua <b>se gastan</b> y los animales <b>ensucian</b>. Nadie lo hace solo: hay que contratar un cuidador y un limpiador.",
