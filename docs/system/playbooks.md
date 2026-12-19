@@ -89,6 +89,25 @@ showModal(Dialog({
 
 Wire handlers by `id` after `showModal`, and call `bindDlg()` so `.dx` buttons close. Migrated so far: Confirm, LevelWin, LevelFail. Legacy `.dlg` modals still render and are moved one by one. Actions render through `Button`, so they take `icon` and `iconOnly` like any button; an icon-only action shows its label as a tooltip with a mouse.
 
+## 3c. Dialog parts and primitives
+
+All in layer `v3`. Dialog parts live in `look-test/ui/dialog.js` (styles in `dialog.css`); primitives in `look-test/ui/primitives.js` (styles in `primitives.css`). Every one is re-exported from `ui/game.js` as `UI.*`.
+
+| Piece | Use it for | Contract |
+|---|---|---|
+| `Dialog({sections})` | A modal with several blocks | `sections: [{title?, body}]`; falsy entries are skipped, so `cond && {…}` works. Body padding moves to each section |
+| `DialogStat({value, label, leading, trailing})` | The one number a modal is about (Plata, Visitantes, Animales) | One per modal, first. `leading` is a face or icon, `trailing` a sparkline or stars |
+| `DialogList(rows)` | Rows that each point somewhere | `{html, status: "info"|"bad", actionHtml}`. The action is an `IconButton` (`goBtn` in index.html) |
+| `Badge({count, label, max})` | A count on an icon button | Hidden at 0. Same look as the bell `.bdg` |
+| `Meter({label, value, max, detail, status})` | A level against a target (pen gauges, Belleza) | `status` defaults from the ratio (full good, half warn, else bad). Call `paintMeters(root)` after inserting: width is set from JS, never inline `style` |
+| `Banner({text, icon, status, actionHtml})` | A note inside a modal or sheet | Replaces `.dnote`. `text` is trusted HTML |
+| `Chip({id, label, icon, selected, count})` | Filters and tabs inside a modal (Tienda) | `aria-pressed`; wire clicks on `[data-chip]` |
+| `createToast(el)` | The transient line under the HUD | `show(text, {ms, status})`, `hide()`, `pinned` while `ms` is 0. `say()` in index.html wraps it |
+| `.zu-switch` (`Toggle` in game.js) | On/off settings | `role="switch"`, `aria-checked` |
+| `.zu-menu-row` (`Menu` in game.js) | Menu lists | Icon, label, optional detail on the right |
+
+All migrated: Plata, Belleza, Avisos, Animales, Visitantes, Mis zoológicos, Tienda, Ajustes, foto, Menú, objetivos e intro de nivel. No `.dlg`, `.rib`, `.dsec` or `.dnote` markup is left in game code.
+
 ## 4. Icon, Sprite y Cost
 
 - `Icon({name, size, tone, decorative, label})` resuelve un ID con viewBox original, variantes, fuente y licencia. Normalizar los dos registros actuales `GI` e `ICON` sin perder proporciones ni créditos. Rechazar IDs inexistentes al validar. Un ícono decorativo se oculta del lector.

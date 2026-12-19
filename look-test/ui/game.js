@@ -3,7 +3,9 @@
 import { ICON, svgI } from "./icons.js";
 import { Price } from "./components.js";
 import { Dialog } from "./dialog.js";
-export { Dialog };
+export { Dialog, DialogSection, DialogStat, DialogList } from "./dialog.js";
+export { Badge, Meter, Banner, Chip, paintMeters } from "./primitives.js";
+import { Banner } from "./primitives.js";
 const text = (value) =>
   String(value)
     .replaceAll("&", "&amp;")
@@ -46,38 +48,22 @@ export function Navigation({ active = "", animals = true } = {}) {
     )
     .join("");
 }
-export function DialogHeader(title, extraHtml = "") {
-  return (
-    '<header class="dh"><h2>' +
-    text(title) +
-    "</h2>" +
-    extraHtml +
-    '<button class="x dx" aria-label="Cerrar">' +
-    svgI("x", 20) +
-    "</button></header>"
-  );
-}
 export function Menu({ title, rows }) {
-  return (
-    '<div class="dlg sm">' +
-    DialogHeader(title) +
-    '<section class="dsec mlist">' +
-    rows
-      .map(
-        ([id, icon, label, detail]) =>
-          '<button data-mrow="' +
-          text(id) +
-          '">' +
-          svgI(icon, 22) +
-          "<span>" +
-          text(label) +
-          "</span>" +
-          (detail ? "<small>" + text(detail) + "</small>" : "") +
-          "</button>",
-      )
-      .join("") +
-    "</section></div>"
-  );
+  const list = rows
+    .map(
+      ([id, icon, label, detail]) =>
+        '<button class="zu-menu-row" data-mrow="' +
+        text(id) +
+        '">' +
+        svgI(icon, 22) +
+        "<span>" +
+        text(label) +
+        "</span>" +
+        (detail ? "<small>" + text(detail) + "</small>" : "") +
+        "</button>",
+    )
+    .join("");
+  return Dialog({ title, size: "s", body: '<div class="mlist">' + list + "</div>" });
 }
 export function Confirm({ title, detail, label }) {
   return Dialog({
@@ -91,13 +77,10 @@ export function Confirm({ title, detail, label }) {
   });
 }
 export function Toggle({ label, checked, id }) {
-  return `<div class="toggle"><span>${text(label)}</span><button id="${text(id)}" aria-label="${text(label)}" aria-pressed="${!!checked}">${checked ? "Sí" : "No"}</button></div>`;
+  return `<div class="toggle"><span>${text(label)}</span><button class="zu-switch" id="${text(id)}" role="switch" aria-label="${text(label)}" aria-checked="${!!checked}"></button></div>`;
 }
 export function Settings({ sound, big, saved, zoos, lab = false }) {
-  return (
-    '<button class="x" id="sX" aria-label="Cerrar">' +
-    svgI("x", 20) +
-    '</button><div class="rib"><h2>Ajustes</h2></div>' +
+  const body =
     Toggle({ label: "Sonido", checked: sound, id: "tSnd" }) +
     Toggle({ label: "Texto grande", checked: big, id: "tBig" }) +
     (zoos
@@ -106,11 +89,8 @@ export function Settings({ sound, big, saved, zoos, lab = false }) {
         ? '<div class="toggle"><span>Mi zoo</span><button class="link warn" data-new="1">Empezar de cero</button></div>'
         : "") +
     (lab ? '<div class="toggle"><span>Desarrollo</span><button class="link" id="openLab">Laboratorio</button></div>' : "") +
-    '<p class="small" style="margin-top:12px">Animales: «Ultimate Animated Animals» de Quaternius (CC0). Íconos: game-icons.net, de Lorc, Delapouite y otros (CC BY 3.0). Letras: Lilita One y Nunito (SIL OFL).</p>'
-  );
-}
-export function Meter({ label, have, need, detail, ratio }) {
-  return `<div class="gg${have >= need ? "" : " bad"}"><span>${text(label)}</span><i><b style="width:${percent(ratio ?? (need ? have / need : 1))}%"></b></i><em>${text(detail ?? have + " / " + need)}</em></div>`;
+    '<p class="small credits">Animales: «Ultimate Animated Animals» de Quaternius (CC0). Íconos: game-icons.net, de Lorc, Delapouite y otros (CC BY 3.0). Letras: Lilita One y Nunito (SIL OFL).</p>';
+  return Dialog({ title: "Ajustes", size: "s", body });
 }
 export function FixList({ rows }) {
   return (
@@ -323,12 +303,7 @@ const DOTS =
   '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="5" cy="12" r="2.4" fill="currentColor"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><circle cx="19" cy="12" r="2.4" fill="currentColor"/></svg>';
 export const starSvg = (on, sz) => svgI(on ? "star" : "stare", sz);
 
-function levelHeader({ level, hard, title }) {
-  return DialogHeader(
-    title,
-    `<span class="lvl${hard ? " hard" : ""}">Nivel ${text(level)}${hard ? " · Difícil" : ""}</span>`,
-  );
-}
+const levelKicker = ({ level, hard }) => `Nivel ${level}${hard ? " · Difícil" : ""}`;
 const PAST = { Juntá: "Juntaste", Gastá: "Gastaste", Ganá: "Ganaste", Traé: "Trajiste", Poné: "Pusiste", Tené: "Tuviste", Usá: "Usaste", Llegá: "Llegaste", Hacé: "Hiciste", Conseguí: "Conseguiste", Mantené: "Mantuviste" };
 const pastGoal = (label) => label.replace(/^(\S+)/, (verb) => (verb in PAST ? PAST[verb] : verb));
 function goalList(goals, intro = false, past = false) {
@@ -345,13 +320,26 @@ function goalList(goals, intro = false, past = false) {
 }
 export function LevelIntro({ free = false, title, level, hard, detail, goals = [], tools = [] }) {
   if (free)
-    return '<div class="rib"><small>Modo libre</small><h2>Mi zoo</h2></div><p class="lead">Terreno grande, todo desbloqueado y sin objetivo.</p><p class="small free-note">Se guarda solo. En Mis zoológicos podés crear otra partida.</p><button class="go wide" id="mGo">Empezar</button>';
+    return Dialog({
+      kicker: "Modo libre",
+      title: "Mi zoo",
+      closable: false,
+      body: '<p class="lead">Terreno grande, todo desbloqueado y sin objetivo.</p>' + Banner({ text: "Se guarda solo. En Mis zoológicos podés crear otra partida.", icon: "check" }),
+      actions: [{ id: "mGo", label: "Empezar", tone: "primary" }],
+    });
   const unlocked = tools.length
     ? '<h4 class="h">Nuevo en este nivel</h4><div class="newt">' +
       tools.map(({ icon, label }) => "<span>" + svgI(icon, 22) + text(label) + "</span>").join("") +
       "</div>"
     : "";
-  return `<div class="rib${hard ? " tom" : ""}"><small>Nivel ${text(level)}${hard ? " · Difícil" : ""}</small><h2>${text(title)}</h2></div><p class="lead">${text(detail)}</p>${goalList(goals, true)}${unlocked}<button class="go wide" id="mGo">Jugar</button>`;
+  return Dialog({
+    tone: hard ? "warn" : "calm",
+    kicker: levelKicker({ level, hard }),
+    title,
+    closable: false,
+    body: `<p class="lead">${text(detail)}</p>${goalList(goals, true)}${unlocked}`,
+    actions: [{ id: "mGo", label: "Jugar", tone: "primary" }],
+  });
 }
 function results(goals, large = false) {
   const count = goals.filter((g) => g.done).length;
@@ -361,10 +349,18 @@ export function LevelGoals({ goals, ...level }) {
   const rows = goals
     .map(
       ({ label, done, progress = "" }) =>
-        `<li class="${done ? "done" : ""}">${starSvg(done, 22)}<span>${text(label)}</span>${done ? '<em class="ok">Hecho</em>' : progress !== "" ? "<em>" + text(progress) + "</em>" : ""}</li>`,
+        `<li class="${done ? "done" : ""}">${starSvg(done, 22)}<span>${text(label)}</span>${done ? '<em class="ok" aria-label="Hecho">' + svgI("check", 18) + "</em>" : progress !== "" ? "<em>" + text(progress) + "</em>" : ""}</li>`,
     )
     .join("");
-  return `<div class="dlg">${levelHeader(level)}${results(goals)}<ol class="gl">${rows}</ol><footer class="df"><button class="ghost" id="mRe">Reiniciar nivel</button><button class="go" id="mOk2">Seguir jugando</button></footer></div>`;
+  return Dialog({
+    kicker: levelKicker(level),
+    title: level.title,
+    body: results(goals) + `<ol class="gl">${rows}</ol>`,
+    actions: [
+      { id: "mRe", label: "Reiniciar nivel", icon: "reini", iconOnly: true, tone: "ghost" },
+      { id: "mOk2", label: "Seguir jugando", tone: "primary" },
+    ],
+  });
 }
 export function LevelWin({ title, level, goals, next = true, restart = false }) {
   const stay = goals.every((g) => g.done)

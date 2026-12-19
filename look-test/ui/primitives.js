@@ -1,0 +1,77 @@
+import { svgI } from "./icons.js";
+
+const escapeHtml = (value) =>
+  String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+
+const STATUSES = ["info", "good", "warn", "bad"];
+const statusOf = (value) => (STATUSES.includes(value) ? value : "info");
+const clamp01 = (value) => (Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0);
+
+/** @param {{count:number, label?:string, max?:number}} props */
+export function Badge({ count, label = "", max = 99 }) {
+  const shown = count > max ? max + "+" : String(count);
+  const aria = label ? ` aria-label="${escapeHtml(label)}"` : "";
+  return `<span class="zu-badge"${aria}${count > 0 ? "" : " hidden"}>${escapeHtml(shown)}</span>`;
+}
+
+/**
+ * @param {{label:string, value:number, max?:number, detail?:string,
+ * status?:"info"|"good"|"warn"|"bad"}} props
+ */
+export function Meter({ label, value, max = 1, detail = "", status }) {
+  const ratio = clamp01(max ? value / max : 0);
+  const tone = statusOf(status ?? (ratio >= 1 ? "good" : ratio >= 0.5 ? "warn" : "bad"));
+  const pct = Math.round(ratio * 100);
+  return `<div class="zu-meter" data-status="${tone}" data-fill="${pct}"><span class="zu-meter-label">${escapeHtml(label)}</span><span class="zu-meter-track" role="meter" aria-label="${escapeHtml(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i></i></span>${detail ? `<b class="zu-meter-detail">${escapeHtml(detail)}</b>` : ""}</div>`;
+}
+
+/** @param {ParentNode} root */
+export function paintMeters(root) {
+  root.querySelectorAll(".zu-meter[data-fill]").forEach((meter) => {
+    const fill = meter.querySelector(".zu-meter-track > i");
+    if (fill) fill.style.width = meter.dataset.fill + "%";
+  });
+}
+
+/**
+ * @param {{text:string, icon?:string, status?:"info"|"good"|"warn"|"bad", actionHtml?:string}} props
+ */
+export function Banner({ text, icon = "", status = "info", actionHtml = "" }) {
+  return `<div class="zu-banner" data-status="${statusOf(status)}">${icon ? svgI(icon, 20) : ""}<span>${text}</span>${actionHtml}</div>`;
+}
+
+/**
+ * @param {{id:string, label:string, icon?:string, selected?:boolean, count?:number}} props
+ */
+export function Chip({ id, label, icon = "", selected = false, count }) {
+  const chip = document.createElement("button");
+  chip.type = "button";
+  chip.className = "zu-chip";
+  chip.dataset.chip = id;
+  chip.setAttribute("aria-pressed", String(selected));
+  chip.innerHTML = (icon ? svgI(icon, 18) : "") + "<span>" + escapeHtml(label) + "</span>" + (count ? Badge({ count }) : "");
+  return chip.outerHTML;
+}
+
+/** @param {HTMLElement} element */
+export function createToast(element) {
+  let timer = null;
+  element.classList.add("zu-toast");
+  function show(text, { ms = 2200, status = "info" } = {}) {
+    element.textContent = text;
+    element.dataset.status = statusOf(status);
+    element.dataset.open = "true";
+    clearTimeout(timer);
+    timer = ms ? setTimeout(hide, ms) : null;
+  }
+  function hide() {
+    element.dataset.open = "false";
+    timer = null;
+  }
+  return { show, hide, get pinned() { return timer === null && element.dataset.open === "true"; } };
+}

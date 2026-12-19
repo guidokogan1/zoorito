@@ -113,10 +113,10 @@ async function main() {
     assert.ok(groupTags >= 3 && groupTags < 12);
     assert.ok((await page.locator(".tag.bad").count()) > 0 && (await page.locator(".tag.ok").count()) > 0);
     await page.locator("#bellB").evaluate((el) => el.click());
-    await page.waitForSelector(".dlg h2");
-    assert.equal(await page.locator(".dlg h2").innerText(), "Avisos");
-    assert.ok((await page.locator(".dlg [data-go]").count()) > 0);
-    await page.locator(".dlg .dx").click();
+    await page.waitForSelector(".zu-dialog h2");
+    assert.equal(await page.locator(".zu-dialog h2").innerText(), "Avisos");
+    assert.ok((await page.locator(".zu-dialog [data-go]").count()) > 0);
+    await page.locator(".zu-dialog .dx").click();
     // Compare the actual 3D frames. Checking just the clock misses walking visitors.
     await page.setViewportSize({ width: 375, height: 740 });
     const speed = (value) => page.locator(`#speedSeg [data-sp="${value}"]`);

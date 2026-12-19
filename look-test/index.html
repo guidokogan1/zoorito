@@ -38,7 +38,7 @@
 <script type="module">
 import {svgI} from './ui/icons.js';
 import * as UI from './ui/game.js';
-const {starSvg,faceSvg,DialogHeader:dHead}=UI;
+const {starSvg,faceSvg}=UI;
 document.getElementById('hudStart').outerHTML=UI.Objective()+UI.Resources();
 document.getElementById('photo').innerHTML=UI.PhotoBar();
 import {charge,PEN_GROW_COST} from './content/economy.js';
@@ -47,6 +47,7 @@ import {SpeedControl,Button,IconButton,PlacementBar,Sparkline,Price} from './ui/
 import {care,careTools,careFixes,waterCount,inEnc,careIssue,placeCare} from './content/care.js';
 import {createLevels} from './content/levels.js';
 import {migrateSave,stampSave} from './save-schema.js';
+import {createToast} from './ui/primitives.js';
 import {strings as STR} from './content/strings.js';
 const S_PEN=STR.pen;
 import {bindDevice} from './ui/device.js';
@@ -533,15 +534,10 @@ const tone=(f,d=.12,type='sine',v=.08,delay=0)=>{if(!soundOn)return;try{ac=ac||n
 const sClick=()=>tone(520,.06,'triangle',.05),sPlop=()=>tone(190,.12,'sine',.13),sPaint=()=>tone(330+Math.random()*60,.05,'triangle',.03),sMiss=()=>{tone(220,.12,'square',.035);tone(160,.18,'square',.035,.1);},sHappy=()=>{tone(660,.14,'triangle',.08);tone(990,.2,'triangle',.06,.08);},sWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.08,i*.12));
 
 const toastEl=$('toast');
-let tt;
-const say=(s,ms=2200)=>{
- toastEl.textContent=s;
- toastEl.style.opacity=1;
- clearTimeout(tt);
- // El costo sigue visible mientras se mantiene el gesto, incluso si el dedo no se mueve.
- tt=ms?setTimeout(()=>toastEl.style.opacity=0,ms):null;
-};
-const endQuote=()=>{if(tt===null)toastEl.style.opacity=0;};
+const toast=createToast(toastEl);
+// El costo sigue visible mientras se mantiene el gesto, incluso si el dedo no se mueve.
+const say=(s,ms=2200,status='info')=>toast.show(s,{ms,status});
+const endQuote=()=>{if(toast.pinned)toast.hide();};
 const vtmp=new THREE.Vector3();
 const toScreen=(x,y,z)=>{vtmp.set(x,y,z);vtmp.project(cam);return [(vtmp.x+1)/2*innerWidth,(1-vtmp.y)/2*innerHeight];};
 const floatText=(x,y,z,s)=>{const [sx,sy]=toScreen(x,y,z);const el=document.createElement('div');el.className='plus';el.textContent=s;el.style.left=sx+'px';el.style.top=sy+'px';$('fx').appendChild(el);setTimeout(()=>el.remove(),1250);};
@@ -718,7 +714,7 @@ const encBox=e=>{const pts=[];for(const [c,r] of [[e.c0-.5,e.r0-.5],[e.c0+e.w-.5
 const encGoal=(e,top,bot)=>{const z0=zoom,t0=target.clone();let [x0,x1,y0,y1]=encBox(e);const fit=Math.max((x1-x0)/(innerWidth-32),(y1-y0)/(bot-top))/.9;if(x0>16&&x1<innerWidth-16&&y0>top&&y1<bot&&fit>.6)return null;zoom=Math.max(6,Math.min(40,z0*Math.min(1.6,Math.max(.55,fit))));resize();for(let i=0;i<3;i++){placeCam();[x0,x1,y0,y1]=encBox(e);panBy(innerWidth/2-(x0+x1)/2,(top+bot)/2-(y0+y1)/2);}const goal={zoom,target:target.clone()};zoom=z0;target.copy(t0);resize();placeCam();return goal;};
 const frameEnc=e=>requestAnimationFrame(()=>{if(TOP_DOCK.matches||!e||!S.encs.includes(e))return;const top=document.querySelector('.bar').getBoundingClientRect().bottom+12,bot=bandBottom()-12;frameBot=bot;if(bot-top<120)return;const g=encGoal(e,top,bot);if(!g)return;zoomGoal=g.zoom;camGoal=g.target;});
 new ResizeObserver(()=>{const e=openEnc||catEnc;if(e&&frameBot!==null&&Math.abs(bandBottom()-12-frameBot)>40)frameEnc(e);}).observe(sheet);
-let handFix=[];const gaugesHtml=(e,st,used)=>{handFix=[];const sps=Object.keys(st.sp);if(!sps.length)return '';const rows=[];const row=(n,have,need,txt,bar,fk)=>{if(fk&&have<need)handFix.push(fk);rows.push(UI.Meter({label:n,have,need,detail:txt,ratio:bar}));};
+let handFix=[];const gaugesHtml=(e,st,used)=>{handFix=[];const sps=Object.keys(st.sp);if(!sps.length)return '';const rows=[];const row=(n,have,need,txt,bar,fk)=>{if(fk&&have<need)handFix.push(fk);rows.push(UI.Meter({label:n,value:bar??(need?have/need:1),max:1,detail:txt,status:have>=need?'good':'bad'}));};
 row('Espacio',st.n,used,used+' / '+st.n);let fit=1,fitT=null;sps.forEach(k=>{for(const [t,min] of Object.entries(SP[k].terr)){const f=st.f[t]/st.n/min;if(f<fit){fit=f;fitT=t;}}});row('Piso',Math.min(1,fit),1,fit>=1?'Bien':'Falta '+(100-Math.round(fit*100))+'%',undefined,fitT&&TOOLS['p:'+fitT]&&allowed('p:'+fitT)?'p:'+fitT:'piso');
 const fd=Math.max(...sps.map(k=>Math.ceil(st.sp[k]/SP[k].food*foodMul())));stockRow(row,e,'comida','Comida',st.o.comida,fd,'Vacía');
 const wt=Math.max(...sps.map(k=>waterCount(st.sp[k])));if(st.f.agua)row('Agua',1,1,'Laguna');else stockRow(row,e,'agua','Agua',st.o.agua,wt,'Vacío');if(careOn())row('Limpieza',st.du<3?1:0,1,st.du?STR.care.cleanRow(st.du):STR.care.clean);
@@ -756,7 +752,7 @@ sheet.innerHTML='<div class="grab" aria-hidden="true"></div><div class="ph">'+(w
 +(gs.length?gaugesHtml(e,st,used)+careHtml(e)+probsHtml(gs)+'<h4 class="ptl sect">Animales</h4>'+gs.map(grp).join(''):emptyHtml(e))
 +(gs.length&&canA?'<div class="quick"><button id="qA">'+svgI('caballo',24)+'Agregar animales</button></div>':'')
 +'<h4 class="ptl sect">Piso</h4><div class="terrbar">'+bar+'</div><div class="legend">'+leg+'</div><div class="counts">'+cnt+'</div><div class="quick"><button id="qC">'+svgI('pasto',24)+'Cambiar el piso o agregar cosas</button></div></div>'+(L.edit?penFooterHtml():'');
-sheet.classList.add('open');
+sheet.classList.add('open');UI.paintMeters(sheet);
 const pb2=sheet.querySelector('.pb');if(pb2)pb2.scrollTop=keepScroll;const bind=(id,fn)=>{const b=$(id);if(b)b.onclick=fn;};bind('qA',()=>{sClick();openCat('animales',e);});bind('qC',()=>{sClick();openCat('piso',e);});bind('qP',()=>{sClick();openCat('piso',e);});bind('qK',()=>{sClick();showStaff();});sheet.querySelectorAll('[data-care]').forEach(b=>b.onclick=()=>{const c=b.dataset.care;if(c==='grow'){if(doAct(()=>grow(e)))refresh();}else if(c==='staff')showStaff();});sheet.querySelectorAll('[data-pfix]').forEach(b=>b.onclick=()=>{sClick();const k=b.dataset.pfix;const e=openEnc;closeSheet();openCat(TOOLS[k].g,e);setTool(k);renderTray();if(!PHONE.matches)say(hintOf(k),2200);});sheet.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{sClick();const k=b.dataset.mv;mover={e:e.id,k};closeSheet();setTool(null);mover={e:e.id,k};renderTray();say('Tocá el corral adonde lo querés llevar.',2600);});sheet.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{sClick();if(doAct(()=>sellOne(e,b.dataset.sell)))refresh();});
 sheet.querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>{sClick();showGuide(b.dataset.guide);});
 bind('gw',()=>{if(doAct(()=>grow(e)))refresh();});bind('mvC',()=>startMvEnc(e));bind('sk',()=>{if(doAct(()=>shrink(e)))refresh();});
@@ -774,7 +770,8 @@ let quietUntil=0,reactAt=null;const prevSc=new Map();
 const sayFace=(b,m,delay)=>setTimeout(()=>{if(!b.root.parent||hubOpen)return;const [sx,sy]=toScreen(b.root.position.x,b.root.position.y+SP[b.sp].size*.9+.3,b.root.position.z);if(sx<0||sy<0||sx>innerWidth||sy>innerHeight)return;const el=document.createElement('div');el.className='say';el.innerHTML=faceSvg(m);el.style.left=sx+'px';el.style.top=sy+'px';$('fx').appendChild(el);tone(m==='feliz'?880+Math.random()*120:m==='enojado'?240:520,.07,'triangle',.035);setTimeout(()=>el.remove(),1600);},delay);
 const react=()=>{const at=reactAt;reactAt=null;let n=0;const seen=new Set();for(const g of groupsCache){const key=g.e.id+'|'+g.k;seen.add(key);const was=prevSc.get(key);const here=at&&inEnc(g.e,at[0],at[1]);let m=null;if(was===undefined)m=g.mood;else if(g.sc<was-1e-6)m='feliz';else if(g.sc>was+1e-6)m='enojado';else if(here)m='regular';if(!m)continue;const bs=beasts.filter(b=>b.enc===g.e&&b.sp===g.k);const take=m==='regular'?1:Math.min(4,bs.length);for(let i=0;i<take;i++)sayFace(bs[i],m,n++*120+R(0,60));}if(n)quietUntil=performance.now()+1500+n*120;};
 const noteSc=()=>{prevSc.clear();for(const g of groupsCache)prevSc.set(g.e.id+'|'+g.k,g.sc);};
-const goBtn=(act,label)=>'<button class="mini" data-go="'+act+'">'+label+'</button>';
+const goIcon=a=>a.startsWith('enc:')?'recinto':a==='tab:animales'?'caballo':a==='tab:deco'?'flores':a==='tab:caminos'?'camino':a.startsWith('k:')&&TOOLS[a.slice(2)]?TOOLS[a.slice(2)].i:'plus';
+const goBtn=(act,label)=>{const b=IconButton({label,icon:goIcon(act),size:'compact'});b.dataset.go=act;return b.outerHTML;};
 const inbox=createInbox();
 const attention=()=>groupsCache.filter(g=>g.mood!=='feliz');
 const renderBell=()=>{const n=attention().length+inbox.unread();const el=$('bellN');el.textContent=n;el.hidden=!n;$('bellB').setAttribute('aria-label',n?'Avisos: '+n:'Avisos');};
@@ -865,17 +862,18 @@ const fameStars=value=>UI.Fame({value});
 const showPeople=()=>{peepCalc();if(S)S.sawPeople=true;const O=[...peepCache].sort((a,b)=>b.w-a.w);const tot=O.reduce((t,o)=>t+o.w,0)||1;const neg=O.filter(o=>o.neg).slice(0,4),pos=O.filter(o=>!o.neg).slice(0,3);const crowdN=Math.max(1,Math.round(shownAll));
 const md=satCache>=70?'feliz':satCache>=45?'regular':'enojado';
 const cnt=o=>{if(crowdN<10)return '';const n=Math.max(1,Math.round(crowdN*o.w/tot));return '<span class="sayn" title="'+n+(n===1?' persona':' personas')+'">'+svgI('gente',13)+n+'</span>';};
-const line=o=>'<li class="sayr'+(o.neg?' neg':'')+'"><span class="q">'+o.t+'</span>'+cnt(o)+(o.neg&&o.act?''+goBtn(o.act,actName(o.act))+'':'')+'</li>';
-let ph='';if(TIX()){const p=priceOf(),f=fairPrice(),m=priceMul();const d=Math.round((m-1)*100);const lo=Math.max(1,Math.round(f*.4)),hi=Math.round(f*2);const pos2=v=>Math.round(Math.max(0,Math.min(1,(v-lo)/(hi-lo)))*100);
-ph='<section class="dsec tixs"><div class="tixrow"><h3>Entrada</h3>'+UI.Stepper({value:p})+'<span class="eff '+(d>0?'up':d<0?'dn':'')+'">'+(d===0?'Gente de siempre':(d>0?'+':'−')+Math.abs(d)+'% gente')+'</span></div>'
+const line=o=>({status:o.neg?'bad':'info',html:o.t,actionHtml:cnt(o)+(o.neg&&o.act?goBtn(o.act,actName(o.act)):'')});
+let ph=null;if(TIX()){const p=priceOf(),f=fairPrice(),m=priceMul();const d=Math.round((m-1)*100);const lo=Math.max(1,Math.round(f*.4)),hi=Math.round(f*2);const pos2=v=>Math.round(Math.max(0,Math.min(1,(v-lo)/(hi-lo)))*100);
+ph={body:'<div class="tixrow"><h3>'+STR.dialogs.ticket+'</h3>'+UI.Stepper({value:p})+'<span class="eff '+(d>0?'up':d<0?'dn':'')+'">'+(d===0?'Gente de siempre':(d>0?'+':'−')+Math.abs(d)+'% gente')+'</span></div>'
 +'<div class="track" aria-hidden="true"><i style="left:'+pos2(f)+'%"></i><b style="left:'+pos2(p)+'%"></b></div><div class="trackl"><span>Barata</span><span>Justa: $'+f+'</span><span>Cara</span></div>'
-+'<p class="dnote">Recaudan '+(tixRate()<1?'menos de $1':'$'+fmt(tixRate()))+' por segundo.</p></section>';}
-const nx=S.lv==='free'&&(S.tierU||0)<3&&TIX()?(()=>{const t=(S.tierU||0)+1;const ks=Object.keys(SP).filter(k=>SP[k].tier===t).map(k=>SP[k].pl);return '<p class="dnote">Con fama '+(t+1)+' llegan '+ks.slice(0,-1).join(', ')+(ks.length>1?' y ':'')+ks[ks.length-1]+'.</p>';})():'';
-showModal('<div class="dlg">'+dHead('Visitantes')+'<section class="hero"><span class="face">'+faceSvg(md)+'</span><div class="hv"><b>'+satCache+'%</b><span>contentos · '+fmt(crowdN)+(crowdN===1?' persona':' personas')+' en el zoo</span></div>'+(TIX()?'<div class="hside">'+fameStars(S.fame||0)+'<span>Fama '+fameTxt()+'</span></div>':'')+'</section>'+nx+ph
-+(neg.length?'<section class="dsec"><h3>Se quejan</h3><ul class="says">'+neg.map(line).join('')+'</ul></section>':'')
-+(pos.length?'<section class="dsec"><h3>Les gusta</h3><ul class="says">'+pos.map(line).join('')+'</ul></section>':'')+'</div>');
++UI.Banner({text:STR.dialogs.ticketRate(tixRate()<1?'menos de $1':'$'+fmt(tixRate())),icon:'ticket'})};}
+const nx=S.lv==='free'&&(S.tierU||0)<3&&TIX()?(()=>{const t=(S.tierU||0)+1;const ks=Object.keys(SP).filter(k=>SP[k].tier===t).map(k=>SP[k].pl);return UI.Banner({text:STR.dialogs.fameUnlock(t+1,ks.slice(0,-1).join(', ')+(ks.length>1?' y ':'')+ks[ks.length-1]),icon:'star'});})():'';
+showModal(UI.Dialog({title:STR.dialogs.visitors,body:UI.DialogStat({value:satCache+'%',label:STR.dialogs.visitorsLabel(fmt(crowdN),crowdN),leading:faceSvg(md),trailing:TIX()?'<div class="hside">'+fameStars(S.fame||0)+'<span>Fama '+fameTxt()+'</span></div>':''}),sections:[
+ nx&&{body:nx},ph,
+ neg.length&&{title:STR.dialogs.complaints,body:UI.DialogList(neg.map(line))},
+ pos.length&&{title:STR.dialogs.likes,body:UI.DialogList(pos.map(line))}]}));
 bindDlg();
-const keep=fn=>()=>{const y=box.scrollTop;sClick();fn();showPeople();box.scrollTop=y;};
+const scroller=()=>box.querySelector('.zu-dialog-body')||box;const keep=fn=>()=>{const y=scroller().scrollTop;sClick();fn();showPeople();scroller().scrollTop=y;};
 if($('pMinus'))$('pMinus').onclick=keep(()=>{S.price=Math.max(1,priceOf()-1);});if($('pPlus'))$('pPlus').onclick=keep(()=>{S.price=priceOf()+1;});};
 
 
@@ -934,30 +932,38 @@ if(!Object.values(S.paths||{}).some(v=>skinOf(v)!=='arena')&&allowed('c:piedra')
 if(!by.fuente&&bel>40&&allowed('d:fuente'))idea('Una fuente es lo que más suma','k:d:fuente');
 if(Object.keys(by).length&&Object.keys(by).length<5)idea('La variedad suma más que repetir','tab:deco');
 return ideas;};
-const ideaList=L0=>'<ul class="says">'+L0.map(([t,a])=>'<li class="sayr"><span class="q">'+t+'</span>'+goBtn(a,actName(a))+'</li>').join('')+'</ul>';
+const ideaList=L0=>UI.DialogList(L0.map(([t,a])=>({html:t,actionHtml:goBtn(a,actName(a))})));
 const showMoney=()=>{const an=groupsCache.reduce((t,g)=>t+groupRate(g),0),stn=standRate(),tx=TIX()?tixRate():0,zb=zooBonus(),em=evMul(),tot=incomeRate();
-const parts=[['Animales',an,'#7cc46a'],['Puestos',stn,'#e9a24b'],['Entradas',tx,'#6fb7e0']].filter(p=>p[1]>0||p[0]==='Animales');
+const parts=[['Animales',an,'var(--good)'],['Puestos',stn,'var(--acc)'],['Entradas',tx,'var(--sky)']].filter(p=>p[1]>0||p[0]==='Animales');
 const pct=v=>(v>=1?'+':'−')+Math.abs(Math.round((v-1)*100))+'%';
-showModal('<div class="dlg sm">'+dHead('Plata')
-+'<section class="hero inc"><div class="hv"><b>'+(netRate()<0?'−':'+')+'$'+fmt1(Math.abs(netRate()))+'</b><span>por segundo, después de gastos</span></div>'+sparkHtml()+'</section>'
-+'<section class="dsec"><div class="stack" role="img" aria-label="De dónde sale la plata">'+parts.map(p=>'<i style="flex:'+Math.max(.001,p[1])+';background:'+p[2]+'"></i>').join('')+'</div><ul class="leg">'+parts.map(p=>'<li><i style="background:'+p[2]+'"></i><span>'+p[0]+'</span><b>$'+fmt1(p[1])+'/s</b></li>').join('')+'<li class="mul"><i></i><span>Belleza y servicios</span><b class="'+(zb>=1?'up':'dn')+'">'+pct(zb)+'</b></li>'+(em!==1?'<li class="mul"><i></i><span>Carta en juego</span><b class="'+(em>=1?'up':'dn')+'">'+pct(em)+'</b></li>':'')+'</ul></section>'
-+costsHtml()+'<section class="dsec two three"><div><span>Recaudado</span><b>$'+fmt(S.earned)+'</b></div><div><span>En compras</span><b>$'+fmt(Math.max(0,S.spent))+'</b></div><div><span>En gastos</span><b>$'+fmt(S.run||0)+'</b></div></section></div>');
+const net=(netRate()<0?'−':'+')+'$'+fmt1(Math.abs(netRate()));
+showModal(UI.Dialog({title:STR.dialogs.money,size:'s',body:UI.DialogStat({value:net,label:STR.dialogs.moneyNet,trailing:sparkHtml()}),sections:[
+ {title:STR.dialogs.moneyFrom,body:'<div class="stack" role="img" aria-label="'+STR.dialogs.moneyFrom+'">'+parts.map(p=>'<i style="flex:'+Math.max(.001,p[1])+';background:'+p[2]+'"></i>').join('')+'</div><ul class="leg">'+parts.map(p=>'<li><i style="background:'+p[2]+'"></i><span>'+p[0]+'</span><b>$'+fmt1(p[1])+'/s</b></li>').join('')+'<li class="mul"><i></i><span>Belleza y servicios</span><b class="'+(zb>=1?'up':'dn')+'">'+pct(zb)+'</b></li>'+(em!==1?'<li class="mul"><i></i><span>Carta en juego</span><b class="'+(em>=1?'up':'dn')+'">'+pct(em)+'</b></li>':'')+'</ul>'},
+ costsSection(),
+ {body:'<div class="zu-figures"><div><span>Recaudado</span><b>$'+fmt(S.earned)+'</b></div><div><span>En compras</span><b>$'+fmt(Math.max(0,S.spent))+'</b></div><div><span>En gastos</span><b>$'+fmt(S.run||0)+'</b></div></div>'}],
+ actions:careOn()?[{id:'staffOpen',label:STR.dialogs.seeStaff,icon:'gente'}]:[]}));
 bindDlg();bindCosts();};
-const costsHtml=()=>{if(!costRate())return '';const rows=['<li><span>Alimento</span><b>−$'+fmt1(foodRate())+'/s</b></li>'];if(careOn())rows.push('<li class="kr"><span>Equipo</span><button class="mini" id="staffOpen">Ver equipo</button><b>'+((keeperN()+cleanerN())?'−$'+fmt1(wageRate()):'$0')+'/s</b></li>');if(standsN()+banosN())rows.push('<li><span>Puestos y baños</span><b>−$'+fmt1(upkeepRate())+'/s</b></li>');return '<section class="dsec"><h3 class="dh3">Gastos</h3><ul class="leg costs">'+rows.join('')+'</ul>'+(careOn()?'<p class="dnote in">Cada persona del equipo recorre todos los corrales.</p>':'')+'</section>';};
-const bindCosts=()=>{const o=$('staffOpen');if(o)o.onclick=()=>{sClick();showStaff();};};
+const costsSection=()=>{if(!costRate())return null;const rows=['<li><span>Alimento</span><b>−$'+fmt1(foodRate())+'/s</b></li>'];if(careOn())rows.push('<li><span>Equipo</span><b>'+((keeperN()+cleanerN())?'−$'+fmt1(wageRate()):'$0')+'/s</b></li>');if(standsN()+banosN())rows.push('<li><span>Puestos y baños</span><b>−$'+fmt1(upkeepRate())+'/s</b></li>');return {title:STR.dialogs.costs,body:'<ul class="leg costs">'+rows.join('')+'</ul>'+(careOn()?UI.Banner({text:STR.dialogs.staffCovers,icon:'gente'}):'')};};
+const bindCosts=()=>{$('staffOpen')?.addEventListener('click',()=>{sClick();showStaff();});};
 const showBetter=()=>{const bel=beauty();const ideas=zooIdeas().slice(0,4);
-showModal('<div class="dlg sm">'+dHead('Belleza')
-+'<section class="dsec"><div class="belrow"><b>'+bel+'</b><div class="bar1"><i style="width:'+bel+'%"></i></div></div><p class="dnote in">Suma hasta un 60% a todo lo que recaudás.</p></section>'
-+'<section class="dsec"><h3>Para mejorar</h3>'+(ideas.length?ideaList(ideas):'<p class="dnote in">Está todo en orden. Seguí sumando decoración variada.</p>')+'</section></div>');
+showModal(UI.Dialog({title:STR.dialogs.beauty,size:'s',sections:[
+ {body:UI.Meter({label:STR.dialogs.beauty,value:bel,max:100,detail:String(bel),status:bel>=60?'good':bel>=30?'warn':'bad'})+UI.Banner({text:STR.dialogs.beautyBonus,icon:'flores'})},
+ {title:STR.dialogs.improve,body:ideas.length?ideaList(ideas):UI.Banner({text:STR.dialogs.beautyDone,icon:'check',status:'good'})}]}));UI.paintMeters(box);
 bindDlg();};
-const attentionRow=g=>'<li class="sayr'+(g.mood==='enojado'?' neg':'')+'"><span class="q"><b>'+TOOLS['a:'+g.k].n+(g.cnt>1?' ×'+g.cnt:'')+'</b> · '+(g.P[0]?g.P[0].txt:g.next[0]?g.next[0].text:'')+'</span>'+goBtn('enc:'+g.e.id,'Ver corral')+'</li>';
+const attentionRow=g=>({status:g.mood==='enojado'?'bad':'info',html:'<b>'+TOOLS['a:'+g.k].n+(g.cnt>1?' ×'+g.cnt:'')+'</b> · '+(g.P[0]?g.P[0].txt:g.next[0]?g.next[0].text:''),actionHtml:goBtn('enc:'+g.e.id,STR.dialogs.seePen)});
 const showInbox=()=>{const att=attention().sort((a,b)=>(b.mood==='enojado')-(a.mood==='enojado')||b.cnt-a.cnt),recent=inbox.list();inbox.markAllRead();renderBell();
-showModal('<div class="dlg sm">'+dHead('Avisos')+'<section class="dsec">'+(att.length?'<h3>Necesita atención</h3><ul class="says">'+att.map(attentionRow).join('')+'</ul>':'')+(recent.length?'<h3>Reciente</h3><ul class="says">'+recent.map(i=>'<li class="sayr'+(i.tier==='info'?'':' neg')+'"><span class="q">'+i.text+(i.count>1?' ×'+i.count:'')+'</span></li>').join('')+'</ul>':'')+(!att.length&&!recent.length?'<p class="dnote in">Todo tranquilo por ahora.</p>':'')+'</section></div>');bindDlg();};
+showModal(UI.Dialog({title:STR.dialogs.inbox,size:'s',sections:[
+ att.length&&{title:STR.dialogs.needsAttention,body:UI.DialogList(att.map(attentionRow))},
+ recent.length&&{title:STR.dialogs.recent,body:UI.DialogList(recent.map(i=>({status:i.tier==='info'?'info':'bad',html:i.text+(i.count>1?' ×'+i.count:'')})))},
+ !att.length&&!recent.length&&{body:UI.Banner({text:STR.dialogs.allCalm,icon:'check',status:'good'})}]}));bindDlg();};
 const showAnimals=()=>{const na=S.anims.length,h=happyAll();const sad=groupsCache.filter(g=>g.mood!=='feliz').sort((a,b)=>(b.mood==='enojado')-(a.mood==='enojado')||b.cnt-a.cnt).slice(0,4);
 const aims=groupsCache.filter(g=>g.score>=6&&g.score<10).sort((a,b)=>a.score-b.score).slice(0,3);
-const body=!na?'<p class="dnote in">Todavía no hay animales.</p>'+ideaList([['Armá un corral y traé los primeros','tab:animales']]):sad.length?'<ul class="says">'+sad.map(g=>'<li class="sayr'+(g.mood==='enojado'?' neg':'')+'"><span class="q"><b>'+TOOLS['a:'+g.k].n+(g.cnt>1?' ×'+g.cnt:'')+'</b> · '+g.P[0].txt+'</span>'+goBtn('enc:'+g.e.id,'Ver corral')+'</li>').join('')+'</ul>':aims.length?'<ul class="says">'+aims.map(g=>'<li class="sayr"><span class="q"><b>'+SP[g.k].name+' '+g.score+'/10</b> · '+g.next[0].text+'</span>'+goBtn('enc:'+g.e.id,'Ver corral')+'</li>').join('')+'</ul>':'<p class="dnote in">Todos tienen un hábitat excepcional.</p>';
-showModal('<div class="dlg sm">'+dHead('Animales')+'<section class="hero hapv"><div class="hv"><b>'+(na?avgHappiness().toFixed(1):'–')+'/10</b><span>felicidad media · '+h+' de '+na+' con bienestar suficiente</span></div></section><section class="dsec">'+(sad.length?'<h3>Necesidades básicas pendientes</h3>':'<h3>El próximo paso</h3>')+body+'<p class="dnote in">Con 6/10 se cumplen los objetivos normales. El 10/10 exige un hábitat excepcional; tocá un corral para ver cómo mejorarlo.</p><button class="guide-link" id="guideAll">ⓘ Conocer las especies</button></section></div>');
-bindDlg();$('guideAll').onclick=()=>{sClick();showGuide();};};
+const penRow=(g,label)=>({status:g.mood==='enojado'?'bad':'info',html:label,actionHtml:goBtn('enc:'+g.e.id,STR.dialogs.seePen)});
+const list=!na?UI.Banner({text:STR.dialogs.noAnimals,icon:'caballo'})+ideaList([[STR.dialogs.firstPen,'tab:animales']]):sad.length?UI.DialogList(sad.map(g=>penRow(g,'<b>'+TOOLS['a:'+g.k].n+(g.cnt>1?' ×'+g.cnt:'')+'</b> · '+g.P[0].txt))):aims.length?UI.DialogList(aims.map(g=>penRow(g,'<b>'+SP[g.k].name+' '+g.score+'/10</b> · '+g.next[0].text))):UI.Banner({text:STR.dialogs.allExceptional,icon:'star',status:'good'});
+showModal(UI.Dialog({title:STR.dialogs.animals,size:'s',body:UI.DialogStat({value:na?STR.dialogs.happyOf(h,na):'–',label:STR.dialogs.happyLabel,leading:faceSvg(!na||h===na?'feliz':h*2>=na?'regular':'enojado')}),sections:[
+ {title:sad.length?STR.dialogs.basicNeeds:STR.dialogs.nextStep,body:list+UI.Banner({text:STR.dialogs.scoreHint,icon:'info'})}],
+ actions:[{id:'guideAll',label:STR.dialogs.speciesGuide,icon:'info'}]}));
+bindDlg();$('guideAll').addEventListener('click',()=>{sClick();showGuide();});};
 const showGuide=k=>{const s=SP[k],f=GUIDE[k];let body;
 if(!s||!f){body='<p class="guide-intro">Conocé qué comen, dónde viven y algunos datos curiosos de los animales del juego.</p><div class="guide-grid">'+Object.keys(SP).map(id=>'<button class="guide-entry" data-species="'+id+'"><img src="sprites/'+id+'.webp" alt=""><b>'+SP[id].name+'</b><small>'+((S.anims||[]).filter(a=>a.sp===id).length||'')+(S.anims.some(a=>a.sp===id)?' en tu zoo':'Explorar')+'</small></button>').join('')+'</div>';
  }else{
@@ -973,7 +979,7 @@ const enterPhoto=()=>{setTool(null);openGroup=null;closeSheet();renderTray();doc
 const exitPhoto=()=>{document.body.classList.remove('photoing');setLight(baseLight());};
 $('pMode').onclick=()=>{sClick();setLight(lightNow==='dia'?'tarde':lightNow==='tarde'?'noche':'dia');$('pMode').textContent=LIGHT[lightNow==='dia'?'tarde':lightNow==='tarde'?'noche':'dia'].n;};
 $('pOut').onclick=()=>{sClick();exitPhoto();};
-$('pShot').onclick=()=>{if(evOn('influencer'))setTimeout(()=>endEv(true),500);tone(1200,.05,'square',.05);renderFrame();const url=renderer.domElement.toDataURL('image/jpeg',.9);showModal('<div class="rib sun"><h2>¡Qué lindo te quedó!</h2></div><img class="snap" alt="Foto de tu zoo" src="'+url+'"><p class="small">En el celular también podés mantener apretada la foto.</p><button class="go wide" id="zDl">Descargar</button><button class="wide" id="zB">Volver a la foto</button>');$('zB').onclick=hideModal;$('zDl').onclick=()=>saveShot(url);};
+$('pShot').onclick=()=>{if(evOn('influencer'))setTimeout(()=>endEv(true),500);tone(1200,.05,'square',.05);renderFrame();const url=renderer.domElement.toDataURL('image/jpeg',.9);showModal(UI.Dialog({tone:'win',title:STR.dialogs.photo,body:'<img class="snap" alt="'+STR.dialogs.photoAlt+'" src="'+url+'">'+UI.Banner({text:STR.dialogs.photoHold,icon:'foto'}),actions:[{label:STR.dialogs.photoBack,icon:'back',iconOnly:true,closes:true},{id:'zDl',label:STR.dialogs.photoSave,icon:'foto',tone:'primary'}]}));bindDlg();$('zDl').addEventListener('click',()=>saveShot(url));};
 let dlApi=null;if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dlApi=d;}).catch(()=>{});
 async function saveShot(url){const b=$('zDl');try{if(dlApi){const blob=await (await fetch(url)).blob();await dlApi.save({filename:'mi-zoo.jpg',data:blob});b.textContent='¡Guardada!';return;}if(window.claude){b.textContent='Mantené apretada la foto para guardarla';return;}const a=document.createElement('a');a.download='mi-zoo.jpg';a.href=url;document.body.appendChild(a);a.click();a.remove();}catch(e){b.textContent='No se pudo guardar, mantené apretada la foto';}}
 $('fotoB').onclick=()=>{sClick();enterPhoto();};
@@ -1001,9 +1007,9 @@ hub.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{co
 $('gearB').onclick=()=>{sClick();showSettings();};if($('mBack'))$('mBack').onclick=()=>{sClick();hideHub();};
 const hs=$('hs');hs.scrollTop=pts[curLive][1]-hs.clientHeight/2;};
 const safeHtml=v=>String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-const showZoos=()=>{const slots=freeSlots(),active=activeFreeId();showModal('<div class="dlg">'+dHead('Mis zoológicos')+'<section class="dsec"><p class="dnote">Cada zoo se guarda automáticamente. Elegí uno para continuar o creá otro sin perder el anterior.</p><div class="zoo-list">'+slots.map(q=>{const save=store.get(freeSaveKey(q.id),null);return '<button class="zslot" data-zoo="'+q.id+'"><span><b>'+safeHtml(q.name)+'</b><small>'+(save?(save.anims?.length||0)+' animales · $'+fmt(save.money||0):'Nuevo zoo')+'</small></span>'+(q.id===active?'<em>Activo</em>':'<em>Jugar</em>')+'</button>';}).join('')+'</div><label class="znew">Nombre del nuevo zoo<input id="zooName" maxlength="32" placeholder="Mi zoo '+(slots.length+1)+'"></label></section><footer class="df">'+(S?.lv==='free'?'<button id="saveZoo">Guardar ahora</button>':'')+'<button class="go" id="newZoo">Crear zoo</button></footer></div>');bindDlg();box.querySelectorAll('[data-zoo]').forEach(b=>b.onclick=()=>{saveS();store.set('free-active',b.dataset.zoo);goLevel('free',false,false,b);});const saveBtn=$('saveZoo');if(saveBtn)saveBtn.onclick=()=>{saveS();sHappy();say('Zoo guardado.',1800);showZoos();};$('newZoo').onclick=ev=>{saveS();const id='zoo-'+Date.now().toString(36),name=($('zooName').value.trim()||'Mi zoo '+(slots.length+1)).slice(0,32);store.set('free-slots',slots.concat({id,name}));store.set('free-active',id);goLevel('free',true,true,ev.currentTarget);};};
+const showZoos=()=>{const slots=freeSlots(),active=activeFreeId();showModal(UI.Dialog({title:STR.dialogs.zoos,sections:[{body:UI.Banner({text:STR.dialogs.zoosNote,icon:'map'})+'<div class="zoo-list">'+slots.map(q=>{const save=store.get(freeSaveKey(q.id),null);return '<button class="zslot" data-zoo="'+q.id+'"><span><b>'+safeHtml(q.name)+'</b><small>'+(save?(save.anims?.length||0)+' animales · $'+fmt(save.money||0):'Nuevo zoo')+'</small></span>'+(q.id===active?'<em>Activo</em>':'<em>Jugar</em>')+'</button>';}).join('')+'</div><label class="znew">'+STR.dialogs.newZooName+'<input id="zooName" maxlength="32" placeholder="Mi zoo '+(slots.length+1)+'"></label>'}],actions:[S?.lv==='free'&&{id:'saveZoo',label:STR.dialogs.saveNow,icon:'check',iconOnly:true},{id:'newZoo',label:STR.dialogs.createZoo,icon:'plus',tone:'primary'}].filter(Boolean)}));bindDlg();box.querySelectorAll('[data-zoo]').forEach(b=>b.addEventListener('click',()=>{saveS();store.set('free-active',b.dataset.zoo);goLevel('free',false,false,b);}));$('saveZoo')?.addEventListener('click',()=>{saveS();sHappy();say(STR.dialogs.zooSaved,1800,'good');showZoos();});$('newZoo').addEventListener('click',ev=>{saveS();const id='zoo-'+Date.now().toString(36),name=($('zooName').value.trim()||'Mi zoo '+(slots.length+1)).slice(0,32);store.set('free-slots',slots.concat({id,name}));store.set('free-active',id);goLevel('free',true,true,ev.currentTarget);});};
 const showSettings=()=>{const big=document.documentElement.classList.contains('bigtext');showModal(UI.Settings({sound:soundOn,big,saved:!!store.get('s-free',null),zoos:freeOpen(),lab:query.has('dev')}));if($('openLab'))$('openLab').addEventListener('click',()=>{location.href='gen.html';});
-$('sX').onclick=hideModal;$('tBig').onclick=()=>{document.documentElement.classList.toggle('bigtext');store.set('big',document.documentElement.classList.contains('bigtext'));showSettings();};
+bindDlg();$('tBig').onclick=()=>{document.documentElement.classList.toggle('bigtext');store.set('big',document.documentElement.classList.contains('bigtext'));showSettings();};
 $('tSnd').onclick=()=>{soundOn=!soundOn;store.set('sound',soundOn);showSettings();};
 const resetZoo=box.querySelector('[data-new]');
 if(resetZoo)resetZoo.onclick=()=>confirmAction('¿Borrar tu zoo?','Vas a perder el parque del modo libre. El progreso de los niveles se conserva.','Borrar mi zoo',button=>goLevel('free',false,true,button));if($('manageZoos'))$('manageZoos').onclick=()=>{sClick();showZoos();};};
@@ -1204,7 +1210,7 @@ const catchB=$('catchB');catchB.onclick=()=>{if(!evOn('escape'))return;const b=b
 const escapeRoute=b=>{const here=tileOf(b.root.position.x,b.root.position.z),goals=[...entryWalk].map(k=>k.split(',').map(Number));if(!goals.length)return null;return findRoute({start:here,goals,bounds:{c0:-4,r0:-4,c1:W+4,r1:H+4},pens:S.encs,gateOf:e=>gateCells(e,resolveGate(e,onPath)),fenceHeightOf:e=>(PEN_DESIGNS[e.design]||PEN_DESIGNS.clasico).h,isPath:onPath,isWater:wetAt,isBlocked:(c,r)=>!!decoAt(c,r)||!!habitat.landmarkAt(c,r),move:MOVE[b.sp]});};
 const escapable=()=>beasts.filter(b=>b.enc&&!SP[b.sp].star&&escapeRoute(b));
 const startRun=b=>{const route=escapeRoute(b);if(!route)return false;b.run=createEscapeRun({route,toWorld:tw,move:MOVE[b.sp],runSpeed:SP[b.sp].run,size:SP[b.sp].size,tile:T});b.vy=0;return true;};
-if(query.has('dev'))window.__zoo={beasts:()=>beasts,S:()=>S,openSheet:i=>openSheet(S.encs[i]),tw,toScreen,createEscapeRun,MOVE,SP,T,addAnimal,makeEnc,showMenu,goLevel:n=>goLevel(n,true,false,document.body),dialogs:{staff:()=>showStaff(),confirm:()=>confirmAction('¿Reiniciar el nivel?','Perdés el avance de esta partida. Los demás niveles se conservan.','Reiniciar',()=>{}),win:()=>showWin(),fail:()=>{S.failed='plata';S.failInfo={out:3,in:1,k:2};showFail();},restart:()=>confirmRestart()}};
+if(query.has('dev'))window.__zoo={beasts:()=>beasts,S:()=>S,openSheet:i=>openSheet(S.encs[i]),tw,toScreen,createEscapeRun,MOVE,SP,T,addAnimal,makeEnc,showMenu,goLevel:n=>goLevel(n,true,false,document.body),dialogs:{staff:()=>showStaff(),shop:()=>showShop(),menu:()=>menuZoo(),goals:()=>showGoals(),intro:()=>showIntro(),settings:()=>showSettings(),money:()=>showMoney(),beauty:()=>showBetter(),inbox:()=>showInbox(),animals:()=>showAnimals(),visitors:()=>showPeople(),zoos:()=>showZoos(),confirm:()=>confirmAction('¿Reiniciar el nivel?','Perdés el avance de esta partida. Los demás niveles se conservan.','Reiniciar',()=>{}),win:()=>showWin(),fail:()=>{S.failed='plata';S.failInfo={out:3,in:1,k:2};showFail();},restart:()=>confirmRestart()}};
 const escMove=(b,dt)=>{if(!b.run&&!startRun(b)){backHome(b);if(evOn('escape'))endEv(false);return;}const run=b.run;run.advance(dt);const st=run.state,vy=(st.y-(b.vy||0))/Math.max(dt,.001);b.vy=st.y;b.root.position.set(st.x,st.y+.04,st.z);let df=st.heading-b.root.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));b.root.rotation.y+=df*Math.min(1,dt*10);b.root.rotation.x=st.motion==='hop'?Math.max(-.5,Math.min(.5,-vy*.07)):0;playB(b,st.motion==='trot'?'Walk':'Gallop');if(st.done&&evOn('escape'))endEv(false);};
 const rainN=500;const rainM=new THREE.InstancedMesh(new THREE.BoxGeometry(.05,1.2,.05),new THREE.MeshBasicMaterial({color:'#dfeaf1',transparent:true,opacity:.6}),rainN);rainM.frustumCulled=false;rainM.visible=false;scene.add(rainM);const rainP=Array.from({length:rainN},()=>[R(-50,50),R(0,44),R(-50,50)]);
 const rainTick=dt=>{const on=evOn('lluvia');rainM.visible=on;if(!on)return;rainP.forEach((q,i)=>{q[1]-=dt*40;if(q[1]<0)q[1]+=44;dm.position.set(target.x+q[0],q[1],target.z+q[2]);dm.rotation.set(0,0,.15);dm.scale.set(1,1,1);dm.updateMatrix();rainM.setMatrixAt(i,dm.matrix);});rainM.instanceMatrix.needsUpdate=true;};
@@ -1259,8 +1265,8 @@ const showShop=()=>{const u=useOf();const tb=[['paq','Paquetes'],['cerco','Cerco
 if(shopTab.t==='paq'){for(const [id,P] of Object.entries(PACKS)){const own=owns(id);items+='<button class="item wide'+(own?' on':'')+'" '+(own?'disabled':'data-buy="'+id+'" data-p="'+P.p+'"')+'><span class="pv pk">'+fencePv('baston',SKIN.cerco.baston.c)+stallPv(SKIN.toldo.navidad.c)+'</span><b>'+P.n+'</b><small>'+P.d+'</small><span class="st">'+(own?'<em class="ok">'+svgI('check',14)+'Es tuyo</em>':shopPrice(id,P.p))+'</span></button>';if(own)items+='<label class="hatrow"><span><b>Gorritos de Papá Noel</b><small>Para toda la gente que visita el zoo.</small></span><input type="checkbox" class="sw2" data-hats="1"'+(u.gorros?' checked':'')+'></label>';}}
 else{const kind=shopTab.t;for(const [k,sk] of Object.entries(SKIN[kind])){const id=kind+':'+k;const own=sk.pack?owns(sk.pack):owns(id);const inUse=u[kind]===k;const pv=kind==='cerco'?fencePv(k,sk.c):stallPv(sk.c);
 items+='<button class="item'+(inUse?' on':'')+'" '+(inUse?'aria-current="true"':own?'data-use="'+id+'"':sk.pack?'data-st="paq"':'data-buy="'+id+'" data-p="'+sk.p+'"')+'><span class="pv">'+pv+'</span><b>'+sk.n+'</b><small>'+sk.d+'</small><span class="st">'+(inUse?'<em class="ok">'+svgI('check',14)+'En uso</em>':own?'<em>Usar</em>':sk.pack?'<em class="mute">En el Paquete Navidad</em>':shopPrice(id,sk.p))+'</span></button>';}}
-showModal('<div class="dlg shop">'+dHead('Tienda','<span class="tixc" aria-label="'+tixN()+' tickets">'+svgI('ticket',18)+'<b>'+fmt(tixN())+'</b></span>')+'<div class="dsec"><div class="tabs2" role="tablist">'+tb.map(([t,n])=>'<button role="tab" aria-selected="'+(t===shopTab.t)+'" data-st="'+t+'">'+n+'</button>').join('')+'</div><div class="shopg">'+items+'</div></div><p class="dnote">Todo es decorativo: no cambia cuánto recaudás. Los tickets salen de las estrellas de los niveles, de las cartas y de Papá Noel.</p></div>');
-bindDlg();box.querySelector('.dx').onclick=()=>{sClick();hideModal();};box.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{sClick();shopTab.t=b.dataset.st;showShop();});
+showModal(UI.Dialog({title:STR.dialogs.shop,size:'l',sections:[{body:'<div class="zu-shop-bar"><div class="zu-chips" role="group" aria-label="'+STR.dialogs.shop+'">'+tb.map(([t,n])=>UI.Chip({id:t,label:n,selected:t===shopTab.t})).join('')+'</div><span class="tixc" aria-label="'+tixN()+' tickets">'+svgI('ticket',18)+'<b>'+fmt(tixN())+'</b></span></div><div class="shopg">'+items+'</div>'+UI.Banner({text:STR.dialogs.shopNote,icon:'ticket'})}]}));
+bindDlg();box.querySelectorAll('[data-chip],.item[data-st]').forEach(b=>b.addEventListener('click',()=>{sClick();shopTab.t=b.dataset.chip||b.dataset.st;showShop();}));
 box.querySelectorAll('.item[data-buy]').forEach(b=>b.onclick=()=>{const id=b.dataset.buy,p=+b.dataset.p;if(tixN()<p){sMiss();say('Te faltan '+(p-tixN())+' tickets. Los ganás con estrellas y cartas.',2600);return;}if(!b.dataset.sure){sClick();box.querySelectorAll('.item.ask').forEach(x=>{x.classList.remove('ask');delete x.dataset.sure;x.querySelector('.pp').innerHTML=svgI('ticket',16)+x.dataset.p;});b.dataset.sure=1;b.classList.add('ask');b.querySelector('.pp').innerHTML='Comprar por '+svgI('ticket',16)+p;return;}addTix(-p);store.set('own',store.get('own',[]).concat(id));const uu=useOf();if(PACKS[id]){uu.gorros=true;uu.cerco='baston';uu.toldo='navidad';}else uu[id.split(':')[0]]=id.split(':')[1];store.set('use',uu);applySkins();sWin();say(PACKS[id]?'¡Paquete Navidad! Las cosas nuevas están en Decoración.':'¡Listo! Ya lo estás usando.',3000);if(S&&openGroup==='cat')renderTray();showShop();});
 box.querySelectorAll('.item[data-use]').forEach(b=>b.onclick=()=>{sClick();const [kind,k]=b.dataset.use.split(':');const uu=useOf();uu[kind]=k;store.set('use',uu);applySkins();showShop();});
 box.querySelectorAll('[data-hats]').forEach(b=>b.onchange=()=>{sClick();const uu=useOf();uu.gorros=b.checked;store.set('use',uu);applySkins();});};
@@ -1494,7 +1500,7 @@ if(demo&&new URLSearchParams(location.search).has('pantallas')){
   hideModal();hideHub();exitPhoto();closeSheet();setTool(null);openGroup=null;renderTray()
   if(['inicio','tutorial','vacio','metas','reinicio','victoria','derrota'].includes(key))startLevel(0,false,true)
   else if(S.lv!=='free')startLevel('free',false)
-  clearTimeout(tt);toastEl.style.opacity=0
+  toast.hide()
   routes[key]()
   document.body.dataset.screen=key
  }
