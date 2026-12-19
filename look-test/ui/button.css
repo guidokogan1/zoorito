@@ -110,7 +110,69 @@
     --btn-text: var(--text-s);
   }
 
+  .zu-button[data-tip] {
+    position: relative;
+  }
+
+  .zu-button > svg {
+    flex: none;
+    width: var(--icon-m);
+    height: var(--icon-m);
+  }
+
+  .zu-button[data-size="compact"] > svg {
+    width: var(--icon-s);
+    height: var(--icon-s);
+  }
+
+  [data-input="pointer"] .zu-button[data-tip]:is(:hover, :focus-visible)::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + var(--space-2));
+    left: 50%;
+    translate: -50% 0;
+    z-index: var(--layer-tip);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-s);
+    background: var(--ink);
+    color: var(--tx);
+    font: 700 var(--text-xs) / 1.2 var(--ui);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
   .pf {
-    flex-wrap: wrap;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .pf > .zu-button {
+    display: inline-flex;
+    --btn-pad: var(--space-2);
+  }
+
+  .pf > .zu-button[aria-pressed="true"] {
+    --btn-bg: var(--btn-primary-bg);
+    --btn-lip: var(--btn-primary-lip);
+    --btn-ink: var(--btn-primary-ink);
+  }
+
+  .pf > .zu-button .zu-price {
+    font: 400 var(--text-s) / 1 var(--disp);
+  }
+
+  .pf .sp {
+    flex: 1;
+  }
+
+  .pf > .zu-button.del {
+    --btn-ink: var(--bad);
+  }
+
+  .gact2 .zu-button .gain {
+    font: 400 var(--text-s) / 1 var(--disp);
+    color: var(--good);
   }
 }

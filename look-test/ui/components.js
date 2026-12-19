@@ -22,7 +22,10 @@ export function Button({
   b.dataset.size = size;
   b.disabled = disabled;
   if (icon) b.innerHTML = svgI(icon, size === "compact" ? 20 : 24);
-  if (iconOnly) b.setAttribute("aria-label", label);
+  if (iconOnly) {
+    b.setAttribute("aria-label", label);
+    b.dataset.tip = label;
+  }
   else b.append(label);
   if (onClick) b.addEventListener("click", onClick);
   return b;

@@ -41,13 +41,14 @@ import * as UI from './ui/game.js';
 const {starSvg,faceSvg,DialogHeader:dHead}=UI;
 document.getElementById('hudStart').outerHTML=UI.Objective()+UI.Resources();
 document.getElementById('photo').innerHTML=UI.PhotoBar();
-import {charge} from './content/economy.js';
+import {charge,PEN_GROW_COST} from './content/economy.js';
 import {createCareView} from './care-view.js';
-import {SpeedControl,Button,IconButton,PlacementBar,Sparkline} from './ui/components.js';
+import {SpeedControl,Button,IconButton,PlacementBar,Sparkline,Price} from './ui/components.js';
 import {care,careTools,careFixes,waterCount,inEnc,careIssue,placeCare} from './content/care.js';
 import {createLevels} from './content/levels.js';
 import {migrateSave,stampSave} from './save-schema.js';
 import {strings as STR} from './content/strings.js';
+const S_PEN=STR.pen;
 import {bindDevice} from './ui/device.js';
 import {createInbox} from './notifications.js';
 import {resolveGate,fenceRuns,runEndpoints,gateCells} from './pens.js';
@@ -598,7 +599,7 @@ const isPathTool=k=>k==='camino'||(k||'').startsWith('c:');
 const skinOfTool=k=>k==='camino'?'arena':k.slice(2);
 const pathCanShareDeco=(c,r)=>{const d=decoAt(c,r);return !d||d.t==='banco'||d.t==='farol';};
 const paintPath=(c,r,sk='arena')=>{if(!pathArea(c,r)||encAt(c,r)||!pathCanShareDeco(c,r))return false;S.paths=S.paths||{};const k=key(c,r);if(onPath(c,r)&&skinOf(S.paths[k]||L.outerPath)===sk)return false;if(!spend(PATHS[sk].cost))return false;delete S.outerRemoved?.[k];S.paths[k]=sk;sPaint();return true;};
-const grow=e=>{for(const [dc,dr] of [[0,0],[-1,0],[0,-1],[-1,-1]]){const c0=e.c0+dc,r0=e.r0+dr;if(free(c0,r0,e.w+1,e.h+1,e)){if(!spend(100))return false;e.c0=c0;e.r0=r0;e.w++;e.h++;sPlop();return true;}}sMiss();say('No hay lugar para agrandarlo: dejá espacio alrededor.');return false;};
+const grow=e=>{for(const [dc,dr] of [[0,0],[-1,0],[0,-1],[-1,-1]]){const c0=e.c0+dc,r0=e.r0+dr;if(free(c0,r0,e.w+1,e.h+1,e)){if(!spend(PEN_GROW_COST))return false;e.c0=c0;e.r0=r0;e.w++;e.h++;sPlop();return true;}}sMiss();say('No hay lugar para agrandarlo: dejá espacio alrededor.');return false;};
 const shrink=e=>{if(e.w<=2||e.h<=2){sMiss();say('Más chico no se puede.');return false;}const old={...e};e.w--;e.h--;S.objs=S.objs.filter(o=>!(inEnc(old,o.c,o.r)&&!inEnc(e,o.c,o.r)));S.deco=(S.deco||[]).filter(d=>!(inEnc(old,d.c,d.r)&&!inEnc(e,d.c,d.r)));for(const k of Object.keys(S.terr)){const [c,r]=k.split(',').map(Number);if(inEnc(old,c,r)&&!inEnc(e,c,r))delete S.terr[k];}refund(50);sPlop();return true;};
 const resizeTo=(e,n)=>{const old={...e};const delta=n.w*n.h-old.w*old.h;if(delta>0&&!spend(delta*15))return false;Object.assign(e,{c0:n.c0,r0:n.r0,w:n.w,h:n.h});S.objs=S.objs.filter(o=>!(inEnc(old,o.c,o.r)&&!inEnc(e,o.c,o.r)));S.deco=(S.deco||[]).filter(d=>!(inEnc(old,d.c,d.r)&&!inEnc(e,d.c,d.r)));for(const k of Object.keys(S.terr)){const [c,r]=k.split(',').map(Number);if(inEnc(old,c,r)&&!inEnc(e,c,r))delete S.terr[k];}if(delta<0)refund(-delta*7);sPlop();return true;};
 const startMvEnc=e=>{sClick();closeSheet();setTool(null);mover=null;mvEnc={e};renderTray();};
@@ -738,14 +739,23 @@ const pfix=p=>{const k=FIXK[p.k]||(p.k&&p.k.startsWith('p:')?p.k:null);if(!k||!T
  const b=Button({label:TOOLS[k].n,size:'compact'});b.classList.add('mini');b.dataset.pfix=k;
  b.setAttribute('aria-label','Elegir '+TOOLS[k].n);return b.outerHTML;};
 const nextHtml=g=>g.score===10?'<div class="welfare-next"><b>10/10 · hábitat excepcional</b><span>'+activities[g.k][2]+' Rendimiento +30%.</span></div>':g.score>=6?'<div class="welfare-next"><b>Para llegar a '+(g.score+1)+'/10</b>'+g.next.map(q=>'<span>'+q.text+'</span>').join('')+'</div>':'';
-const grp=g=>{const fe=SP[g.k].art==='una';return '<div class="grp g2">'+faceSvg(g.mood)+'<div class="gb"><div class="gh"><b>'+g.cnt+' '+(g.cnt>1?SP[g.k].pl:SP[g.k].name.toLowerCase())+'</b><span class="gm m-'+g.mood+'">'+g.score+'/10 · '+moodW(g.mood,g.cnt,fe)+'</span></div><div class="gact2"><button class="mini" data-guide="'+g.k+'" aria-label="Información sobre '+SP[g.k].name+'">ⓘ Ficha</button>'+(S.encs.length>1?'<button class="mini" data-mv="'+g.k+'">'+svgI('move',14)+'Mover</button>':'')+'<button class="mini" data-sell="'+g.k+'">'+(SP[g.k].star?'Devolver':'Vender<span class="cost">+'+fmt(Math.round(SP[g.k].price/2))+'</span>')+'</button></div>'+nextHtml(g)+'</div></div>';};
+const grpActs=g=>{const sp=SP[g.k],back=Math.round(sp.price/2);const ib=(label,icon,data)=>{const b=IconButton({label,icon,size:'compact'});Object.assign(b.dataset,data);return b;};
+ const acts=[ib(S_PEN.guide(sp.name),'info',{guide:g.k})];if(S.encs.length>1)acts.push(ib(S_PEN.moveAnimal,'move',{mv:g.k}));
+ const sell=ib(sp.star?S_PEN.giveBack:S_PEN.sell(fmt(back)),sp.star?'back':'coin',{sell:g.k});if(!sp.star){const gain=document.createElement('span');gain.className='gain';gain.textContent='+'+fmt(back);sell.append(gain);}acts.push(sell);
+ return acts.map(b=>b.outerHTML).join('');};
+const grp=g=>{const fe=SP[g.k].art==='una';return '<div class="grp g2">'+faceSvg(g.mood)+'<div class="gb"><div class="gh"><b>'+g.cnt+' '+(g.cnt>1?SP[g.k].pl:SP[g.k].name.toLowerCase())+'</b><span class="gm m-'+g.mood+'">'+g.score+'/10 · '+moodW(g.mood,g.cnt,fe)+'</span></div><div class="gact2">'+grpActs(g)+'</div>'+nextHtml(g)+'</div></div>';};
 const probsHtml=gs=>{const seen=new Set(),list=[];for(const g of gs)for(const p of g.P){const id=p.k||p.txt;if(seen.has(id))continue;seen.add(id);list.push(p);}
 const toy=allowed('o:juguete')&&gs.length&&!hasToy(gs[0].e);return list.length?'<h4 class="ptl sect">Qué falta</h4><ul class="probs">'+list.map(p=>UI.Need({detail:p.txt,actionHtml:p.k==='space'&&L.edit?'<button class="mini" data-care="grow">Agrandar</button>':p.k==='sucio'||p.k==='reponer'||p.k==='reponerA'?'<button class="mini" data-care="staff">'+svgI('gente',16)+'Equipo</button>':pfix(p)})).join('')+'</ul>':'<p class="muted">Tienen todo lo que necesitan.'+(toy?' Con un juguete recaudan más.':'')+'</p>';};
+const penFooterHtml=()=>{const editing=sheet.classList.contains('editing');const ib=(id,label,icon,tone)=>{const b=IconButton({label,icon,size:'compact',tone});b.id=id;return b;};
+ const ed=ib('pfEd',editing?S_PEN.done:S_PEN.edit,editing?'check':'editar');ed.setAttribute('aria-pressed',String(editing));
+ const gw=ib('gw',S_PEN.grow(PEN_GROW_COST),'agrandar');gw.append(Price({amount:PEN_GROW_COST}));
+ const rm=ib('rm',S_PEN.remove,'borrar','ghost');rm.classList.add('del');
+ return '<div class="pf">'+[ed,gw,ib('sk',S_PEN.shrink,'achicar'),ib('mvC',S_PEN.move,'move')].map(b=>b.outerHTML).join('')+'<span class="sp"></span>'+rm.outerHTML+'</div>';};
 const canA=ALL.some(k=>k.startsWith('a:')&&allowed(k));
 sheet.innerHTML='<div class="grab" aria-hidden="true"></div><div class="ph">'+(worst?faceSvg(worst):svgI('recinto',34))+'<div style="flex:1"><h3>'+title+'</h3><div class="sub">'+e.w+' × '+e.h+' · '+st.n+' lugares'+(used?' · recauda <b>+'+fmt1(encRate(e))+'/s</b>':' · sin animales')+'</div></div><button class="x" id="cx" aria-label="Cerrar">'+svgI('x',20)+'</button></div>'+'<div class="pb">'
 +(gs.length?gaugesHtml(e,st,used)+careHtml(e)+probsHtml(gs)+'<h4 class="ptl sect">Animales</h4>'+gs.map(grp).join(''):emptyHtml(e))
 +(gs.length&&canA?'<div class="quick"><button id="qA">'+svgI('caballo',24)+'Agregar animales</button></div>':'')
-+'<h4 class="ptl sect">Piso</h4><div class="terrbar">'+bar+'</div><div class="legend">'+leg+'</div><div class="counts">'+cnt+'</div><div class="quick"><button id="qC">'+svgI('pasto',24)+'Cambiar el piso o agregar cosas</button></div></div>'+(L.edit?'<div class="pf"><button id="pfEd">'+(sheet.classList.contains('editing')?'Listo':'Editar')+'</button><button id="gw" title="También podés arrastrar los bordes del corral">Agrandar<span class="cost">'+svgI('coin',14)+'100</span></button><button id="sk">Achicar</button><button id="mvC">Mover</button><span class="sp"></span><button class="del" id="rm" aria-label="Eliminar corral">'+svgI('borrar',16)+'<span>Eliminar</span></button></div>':'');
++'<h4 class="ptl sect">Piso</h4><div class="terrbar">'+bar+'</div><div class="legend">'+leg+'</div><div class="counts">'+cnt+'</div><div class="quick"><button id="qC">'+svgI('pasto',24)+'Cambiar el piso o agregar cosas</button></div></div>'+(L.edit?penFooterHtml():'');
 sheet.classList.add('open');
 const pb2=sheet.querySelector('.pb');if(pb2)pb2.scrollTop=keepScroll;const bind=(id,fn)=>{const b=$(id);if(b)b.onclick=fn;};bind('qA',()=>{sClick();openCat('animales',e);});bind('qC',()=>{sClick();openCat('piso',e);});bind('qP',()=>{sClick();openCat('piso',e);});bind('qK',()=>{sClick();showStaff();});sheet.querySelectorAll('[data-care]').forEach(b=>b.onclick=()=>{const c=b.dataset.care;if(c==='grow'){if(doAct(()=>grow(e)))refresh();}else if(c==='staff')showStaff();});sheet.querySelectorAll('[data-pfix]').forEach(b=>b.onclick=()=>{sClick();const k=b.dataset.pfix;const e=openEnc;closeSheet();openCat(TOOLS[k].g,e);setTool(k);renderTray();if(!PHONE.matches)say(hintOf(k),2200);});sheet.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{sClick();const k=b.dataset.mv;mover={e:e.id,k};closeSheet();setTool(null);mover={e:e.id,k};renderTray();say('Tocá el corral adonde lo querés llevar.',2600);});sheet.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{sClick();if(doAct(()=>sellOne(e,b.dataset.sell)))refresh();});
 sheet.querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>{sClick();showGuide(b.dataset.guide);});
@@ -1194,7 +1204,7 @@ const catchB=$('catchB');catchB.onclick=()=>{if(!evOn('escape'))return;const b=b
 const escapeRoute=b=>{const here=tileOf(b.root.position.x,b.root.position.z),goals=[...entryWalk].map(k=>k.split(',').map(Number));if(!goals.length)return null;return findRoute({start:here,goals,bounds:{c0:-4,r0:-4,c1:W+4,r1:H+4},pens:S.encs,gateOf:e=>gateCells(e,resolveGate(e,onPath)),fenceHeightOf:e=>(PEN_DESIGNS[e.design]||PEN_DESIGNS.clasico).h,isPath:onPath,isWater:wetAt,isBlocked:(c,r)=>!!decoAt(c,r)||!!habitat.landmarkAt(c,r),move:MOVE[b.sp]});};
 const escapable=()=>beasts.filter(b=>b.enc&&!SP[b.sp].star&&escapeRoute(b));
 const startRun=b=>{const route=escapeRoute(b);if(!route)return false;b.run=createEscapeRun({route,toWorld:tw,move:MOVE[b.sp],runSpeed:SP[b.sp].run,size:SP[b.sp].size,tile:T});b.vy=0;return true;};
-if(query.has('dev'))window.__zoo={beasts:()=>beasts,S:()=>S,tw,toScreen,createEscapeRun,MOVE,SP,T,addAnimal,makeEnc,showMenu,goLevel:n=>goLevel(n,true,false,document.body),dialogs:{staff:()=>showStaff(),confirm:()=>confirmAction('¿Reiniciar el nivel?','Perdés el avance de esta partida. Los demás niveles se conservan.','Reiniciar',()=>{}),win:()=>showWin(),fail:()=>{S.failed='plata';S.failInfo={out:3,in:1,k:2};showFail();},restart:()=>confirmRestart()}};
+if(query.has('dev'))window.__zoo={beasts:()=>beasts,S:()=>S,openSheet:i=>openSheet(S.encs[i]),tw,toScreen,createEscapeRun,MOVE,SP,T,addAnimal,makeEnc,showMenu,goLevel:n=>goLevel(n,true,false,document.body),dialogs:{staff:()=>showStaff(),confirm:()=>confirmAction('¿Reiniciar el nivel?','Perdés el avance de esta partida. Los demás niveles se conservan.','Reiniciar',()=>{}),win:()=>showWin(),fail:()=>{S.failed='plata';S.failInfo={out:3,in:1,k:2};showFail();},restart:()=>confirmRestart()}};
 const escMove=(b,dt)=>{if(!b.run&&!startRun(b)){backHome(b);if(evOn('escape'))endEv(false);return;}const run=b.run;run.advance(dt);const st=run.state,vy=(st.y-(b.vy||0))/Math.max(dt,.001);b.vy=st.y;b.root.position.set(st.x,st.y+.04,st.z);let df=st.heading-b.root.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));b.root.rotation.y+=df*Math.min(1,dt*10);b.root.rotation.x=st.motion==='hop'?Math.max(-.5,Math.min(.5,-vy*.07)):0;playB(b,st.motion==='trot'?'Walk':'Gallop');if(st.done&&evOn('escape'))endEv(false);};
 const rainN=500;const rainM=new THREE.InstancedMesh(new THREE.BoxGeometry(.05,1.2,.05),new THREE.MeshBasicMaterial({color:'#dfeaf1',transparent:true,opacity:.6}),rainN);rainM.frustumCulled=false;rainM.visible=false;scene.add(rainM);const rainP=Array.from({length:rainN},()=>[R(-50,50),R(0,44),R(-50,50)]);
 const rainTick=dt=>{const on=evOn('lluvia');rainM.visible=on;if(!on)return;rainP.forEach((q,i)=>{q[1]-=dt*40;if(q[1]<0)q[1]+=44;dm.position.set(target.x+q[0],q[1],target.z+q[2]);dm.rotation.set(0,0,.15);dm.scale.set(1,1,1);dm.updateMatrix();rainM.setMatrixAt(i,dm.matrix);});rainM.instanceMatrix.needsUpdate=true;};
@@ -1363,7 +1373,7 @@ for(const panel of [sheet,subEl,box]){
 }
 let swipe=null;sheet.addEventListener('pointerdown',ev=>{if(!PHONE.matches||!ev.target.closest('.grab,.ph')||ev.target.closest('button'))return;swipe={y:ev.clientY};});
 addEventListener('pointerup',ev=>{if(!swipe)return;const dy=ev.clientY-swipe.y;swipe=null;if(dy>60){sheet.classList.remove('tall');const x=$('cx');if(x)x.click();}else if(dy<-30)sheet.classList.add('tall');else if(Math.abs(dy)<8&&ev.target.closest('.grab'))sheet.classList.toggle('tall');});
-sheet.addEventListener('click',ev=>{const b=ev.target.closest('#pfEd');if(!b)return;sClick();sheet.classList.toggle('editing');b.textContent=sheet.classList.contains('editing')?'Listo':'Editar';});
+sheet.addEventListener('click',ev=>{const b=ev.target.closest('#pfEd');if(!b)return;sClick();sheet.classList.toggle('editing');renderSheet();$('pfEd')?.focus();});
 
 const dungT=new Map(),warned=new Map();let accC=0;
 const careTick=gdt=>{if(!careOn())return;let changed=false;

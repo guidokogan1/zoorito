@@ -30,10 +30,6 @@
     color: var(--tx);
   }
 
-  [data-device="compact"] .sheet:not(.editing) .pf > *:not(#pfEd) {
-    display: none;
-  }
-
   [data-device="compact"] .sheet:not(.tall):not(.editing) {
     max-height: 64dvh;
   }

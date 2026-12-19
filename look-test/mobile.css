@@ -177,13 +177,6 @@
   .sheet .pb { padding: 10px 12px; overscroll-behavior: contain; }
   .shtabs { padding: 0 6px; }
   .shtabs button { flex: 1; min-height: var(--tap); padding-inline: 4px; }
-  .sheet .pf { padding: 7px; gap: 6px; }
-  .pf>*:not(#pfEd) { display: none; }
-  #pfEd { display: inline-flex; width: 100%; }
-  .sheet.editing .pf { display: grid; grid-template-columns: 1fr 1fr; }
-  .sheet.editing .pf>button:not(#pfEd) { display: inline-flex; justify-content: center; min-height: var(--tap); padding: 0 4px; }
-  .sheet.editing #pfEd { order: 9; grid-column: 1/-1; background: var(--acc); color: var(--ink); }
-  .sheet.editing .pf .del span { display: inline; }
 
   /* Menús y confirmaciones, con el botón principal al alcance del pulgar. */
   .modal {
@@ -224,8 +217,6 @@
   .shopg .item { min-width: 0; overflow-wrap: anywhere; }
   .sheet.editing .pb,.sheet.editing .shtabs { display: none; }
   .sheet.editing { max-height: calc(100dvh - 110px - var(--edge) - env(safe-area-inset-top)); overflow-y: auto; }
-  .sheet.editing .pf .cost { margin-left: 0; padding-left: 4px; }
-  .sheet.editing .pf>button { font-size: .88em; }
   .hh,.hf { padding-inline: var(--left) var(--right); gap: 6px; }
   .hh .ib { min-height: var(--tap); min-width:var(--tap); padding-inline: 8px; }
   .hh .ib:not(.tix) span:not(.returnArrow) { display: none; }
@@ -251,8 +242,6 @@
   @media (max-height: 500px) {
     .dock:has(.sheet.open) { justify-items: end; }
     .sheet,.sheet.tall { width: clamp(296px,48vw,400px)!important; }
-    .sheet.editing .pf { grid-template-columns: repeat(2,minmax(0,1fr)); }
-    .sheet.editing .pf button { font-size: .9em; }
     body:has(.sheet.open) #toast { left: 24%; max-width: 44%; }
     .dock:has(.sheet.open) .sheet { overflow-y: auto; }
     .dock:has(.placing) .coach:not(:has(#guideAction)) { display: none!important; }

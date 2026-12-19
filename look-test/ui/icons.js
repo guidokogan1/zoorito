@@ -7,6 +7,14 @@ const ICON = {
   close:
     '<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
   rzh: '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  editar:
+    '<path d="M4 20l1-4.5L15.8 4.7a1.8 1.8 0 0 1 2.5 0l1 1a1.8 1.8 0 0 1 0 2.5L8.5 19z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.5 7l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  agrandar:
+    '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M4 4l6 6M20 4l-6 6M20 20l-6-6M4 20l6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  achicar:
+    '<path d="M10 5v5H5M19 10h-5V5M14 19v-5h5M5 14h5v5M4 4l6 6M20 4l-6 6M20 20l-6-6M4 20l6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  info:
+    '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 11v6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.4" fill="currentColor"/>',
   rzv: '<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
   gente:
     '<circle cx="12" cy="7" r="3.6" fill="#f2e6c8" stroke="#140e09" stroke-width="1.6"/><path d="M5 21v-3.5a7 7 0 0 1 14 0V21z" fill="#7fb1d9" stroke="#140e09" stroke-width="1.6" stroke-linejoin="round"/>',

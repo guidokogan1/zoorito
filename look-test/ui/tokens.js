@@ -12,6 +12,8 @@ export const tokens = {
     "btn-height-s": "36px",
     "btn-height-m": "44px",
     "btn-height-l": "56px",
+    "icon-s": "20px",
+    "icon-m": "24px",
     "tab-bar": "68px",
     "map-lane": "440px",
     "map-play": "360px",

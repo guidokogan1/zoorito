@@ -1,10 +1,10 @@
 {
-  "rawButtons": 109,
+  "rawButtons": 90,
   "fontSizes": 49,
   "radii": 24,
-  "colorLiterals": 218,
-  "pxLiterals": 1469,
-  "inlineStyles": 19,
+  "colorLiterals": 215,
+  "pxLiterals": 1465,
+  "inlineStyles": 18,
   "inlineSvgs": 8,
-  "inlineHandlers": 99
+  "inlineHandlers": 92
 }

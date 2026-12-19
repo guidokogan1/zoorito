@@ -6,3 +6,5 @@ export function charge(state, price) {
   state.spent += price;
   return "";
 }
+
+export const PEN_GROW_COST = 100;
