@@ -248,11 +248,6 @@ async function verify() {
                 q("button").click();
                 check(!!status() === !props.locked, "compra bloqueada");
                 break;
-              case "pestanas":
-                check(!!q(".dot") === props.alert && !!q(".n") === !!props.count, "estado de la ficha");
-                q("[data-st2=piso]").click();
-                check(q("[aria-selected=true]").dataset.st2 === "piso", "cambio de pestaña");
-                break;
               case "medidor":
                 check(
                   q(".gg b").style.width === (props.have >= props.need ? "100%" : "50%") &&

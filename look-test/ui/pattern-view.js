@@ -95,9 +95,6 @@ export function patternView({ id, stage, status, props, code }) {
       case "interruptor":
         surface(use("Toggle", { ...p, id: "toggle" }));
         break;
-      case "pestanas":
-        surface(use("Tabs", p));
-        break;
       case "medidor":
         surface(use("Meter", p));
         break;

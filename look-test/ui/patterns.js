@@ -250,23 +250,6 @@ define(
   ],
 );
 define(
-  "pestanas",
-  "Ficha de corral",
-  "recinto",
-  { active: { estado: "Estado", animales: "Animales", piso: "Piso" }, count: 2, alert: false },
-  "Estado, animales y terreno en una única ficha.",
-  [
-    ["estado", "Habitado", "Cambiá de pestaña sin perder el contador."],
-    [
-      "alerta",
-      "Necesidades",
-      "La alerta acompaña a la cantidad de animales.",
-      { alert: true, active: "animales" },
-    ],
-    ["vacio", "Vacío", "Un corral vacío omite el contador.", { count: 0, active: "piso" }],
-  ],
-);
-define(
   "medidor",
   "Medidor de cuidado",
   "bebedero",

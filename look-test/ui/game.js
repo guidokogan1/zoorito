@@ -111,32 +111,6 @@ export function Settings({ sound, big, saved, zoos }) {
 export function Meter({ label, have, need, detail, ratio }) {
   return `<div class="gg${have >= need ? "" : " bad"}"><span>${text(label)}</span><i><b style="width:${percent(ratio ?? (need ? have / need : 1))}%"></b></i><em>${text(detail ?? have + " / " + need)}</em></div>`;
 }
-export function Tabs({ active, count, alert }) {
-  return (
-    '<div class="shtabs" role="tablist" aria-label="Corral">' +
-    [
-      ["estado", "Estado"],
-      ["animales", "Animales"],
-      ["piso", "Piso"],
-    ]
-      .map(
-        ([k, n]) =>
-          '<button role="tab" aria-selected="' +
-          (k === active) +
-          '" data-st2="' +
-          k +
-          '">' +
-          n +
-          (k === "animales" && count ? '<span class="n">' + text(count) + "</span>" : "") +
-          (k === "animales" && alert
-            ? '<i class="dot" aria-label="hay animales que no están felices"></i>'
-            : "") +
-          "</button>",
-      )
-      .join("") +
-    "</div>"
-  );
-}
 export function FixList({ rows }) {
   return (
     '<div class="fixl">' +
