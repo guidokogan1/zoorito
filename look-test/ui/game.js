@@ -6,6 +6,7 @@ import { Dialog } from "./dialog.js";
 export { Dialog, DialogSection, DialogStat, DialogList } from "./dialog.js";
 export { Badge, Meter, Banner, Chip, paintMeters } from "./primitives.js";
 import { Banner } from "./primitives.js";
+import { strings } from "../content/strings.js";
 const text = (value) =>
   String(value)
     .replaceAll("&", "&amp;")
@@ -18,7 +19,7 @@ export function Resources({ money = "", income = "", visitors = 0, happy = "–"
   const entries = [
     ["zooB", "money", "plata", "Plata del zoo", "coin", money, income, ""],
     ["visB", "vis", "vis", "Visitantes", "gente", visitors, "visitas", "kp"],
-    ["hapB", "hap", "hap", "Felicidad media de los animales", "feliz", happy, "felicidad", "kp"],
+    ["hapB", "hap", "hap", strings.hud.happyName, "feliz", happy, strings.hud.happyUnit, "kp"],
     ["belB", "bel", "bel", "Belleza del zoo", "flor", beauty, "belleza", "bel"],
   ];
   return (

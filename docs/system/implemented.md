@@ -51,6 +51,7 @@ Las rutas de esta tabla son relativas a `look-test/`. La página de prueba carga
 | [SpeedControl](http://127.0.0.1:3000/system.html#velocidad/reanudar) | `ui/components.js` y `ui/components.css` | Pausa y velocidad del HUD. El juego conserva el reloj y recibe los cambios por `onChange` |
 | [Corral de prueba](http://127.0.0.1:3000/system.html#corral) | `content/care.js`, `content/economy.js`, `care-view.js` | Precio, compra, ubicación y consumo de objetos. La maqueta 2D usa las reglas de compra. Los modelos 3D se prueban en el juego y con `tools/habitat.cjs` |
 | Indicadores, objetivo, guía y aviso | `ui/game.js`, `ui/game.css` | El controlador actualiza las cifras durante la partida. El aviso usa el posicionamiento del juego |
+| Dock de herramientas | `ui/hud.css`, `renderTray` en `index.html` | Recursos arriba, herramientas abajo al centro en todos los dispositivos. Con puntero, el catálogo abre sobre el dock, la ficha del corral flota a la derecha y Terreno queda abajo a la izquierda. Deshacer y Quitar son solo ícono con tooltip; las categorías llevan ícono y nombre corto |
 | Navegación, menú, ajustes y confirmación | `ui/game.js`, `mobile.css` | Las plantillas comparten identificadores con los gestos y atajos del juego |
 | Compra, ánimo, necesidades y ficha del corral | `ui/game.js` | Cada control recibe valores ya calculados por la simulación |
 | Reputación, entrada, eventos, tickets y mapa | `ui/game.js` | La escena mantiene los contratos de interacción y el progreso |

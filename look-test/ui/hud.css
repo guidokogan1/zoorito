@@ -31,4 +31,43 @@
     min-height: var(--btn-height-s);
     padding: var(--space-1) var(--space-3);
   }
+
+  :root:not([data-device="compact"])[data-input="pointer"] .dock {
+    gap: var(--space-2);
+  }
+
+  :root:not([data-device="compact"])[data-input="pointer"] .dock .sheet {
+    position: fixed;
+    top: var(--hud-top);
+    right: max(var(--space-3), env(safe-area-inset-right));
+    width: min(var(--sheet-width), calc(100vw - var(--space-5)));
+    max-height: min(var(--sheet-max), calc(100dvh - var(--hud-top) - var(--dock-clear)));
+  }
+
+  :root:not([data-device="compact"])[data-input="pointer"] .row > .br {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  :root:not([data-device="compact"])[data-input="pointer"] .tb {
+    gap: 0;
+  }
+
+  :root:not([data-device="compact"])[data-input="pointer"] .dock .tool {
+    min-width: var(--btn-height-l);
+    min-height: var(--btn-height-l);
+  }
+
+  :root:not([data-device="compact"])[data-input="pointer"] .dock .tool svg {
+    width: var(--icon-m);
+    height: var(--icon-m);
+  }
+
+  :root:not([data-device="compact"])[data-input="pointer"] .tb :is(#undo, #eraseB) {
+    min-width: var(--btn-height-m);
+  }
+
+  :root:not([data-device="compact"])[data-input="pointer"] .tb :is(#undo, #eraseB) span {
+    display: none;
+  }
 }

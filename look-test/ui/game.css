@@ -892,21 +892,6 @@ body.modal-on #needs,body.photoing #needs,body.loading #needs{display:none}
 
 .mnav,.grab,#pfEd,.phOnly,#guideAction{display:none}
 @media (min-width:761px) and (pointer:fine){
- .dock{top:58px;bottom:auto;gap:7px;padding:0 12px}
- .dock .row{order:-2;align-items:start}
- .dock .cat{position:fixed;left:50%;top:114px;transform:translateX(-50%);max-width:540px;max-height:min(38vh,290px);z-index:3}
- .dock .cat .pb{padding:7px 9px 10px}
- .dock .cat .ph{padding:6px 10px}
- .dock .cat .tiles{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:5px}
- .dock .cat .tile{min-height:72px;padding:5px 3px;gap:2px}
- .dock .cat .tile svg{width:28px;height:28px}
- .dock .cat .sprite{width:48px;height:36px}
- .dock .cat .tile b{font-size:.76em}
- .dock .cat .tile .pr{font-size:.75em}
- .dock .tool{min-height:42px;min-width:56px;padding:3px 5px;font-size:.7em}
- .dock .tool svg{width:21px;height:21px}
- .dock .tb{width:auto;gap:0}
- .dock .sheet{position:fixed;left:calc(100vw - 440px);top:160px;width:min(400px,calc(100vw - 24px));max-height:min(72vh,620px);z-index:3}
  .dock .panel .ph{cursor:grab;touch-action:none;user-select:none}
  .dock .panel .ph:active{cursor:grabbing}
  .dock .panel .ph button{cursor:pointer}

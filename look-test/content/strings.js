@@ -28,6 +28,13 @@ export const strings = {
     sell: (gain) => "Vender (+" + gain + ")",
     giveBack: "Devolver",
   },
+  hud: {
+    happyCount: (happy, total) => happy + " de " + total,
+    happyName: "Animales felices",
+    happyUnit: "felices",
+    happyTip: (happy, total) => happy + " de " + total + " animales felices",
+    happyTipHint: "Tocá para ver a quién le falta algo.",
+  },
   dialogs: {
     money: "Plata",
     moneyNet: "por segundo, después de gastos",

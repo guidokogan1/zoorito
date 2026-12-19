@@ -22,6 +22,10 @@ export const tokens = {
     "dialog-s": "360px",
     "dialog-m": "420px",
     "dialog-l": "560px",
+    "sheet-width": "400px",
+    "sheet-max": "620px",
+    "hud-top": "72px",
+    "dock-clear": "96px",
   },
   space: {
     "space-1": "4px",
