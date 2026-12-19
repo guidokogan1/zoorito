@@ -319,9 +319,8 @@ async function verify() {
               case "victoria":
                 check(
                   q("#mNext").textContent === (props.next ? "Siguiente nivel" : "Ir a Mi zoo") &&
-                    q("#mStay").textContent.startsWith(
-                      props.third ? "Seguir" : props.restart ? "Reiniciar" : "Ir por",
-                    ),
+                    !!q("#mRe") &&
+                    !!q("#winStars"),
                   "acciones de victoria",
                 );
                 break;

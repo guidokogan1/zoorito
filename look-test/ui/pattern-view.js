@@ -165,7 +165,7 @@ export function patternView({ id, stage, status, props, code }) {
             ),
           );
         if (id === "metas") dialog(use("LevelGoals", { ...level, goals }));
-        if (won) dialog(use("LevelWin", { ...level, goals, next: p.next, restart: p.restart }));
+        if (won) dialog(use("LevelWin", { ...level, goals, next: p.next }));
         if (id === "derrota") dialog(use("LevelFail", { ...level, detail: p.detail }));
         break;
       }

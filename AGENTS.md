@@ -23,6 +23,7 @@
 | A button, icon button, price, speed control, placement bar | `look-test/ui/components.js` (`Button`, `IconButton`, `Price`, `ButtonGroup`, `SpeedControl`, `PlacementBar`) and `components.css` |
 | A modal, confirm, result or sheet | `look-test/ui/dialog.js` (`Dialog`) and `dialog.css`. Playbook: `docs/system/playbooks.md` 3b. No new `.dlg`, `.rib` or `.df` markup |
 | A game surface (modal, tile, tabs, meter, level node, win/fail card) | `look-test/ui/game.js` and `game.css` |
+| The 3D stars of the win dialog | `look-test/ui/win-stars.js` (`mountWinStars`: extruded star, own small renderer, pop + sparkle, `reduced` skips motion) and `ui/win.css`. `showWin` in `index.html` mounts it into `#winStars` and disposes it through `onModalClose`, which runs on `hideModal` and on the next `showModal` |
 | A player notice (something happened, something needs attention) | `look-test/notifications.js` (`createInbox`) and `notify(text, tier, key)` in `index.html`. Never use `say()` for game events: `say()` is only transient feedback for the action in hand. The bell (`#bellB`) shows live attention groups plus unread notices |
 | An icon | `look-test/ui/icons.js`: registries `ICON` and `GI`, render with `svgI(name, size)` |
 | Prices, needs, levels, events, objects | `look-test/content/*.js` (`economy`, `care`, `levels`, `events`, `objects`, `rigs`) |

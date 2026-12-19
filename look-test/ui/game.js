@@ -342,9 +342,9 @@ export function LevelIntro({ free = false, title, level, hard, detail, goals = [
     actions: [{ id: "mGo", label: "Jugar", tone: "primary" }],
   });
 }
-function results(goals, large = false) {
+function results(goals) {
   const count = goals.filter((g) => g.done).length;
-  return `<div class="${large ? "bigstars pop" : "gstars"}" role="img" aria-label="${count} de ${goals.length} estrellas">${goals.map(({ done }, i) => (large ? "<span>" + starSvg(i < count, i === 1 ? 78 : 62) + "</span>" : starSvg(done, 40))).join("")}</div>`;
+  return `<div class="gstars" role="img" aria-label="${count} de ${goals.length} estrellas">${goals.map(({ done }) => starSvg(done, 40)).join("")}</div>`;
 }
 export function LevelGoals({ goals, ...level }) {
   const rows = goals
@@ -363,22 +363,19 @@ export function LevelGoals({ goals, ...level }) {
     ],
   });
 }
-export function LevelWin({ title, level, goals, next = true, restart = false }) {
-  const stay = goals.every((g) => g.done)
-    ? "Seguir en este nivel"
-    : restart
-      ? "Reiniciar por la tercera estrella"
-      : "Ir por la tercera estrella";
+export function LevelWin({ title, level, goals, next = true }) {
+  const count = goals.filter((g) => g.done).length;
+  const fallback = goals.map((_, i) => "<span>" + starSvg(i < count, i === 1 ? 78 : 62) + "</span>").join("");
   return Dialog({
     tone: "win",
     kicker: `Nivel ${level} · ${title}`,
-    title: "¡Superado!",
-    closable: false,
-    body: results(goals, true) + goalList(goals, false, true),
+    title: strings.win.title,
+    body:
+      `<div class="zu-win-stars bigstars" id="winStars" role="img" aria-label="${text(strings.win.stars(count, goals.length))}">${fallback}</div>` +
+      goalList(goals, false, true),
     actions: [
-      { id: "mStay", label: stay, tone: "ghost" },
-      { id: "mMenu", label: "Ver el mapa", tone: "ghost" },
-      { id: "mNext", label: next ? "Siguiente nivel" : "Ir a Mi zoo", tone: "primary" },
+      { id: "mRe", label: strings.win.retry, icon: "reini", iconOnly: true, tone: "secondary" },
+      { id: "mNext", label: next ? strings.win.next : strings.win.free, tone: "primary" },
     ],
   });
 }

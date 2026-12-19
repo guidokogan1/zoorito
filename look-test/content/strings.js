@@ -102,6 +102,14 @@ export const strings = {
     ticketRate: (amount) => "Recaudan " + amount + " por segundo.",
     fameUnlock: (level, species) => "Con fama " + level + " llegan " + species + ".",
   },
+  win: {
+    title: "¡Superado!",
+    next: "Siguiente nivel",
+    free: "Ir a Mi zoo",
+    retry: "Reintentar",
+    restarted: "Nivel reiniciado.",
+    stars: (count, total) => count + " de " + total + " estrellas",
+  },
   area: {
     m2: (n) => Math.round(n).toLocaleString("es-AR") + " m²",
     meters: (n) => Math.round(n).toLocaleString("es-AR") + " m",

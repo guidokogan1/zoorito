@@ -62,6 +62,7 @@ import * as THREE from 'three';
 import {owned,limits,plotCells,outerCells,entranceCells,plotBounds,lots,lotAt,lotPrice,LOT_SIDE} from './land.js';
 import {penSite,reaches,reconnect} from './path-net.js';
 import {tokens} from './ui/tokens.js';
+import {mountWinStars} from './ui/win-stars.js';
 import {loadCoats} from './coats.js';
 import {demoZoo,demoStore} from './demo.js?v=unlock-2';
 import {groom} from './finish.js';
@@ -978,7 +979,9 @@ const modal=$('modal'),box=$('box');
 const goAct=a=>{if(!a)return;hideModal();if(a.startsWith('enc:')){const e=S.encs.find(q=>String(q.id)===a.slice(4));if(e)openSheet(e);return;}if(a.startsWith('tab:')){openCat(a.slice(4));return;}if(a.startsWith('k:')){const k=a.slice(2);if(!TOOLS[k]||!allowed(k))return;closeSheet();openCat(TOOLS[k].g);setTool(k);renderTray();}};
 const actName=a=>a.startsWith('enc:')?'Ver corral':a==='tab:animales'?'Agregar animales':a==='tab:deco'?'Decorar':a==='tab:caminos'?'Hacer camino':a.startsWith('k:')&&TOOLS[a.slice(2)]?'Poner '+(TOOLS[a.slice(2)].n||'').toLowerCase():'Ir';
 const bindDlg=()=>{box.querySelectorAll('.dx').forEach(b=>b.onclick=()=>{sClick();hideModal();});box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sClick();goAct(b.dataset.go);});};
+let modalCleanup=[];const onModalClose=fn=>modalCleanup.push(fn);const runModalCleanup=()=>{const fns=modalCleanup;modalCleanup=[];fns.forEach(fn=>fn());};
 const showModal=h=>{
+ runModalCleanup();
  box.style.position='';box.style.left='';box.style.top='';box.style.transform='';
  box.innerHTML=h;
  box.scrollTop=0;
@@ -986,7 +989,7 @@ const showModal=h=>{
  modal.style.display='grid';
  document.body.classList.add('modal-on');
 };
-const hideModal=()=>{modal.style.display='none';document.body.classList.remove('modal-on');};
+const hideModal=()=>{runModalCleanup();modal.style.display='none';document.body.classList.remove('modal-on');};
 const starsTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 const checkGoals=()=>{if(S.lv==='free'||S.failed)return;let changed=false;const bg=budgetOf();
 if(bg){const over=S.spent>bg.budget;if(over&&!S.overB&&!S.got[L.goals.indexOf(bg)])say('Te pasaste del presupuesto: esa estrella ya no sale. Con las otras dos igual pasás el nivel.',4200);S.overB=over;}
@@ -999,10 +1002,11 @@ const levelGoals=(progress=false)=>L.goals.map((g,i)=>({label:g.t,done:!!S.got[i
 const showFail=()=>{if(!S.failed)return;sMiss();setTool(null);openGroup=null;catEnc=null;renderTray();showModal(UI.LevelFail({...levelInfo(),detail:failWhy()}));
 box.querySelector('.dx').onclick=()=>{hideModal();renderCoach();};$('fRe').onclick=ev=>{goLevel(S.lv,true,true,ev.currentTarget,()=>say('Nivel reiniciado.',1800));};
 if($('fMap'))$('fMap').onclick=()=>{hideModal();showMenu();};};
-const showWin=()=>{sWin();setTool(null);openGroup=null;catEnc=null;renderTray();const n=S.got.filter(Boolean).length;const next=LEVELS[S.lv+1];
+const showWin=()=>{sWin();setTool(null);openGroup=null;catEnc=null;renderTray();const next=LEVELS[S.lv+1];
 const cols=['#ffc23d','#e9789f','#5fb3dc','#7fbf4d','#fbf4e2'];for(let i=0;i<40;i++){const c=document.createElement('div');c.className='conf';c.style.left=R(0,100)+'vw';c.style.background=cols[i%5];c.style.animationDelay=R(0,.8)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3200);}
-const restart=!!(n<3&&budgetOf()&&S.overB&&!S.got[L.goals.indexOf(budgetOf())]);showModal(UI.LevelWin({...levelInfo(),goals:levelGoals(),next:!!next,restart}));
-$('mNext').onclick=ev=>{if(next)goLevel(S.lv+1,true,false,ev.currentTarget);else goLevel('free',false,false,ev.currentTarget);};$('mStay').onclick=ev=>{if(restart){confirmRestart();return;}hideModal();renderCoach();};$('mMenu').onclick=showMenu;};
+const goals=levelGoals();showModal(UI.LevelWin({...levelInfo(),goals,next:!!next}));bindDlg();
+const winStars=mountWinStars($('winStars'),{earned:goals.filter(g=>g.done).length,total:goals.length,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,onPop:i=>tone(660+i*220,.22,'triangle',.07)});onModalClose(()=>winStars.dispose());
+box.querySelector('.dx').addEventListener('click',renderCoach);$('mNext').addEventListener('click',ev=>{if(next)goLevel(S.lv+1,true,false,ev.currentTarget);else goLevel('free',false,false,ev.currentTarget);});$('mRe').addEventListener('click',ev=>goLevel(S.lv,true,true,ev.currentTarget,()=>say(STR.win.restarted,1800)));};
 const showGoals=()=>{if(S.lv==='free'){showMenu();return;}if(S.failed){showFail();return;}
 showModal(UI.LevelGoals({...levelInfo(),goals:levelGoals(true)}));bindDlg();$('mOk2').onclick=()=>{sClick();hideModal();};$('mRe').onclick=confirmRestart;};
 const freeOpen=()=>freeTest||lvOpen(prog(),3);
