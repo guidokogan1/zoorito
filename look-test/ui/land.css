@@ -2,7 +2,7 @@
   .zu-lot-signs {
     position: fixed;
     inset: 0;
-    z-index: var(--layer-hud);
+    z-index: var(--layer-world);
     pointer-events: none;
   }
 

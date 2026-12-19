@@ -2,6 +2,7 @@
   .zu-win-stars {
     position: relative;
     width: 100%;
+    max-width: var(--dialog-m);
     aspect-ratio: 13 / 5;
     margin: 0 auto var(--space-2);
     align-items: center;

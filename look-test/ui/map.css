@@ -94,6 +94,11 @@
     font: 800 var(--text-s) / 1 var(--ui);
   }
 
+  #hub .band:first-of-type .chapter {
+    bottom: calc(var(--btn-height-l) + var(--space-6));
+    transform: translateX(-50%);
+  }
+
   #hub .chapter.lock {
     opacity: 0.85;
   }
