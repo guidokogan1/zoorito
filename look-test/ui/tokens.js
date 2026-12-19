@@ -12,6 +12,9 @@ export const tokens = {
     "btn-height-s": "36px",
     "btn-height-m": "44px",
     "btn-height-l": "56px",
+    "dialog-s": "360px",
+    "dialog-m": "420px",
+    "dialog-l": "560px",
   },
   space: {
     "space-1": "4px",

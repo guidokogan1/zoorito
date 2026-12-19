@@ -61,6 +61,34 @@ ButtonGroup({ label: t("game.speed"), mode: "single", size: "compact",
 
 **Estados de catálogo.** Normal, foco visible, presionado, deshabilitado, ocupado, icono solo, texto largo y texto grande. ButtonGroup distingue acciones independientes de selección única. Si la velocidad es cero, volver a tocar pausa recupera la velocidad anterior. Probarlo con teclado y táctil. Los controles en diálogo recuperan foco al cerrar.
 
+## 3b. Dialog
+
+`Dialog({title, kicker, tone, body, actions, closable, size})` in `look-test/ui/dialog.js`, styled by `look-test/ui/dialog.css` (layer `v3`). It is the only way to build a modal: one surface, one header, one action footer. Do not write `<div class="dlg">`, `.rib` or `.df` for new screens.
+
+| Prop | Behavior |
+|---|---|
+| `tone` | `calm` (default), `win` (honey header, centered), `warn` (tomato header). The tone only recolors the header |
+| `kicker` | One short line above the title (level name). Optional |
+| `body` | HTML string. Use plain `<p>` and the existing lists; no nested cards |
+| `actions` | Up to 3 buttons: `{id, label, tone: "primary|secondary|danger|ghost", closes}`. List the primary one last: it ends on the right on desktop and on top on phones |
+| `closable` | Adds the `x` button (`.x.dx`). Turn it off for result screens that must choose a path |
+| `size` | `s` 360, `m` 420, `l` 560 px (tokens `dialog-s/m/l`) |
+
+Per-device recipe, no feature code involved: `data-device="compact"` renders a bottom sheet with a grab handle, rises from the bottom and stacks the actions full width; medium and expanded render a centered card that pops in. With three actions the footer stacks on every device.
+
+```js
+showModal(Dialog({
+  title: "¿Reiniciar el nivel?", size: "s",
+  body: "<p>Perdés el avance de esta partida.</p>",
+  actions: [
+    { label: "Cancelar", tone: "ghost", closes: true },
+    { id: "confirmAction", label: "Reiniciar", tone: "danger" },
+  ],
+}))
+```
+
+Wire handlers by `id` after `showModal`, and call `bindDlg()` so `.dx` buttons close. Migrated so far: Confirm, LevelWin, LevelFail. Legacy `.dlg` modals still render and are moved one by one.
+
 ## 4. Icon, Sprite y Cost
 
 - `Icon({name, size, tone, decorative, label})` resuelve un ID con viewBox original, variantes, fuente y licencia. Normalizar los dos registros actuales `GI` e `ICON` sin perder proporciones ni créditos. Rechazar IDs inexistentes al validar. Un ícono decorativo se oculta del lector.

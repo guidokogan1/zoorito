@@ -2,6 +2,8 @@
 // Los argumentos terminados en Html pertenecen al compositor, nunca a campos editables.
 import { ICON, svgI } from "./icons.js";
 import { Price } from "./components.js";
+import { Dialog } from "./dialog.js";
+export { Dialog };
 const text = (value) =>
   String(value)
     .replaceAll("&", "&amp;")
@@ -78,15 +80,15 @@ export function Menu({ title, rows }) {
   );
 }
 export function Confirm({ title, detail, label }) {
-  return (
-    '<div class="dlg sm">' +
-    DialogHeader(title) +
-    '<section class="dsec">' +
-    text(detail) +
-    '</section><footer class="df"><button class="ghost dx">Cancelar</button><button class="danger" id="confirmAction">' +
-    text(label) +
-    "</button></footer></div>"
-  );
+  return Dialog({
+    title,
+    size: "s",
+    body: `<p>${text(detail)}</p>`,
+    actions: [
+      { label: "Cancelar", tone: "ghost", closes: true },
+      { id: "confirmAction", label, tone: "danger" },
+    ],
+  });
 }
 export function Toggle({ label, checked, id }) {
   return `<div class="toggle"><span>${text(label)}</span><button id="${text(id)}" aria-label="${text(label)}" aria-pressed="${!!checked}">${checked ? "Sí" : "No"}</button></div>`;
@@ -397,10 +399,30 @@ export function LevelWin({ title, level, goals, next = true, restart = false }) 
     : restart
       ? "Reiniciar por la tercera estrella"
       : "Ir por la tercera estrella";
-  return `<div class="rib sun"><small>Nivel ${text(level)} · ${text(title)}</small><h2>¡Superado!</h2></div>${results(goals, true)}${goalList(goals, false, true)}<button class="go wide" id="mNext">${next ? "Siguiente nivel" : "Ir a Mi zoo"}</button><div class="wlinks"><button class="link" id="mStay">${stay}</button><button class="link" id="mMenu">Ver el mapa</button></div>`;
+  return Dialog({
+    tone: "win",
+    kicker: `Nivel ${level} · ${title}`,
+    title: "¡Superado!",
+    closable: false,
+    body: results(goals, true) + goalList(goals, false, true),
+    actions: [
+      { id: "mStay", label: stay, tone: "ghost" },
+      { id: "mMenu", label: "Ver el mapa", tone: "ghost" },
+      { id: "mNext", label: next ? "Siguiente nivel" : "Ir a Mi zoo", tone: "primary" },
+    ],
+  });
 }
-export function LevelFail({ detail, ...level }) {
-  return `<div class="dlg">${levelHeader(level)}<div class="hero fail"><div class="hv"><b>Te quedaste sin plata</b><span>${text(detail)}</span></div></div><div class="df"><button class="ghost" id="fMap">Ver el mapa</button><button class="go" id="fRe">Reiniciar nivel</button></div></div>`;
+export function LevelFail({ detail, level, title }) {
+  return Dialog({
+    tone: "warn",
+    kicker: `Nivel ${level} · ${title}`,
+    title: "Te quedaste sin plata",
+    body: `<p>${text(detail)}</p>`,
+    actions: [
+      { id: "fMap", label: "Ver el mapa", tone: "ghost" },
+      { id: "fRe", label: "Reiniciar nivel", tone: "primary" },
+    ],
+  });
 }
 export function EventCard({ type, heading, icon, title, detail, tickets = 0, action = "Ok" }) {
   const reward =

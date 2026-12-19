@@ -21,6 +21,7 @@
 | A space, radius, font size, duration, easing, z-index or lip shadow | Same file, groups `space`, `radius`, `font-size`, `duration`, `easing`, `z-index`, `box-shadow` (`lip-s/m/l`, `float`). Use `var(--space-3)`, `var(--radius-m)`, `var(--text-s)`, `var(--layer-modal)` |
 | Which device is running | `look-test/ui/device.js`: `<html data-device="compact|medium|expanded" data-input="touch|pointer">`. New CSS keys off these attributes, not raw `@media` widths |
 | A button, icon button, price, speed control, placement bar | `look-test/ui/components.js` (`Button`, `IconButton`, `Price`, `ButtonGroup`, `SpeedControl`, `PlacementBar`) and `components.css` |
+| A modal, confirm, result or sheet | `look-test/ui/dialog.js` (`Dialog`) and `dialog.css`. Playbook: `docs/system/playbooks.md` 3b. No new `.dlg`, `.rib` or `.df` markup |
 | A game surface (modal, tile, tabs, meter, level node, win/fail card) | `look-test/ui/game.js` and `game.css` |
 | A player notice (something happened, something needs attention) | `look-test/notifications.js` (`createInbox`) and `notify(text, tier, key)` in `index.html`. Never use `say()` for game events: `say()` is only transient feedback for the action in hand. The bell (`#bellB`) shows live attention groups plus unread notices |
 | An icon | `look-test/ui/icons.js`: registries `ICON` and `GI`, render with `svgI(name, size)` |
