@@ -3,6 +3,10 @@
     position: relative;
   }
 
+  .pb .zu-empty-hint {
+    margin: 0 0 var(--space-3);
+  }
+
   .pb .ptl.sect {
     margin: var(--space-5) 0 var(--space-2);
     font: 400 var(--text-l) / 1.1 var(--disp);

@@ -87,7 +87,7 @@ showModal(Dialog({
 }))
 ```
 
-Wire handlers by `id` after `showModal`, and call `bindDlg()` so `.dx` buttons close. Migrated so far: Confirm, LevelWin, LevelFail. Legacy `.dlg` modals still render and are moved one by one. Actions render through `Button`, so they take `icon` and `iconOnly` like any button; an icon-only action shows its label as a tooltip with a mouse.
+Wire handlers by `id` after `showModal`, and call `bindDlg()` so `.dx` buttons close. Migrated so far: Confirm, LevelWin, LevelFail, EventCard (kicker = card heading, icon and reward line in a `.zu-event` body, one primary `#cGo`; `malo` uses the `warn` tone). Legacy `.dlg` modals still render and are moved one by one. Actions render through `Button`, so they take `icon` and `iconOnly` like any button; an icon-only action shows its label as a tooltip with a mouse.
 
 ## 3c. Dialog parts and primitives
 
@@ -102,7 +102,7 @@ All in layer `v3`. Dialog parts live in `look-test/ui/dialog.js` (styles in `dia
 | `Meter({label, value, max, detail, status})` | A level against a target (pen gauges, Belleza) | `status` defaults from the ratio (full good, half warn, else bad). Call `paintMeters(root)` after inserting: width is set from JS, never inline `style` |
 | `Banner({text, icon, status, actionHtml})` | A note inside a modal or sheet | Replaces `.dnote`. `text` is trusted HTML |
 | `Chip({id, label, icon, selected, count})` | Filters and tabs inside a modal (Tienda) | `aria-pressed`; wire clicks on `[data-chip]` |
-| `createToast(el)` | The transient line under the HUD | `show(text, {ms, status})`, `hide()`, `pinned` while `ms` is 0. `say()` in index.html wraps it |
+| `createToast(el)` | The transient line under the HUD | `show(text, {ms, status, action})`, `hide()`, `pinned` while `ms` is 0. `action` is one element (an `IconButton`, usually Deshacer) and makes the toast clickable while open. `say()` in index.html wraps it |
 | `.zu-switch` (`Toggle` in game.js) | On/off settings | `role="switch"`, `aria-checked` |
 | `.zu-menu-row` (`Menu` in game.js) | Menu lists | Icon, label, optional detail on the right |
 
@@ -121,6 +121,10 @@ All migrated: Plata, Belleza, Avisos, Animales, Visitantes, Mis zoológicos, Tie
 **Agrandar, estirar y mover.** Las tres usan la misma regla que un corral nuevo: `sitePlan(c0, r0, w, h, corral)` ignora el propio corral, quita los caminos que pisa con reintegro y los rodea con `reconnect`. Al estirar o mover, el contorno y los tramos rojos y verdes se ven antes de soltar (`showFootprint`). Agrandar los muestra al pasar el mouse por el botón; en pantalla táctil, si pisa caminos, el primer toque los muestra y el segundo confirma. Agrandar cobra los m² agregados al mismo precio por casillero que estirar un borde (`growCost`). Todo pasa por `doAct`.
 
 **Corral en el lote.** Después de comprar, la barra ofrece "Poner un corral acá": un corral que llena el lote menos un casillero de margen, con la puerta del lado que pide menos camino nuevo (`lotPen`), y abre la ficha del corral. Comprar, el corral del lote y el corral sobre caminos pasan por `doAct`, así que Deshacer los revierte.
+
+**Piso del corral nuevo.** La ficha de un corral vacío ofrece primero "Llenar de …" (`fillPen` en `index.html`): pinta de una todo el corral, menos el agua, con el piso que más pide la especie que ya vive ahí, o la única especie que ofrece el nivel, o pasto. Cobra `FLOOR_TILE_PRICE` por casillero, pasa por `doAct` y avisa con un toast que trae Deshacer (`sayUndo`). Después la acción principal pasa a "Traer animales". La herramienta de pintar queda para el detalle: un arrastre que empieza adentro de un corral nunca mueve la cámara, y uno que empieza afuera (o a un casillero del borde) se engancha al corral donde entra (`penNear` y `line.seek`).
+
+**Cartas.** Una carta automática espera a que el jugador esté quieto (`cardIdle`): sin herramienta, sin arrastre, sin ficha, catálogo ni diálogo abiertos, `cardIdleSeconds` sin tocar la pantalla y `cardGapSeconds` desde la anterior (`content/events.js`).
 
 ## 3e. Puertas de corral
 

@@ -49,7 +49,7 @@ async function run() {
         });
       }
       if (id === "carta") {
-        assert.match(await p.locator("#card3 p").textContent(), /15 segundos/);
+        assert.match(await p.locator(".zu-event p").textContent(), /15 segundos/);
         await p.locator("#cGo").evaluate((b) => b.click());
         assert.match(await p.locator(".ev.on").textContent(), /sombrillas/);
       }

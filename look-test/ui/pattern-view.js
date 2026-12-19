@@ -182,7 +182,6 @@ export function patternView({ id, stage, status, props, code }) {
             tickets: p.tickets,
           }),
         );
-        q("#card3").classList.add("on");
         break;
       }
       case "nivel":

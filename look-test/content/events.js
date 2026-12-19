@@ -91,6 +91,8 @@ export const eventCards = {
 };
 
 export const warningSeconds = 15;
+export const cardGapSeconds = 60;
+export const cardIdleSeconds = 2.5;
 export const counterActions = {
   calor: ["o:sombra", "Poné sombrillas en los corrales."],
   apagon: ["d:farol", "Con 3 faroles la gente se queda."],

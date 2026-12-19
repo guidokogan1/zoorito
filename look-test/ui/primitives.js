@@ -62,8 +62,10 @@ export function Chip({ id, label, icon = "", selected = false, count }) {
 export function createToast(element) {
   let timer = null;
   element.classList.add("zu-toast");
-  function show(text, { ms = 2200, status = "info" } = {}) {
-    element.textContent = text;
+  function show(text, { ms = 2200, status = "info", action = null } = {}) {
+    element.replaceChildren(text);
+    if (action) element.append(action);
+    element.dataset.action = String(!!action);
     element.dataset.status = statusOf(status);
     element.dataset.open = "true";
     clearTimeout(timer);

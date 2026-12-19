@@ -312,4 +312,44 @@
   .zu-dialog-body .credits {
     margin-top: var(--space-3);
   }
+
+  .zu-event {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    text-align: center;
+  }
+
+  .zu-event-art {
+    display: grid;
+    place-items: center;
+    width: calc(var(--space-7) * 2);
+    height: calc(var(--space-7) * 2);
+    border-radius: var(--radius-pill);
+    background: var(--bg3);
+    color: var(--tx);
+    box-shadow: inset 0 0 0 var(--space-1) var(--good);
+  }
+
+  .zu-event[data-type="malo"] .zu-event-art {
+    box-shadow: inset 0 0 0 var(--space-1) var(--bad);
+  }
+
+  .zu-event[data-type="reto"] .zu-event-art {
+    box-shadow: inset 0 0 0 var(--space-1) var(--acc);
+  }
+
+  .zu-event[data-type="risa"] .zu-event-art {
+    box-shadow: inset 0 0 0 var(--space-1) var(--rose);
+  }
+
+  .zu-dialog-body .zu-event-reward {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin: 0;
+    font: 800 var(--text-s) / 1.2 var(--ui);
+    color: var(--tx);
+  }
 }

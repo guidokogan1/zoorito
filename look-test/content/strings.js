@@ -182,6 +182,14 @@ export const strings = {
     penOverPath: (n) =>
       "Corral nuevo. Se " + (n === 1 ? "quitó 1 tramo" : "quitaron " + n + " tramos") + " de camino.",
   },
+  floor: {
+    fill: (floor) => "Llenar de " + floor,
+    filled: (floor, price) => "Corral lleno de " + floor + " por " + price + ".",
+    emptyHint: "Todavía no hay animales. Llená el piso que les gusta y después traelos.",
+    readyHint: "El piso está listo. Ahora traé los animales.",
+    outside: "El piso se pinta adentro de un corral.",
+    undo: "Deshacer",
+  },
   tutorial: {
     careIntro:
       "Desde ahora la comida y el agua <b>se gastan</b> y los animales <b>ensucian</b>. Nadie lo hace solo: hay que contratar un cuidador y un limpiador.",

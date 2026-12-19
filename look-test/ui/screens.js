@@ -31,5 +31,5 @@ export const screens = {
   reinicio: ["Progreso", "Reiniciar", "#confirmAction"],
   victoria: ["Progreso", "Victoria", ".bigstars"],
   derrota: ["Progreso", "Derrota", ".zu-dialog[data-tone=\"warn\"]"],
-  carta: ["Progreso", "Alerta de calor", "#card3.on"],
+  carta: ["Progreso", "Alerta de calor", ".zu-event"],
 };

@@ -148,6 +148,16 @@
     opacity: 1;
   }
 
+  .zu-toast[data-action="true"] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .zu-toast[data-open="true"][data-action="true"] {
+    pointer-events: auto;
+  }
+
   .zu-toast[data-status="good"] {
     box-shadow: inset var(--space-1) 0 0 var(--good);
   }

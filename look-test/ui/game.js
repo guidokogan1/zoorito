@@ -394,7 +394,15 @@ export function LevelFail({ detail, level, title }) {
 export function EventCard({ type, heading, icon, title, detail, tickets = 0, action = "Ok" }) {
   const reward =
     tickets > 0
-      ? `<span class="crew">${svgI("ticket", 22)}+${text(tickets)} tickets${type === "reto" ? " · si lo lográs, +15" : ""}</span>`
+      ? `<p class="zu-event-reward">${svgI("ticket", 22)}+${text(tickets)} tickets${type === "reto" ? " · si lo lográs, +15" : ""}</p>`
       : "";
-  return `<div class="card3" id="card3"><div class="ci"><div class="cb" aria-hidden="true"><span>Zoorito</span></div><div class="cf ${text(type)}"><div class="ch">${text(heading)}</div><div class="cart">${svgI(icon, 60)}</div><h3>${text(title)}</h3><p>${text(detail)}</p>${reward}</div></div></div><button class="go wide" id="cGo">${text(action)}</button>`;
+  return Dialog({
+    kicker: heading,
+    title,
+    tone: type === "malo" ? "warn" : "calm",
+    size: "s",
+    closable: false,
+    body: `<div class="zu-event" data-type="${text(type)}"><span class="zu-event-art">${svgI(icon, 60)}</span><p>${text(detail)}</p>${reward}</div>`,
+    actions: [{ id: "cGo", label: action, tone: "primary" }],
+  });
 }
