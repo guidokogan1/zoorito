@@ -238,7 +238,7 @@ export function createLevels(ALL, game) {
         },
         { t: "Traé 2 ciervos a ese corral.", done: (S) => game.count(S, "ciervo") >= 2 },
         {
-          t: "Tocá el corral y usá <b>Arreglar todo</b>: pinta el piso y pone lo que falta. Sale más caro que hacerlo a mano.",
+          t: "Cuando traés animales, el corral se <b>prepara solo</b>: pinta el piso y pone lo que falta. Mirá cómo quedó.",
           done: (S) =>
             (S.fixed || 0) > 0 ||
             (S.encs.length > 1 &&
@@ -522,7 +522,7 @@ export function createLevels(ALL, game) {
           t: "Último desafío: hace calor y la plata es justa. Planeá los corrales antes de comprar.",
           done: (S) => S.encs.length > 0,
         },
-        { t: "Usá <b>Arreglar todo</b> en cada corral y no te olvides de la sombra.", done: () => false },
+        { t: "Cada corral se prepara solo al traer animales. Revisá que no falte la sombra.", done: () => false },
       ],
     },
     {
@@ -577,7 +577,7 @@ export function createLevels(ALL, game) {
           t: "Traé animales de <b>tres especies</b> distintas. Mirá los colores de cada uno: es el piso que quieren.",
           done: (S) => new Set(S.anims.map((a) => a.sp)).size >= 3,
         },
-        { t: "Usá <b>Arreglar todo</b> en el corral para darles lo que falta.", done: () => false },
+        { t: "El corral se prepara solo: revisá que tengan lo que les falta.", done: () => false },
       ],
     },
     {
@@ -762,7 +762,7 @@ export function createLevels(ALL, game) {
           t: "Las cebras viven en <b>manada</b>: traé 3 o más. Las jirafas comen hojas: quieren un <b>árbol</b> adentro.",
           done: (S) => game.count(S, "cebra") >= 3 && game.count(S, "jirafa") >= 1,
         },
-        { t: "Usá <b>Arreglar todo</b> y fijate que nadie quede apretado.", done: () => false },
+        { t: "Cada corral se prepara solo: fijate que nadie quede apretado.", done: () => false },
       ],
     },
     {
