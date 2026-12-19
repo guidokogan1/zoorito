@@ -1,4 +1,5 @@
 import { svgI } from "./icons.js";
+import { Button } from "./components.js";
 
 const escapeHtml = (value) =>
   String(value)
@@ -10,15 +11,16 @@ const escapeHtml = (value) =>
 
 const TONES = ["calm", "win", "warn"];
 
-function actionButton({ id, label, tone = "secondary", closes = false }) {
-  const toneClass = { primary: "go", danger: "danger", secondary: "", ghost: "ghost" }[tone] ?? "";
-  const classes = [toneClass, closes ? "dx" : ""].filter(Boolean).join(" ");
-  return `<button${id ? ` id="${escapeHtml(id)}"` : ""}${classes ? ` class="${classes}"` : ""}>${escapeHtml(label)}</button>`;
+function actionButton({ id, label, tone = "secondary", icon, iconOnly = false, closes = false }) {
+  const button = Button({ label, tone, icon, iconOnly });
+  if (id) button.id = id;
+  if (closes) button.classList.add("dx");
+  return button.outerHTML;
 }
 
 /**
  * @param {{title:string, kicker?:string, tone?:"calm"|"win"|"warn", body:string,
- * actions?:{id?:string,label:string,tone?:"primary"|"secondary"|"danger"|"ghost",closes?:boolean}[],
+ * actions?:{id?:string,label:string,tone?:"primary"|"secondary"|"danger"|"ghost",icon?:string,iconOnly?:boolean,closes?:boolean}[],
  * closable?:boolean, size?:"s"|"m"|"l"}} props
  */
 export function Dialog({ title, kicker = "", tone = "calm", body, actions = [], closable = true, size = "m" }) {

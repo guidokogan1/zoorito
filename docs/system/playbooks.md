@@ -70,7 +70,7 @@ ButtonGroup({ label: t("game.speed"), mode: "single", size: "compact",
 | `tone` | `calm` (default), `win` (honey header, centered), `warn` (tomato header). The tone only recolors the header |
 | `kicker` | One short line above the title (level name). Optional |
 | `body` | HTML string. Use plain `<p>` and the existing lists; no nested cards |
-| `actions` | Up to 3 buttons: `{id, label, tone: "primary|secondary|danger|ghost", closes}`. List the primary one last: it ends on the right on desktop and on top on phones |
+| `actions` | Up to 3 buttons: `{id, label, tone: "primary|secondary|danger|ghost", icon, iconOnly, closes}`. List the primary one last: it ends on the right on desktop and on top on phones |
 | `closable` | Adds the `x` button (`.x.dx`). Turn it off for result screens that must choose a path |
 | `size` | `s` 360, `m` 420, `l` 560 px (tokens `dialog-s/m/l`) |
 
@@ -87,7 +87,7 @@ showModal(Dialog({
 }))
 ```
 
-Wire handlers by `id` after `showModal`, and call `bindDlg()` so `.dx` buttons close. Migrated so far: Confirm, LevelWin, LevelFail. Legacy `.dlg` modals still render and are moved one by one.
+Wire handlers by `id` after `showModal`, and call `bindDlg()` so `.dx` buttons close. Migrated so far: Confirm, LevelWin, LevelFail. Legacy `.dlg` modals still render and are moved one by one. Actions render through `Button`, so they take `icon` and `iconOnly` like any button; an icon-only action shows its label as a tooltip with a mouse.
 
 ## 4. Icon, Sprite y Cost
 

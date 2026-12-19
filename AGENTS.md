@@ -4,7 +4,7 @@
 
 ## Run and check
 
-- Play: `python3 -m http.server 3000 --directory look-test --bind 127.0.0.1`, open `http://127.0.0.1:3000/` (`?demo` for a sample zoo, `?carta=escape` forces an event card, `system.html` for the component playground, `gen.html` for the animal lab).
+- Play: `python3 tools/serve.py` (port 3000, sends `Cache-Control: no-store`; plain `http.server` lets the browser keep stale ES modules and the game hangs on "Abriendo el zoo" after an edit), open `http://127.0.0.1:3000/` (`?demo` for a sample zoo, `?carta=escape` forces an event card, `system.html` for the component playground, `gen.html` for the animal lab).
 - Smoke: `node tools/smoke.cjs` with the server running. It needs `npm install --no-save --package-lock=false playwright`; if it says the browser executable is missing, run `npx playwright install chromium` (the cache holds older builds).
 - Unit: `node --test tools/*.test.mjs`.
 - Tokens: `node tools/tokens.mjs` regenerates `ui/tokens.css`; `--check` fails on drift, undefined `var(--x)` and hex/rgb in CSS.
