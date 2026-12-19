@@ -2,7 +2,7 @@ import { AUTHORED_SCALE, tilesFor, upscaleState } from "./scale.js";
 import { minAreaM2 } from "./animal-catalog.js";
 import { defaultGate, isValidGate } from "./pens.js";
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export const LEGACY_SPACE_TILES = Object.freeze({
   caballo: 5, burro: 4, alpaca: 4, ciervo: 5, zorro: 4, real: 8, lobo: 6, vaca: 5, oveja: 3, cerdo: 3, cabra: 3,
@@ -88,10 +88,31 @@ function toRealScale(save, context) {
   return { ...scaled, v: 3 };
 }
 
+function contentCells(save) {
+  const cells = [];
+  for (const e of save.encs || []) cells.push([e.c0 + e.w - 1, e.r0 + e.h - 1]);
+  for (const k of Object.keys(save.paths || {})) cells.push(k.split(",").map(Number));
+  for (const item of [...(save.objs || []), ...(save.deco || [])]) cells.push([item.c, item.r]);
+  return cells.filter(([c, r]) => Number.isInteger(c) && Number.isInteger(r) && !save.landCells?.[key(c, r)]);
+}
+
+export function fitPlot(save, context) {
+  const next = { ...save, v: 4 };
+  if (Number.isFinite(save.W) || !Number.isFinite(context?.W) || !Number.isFinite(context?.H)) return next;
+  let W = context.W, H = context.H;
+  for (const [c, r] of contentCells(save)) {
+    W = Math.max(W, c + 1);
+    H = Math.max(H, r + 1);
+  }
+  if (W > context.W || H > context.H) Object.assign(next, { W, H });
+  return next;
+}
+
 const migrations = {
   0: (save) => ({ ...save, v: 1 }),
   1: (save) => ({ ...save, cleaners: save.cleaners ?? save.keepers ?? 0, v: 2 }),
   2: toRealScale,
+  3: fitPlot,
 };
 
 export function migrateSave(save, context) {

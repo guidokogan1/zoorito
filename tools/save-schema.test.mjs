@@ -82,7 +82,7 @@ const realRatio = (save, pen) => {
 
 test("la escala real agranda el mapa y cada corral por tres de lado", () => {
   const migrated = migrateSave(legacyZoo());
-  assert.equal(migrated.v, 3);
+  assert.equal(migrated.v, SAVE_VERSION);
   assert.equal(migrated.W, 20 * AUTHORED_SCALE);
   assert.equal(migrated.H, 14 * AUTHORED_SCALE);
   assert.deepEqual(
@@ -133,4 +133,29 @@ test("un corral sin lugar para crecer se queda como está", () => {
 test("una partida nueva ya está en escala real y no se toca", () => {
   const fresh = { v: SAVE_VERSION, encs: [{ id: 1, c0: 0, r0: 0, w: 12, h: 9 }] };
   assert.deepEqual(migrateSave(fresh), fresh);
+});
+
+test("una partida de nivel guardada con el mapa viejo agranda el terreno hasta lo que tiene", () => {
+  const save = {
+    v: 3,
+    lv: 4,
+    encs: [{ id: 1, c0: 20, r0: 6, w: 12, h: 9 }],
+    paths: { "18,26": "arena" },
+    objs: [{ t: "agua", c: 20, r: 6 }],
+    deco: [{ t: "flores", c: 33, r: 2 }],
+    landCells: { "40,40": true },
+    anims: [],
+    terr: {},
+  };
+  const migrated = migrateSave(save, { W: 26, H: 18 });
+  assert.equal(migrated.v, SAVE_VERSION);
+  assert.equal(migrated.W, 34);
+  assert.equal(migrated.H, 27);
+  assert.deepEqual(migrated.encs, save.encs);
+});
+
+test("una partida que entra en el nivel nuevo no cambia de terreno", () => {
+  const migrated = migrateSave({ v: 3, lv: 1, encs: [{ id: 1, c0: 2, r0: 2, w: 10, h: 8 }], anims: [], terr: {} }, { W: 22, H: 16 });
+  assert.equal(migrated.W, undefined);
+  assert.equal(migrated.H, undefined);
 });

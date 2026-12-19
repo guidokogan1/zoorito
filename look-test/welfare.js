@@ -1,32 +1,52 @@
 import {TILE_M,TILE_M2,m2Of} from './scale.js';
 import {strings} from './content/strings.js';
+import {SP,GROUP_MIN,goodAreaM2,bestAreaM2} from './animal-catalog.js';
 const AREA=strings.area;
 // La misma escala se usa en la ficha, la economía y los objetivos.
 // Los umbrales son de juego: describen hábitats construibles, no estándares zoológicos.
-export const IDEALS={
- caballo:{kind:'run',nine:60,ten:84,extra:['pasto',432],label:'pista libre para galopar'},
- burro:{kind:'pasto',nine:216,ten:396,extra:['tierra',144],label:'pradera continua'},
- alpaca:{kind:'roca',nine:180,ten:324,extra:['pasto',288],label:'loma rocosa continua'},
- ciervo:{kind:'pasto',nine:288,ten:504,extra:['trees',2],label:'claro de pasto continuo'},
- zorro:{kind:'trees',nine:2,ten:4,extra:['roca',180],label:'cobertura de árboles'},
- real:{kind:'pasto',nine:360,ten:576,extra:['trees',3],label:'claro amplio y continuo'},
- lobo:{kind:'run',nine:48,ten:72,extra:['roca',252],label:'recorrido libre para la manada'},
- vaca:{kind:'pasto',nine:288,ten:540,extra:['trees',2],label:'pastizal continuo'},
- oveja:{kind:'pasto',nine:288,ten:468,extra:['trees',2],label:'pastizal continuo'},
- cerdo:{kind:'tierra',nine:252,ten:468,extra:['mud',24],label:'suelo continuo para hozar'},
- cabra:{kind:'roca',nine:180,ten:360,extra:['pasto',216],label:'rocas continuas para explorar'},
- camello:{kind:'arena',nine:360,ten:648,extra:['trees',1],label:'extensión de arena'},
- cebra:{kind:'run',nine:54,ten:78,extra:['pasto',432],label:'recorrido libre para correr'},
- mono:{kind:'roca',nine:180,ten:360,extra:['toys',2],label:'zona rocosa para explorar'},
- oso:{kind:'agua',nine:108,ten:252,extra:['trees',3],label:'laguna continua'},
- jirafa:{kind:'trees',nine:2,ten:4,extra:['pasto',360],label:'árboles dentro del corral'},
- rinoceronte:{kind:'tierra',nine:324,ten:612,extra:['mud',30],label:'suelo continuo para revolcarse'},
- hipopotamo:{kind:'agua',nine:216,ten:432,extra:['shore',48],label:'laguna continua'},
- leon:{kind:'roca',nine:180,ten:360,extra:['trees',2],label:'zona rocosa de observación'},
- tigre:{kind:'agua',nine:144,ten:288,extra:['trees',3],label:'laguna continua'},
- elefante:{kind:'agua',nine:180,ten:360,extra:['mud',48],label:'laguna para bañarse'},
- panda:{kind:'trees',nine:2,ten:4,extra:['pasto',432],label:'árboles dentro del corral'}
+const HABITAT={
+ caballo:['run','pista libre para galopar','pasto'],
+ burro:['pasto','pradera continua','tierra'],
+ alpaca:['roca','loma rocosa continua','pasto'],
+ ciervo:['pasto','claro de pasto continuo','trees',2],
+ zorro:['trees','cobertura de árboles','roca'],
+ real:['pasto','claro amplio y continuo','trees',3],
+ lobo:['run','recorrido libre para la manada','roca'],
+ vaca:['pasto','pastizal continuo','trees',2],
+ oveja:['pasto','pastizal continuo','trees',2],
+ cerdo:['tierra','suelo continuo para hozar','mud'],
+ cabra:['roca','rocas continuas para explorar','pasto'],
+ camello:['arena','extensión de arena','trees',1],
+ cebra:['run','recorrido libre para correr','pasto'],
+ mono:['roca','zona rocosa para explorar','toys',2],
+ oso:['pool','laguna continua','trees',3],
+ jirafa:['trees','árboles dentro del corral','pasto'],
+ rinoceronte:['tierra','suelo continuo para revolcarse','mud'],
+ hipopotamo:['agua','laguna continua','shore'],
+ leon:['roca','zona rocosa de observación','trees',2],
+ tigre:['pool','laguna continua','trees',3],
+ elefante:['pool','laguna para bañarse','mud'],
+ panda:['trees','árboles dentro del corral','pasto']
 };
+const tilesUp=m2=>Math.ceil(m2/TILE_M2-1e-9)*TILE_M2;
+const metersUp=m=>Math.ceil(m/TILE_M-1e-9)*TILE_M;
+const TREES=[2,4];
+function targets(kind,good,best){
+ if(kind==='trees')return TREES;
+ if(kind==='run')return [metersUp(1.2*Math.sqrt(good)),metersUp(1.5*Math.sqrt(best))];
+ if(kind==='pool')return [tilesUp(.15*good),tilesUp(.2*best)];
+ return [tilesUp(.5*good),tilesUp(.6*best)];
+}
+function extraTarget(kind,best,count){
+ if(count)return count;
+ if(kind==='shore'||kind==='mud')return metersUp(Math.sqrt(best));
+ return tilesUp(.3*best);
+}
+export const IDEALS=Object.fromEntries(Object.entries(HABITAT).map(([id,[kind,label,extra,count]])=>{
+ const n=GROUP_MIN[id]||1,good=goodAreaM2(id,n),best=bestAreaM2(id,n),[nine,ten]=targets(kind,good,best);
+ return [id,{kind:kind==='pool'?'agua':kind,nine,ten,extra:[extra,extraTarget(extra,best,count)],label}];
+}));
+if(Object.keys(IDEALS).length!==Object.keys(SP).length)throw new Error('Falta hábitat ideal');
 
 const around=[[1,0],[-1,0],[0,1],[0,-1]];
 const pos=(c,r)=>c+','+r;

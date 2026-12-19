@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {IDEALS,assessWelfare,largestPatch,runwayOf,idealUnit} from '../look-test/welfare.js';
-import {minAreaM2} from '../look-test/animal-catalog.js';
+import {minAreaM2,goodAreaM2,bestAreaM2,GROUP_MIN} from '../look-test/animal-catalog.js';
 import {TILE_M,TILE_M2} from '../look-test/scale.js';
 
 const horse=(w,h,options={})=>assessWelfare({
@@ -23,18 +23,33 @@ test('bienestar básico gana con 6 y un corral apenas por debajo de lo cómodo v
  assert.equal(horse(7,8,{critical:[{txt:'Sin agua'}]}).score,4);
 });
 
-test('el 10 del caballo exige largo y ancho, no solo superficie',()=>{
- assert.equal(horse(16,16).score,8);
- assert.equal(horse(30,2).score,9);
- assert.equal(horse(42,2).score,9);
- assert.equal(horse(42,3).score,10);
- assert.ok(horse(30,2).next.some(goal=>/\/84 m$/.test(goal.text)));
+test('el 9 y el 10 del caballo piden pista larga además de superficie',()=>{
+ assert.equal(horse(8,8).score,8);
+ assert.equal(horse(10,8).score,9);
+ assert.ok(horse(10,8).next.some(goal=>/\/26 m$/.test(goal.text)));
+ assert.equal(horse(12,12).score,9);
+ assert.equal(horse(13,6).score,10);
 });
 
 test('un obstáculo que corta los dos carriles impide galopar',()=>{
- const blocked=new Set(['21,0','21,1','21,2']);
- assert.equal(runwayOf({c0:0,r0:0,w:42,h:2},()=> 'pasto',(c,r)=>blocked.has(c+','+r)).value,21);
- assert.equal(horse(42,3,{blocked}).score,8);
+ const blocked=new Set(['10,0','10,1','10,2','10,3']);
+ assert.equal(runwayOf({c0:0,r0:0,w:20,h:4},()=> 'pasto',(c,r)=>blocked.has(c+','+r)).value,10);
+ assert.equal(horse(20,4).score,10);
+ assert.equal(horse(20,4,{blocked}).score,9);
+});
+
+test('los hábitats ideales entran en el corral excepcional y no son triviales',()=>{
+ for(const [species,goal] of Object.entries(IDEALS)){
+  const n=GROUP_MIN[species]||1,good=goodAreaM2(species,n),best=bestAreaM2(species,n);
+  if(['pasto','roca','tierra','arena','agua'].includes(goal.kind)){
+   assert.ok(goal.ten<=best,species);
+   assert.ok(goal.nine>=.15*good-TILE_M2,species);
+  }
+  if(goal.kind==='run'){
+   assert.ok(goal.nine>Math.sqrt(good),species);
+   assert.ok(goal.ten*2*TILE_M<=best,species);
+  }
+ }
 });
 
 test('la laguna requiere agua conectada y las metas están en unidades reales',()=>{

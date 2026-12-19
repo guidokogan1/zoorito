@@ -118,6 +118,8 @@ All migrated: Plata, Belleza, Avisos, Animales, Visitantes, Mis zoológicos, Tie
 
 **Corral sobre caminos.** `penPlan` (con `penSite`) deja dibujar un corral encima de un camino: sólo bloquean terreno ajeno, otro corral y decoración que no sea `where: 'any'`. La vista previa pinta en rojo los tramos que se quitan y en verde los que se agregan; al confirmar se quitan con su reintegro y, si algún tramo cortado dejaba de llegar al sendero exterior, `reconnect` lo rodea por el borde del corral. Si no hay por dónde, el corral no se puede poner (`cut`).
 
+**Agrandar, estirar y mover.** Las tres usan la misma regla que un corral nuevo: `sitePlan(c0, r0, w, h, corral)` ignora el propio corral, quita los caminos que pisa con reintegro y los rodea con `reconnect`. Al estirar o mover, el contorno y los tramos rojos y verdes se ven antes de soltar (`showFootprint`). Agrandar los muestra al pasar el mouse por el botón; en pantalla táctil, si pisa caminos, el primer toque los muestra y el segundo confirma. Agrandar cobra los m² agregados al mismo precio por casillero que estirar un borde (`growCost`). Todo pasa por `doAct`.
+
 **Corral en el lote.** Después de comprar, la barra ofrece "Poner un corral acá": un corral que llena el lote menos un casillero de margen, con la puerta del lado que pide menos camino nuevo (`lotPen`), y abre la ficha del corral. Comprar, el corral del lote y el corral sobre caminos pasan por `doAct`, así que Deshacer los revierte.
 
 ## 4. Icon, Sprite y Cost

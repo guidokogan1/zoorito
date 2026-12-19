@@ -8,7 +8,6 @@ export const CAMERA_SPAN_M = Object.freeze({ min: 15, max: 120 });
 export const m2Of = (tiles) => Math.round(tiles * TILE_M2);
 export const tilesFor = (m2) => Math.ceil(m2 / TILE_M2 - 1e-9);
 export const PEN_MAX_TILES = Math.floor(PEN_MAX_M2 / TILE_M2);
-export const perAuthoredTile = (price) => price / (AUTHORED_SCALE * AUTHORED_SCALE);
 
 const pos = (c, r) => c + "," + r;
 const parse = (k) => k.split(",").map(Number);
@@ -49,15 +48,4 @@ export function upscaleState(state, k = AUTHORED_SCALE) {
   if (Number.isFinite(state.H)) out.H = state.H * k;
   if (Number.isFinite(state.bought)) out.bought = state.bought * k * k;
   return out;
-}
-
-export function upscaleLevel(level, k = AUTHORED_SCALE) {
-  const scaled = { ...level, W: level.W * k, H: level.H * k };
-  if (level.land) scaled.land = { ...level.land, mw: level.land.mw * k, mh: level.land.mh * k };
-  const startScale = level.startScale ?? k;
-  if (level.start) scaled.start = (s) => {
-    level.start(s);
-    Object.assign(s, upscaleState(s, startScale));
-  };
-  return scaled;
 }

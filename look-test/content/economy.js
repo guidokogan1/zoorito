@@ -7,4 +7,11 @@ export function charge(state, price) {
   return "";
 }
 
-export const PEN_GROW_COST = 100;
+export const PEN_BASE_COST = 100;
+export const PEN_TILE_PRICE = 15 / 9;
+export const PEN_TILE_REFUND = 7 / 9;
+export const FLOOR_TILE_PRICE = 10 / 9;
+export const penCost = (tiles) => Math.round(PEN_BASE_COST + tiles * PEN_TILE_PRICE);
+export const growCost = (fromTiles, toTiles) => Math.round(Math.max(0, toTiles - fromTiles) * PEN_TILE_PRICE);
+export const fixMarkup = (lv) => (lv === "free" ? 2 : lv >= 10 ? 1.75 : 1.5);
+export const fixPrice = (hand, lv) => Math.max(Math.ceil((hand * fixMarkup(lv)) / 10) * 10, hand + 60);
