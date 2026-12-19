@@ -184,6 +184,10 @@ export function Tile({
   pulse,
   from,
   perUnit,
+  per = "",
+  perLabel = "",
+  count = 0,
+  countLabel = "",
   previewHtml,
   dotsHtml = "",
 }) {
@@ -216,15 +220,18 @@ export function Tile({
     ", " +
     (from ? "desde " : "") +
     text(price) +
+    (perLabel ? " " + text(perLabel) : "") +
     ". " +
+    (count ? text(countLabel) + ". " : "") +
     text(description) +
     '">' +
+    (count ? '<i class="zu-badge zu-tile-count" aria-hidden="true">' + Number(count) + "</i>" : "") +
     previewHtml +
     "<b>" +
     name +
     "</b>" +
     dotsHtml +
-    Price({ amount: price, from, perUnit }).outerHTML +
+    Price({ amount: price, from, perUnit, per }).outerHTML +
     "</button>"
   );
 }

@@ -24,6 +24,14 @@
     position: static;
   }
 
+  .zu-tile-count {
+    --bdg-size: var(--icon-m);
+    top: var(--space-1);
+    right: var(--space-1);
+    background: var(--good);
+    color: var(--ink);
+  }
+
   .zu-meter {
     --meter-color: var(--tx3);
     display: grid;

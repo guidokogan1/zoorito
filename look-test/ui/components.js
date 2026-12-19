@@ -95,8 +95,8 @@ function chart(values, label, kind) {
 export const Sparkline = ({ values, label }) => chart(values, label, "line");
 /** @param {Series} series */
 export const BarChart = ({ values, label }) => chart(values, label, "bars");
-/** @param {{amount:number,from?:boolean,perUnit?:boolean}} props */
-export function Price({ amount, from = false, perUnit = false }) {
+/** @param {{amount:number,from?:boolean,perUnit?:boolean,per?:string}} props */
+export function Price({ amount, from = false, perUnit = false, per = "" }) {
   const el = document.createElement("span");
   el.className = "pr zu-price";
   el.innerHTML = svgI("coin", 15);
@@ -108,6 +108,7 @@ export function Price({ amount, from = false, perUnit = false }) {
   if (from) small("desde");
   el.append(Math.floor(amount).toLocaleString("es-AR"));
   if (perUnit) small("c/u");
+  if (per) small(per);
   return el;
 }
 /**

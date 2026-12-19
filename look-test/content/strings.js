@@ -182,7 +182,17 @@ export const strings = {
     penOverPath: (n) =>
       "Corral nuevo. Se " + (n === 1 ? "quitó 1 tramo" : "quitaron " + n + " tramos") + " de camino.",
   },
+  shop: {
+    forPen: "Comprar para este corral",
+    forPenHint: "Cada toque suma uno a este corral.",
+    added: (art, name, n) => "Llegó " + art + " " + name + " · " + n + " en el corral.",
+    inPen: (n) => n + " en este corral",
+    quickPen: (design, area) => "Corral " + design + " de " + area + " acá",
+    quickHint: (area) => "Arrastrá sobre el pasto para dibujarlo. Un toque hace uno de " + area + ".",
+  },
   floor: {
+    per: "c/100 m²",
+    perLabel: "cada 100 m²",
     fill: (floor) => "Llenar de " + floor,
     filled: (floor, price) => "Corral lleno de " + floor + " por " + price + ".",
     emptyHint: "Todavía no hay animales. Llená el piso que les gusta y después traelos.",
