@@ -28,6 +28,8 @@
 | Prices, needs, levels, events, objects | `look-test/content/*.js` (`economy`, `care`, `levels`, `events`, `objects`, `rigs`) |
 | Escapes: species traits, routes, jump/climb, catch | `look-test/movement.js` (`MOVE` per species, set it for every new animal), `locomotion.js` (A* over tiles, pens and gates), `escape-run.js` (burst/rest, hop, climb, tap), `pens.js` (gates, fence runs) |
 | Welfare and happiness rules | `look-test/welfare.js`, `animal-catalog.js` (per species needs and flags) |
+| World scale, tile size, pen limits, camera span | `look-test/scale.js` (`TILE_M2` = 4 m² per tile; derive sizes from it). Species space in real m² lives in `animal-catalog.js` (`area`, `minAreaM2`, sources in `AREA_SOURCES`); levels in `content/levels.js` are still authored on the old grid and `upscaleLevel` multiplies them by `AUTHORED_SCALE` (3) until they are rewritten; a level with `startScale: 1` writes its start in real tiles |
+| Save versions and migrations | `look-test/save-schema.js` (`migrateSave`, v3 moves old saves to real scale and grows crowded pens), tests in `tools/save-schema.test.mjs` |
 | Mesh, colors and traits of a species | `look-test/species.js`, `sculpt.js`, `animals.js`; new animal: `docs/new-animal.md` |
 | World generation (vegetation, water, fences) | `look-test/habitat.js` |
 | Game loop, input, save | `look-test/index.html` (large; search by function name) |
