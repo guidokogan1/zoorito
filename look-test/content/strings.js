@@ -102,6 +102,12 @@ export const strings = {
     ticketRate: (amount) => "Recaudan " + amount + " por segundo.",
     fameUnlock: (level, species) => "Con fama " + level + " llegan " + species + ".",
   },
+  freeGoal: {
+    title: "Mi zoo",
+    empty: "Dibujá tu primer corral",
+    missing: (n) => (n === 1 ? "A 1 animal le falta algo" : "A " + n + " animales les falta algo"),
+    allHappy: "Todos están felices. Probá con otra especie",
+  },
   win: {
     title: "¡Superado!",
     next: "Siguiente nivel",
