@@ -3,6 +3,7 @@ export const TILE_M2 = TILE_M * TILE_M;
 export const AUTHORED_SCALE = 3;
 export const PEN_MIN_SIDE = 3;
 export const PEN_MAX_M2 = 2400;
+export const LARGE_PEN_M2 = 1000;
 export const CAMERA_SPAN_M = Object.freeze({ min: 15, max: 120 });
 
 export const m2Of = (tiles) => Math.round(tiles * TILE_M2);

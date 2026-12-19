@@ -28,8 +28,9 @@ function penIndex(pens) {
 }
 
 function isGateEdge(pen, gateOf, inside, outside) {
-  const gate = gateOf(pen);
-  return gate.inside[0] === inside[0] && gate.inside[1] === inside[1] && gate.outside[0] === outside[0] && gate.outside[1] === outside[1];
+  return [].concat(gateOf(pen)).some(
+    (gate) => gate.inside[0] === inside[0] && gate.inside[1] === inside[1] && gate.outside[0] === outside[0] && gate.outside[1] === outside[1],
+  );
 }
 
 function edgeCrossing({ from, to, byCell, gateOf, fenceHeightOf, move }) {

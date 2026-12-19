@@ -159,3 +159,11 @@ test("una partida que entra en el nivel nuevo no cambia de terreno", () => {
   assert.equal(migrated.W, undefined);
   assert.equal(migrated.H, undefined);
 });
+
+test("una partida actual conserva la segunda puerta tal cual, sin cambiar de versión", () => {
+  const pen = { id: 7, c0: 0, r0: 0, w: 16, h: 16, gate: { side: "S", i: 7 }, gate2: { side: "N", i: 3 } };
+  const loaded = migrateSave({ v: SAVE_VERSION, lv: "free", encs: [pen] });
+  assert.equal(loaded.v, SAVE_VERSION);
+  assert.deepEqual(loaded.encs[0].gate, pen.gate);
+  assert.deepEqual(loaded.encs[0].gate2, pen.gate2);
+});

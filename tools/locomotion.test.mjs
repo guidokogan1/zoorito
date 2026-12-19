@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { MOVE } from "../look-test/movement.js";
 import { SP } from "../look-test/animal-catalog.js";
 import { crossingKind, findRoute } from "../look-test/locomotion.js";
-import { gateCells, resolveGate } from "../look-test/pens.js";
+import { gateCells, penGates, resolveGate } from "../look-test/pens.js";
 
 const HEIGHT = { rustico: 1.55, clasico: 1.9, alto: 2.3 };
 const bounds = { c0: 0, r0: 0, c1: 14, r1: 12 };
@@ -124,4 +124,26 @@ test("el reparto sigue lo acordado: el cerdo camina, el mono entra a corrales, e
   );
   const count = (fence) => Object.values(MOVE).filter((m) => m.fence === fence).length;
   assert.deepEqual([count("jump"), count("climb"), count("walk")], [7, 5, 10]);
+});
+
+test("con la puerta tapada el cerdo sale por la segunda puerta", () => {
+  const twoGates = { ...penA, gate2: { side: "E", i: 1 } };
+  const route = findRoute(
+    world({
+      pens: [twoGates, penB],
+      isBlocked: blockGateExit,
+      gateOf: (pen) => penGates(pen).map((gate) => gateCells(pen, gate)),
+    }),
+  );
+  assert.ok(route);
+  const door = route.find((s) => s.kind === "gate");
+  assert.deepEqual([door.c, door.r], gateCells(twoGates, twoGates.gate2).outside);
+});
+
+test("una persona del equipo no salta ni trepa: solo cruza por la puerta", () => {
+  const keeper = { fence: "walk", swim: false, entersPens: false };
+  const route = findRoute(world({ move: keeper, start: [13, 11], goals: [gateCells(penA, penA.gate).outside] }));
+  assert.ok(route);
+  assert.ok(route.every((s) => !s.kind));
+  assert.equal(findRoute(world({ move: keeper, start: [4, 4], isBlocked: blockGateExit })), null);
 });

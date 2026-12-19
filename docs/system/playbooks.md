@@ -122,6 +122,16 @@ All migrated: Plata, Belleza, Avisos, Animales, Visitantes, Mis zoológicos, Tie
 
 **Corral en el lote.** Después de comprar, la barra ofrece "Poner un corral acá": un corral que llena el lote menos un casillero de margen, con la puerta del lado que pide menos camino nuevo (`lotPen`), y abre la ficha del corral. Comprar, el corral del lote y el corral sobre caminos pasan por `doAct`, así que Deshacer los revierte.
 
+## 3e. Puertas de corral
+
+**Modelo.** Cada corral tiene `gate` (`{side, i}`: lado N/E/S/W y casillero sobre ese lado) y, si es grande, puede tener `gate2`. Todo lo puro vive en `pens.js`: `penGates` lista las válidas, `fenceRuns` abre un hueco por puerta, `gateSlots(pen, canUse)` devuelve los bordes libres cuyo casillero de afuera cumple `canUse`, `fitSecondGate` acomoda la segunda al achicar o mover. Un corral nuevo no trae puerta: `syncGates` (en `rebuildFences`) se la pone mirando a un camino pegado o, si no hay, al camino más cercano (`defaultGate` con distancia). El cerco no se dibuja en ese casillero; la hoja es un `Group` propio (`gateMesh`) que gira sobre la bisagra hacia adentro.
+
+**Grande y precio.** `isLargePen`: desde `LARGE_PEN_M2` (1000 m², `scale.js`), el corral de jirafa, rinoceronte, oso o elefante. La segunda puerta cuesta `SECOND_GATE_PRICE` (50, `content/economy.js`) y se compra una sola vez por corral.
+
+**Mover puerta.** En el pie de la ficha, `IconButton` `puerta` (Mover la puerta) y, si `canAddGate`, `puertaMas` con su `Price`. Al tocarlo se cierra la ficha, la barra `.zu-land` dice qué hacer y el mapa marca con discos los bordes válidos: los que dan a un camino o a tierra libre que llega a uno (`gateReach`). La puerta elegida va en ámbar y la otra en verde; tocar la otra la elige. Tocar un disco mueve (o compra) dentro de `doAct`, así que Deshacer la vuelve. La ficha se reabre un instante después para que el toque no caiga sobre ella.
+
+**Quién la abre.** La gente del equipo camina por `findRoute` hasta el casillero de afuera, espera que la hoja se abra (`GATE_HOLD`), entra, trabaja, sale y la cierra. Una fuga deja abierta la puerta por la que salió el animal (`b.gateOut`) hasta que lo atrapan. Los visitantes sólo pisan caminos, así que nunca cruzan una puerta. La forma de la partida no cambió: `gate2` es un campo opcional y no hace falta migrar.
+
 ## 4. Icon, Sprite y Cost
 
 - `Icon({name, size, tone, decorative, label})` resuelve un ID con viewBox original, variantes, fuente y licencia. Normalizar los dos registros actuales `GI` e `ICON` sin perder proporciones ni créditos. Rechazar IDs inexistentes al validar. Un ícono decorativo se oculta del lector.

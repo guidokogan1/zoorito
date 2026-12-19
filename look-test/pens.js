@@ -1,3 +1,5 @@
+import { LARGE_PEN_M2, m2Of } from "./scale.js";
+
 export const SIDES = Object.freeze(["N", "E", "S", "W"]);
 
 export const sideLength = (pen, side) => (side === "N" || side === "S" ? pen.w : pen.h);
@@ -21,7 +23,7 @@ export function isValidGate(pen, gate) {
   );
 }
 
-export function defaultGate(pen, isPath) {
+export function defaultGate(pen, isPath, distance) {
   const candidates = [];
   for (const side of ["S", "E", "W", "N"]) {
     const length = sideLength(pen, side);
@@ -36,23 +38,71 @@ export function defaultGate(pen, isPath) {
     }
   }
   if (candidates.length) return candidates[0];
-  return { side: "S", i: Math.floor((pen.w - 1) / 2) };
+  const nearest = distance && closestGate(pen, distance);
+  return nearest || { side: "S", i: Math.floor((pen.w - 1) / 2) };
 }
 
-export function resolveGate(pen, isPath) {
-  return isValidGate(pen, pen.gate) ? pen.gate : defaultGate(pen, isPath);
+function closestGate(pen, distance) {
+  let best = null;
+  for (const side of ["S", "E", "W", "N"]) {
+    for (let i = 0; i < sideLength(pen, side); i++) {
+      const gate = { side, i };
+      const [c, r] = gateCells(pen, gate).outside;
+      const d = distance(c, r);
+      if (Number.isFinite(d) && (!best || d < best.d)) best = { gate, d };
+    }
+  }
+  return best && best.gate;
 }
 
-export function fenceRuns(pen, gate) {
+export function resolveGate(pen, isPath, distance) {
+  return isValidGate(pen, pen.gate) ? pen.gate : defaultGate(pen, isPath, distance);
+}
+
+const insideKey = (pen, gate) => gateCells(pen, gate).inside.join(",");
+
+export function penGates(pen) {
+  return [pen.gate, pen.gate2].filter((gate) => isValidGate(pen, gate));
+}
+
+export function gateSlots(pen, canUse) {
+  const taken = new Set(penGates(pen).map((gate) => insideKey(pen, gate)));
+  const slots = [];
+  for (const side of SIDES) {
+    for (let i = 0; i < sideLength(pen, side); i++) {
+      const gate = { side, i };
+      if (taken.has(insideKey(pen, gate))) continue;
+      const [c, r] = gateCells(pen, gate).outside;
+      if (canUse(c, r)) slots.push(gate);
+    }
+  }
+  return slots;
+}
+
+export const isLargePen = (pen) => m2Of(pen.w * pen.h) >= LARGE_PEN_M2;
+
+export const canAddGate = (pen) => isLargePen(pen) && !isValidGate(pen, pen.gate2);
+
+export function fitSecondGate(pen) {
+  const gate = pen.gate2;
+  if (!gate || !SIDES.includes(gate.side) || !Number.isInteger(gate.i)) return null;
+  const fitted = { side: gate.side, i: Math.max(0, Math.min(gate.i, sideLength(pen, gate.side) - 1)) };
+  if (!isValidGate(pen, pen.gate) || insideKey(pen, fitted) !== insideKey(pen, pen.gate)) return fitted;
+  return gateSlots({ ...pen, gate2: null }, () => true)[0] || null;
+}
+
+export function fenceRuns(pen, gates) {
+  const list = [].concat(gates || []);
   const runs = [];
   for (const side of SIDES) {
     const length = sideLength(pen, side);
-    if (gate && gate.side === side) {
-      if (gate.i > 0) runs.push({ side, from: 0, to: gate.i });
-      if (gate.i + 1 < length) runs.push({ side, from: gate.i + 1, to: length });
-    } else {
-      runs.push({ side, from: 0, to: length });
+    const cuts = list.filter((gate) => gate.side === side).map((gate) => gate.i).sort((a, b) => a - b);
+    let from = 0;
+    for (const i of cuts) {
+      if (i > from) runs.push({ side, from, to: i });
+      from = i + 1;
     }
+    if (from < length) runs.push({ side, from, to: length });
   }
   return runs;
 }

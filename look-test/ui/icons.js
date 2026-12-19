@@ -11,6 +11,10 @@ const ICON = {
     '<path d="M4 20l1-4.5L15.8 4.7a1.8 1.8 0 0 1 2.5 0l1 1a1.8 1.8 0 0 1 0 2.5L8.5 19z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.5 7l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
   agrandar:
     '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M4 4l6 6M20 4l-6 6M20 20l-6-6M4 20l6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  puerta:
+    '<path d="M4 4v16M20 4v16M20 8h-4M20 15h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M4 7l7 2.4v9L4 16z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>',
+  puertaMas:
+    '<path d="M4 4v16M15 11v9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M4 7l6.5 2.2v8.6L4 16z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M19 3v7M15.5 6.5h7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
   achicar:
     '<path d="M10 5v5H5M19 10h-5V5M14 19v-5h5M5 14h5v5M4 4l6 6M20 4l-6 6M20 20l-6-6M4 20l6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
   info:
