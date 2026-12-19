@@ -24,7 +24,7 @@
     box-shadow: 0 var(--btn-depth) 0 var(--btn-lip);
     margin-bottom: var(--btn-depth);
     cursor: pointer;
-    transition: transform var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out),
+    transition: translate var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out),
       background var(--motion-fast) var(--ease-out);
     -webkit-tap-highlight-color: transparent;
   }
@@ -66,12 +66,12 @@
   }
 
   :is(.zu-button, button:not([class], .zu-speed button), button.go, button.ghost, button.mini, button.danger, button.wide):enabled:active {
-    transform: translateY(var(--btn-press));
+    translate: 0 var(--btn-press);
     box-shadow: 0 calc(var(--btn-depth) - var(--btn-press)) 0 var(--btn-lip);
   }
 
   :is(.zu-button[data-tone="ghost"], button.ghost):enabled:active {
-    transform: none;
+    translate: none;
     box-shadow: inset 0 0 0 var(--btn-stroke) var(--ln2);
   }
 
@@ -83,7 +83,7 @@
   :is(.zu-button, button:not([class], .zu-speed button), button.go, button.ghost, button.mini, button.danger, button.wide):disabled {
     opacity: 0.5;
     cursor: not-allowed;
-    transform: none;
+    translate: none;
   }
 
   @media (hover: hover) {

@@ -156,6 +156,34 @@ async function main() {
     await click("[data-t=terreno]");
     await page.waitForSelector(".zu-lot-sign", { state: "attached" });
     assert.ok((await page.locator(".zu-lot-sign").count()) >= 10);
+    const pressShifts = await page.evaluate(() => {
+      const copyActive = (rules, owner) => {
+        for (let i = rules.length - 1; i >= 0; i--) {
+          const rule = rules[i];
+          if (rule instanceof CSSImportRule) copyActive(rule.styleSheet.cssRules, rule.styleSheet);
+          else if (rule instanceof CSSStyleRule) {
+            if (rule.selectorText.includes(":active")) owner.insertRule(rule.cssText.replaceAll(":active", "[data-pressed-probe]"), i + 1);
+          } else if (rule.cssRules) copyActive(rule.cssRules, rule);
+        }
+      };
+      for (const sheet of document.styleSheets) copyActive(sheet.cssRules, sheet);
+      const still = document.createElement("style");
+      still.textContent = "*{transition:none!important;animation-play-state:paused!important}";
+      document.head.append(still);
+      const shifts = [...document.querySelectorAll("button")]
+        .filter((button) => button.offsetParent)
+        .map((button) => {
+          const resting = button.getBoundingClientRect();
+          button.setAttribute("data-pressed-probe", "");
+          const pressed = button.getBoundingClientRect();
+          button.removeAttribute("data-pressed-probe");
+          return { name: button.getAttribute("aria-label") || button.textContent.trim(), dx: pressed.x - resting.x, dy: pressed.y - resting.y };
+        })
+        .filter(({ dx, dy }) => Math.abs(dx) > 2 || Math.abs(dy) > 6);
+      still.remove();
+      return shifts;
+    });
+    assert.deepEqual(pressShifts, [], "a pressed button stays in place");
     await page.evaluate(() => [...document.querySelectorAll(".zu-lot-sign")].find((s) => s.style.visibility !== "hidden").click());
     await click(".zu-land [data-tone=primary]");
     await page.waitForFunction(() => document.querySelector(".zu-land [data-tone=primary]")?.textContent.includes("corral"));
