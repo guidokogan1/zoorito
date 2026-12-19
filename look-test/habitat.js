@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { rng } from "./coats.js";
+import { AUTHORED_SCALE } from "./scale.js";
 
 const tau = Math.PI * 2;
 const r = rng(915);
@@ -1400,7 +1401,7 @@ export function dress(group, corrals, world) {
       }
     const placed = [];
     // En corrales chicos conservamos el suelo, flores y bordes, sin ocupar baldosas.
-    const room = Math.min(e.w, e.h) < 4 ? 0 : Math.floor(tiles.length / 16);
+    const room = Math.min(e.w, e.h) < 4 ? 0 : Math.floor(tiles.length / (16 * AUTHORED_SCALE));
     const blockable = Math.max(1, Math.floor(tiles.length / 4));
     let blocked = 0;
     const tileAt = (c, r) => tiles.find((t) => t.c === c && t.r === r);
@@ -1414,7 +1415,7 @@ export function dress(group, corrals, world) {
     };
     const apart = (cells) => placed.every((p) => p.cells.every((a) => cells.every((b) => Math.abs(a.c - b.c) + Math.abs(a.r - b.r) >= 2)));
     const wanted = sheet.landmarks.map((mark) =>
-      mark.corner ? Number(Math.min(e.w, e.h) >= 5) : Math.round(tiles.length / mark.per),
+      mark.corner ? Number(Math.min(e.w, e.h) >= 5 * AUTHORED_SCALE) : Math.round(tiles.length / (mark.per * AUTHORED_SCALE)),
     );
     const orders = sheet.landmarks.map((mark, kind) =>
       tiles

@@ -82,6 +82,37 @@ export const strings = {
     ticketRate: (amount) => "Recaudan " + amount + " por segundo.",
     fameUnlock: (level, species) => "Con fama " + level + " llegan " + species + ".",
   },
+  area: {
+    m2: (n) => Math.round(n).toLocaleString("es-AR") + " m²",
+    meters: (n) => Math.round(n).toLocaleString("es-AR") + " m",
+    minimum: (area) => "Mínimo " + area,
+    comfortable: "Espacio cómodo",
+    exceptional: "Espacio excepcional",
+    also: "Además, ",
+    units: {
+      run: "pista con dos carriles libres",
+      trees: "árboles dentro del corral",
+      toys: "juguetes",
+      shore: "orilla junto al agua",
+      mud: "tierra junto al agua",
+      patch: (kind) => "zona continua de " + kind,
+    },
+    crowded: (need, have, canGrow) =>
+      "Están apretados: necesitan " + need + " y hay " + have + "." +
+      (canGrow ? " Agrandá el corral o vendé un animal." : " Este corral no se agranda: vendé un animal."),
+    penSize: (w, h, area) => w + " × " + h + " · " + area,
+    tooSmall: (side) => "Hacelo de al menos " + side + " por " + side + ".",
+    tooBig: (area) => "Muy grande: el máximo es de " + area + ".",
+    tooBigShort: " · demasiado grande",
+    cardTitle: "Espacio",
+    cardMin: "Mínimo",
+    cardGood: "Cómodo",
+    cardBest: "Excepcional",
+    cardFor: (n, pl) => (n === 1 ? "Para 1." : "Para hasta " + n + " " + pl + "."),
+    cardExtra: (m2) => "Cada animal más suma " + m2 + ".",
+    cardHalf: (real, game) => "En zoológicos reales piden " + real + ". En Zoorito alcanza con " + game + ", la mitad.",
+    cardSource: "Fuente",
+  },
   tutorial: {
     careIntro:
       "Desde ahora la comida y el agua <b>se gastan</b> y los animales <b>ensucian</b>. Nadie lo hace solo: hay que contratar un cuidador y un limpiador.",

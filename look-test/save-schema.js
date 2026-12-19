@@ -1,11 +1,100 @@
-export const SAVE_VERSION = 2;
+import { AUTHORED_SCALE, tilesFor, upscaleState } from "./scale.js";
+import { minAreaM2 } from "./animal-catalog.js";
+import { defaultGate, isValidGate } from "./pens.js";
+
+export const SAVE_VERSION = 3;
+
+export const LEGACY_SPACE_TILES = Object.freeze({
+  caballo: 5, burro: 4, alpaca: 4, ciervo: 5, zorro: 4, real: 8, lobo: 6, vaca: 5, oveja: 3, cerdo: 3, cabra: 3,
+  camello: 7, cebra: 6, mono: 3, oso: 9, jirafa: 9, rinoceronte: 10, hipopotamo: 10, leon: 10, tigre: 10,
+  elefante: 14, panda: 7,
+});
+
+const key = (c, r) => c + "," + r;
+const SIDES = [
+  { dc: 1, dr: 0 },
+  { dc: 0, dr: 1 },
+  { dc: -1, dr: 0 },
+  { dc: 0, dr: -1 },
+];
+
+function countsIn(save, pen) {
+  const counts = {};
+  for (const a of save.anims || []) if (a.enc === pen.id && a.sp in LEGACY_SPACE_TILES) counts[a.sp] = (counts[a.sp] || 0) + 1;
+  return counts;
+}
+
+export function targetTiles(counts, legacyArea) {
+  const species = Object.entries(counts);
+  if (!species.length) return 0;
+  const legacyNeed = species.reduce((t, [sp, n]) => t + n * LEGACY_SPACE_TILES[sp], 0);
+  const ratio = Math.min(2, legacyArea / legacyNeed);
+  const need = species.reduce((t, [sp, n]) => t + tilesFor(minAreaM2(sp, n)), 0);
+  return Math.ceil(need * ratio - 1e-9);
+}
+
+function strip(pen, side) {
+  const cells = [];
+  if (side.dc === 1) for (let r = pen.r0; r < pen.r0 + pen.h; r++) cells.push([pen.c0 + pen.w, r, pen.c0 + pen.w - 1, r]);
+  if (side.dc === -1) for (let r = pen.r0; r < pen.r0 + pen.h; r++) cells.push([pen.c0 - 1, r, pen.c0, r]);
+  if (side.dr === 1) for (let c = pen.c0; c < pen.c0 + pen.w; c++) cells.push([c, pen.r0 + pen.h, c, pen.r0 + pen.h - 1]);
+  if (side.dr === -1) for (let c = pen.c0; c < pen.c0 + pen.w; c++) cells.push([c, pen.r0 - 1, c, pen.r0]);
+  return cells;
+}
+
+function growPen(save, pen, target, bounds) {
+  const owned = (c, r) => (c >= 0 && c < bounds.W && r >= 0 && r < bounds.H) || !!save.landCells?.[key(c, r)];
+  const taken = (c, r) =>
+    !!save.paths?.[key(c, r)] ||
+    (save.deco || []).some((d) => d.c === c && d.r === r) ||
+    (save.objs || []).some((o) => o.c === c && o.r === r) ||
+    save.encs.some((e) => e !== pen && c >= e.c0 && c < e.c0 + e.w && r >= e.r0 && r < e.r0 + e.h);
+  let grew = false;
+  let stuck = 0;
+  for (let i = 0; pen.w * pen.h < target && stuck < SIDES.length; i = (i + 1) % SIDES.length) {
+    const side = SIDES[i];
+    const cells = strip(pen, side);
+    if (!cells.every(([c, r]) => owned(c, r) && !taken(c, r))) {
+      stuck++;
+      continue;
+    }
+    stuck = 0;
+    grew = true;
+    for (const [c, r, fromC, fromR] of cells) {
+      const ground = save.terr[key(fromC, fromR)];
+      if (ground) save.terr[key(c, r)] = ground;
+    }
+    if (side.dc === -1) pen.c0--;
+    if (side.dr === -1) pen.r0--;
+    if (side.dc) pen.w++;
+    else pen.h++;
+  }
+  return grew;
+}
+
+function toRealScale(save, context) {
+  const legacyAreas = new Map((save.encs || []).map((e) => [e.id, e.w * e.h]));
+  const scaled = upscaleState(save, AUTHORED_SCALE);
+  const bounds = {
+    W: Number.isFinite(scaled.W) ? scaled.W : context?.W ?? Infinity,
+    H: Number.isFinite(scaled.H) ? scaled.H : context?.H ?? Infinity,
+  };
+  const isPath = (c, r) => !!scaled.paths[key(c, r)];
+  for (const pen of scaled.encs) {
+    const target = targetTiles(countsIn(scaled, pen), legacyAreas.get(pen.id));
+    const grew = pen.w * pen.h < target && growPen(scaled, pen, target, bounds);
+    if (grew || !isValidGate(pen, pen.gate)) pen.gate = defaultGate(pen, isPath);
+  }
+  return { ...scaled, v: 3 };
+}
 
 const migrations = {
   0: (save) => ({ ...save, v: 1 }),
   1: (save) => ({ ...save, cleaners: save.cleaners ?? save.keepers ?? 0, v: 2 }),
+  2: toRealScale,
 };
 
-export function migrateSave(save) {
+export function migrateSave(save, context) {
   if (!save || typeof save !== "object" || Array.isArray(save)) return null;
   let current = save;
   let version = Number.isInteger(current.v) ? current.v : 0;
@@ -13,7 +102,7 @@ export function migrateSave(save) {
   while (version < SAVE_VERSION) {
     const step = migrations[version];
     if (!step) return null;
-    current = step(current);
+    current = step(current, context);
     version = current.v;
   }
   return current;

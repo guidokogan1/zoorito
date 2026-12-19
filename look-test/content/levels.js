@@ -113,11 +113,11 @@ export function createLevels(ALL, game) {
       tools: ["p:pasto", "p:roca", "p:tierra", "o:agua", "o:comida", "o:sombra", "o:juguete", "borrar"],
       edit: true,
       news: "Agrandar corrales y dar sombra.",
+      startScale: 1,
       start: (S) => {
-        S.encs.push({ id: 1, c0: 3, r0: 3, w: 3, h: 3 });
-        ["pasto", "pasto", "roca", "pasto", "pasto", "pasto", "roca", "pasto", "roca"].forEach(
-          (t, i) => (S.terr[3 + (i % 3) + "," + (3 + Math.floor(i / 3))] = t),
-        );
+        S.encs.push({ id: 1, c0: 15, r0: 10, w: 4, h: 4 });
+        for (let c = 15; c < 19; c++)
+          for (let r = 10; r < 14; r++) S.terr[c + "," + r] = (c + r) % 3 === 0 ? "roca" : "pasto";
         for (let i = 0; i < 4; i++) S.anims.push({ id: ++S.nid, sp: "zorro", enc: 1 });
       },
       goals: [
@@ -137,7 +137,7 @@ export function createLevels(ALL, game) {
         {
           mobile: "Los zorros necesitan más espacio. Tocá el corral y elegí <b>Editar › Agrandar</b>.",
           t: "Hace calor y los zorros están <b>apretados</b>. Tocá el corral y elegí <b>Agrandar</b>.",
-          done: (S) => S.encs[0] && S.encs[0].w * S.encs[0].h >= 16,
+          done: (S) => S.encs[0] && S.encs[0].w * S.encs[0].h > 16,
         },
         {
           t: "Con este calor quieren <b>sombra</b>: poné sombrillas.",
@@ -226,13 +226,13 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "Los burros son de granja y los ciervos del bosque: cada uno va en su corral. Elegí <b>Corral</b> y dibujá uno de 3 por 3 arrastrando.",
+          t: "Los burros son de granja y los ciervos del bosque: cada uno va en su corral. Elegí <b>Corral</b> y dibujá uno arrastrando.",
           tool: "recinto",
           done: (S) => S.encs.length > 0,
         },
         { t: "Tocalo, <b>Animales</b>, y traé 2 burros.", done: (S) => game.count(S, "burro") >= 2 },
         {
-          t: "Ahora otro <b>corral</b> aparte, de 4 por 3, para los ciervos.",
+          t: "Ahora otro <b>corral</b> aparte para los ciervos.",
           tool: "recinto",
           done: (S) => S.encs.length > 1,
         },
