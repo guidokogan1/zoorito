@@ -100,7 +100,8 @@ async function main() {
     console.log("OK — corrales");
     await page.setViewportSize({ width: 810, height: 590 });
     await go("./");
-    await page.waitForSelector("#mGo");
+    await page.waitForSelector("#mNext1");
+    await click("#mNext1");
     await click("#mGo");
     const saves = () => page.evaluate(() => ({ ...localStorage }));
     await go("?demo");

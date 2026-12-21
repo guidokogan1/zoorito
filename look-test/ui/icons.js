@@ -1,3 +1,5 @@
+import { PH } from "./phosphor.js";
+
 const ICON = {
   reini:
     '<path d="M6.5 5.5v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M18.5 6.2v11.6a.8.8 0 0 1-1.2.7L9.6 12.7a.8.8 0 0 1 0-1.4l7.7-5.8a.8.8 0 0 1 1.2.7z" fill="currentColor"/>',
@@ -281,11 +283,13 @@ const GI = {
 for (const id of ["jirafa", "cebra", "hipopotamo"])
   ICON[id] = '<image href="sprites/' + id + '.webp" width="24" height="24"/>';
 
-export const iconNames = Object.freeze([...new Set([...Object.keys(ICON), ...Object.keys(GI)])].sort());
+export const iconNames = Object.freeze([...new Set([...Object.keys(ICON), ...Object.keys(GI), ...Object.keys(PH)])].sort());
 export { ICON };
 export function svgI(k, s = 24) {
-  if (!Object.hasOwn(ICON, k) && !Object.hasOwn(GI, k)) return "";
   const size = Number(s) || 24;
+  if (Object.hasOwn(PH, k))
+    return '<svg viewBox="0 0 256 256" width="' + size + '" height="' + size + '" fill="currentColor" aria-hidden="true" class="pi pi-' + k + '">' + PH[k] + "</svg>";
+  if (!Object.hasOwn(ICON, k) && !Object.hasOwn(GI, k)) return "";
   const large = Object.hasOwn(GI, k);
   const box = large ? 512 : 24;
   const cls = large ? ' class="gi gi-' + k + '"' : "";

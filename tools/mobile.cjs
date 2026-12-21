@@ -37,6 +37,7 @@ async function main() {
         touchPoints: x ? [{ x, y }] : [],
       });
     await page.goto(url.href);
+    await tap("#mNext1");
     await tap("#mGo");
     await tap("[data-mn=mas]");
     await tap("[data-mrow=gearB]");

@@ -1,4 +1,4 @@
-@layer legacy, v3;
+@layer legacy, v3, toy;
 @import url("game.css") layer(legacy);
 @import url("components.css") layer(legacy);
 @import url("../mobile.css") layer(legacy);
@@ -11,3 +11,4 @@
 @import url("map.css");
 @import url("land.css");
 @import url("win.css");
+@import url("toy.css") layer(toy);

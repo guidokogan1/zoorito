@@ -1,7 +1,7 @@
 // Plantillas del juego. Los campos de texto se escapan en este límite.
 // Los argumentos terminados en Html pertenecen al compositor, nunca a campos editables.
 import { ICON, svgI } from "./icons.js";
-import { Price } from "./components.js";
+import { Price, Button } from "./components.js";
 import { Dialog } from "./dialog.js";
 export { Dialog, DialogSection, DialogStat, DialogList } from "./dialog.js";
 export { Badge, Meter, Banner, Chip, paintMeters } from "./primitives.js";
@@ -39,9 +39,9 @@ export function Objective({ title = "", goal = "", progress = 0, stars = 0 } = {
 export function Navigation({ active = "", animals = true } = {}) {
   return [
     ["build", svgI("recinto", 26), "Construir"],
-    ["anim", svgI("caballo", 26), "Animales"],
+    ["anim", svgI("pata", 26), "Animales"],
     ["zoo", svgI("feliz", 26), "Resumen"],
-    ["mas", DOTS, "Más"],
+    ["mas", svgI("dots", 26), "Más"],
   ]
     .map(
       ([k, ic, n]) =>
@@ -310,8 +310,6 @@ export const faceSvg = (m, badge) => {
     "</svg>"
   );
 };
-const DOTS =
-  '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="5" cy="12" r="2.4" fill="currentColor"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><circle cx="19" cy="12" r="2.4" fill="currentColor"/></svg>';
 export const starSvg = (on, sz) => svgI(on ? "star" : "stare", sz);
 
 const levelKicker = ({ level, hard }) => `Nivel ${level}${hard ? " · " + hardLabel(hard) : ""}`;
@@ -329,7 +327,27 @@ function goalList(goals, intro = false, past = false) {
     "</ul>"
   );
 }
-export function LevelIntro({ free = false, title, level, hard, detail, goals = [], tools = [] }) {
+const GOAL_ICON = [
+  [/hora|\d\s?h\b|seguid/i, "clock"],
+  [/feli|animal/i, "pata"],
+  [/recaud|juntá|ganá|plata/i, "coin"],
+  [/gastá/i, "precio"],
+  [/visit|gente/i, "gente"],
+  [/bell/i, "deco"],
+];
+const goalIcon = (label) => (GOAL_ICON.find(([re]) => re.test(label)) || [null, "star"])[1];
+const goalSplit = (label) => {
+  const match = String(label).match(/^(\D*?)([\d.,]+\s?h?)\s+(.*)$/);
+  if (!match) return { big: "", small: label };
+  const lead = /hasta|menos|más de/i.test(match[1]) ? match[1].trim() + " · " : "";
+  return { big: match[2], small: lead + match[3] };
+};
+const introButton = (id, props) => {
+  const button = Button(props);
+  button.id = id;
+  return button.outerHTML;
+};
+export function LevelIntro({ free = false, title, level, hard, detail, goals = [], tools = [], cast = [] }) {
   if (free)
     return Dialog({
       kicker: "Modo libre",
@@ -338,19 +356,29 @@ export function LevelIntro({ free = false, title, level, hard, detail, goals = [
       body: '<p class="lead">Terreno grande, todo desbloqueado y sin objetivo.</p>' + Banner({ text: "Se guarda solo. En Mis zoológicos podés crear otra partida.", icon: "check" }),
       actions: [{ id: "mGo", label: "Empezar", tone: "primary" }],
     });
+  const pips = (step) => `<span class="zu-pips" aria-hidden="true"><i${step === 1 ? ' class="on"' : ""}></i><i${step === 2 ? ' class="on"' : ""}></i></span>`;
+  const actors = cast
+    .slice(0, 3)
+    .map((name, i) => `<img class="zu-actor a${i}" src="sprites/${text(name)}.webp" alt="">`)
+    .join("");
   const unlocked = tools.length
-    ? '<h4 class="h">Nuevo en este nivel</h4><div class="newt">' +
-      tools.map(({ icon, label }) => "<span>" + svgI(icon, 22) + text(label) + "</span>").join("") +
+    ? '<div class="zu-intro-new"><small>Nuevo</small>' +
+      tools.map(({ icon, label }) => `<span>${svgI(icon, 20)}${text(label)}</span>`).join("") +
       "</div>"
     : "";
-  return Dialog({
-    tone: hard ? "warn" : "calm",
-    kicker: levelKicker({ level, hard }),
-    title,
-    closable: false,
-    body: `<p class="lead">${text(detail)}</p>${goalList(goals, true)}${unlocked}`,
-    actions: [{ id: "mGo", label: "Jugar", tone: "primary" }],
-  });
+  const rows = goals
+    .map(({ label }, i) => {
+      const { big, small } = goalSplit(label);
+      return `<li class="${i ? "extra" : "main"}"><span class="gi" data-i="${goalIcon(label)}">${svgI(goalIcon(label), 30)}</span><span class="gt">${big ? `<b>${text(big)}</b>` : ""}<small>${text(big ? small : label)}</small></span><span class="gs" aria-label="${i ? "Estrella extra" : "Objetivo del nivel"}">${starSvg(!i, 26)}</span></li>`;
+    })
+    .join("");
+  return `<div class="zu-dialog zu-intro" data-tone="${hard ? "warn" : "calm"}" data-size="m" data-step="1">
+<div class="zu-intro-stage"><i class="cloud c1"></i><i class="cloud c2"></i><div class="zu-cast">${actors}</div><span class="zu-intro-badge">${hard ? svgI("corona", 20) : ""}Nivel ${text(level)}</span></div>
+<section class="zu-intro-step s1">${hard ? `<small class="zu-intro-kicker">${text(hardLabel(hard))}</small>` : ""}<h2>${text(title)}</h2><p>${text(detail)}</p>
+<footer>${pips(1)}${introButton("mNext1", { label: "Siguiente", icon: "flechaDer", tone: "primary" })}</footer></section>
+<section class="zu-intro-step s2"><h2>Para ganar</h2><ul class="zu-intro-goals">${rows}</ul>${unlocked}
+<footer>${pips(2)}${introButton("mBack1", { label: "Volver", icon: "back", iconOnly: true })}${introButton("mGo", { label: "Jugar", icon: "jugar", tone: "primary" })}</footer></section>
+</div>`;
 }
 function results(goals) {
   const count = goals.filter((g) => g.done).length;
