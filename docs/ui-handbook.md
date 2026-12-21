@@ -134,7 +134,7 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Chequeo:** en las capturas `cat-*`, el zoo sigue visible por encima de la tira.
 
 **R21. En el celular, la barra de abajo de la partida tiene cuatro pestañas con ícono y texto: Construir, Animales, Zoo y Más.**
-- **Construir:** más grande, al centro.
+- **Construir:** la primera, más ancha y en verde (Guido, 21/12: "Construir primera").
 - **Más (los tres puntos):** junta Resumen, Avisos, Equipo y Ajustes.
 - **Estado:** Guido, 21/12. Eligió "Construir, Animales, Zoo, Más".
 - **Chequeo:** el detector sobre `play` a 390.
@@ -261,7 +261,7 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Deshacer, las categorías y Quitar van separados por dos rayitas.** Deshacer sin nada para deshacer queda apagado en la compu y desaparece en el celu.
 - **Entra entera de 761 a 1440 sin cortar nombres:** el aire entre botones se achica con el ancho de la pantalla (`clamp` sobre el relleno), nunca el texto.
 - **Celu** (R21): la misma barra pasa a grilla de cuatro y se abre con la pestaña Construir. Abajo, cuatro pestañas con ícono y texto: Construir (verde, la más ancha, hundida cuando está abierta), Animales, Zoo y Más. "Resumen" pasó a llamarse "Zoo". El globito de avisos sigue en Más.
-- **Orden de las pestañas:** quedó el de la elección de Guido (Construir, Animales, Zoo, Más), con Construir más ancha y en verde. "Al centro" no entra en cuatro pestañas sin mover el orden; queda para que Guido lo confirme.
+- **Orden de las pestañas:** Construir, Animales, Zoo, Más, con Construir primera, más ancha y en verde (Guido, 21/12: "Construir primera").
 - **Sin carteles en la barra:** con el nombre a la vista, el cartel viejo que aparecía al pasar el mouse sobre las categorías sobra y se borró (R8). Lo de "te devuelven la mitad" sigue en la ayuda de Quitar al elegirlo.
 - **Se borró:** `.tb`, `.tool`, `.tcat`, `.sep` de la barra, `.mnav`, `Navigation` de `game.js` y la página "Barra inferior" de la galería. Ahora hay una página "Barra de construir" en Pantallas, con la versión de celu.
 - **Chequeo:** sin nombres cortados a 761, 800, 900, 1024, 1440, 390 y 360; todo lo tocable mide 44 o más (64 en la compu, 56 en el celu). Capturas `construir-*` en `docs/ui-fase4/`.
