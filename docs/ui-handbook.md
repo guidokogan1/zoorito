@@ -241,7 +241,7 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 ## Cómo se aplica (fase 4.1, barra de arriba, 21/12)
 
 - **Tres paneles** (R18): "Nivel N" con el nombre, las estrellas, la meta en curso y su avance; "Plata" con la caja y lo que entra por segundo (en rojo si se pierde); "Felicidad" con "3 de 4 felices" y una cara que pasa de verde a dorado a rojo. En modo libre la pestaña dice "Mi zoo" y no hay estrellas.
-- **Visitantes y belleza salen de la barra.** Están en Resumen del zoo: en el celu es la pestaña Resumen de abajo; en la compu es una fila nueva en el menú.
+- **Visitantes y belleza salen de la barra.** Están en Resumen del zoo: en el celu es la pestaña Zoo de abajo; en la compu es una fila nueva en el menú.
 - **Un solo botón de menú** (`more`, redondo) reemplaza a Mapa, Reiniciar y Avisos. Lleva el globito rojo con los avisos pendientes. En el celu se esconde y el globito pasa a la pestaña Más.
 - **El reloj es un panel con pestaña "Día N"** y adentro la hora y las velocidades del kit (pausa, 1×, 3×). La elegida es dorada.
 - **Orden en la compu** (Guido, 21/12): a la izquierda el menú, el nivel y el día; a la derecha plata y felicidad.
@@ -252,3 +252,16 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Se borró la barra vieja:** `.bar`, `.res`, `.quest`, `.clk`, `.seg`, el `SpeedControl` de `components.js` y las páginas Recursos y Objetivo de la galería. Ahora hay una página "Barra de arriba" en Pantallas.
 - **Pantallas en `ui/screen/`:** cada pantalla del juego se arma con el kit y pasa el mismo ds-check estricto que el kit.
 - **Chequeo:** sin textos cortados a 1440, 822, 390 y 360, también con "Nivel 12 · 10/12" y $12.345; todo lo tocable mide 44; ningún dato necesita pasar el mouse. Capturas en `docs/ui-fase4/`.
+
+## Cómo se aplica (fase 4.2, barra de construir, 21/12)
+
+- **Una fila crema abajo al centro con botones de 64** (R19): ícono arriba y nombre abajo en todos, también Deshacer y Quitar. No queda ningún botón de sólo ícono.
+- **Un solo color para todas las categorías.** Antes cada una tenía el suyo (naranja, verde, celeste, rosa…), y eso choca con R14: el color dice qué hace el botón, no a qué categoría pertenece. Ahora los íconos van en tinta y el nombre los distingue.
+- **La categoría abierta va en dorado**, igual que la velocidad elegida: dorado quiere decir "esto está prendido". La que pide la guía salta.
+- **Deshacer, las categorías y Quitar van separados por dos rayitas.** Deshacer sin nada para deshacer queda apagado en la compu y desaparece en el celu.
+- **Entra entera de 761 a 1440 sin cortar nombres:** el aire entre botones se achica con el ancho de la pantalla (`clamp` sobre el relleno), nunca el texto.
+- **Celu** (R21): la misma barra pasa a grilla de cuatro y se abre con la pestaña Construir. Abajo, cuatro pestañas con ícono y texto: Construir (verde, la más ancha, hundida cuando está abierta), Animales, Zoo y Más. "Resumen" pasó a llamarse "Zoo". El globito de avisos sigue en Más.
+- **Orden de las pestañas:** quedó el de la elección de Guido (Construir, Animales, Zoo, Más), con Construir más ancha y en verde. "Al centro" no entra en cuatro pestañas sin mover el orden; queda para que Guido lo confirme.
+- **Sin carteles en la barra:** con el nombre a la vista, el cartel viejo que aparecía al pasar el mouse sobre las categorías sobra y se borró (R8). Lo de "te devuelven la mitad" sigue en la ayuda de Quitar al elegirlo.
+- **Se borró:** `.tb`, `.tool`, `.tcat`, `.sep` de la barra, `.mnav`, `Navigation` de `game.js` y la página "Barra inferior" de la galería. Ahora hay una página "Barra de construir" en Pantallas, con la versión de celu.
+- **Chequeo:** sin nombres cortados a 761, 800, 900, 1024, 1440, 390 y 360; todo lo tocable mide 44 o más (64 en la compu, 56 en el celu). Capturas `construir-*` en `docs/ui-fase4/`.

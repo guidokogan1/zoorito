@@ -178,8 +178,8 @@ function audit(iconOnlyOk) {
     for (const tab of CAT_TABS) {
       const ok = await page.evaluate((name) => {
         const nav = document.querySelector('[data-mn="build"]');
-        if (nav && nav.offsetParent && !document.querySelector(".tcat[data-t]")?.offsetParent) nav.click();
-        const tool = document.querySelector('.tcat[data-t="' + name + '"]');
+        if (nav && nav.offsetParent && !document.querySelector(".zk-tool[data-t]")?.offsetParent) nav.click();
+        const tool = document.querySelector('.zk-tool[data-t="' + name + '"]');
         if (!tool) return false;
         tool.click();
         return true;

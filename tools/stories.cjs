@@ -196,11 +196,6 @@ async function verify() {
               case "aviso":
                 check(q("#toast").textContent === props.detail, "mensaje");
                 break;
-              case "navegar":
-                check(q("[data-mn=anim]").disabled === !props.animals, "bloqueo");
-                q("[data-mn=build]").click();
-                check(q("[data-mn=build]").ariaPressed === "true", "construir");
-                break;
               case "menu":
                 check(
                   q("h2").textContent === (props.section === "more" ? "Más" : "Resumen del zoo"),

@@ -122,18 +122,6 @@ define(
 );
 group = "Navegación";
 define(
-  "navegar",
-  "Barra inferior",
-  "map",
-  { active: { none: "Ninguna", build: "Construir", anim: "Animales" }, animals: true },
-  "Acciones de construcción y gestión al alcance del pulgar.",
-  [
-    ["reposo", "Inicial", "Elegí una acción y observá la selección."],
-    ["construir", "Construcción", "La categoría activa se distingue del resto.", { active: "build" }],
-    ["bloqueo", "Sin animales", "El acceso bloqueado ignora los toques.", { animals: false }],
-  ],
-);
-define(
   "menu",
   "Menú de acciones",
   "gear",

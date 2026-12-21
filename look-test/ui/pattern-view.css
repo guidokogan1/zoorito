@@ -42,28 +42,6 @@
   max-height: none;
   overflow: visible;
 }
-.example-game .mnav {
-  display: flex;
-  background: var(--bgs);
-  border-radius: var(--r);
-  padding: 4px;
-}
-.example-game .mnav button {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-  min-height: 54px;
-  gap: 4px;
-  border: none;
-  padding: 4px 0;
-  font-size: clamp(10px, 2vw, 12px);
-  background: transparent;
-}
-.example-game .mnav button[aria-pressed="true"] {
-  background: var(--hi);
-  color: var(--acc);
-}
 .example-game .mlist {
   display: grid;
   gap: 4px;

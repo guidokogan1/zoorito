@@ -137,3 +137,23 @@ test("La cara de felicidad sigue la proporción de animales felices", async () =
   assert.equal(moodFor(2, 4), "ok");
   assert.equal(moodFor(1, 4), "bad");
 });
+
+test("BuildBar pone nombre a cada botón y marca la categoría abierta", async () => {
+  const { BuildBar } = await import("../look-test/ui/screen/build-bar.js");
+  const html = BuildBar({ tabs: [["corral", "Corrales", "recinto"], ["deco", "Decoración", "deco"]], active: "deco", pulse: "corral", canUndo: false, canErase: true });
+  assert.equal((html.match(/class="zk-tool"/g) || []).length, 4);
+  assert.equal((html.match(/zk-tool-label/g) || []).length, 4);
+  assert.match(html, /data-t="deco" aria-pressed="true"/);
+  assert.match(html, /data-t="corral" aria-pressed="false" data-pulse/);
+  assert.match(html, /id="undo" disabled/);
+  assert.match(html, /id="eraseB"/);
+  assert.doesNotMatch(BuildBar({ tabs: [], canErase: false }), /eraseB/);
+});
+
+test("BottomNav trae Construir, Animales, Zoo y Más con texto", async () => {
+  const { BottomNav } = await import("../look-test/ui/screen/build-bar.js");
+  const html = BottomNav({ active: "build", animals: false });
+  assert.deepEqual([...html.matchAll(/zk-nav-label">([^<]+)/g)].map((m) => m[1]), ["Construir", "Animales", "Zoo", "Más"]);
+  assert.match(html, /data-mn="build" aria-pressed="true"/);
+  assert.match(html, /data-mn="anim" aria-pressed="false" disabled/);
+});

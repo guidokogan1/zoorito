@@ -42,38 +42,19 @@
     padding: 0 var(--right) var(--edge) var(--left);
     gap: 6px; grid-template-columns: minmax(0,1fr);
   }
-  .mnav,.row,.coach,#sub.cat,.sheet {
+  .row,.coach,#sub.cat,.sheet {
     width: 100% !important; max-width: 540px; min-width: 0;
   }
-  .mnav,.tb,.panel,.tray:has(.placing) {
+  .panel,.tray:has(.placing) {
     background: var(--bgs); border: 1px solid var(--ln2);
     border-radius: var(--sheet-radius); box-shadow: var(--sh);
   }
-  .mnav,.tray .tb {
-    display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 3px; padding: 4px;
-  }
-  .mnav button,.tray .tool {
-    position: relative; display: flex; flex-direction: column; align-items: center;
-    justify-content: center; gap: 3px; min-height: 50px; min-width: 0; border: 0;
-    background: transparent; color: var(--tx2); font: 600 12px/1.15 var(--ui);
-    box-shadow: none; border-radius: 13px; padding: 0;
-  }
-  .mnav button svg,.tool svg { width: 23px; height: 23px; }
-  .mnav button[aria-pressed=true],.mnav button:active,.tray .tool:active { background: var(--hi); color: var(--tx); }
-  .tool span { display: block; }
-  .tray .tool.pulse { animation: none; background: var(--amber-304-a13); color: var(--acc); }
-  body:has(.deckB.ready) .mnav [data-mn=mas]::after {
-    content: ''; position: absolute; top: 6px; left: calc(50% + 8px);
-    width: 10px; height: 10px; border-radius: 50%; background: var(--acc); border: 2px solid var(--bgs);
-  }
   .br,.bl,.deckB { display: none!important; }
-  .row,.tray .tb .sep,.tray [data-t=animales] { display: none; }
-  .tray .tb #undo { order: 99; }
-  .tray .tb #undo:disabled { display: none; }
+  .row,.tray [data-t=animales] { display: none; }
   .row { grid-template-columns: minmax(0,1fr); }
   .row>.tray { grid-column: 1; width: 100%; min-width: 0; }
   body.mbuild .row,.dock:has(.placing) .row,.dock:has(.pen-bar) .row { display: grid; }
-  .dock:has(.panel.open) .mnav,.dock:has(.placing) .mnav,.dock:has(.pen-bar) .mnav,body .dock:has(.panel.open) .row { display: none; }
+  body .dock:has(.panel.open) .row { display: none; }
   .tray:has(.pen-bar) { width: 100%; }
   .pen-bar { width: 100%;justify-content: space-between; }
   .pen-bar button { min-height: var(--tap); }
@@ -211,7 +192,6 @@
     .hh .tot small { display: none; }
     .hh .ib.tix { padding: 0 5px; }
     .hh .tot { padding: 0 4px; }
-    .tray .tool { font-size: 11px; }
     .tray .placing>svg { display: none; }
     .hf .zoo { font-size: .75em; }
   }

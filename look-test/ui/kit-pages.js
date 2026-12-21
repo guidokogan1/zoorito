@@ -20,11 +20,23 @@ import {
   SpeedControl,
 } from "./kit/index.js";
 import { TopBar, moodFor } from "./screen/top-bar.js";
+import { BuildBar, BottomNav } from "./screen/build-bar.js";
 
 const story = (key, title, expect, props = {}) => ({ key, title, expect, props });
 const roles = { primary: "Primario", secondary: "Secundario", danger: "Peligro", reward: "Premio", neutral: "Neutro", surface: "Superficie", ghost: "Fantasma" };
 const sizes = { m: "M · 44", l: "L · 56", s: "S · 36" };
 const kinds = Object.fromEntries(Object.entries(ICON_ONLY).map(([kind, { label }]) => [kind, label]));
+const BUILD_TABS = [
+  ["corral", "Corrales", "recinto"],
+  ["piso", "Piso", "piso"],
+  ["cuidado", "Cuidado", "cuidar"],
+  ["animales", "Animales", "pata"],
+  ["caminos", "Caminos", "camino"],
+  ["servicios", "Servicios", "puesto"],
+  ["deco", "Decoración", "deco"],
+  ["terreno", "Terreno", "tierras"],
+];
+const buildTabs = { none: "Ninguna", ...Object.fromEntries(BUILD_TABS.map(([kind, label]) => [kind, label])) };
 const tones = { reward: "Plata", danger: "Felicidad", secondary: "Visitantes", primary: "Comida" };
 const toneIcons = { reward: "coin", danger: "heart", secondary: "gente", primary: "comida" };
 
@@ -37,6 +49,15 @@ export const kitPages = {
     fields: { level: 1, cash: 1000, income: 12, happy: 3, animals: 4, free: false, mini: false },
     guide: "TopBar() arma tres paneles con pestaña y el reloj. Si no entra en una fila, o en el celu, pasa a la versión chica (data-fit=mini). El juego sólo cambia textos por id: qtab, qh, qs, qt, qp, money, inc, hap, hapFace, day, clk. Visitantes y belleza están en Resumen del zoo.",
     check: "Nada se parte en dos líneas a 390. Todo lo tocable mide 44. Nada necesita pasar el mouse para entenderse.",
+  },
+  "pantalla-construir": {
+    group: "Pantallas",
+    title: "Barra de construir",
+    icon: "recinto",
+    desc: "Las categorías para construir y, en el celu, las cuatro pestañas de abajo.",
+    fields: { active: buildTabs, undo: true, erase: true, pulse: false, phone: false },
+    guide: "BuildBar({ tabs, active, pulse, canUndo, canErase }) arma la fila de botones de 64 con ícono y nombre. En el celu la misma barra pasa a grilla de cuatro y se abre con Construir, la pestaña verde de BottomNav(). El juego escucha data-t, #undo y #eraseB.",
+    check: "Ningún botón de sólo ícono. Ningún nombre cortado a 1024 ni en la grilla de 390. Lo elegido va en dorado, como la velocidad.",
   },
   "kit-boton": {
     group: "Kit",
@@ -159,6 +180,13 @@ export const kitStories = {
     story("libre", "Modo libre", "La pestaña dice Mi zoo y no hay estrellas.", { free: true }),
     story("celu", "Celular", "Una sola fila: nivel y avance, plata, felices y pausa con 1× o 3×.", { mini: true }),
   ],
+  "pantalla-construir": [
+    story("compu", "En la compu", "Nada abierto: una fila con ícono y nombre."),
+    story("abierto", "Categoría abierta", "Corrales en dorado mientras el catálogo está abierto.", { active: "corral" }),
+    story("pista", "Con pista", "El botón que pide la guía salta.", { pulse: true }),
+    story("inicio", "Sin nada para deshacer", "Deshacer queda apagado.", { undo: false }),
+    story("celu", "Celular", "Grilla de cuatro sobre las pestañas; Construir abierta.", { phone: true }),
+  ],
   "kit-boton": [
     story("primario", "Primario", "Verde, la acción que avanza."),
     story("premio", "Premio grande", "Dorado y alto, para cobrar.", { label: "Reclamar", icon: "gift", role: "reward", size: "l" }),
@@ -222,7 +250,7 @@ export const kitStories = {
   ],
 };
 
-export const kitLabels = { level: "Nivel", mini: "Versión chica", cash: "Plata", income: "Por segundo", happy: "Felices", animals: "Animales", free: "Modo libre", ribbon: "Cinta", actions: "Botones", state: "Estado", name: "Nombre", target: "Objetivo", point: "Flecha", title: "Título", role: "Rol", kind: "Acción", tone: "Recurso", value: "Valor", plus: "Botón +", count: "Ganadas", max: "Total", text: "Texto", active: "Elegida" };
+export const kitLabels = { level: "Nivel", mini: "Versión chica", cash: "Plata", income: "Por segundo", happy: "Felices", animals: "Animales", free: "Modo libre", ribbon: "Cinta", actions: "Botones", state: "Estado", name: "Nombre", target: "Objetivo", point: "Flecha", title: "Título", role: "Rol", kind: "Acción", tone: "Recurso", value: "Valor", plus: "Botón +", count: "Ganadas", max: "Total", text: "Texto", active: "Elegida", undo: "Con algo para deshacer", erase: "Quitar", pulse: "Con pista", phone: "Celular" };
 
 export function kitView({ id, stage, props, status, code }) {
   installTooltip();
@@ -309,6 +337,13 @@ export function kitView({ id, stage, props, status, code }) {
   } else if (id === "pantalla-barra") {
     html = '<div class="kit-screen">' + TopBar() + "</div>";
     call = "TopBar()";
+  } else if (id === "pantalla-construir") {
+    const args = { tabs: BUILD_TABS, active: props.active === "none" ? null : props.active, pulse: props.pulse ? "corral" : null, canUndo: Boolean(props.undo), canErase: Boolean(props.erase) };
+    const bar = BuildBar(args);
+    html = props.phone
+      ? '<div class="kit-screen kit-phone" data-device="compact">' + bar + '<nav class="zk-nav" aria-label="Menú">' + BottomNav({ active: "build" }) + "</nav></div>"
+      : '<div class="kit-screen kit-build">' + bar + "</div>";
+    call = "BuildBar(" + JSON.stringify({ ...args, tabs: "dockTabs()" }) + ")";
   }
   frame.innerHTML = html;
   if (id === "pantalla-barra") fillTopBar(frame, props);

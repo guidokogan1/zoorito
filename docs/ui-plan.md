@@ -160,7 +160,7 @@ Cada pantalla tiene su lista de "listo cuando".
 - **Celular:** plata y felicidad arriba, el resto al tocar.
 - **Listo cuando:** nada se parte en dos líneas a 390, todo mide 44 de alto y no hay nada que no se entienda sin pasar el mouse.
 
-**4.2 Barra de construir y catálogo**
+**4.2 Barra de construir y catálogo** (la barra, hecha el 21/12: ver "Cómo se aplica (fase 4.2)" en el handbook; falta el catálogo como tira de tarjetas, R20)
 - **Escritorio:** botones de 56 con el nombre abajo, en display-s. Así dejan de hacer falta los carteles.
 - **Celular:** grilla de 4 columnas con ícono y nombre.
 - **Catálogo:** Window con cinta, CloseButton rojo, ItemCard en grilla y filtros en chips.

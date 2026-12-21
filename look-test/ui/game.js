@@ -15,19 +15,6 @@ const text = (value) =>
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
 const percent = (value) => Math.round(Math.max(0, Math.min(1, value)) * 100);
-export function Navigation({ active = "", animals = true } = {}) {
-  return [
-    ["build", svgI("recinto", 26), "Construir"],
-    ["anim", svgI("pata", 26), "Animales"],
-    ["zoo", svgI("feliz", 26), "Resumen"],
-    ["mas", svgI("dots", 26), "Más"],
-  ]
-    .map(
-      ([k, ic, n]) =>
-        `<button data-mn="${k}" aria-pressed="${k === active}"${k === "anim" && !animals ? " disabled" : ""}>${ic}<span>${n}</span></button>`,
-    )
-    .join("");
-}
 export function Menu({ title, rows }) {
   const list = rows
     .map(

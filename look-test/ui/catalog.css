@@ -968,3 +968,15 @@ nav {
 .kit-screen[data-mini="true"] .zk-top-menu {
   display: none;
 }
+.kit-build {
+  display: flex;
+  justify-content: safe center;
+  overflow-x: auto;
+}
+.kit-phone {
+  display: grid;
+  gap: var(--space-2);
+  width: 390px;
+  max-width: 100%;
+  margin: 0 auto;
+}

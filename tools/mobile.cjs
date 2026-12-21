@@ -28,7 +28,7 @@ async function main() {
       const rect = await size(".dock");
       assert.ok(rect.height <= max, "Altura de los controles: " + rect.height);
       assert.ok((await page.locator('[aria-label="Deshacer"]:visible').count()) <= 1);
-      assert.equal(await page.locator(".mnav:visible,.row:visible,.panel.open:visible").count(), 1);
+      assert.equal(await page.locator(".zk-nav:visible,.row:visible,.panel.open:visible").count(), 1);
     };
     const cdp = await page.context().newCDPSession(page);
     const touch = (type, x, y) =>
@@ -108,7 +108,7 @@ async function main() {
       const more = await size(".mlist");
       assert.ok(more.x >= 0 && more.x + more.width <= width);
       await tap(".dh .dx");
-      for (const selector of [".mnav", "#hudTop", "#goal", "#speedSeg"]) {
+      for (const selector of [".zk-nav", "#hudTop", "#goal", "#speedSeg"]) {
         const rect = await size(selector);
         assert.ok(
           rect.x >= 0 && rect.x + rect.width <= width && rect.y + rect.height <= height,

@@ -85,7 +85,7 @@
     display: grid;
   }
 
-  [data-device="compact"] .dock:has(.zu-land) :is(.mnav, .coach) {
+  [data-device="compact"] .dock:has(.zu-land) :is(.zk-nav, .coach) {
     display: none;
   }
 

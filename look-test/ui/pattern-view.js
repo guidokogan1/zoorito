@@ -48,9 +48,6 @@ export function patternView({ id, stage, status, props, code }) {
         q("#toast").textContent = p.detail;
         code.textContent = "say(" + JSON.stringify(p.detail) + ")";
         break;
-      case "navegar":
-        surface('<nav class="mnav">' + use("Navigation", p) + "</nav>");
-        break;
       case "menu": {
         const summary = p.section === "summary";
         const rows = summary

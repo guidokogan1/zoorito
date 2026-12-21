@@ -248,21 +248,3 @@ body:has(#hub.open) .zk-top {
 [data-device="compact"] .zk-top-menu {
   display: none;
 }
-.mnav [data-mn="mas"] {
-  position: relative;
-}
-.mnav [data-mn="mas"][data-alert]:not([data-alert=""])::before {
-  content: attr(data-alert);
-  position: absolute;
-  top: var(--space-1);
-  right: var(--space-3);
-  min-width: var(--space-5);
-  height: var(--space-5);
-  border: var(--mat-outline) solid var(--danger-line);
-  border-radius: var(--r-pill);
-  background: var(--danger-base);
-  color: var(--white);
-  font: var(--font-body-s);
-  line-height: 1.5;
-  text-align: center;
-}

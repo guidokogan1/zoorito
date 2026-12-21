@@ -52,26 +52,4 @@
     grid-column: 1;
     justify-self: start;
   }
-
-  :root:not([data-device="compact"])[data-input="pointer"] .tb {
-    gap: 0;
-  }
-
-  :root:not([data-device="compact"])[data-input="pointer"] .dock .tool {
-    min-width: var(--btn-height-l);
-    min-height: var(--btn-height-l);
-  }
-
-  :root:not([data-device="compact"])[data-input="pointer"] .dock .tool svg {
-    width: var(--icon-m);
-    height: var(--icon-m);
-  }
-
-  :root:not([data-device="compact"])[data-input="pointer"] .tb :is(#undo, #eraseB) {
-    min-width: var(--btn-height-m);
-  }
-
-  :root:not([data-device="compact"])[data-input="pointer"] .tb :is(#undo, #eraseB) span {
-    display: none;
-  }
 }

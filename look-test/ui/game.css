@@ -35,7 +35,6 @@ button.danger{background:var(--tom);color:var(--white)}
 .br{justify-self:end;display:flex;gap:8px;align-items:end;position:relative}
 .tray{display:flex;gap:8px;align-items:end}
 .build{min-height:58px;padding:0 22px 0 16px;border-radius:14px;font-size:1.3em}
-.tool{flex-direction:column;gap:2px;min-width:62px;min-height:58px;padding:4px 6px;font-size:.76em}
 .placing{display:flex;gap:10px;align-items:center;background:var(--paper);border:2.5px solid var(--ink);border-radius:14px;padding:6px 12px 6px 8px;box-shadow:0 3px 0 var(--ink);max-width:min(400px,calc(100vw - 120px))}
 .placing svg{width:36px;height:36px;flex:none}
 .placing .muted{font-size:.82em;color:var(--muted);line-height:1.2}
@@ -176,8 +175,6 @@ body.tooling .bl,body.tooling .br{display:none}
 .pf{padding:8px 10px;gap:6px}
 .pf button{padding:0 9px}
 .build{padding:0 14px 0 10px;font-size:1.15em}
-.tool{min-width:48px;padding:0}
-.tool span{display:none}
 .tiles{grid-template-columns:repeat(3,1fr)}
 .tile{min-height:96px}
 .tabs button{flex-direction:column;gap:0;font-size:.7em;padding:4px 6px;min-height:52px;flex:1}
@@ -268,21 +265,12 @@ button svg{display:block}
 button.danger{background:var(--tom);color:var(--white);border-color:transparent}
 .link,.link:hover{background:none;border-color:transparent;box-shadow:none;color:var(--tx2);text-decoration:underline;text-underline-offset:3px}
 .link.warn{color:var(--bad)}
-.panel,.modal .box,.coach,.placing,.ev,#toast,.tb{background:var(--bg);border:1px solid var(--ln);border-radius:var(--r);box-shadow:var(--sh);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.panel,.modal .box,.coach,.placing,.ev,#toast{background:var(--bg);border:1px solid var(--ln);border-radius:var(--r);box-shadow:var(--sh);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .dock{gap:10px}
 .bl{display:none}
 .row{align-items:end}
 .row>.tray{justify-self:center}
 .tray{gap:0}
-.tb{display:flex;align-items:stretch;gap:2px;padding:4px;width:max-content;max-width:100%}
-.tb .sep{width:1px;margin:8px 4px;background:var(--ln2);flex:none}
-.tool{flex-direction:column;gap:4px;min-width:72px;min-height:60px;padding:7px 6px 6px;font-size:.74em;font-weight:600;background:transparent;border-color:transparent;border-radius:6px;color:var(--tx2)}
-.tool svg{color:var(--tx)}
-@media(hover:hover){.tool:hover{background:var(--neutral-0-a6);color:var(--tx)}}
-.tool.tcat.on{background:var(--hi);border-color:var(--ln2);color:var(--tx);box-shadow:inset 0 -2px 0 var(--acc)}
-.tool.tcat.on svg{color:var(--acc)}
-.tool:disabled{opacity:.35}
-.tool.pulse{animation:tpulse 1.2s ease-in-out infinite}
 @keyframes tpulse{0%,100%{box-shadow:0 0 0 0 var(--amber-398-a75)}50%{box-shadow:0 0 0 5px var(--amber-398-a0)}}
 .pulse{animation:tpulse 1.2s ease-in-out infinite}
 .placing{padding:8px 14px 8px 10px;color:var(--tx);gap:12px}
@@ -463,11 +451,7 @@ body.resizing .tag,body.resizing #sheet,body.resizing .coach{opacity:.25;pointer
 .ctx button.warn small{color:var(--good)}
 @media(hover:hover){.ctx button:hover{background:var(--hi)}}
 @media(max-width:600px){
-.tb{width:100%;justify-content:space-between;padding:3px;gap:1px}
 .row>.tray{justify-self:stretch}
-.tool{min-width:0;flex:1;min-height:50px;padding:4px 2px}
-.tool span{display:none}
-.tb .sep{margin:10px 1px}
 .br{position:fixed;right:max(8px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);flex-direction:column;align-items:flex-end}
 .dock:has(.panel.open) .br{display:none}
 .br>.ib span{display:none}
@@ -727,7 +711,6 @@ body.modal-on .lsigns{display:none}
 @keyframes busyp{to{opacity:.5}}
 body.loading{cursor:progress}
 #tags .tag{background:none;border:0;border-radius:0;padding:0;box-shadow:none}
-@media (min-width:601px) and (max-width:1360px){.tool{min-width:58px;padding:7px 3px 6px;font-size:.7em}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px 2px}
 .chip{min-height:32px;min-width:0;padding:5px 12px;border-radius:999px;background:transparent;border:1px solid var(--ln);color:var(--tx2);font:600 .82em var(--ui);box-shadow:none;display:inline-flex;align-items:center;gap:5px}
 .chip:hover{color:var(--tx);border-color:var(--tx3)}
@@ -774,7 +757,7 @@ body.modal-on #needs,body.photoing #needs,body.loading #needs{display:none}
 .kstep button{min-height:40px;min-width:40px;padding:0;border-radius:10px}
 .dh3{margin:0 0 6px;font-size:1em}
 
-.mnav,.grab,#pfEd,.phOnly,#guideAction{display:none}
+.grab,#pfEd,.phOnly,#guideAction{display:none}
 @media (min-width:761px) and (pointer:fine){
  .dock .panel .ph{cursor:grab;touch-action:none;user-select:none}
  .dock .panel .ph:active{cursor:grabbing}
