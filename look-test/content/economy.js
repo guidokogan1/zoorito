@@ -15,6 +15,4 @@ export const FLOOR_PRICE_M2 = 100;
 export const floorPrice = (tiles) => Math.round(tiles * FLOOR_TILE_PRICE);
 export const penCost = (tiles) => Math.round(PEN_BASE_COST + tiles * PEN_TILE_PRICE);
 export const growCost = (fromTiles, toTiles) => Math.round(Math.max(0, toTiles - fromTiles) * PEN_TILE_PRICE);
-export const fixMarkup = (lv) => (lv === "free" ? 2 : lv >= 10 ? 1.75 : 1.5);
-export const fixPrice = (hand, lv) => Math.max(Math.ceil((hand * fixMarkup(lv)) / 10) * 10, hand + 60);
 export const SECOND_GATE_PRICE = 50;

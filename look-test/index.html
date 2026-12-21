@@ -42,7 +42,7 @@ import {BuildCatalog,wireCatalogStrip} from './ui/screen/build-catalog.js';
 const {starSvg,faceSvg}=UI;
 document.getElementById('hudTop').outerHTML=TopBar();installTooltip();
 document.getElementById('photo').innerHTML=UI.PhotoBar();
-import {charge,penCost,growCost,fixPrice as fixPriceAt,PEN_TILE_PRICE,PEN_TILE_REFUND,FLOOR_TILE_PRICE,FLOOR_PRICE_M2,floorPrice,SECOND_GATE_PRICE} from './content/economy.js';
+import {charge,penCost,growCost,PEN_TILE_PRICE,PEN_TILE_REFUND,FLOOR_TILE_PRICE,FLOOR_PRICE_M2,floorPrice,SECOND_GATE_PRICE} from './content/economy.js';
 import {createCareView} from './care-view.js';
 import {Button,IconButton,PlacementBar,Sparkline,Price} from './ui/components.js';
 import {care,careTools,careFixes,waterNeed,inEnc,careIssue,placeCare} from './content/care.js';
@@ -616,24 +616,13 @@ const lagoonLeft=()=>LIM().laguna==null?Infinity:Math.max(0,LIM().laguna-Object.
 const placeObj=(c,r,t)=>{if(t==='agua'&&waterLeft()<=0){sMiss();say(STR.limits.water(LIM().agua),3200);return false;}const error=placeCare(S,c,r,t);if(error){sMiss();say(error);return false;}sPlop();return true;};
 const decoAt=(c,r)=>(S.deco||[]).find(d=>d.c===c&&d.r===r);
 const placeDeco=(c,r,t)=>{const D=DECO[t];if(!inPlot(c,r)&&!onPath(c,r)){sMiss();say('Tiene que ser dentro del terreno o sobre un sendero del zoo.');return false;}const e=encAt(c,r);if(e&&D.where!=='any'){sMiss();say(D.svc?'Los puestos van afuera de los corrales, al lado de un camino.':'Esto va afuera de los corrales.');return false;}if(e&&((S.terr[key(c,r)]||'tierra')==='agua'||S.objs.some(o=>o.c===c&&o.r===r))){sMiss();say('Ese lugar ya está ocupado.');return false;}S.deco=S.deco||[];if(decoAt(c,r)){sMiss();say('Ese lugar ya está ocupado.');return false;}if(onPath(c,r)&&D.where!=='walk'){sMiss();say('Ahí hay un camino.');return false;}if(D.where==='path'&&!byPath(c,r)){sMiss();say('Va al lado de un camino o del borde del zoo, donde pasa la gente.');return false;}if(!spend(TOOLS['d:'+t].cost))return false;S.deco.push({t,c,r,...(t==='puesto'||t==='bebidas'?{design:standDesign}:{})});sPlop();return true;};
-const addAnimal=(c,r,sp)=>{if(lockedA('a:'+sp)){sMiss();say('Todavía no: llega con '+TIERN[SP[sp].tier].toLowerCase()+'.');return false;}const e=encAt(c,r);if(!e){sMiss();say('Los animales van adentro de un corral.');return false;}if(!spend(SP[sp].price))return false;S.anims.push({id:++S.nid,sp,enc:e.id});sPlop();autoOutfit(e);return true;};
+const addAnimal=(c,r,sp)=>{if(lockedA('a:'+sp)){sMiss();say('Todavía no: llega con '+TIERN[SP[sp].tier].toLowerCase()+'.');return false;}const e=encAt(c,r);if(!e){sMiss();say('Los animales van adentro de un corral.');return false;}if(!spend(SP[sp].price))return false;S.anims.push({id:++S.nid,sp,enc:e.id});sPlop();return true;};
 const nearestBeast=(x,z,max)=>{let best=null,bd=max;for(const b of beasts){const d=Math.hypot(b.root.position.x-x,b.root.position.z-z);if(d<bd){bd=d;best=b;}}return best;};
 const PATH_REFUND=2;
 const removePath=(c,r,quiet=false)=>{if(!onPath(c,r))return false;const k=key(c,r);delete S.paths[k];if(L.land&&!inPlot(c,r)){S.outerRemoved??={};S.outerRemoved[k]=true;}refund(PATH_REFUND);if(!quiet)sPaint();return true;};
 const eraseAt=(c,r,x,z)=>{if(onPath(c,r)&&!decoAt(c,r))return removePath(c,r);const di=(S.deco||[]).findIndex(d=>d.c===c&&d.r===r);if(di>=0){const back=Math.round(TOOLS['d:'+S.deco[di].t].cost/2);S.deco.splice(di,1);refund(back);sPlop();say('Borrado. Te devuelven '+back+'.');return true;}const i=S.objs.findIndex(o=>o.c===c&&o.r===r);if(i>=0){const back=Math.round(TOOLS['o:'+S.objs[i].t].cost/2);S.objs.splice(i,1);refund(back);sPlop();say('Borrado. Te devuelven '+back+'.');return true;}const b=nearestBeast(x,z,1.6);if(b){const a=S.anims.find(q=>q.id===b.id);const back=Math.round(SP[a.sp].price/2);S.anims=S.anims.filter(q=>q.id!==b.id);refund(back);sPlop();say('Vendiste un '+SP[a.sp].name.toLowerCase()+'. Te devuelven '+back+'.');return true;}const k=key(c,r);if(encAt(c,r)&&S.terr[k]&&S.terr[k]!=='tierra'){delete S.terr[k];sPaint();return true;}sMiss();say('Acá no hay nada para borrar.');return false;};
 const sellOne=(e,k)=>{let i=-1;S.anims.forEach((a,j)=>{if(a.enc===e.id&&a.sp===k)i=j;});if(i<0)return false;const back=Math.round(SP[k].price/2);S.anims.splice(i,1);refund(back);sPlop();say(SP[k].star?'Lo devolviste al comité.':'Vendiste un '+SP[k].name.toLowerCase()+'. Te devuelven '+fmt(back)+'.');return true;};
 const encCost=(w,h)=>penCost(w*h);
-const fixPlan=e=>{const st=statsOf(e);const sps=Object.keys(st.sp);if(!sps.length)return null;const n=st.n;const want={};for(const k of sps)for(const [t,m] of Object.entries(SP[k].terr))want[t]=Math.max(want[t]||0,m);
-const terr={};for(let c=e.c0;c<e.c0+e.w;c++)for(let r=e.r0;r<e.r0+e.h;r++)terr[key(c,r)]=S.terr[key(c,r)]||'tierra';const cnt=t=>Object.values(terr).filter(v=>v===t).length;
-const paints=[];for(const [t,m] of Object.entries(want)){let need=Math.ceil(m*n-1e-9)-cnt(t);if(need<=0)continue;const surplus=k=>{const v=terr[k];if(v==='agua'||v===t)return false;if(!want[v])return true;return cnt(v)-1>=Math.ceil(want[v]*n-1e-9);};const keys=Object.keys(terr).sort((a,b)=>(terr[a]==='tierra'?0:1)-(terr[b]==='tierra'?0:1));for(const k of keys){if(need<=0)break;if(surplus(k)){terr[k]=t;paints.push([k,t]);need--;}}}
-const tot=sps.reduce((a,k)=>a+st.sp[k],0);const items=[];const lake=Object.values(terr).some(v=>v==='agua');const addN=(t,n0,have)=>{for(let i=have;i<n0;i++)items.push(t);};
-if(!lake)addN('agua',Math.min(waterNeed(st.sp),st.o.agua+waterLeft()),st.o.agua);addN('comida',sps.reduce((a,k)=>a+Math.ceil(st.sp[k]/SP[k].food*foodMul()),0),st.o.comida);if(S.wx==='calor')addN('sombra',sps.reduce((a,k)=>a+Math.ceil(st.sp[k]/(SP[k].heat||99)),0),st.o.sombra);
-const shy=sps.some(k=>SP[k].shy)&&!(S.deco||[]).some(d=>(d.t==='arbol'||d.t==='pino'||d.t==='arbusto')&&near(e,d.c,d.r));
-const freeT=[];for(let c=e.c0;c<e.c0+e.w;c++)for(let r=e.r0;r<e.r0+e.h;r++){const k=key(c,r);if(terr[k]==='agua'||S.objs.some(o=>o.c===c&&o.r===r)||decoAt(c,r))continue;const edge=(c===e.c0||c===e.c0+e.w-1)+(r===e.r0||r===e.r0+e.h-1);freeT.push([c,r,edge]);}freeT.sort((a,b)=>b[2]-a[2]);
-const place=[];const browse=sps.some(k=>SP[k].browse)&&!(S.deco||[]).some(d=>(d.t==='arbol'||d.t==='pino')&&inEnc(e,d.c,d.r));if(sps.some(k=>SP[k].toy)&&!st.o.juguete&&TOOLS['o:juguete'])items.push('juguete');const all=items.concat(browse?['d:arbol']:[]).concat(shy&&!browse?['d:arbusto']:[]);for(const t of all){const q=freeT.shift();if(!q)break;place.push([t,q[0],q[1]]);}
-const cost=floorPrice(paints.length)+place.reduce((a,[t])=>a+(t.startsWith('d:')?TOOLS[t].cost:TOOLS['o:'+t].cost),0);return {paints,place,cost,price:cost?fixPrice(cost):0};};
-const listEs=a=>a.length>1?a.slice(0,-1).join(', ')+' y '+a[a.length-1]:a[0]||'';
-const autoOutfit=e=>{if(!L.fix)return false;const P=fixPlan(e);if(!P||!P.paints.length&&!P.place.length)return false;if(P.cost>S.money){say('No alcanzó la plata para preparar el corral: pintá y poné lo que falta.',3200);return false;}if(P.cost&&!spend(P.cost))return false;S.fixed=(S.fixed||0)+1;for(const [k,t] of P.paints)S.terr[k]=t;for(const [t,c,r] of P.place){if(t.startsWith('d:'))S.deco.push({t:t.slice(2),c,r});else S.objs.push({t,c,r});}const w=listEs([P.paints.length?'pintó el piso':'',P.place.length?'puso '+P.place.length+(P.place.length>1?' cosas':' cosa'):''].filter(Boolean));say('El corral se preparó solo: '+w+(P.cost?' (−$'+fmt(P.cost)+').':'.'),3600);careChanged();return true;};
 const penFits=(w,h)=>w>=PEN_MIN_SIDE&&h>=PEN_MIN_SIDE&&w*h<=PEN_MAX_TILES;
 const STEP4=[[1,0],[-1,0],[0,1],[0,-1]];
 const penBlocker=(c,r)=>{const d=decoAt(c,r);return !!d&&DECO[d.t].where!=='any';};
@@ -1415,7 +1404,6 @@ box.querySelectorAll('[data-hats]').forEach(b=>b.onchange=()=>{sClick();const uu
 
 const CARE_LV=4,SAL=.8,FOOD_LIFE=care.comida.life,WATER_LIFE=care.agua.life,RED_LIMIT=120;
 const careOn=()=>!!S&&(S.lv==='free'||S.lv>=CARE_LV);
-const fixPrice=hand=>fixPriceAt(hand,S.lv);
 const fmt1=n=>(Math.round(n*10)/10).toLocaleString('es-AR',{maximumFractionDigits:1});
 const lossesOf=()=>S.lv==='free'?0:(store.get('loss',{})[S.lv]||0);
 const setLosses=n=>{const m=store.get('loss',{});m[S.lv]=n;store.set('loss',m);};

@@ -218,7 +218,6 @@ export function createLevels(ALL, game) {
       events: [],
       tools: ["camino", "c:piedra", "d:puesto", "d:flores", "d:banco", "borrar"],
       edit: false,
-      fix: true,
       news: "Caminos y el primer puesto de comida.",
       start: (S) => {
         pen(S, 1, 4, 1, 4, 3, grass);
@@ -295,7 +294,6 @@ export function createLevels(ALL, game) {
       events: [],
       tools: ["recinto", "p:pasto", "p:tierra", "o:agua", "o:comida", "a:burro", "a:ciervo", "d:arbol", "d:arbusto", "borrar"],
       edit: true,
-      fix: true,
       news: "Cada especie en su corral: burros 150 m², ciervos 200 m².",
       start: (S) => {
         road(S, 6, 5, 6, 8);
@@ -319,9 +317,8 @@ export function createLevels(ALL, game) {
         },
         { t: "Traé 2 ciervos a ese corral.", done: (S) => game.count(S, "ciervo") >= 2 },
         {
-          t: "Cuando traés animales, el corral se <b>prepara solo</b>: pinta el piso y pone lo que falta. Mirá cómo quedó.",
+          t: "Tocá cada corral: dice qué les falta y el botón lo pone. Dejá felices a burros y ciervos.",
           done: (S) =>
-            (S.fixed || 0) > 0 ||
             (S.encs.length > 1 &&
               game.groupsCache.length > 1 &&
               game.groupsCache.every((g) => g.mood === "feliz")),
@@ -331,7 +328,7 @@ export function createLevels(ALL, game) {
           done: (S) => (S.keepers || 0) + (S.cleaners || 0) > 0,
         },
         {
-          t: "Abrí el <b>Equipo</b> desde un corral. El <b>cuidador</b> repone comida y agua; el <b>limpiador</b> retira lo que ensucian. Cada uno cobra $0,8 por segundo.",
+          t: "Abrí <b>Resumen del zoo</b> y elegí <b>Equipo</b>. El <b>cuidador</b> repone comida y agua; el <b>limpiador</b> retira lo que ensucian. Cada uno cobra $0,8 por segundo.",
           done: (S) => (S.keepers || 0) > 0 && (S.cleaners || 0) > 0,
         },
       ],
@@ -347,7 +344,6 @@ export function createLevels(ALL, game) {
       events: [],
       tools: ["recinto", "p:pasto", "p:roca", "o:agua", "o:comida", "a:lobo", "d:arbol", "d:arbusto", "borrar"],
       edit: true,
-      fix: true,
       news: "Un cazador: 300 m² propios, lejos de los caballos.",
       start: (S) => {
         pen(S, 1, 1, 1, 4, 3, grass);
@@ -384,7 +380,6 @@ export function createLevels(ALL, game) {
       events: [],
       tools: ["recinto", "p:pasto", "p:tierra", "p:agua", "o:comida", "a:caballo", "a:burro", "d:arbol", "d:arbusto", "borrar"],
       edit: true,
-      fix: true,
       news: "Sin bebederos: una laguna da agua a todo el corral.",
       start: (S) => {
         pen(S, 1, 3, 1, 5, 3);
@@ -418,7 +413,6 @@ export function createLevels(ALL, game) {
       events: [],
       tools: ["camino", "c:piedra", "c:ladrillo", "d:puesto", "d:bebidas", "d:banos", "d:banco", "d:farol", "d:flores", "d:arbol", "borrar"],
       edit: true,
-      fix: true,
       news: "Mucha gente: comida, bebidas y baños.",
       start: (S) => {
         pen(S, 1, 1, 1, 4, 3, grass);
@@ -485,7 +479,6 @@ export function createLevels(ALL, game) {
         "borrar",
       ],
       edit: true,
-      fix: true,
       events: ["escuela", "lluvia", "escape", "donacion"],
       eventGap: 50,
       news: "El zoo abre en serio: nueve animales, la gente y los primeros imprevistos.",
@@ -523,7 +516,6 @@ export function createLevels(ALL, game) {
       wx: "calor",
       tools: ["recinto", "camino", "p:arena", "p:roca", "o:agua", "o:comida", "o:sombra", "a:camello", "d:arbusto", "d:piedra", "borrar"],
       edit: true,
-      fix: true,
       limits: { agua: 1, laguna: 0 },
       events: ["hambre", "donacion"],
       eventGap: 75,
@@ -555,7 +547,6 @@ export function createLevels(ALL, game) {
       wx: "calor",
       tools: ["recinto", "p:roca", "p:pasto", "p:arena", "o:agua", "o:comida", "o:sombra", "a:cabra", "d:arbusto", "d:piedra", "d:flores", "d:banco", "borrar"],
       edit: true,
-      fix: true,
       limits: { agua: 2, laguna: 0 },
       events: ["hambre", "escuela"],
       eventGap: 70,
@@ -611,7 +602,6 @@ export function createLevels(ALL, game) {
         "borrar",
       ],
       edit: true,
-      fix: true,
       limits: { agua: 2, laguna: 0 },
       events: ["hambre", "donacion", "escuela"],
       eventGap: 70,
@@ -663,7 +653,6 @@ export function createLevels(ALL, game) {
         "borrar",
       ],
       edit: true,
-      fix: true,
       limits: { agua: 0, laguna: 3 },
       events: ["hambre", "donacion", "escuela"],
       eventGap: 70,
@@ -724,7 +713,6 @@ export function createLevels(ALL, game) {
         "borrar",
       ],
       edit: true,
-      fix: true,
       limits: { agua: 2, laguna: 2 },
       events: ["hambre", "escape", "inspector", "viral"],
       eventGap: 45,
@@ -759,7 +747,6 @@ export function createLevels(ALL, game) {
       wx: "sol",
       tools: ["recinto", "camino", "p:pasto", "p:arena", "o:agua", "o:comida", "a:cebra", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: true,
-      fix: true,
       events: ["escape", "lluvia", "escuela", "cria", "donacion"],
       eventGap: 65,
       news: "Dos cebras solas están tristes: viven en manada, de tres o más.",
@@ -792,7 +779,6 @@ export function createLevels(ALL, game) {
       wx: "sol",
       tools: ["recinto", "camino", "p:pasto", "p:arena", "p:tierra", "o:agua", "o:comida", "a:cebra", "a:jirafa", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: true,
-      fix: true,
       events: ["escape", "lluvia", "escuela", "cria", "donacion"],
       eventGap: 65,
       news: "Dos jirafas se suman a las cebras. En un corral compartido los m² se suman.",
@@ -834,7 +820,6 @@ export function createLevels(ALL, game) {
       eventGap: 65,
       tools: ["recinto", "camino", "c:piedra", "p:pasto", "p:tierra", "p:agua", "o:agua", "o:comida", "a:elefante", "d:arbol", "borrar"],
       edit: true,
-      fix: true,
       news: "Dos elefantes necesitan 1.000 m²: comprá terreno.",
       start: (S) => {
         const pens = [
@@ -880,7 +865,6 @@ export function createLevels(ALL, game) {
       eventGap: 65,
       tools: ["recinto", "p:pasto", "p:arena", "p:tierra", "o:agua", "o:comida", "a:leon", "a:cebra", "d:arbol", "d:arbusto", "borrar"],
       edit: true,
-      fix: true,
       news: "Leones: cazadores, con 200 m² propios.",
       start: (S) => {
         pen(S, 1, 1, 1, 6, 3, sided("arena", "pasto", 0.3));
@@ -941,7 +925,6 @@ export function createLevels(ALL, game) {
         "borrar",
       ],
       edit: true,
-      fix: true,
       events: ["escape", "inspector", "hambre", "viral", "apagon"],
       eventGap: 40,
       news: "Una sabana entera: doce animales de cuatro especies, leones que se escapan y un inspector.",
@@ -984,7 +967,6 @@ export function createLevels(ALL, game) {
       eventGap: 60,
       tools: ["recinto", "p:pasto", "p:agua", "p:tierra", "o:comida", "o:sombra", "a:hipopotamo", "d:arbol", "d:arbusto", "d:flores", "d:banco", "d:fuente", "borrar"],
       edit: true,
-      fix: true,
       news: "Hipopótamos: 200 m² con mucha agua y sombra.",
       start: (S) => {
         road(S, 0, 5, 13, 5);
@@ -1013,7 +995,6 @@ export function createLevels(ALL, game) {
       wx: "sol",
       tools: ["camino", "c:piedra", "c:ladrillo", "c:madera", "d:puesto", "d:bebidas", "d:banos", "d:banco", "d:farol", "d:flores", "d:arbol", "d:fuente", "borrar"],
       edit: true,
-      fix: true,
       events: ["lluvia", "escuela"],
       eventGap: 35,
       news: "Llueve día por medio y viene la mitad de la gente: el zoo tiene que valer la pena igual.",
@@ -1052,7 +1033,6 @@ export function createLevels(ALL, game) {
       wx: "sol",
       tools: ["recinto", "camino", "p:pasto", "p:roca", "p:agua", "p:tierra", "o:agua", "o:comida", "a:oso", "d:pino", "d:arbol", "d:arbusto", "d:piedra", "borrar"],
       edit: true,
-      fix: true,
       events: ["lluvia", "escuela", "cria"],
       eventGap: 60,
       news: "Un oso pide 750 m² para él solo, con pasto, roca y agua para nadar.",
@@ -1084,7 +1064,6 @@ export function createLevels(ALL, game) {
       wx: "sol",
       tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "o:agua", "o:comida", "a:tigre", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: true,
-      fix: true,
       events: ["escape", "lluvia", "cria"],
       eventGap: 45,
       news: "El tigre nada, caza y se escapa: corral con agua y ojos abiertos.",
@@ -1142,7 +1121,6 @@ export function createLevels(ALL, game) {
         "borrar",
       ],
       edit: true,
-      fix: true,
       events: ["lluvia", "escape", "hambre", "inspector"],
       eventGap: 40,
       news: "Cuatro gigantes del agua con la plata justa, lluvias y fugas.",
@@ -1177,7 +1155,6 @@ export function createLevels(ALL, game) {
       eventGap: 60,
       tools: ["recinto", "p:pasto", "p:roca", "p:arena", "o:agua", "o:comida", "o:juguete", "a:mono", "d:arbol", "d:piedra", "d:flores", "borrar"],
       edit: true,
-      fix: true,
       news: "Inquietos: viven aparte y quieren jugar. Les alcanza con 40 m².",
       start: (S) => {
         road(S, 0, 4, 13, 4);
@@ -1212,7 +1189,6 @@ export function createLevels(ALL, game) {
       wx: "sol",
       tools: ["recinto", "camino", "p:tierra", "p:pasto", "p:agua", "o:agua", "o:comida", "a:rinoceronte", "d:arbol", "d:arbusto", "d:piedra", "borrar"],
       edit: true,
-      fix: true,
       events: ["escape", "viral", "influencer", "cria"],
       eventGap: 60,
       news: "Grande, caro y de tierra: 500 m² con barro para revolcarse.",
@@ -1247,7 +1223,6 @@ export function createLevels(ALL, game) {
       tix: true,
       tools: ["camino", "c:piedra", "c:ladrillo", "d:puesto", "d:bebidas", "d:banos", "d:banco", "d:farol", "d:flores", "d:arbol", "d:fuente", "borrar"],
       edit: true,
-      fix: true,
       news: "La gente paga entrada y opina.",
       start: (S) => {
         pen(S, 1, 1, 1, 4, 3, grass);
@@ -1286,7 +1261,6 @@ export function createLevels(ALL, game) {
       tix: true,
       tools: ["recinto", "camino", "c:piedra", "p:pasto", "o:agua", "o:comida", "o:juguete", "a:real", "d:arbol", "d:pino", "d:arbusto", "d:flores", "d:banco", "d:farol", "d:fuente", "borrar"],
       edit: true,
-      fix: true,
       events: ["escape", "viral", "influencer", "inspector"],
       eventGap: 60,
       news: "Llega el ciervo real, la estrella del zoo: quiere 400 m² para él solo y un zoo a su altura.",
@@ -1331,7 +1305,6 @@ export function createLevels(ALL, game) {
       tix: true,
       tools: ALL.filter((k) => k !== "a:real"),
       edit: true,
-      fix: true,
       news: "Tímido, caro y muy famoso. Quiere 200 m² con árboles.",
       start: (S) => {
         road(S, 8, 0, 8, 10);

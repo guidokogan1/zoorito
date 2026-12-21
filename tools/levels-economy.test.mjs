@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createLevels } from "../look-test/content/levels.js";
-import { penCost, growCost, fixPrice, FLOOR_TILE_PRICE } from "../look-test/content/economy.js";
+import { penCost, growCost, FLOOR_TILE_PRICE } from "../look-test/content/economy.js";
 import { care, waterNeed } from "../look-test/content/care.js";
 import { SP, needM2, goodAreaM2, minAreaM2 } from "../look-test/animal-catalog.js";
 import { lotPrice, LOT_SIDE } from "../look-test/land.js";
@@ -83,16 +83,9 @@ function careItems(counts, have, level, lake, water) {
   return cost;
 }
 
-function comfortTiles(counts, tiles) {
-  const share = {};
-  for (const sp of Object.keys(counts)) for (const [t, m] of Object.entries(SP[sp].terr)) share[t] = Math.max(share[t] || 0, m);
-  return Math.min(tiles, Object.values(share).reduce((t, m) => t + Math.ceil(m * tiles - 1e-9), 0));
-}
-
-function costOf(level, index, build) {
+function costOf(level, build) {
   const state = initial(level);
   let manual = 0;
-  let outfit = 0;
   let drawn = 0;
   const water = { added: 0, lake: 0 };
   for (const spec of build.pens || []) {
@@ -120,25 +113,23 @@ function costOf(level, index, build) {
     const painted = Object.values(spec.paint || {}).reduce((t, m) => t + Math.ceil(m * tiles), 0);
     for (const [sp, n] of Object.entries(spec.animals)) manual += SP[sp].price * n;
     manual += items + Math.round((lakeTiles + painted) * FLOOR_TILE_PRICE);
-    if (level.fix && Object.keys(spec.animals).length)
-      outfit += fixPrice(Math.round(comfortTiles(counts, tiles) * FLOOR_TILE_PRICE) + items, index) - items;
   }
   let extras = (build.paths || 0) * PATH_COST;
   for (const [t, n] of Object.entries(build.deco || {})) extras += DECO_COST[t] * n;
   for (let i = 0; i < (build.lots || 0); i++) extras += lotPrice(LOT_SIDE * LOT_SIDE * TILE_M2, i * LOT_SIDE * LOT_SIDE * TILE_M2);
   const used = state.encs.reduce((t, e) => t + e.w * e.h, 0) + Object.keys(state.paths).length;
-  return { manual: manual + extras, auto: manual + outfit + extras, drawn, used, state, water };
+  return { manual: manual + extras, drawn, used, state, water };
 }
 
 test("cada nivel tiene una forma de ganar que la plata inicial paga", () => {
-  levels.forEach((level, index) => {
+  levels.forEach((level) => {
     const build = builds[level.key];
     assert.ok(build, "falta el plan de " + level.key);
-    const { manual, auto, drawn, used, state, water } = costOf(level, index, build);
+    const { manual, drawn, used, state, water } = costOf(level, build);
     const limits = level.limits || {};
     if (limits.agua != null) assert.ok(state.objs.filter((o) => o.t === "agua").length + water.added <= limits.agua, level.key + ": no alcanzan los bebederos");
     if (limits.laguna != null) assert.ok(water.lake <= limits.laguna, level.key + ": no alcanza el agua para lagunas");
-    assert.ok(level.money >= auto, level.key + ": empieza con " + level.money + " y ganar cuesta " + auto);
+    assert.ok(level.money >= manual, level.key + ": empieza con " + level.money + " y ganar cuesta " + manual);
     const budget = level.goals.find((g) => g.budget)?.budget;
     if (budget) assert.ok(budget >= manual, level.key + ": presupuesto " + budget + " y lo más barato cuesta " + manual);
     if (!level.land) assert.ok(drawn + used <= level.W * level.H, level.key + ": no entra en el terreno");
