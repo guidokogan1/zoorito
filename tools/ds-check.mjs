@@ -9,6 +9,8 @@ const excluded = new Set([
   "catalog.js", "catalog.css", "pattern-view.js", "pattern-view.css", "objetos.css", "corrales.css",
 ]);
 
+const strictFiles = ["ui/foundation.css"];
+
 async function gameFiles() {
   const uiNames = (await readdir(new URL("ui/", root)))
     .filter((name) => /\.(js|css)$/.test(name) && !excluded.has(name))
@@ -24,6 +26,39 @@ function distinct(source, pattern) {
   return new Set(Array.from(source.matchAll(pattern), (match) => match[1].trim().toLowerCase()));
 }
 
+function gradients(text) {
+  return Array.from(text.matchAll(/linear-gradient\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)/g), (match) => match[1]);
+}
+
+function colorFamilies(args) {
+  const families = new Set();
+  for (const [, name] of args.matchAll(/var\(--([\w-]+)/g)) {
+    if (/^(mat-|btn-hi|btn-bg|ray-)/.test(name)) continue;
+    families.add(name.replace(/^toy-/, "").replace(/-(hi|base|lip|line|ink|soft|\d+)$/, "").replace(/-(hi|lip)$/, ""));
+  }
+  for (const [literal] of args.matchAll(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi)) families.add(literal.toLowerCase());
+  for (const word of ["transparent"]) families.delete(word);
+  return families;
+}
+
+function strictProblems(name, source) {
+  const text = stripCssComments(source);
+  const problems = [];
+  const outsideProps = text.replace(/--[\w-]+\s*:[^;}]*/g, "");
+  if (/!important/.test(text)) problems.push("usa !important");
+  if (/#[0-9a-f]{3,8}(?![\w-])|rgba?\(|hsla?\(/i.test(text)) problems.push("usa un color suelto");
+  for (const [px] of outsideProps.matchAll(/\b\d+(\.\d+)?px\b/g)) problems.push("usa " + px + " sin token");
+  for (const [, value] of text.matchAll(/font-size\s*:\s*([^;}]+)/g))
+    if (!/^var\(--(title|body)-(xl|l|m|s)\)$/.test(value.trim())) problems.push("font-size fuera de escala: " + value.trim());
+  for (const [, value] of text.matchAll(/(?<![\w-])font\s*:\s*([^;}]+)/g))
+    if (!/^var\(--font-(title|body)-(xl|l|m|s)\)$/.test(value.trim()) && !/var\(--(title|body)-(xl|l|m|s)\)/.test(value))
+      problems.push("font fuera de escala: " + value.trim());
+  for (const [, value] of text.matchAll(/border-radius\s*:\s*([^;}]+)/g))
+    if (!/^var\(--r-(chip|button|card|window|pill)\)$/.test(value.trim())) problems.push("radio fuera de los cuatro: " + value.trim());
+  for (const args of gradients(text)) if (colorFamilies(args).size > 1) problems.push("degradé de dos colores: " + args.trim());
+  return problems.map((problem) => name + " " + problem);
+}
+
 function collect(files) {
   const rawButtons = { total: 0, byFile: {} };
   const fontSizes = new Set();
@@ -33,6 +68,9 @@ function collect(files) {
   let inlineStyles = 0;
   let inlineSvgs = 0;
   let inlineHandlers = 0;
+  let nativeTitles = 0;
+  let importants = 0;
+  let mixedGradients = 0;
   for (const { name, source } of files) {
     const isCss = name.endsWith(".css");
     const text = isCss ? stripCssComments(source) : source;
@@ -48,6 +86,9 @@ function collect(files) {
     inlineStyles += (text.match(/\bstyle\s*=\s*["'`]/g) || []).length;
     inlineSvgs += (text.match(/<svg\b/g) || []).length;
     inlineHandlers += (text.match(/\.onclick\s*=/g) || []).length;
+    if (!isCss) nativeTitles += (text.match(/\btitle\s*=\s*["'`]|\.title\s*=[^=]/g) || []).length;
+    if (isCss) importants += (text.match(/!important/g) || []).length;
+    mixedGradients += gradients(text).filter((args) => colorFamilies(args).size > 1).length;
   }
   return {
     rawButtons: rawButtons.total,
@@ -58,6 +99,9 @@ function collect(files) {
     inlineStyles,
     inlineSvgs,
     inlineHandlers,
+    nativeTitles,
+    importants,
+    mixedGradients,
     detail: { rawButtons: rawButtons.byFile, colorLiterals: colorLiterals.byFile },
   };
 }
@@ -67,7 +111,12 @@ const files = await Promise.all(
   names.map(async (name) => ({ name, source: await readFile(new URL(name, root), "utf8") })),
 );
 const current = collect(files);
-const metricKeys = ["rawButtons", "fontSizes", "radii", "colorLiterals", "pxLiterals", "inlineStyles", "inlineSvgs", "inlineHandlers"];
+const metricKeys = [
+  "rawButtons", "fontSizes", "radii", "colorLiterals", "pxLiterals", "inlineStyles", "inlineSvgs", "inlineHandlers",
+  "nativeTitles", "importants", "mixedGradients",
+];
+const strict = files.filter(({ name }) => strictFiles.includes(name)).flatMap(({ name, source }) => strictProblems(name, source));
+for (const problem of strict) console.error("estricto · " + problem);
 const existing = await readFile(baselinePath, "utf8").then(JSON.parse, () => null);
 
 if (process.argv.includes("--init") || !existing) {
@@ -77,6 +126,7 @@ if (process.argv.includes("--init") || !existing) {
   process.exit(0);
 }
 
+for (const key of metricKeys) existing[key] ??= current[key];
 const regressions = metricKeys.filter((key) => current[key] > existing[key]);
 const improved = metricKeys.filter((key) => current[key] < existing[key]);
 
@@ -92,6 +142,11 @@ if (process.argv.includes("--ratchet") && improved.length && !regressions.length
   const next = { ...existing, ...Object.fromEntries(improved.map((key) => [key, current[key]])) };
   await writeFile(baselinePath, JSON.stringify(next, null, 2) + "\n");
   console.log("Baseline bajada para", improved.join(", "));
+}
+
+if (strict.length) {
+  console.error("\nds-check falla: los archivos del sistema (" + strictFiles.join(", ") + ") sólo usan tokens de la escala.");
+  process.exit(1);
 }
 
 if (regressions.length) {

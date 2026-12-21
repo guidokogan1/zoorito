@@ -1,0 +1,141 @@
+:root {
+  --font-title-xl: 400 var(--title-xl) / 1.05 var(--disp);
+  --font-title-l: 400 var(--title-l) / 1.1 var(--disp);
+  --font-title-m: 400 var(--title-m) / 1.15 var(--disp);
+  --font-title-s: 400 var(--title-s) / 1.2 var(--disp);
+  --font-body-l: 700 var(--body-l) / 1.35 var(--ui);
+  --font-body-m: 700 var(--body-m) / 1.35 var(--ui);
+  --font-body-s: 700 var(--body-s) / 1.3 var(--ui);
+  --num: var(--disp);
+}
+
+.zu-title-xl { font: var(--font-title-xl); letter-spacing: 0.01em; }
+.zu-title-l { font: var(--font-title-l); letter-spacing: 0.01em; }
+.zu-title-m { font: var(--font-title-m); letter-spacing: 0.01em; }
+.zu-title-s { font: var(--font-title-s); letter-spacing: 0.01em; }
+.zu-body-l { font: var(--font-body-l); }
+.zu-body-m { font: var(--font-body-m); }
+.zu-body-s { font: var(--font-body-s); }
+
+.zu-num {
+  font-family: var(--num);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.zu-1line {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.zu-mat,
+.zu-mat[data-role="neutral"] {
+  --mat-hi: var(--neutral-hi);
+  --mat-base: var(--neutral-base);
+  --mat-lip-color: var(--neutral-lip);
+  --mat-line: var(--neutral-line);
+  --mat-ink: var(--neutral-ink);
+}
+.zu-mat[data-role="primary"] {
+  --mat-hi: var(--primary-hi);
+  --mat-base: var(--primary-base);
+  --mat-lip-color: var(--primary-lip);
+  --mat-line: var(--primary-line);
+  --mat-ink: var(--primary-ink);
+}
+.zu-mat[data-role="secondary"] {
+  --mat-hi: var(--secondary-hi);
+  --mat-base: var(--secondary-base);
+  --mat-lip-color: var(--secondary-lip);
+  --mat-line: var(--secondary-line);
+  --mat-ink: var(--secondary-ink);
+}
+.zu-mat[data-role="danger"] {
+  --mat-hi: var(--danger-hi);
+  --mat-base: var(--danger-base);
+  --mat-lip-color: var(--danger-lip);
+  --mat-line: var(--danger-line);
+  --mat-ink: var(--danger-ink);
+}
+.zu-mat[data-role="reward"] {
+  --mat-hi: var(--reward-hi);
+  --mat-base: var(--reward-base);
+  --mat-lip-color: var(--reward-lip);
+  --mat-line: var(--reward-line);
+  --mat-ink: var(--reward-ink);
+}
+.zu-mat[data-role="surface"] {
+  --mat-hi: var(--surface-hi);
+  --mat-base: var(--surface-base);
+  --mat-lip-color: var(--surface-lip);
+  --mat-line: var(--surface-line);
+  --mat-ink: var(--surface-ink);
+}
+
+.zu-mat {
+  --mat-drop: var(--mat-lip);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  margin-bottom: var(--mat-lip);
+  border: var(--mat-outline) solid var(--mat-line);
+  border-radius: var(--r-button);
+  background: linear-gradient(var(--mat-hi), var(--mat-base));
+  color: var(--mat-ink);
+  font: var(--font-title-s);
+  letter-spacing: 0.01em;
+  box-shadow:
+    inset 0 var(--mat-shine) 0 var(--toy-shine),
+    0 var(--mat-drop) 0 var(--mat-lip-color),
+    0 calc(var(--mat-drop) + var(--mat-outline)) 0 var(--mat-line);
+  transform: translateY(0);
+  transition:
+    transform var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-fast) var(--ease-out);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.zu-mat:is(:active, [data-state="pressed"]):not(:disabled) {
+  --mat-drop: calc(var(--mat-lip) - var(--mat-press));
+  transform: translateY(var(--mat-press));
+}
+.zu-mat:focus-visible {
+  outline: var(--toy-3) solid var(--white);
+  outline-offset: var(--toy-2);
+}
+.zu-mat:disabled,
+.zu-mat[aria-disabled="true"] {
+  --mat-hi: var(--toy-cream-3);
+  --mat-base: var(--toy-cream-lip);
+  --mat-lip-color: var(--surface-line);
+  --mat-line: var(--surface-line);
+  --mat-ink: var(--toy-ink-3);
+  cursor: not-allowed;
+}
+.zu-mat[data-size="l"] {
+  min-height: var(--btn-height-l);
+  padding: 0 var(--space-5);
+  font: var(--font-title-m);
+}
+
+.zu-card {
+  border: var(--mat-outline) solid var(--surface-line);
+  border-radius: var(--r-card);
+  background: var(--surface-hi);
+  color: var(--surface-ink);
+  box-shadow:
+    inset 0 var(--mat-shine) 0 var(--toy-shine),
+    0 var(--mat-lip) 0 var(--surface-lip);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zu-mat { transition: none; }
+}

@@ -128,6 +128,26 @@ export const pages = {
       "Usá el ID del registro en la prop icon. El SVG suelto es decorativo y necesita texto asociado si transmite información.",
     check: "Revisá el contraste y la escala. Los nombres desconocidos no generan HTML.",
   },
+  material: {
+    group: "Fundamentos",
+    title: "Material y tipo",
+    icon: "star",
+    desc: "La base de toda la interfaz: cinco roles de color, un material de juguete, siete tamaños de letra y cuatro radios.",
+    fields: {
+      role: {
+        primary: "Primario",
+        secondary: "Secundario",
+        danger: "Peligro",
+        reward: "Premio",
+        neutral: "Neutro",
+        surface: "Superficie",
+      },
+      label: "Construir",
+    },
+    guide:
+      "Usá la clase zu-mat con data-role para cualquier control con relieve. El color dice qué hace: verde avanza, azul consulta, rojo cierra o borra, dorado es premio y pizarra es neutro. La letra sale de las clases zu-title-* y zu-body-*; las cifras llevan zu-num.",
+    check: "Contorno de 2 px en el tono oscuro, degradé corto del mismo color, brillo arriba y labio de 4 px. Al apretar baja 3 px. Deshabilitado pierde el color.",
+  },
   tokens: {
     group: "Fundamentos",
     title: "Tokens",
@@ -162,4 +182,5 @@ export const labels = {
   remove: "Quitar",
   pixels: "Tamaño",
   search: "Buscar",
+  role: "Rol",
 };

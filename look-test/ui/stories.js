@@ -121,6 +121,14 @@ export const stories = {
       search: "ninguno",
     }),
   ],
+  material: [
+    story("primario", "Primario", "Verde: la acción que hace avanzar."),
+    story("premio", "Premio", "Dorado: recompensas y estrellas.", { role: "reward", label: "Reclamar" }),
+    story("peligro", "Peligro", "Rojo: cerrar, vender o borrar.", { role: "danger", label: "Vender" }),
+    story("largo", "Texto largo", "Una etiqueta larga se corta con puntos suspensivos y no se parte.", {
+      label: "Construir el recinto de los hipopótamos",
+    }),
+  ],
   tokens: [
     story("todos", "Colección", "Elegí una variable para copiarla."),
     story("accion", "Acción", "Se muestra el color resuelto del alias.", { search: "action-primary" }),

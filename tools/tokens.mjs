@@ -58,9 +58,10 @@ if (process.argv.includes("--check")) {
     "../lab.css",
   ];
   const defined = new Set(Array.from(css.matchAll(/(--[\w-]+)\s*:/g), (m) => m[1]));
-  for (const file of files) {
-    const source = await readFile(new URL(file, dir), "utf8");
-    const local = new Set(Array.from(source.matchAll(/(--[\w-]+)\s*:/g), (m) => m[1]));
+  const sources = await Promise.all(files.map((file) => readFile(new URL(file, dir), "utf8")));
+  const local = new Set(sources.flatMap((source) => Array.from(source.matchAll(/(--[\w-]+)\s*:/g), (m) => m[1])));
+  for (const [index, file] of files.entries()) {
+    const source = sources[index];
     for (const [, token] of source.matchAll(/var\(\s*(--[\w-]+)\s*\)/g)) {
       assert.ok(defined.has(token) || local.has(token), file + " usa " + token + " sin definir");
     }

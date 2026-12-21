@@ -1,4 +1,5 @@
 import { patternPages } from "./patterns.js";
+import { pages } from "./playbooks.js";
 import { patternView } from "./pattern-view.js";
 import { tokens as tokenGroups } from "./tokens.js";
 import { care, placeCare, careIssue, careTools } from "../content/care.js";
@@ -35,6 +36,7 @@ export function mount({ id, story, props, stage, status, code = document.createE
 
     if (id === "corral") return sandbox();
     if (id === "iconos" || id === "tokens") return gallery();
+    if (id === "material") return material();
     if (id === "velocidad") {
       const data = { speed: Number(props.speed), resumeSpeed: Number(props.resumeSpeed) };
       stage.append(
@@ -115,6 +117,74 @@ export function mount({ id, story, props, stage, status, code = document.createE
     panel.append(title, make(data), values.join("  ·  "));
     stage.append(panel);
     snippet(make.name, data);
+  }
+  function material() {
+    const node = (tag, className, text) => {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text !== undefined) element.textContent = text;
+      return element;
+    };
+    const section = (title) => {
+      const block = node("section", "found-block");
+      block.append(node("h3", "found-label", title));
+      stage.append(block);
+      return block;
+    };
+    const control = (role, label, state) => {
+      const button = node("button", "zu-mat");
+      button.type = "button";
+      button.dataset.role = role;
+      const text = node("span", "zu-1line", label);
+      button.append(text);
+      if (state === "pressed") button.dataset.state = "pressed";
+      if (state === "disabled") button.disabled = true;
+      return button;
+    };
+    const states = section("Estados del rol elegido");
+    const row = node("div", "found-row");
+    for (const [state, name] of [["", "Normal"], ["pressed", "Apretado"], ["disabled", "Deshabilitado"]]) {
+      const cell = node("figure", "found-cell");
+      cell.append(control(props.role, props.label, state), node("figcaption", "found-caption", name));
+      row.append(cell);
+    }
+    states.append(row);
+    const roles = section("Los seis roles");
+    const roleRow = node("div", "found-row");
+    for (const [role, name] of Object.entries(pages.material.fields.role)) roleRow.append(control(role, name));
+    roles.append(roleRow);
+    const type = section("Escala tipográfica");
+    for (const [token, sample] of [
+      ["title-xl", "¡Nivel superado!"],
+      ["title-l", "Sabana del León"],
+      ["title-m", "Metas del nivel"],
+      ["title-s", "Construir"],
+      ["body-l", "Los visitantes quieren ver jirafas."],
+      ["body-m", "Un recinto más grande hace felices a los animales."],
+      ["body-s", "Desbloqueás el estanque en el nivel 4."],
+    ]) {
+      const line = node("div", "found-type");
+      const size = getComputedStyle(document.documentElement).getPropertyValue("--" + token).trim();
+      line.append(node("code", "found-token", token + " · " + size), node("span", "zu-" + token + " zu-1line", sample));
+      type.append(line);
+    }
+    const numbers = section("Cifras de ancho fijo");
+    const column = node("div", "found-numbers zu-card");
+    for (const amount of [1250, 980, 12400, 75]) column.append(node("span", "zu-num zu-title-m", amount.toLocaleString("es-AR")));
+    numbers.append(column);
+    const radii = section("Radios");
+    const radiusRow = node("div", "found-row");
+    for (const [token, name] of [["r-chip", "Chip"], ["r-button", "Botón"], ["r-card", "Tarjeta"], ["r-window", "Ventana"]]) {
+      const cell = node("figure", "found-cell");
+      const swatch = node("div", "found-radius zu-card");
+      swatch.dataset.radius = token;
+      cell.append(swatch, node("figcaption", "found-caption", name + " · " + token));
+      radiusRow.append(cell);
+    }
+    radii.append(radiusRow);
+    status.textContent = pages.material.fields.role[props.role];
+    code.textContent =
+      'class="zu-mat" data-role="' + props.role + '"\n\nEtiqueta: ' + props.label + '\nTexto: class="zu-1line"';
   }
   function gallery() {
     const tokens = id === "tokens";

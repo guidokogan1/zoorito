@@ -207,3 +207,11 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - Monetización sólo cosmética.
 - Menú "Más" con tres puntos ("con 3 dots me alcanza").
 - Dirección visual A, Juguete: "definitivamente A".
+
+## Cómo se aplica (fase 1, 21/12)
+
+- **Tokens** en `look-test/ui/tokens.js`: `title-xl/l/m/s` y `body-l/m/s` (R4), `r-chip/button/card/window/pill` (R16), `mat-outline/shine/lip/press` y `control-xl` (R10, R19), y los roles `primary/secondary/danger/reward/neutral/surface` con `-hi/-base/-lip/-line/-ink` (R14).
+- **Base** en `look-test/ui/foundation.css`, en la capa `toy`: clases `zu-title-*`, `zu-body-*`, `zu-num` (R15), `zu-1line` (R5), `zu-mat` con `data-role` y `data-size="l"` (R10, R14), y `zu-card`.
+- **Galería:** `system.html#material`, página "Material y tipo" en Fundamentos.
+- **ds-check:** `foundation.css` es estricto (sin px sueltos, colores sueltos, `!important`, tamaños o radios fuera de escala, ni degradés de dos colores). El resto sigue en el trinquete, que ahora también cuenta `nativeTitles` (R8), `importants` y `mixedGradients` (R10).
+- Los tokens viejos siguen vivos hasta la fase 3, cuando se borra lo legacy.

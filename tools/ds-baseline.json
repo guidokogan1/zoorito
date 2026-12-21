@@ -2,9 +2,12 @@
   "rawButtons": 71,
   "fontSizes": 47,
   "radii": 24,
-  "colorLiterals": 206,
+  "colorLiterals": 204,
   "pxLiterals": 1389,
   "inlineStyles": 14,
-  "inlineSvgs": 8,
-  "inlineHandlers": 76
+  "inlineSvgs": 7,
+  "inlineHandlers": 76,
+  "nativeTitles": 4,
+  "importants": 22,
+  "mixedGradients": 7
 }
