@@ -187,7 +187,7 @@ Cada pantalla tiene su lista de "listo cuando".
 - **Barra de arriba:** volver, "Zoorito" en display-l sin contorno, estrellas totales en ResourcePill y ajustes en IconButton.
 - **Botón "Jugar nivel N":** Button principal L, el mismo componente que en el resto.
 
-**4.6 Tienda, personal, ajustes y guía**
+**4.6 Tienda, personal, ajustes y guía** · hecha el 21/12
 - Window más ItemCard más Tabs. Sin piezas propias.
 
 ### Fase 5 · Movimiento y respuesta (1 sesión)

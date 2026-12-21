@@ -289,6 +289,56 @@ async function main() {
     await page.waitForFunction(() => !document.getElementById("hub").classList.contains("open"), null, { timeout: 15000 });
     assert.ok(await page.evaluate(() => !!document.querySelector("#c canvas")), "el juego vuelve a dibujarse en su lugar");
     console.log("OK — mapa de islas: un mundo por isla, niveles en sus corrales y jugar desde el mapa");
+    await page.waitForFunction(() => document.getElementById("load").style.display === "none");
+    await page.waitForTimeout(800);
+    const windows = await page.evaluate(async () => {
+      const wait = () => new Promise((r) => setTimeout(r, 120));
+      const box = () => document.querySelector("#modal .zu-dialog");
+      const clipped = () =>
+        [...box().querySelectorAll(".zk-card-name, .zk-card-note, .zk-card-lock, .zu-shop-detail p, .zu-staff-what small")].some(
+          (n) => n.scrollWidth > n.clientWidth + 1 && !n.classList.contains("zu-1line"),
+        );
+      __zoo.store.set("tix", 35);
+      __zoo.windows.shop();
+      await wait();
+      const shop = { title: box().querySelector("h2").textContent, tabs: box().querySelectorAll(".zk-tab").length, buy: document.getElementById("shopBuy").disabled };
+      box().querySelector('.zk-tab[data-tab="cerco"]').click();
+      await wait();
+      box().querySelector('[data-shop="cerco:blanco"]').click();
+      await wait();
+      document.getElementById("shopBuy").click();
+      await wait();
+      const bought = { tix: __zoo.store.get("tix"), use: __zoo.store.get("use").cerco, inUse: box().querySelector('[data-shop="cerco:blanco"] .zk-card-note').textContent };
+      const shopClip = clipped();
+      __zoo.windows.staff();
+      await wait();
+      const staff = { rows: box().querySelectorAll(".zu-staff-row .zu-staff-ic").length, sum: box().querySelectorAll(".zu-staff-sum dd").length, clip: clipped() };
+      __zoo.windows.settings();
+      await wait();
+      const settings = { credits: !!box().querySelector("details.zu-credits:not([open])"), lab: !!document.getElementById("openLab") };
+      __zoo.windows.guide();
+      await wait();
+      const guide = {
+        title: box().querySelector("h2").textContent,
+        clay: box().querySelectorAll(".zk-card[data-clay]").length,
+        open: box().querySelectorAll(".zk-card[data-species]").length,
+        firstClayFirst: !!box().querySelector(".zu-species-grid > .zk-card:first-child[data-clay]"),
+        explore: box().textContent.includes("Explorar"),
+      };
+      box().querySelector('.zk-tab[data-tab="zoo"]').click();
+      await wait();
+      guide.zooEmpty = !!box().querySelector(".zu-species-empty");
+      return { shop, bought, shopClip, staff, settings, guide };
+    });
+    assert.deepEqual(windows.shop, { title: "Tienda", tabs: 3, buy: true });
+    assert.deepEqual(windows.bought, { tix: 15, use: "blanco", inUse: "En uso" });
+    assert.ok(!windows.shopClip, "la tienda no corta textos");
+    assert.deepEqual(windows.staff, { rows: 2, sum: 2, clip: false });
+    assert.deepEqual(windows.settings, { credits: true, lab: true });
+    assert.equal(windows.guide.title, "Especies");
+    assert.ok(windows.guide.clay > 0 && windows.guide.open > 0 && !windows.guide.firstClayFirst && !windows.guide.explore);
+    assert.ok(windows.guide.zooEmpty, "En tu zoo sin animales muestra el vacío");
+    console.log("OK — ventanas: tienda con tickets y compra, equipo, ajustes con créditos plegados y especies con siluetas");
   } finally {
     await browser.close();
   }

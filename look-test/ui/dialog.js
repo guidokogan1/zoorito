@@ -11,8 +11,8 @@ const escapeHtml = (value) =>
 
 const TONES = ["calm", "win", "warn"];
 
-function actionButton({ id, label, tone = "secondary", icon, iconOnly = false, closes = false }) {
-  const button = Button({ label, tone, icon, iconOnly });
+function actionButton({ id, label, tone = "secondary", icon, iconOnly = false, closes = false, disabled = false }) {
+  const button = Button({ label, tone, icon, iconOnly, disabled });
   if (id) button.id = id;
   if (closes) button.classList.add("dx");
   return button.outerHTML;

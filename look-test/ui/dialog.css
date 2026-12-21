@@ -309,10 +309,6 @@
     width: auto;
   }
 
-  .zu-dialog-body .credits {
-    margin-top: var(--space-3);
-  }
-
   .zu-event {
     display: flex;
     flex-direction: column;

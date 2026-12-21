@@ -57,7 +57,7 @@ export function Settings({ sound, big, saved, zoos, lab = false }) {
         ? '<div class="toggle"><span>Mi zoo</span><button class="link warn" data-new="1">Empezar de cero</button></div>'
         : "") +
     (lab ? '<div class="toggle"><span>Desarrollo</span><button class="link" id="openLab">Laboratorio</button></div>' : "") +
-    '<p class="small credits">Animales: «Ultimate Animated Animals» de Quaternius (CC0). Íconos: game-icons.net, de Lorc, Delapouite y otros (CC BY 3.0). Letras: Lilita One y Nunito (SIL OFL).</p>';
+    '<details class="zu-credits"><summary><span>Créditos</span>' + svgI("caret", 18) + '</summary><ul><li>Animales: «Ultimate Animated Animals» de Quaternius (CC0).</li><li>Íconos: game-icons.net, de Lorc, Delapouite y otros (CC BY 3.0).</li><li>Letras: Lilita One y Nunito (SIL OFL).</li></ul></details>';
   return Dialog({ title: "Ajustes", size: "s", body });
 }
 export function Stepper({ value }) {

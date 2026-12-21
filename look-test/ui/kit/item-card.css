@@ -190,3 +190,26 @@
   stroke-width: 3;
   stroke-linecap: round;
 }
+.zk-card-note {
+  margin-top: auto;
+  padding: 0 var(--space-1);
+  color: var(--toy-ink-2);
+  font: var(--font-body-m);
+}
+.zk-card[data-state="selected"] .zk-card-note {
+  color: var(--secondary-lip);
+}
+.zk-card[data-wide] {
+  grid-column: 1 / -1;
+}
+.zk-card[data-clay] .zk-card-art {
+  --tint-hi: var(--toy-cream-2);
+  --tint-base: var(--toy-cream-3);
+}
+.zk-card[data-clay] .zk-card-art > img {
+  filter: brightness(0) invert(1) drop-shadow(0 var(--toy-2) 0 var(--toy-cream-lip));
+  opacity: 0.95;
+}
+.zk-card[data-clay][data-state="locked"] {
+  cursor: pointer;
+}

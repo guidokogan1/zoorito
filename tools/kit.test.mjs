@@ -224,3 +224,18 @@ test("PenSheet arma la ficha corta: ánimo, plata y lápiz, sin pie salvo al edi
   assert.match(foot, /id="rm" data-role="danger"/);
   assert.match(foot, /id="pfEd"[^>]*data-editing="true"/);
 });
+
+test("ItemCard cobra en tickets, cambia el precio por una nota y arma la silueta de arcilla", () => {
+  const ticket = ItemCard({ name: "Blanco", price: 20, currency: "ticket" });
+  assert.match(ticket, /aria-label="Blanco, 20 tickets"/);
+  const owned = ItemCard({ name: "Madera", price: 0, note: "En uso" });
+  assert.match(owned, /zk-card-note[^>]*>En uso</);
+  assert.doesNotMatch(owned, /zk-card-price/);
+  const bare = ItemCard({ name: "Cerdo", art: "<img alt=\"\">" });
+  assert.doesNotMatch(bare, /zk-card-price|zk-card-note/);
+  assert.match(bare, /aria-label="Cerdo"/);
+  const clay = ItemCard({ name: "¿Quién será?", art: "<img alt=\"\">", clay: true, state: "locked", unlock: "Nivel 6" });
+  assert.match(clay, / data-clay[ >]/);
+  assert.doesNotMatch(clay, /zk-card-veil/);
+  assert.match(ItemCard({ name: "Navidad", price: 60, wide: true }), / data-wide[ >]/);
+});

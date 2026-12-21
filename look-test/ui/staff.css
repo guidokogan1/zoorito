@@ -10,42 +10,13 @@
   .zu-staff-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: var(--space-3);
     padding: var(--space-3);
     border-radius: var(--radius-m);
     background: var(--bg3);
   }
 
-  .zu-staff-row b {
-    display: block;
-    font: 400 var(--text-l) / 1.1 var(--disp);
-    color: var(--tx);
-  }
-
-  .zu-staff-row small {
-    display: block;
-    margin-top: var(--space-1);
-    font: 600 var(--text-s) / 1.25 var(--ui);
-    color: var(--tx3);
-  }
-
-  .zu-staff-row .kstep {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-3);
-    flex: none;
-  }
-
-  .zu-staff-row .kstep b {
-    min-width: var(--space-5);
-    text-align: center;
-  }
-
-  .zu-staff-total {
-    margin-top: var(--space-4);
-    font: 700 var(--text-s) / 1.2 var(--ui);
-    color: var(--tx2);
-    text-align: right;
+  .zu-staff-lead {
+    margin: 0;
   }
 }
