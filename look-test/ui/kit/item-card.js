@@ -4,35 +4,78 @@ import { esc, attrs, pick } from "./html.js";
 export const CARD_STATES = ["normal", "selected", "locked", "poor", "new"];
 const TINTS = ["primary", "secondary", "reward", "danger", "neutral", "surface"];
 
-export function ItemCard({ name, price, icon, tint = "primary", state = "normal", unlock = "", id }) {
+const money = (price) => (typeof price === "number" ? Math.floor(price).toLocaleString("es-AR") : String(price ?? ""));
+
+const priceRow = ({ price, prefix, suffix }) =>
+  '<span class="zk-card-price">' +
+  svgI("coin", 18) +
+  (prefix ? '<small class="zk-card-unit">' + esc(prefix) + "</small>" : "") +
+  '<span class="zu-num">' +
+  esc(money(price)) +
+  "</span>" +
+  (suffix ? '<small class="zk-card-unit">' + esc(suffix) + "</small>" : "") +
+  "</span>";
+
+export function ItemCard({
+  name,
+  price,
+  icon,
+  art = "",
+  tint = "primary",
+  state = "normal",
+  unlock = "",
+  id,
+  variant = "",
+  meta = "",
+  prefix = "",
+  suffix = "",
+  count = 0,
+  countLabel = "",
+  tip = "",
+  label = "",
+  attention = false,
+  data = {},
+}) {
   if (!name) throw Error("ItemCard necesita un nombre");
   const safeState = pick(state, CARD_STATES, "normal");
   const locked = safeState === "locked";
-  const priceText = typeof price === "number" ? price.toLocaleString("es-AR") : String(price ?? "");
+  const priceText = money(price);
   const footer = locked
     ? '<span class="zk-card-lock">' + svgI("lock", 16) + '<span class="zu-1line">' + esc(unlock || "Bloqueado") + "</span></span>"
-    : '<span class="zk-card-price">' + svgI("coin", 18) + '<span class="zu-num zu-1line">' + esc(priceText) + "</span></span>";
-  const label = name + (locked ? ", " + (unlock || "bloqueado") : ", $" + priceText) + (safeState === "poor" ? ", no alcanza la plata" : "");
+    : priceRow({ price, prefix, suffix });
+  const spoken =
+    (label || name + (variant ? ", " + variant : "")) +
+    (locked ? ", " + (unlock || "bloqueado") : ", " + (prefix ? prefix + " " : "") + "$" + priceText + (suffix ? " " + suffix : "")) +
+    (safeState === "poor" ? ", no alcanza la plata" : "") +
+    (count && countLabel ? ", " + countLabel : "") +
+    (tip ? ". " + tip : "");
+  const dataAttrs = Object.fromEntries(Object.entries(data).map(([key, value]) => ["data-" + key, value]));
   return (
     "<button" +
     attrs({
       type: "button",
       class: "zk-card",
       id,
+      ...dataAttrs,
       "data-state": safeState,
       "data-tint": pick(tint, TINTS, "primary"),
+      "data-attention": attention || undefined,
       "aria-pressed": safeState === "selected" ? "true" : "false",
       "aria-disabled": locked ? "true" : undefined,
-      "aria-label": label,
+      "aria-label": spoken,
+      "data-tip": tip || undefined,
     }) +
     '><span class="zk-card-art">' +
-    svgI(icon, 48) +
+    (art || svgI(icon, 48)) +
     (locked ? '<span class="zk-card-veil">' + svgI("lock", 28) + "</span>" : "") +
     "</span>" +
+    (count ? '<span class="zk-card-count zu-num" aria-hidden="true">' + Number(count) + "</span>" : "") +
     (safeState === "new" ? '<span class="zk-card-new">Nuevo</span>' : "") +
     '<span class="zk-card-name zu-1line">' +
     esc(name) +
     "</span>" +
+    (variant ? '<span class="zk-card-variant zu-1line">' + esc(variant) + "</span>" : "") +
+    (meta ? '<span class="zk-card-meta" aria-hidden="true">' + meta + "</span>" : "") +
     footer +
     "</button>"
   );

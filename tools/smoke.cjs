@@ -153,7 +153,7 @@ async function main() {
     console.log("OK — un solo botón de velocidad en pantalla chica: 1×, 3×, pausa");
     for (const tab of ["animales", "deco"]) {
       await click("[data-t=" + tab + "]");
-      await page.waitForSelector(".tile .sprite");
+      await page.waitForSelector(".zk-card .sprite");
       await page.evaluate(() =>
         Promise.all([...document.querySelectorAll(".sprite")].map((i) => i.decode())),
       );

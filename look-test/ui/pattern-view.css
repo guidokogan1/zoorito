@@ -107,13 +107,6 @@
 .example-game .photo button {
   padding: 0 8px;
 }
-.example-game .tiles {
-  display: flex;
-  justify-content: center;
-}
-.example-game .tile {
-  width: 132px;
-}
 .example-game .item {
   min-height: 0;
 }

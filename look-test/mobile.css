@@ -42,7 +42,7 @@
     padding: 0 var(--right) var(--edge) var(--left);
     gap: 6px; grid-template-columns: minmax(0,1fr);
   }
-  .row,.coach,#sub.cat,.sheet {
+  .row,.coach,.sheet {
     width: 100% !important; max-width: 540px; min-width: 0;
   }
   .panel,.tray:has(.placing) {
@@ -54,14 +54,14 @@
   .row { grid-template-columns: minmax(0,1fr); }
   .row>.tray { grid-column: 1; width: 100%; min-width: 0; }
   body.mbuild .row,.dock:has(.placing) .row,.dock:has(.pen-bar) .row { display: grid; }
-  body .dock:has(.panel.open) .row { display: none; }
+  body .dock:has(.panel.open,.zk-cat.open) .row { display: none; }
   .tray:has(.pen-bar) { width: 100%; }
   .pen-bar { width: 100%;justify-content: space-between; }
   .pen-bar button { min-height: var(--tap); }
-  body.mbuild .coach,.dock:has(.panel.open) .coach { display: none!important; }
+  body.mbuild .coach,.dock:has(.panel.open,.zk-cat.open) .coach { display: none!important; }
   .coach { padding: 9px 12px; font-size: .9em; border-radius: 15px; line-height: 1.35; }
   .coach:after { display: none; }
-  body:not(.mbuild,.modal-on) .dock:not(:has(.panel.open)) .coach:has(#guideAction) { display: flex!important; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; }
+  body:not(.mbuild,.modal-on) .dock:not(:has(.panel.open,.zk-cat.open)) .coach:has(#guideAction) { display: flex!important; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; }
   #guideUndo { flex: none; padding: 0; }
   .coach:has(#guideAction)>div { flex: 1; }
   #guideAction { display: inline-flex; flex: none; font-size: 1em; }
@@ -77,7 +77,7 @@
   #changeTool span { margin-left: auto; align-self: center; font-size: 16px; }
   #drop,#landX,#mvX { padding: 0 12px; min-height: var(--tap); }
   #landX { background: var(--acc); color: var(--ink); }
-  #undoP,#catU { display: inline-flex; min-width: var(--tap); }
+  #undoP { display: inline-flex; min-width: var(--tap); }
   #undoP { padding: 0; }
   .tray:has(#mkEnc) { flex-wrap: wrap; }
   .tray:has(#mkEnc) .placing { flex-basis: 100%; }
@@ -86,33 +86,6 @@
   /* Una fila desplazable, con la siguiente opción parcialmente visible. */
   .ph { padding: 5px 7px 5px 13px; gap: 9px; flex: none; }
   .ph>svg { width: 24px; height: 24px; }
-  .cat .ph .sub,.cat .sec h4 { display: none; }
-  .cat #catU svg { width: 20px; height: 20px; }
-  .cat .ph h3 { font-size: 1.02em; }
-  .cat .pb,.cat .chips {
-    display: flex; flex-wrap: nowrap; gap: 7px; overflow-x: auto; overflow-y: hidden;
-    touch-action: pan-x; overscroll-behavior-x: contain; scrollbar-width: none;
-    scroll-snap-type: x proximity; scroll-padding-inline: 9px; padding: 8px 9px;
-  }
-  .cat .chips { flex: none; padding-bottom: 0; }
-  .cat .chip { min-height: var(--tap); flex: none; padding: 0 12px; scroll-snap-align: start; }
-  .cat .sec { margin: 0; flex: none; padding: 0; }
-  .cat .tiles { display: flex; gap: 7px; flex: none; }
-  .cat .tile {
-    width: clamp(91px,25vw,110px); min-height: 88px; gap: 3px; padding: 5px 3px;
-    scroll-snap-align: start; border-radius:var(--r); font-size: .93em; line-height: 1.1;
-  }
-  .cat .tile.pulse { animation: none; border-color: var(--acc); }
-  .cat .tile .sprite { width: 54px; height: 38px; object-fit: contain; }
-  .cat .tile>svg { width: 36px; height: 36px; }
-  .cat .tile b { overflow-wrap: anywhere; }
-  .cat .tile .pr { font-size: .86em; }
-  .cat .pb>.tiles:only-child:has(>.tile:only-child) { width: 100%; }
-  .cat .pb>.tiles:only-child>.tile:only-child {
-    width: 100%; min-height: 58px; flex-direction: row; gap: 10px;
-    padding: 5px 16px; font-size: 1.06em; justify-content: flex-start;
-  }
-  .cat .pb>.tiles:only-child>.tile:only-child .pr { margin-left: auto; }
 
   /* Confirmación táctil: se puede probar otra baldosa sin cerrar la vista previa. */
   .dock:has(#cfm.on) .row,.dock:has(#cfm.on) .coach { display: none!important; }
@@ -201,7 +174,7 @@
     body:has(.sheet.open) #toast { left: 24%; max-width: 44%; }
     .dock:has(.sheet.open) .sheet { overflow-y: auto; }
     .dock:has(.placing) .coach:not(:has(#guideAction)) { display: none!important; }
-    .sheet,.sheet.tall,.cat { max-height: calc(100dvh - 70px - var(--edge) - env(safe-area-inset-top)); }
+    .sheet,.sheet.tall { max-height: calc(100dvh - 70px - var(--edge) - env(safe-area-inset-top)); }
 
     .modal { place-items: center; }
   }

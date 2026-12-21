@@ -17,8 +17,15 @@
     inset 0 var(--mat-shine) 0 var(--white),
     0 var(--mat-lip) 0 var(--surface-lip);
   cursor: pointer;
-  transition: transform var(--motion-fast) var(--ease-out);
+  transition:
+    transform var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+  .zk-card:hover:not([aria-disabled="true"]) {
+    background: var(--white);
+  }
 }
 .zk-card[data-tint="secondary"] { --tint-hi: var(--secondary-hi); --tint-base: var(--secondary-base); }
 .zk-card[data-tint="reward"] { --tint-hi: var(--reward-hi); --tint-base: var(--reward-base); }
@@ -46,6 +53,21 @@
 .zk-card-art > svg {
   filter: drop-shadow(0 var(--toy-2) 0 var(--toy-shade));
 }
+.zk-card[data-tint="surface"] .zk-card-art {
+  color: var(--surface-ink);
+}
+.zk-card[data-tint="surface"] .zk-card-art > svg {
+  filter: none;
+}
+.zk-card-art > img {
+  width: auto;
+  height: calc(var(--card-art) - var(--space-3));
+  object-fit: contain;
+}
+.zk-card-art > .zk-card-scene {
+  width: 100%;
+  height: 100%;
+}
 .zk-card-name {
   padding: 0 var(--space-1);
   font: var(--font-title-s);
@@ -53,6 +75,7 @@
 }
 .zk-card-price,
 .zk-card-lock {
+  margin-top: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -110,4 +133,60 @@
   color: var(--white);
   font: var(--font-body-s);
   transform: rotate(6deg);
+}
+.zk-card-variant {
+  margin-top: calc(-1 * var(--space-1));
+  padding: 0 var(--space-1);
+  color: var(--toy-ink-2);
+  font: var(--font-body-s);
+}
+.zk-card-meta {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--space-2);
+}
+.zk-card-unit {
+  color: var(--toy-ink-2);
+  font: var(--font-body-s);
+}
+.zk-card-count {
+  position: absolute;
+  top: calc(-1 * var(--space-2));
+  right: calc(-1 * var(--space-1));
+  min-width: var(--space-5);
+  height: var(--space-5);
+  padding: 0 var(--space-1);
+  border: var(--mat-outline) solid var(--secondary-line);
+  border-radius: var(--r-pill);
+  background: var(--secondary-base);
+  color: var(--white);
+  font: var(--font-body-s);
+  line-height: 1.5;
+  text-align: center;
+}
+.zk-card[data-attention] {
+  outline: var(--toy-3) solid transparent;
+  outline-offset: var(--toy-2);
+  animation: zu-attention 1.6s var(--ease-out) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .zk-card[data-attention] {
+    animation: none;
+    outline-color: var(--reward-base);
+  }
+  .zk-card {
+    transition: none;
+  }
+}
+.zk-scene-marks {
+  fill: var(--toy-shade);
+  fill-opacity: 0.5;
+}
+.zk-scene-marks[data-water] {
+  fill: none;
+  stroke: var(--white);
+  stroke-opacity: 0.5;
+  stroke-width: 3;
+  stroke-linecap: round;
 }

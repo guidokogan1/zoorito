@@ -18,9 +18,11 @@ import {
   createToaster,
   Coach,
   SpeedControl,
+  Chip,
 } from "./kit/index.js";
 import { TopBar, moodFor } from "./screen/top-bar.js";
 import { BuildBar, BottomNav } from "./screen/build-bar.js";
+import { BuildCatalog, wireCatalogStrip } from "./screen/build-catalog.js";
 
 const story = (key, title, expect, props = {}) => ({ key, title, expect, props });
 const roles = { primary: "Primario", secondary: "Secundario", danger: "Peligro", reward: "Premio", neutral: "Neutro", surface: "Superficie", ghost: "Fantasma" };
@@ -55,9 +57,18 @@ export const kitPages = {
     title: "Barra de construir",
     icon: "recinto",
     desc: "Las categorías para construir y, en el celu, las cuatro pestañas de abajo.",
-    fields: { active: buildTabs, undo: true, erase: true, pulse: false, phone: false },
+    fields: { active: buildTabs, canUndo: true, erase: true, pulse: false, phone: false },
     guide: "BuildBar({ tabs, active, pulse, canUndo, canErase }) arma la fila de botones de 64 con ícono y nombre. En el celu la misma barra pasa a grilla de cuatro y se abre con Construir, la pestaña verde de BottomNav(). El juego escucha data-t, #undo y #eraseB.",
     check: "Ningún botón de sólo ícono. Ningún nombre cortado a 1024 ni en la grilla de 390. Lo elegido va en dorado, como la velocidad.",
+  },
+  "pantalla-catalogo": {
+    group: "Pantallas",
+    title: "Catálogo de construir",
+    icon: "deco",
+    desc: "La tira de tarjetas que se abre sobre la barra al elegir una categoría.",
+    fields: { chips: true, poor: false, empty: false, canUndo: false, phone: false },
+    guide: "BuildCatalog({ title, hint, chips, cards, empty, canUndo }) arma la cinta, la pista, los filtros Chip() y la tira de ItemCard. wireCatalogStrip(root) esfuma el borde que tiene más para ver y pasa la rueda del mouse a desplazamiento de costado. El juego escucha .zk-card[data-k], .zk-chip[data-f], [data-aff], #catU y #catX.",
+    check: "Una sola fila de tarjetas, el mapa se sigue viendo. Ningún filtro cortado: si no entran al lado de la pista, bajan de renglón. El panel no cambia de alto cuando el filtro deja la tira vacía.",
   },
   "kit-boton": {
     group: "Kit",
@@ -131,7 +142,7 @@ Object.assign(kitPages, {
     icon: "caballo",
     desc: "Un objeto o animal para comprar: arte en un fondo de color, nombre y precio.",
     fields: { state: { normal: "Normal", selected: "Elegida", locked: "Bloqueada", poor: "Sin plata", new: "Nueva" }, name: "Caballo" },
-    guide: "ItemCard({ name, price, icon, tint, state, unlock }). Bloqueada dice en qué nivel se abre; sin plata pinta el precio de rojo.",
+    guide: "ItemCard({ name, price, icon, art, tint, state, unlock, variant, meta, prefix, suffix, count, tip, attention, data }). Bloqueada dice en qué nivel se abre; sin plata pinta el precio de rojo. variant va en un segundo renglón chico, prefix y suffix rodean el precio (desde 160, 30 c/u) y attention pone el aro dorado de la guía.",
     check: "El nombre no se parte. Cada estado se distingue sin depender sólo del color.",
   },
   "kit-meta": {
@@ -183,9 +194,15 @@ export const kitStories = {
   "pantalla-construir": [
     story("compu", "En la compu", "Nada abierto: una fila con ícono y nombre."),
     story("abierto", "Categoría abierta", "Corrales en dorado mientras el catálogo está abierto.", { active: "corral" }),
-    story("pista", "Con pista", "El botón que pide la guía salta.", { pulse: true }),
-    story("inicio", "Sin nada para deshacer", "Deshacer queda apagado.", { undo: false }),
+    story("pista", "Con pista", "El botón que pide la guía lleva un aro dorado que late, sin moverse.", { pulse: true }),
+    story("inicio", "Sin nada para deshacer", "Deshacer queda apagado.", { canUndo: false }),
     story("celu", "Celular", "Grilla de cuatro sobre las pestañas; Construir abierta.", { phone: true }),
+  ],
+  "pantalla-catalogo": [
+    story("todos", "Todos", "Filtros arriba, tira de animales, la última tarjeta asoma."),
+    story("pobre", "Sin plata", "Los que no alcanzan, con el precio en rojo.", { poor: true }),
+    story("vacio", "Me alcanza, sin nada", "Mensaje centrado, mismo alto.", { empty: true }),
+    story("celu", "Celular", "Ancho completo, filtros en su renglón y deshacer a mano.", { phone: true, canUndo: true }),
   ],
   "kit-boton": [
     story("primario", "Primario", "Verde, la acción que avanza."),
@@ -250,7 +267,7 @@ export const kitStories = {
   ],
 };
 
-export const kitLabels = { level: "Nivel", mini: "Versión chica", cash: "Plata", income: "Por segundo", happy: "Felices", animals: "Animales", free: "Modo libre", ribbon: "Cinta", actions: "Botones", state: "Estado", name: "Nombre", target: "Objetivo", point: "Flecha", title: "Título", role: "Rol", kind: "Acción", tone: "Recurso", value: "Valor", plus: "Botón +", count: "Ganadas", max: "Total", text: "Texto", active: "Elegida", undo: "Con algo para deshacer", erase: "Quitar", pulse: "Con pista", phone: "Celular" };
+export const kitLabels = { level: "Nivel", mini: "Versión chica", cash: "Plata", income: "Por segundo", happy: "Felices", animals: "Animales", free: "Modo libre", ribbon: "Cinta", actions: "Botones", state: "Estado", name: "Nombre", target: "Objetivo", point: "Flecha", title: "Título", role: "Rol", kind: "Acción", tone: "Recurso", value: "Valor", plus: "Botón +", count: "Ganadas", max: "Total", text: "Texto", active: "Elegida", canUndo: "Con algo para deshacer", erase: "Quitar", pulse: "Con pista", phone: "Celular", chips: "Filtros", poor: "Poca plata", empty: "Sin nada que alcance" };
 
 export function kitView({ id, stage, props, status, code }) {
   installTooltip();
@@ -338,15 +355,24 @@ export function kitView({ id, stage, props, status, code }) {
     html = '<div class="kit-screen">' + TopBar() + "</div>";
     call = "TopBar()";
   } else if (id === "pantalla-construir") {
-    const args = { tabs: BUILD_TABS, active: props.active === "none" ? null : props.active, pulse: props.pulse ? "corral" : null, canUndo: Boolean(props.undo), canErase: Boolean(props.erase) };
+    const args = { tabs: BUILD_TABS, active: props.active === "none" ? null : props.active, pulse: props.pulse ? "corral" : null, canUndo: Boolean(props.canUndo), canErase: Boolean(props.erase) };
     const bar = BuildBar(args);
     html = props.phone
       ? '<div class="kit-screen kit-phone" data-device="compact">' + bar + '<nav class="zk-nav" aria-label="Menú">' + BottomNav({ active: "build" }) + "</nav></div>"
       : '<div class="kit-screen kit-build">' + bar + "</div>";
     call = "BuildBar(" + JSON.stringify({ ...args, tabs: "dockTabs()" }) + ")";
+  } else if (id === "pantalla-catalogo") {
+    const cash = props.poor ? 160 : 5000;
+    const animals = [["Caballo", "caballo", 250], ["Burro", "burro", 150], ["Alpaca", "alpaca", 200], ["Vaca", "vaca", 180], ["Oveja", "oveja", 110], ["Cerdo", "cerdo", 120], ["Cabra", "cabra", 90]];
+    const cards = props.empty ? "" : animals.map(([name, icon, price]) => ItemCard({ name, icon, price, tint: "surface", state: price > cash ? "poor" : "normal", data: { k: "a:" + icon } })).join("");
+    const chips = props.chips ? ["Todos", "Granja", "Bosque", "Sabana"].map((label, index) => Chip({ label, pressed: index === 0, data: { f: label } })).join("") + Chip({ label: "Me alcanza", icon: "coin", pressed: Boolean(props.empty), data: { aff: 1 } }) : "";
+    const args = { title: "Animales", hint: "Elegí algo y tocalo en el mapa. Podés poner varios.", chips, cards, empty: "Con $5 todavía no te alcanza para nada de acá. Esperá a juntar un poco más.", canUndo: Boolean(props.canUndo) };
+    html = '<div class="kit-screen ' + (props.phone ? 'kit-phone" data-device="compact"' : 'kit-build"') + '><div class="zk-cat open" role="dialog" aria-label="Animales">' + BuildCatalog(args) + "</div></div>";
+    call = "BuildCatalog(" + JSON.stringify({ ...args, chips: "Chip(…)", cards: "ItemCard(…)" }) + ")";
   }
   frame.innerHTML = html;
   if (id === "pantalla-barra") fillTopBar(frame, props);
+  if (id === "pantalla-catalogo") wireCatalogStrip(frame);
   if (id === "kit-pestanas") wireTabs(frame.querySelector(".zk-tabs"), (tab) => (status.textContent = tab));
   stage.append(frame);
   status.textContent = kitPages[id].title;

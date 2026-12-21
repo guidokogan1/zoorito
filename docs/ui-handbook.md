@@ -265,7 +265,7 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 
 - **Una fila crema abajo al centro con botones de 64** (R19): ícono arriba y nombre abajo en todos, también Deshacer y Quitar. No queda ningún botón de sólo ícono.
 - **Un solo color para todas las categorías.** Antes cada una tenía el suyo (naranja, verde, celeste, rosa…), y eso choca con R14: el color dice qué hace el botón, no a qué categoría pertenece. Ahora los íconos van en tinta y el nombre los distingue.
-- **La categoría abierta va en dorado**, igual que la velocidad elegida: dorado quiere decir "esto está prendido". La que pide la guía salta.
+- **La categoría abierta va en dorado**, igual que la velocidad elegida: dorado quiere decir "esto está prendido". La que pide la guía lleva un aro dorado que late sin moverse (R27).
 - **Deshacer, las categorías y Quitar van separados por dos rayitas.** Deshacer sin nada para deshacer queda apagado en la compu y desaparece en el celu.
 - **Entra entera de 761 a 1440 sin cortar nombres:** el aire entre botones se achica con el ancho de la pantalla (`clamp` sobre el relleno), nunca el texto.
 - **Celu** (R21): la misma barra pasa a grilla de cuatro y se abre con la pestaña Construir. Abajo, cuatro pestañas con ícono y texto: Construir (verde, la más ancha, hundida cuando está abierta), Animales, Zoo y Más. "Resumen" pasó a llamarse "Zoo". El globito de avisos sigue en Más.
@@ -273,3 +273,18 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Sin carteles en la barra:** con el nombre a la vista, el cartel viejo que aparecía al pasar el mouse sobre las categorías sobra y se borró (R8). Lo de "te devuelven la mitad" sigue en la ayuda de Quitar al elegirlo.
 - **Se borró:** `.tb`, `.tool`, `.tcat`, `.sep` de la barra, `.mnav`, `Navigation` de `game.js` y la página "Barra inferior" de la galería. Ahora hay una página "Barra de construir" en Pantallas, con la versión de celu.
 - **Chequeo:** sin nombres cortados a 761, 800, 900, 1024, 1440, 390 y 360; todo lo tocable mide 44 o más (64 en la compu, 56 en el celu). Capturas `construir-*` en `docs/ui-fase4/`.
+
+## Cómo se aplica (fase 4.2b, catálogo, 21/12)
+
+- **Una sola fila de tarjetas sobre la barra** (R20). Antes el panel de animales medía 486 de alto y tapaba medio zoo; ahora mide 247 y el mapa se sigue viendo. Corrales y piso, con pocas tarjetas, abren un panel más angosto; el resto llega hasta 920.
+- **Tarjeta del kit para todo** (`ItemCard`): arte arriba en una caja crema, nombre en una línea, y abajo el precio. Lo que antes se cortaba se partió en dos renglones: "Comida" arriba y "Dos aguas" abajo, más chico. El puesto "Techo a dos aguas" pasó a llamarse "Dos aguas" para entrar en la tarjeta de 120 del celu.
+- **El precio dice cómo se cobra:** "desde 160" en los corrales, "30 c/100 m²" en el piso, "c/u" en caminos. Sin plata, el precio y la moneda van en rojo.
+- **Piso con arte de verdad:** la tarjeta muestra el piso entero con su textura (pasto, tierra, arena, olas, piedras), en vez de un cuadradito perdido en la caja.
+- **Filtros como chips** (`Chip`): Todos en dorado, el resto crema, y "Me alcanza" con moneda. Nunca se cortan: si no entran al lado de la pista, bajan de renglón. En el celu van en su propio renglón, se deslizan, y Deshacer queda al final de ese mismo renglón.
+- **La tira avisa que sigue:** la última tarjeta asoma y el borde que tiene más para ver se esfuma (`wireCatalogStrip` marca `data-edge`). La rueda del mouse la desliza de costado.
+- **Vacío sin saltos:** si "Me alcanza" deja la tira vacía, el mensaje aparece centrado y el panel conserva el alto (235 contra 234).
+- **Para un corral:** desde la hoja del corral, la cinta dice "Comprar para este corral", cada toque suma uno y la tarjeta lleva un globito azul con cuántos hay.
+- **Pistas por categoría:** corrales "dibujalo en el mapa", piso "arrastrá para pintar el corral", servicios "junto a un camino".
+- **Se borró:** `Tile` de `game.js`, la página "Tarjeta de compra" de la galería y las reglas viejas `.cat`, `#sub`, `.tiles`, `.design-tile`, `.lockd`, `.soon`, `.dots` (unas 90 líneas de CSS). Ahora hay una página "Catálogo de construir" en Pantallas, con sin plata, vacío y celu.
+- **Chequeo:** a 1440, 900, 761, 390 y en la galería, ningún filtro ni nombre cortado; cerrar rojo en la esquina sin pisar la cinta. Capturas `catalogo-*` en `docs/ui-fase4/`.
+

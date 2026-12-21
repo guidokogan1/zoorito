@@ -186,19 +186,6 @@ define(
 );
 group = "Hábitats";
 define(
-  "catalogo",
-  "Tarjeta de compra",
-  "caballo",
-  { species, price: 250, poor: false, locked: false, pulse: false },
-  "Mostrá la especie, el precio y los requisitos de desbloqueo.",
-  [
-    ["normal", "Disponible", "Usá la miniatura del modelo."],
-    ["poco", "Sin saldo", "El precio toma el color de advertencia.", { species: "vaca", poor: true }],
-    ["cerrado", "Bloqueada", "La tarjeta no admite compras.", { species: "elefante", locked: true }],
-    ["guia", "Tutorial", "El pulso indica la herramienta sugerida.", { pulse: true }],
-  ],
-);
-define(
   "medidor",
   "Medidor de cuidado",
   "bebedero",

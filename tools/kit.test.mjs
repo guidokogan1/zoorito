@@ -157,3 +157,34 @@ test("BottomNav trae Construir, Animales, Zoo y Más con texto", async () => {
   assert.match(html, /data-mn="build" aria-pressed="true"/);
   assert.match(html, /data-mn="anim" aria-pressed="false" disabled/);
 });
+
+test("ItemCard separa variante, unidad, cuenta y pista", () => {
+  const html = ItemCard({ name: "Bebidas", variant: "Moderno", price: 120, prefix: "desde", suffix: "c/u", count: 2, countLabel: "2 puestos", tip: "Tocá acá", attention: true, data: { k: "drink" } });
+  assert.match(html, /zk-card-variant[^>]*>Moderno/);
+  assert.match(html, /zk-card-unit">desde<\/small><span class="zu-num">120<\/span><small class="zk-card-unit">c\/u/);
+  assert.match(html, /zk-card-count zu-num" aria-hidden="true">2/);
+  assert.match(html, /data-k="drink"/);
+  assert.match(html, /data-attention/);
+  assert.match(html, /aria-label="Bebidas, Moderno, desde \$120 c\/u, 2 puestos\. Tocá acá"/);
+  assert.doesNotMatch(ItemCard({ name: "Roca", price: 5 }), /data-attention|zk-card-count|zk-card-variant/);
+});
+
+test("Chip marca el elegido en dorado y exige texto", async () => {
+  const { Chip } = await import("../look-test/ui/kit/index.js");
+  assert.match(Chip({ label: "Todos", pressed: true, data: { f: "all" } }), /data-role="reward" aria-pressed="true" data-f="all"/);
+  assert.match(Chip({ label: "<b>" }), /data-role="surface" aria-pressed="false"[\s\S]*&lt;b&gt;/);
+  assert.throws(() => Chip({}));
+});
+
+test("BuildCatalog arma cinta, filtros, cerrar y la tira o el vacío", async () => {
+  const { BuildCatalog } = await import("../look-test/ui/screen/build-catalog.js");
+  const html = BuildCatalog({ title: "Animales", hint: "Elegí uno", chips: "<i>c</i>", cards: "<i>card</i>", canUndo: true });
+  assert.match(html, /zk-panel-tab">Animales/);
+  assert.match(html, /role="group" aria-label="Filtrar"><i>c<\/i>/);
+  assert.match(html, /id="catU"/);
+  assert.match(html, /id="catX"/);
+  assert.match(html, /zk-cat-strip" data-edge="none"><i>card<\/i>/);
+  const empty = BuildCatalog({ title: "Deco", empty: "No te alcanza" });
+  assert.match(empty, /zk-cat-empty">No te alcanza/);
+  assert.doesNotMatch(empty, /catU|zk-cat-hint|zk-cat-chips/);
+});

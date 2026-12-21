@@ -1,7 +1,7 @@
 // Plantillas del juego. Los campos de texto se escapan en este límite.
 // Los argumentos terminados en Html pertenecen al compositor, nunca a campos editables.
 import { ICON, svgI } from "./icons.js";
-import { Price, Button } from "./components.js";
+import { Button } from "./components.js";
 import { Dialog } from "./dialog.js";
 export { Dialog, DialogSection, DialogStat, DialogList } from "./dialog.js";
 export { Badge, Meter, Banner, Chip, paintMeters } from "./primitives.js";
@@ -137,68 +137,6 @@ export function EventBanner({ icon, title, detail = "", time }) {
     '</small></span><span class="tm">' +
     text(time) +
     "</span>"
-  );
-}
-export function Tile({
-  key,
-  label,
-  longLabel,
-  description,
-  price,
-  poor,
-  locked,
-  pulse,
-  from,
-  perUnit,
-  per = "",
-  perLabel = "",
-  count = 0,
-  countLabel = "",
-  previewHtml,
-  dotsHtml = "",
-}) {
-  const name = text(label);
-  if (locked)
-    return (
-      '<button class="tile lockd" disabled aria-label="' +
-      name +
-      ": se abre con " +
-      text(locked.toLowerCase()) +
-      '">' +
-      previewHtml +
-      "<b>" +
-      name +
-      '</b><span class="pr">' +
-      svgI("lockk", 14) +
-      text(locked) +
-      "</span></button>"
-    );
-  return (
-    '<button class="tile' +
-    (poor ? " poor" : "") +
-    (pulse ? " pulse" : "") +
-    '" data-k="' +
-    text(key) +
-    '" title="' +
-    text(description) +
-    '" aria-label="' +
-    text(longLabel || label) +
-    ", " +
-    (from ? "desde " : "") +
-    text(price) +
-    (perLabel ? " " + text(perLabel) : "") +
-    ". " +
-    (count ? text(countLabel) + ". " : "") +
-    text(description) +
-    '">' +
-    (count ? '<i class="zu-badge zu-tile-count" aria-hidden="true">' + Number(count) + "</i>" : "") +
-    previewHtml +
-    "<b>" +
-    name +
-    "</b>" +
-    dotsHtml +
-    Price({ amount: price, from, perUnit, per }).outerHTML +
-    "</button>"
   );
 }
 const hardLabel = (hard) => (hard === true ? "Difícil" : hard ? String(hard) : "");

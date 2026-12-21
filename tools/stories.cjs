@@ -219,15 +219,6 @@ async function verify() {
                 q("button").click();
                 check(q("button").ariaPressed === String(!props.checked), "cambio de estado");
                 break;
-              case "catalogo":
-                check(
-                  q("button").disabled === props.locked &&
-                    q("button").classList.contains("poor") === props.poor,
-                  "estado de tarjeta",
-                );
-                q("button").click();
-                check(!!status() === !props.locked, "compra bloqueada");
-                break;
               case "medidor":
                 check(
                   q(".gg b").style.width === (props.have >= props.need ? "100%" : "50%") &&

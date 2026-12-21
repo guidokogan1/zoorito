@@ -184,23 +184,6 @@ export function patternView({ id, stage, status, props, code }) {
       case "foto":
         surface('<div class="photo">' + use("PhotoBar", p) + "</div>");
         break;
-      case "catalogo":
-        surface(
-          '<div class="tiles">' +
-            use("Tile", {
-              label: species[p.species],
-              description: "Elegí un corral",
-              key: "a:" + p.species,
-              price: p.price,
-              poor: p.poor,
-              pulse: p.pulse,
-              locked: p.locked ? "Fama" : null,
-              previewHtml:
-                '<img class="sprite" width="62" height="48" alt="" src="sprites/' + p.species + '.webp">',
-            }) +
-            "</div>",
-        );
-        break;
       case "corrales":
       case "especie":
       case "objeto": {

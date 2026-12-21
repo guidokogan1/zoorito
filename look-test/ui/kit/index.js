@@ -13,3 +13,4 @@ export { Toast, createToaster } from "./toast.js";
 export { Coach } from "./coach.js";
 export { Panel } from "./panel.js";
 export { SpeedControl } from "./speed.js";
+export { Chip } from "./chip.js";

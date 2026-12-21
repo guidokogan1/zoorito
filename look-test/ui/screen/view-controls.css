@@ -30,7 +30,7 @@
 }
 body.photoing .zk-view,
 body.modal-on .zk-view,
-body:has(.panel.open) .zk-view,
+body:has(.panel.open, .zk-cat.open) .zk-view,
 body:has(#hub.open) .zk-view {
   display: none;
 }

@@ -22,7 +22,7 @@
 <div id="fx"></div>
 <div id="hudTop"></div>
 <div id="toast" role="status"></div><div id="tip" role="tooltip"></div><div id="ctx" class="ctx" role="menu"></div><button class="hdl" data-d="e" aria-label="Arrastrar para cambiar el ancho"></button><button class="hdl" data-d="w" aria-label="Arrastrar para cambiar el ancho"></button><button class="hdl" data-d="n" aria-label="Arrastrar para cambiar el largo"></button><button class="hdl" data-d="s" aria-label="Arrastrar para cambiar el largo"></button>
-<div class="dock"><div class="coach" id="coach" role="status"></div><div class="panel sheet" id="sheet" role="dialog" aria-label="Corral"></div><div class="panel cat" id="sub" role="dialog" aria-label="Construir"></div>
+<div class="dock"><div class="coach" id="coach" role="status"></div><div class="panel sheet" id="sheet" role="dialog" aria-label="Corral"></div><div class="zk-cat" id="sub" role="dialog" aria-label="Construir"></div>
  <div class="row"><div class="bl"></div><div class="tray" id="tray"></div><div class="br"></div></div></div>
  <div class="zk-view" role="group" aria-label="Controles de vista"><button type="button" class="zu-mat zk-view-btn" data-role="surface" id="rl" aria-label="Girar a la izquierda" data-tip="Girar a la izquierda" data-i="rotl" data-s="20"></button><button type="button" class="zu-mat zk-view-btn" data-role="surface" id="rr" aria-label="Girar a la derecha" data-tip="Girar a la derecha" data-i="rotr" data-s="20"></button><button type="button" class="zu-mat zk-view-btn" data-role="surface" id="fotoB" aria-label="Modo foto" data-tip="Modo foto" data-i="cam" data-s="20"></button></div>
 <div class="photo" id="photo"></div>
@@ -36,7 +36,8 @@ import {svgI} from './ui/icons.js';
 import * as UI from './ui/game.js';
 import {TopBar,moodFor} from './ui/screen/top-bar.js';
 import {BuildBar,BottomNav} from './ui/screen/build-bar.js';
-import {installTooltip,SpeedControl,Stars} from './ui/kit/index.js';
+import {installTooltip,SpeedControl,Stars,ItemCard,Chip} from './ui/kit/index.js';
+import {BuildCatalog,wireCatalogStrip} from './ui/screen/build-catalog.js';
 const {starSvg,faceSvg}=UI;
 document.getElementById('hudTop').outerHTML=TopBar();installTooltip();
 document.getElementById('photo').innerHTML=UI.PhotoBar();
@@ -204,7 +205,7 @@ tileM.receiveShadow=true;waterM.receiveShadow=true;rockM.castShadow=true;scene.a
 const fenceP=new THREE.InstancedMesh(new THREE.CylinderGeometry(.11,.13,1.9,6),new THREE.MeshLambertMaterial({color:'#ffffff'}),900*AUTHORED_SCALE);
 const fenceR=new THREE.InstancedMesh(new THREE.BoxGeometry(.09,.13,1),new THREE.MeshLambertMaterial({color:'#ffffff'}),1400*AUTHORED_SCALE);
 const PEN_DESIGNS={clasico:{n:'Clásico',h:1.9,post:1,rail:1,rails:[.6,1.15,1.7]},rustico:{n:'Rústico',h:1.55,post:1.45,rail:1.6,rails:[.62,1.22]},alto:{n:'Alto',h:2.3,post:1.2,rail:1.2,rails:[.58,1.26,1.94]}};
-const STALL_DESIGNS={clasico:{n:'Clásico'},mercado:{n:'Techo a dos aguas'},moderno:{n:'Moderno'}};
+const STALL_DESIGNS={clasico:{n:'Clásico'},mercado:{n:'Dos aguas'},moderno:{n:'Moderno'}};
 fenceP.material.map=habitat.surface('wood');fenceR.material.map=habitat.surface('wood');
 fenceP.receiveShadow=fenceR.receiveShadow=true;
 for(const m of [tuftM,rockM,tileM,fenceP,fenceR])m.frustumCulled=false;
@@ -701,43 +702,49 @@ const addToPen=(e,sp)=>{if(doAct(()=>addAnimal(e.c0,e.r0,sp))){refresh();const [
 const closeCat=()=>{openGroup=null;catEnc=null;setTool(null);hover.visible=false;renderTray();};
 const lockedA=k=>k.startsWith('a:')&&!!S&&S.lv==='free'&&(SP[k.slice(2)]&&SP[k.slice(2)].tier||0)>(S.tierU||0);
 const biomeSwatch=(e,t)=>(e&&habitat.groundColor(e.bio||habitat.biomeOf(S.anims.filter(a=>a.enc===e.id).map(a=>SP[a.sp].hab)),t))||TER[t].c;
+const cardScene=inner=>'<svg class="zk-card-scene" viewBox="0 0 120 64" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+inner+'</svg>';
+const FLOOR_MARKS={pasto:'M18 44l3-8 3 8M50 22l3-8 3 8M86 46l3-8 3 8M102 18l3-8 3 8M34 58l3-8 3 8',agua:'M14 24q6-5 12 0t12 0M70 16q6-5 12 0t12 0M40 46q6-5 12 0t12 0M86 52q6-5 12 0t12 0',roca:'M16 20h14l4 7H12zM70 40h18l5 9H65zM92 12h10l3 6H89z'};
+const floorPreview=(name,color)=>{const marks=FLOOR_MARKS[name];const dots=[[20,18],[46,40],[78,20],[100,48],[30,54],[62,58]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="3"/>').join('');return cardScene('<rect width="120" height="64" fill="'+color+'"/><g class="zk-scene-marks"'+(name==='agua'?' data-water':'')+'>'+(marks?'<path d="'+marks+'"/>':dots)+'</g>');};
 const previewIcon=k=>{
  const name=k.slice(2);
  const preview=k.startsWith('a:')||((k.startsWith('d:')||k.startsWith('o:'))&&Object.hasOwn(habitat.props,name));
- if(k.startsWith('p:')&&catEnc&&S.encs.includes(catEnc))return svgI(TOOLS[k].i,40).replace(/fill="#[0-9a-fA-F]{6}"/,'fill="'+biomeSwatch(catEnc,name)+'"');
+ if(k.startsWith('p:')&&TER[name])return floorPreview(name,catEnc&&S.encs.includes(catEnc)?biomeSwatch(catEnc,name):TER[name].c);
  return preview?'<img class="sprite" width="62" height="48" alt="" src="sprites/'+name+'.webp">':svgI(TOOLS[k].i,40)
 };
-const designPreview=(k,design)=>{if(k==='recinto'){const d=PEN_DESIGNS[design],top=52-d.h*17,colors=(SKIN.cerco[useOf().cerco]||SKIN.cerco.madera).c;return '<svg viewBox="0 0 120 64" aria-hidden="true"><rect width="120" height="64" fill="#8ab76b"/><path d="M0 54h120" stroke="#6a9c51" stroke-width="20"/>'+d.rails.map(y=>'<path d="M8 '+(52-y*17)+'h104" stroke="'+colors[1]+'" stroke-width="'+Math.round(5*d.rail)+'"/>').join('')+[12,58,104].map(x=>'<rect x="'+(x-4*d.post)+'" y="'+top+'" width="'+(8*d.post)+'" height="'+(53-top)+'" rx="2" fill="'+colors[0]+'"/>').join('')+'</svg>';}
-const colors=(SKIN.toldo[useOf().toldo]||SKIN.toldo.clasico).c,color=colors[k==='d:puesto'?0:1];let roof='';if(design==='mercado')roof='<path d="M23 28 60 11 97 28Z" fill="'+color+'" stroke="#70472f" stroke-width="3"/>';else if(design==='moderno')roof='<path d="M17 20h86v12H17z" fill="'+color+'"/><path d="M17 29h86" stroke="#fff4e6" stroke-width="4"/>';else roof='<path d="M20 19h80l-6 16H26Z" fill="'+color+'"/><path d="M34 19v16m27-16v16m27-16v16" stroke="#fff4e6" stroke-width="10"/>';return '<svg viewBox="0 0 120 64" aria-hidden="true"><rect width="120" height="64" fill="#d7cba9"/><path d="M29 29h62v28H29z" fill="#f3ead6" stroke="#79583c" stroke-width="2"/><path d="M43 39h34v13H43z" fill="#7d593b"/>'+roof+'</svg>';};
-const designTileHtml=(k,design)=>{const t=TOOLS[k],pen=k==='recinto',d=pen?PEN_DESIGNS[design]:STALL_DESIGNS[design],name=pen?'Corral '+d.n:t.n+' · '+d.n,poor=!pen&&t.cost>S.money;return '<button class="tile design-tile'+(poor?' poor':'')+'" data-k="'+k+'" data-design="'+design+'" aria-label="'+name+', '+(pen?'desde '+encCost(PEN_MIN_SIDE,PEN_MIN_SIDE):t.cost)+'">'+designPreview(k,design)+'<b>'+name+'</b><span class="pr">'+svgI('coin',15)+(pen?'<small>desde</small>'+fmt(encCost(PEN_MIN_SIDE,PEN_MIN_SIDE)):fmt(t.cost))+'</span></button>';};
-const tileHtml=k=>{
- const t=TOOLS[k],locked=lockedA(k)?TIERN[SP[k.slice(2)].tier]:null;
- const dots=!locked&&k.startsWith('a:')?'<span class="dots" aria-hidden="true">'+Object.keys(SP[k.slice(2)].terr).map(q=>'<i style="background:'+biomeSwatch(catEnc&&S.encs.includes(catEnc)?catEnc:null,q)+'"></i>').join('')+'</span>':'';
- const floor=k.startsWith('p:'),count=!locked&&k.startsWith('a:')&&catEnc&&S.encs.includes(catEnc)?S.anims.filter(a=>a.enc===catEnc.id&&a.sp===k.slice(2)).length:0,price=k==='recinto'?encCost(PEN_MIN_SIDE,PEN_MIN_SIDE):floor?FLOOR_UNIT_PRICE:t.cost;
+const designPreview=(k,design)=>{if(k==='recinto'){const d=PEN_DESIGNS[design],top=52-d.h*17,colors=(SKIN.cerco[useOf().cerco]||SKIN.cerco.madera).c;return cardScene('<rect width="120" height="64" fill="#8ab76b"/><path d="M0 54h120" stroke="#6a9c51" stroke-width="20"/>'+d.rails.map(y=>'<path d="M8 '+(52-y*17)+'h104" stroke="'+colors[1]+'" stroke-width="'+Math.round(5*d.rail)+'"/>').join('')+[12,58,104].map(x=>'<rect x="'+(x-4*d.post)+'" y="'+top+'" width="'+(8*d.post)+'" height="'+(53-top)+'" rx="2" fill="'+colors[0]+'"/>').join(''));}
+const colors=(SKIN.toldo[useOf().toldo]||SKIN.toldo.clasico).c,color=colors[k==='d:puesto'?0:1];let roof='';if(design==='mercado')roof='<path d="M23 28 60 11 97 28Z" fill="'+color+'" stroke="#70472f" stroke-width="3"/>';else if(design==='moderno')roof='<path d="M17 20h86v12H17z" fill="'+color+'"/><path d="M17 29h86" stroke="#fff4e6" stroke-width="4"/>';else roof='<path d="M20 19h80l-6 16H26Z" fill="'+color+'"/><path d="M34 19v16m27-16v16m27-16v16" stroke="#fff4e6" stroke-width="10"/>';return cardScene('<rect width="120" height="64" fill="#d7cba9"/><path d="M29 29h62v28H29z" fill="#f3ead6" stroke="#79583c" stroke-width="2"/><path d="M43 39h34v13H43z" fill="#7d593b"/>'+roof);};
+const designCardHtml=(k,design)=>{const t=TOOLS[k],pen=k==='recinto',d=pen?PEN_DESIGNS[design]:STALL_DESIGNS[design],poor=!pen&&t.cost>S.money;return ItemCard({name:pen?'Corral '+d.n:t.n,variant:pen?'':d.n,price:pen?encCost(PEN_MIN_SIDE,PEN_MIN_SIDE):t.cost,prefix:pen?'desde':'',state:poor?'poor':'normal',art:designPreview(k,design),tint:'surface',tip:pen?'':t.d,data:{k,design}});};
+const cardHtml=k=>{
+ const t=TOOLS[k],locked=lockedA(k)?TIERN[SP[k.slice(2)].tier]:null,inPen=!!catEnc&&S.encs.includes(catEnc);
+ const meta=!locked&&k.startsWith('a:')?Object.keys(SP[k.slice(2)].terr).map(q=>'<i class="zk-card-dot" style="background:'+biomeSwatch(inPen?catEnc:null,q)+'"></i>').join(''):'';
+ const floor=k.startsWith('p:'),count=!locked&&k.startsWith('a:')&&inPen?S.anims.filter(a=>a.enc===catEnc.id&&a.sp===k.slice(2)).length:0,price=k==='recinto'?encCost(PEN_MIN_SIDE,PEN_MIN_SIDE):floor?FLOOR_UNIT_PRICE:t.cost;
  const left=k==='o:agua'?waterLeft():k==='p:agua'?lagoonLeft():Infinity,capped=left<Infinity&&!locked;
- return UI.Tile({key:k,label:t.n,longLabel:t.long,description:t.d,price,poor:(floor?FLOOR_TILE_PRICE:price)>S.money||capped&&left<=0,locked,pulse:stepTool===k,from:k==='recinto',perUnit:isPathTool(k),per:floor?STR.floor.per:'',perLabel:floor?STR.floor.perLabel:'',count:capped?left:count,countLabel:capped?STR.limits.waterLeft(left):count?STR.shop.inPen(count):'',previewHtml:previewIcon(k),dotsHtml:dots});
+ const poor=(floor?FLOOR_TILE_PRICE:price)>S.money||capped&&left<=0;
+ return ItemCard({name:t.n,label:t.long||t.n,tip:t.d,price,prefix:k==='recinto'?'desde':'',suffix:isPathTool(k)?'c/u':floor?STR.floor.per:'',state:locked?'locked':tool===k?'selected':poor?'poor':'normal',unlock:locked||'',art:previewIcon(k),tint:'surface',count:capped?left:count,countLabel:capped?STR.limits.waterLeft(left):count?STR.shop.inPen(count):'',attention:stepTool===k,meta,data:locked?{}:{k}});
 };
 const catF={};let catAff=false;
  const renderCat=()=>{if(openGroup==='land'){renderLand();return;}hideLand();if(openGroup!=='cat'||tool){subEl.classList.remove('open');subEl.innerHTML='';return;}const ts=tabsAllowed();const items=ALL.filter(k=>TOOLS[k].g===catTab&&allowed(k));const entries=items.flatMap(k=>k==='recinto'?Object.keys(PEN_DESIGNS).map(design=>({k,design})):k==='d:puesto'||k==='d:bebidas'?Object.keys(STALL_DESIGNS).map(design=>({k,design})):[{k}]);
- const tn=ts.find(([t])=>t===catTab);let h='<div class="ph">'+svgI(tn?tn[2]:'plus',30)+'<div style="flex:1"><h3>'+(catEnc&&catTab==='animales'?STR.shop.forPen:tn?tn[1]:'Construir')+'</h3><div class="sub">'+(catTab==='corral'?'Elegí el diseño del corral y dibujalo en el mapa.':catTab==='servicios'?'Elegí el puesto que más te guste y colocalo junto a un camino.':catEnc&&catTab==='animales'?STR.shop.forPenHint:'Elegí algo y tocá el mapa. Podés poner varios seguidos.')+'</div></div>'+(undoStack.length?'<button class="phOnly mini" id="catU" aria-label="Deshacer">'+svgI('undo',20)+'</button>':'')+'<button class="x" id="catX" aria-label="Cerrar catálogo">'+svgI('x',20)+'</button></div><div class="pb">';
-const secs=items.length>1&&SECS[catTab];const wideN=secs?Math.max(1,...secs.map(([sc])=>items.filter(k=>TOOLS[k].s===sc).length)):entries.length;
-const prevChips=subEl.querySelector('.chips');
+const tn=ts.find(([t])=>t===catTab);const forPen=catEnc&&catTab==='animales';
+const title=forPen?STR.shop.forPen:tn?tn[1]:'Construir';
+const hint=catTab==='corral'?'Elegí el diseño del corral y dibujalo en el mapa.':catTab==='piso'&&!forPen?'Elegí un piso y arrastrá para pintar el corral.':catTab==='servicios'?'Elegí el puesto que más te guste y colocalo junto a un camino.':forPen?STR.shop.forPenHint:'Elegí algo y tocalo en el mapa. Podés poner varios.';
+const prevChips=subEl.querySelector('.zk-cat-chips'),prevStrip=subEl.querySelector('.zk-cat-strip');
 const sameTab=subEl.dataset.tab===catTab;
 const chipOffset=sameTab&&prevChips?prevChips.scrollLeft:0;
-const itemOffset=sameTab&&subEl.dataset.filter===(catF[catTab]||'all')?subEl.querySelector('.pb')?.scrollLeft||0:0;
+const itemOffset=sameTab&&subEl.dataset.filter===(catF[catTab]||'all')?prevStrip?.scrollLeft||0:0;
 subEl.dataset.filter=catF[catTab]||'all';
 subEl.dataset.tab=catTab;
+const secs=items.length>1&&SECS[catTab];let chips='',cards='',empty='';
 if(secs){const has=secs.filter(([sc])=>items.some(k=>TOOLS[k].s===sc));const f=has.some(([sc])=>sc===catF[catTab])?catF[catTab]:'all';const ord=L0=>L0.filter(k=>!lockedA(k)).concat(L0.filter(lockedA));const vis=k=>!catAff||(!lockedA(k)&&TOOLS[k].cost<=S.money);
-h=h.replace('<div class="pb">','<div class="chips" role="group" aria-label="Filtrar">'+(has.length>1?[['all','Todos']].concat(has).map(([sc,sn])=>'<button class="chip'+(f===sc?' on':'')+'" data-f="'+sc+'" aria-pressed="'+(f===sc)+'">'+(sn||'Todos').replace(/,.*| y .*/,'')+'</button>').join(''):'')+'<button class="chip aff'+(catAff?' on':'')+'" data-aff="1" aria-pressed="'+catAff+'">'+svgI('coin',14)+'Me alcanza</button></div><div class="pb">');
-let shown=0;for(const [sc,sn] of has){if(f!=='all'&&f!==sc)continue;const its=ord(items.filter(k=>TOOLS[k].s===sc)).filter(vis);shown+=its.length;if(its.length)h+='<div class="sec">'+(sn&&f==='all'?'<h4>'+sn+'</h4>':'')+'<div class="tiles">'+its.map(tileHtml).join('')+'</div></div>';}
-if(!shown)h+='<p class="empty">Con $'+fmt(S.money)+' todavía no te alcanza para nada de acá. Esperá a juntar un poco más.</p>';}else h+='<div class="tiles">'+entries.map(q=>q.design?designTileHtml(q.k,q.design):tileHtml(q.k)).join('')+(catTab==='animales'&&S.lv==='free'?SOON.map(([k,n])=>'<button class="tile soon" disabled>'+svgI('lock',40)+'<b>'+n+'</b><span class="pr"><small>Pronto</small></span></button>').join(''):'')+'</div>';h+='</div>';
-subEl.innerHTML=h;
-const chips=subEl.querySelector('.chips');
-if(chips)chips.scrollLeft=chipOffset;
-subEl.classList.add('open');subEl.querySelector('.pb').scrollLeft=itemOffset;{const mx=wideN;subEl.style.width='min(calc(100vw - 16px),'+Math.max(400,34+Math.min(6,mx)*110)+'px)';}
-if($('catU'))$('catU').onclick=doUndo;$('catX').onclick=()=>{sClick();closeCat();};subEl.querySelectorAll('.chip[data-f]').forEach(b=>b.onclick=()=>{sClick();catF[catTab]=b.dataset.f;renderCat();});subEl.querySelectorAll('.chip[data-aff]').forEach(b=>b.onclick=()=>{sClick();catAff=!catAff;renderCat();});
-subEl.querySelectorAll('.tile[data-k]').forEach(b=>b.onclick=()=>{sClick();const k=b.dataset.k;if(k==='recinto')penDesign=b.dataset.design||'clasico';if(k==='d:puesto'||k==='d:bebidas')standDesign=b.dataset.design||'clasico';if(k.startsWith('a:')&&catEnc&&S.encs.includes(catEnc)){addToPen(catEnc,k.slice(2));return;}setTool(tool===k?null:k);if(tool)toolPickedAt=performance.now();renderTray();});
-subEl.querySelectorAll('.tile[data-k]').forEach(b=>{const on=!!tool&&b.dataset.k===tool;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on));});};
+chips=(has.length>1?[['all','Todos']].concat(has).map(([sc,sn])=>Chip({label:(sn||'Todos').replace(/,.*| y .*/,''),pressed:f===sc,data:{f:sc}})).join(''):'')+Chip({label:'Me alcanza',icon:'coin',pressed:catAff,data:{aff:1}});
+for(const [sc] of has){if(f!=='all'&&f!==sc)continue;cards+=ord(items.filter(k=>TOOLS[k].s===sc)).filter(vis).map(cardHtml).join('');}
+if(!cards)empty='Con $'+fmt(S.money)+' todavía no te alcanza para nada de acá. Esperá a juntar un poco más.';}
+else cards=entries.map(q=>q.design?designCardHtml(q.k,q.design):cardHtml(q.k)).join('')+(catTab==='animales'&&S.lv==='free'?SOON.map(([,n])=>ItemCard({name:n,icon:'pata',tint:'surface',state:'locked',unlock:'Pronto'})).join(''):'');
+subEl.innerHTML=BuildCatalog({title,hint,chips,cards,empty,canUndo:undoStack.length>0});
+subEl.setAttribute('aria-label',title);
+const chipsEl=subEl.querySelector('.zk-cat-chips');if(chipsEl)chipsEl.scrollLeft=chipOffset;
+subEl.classList.add('open');subEl.querySelector('.zk-cat-strip').scrollLeft=itemOffset;wireCatalogStrip(subEl);
+if($('catU'))$('catU').onclick=doUndo;$('catX').onclick=()=>{sClick();closeCat();};subEl.querySelectorAll('.zk-chip[data-f]').forEach(b=>b.onclick=()=>{sClick();catF[catTab]=b.dataset.f;renderCat();});subEl.querySelectorAll('.zk-chip[data-aff]').forEach(b=>b.onclick=()=>{sClick();catAff=!catAff;renderCat();});
+subEl.querySelectorAll('.zk-card[data-k]').forEach(b=>b.onclick=()=>{sClick();const k=b.dataset.k;if(k==='recinto')penDesign=b.dataset.design||'clasico';if(k==='d:puesto'||k==='d:bebidas')standDesign=b.dataset.design||'clasico';if(k.startsWith('a:')&&catEnc&&S.encs.includes(catEnc)){addToPen(catEnc,k.slice(2));return;}setTool(tool===k?null:k);if(tool)toolPickedAt=performance.now();renderTray();});};
 
 const landG=new THREE.Group();scene.add(landG);
 const lotPlane=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),lotEdge=new THREE.BoxGeometry(1,.14,1);
