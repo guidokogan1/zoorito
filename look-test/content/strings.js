@@ -1,6 +1,15 @@
 export const wasteCount = (n) => (n === 1 ? "1 residuo" : n + " residuos");
 
 export const strings = {
+  limits: {
+    water: (n) =>
+      n === 0
+        ? "Acá no hay pozo: el agua sale de los charcos."
+        : "El pozo da para " + (n === 1 ? "un bebedero" : n + " bebederos") + " en todo el zoo. Mové uno o usá animales que tomen menos.",
+    lagoon: (n) =>
+      n === 0 ? "Acá no se puede hacer laguna." : "Alcanza para " + n + " casilleros de agua en todo el zoo.",
+    waterLeft: (n) => (n === 1 ? "Queda 1" : "Quedan " + n),
+  },
   care: {
     clean: "Limpio",
     cleanAction: (n) => "Limpiar " + wasteCount(n),

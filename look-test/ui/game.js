@@ -235,20 +235,21 @@ export function Tile({
     "</button>"
   );
 }
-export function LevelNode({ index, name, hard, open, stars, current, x, y, avatar = "" }) {
+const hardLabel = (hard) => (hard === true ? "Difícil" : hard ? String(hard) : "");
+export function LevelNode({ index, name, hard, boss = false, open, stars, current, x, y, avatar = "" }) {
   const state = !open ? "locked" : current ? "current" : stars ? "done" : "open";
   const starRow = open
     ? '<span class="st">' + [0, 1, 2].map((j) => starSvg(j < stars, current ? 18 : 16)).join("") + "</span>"
     : "";
   const mascot = current && avatar ? `<img class="mascot" src="sprites/${text(avatar)}.webp" alt="" />` : "";
   return (
-    `<button class="node" data-state="${state}"${hard ? ' data-hard="true"' : ""} style="left:${Number(x)}%;top:${Number(y)}px" ` +
+    `<button class="node" data-state="${state}"${hard ? ' data-hard="true"' : ""}${boss ? ' data-boss="true"' : ""} style="left:${Number(x)}%;top:${Number(y)}px" ` +
     (open ? `data-lv="${Number(index)}"` : "disabled") +
     ` aria-label="Nivel ${index + 1}: ${text(name)}${open ? ", " + stars + " de 3 estrellas" : ", cerrado"}">` +
     mascot +
     `<span class="num">${open ? index + 1 : svgI("lockw", 26)}</span>` +
     starRow +
-    `<span class="nm ${x > 50 ? "l" : "r"}">${text(name)}${hard ? "<em>Difícil</em>" : ""}</span></button>`
+    `<span class="nm ${x > 50 ? "l" : "r"}">${text(name)}${hard ? "<em>" + text(hardLabel(hard)) + "</em>" : ""}</span></button>`
   );
 }
 export function MapTabs({ active = "map", tabs }) {
@@ -311,7 +312,7 @@ const DOTS =
   '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="5" cy="12" r="2.4" fill="currentColor"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><circle cx="19" cy="12" r="2.4" fill="currentColor"/></svg>';
 export const starSvg = (on, sz) => svgI(on ? "star" : "stare", sz);
 
-const levelKicker = ({ level, hard }) => `Nivel ${level}${hard ? " · Difícil" : ""}`;
+const levelKicker = ({ level, hard }) => `Nivel ${level}${hard ? " · " + hardLabel(hard) : ""}`;
 const PAST = { Juntá: "Juntaste", Gastá: "Gastaste", Ganá: "Ganaste", Traé: "Trajiste", Poné: "Pusiste", Tené: "Tuviste", Usá: "Usaste", Llegá: "Llegaste", Hacé: "Hiciste", Conseguí: "Conseguiste", Mantené: "Mantuviste" };
 const pastGoal = (label) => label.replace(/^(\S+)/, (verb) => (verb in PAST ? PAST[verb] : verb));
 function goalList(goals, intro = false, past = false) {

@@ -1,5 +1,15 @@
 // Escalas por familia, oscuridad y opacidad. Los roles del tema viven en tokens.js.
 export const palette = {
+  "ground-pradera-low": "#5f9a3c",
+  "ground-pradera-high": "#82b24a",
+  "ground-desierto-low": "#c99d5a",
+  "ground-desierto-high": "#e2c287",
+  "ground-sabana-low": "#9c9a45",
+  "ground-sabana-high": "#c4b35c",
+  "ground-rio-low": "#4f9a4c",
+  "ground-rio-high": "#73b860",
+  "ground-selva-low": "#3f8a3c",
+  "ground-selva-high": "#5fa64a",
   "action-ink": "#1b1707",
   "amber-100-a26": "#ffeccc42",
   "amber-147-a99": "rgba(239,228,196,.99)",

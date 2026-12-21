@@ -1,4 +1,5 @@
 import { charge } from "./economy.js";
+import { SP } from "../animal-catalog.js";
 // Los IDs son parte de las partidas guardadas. Duraciones en segundos de simulación.
 export const care = {
   agua: { name: "Bebedero", icon: "bebedero", price: 60, capacity: 3, life: 300 },
@@ -7,6 +8,9 @@ export const care = {
   juguete: { name: "Juguete", icon: "juguete", price: 80, description: "Los felices recaudan más." },
 };
 export const waterCount = (count) => Math.ceil(count / care.agua.capacity);
+export const drinkOf = (sp) => SP[sp]?.drink ?? 1;
+export const waterNeed = (counts) =>
+  Math.ceil(Object.entries(counts).reduce((t, [sp, n]) => t + n * drinkOf(sp), 0) / care.agua.capacity - 1e-9);
 export const careTools = Object.fromEntries(
   Object.entries(care).map(([id, item]) => [
     "o:" + id,

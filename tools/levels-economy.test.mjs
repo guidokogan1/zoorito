@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createLevels } from "../look-test/content/levels.js";
 import { penCost, growCost, fixPrice, FLOOR_TILE_PRICE } from "../look-test/content/economy.js";
-import { care, waterCount } from "../look-test/content/care.js";
+import { care, waterNeed } from "../look-test/content/care.js";
 import { SP, needM2, goodAreaM2, minAreaM2 } from "../look-test/animal-catalog.js";
 import { lotPrice, LOT_SIDE } from "../look-test/land.js";
 import { TILE_M2, tilesFor, PEN_MIN_SIDE, PEN_MAX_TILES } from "../look-test/scale.js";
@@ -16,30 +16,40 @@ const DECO_COST = { puesto: 200, bebidas: 180, banos: 250, arbol: 40, arbusto: 2
 const builds = {
   primercorral: { pens: [{ use: 1, animals: { caballo: 2 }, paint: { pasto: 0.6 } }] },
   alpacasdemontana: { pens: [{ use: 1, animals: { alpaca: 3 }, paint: { roca: 0.3 } }] },
-  oladecalor: { pens: [{ use: 1, animals: {}, grow: 6, keep: { zorro: 10 } }] },
+  necesitanlugar: { pens: [{ use: 1, animals: {}, grow: 9 }] },
   abrirlaspuertas: { paths: 4, deco: { puesto: 1 } },
+  tupropiocorral: { pens: [{ animals: { cerdo: 3 }, paint: { tierra: 0.4 } }] },
   burrosyciervos: { pens: [{ animals: { burro: 2 } }, { animals: { ciervo: 2 }, comfy: true }] },
-  unzoolindo: { deco: { fuente: 1 } },
   ellobo: { pens: [{ animals: { lobo: 2 } }] },
   lalaguna: { pens: [{ use: 1, animals: { caballo: 2, burro: 2 }, lake: true }] },
   diadevisitas: { deco: { puesto: 1, bebidas: 1, banos: 1 } },
-  granzoo: { pens: [{ animals: { burro: 3, alpaca: 2 } }, { animals: { zorro: 3 } }] },
-  lagranjagrande: { pens: [{ animals: { oveja: 2, cabra: 2 }, comfy: true }, { animals: { cerdo: 2 }, comfy: true }] },
-  loquedicelagente: { deco: { puesto: 1, bebidas: 1 } },
-  eldesierto: { pens: [{ animals: { camello: 3 } }] },
-  lasabana: { pens: [{ animals: { cebra: 3, jirafa: 2 } }] },
+  granapertura: { pens: [{ use: 1, animals: { burro: 2 } }, { animals: { cerdo: 5 } }] },
+  elpozo: { pens: [{ animals: { camello: 3 } }] },
+  cabrasalsol: { pens: [{ animals: { cabra: 4 } }] },
+  sed: { pens: [{ animals: { cabra: 6 } }, { animals: { zorro: 4 } }] },
+  eloasis: { pens: [{ animals: { camello: 2 }, lake: true }, { animals: { cabra: 3 }, lake: true }, { animals: { zorro: 2 }, lake: true }] },
+  gransequia: { pens: [{ animals: { cabra: 6 } }, { animals: { zorro: 5 }, lake: true }] },
+  lamanada: { pens: [{ use: 1, animals: { cebra: 1 } }] },
+  cuelloslargos: { pens: [{ use: 1, grow: 28, animals: { jirafa: 2 } }] },
   masterreno: { lots: 2, pens: [{ animals: { elefante: 2 }, tiles: LOT_SIDE * LOT_SIDE * 2, lake: true }] },
-  losbabuinos: { pens: [{ animals: { mono: 4 } }] },
+  elcazador: { pens: [{ animals: { leon: 2 } }] },
+  reydelasabana: { pens: [{ use: 1, grow: 28, animals: { jirafa: 2 } }, { animals: { cabra: 5 } }] },
   elrio: { pens: [{ animals: { hipopotamo: 2 }, lake: true }] },
-  elreydelasabana: { pens: [{ animals: { leon: 2 } }] },
-  osoytigre: { pens: [{ animals: { oso: 1 } }, { animals: { tigre: 1 }, lake: true }] },
+  temporadadelluvias: { deco: { puesto: 1, bebidas: 1, banos: 1 } },
+  eloso: { pens: [{ animals: { oso: 1 } }] },
+  eltigre: { pens: [{ animals: { tigre: 1 }, lake: true }] },
+  granrio: { pens: [{ animals: { oso: 1 } }, { animals: { tigre: 1 }, lake: true }, { animals: { elefante: 2 }, lake: true }] },
+  losbabuinos: { pens: [{ animals: { mono: 4 } }] },
+  elrinoceronte: { pens: [{ animals: { rinoceronte: 1 } }] },
+  loquedicelagente: { deco: { puesto: 1, bebidas: 1 } },
+  elciervoreal: { pens: [{ animals: { real: 1 } }] },
   elpanda: {
     pens: [
-      { animals: { panda: 1 }, trees: 2 },
-      { animals: { zorro: 2 } },
-      { animals: { cerdo: 2 } },
-      { animals: { mono: 2 } },
-      { animals: { burro: 2 } },
+      { animals: { panda: 1 }, trees: 4, comfy: true },
+      { animals: { zorro: 6 } },
+      { animals: { cabra: 6 } },
+      { animals: { cerdo: 4 } },
+      { animals: { burro: 3 } },
     ],
     deco: { puesto: 1, bebidas: 1 },
   },
@@ -58,15 +68,15 @@ const countIn = (state, e) => {
   return counts;
 };
 
-function careItems(counts, have, level, lake) {
-  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+function careItems(counts, have, level, lake, water) {
   const species = Object.entries(counts);
   const want = {
-    agua: lake ? 0 : waterCount(total),
+    agua: lake ? 0 : waterNeed(counts),
     comida: species.reduce((t, [sp, n]) => t + Math.ceil(n / SP[sp].food), 0),
     sombra: level.wx === "calor" ? species.reduce((t, [sp, n]) => t + (SP[sp].heat ? Math.ceil(n / SP[sp].heat) : 0), 0) : 0,
     juguete: species.some(([sp]) => SP[sp].toy) ? 1 : 0,
   };
+  water.added += Math.max(0, want.agua - (have.agua || 0));
   let cost = 0;
   for (const [t, n] of Object.entries(want)) cost += Math.max(0, n - (have[t] || 0)) * care[t].price;
   if (species.some(([sp]) => SP[sp].browse)) cost += DECO_COST.arbol;
@@ -84,6 +94,7 @@ function costOf(level, index, build) {
   let manual = 0;
   let outfit = 0;
   let drawn = 0;
+  const water = { added: 0, lake: 0 };
   for (const spec of build.pens || []) {
     const existing = spec.use && state.encs.find((e) => e.id === spec.use);
     const counts = { ...(existing ? countIn(state, existing) : {}), ...(spec.keep || {}) };
@@ -103,8 +114,9 @@ function costOf(level, index, build) {
     assert.ok(tiles * TILE_M2 >= need, level.key + ": corral de " + tiles * TILE_M2 + " m² para " + need);
     const have = {};
     if (existing) for (const o of state.objs) if (inPen(existing, o)) have[o.t] = (have[o.t] || 0) + 1;
-    const items = careItems(counts, have, level, spec.lake) + (spec.trees || 0) * DECO_COST.arbol;
+    const items = careItems(counts, have, level, spec.lake, water) + (spec.trees || 0) * DECO_COST.arbol;
     const lakeTiles = spec.lake ? Math.ceil(tiles * 0.1) : 0;
+    water.lake += lakeTiles && level.limits ? 1 : lakeTiles;
     const painted = Object.values(spec.paint || {}).reduce((t, m) => t + Math.ceil(m * tiles), 0);
     for (const [sp, n] of Object.entries(spec.animals)) manual += SP[sp].price * n;
     manual += items + Math.round((lakeTiles + painted) * FLOOR_TILE_PRICE);
@@ -115,14 +127,17 @@ function costOf(level, index, build) {
   for (const [t, n] of Object.entries(build.deco || {})) extras += DECO_COST[t] * n;
   for (let i = 0; i < (build.lots || 0); i++) extras += lotPrice(LOT_SIDE * LOT_SIDE * TILE_M2, i * LOT_SIDE * LOT_SIDE * TILE_M2);
   const used = state.encs.reduce((t, e) => t + e.w * e.h, 0) + Object.keys(state.paths).length;
-  return { manual: manual + extras, auto: manual + outfit + extras, drawn, used, state };
+  return { manual: manual + extras, auto: manual + outfit + extras, drawn, used, state, water };
 }
 
 test("cada nivel tiene una forma de ganar que la plata inicial paga", () => {
   levels.forEach((level, index) => {
     const build = builds[level.key];
     assert.ok(build, "falta el plan de " + level.key);
-    const { manual, auto, drawn, used } = costOf(level, index, build);
+    const { manual, auto, drawn, used, state, water } = costOf(level, index, build);
+    const limits = level.limits || {};
+    if (limits.agua != null) assert.ok(state.objs.filter((o) => o.t === "agua").length + water.added <= limits.agua, level.key + ": no alcanzan los bebederos");
+    if (limits.laguna != null) assert.ok(water.lake <= limits.laguna, level.key + ": no alcanza el agua para lagunas");
     assert.ok(level.money >= auto, level.key + ": empieza con " + level.money + " y ganar cuesta " + auto);
     const budget = level.goals.find((g) => g.budget)?.budget;
     if (budget) assert.ok(budget >= manual, level.key + ": presupuesto " + budget + " y lo más barato cuesta " + manual);
@@ -137,7 +152,7 @@ test("los corrales que da el nivel no empiezan apretados, salvo el que enseña a
       const counts = countIn(state, e);
       if (!Object.keys(counts).length) continue;
       const roomy = e.w * e.h * TILE_M2 >= needM2(counts);
-      assert.equal(roomy, level.key !== "oladecalor", level.key + " corral " + e.id);
+      assert.equal(roomy, level.key !== "necesitanlugar", level.key + " corral " + e.id);
     }
   }
 });

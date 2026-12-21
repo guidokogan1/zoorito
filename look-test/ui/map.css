@@ -60,6 +60,14 @@
     --band: var(--biome-zoo);
   }
 
+  #hub .band[data-biome="desierto"] {
+    --band: var(--biome-desierto);
+  }
+
+  #hub .band[data-biome="rio"] {
+    --band: var(--biome-rio);
+  }
+
   #hub .band[data-biome="sabana"] {
     --band: var(--biome-sabana);
   }
@@ -157,6 +165,10 @@
     font: 400 var(--text-display) / 1 var(--disp);
     box-shadow: 0 var(--space-1) 0 var(--node-lip), 0 0 0 var(--space-1) var(--ivory);
     animation: zu-node-bob 1.4s var(--ease-out) infinite;
+  }
+
+  #hub .node[data-boss="true"] {
+    scale: 1.18;
   }
 
   #hub .node[data-hard="true"]:not([data-state="locked"]) {
