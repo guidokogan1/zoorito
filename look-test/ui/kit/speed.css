@@ -12,17 +12,13 @@
   --mat-drop: var(--toy-2);
 }
 .zk-speed-step.pulse {
-  animation: zk-call 1s var(--ease-out) infinite;
-}
-@keyframes zk-call {
-  0%, 100% { transform: translateY(0); }
-  30% { transform: translateY(calc(-1 * var(--space-2))); }
-  55% { transform: translateY(0); }
+  outline: var(--toy-3) solid transparent;
+  outline-offset: var(--toy-2);
+  animation: zu-attention 1.6s var(--ease-out) infinite;
 }
 @media (prefers-reduced-motion: reduce) {
   .zk-speed-step.pulse {
     animation: none;
-    outline: var(--toy-3) solid var(--white);
-    outline-offset: var(--toy-2);
+    outline-color: var(--reward-base);
   }
 }

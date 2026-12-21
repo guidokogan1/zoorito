@@ -45,7 +45,8 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     transform var(--motion-fast) var(--ease-out),
-    background-color var(--motion-fast) var(--ease-out);
+    background-color var(--motion-fast) var(--ease-out),
+    filter var(--motion-fast) var(--ease-out);
 }
 .zk-tool {
   flex: none;
@@ -63,9 +64,13 @@
   line-height: 1.1;
 }
 @media (hover: hover) {
-  :is(.zk-tool, .zk-nav-tab):hover:not(:disabled, [aria-pressed="true"]) {
+  :is(.zk-tool, .zk-nav-tab:not([data-mn="build"])):hover:not(:disabled, [aria-pressed="true"]) {
     background: var(--toy-cream-2);
     color: var(--surface-ink);
+  }
+  :is(.zk-tool, .zk-nav-tab)[aria-pressed="true"]:hover,
+  .zk-nav-tab[data-mn="build"]:hover {
+    filter: brightness(1.06);
   }
 }
 :is(.zk-tool, .zk-nav-tab):active:not(:disabled) {
@@ -94,7 +99,9 @@
   color: var(--toy-cream-lip);
 }
 .zk-tool[data-pulse] {
-  animation: zk-call 1s var(--ease-out) infinite;
+  outline: var(--toy-3) solid transparent;
+  outline-offset: calc(-1 * var(--toy-2));
+  animation: zu-attention 1.6s var(--ease-out) infinite;
 }
 
 .zk-nav {
@@ -194,7 +201,6 @@ body:has(.deckB.ready) .zk-nav [data-mn="mas"]:not([data-alert]:not([data-alert=
   }
   .zk-tool[data-pulse] {
     animation: none;
-    outline: var(--toy-3) solid var(--white);
-    outline-offset: var(--toy-2);
+    outline-color: var(--reward-base);
   }
 }

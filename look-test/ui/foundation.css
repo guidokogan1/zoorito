@@ -98,7 +98,8 @@
   transform: translateY(0);
   transition:
     transform var(--motion-fast) var(--ease-out),
-    box-shadow var(--motion-fast) var(--ease-out);
+    box-shadow var(--motion-fast) var(--ease-out),
+    filter var(--motion-fast) var(--ease-out);
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -138,4 +139,15 @@
 
 @media (prefers-reduced-motion: reduce) {
   .zu-mat { transition: none; }
+}
+
+@media (hover: hover) {
+  .zu-mat:hover:not(:disabled, [aria-disabled="true"]) {
+    filter: brightness(1.06);
+  }
+}
+
+@keyframes zu-attention {
+  0%, 100% { outline-color: transparent; }
+  45% { outline-color: var(--reward-base); }
 }

@@ -20,7 +20,14 @@
 }
 button.zk-panel {
   cursor: pointer;
-  transition: transform var(--motion-fast) var(--ease-out);
+  transition:
+    transform var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  button.zk-panel:hover {
+    background: var(--white);
+  }
 }
 button.zk-panel:active {
   transform: translateY(var(--toy-2));

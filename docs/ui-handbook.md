@@ -83,6 +83,14 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Estado:** Guido, 21/12. Eligió "Contorno oscuro + labio" y "Degradé corto vertical".
 - **Chequeo:** toda superficie usa los tokens de material (`--mat-*`). `ds-check` falla con un `linear-gradient` que mezcle dos colores distintos.
 
+**R27. Pasar el mouse nunca cambia el color de una pieza ni la mueve.**
+- **Material de color** (botones, Construir, la velocidad, lo elegido en dorado): se aclara apenas, el mismo color un 6 % más claro.
+- **Paneles que se tocan** (Nivel, Plata, Felicidad): el crema pasa a blanco.
+- **Botones planos dentro de una barra** (las categorías, las pestañas): un fondo crema suave detrás, sin borde y sin salto.
+- **Una pista de la guía** ("tocá Piso", "tocá 3×"): un anillo dorado que late en su lugar. Nada salta.
+- **Por qué:** Guido, 21/12: al pasar el mouse, Construir quedaba blanco con el ícono blanco, y la pista sobre Piso saltaba y armaba "un bloque beige que también salta y queda feo, muy feo".
+- **Chequeo:** las capturas de hover de cada pantalla; ningún `:hover` cambia `color` a otro rol ni usa `transform`.
+
 **R14. Cada color tiene un rol fijo.**
 
 | Color | Rol |
