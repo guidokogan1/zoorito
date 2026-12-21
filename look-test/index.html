@@ -910,7 +910,7 @@ const guideAction=()=>{
 };
 const renderCoach=()=>{if(S.lv==='free'){stepTool=null;const show=!S.encs.length&&!(PHONE.matches&&tool);coachEl.style.display=show?'block':'none';coachEl.innerHTML=show?'Elegí un diseño en <b>Corrales</b> y dibujalo sobre el pasto.':'';stepTool=show&&!tool?'recinto':null;guideAction();renderTray();return;}
 if(S.failed){stepTool=null;coachEl.style.display='block';coachEl.innerHTML='Te quedaste sin plata. Tocá '+(PHONE.matches?'<b>Más</b> › <b>Reiniciar nivel</b>':'<b>Reiniciar</b> arriba')+' para volver a empezar.';renderTray();return;}
-if(S.won||S.got[0]){const i=nextGoal();stepTool=null;coachEl.style.display='block';const G=L.goals[i];coachEl.innerHTML=i<0?'¡Tres estrellas! Abrí el <b>Mapa de niveles</b> para seguir.':G.budget?'Ya superaste el nivel. Podés volver a jugar para cuidar el presupuesto.':'Para ganar, <b>'+G.t.toLowerCase()+'</b>. Con <b>3×</b> va más rápido.';renderTray();return;}
+if(S.won||S.got[0]){const i=nextGoal();stepTool=null;coachEl.style.display='block';const G=L.goals[i];coachEl.innerHTML=i<0?'¡Tres estrellas! Abrí el <b>Mapa de niveles</b> para seguir.':G.budget?'Ya superaste el nivel. Podés volver a jugar para cuidar el presupuesto.':(S.won?'Por la tercera estrella, <b>':'Para ganar, <b>')+G.t.toLowerCase()+'</b>. Con <b>3×</b> va más rápido.';renderTray();return;}
 if(!L.steps.length&&L.hints){const h=L.hints[S.hint??-1];stepTool=h&&h.tool&&tool!==h.tool?h.tool:null;coachEl.style.display=h||S.stuck?'block':'none';coachEl.innerHTML=h?'<b>'+STR.hint.label+'</b> '+((PHONE.matches&&h.mobile)||h.t)+' ':S.stuck?STR.hint.ask+' ':'';if(h)coachEl.append(Button({label:STR.hint.ok,size:'compact',tone:'ghost',onClick:()=>{sClick();S.hint=null;S.stuck=false;S.moveAt=S.gt;S.miss=0;renderCoach();}}));else if(S.stuck)coachEl.append(Button({label:STR.hint.show,size:'compact',onClick:()=>{sClick();S.hint=hintNow();renderCoach();}}));guideAction();renderTray();return;}
 const si=L.steps.findIndex(s=>!s.done(S));const st=L.steps[si];const advanced=si>coachStepAt&&coachStepAt>=0;coachStepAt=si;if(advanced&&st&&st.tool&&tool&&TOOLS[tool]&&TOOLS[st.tool]&&TOOLS[tool].g!==TOOLS[st.tool].g){closeCat();return;}stepTool=st&&st.tool&&tool!==st.tool?st.tool:null;coachEl.style.display=st&&!(PHONE.matches&&S.lv===0&&tool===st.tool)?'block':'none';coachEl.innerHTML=st?UI.CoachStep(si+1,L.steps.length)+((PHONE.matches&&st.mobile)||st.t):'';guideAction();renderTray();};
 const hasToy=e=>S.objs.some(o=>o.t==='juguete'&&inEnc(e,o.c,o.r));
@@ -999,7 +999,8 @@ if(bg){const over=S.spent>bg.budget;if(over&&!S.overB&&!S.got[L.goals.indexOf(bg
 L.goals.forEach((g,i)=>{if(S.got[i]||g.budget||!g.ok(S))return;S.got[i]=true;changed=true;if(i>0||S.got.filter(Boolean).length>1){sHappy();say('★ Estrella: '+g.t.toLowerCase());}});
 if(bg){const bi=L.goals.indexOf(bg);if(!S.got[bi]&&L.goals.every((g,i)=>i===bi||S.got[i])&&bg.ok(S)){S.got[bi]=true;changed=true;}}
 if(changed){const p=prog();const was=p.stars[S.lv]||0;p.stars[S.lv]=Math.max(was,S.got.filter(Boolean).length);if(p.stars[S.lv]>was)addTix(10*(p.stars[S.lv]-was));store.set('prog',p);}
-if(S.got.filter(Boolean).length>=2&&!S.won){S.won=true;setLosses(0);saveS();setTimeout(showWin,600);}};
+if(S.got.filter(Boolean).length>=2&&!S.won){S.won=true;setLosses(0);saveS();setTimeout(showWin,600);}
+else if(changed&&S.won&&S.got.every(Boolean)){saveS();setTimeout(showWin,600);}};
 const STUCK_S=45;
 const hintNow=()=>{const i=(L.hints||[]).findIndex(h=>!h.done(S));return i<0?null:i;};
 const progressKey=()=>[S.encs.length,S.anims.length,S.objs.length,(S.deco||[]).length,Object.keys(S.terr).length,Object.keys(S.paths).length,groupsCache.filter(g=>g.mood==='feliz').length,S.got.filter(Boolean).length].join();
@@ -1010,11 +1011,12 @@ const levelGoals=(progress=false)=>L.goals.map((g,i)=>({label:g.t,done:!!S.got[i
 const showFail=()=>{if(!S.failed)return;sMiss();setTool(null);openGroup=null;catEnc=null;renderTray();showModal(UI.LevelFail({...levelInfo(),detail:failWhy()}));
 box.querySelector('.dx').onclick=()=>{hideModal();renderCoach();};$('fRe').onclick=ev=>{goLevel(S.lv,true,true,ev.currentTarget,()=>say('Nivel reiniciado.',1800));};
 if($('fMap'))$('fMap').onclick=()=>{hideModal();showMenu();};};
+const winMissing=()=>{const i=L.goals.findIndex((g,j)=>!S.got[j]);if(i<0)return null;const g=L.goals[i];return g.budget?{kind:'budget',text:STR.win.missingBudget(fmt(S.spent),fmt(g.budget))}:{kind:'open',text:STR.win.missingOpen(g.t,g.prog?String(g.prog(S)):'')};};
 const showWin=()=>{sWin();setTool(null);openGroup=null;catEnc=null;renderTray();const gated=LEVELS[S.lv+1]&&!lvOpen(prog(),S.lv+1)?gateOf(prog(),S.lv+1):null;const next=gated?null:LEVELS[S.lv+1];
 const cols=['#ffc23d','#e9789f','#5fb3dc','#7fbf4d','#fbf4e2'];for(let i=0;i<40;i++){const c=document.createElement('div');c.className='conf';c.style.left=R(0,100)+'vw';c.style.background=cols[i%5];c.style.animationDelay=R(0,.8)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3200);}
-const goals=levelGoals();showModal(UI.LevelWin({...levelInfo(),goals,next:!!next,gated}));bindDlg();
+const goals=levelGoals(),missing=winMissing();showModal(UI.LevelWin({...levelInfo(),goals,next:!!next,gated,missing}));bindDlg();
 const winStars=mountWinStars($('winStars'),{earned:goals.filter(g=>g.done).length,total:goals.length,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,onPop:i=>tone(660+i*220,.22,'triangle',.07)});onModalClose(()=>winStars.dispose());
-box.querySelector('.dx').addEventListener('click',renderCoach);$('mNext').addEventListener('click',ev=>{if(next)goLevel(S.lv+1,true,false,ev.currentTarget);else if(gated)showMenu();else goLevel('free',false,false,ev.currentTarget);});$('mRe').addEventListener('click',ev=>goLevel(S.lv,true,true,ev.currentTarget,()=>say(STR.win.restarted,1800)));};
+box.querySelector('.dx').addEventListener('click',renderCoach);$('mNext').addEventListener('click',ev=>{if(next)goLevel(S.lv+1,true,false,ev.currentTarget);else if(gated)showMenu();else goLevel('free',false,false,ev.currentTarget);});$('mRe')?.addEventListener('click',ev=>goLevel(S.lv,true,true,ev.currentTarget,()=>say(STR.win.restarted,1800)));$('mKeep')?.addEventListener('click',()=>{sClick();hideModal();renderCoach();});};
 const showGoals=()=>{if(S.lv==='free'){showAnimals();return;}if(S.failed){showFail();return;}
 showModal(UI.LevelGoals({...levelInfo(),goals:levelGoals(true)}));bindDlg();$('mOk2').onclick=()=>{sClick();hideModal();};$('mRe').onclick=confirmRestart;};
 const freeOpen=()=>freeTest||lvOpen(prog(),3);

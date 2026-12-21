@@ -281,21 +281,30 @@ export function LevelGoals({ goals, ...level }) {
     ],
   });
 }
-export function LevelWin({ title, level, goals, next = true, gated = null }) {
+function missingNote(missing) {
+  if (!missing) return "";
+  const icon = missing.kind === "budget" ? "precio" : "stare";
+  return `<p class="zu-win-miss" data-kind="${text(missing.kind)}">${svgI(icon, 24)}<span><b>${text(strings.win.missingTitle)}</b>${text(missing.text)}</span></p>`;
+}
+function winActions({ next, gated, missing }) {
+  const nextAction = { id: "mNext", label: next ? strings.win.next : gated ? strings.win.map : strings.win.free };
+  if (missing?.kind === "open") return [{ ...nextAction, tone: "secondary" }, { id: "mKeep", label: strings.win.keepPlaying, tone: "primary" }];
+  if (missing) return [{ id: "mRe", label: strings.win.retry, icon: "reini", tone: "secondary" }, { ...nextAction, tone: "primary" }];
+  return [{ id: "mRe", label: strings.win.retry, icon: "reini", iconOnly: true, tone: "secondary" }, { ...nextAction, tone: "primary" }];
+}
+export function LevelWin({ title, level, goals, next = true, gated = null, missing = null }) {
   const count = goals.filter((g) => g.done).length;
   const fallback = goals.map((_, i) => "<span>" + starSvg(i < count, i === 1 ? 78 : 62) + "</span>").join("");
   return Dialog({
     tone: "win",
     kicker: `Nivel ${level} · ${title}`,
-    title: strings.win.title,
+    title: count === goals.length ? strings.win.allThree : strings.win.title,
     body:
       `<div class="zu-win-stars bigstars" id="winStars" role="img" aria-label="${text(strings.win.stars(count, goals.length))}">${fallback}</div>` +
       goalList(goals, false, true) +
+      missingNote(missing) +
       (gated ? `<p class="zu-gate-note">${text(strings.win.gate(gated.have, gated.need))}</p>` : ""),
-    actions: [
-      { id: "mRe", label: strings.win.retry, icon: "reini", iconOnly: true, tone: "secondary" },
-      { id: "mNext", label: next ? strings.win.next : gated ? strings.win.map : strings.win.free, tone: "primary" },
-    ],
+    actions: winActions({ next, gated, missing }),
   });
 }
 export function LevelFail({ detail, level, title }) {

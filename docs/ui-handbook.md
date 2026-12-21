@@ -312,3 +312,11 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **El espacio en tres paradas** (mínimo, cómodo, excepcional) en m², con la fuente al pie.
 - **Se borró:** el mapa de cajas, `worldMap` y las filas de datos con etiqueta y valor. El laboratorio (`gen.html`) usa la misma ficha, con el nombre del animal como título.
 - **Chequeo:** a 1440 y 390, desde un corral y desde la guía, león (dos continentes), caballo (granja) y el laboratorio. Capturas `especie-*` en `docs/ui-fase4/`. Tests en `tools/species-card.test.mjs`: las 22 especies tienen ficha completa, el mapa prende sólo sus zonas con un pin, y la escalera marca lo logrado según el puntaje.
+
+## Cómo se aplica (fase 4.4, victoria con menos de tres estrellas, 21/12)
+
+- **Por qué no llegabas a tres.** Guido, 21/12: *"¿por qué no me dejó llegar a las 3 estrellas?"*. El nivel se gana con dos y la ventana salía enseguida, sin decir cuál faltaba ni si todavía se podía. Hay dos casos: en 19 niveles la tercera es la del presupuesto, que sólo se da al final y, si te pasaste, ya no vuelve (lo gastado no baja); en los otros 11 la tercera es otra meta que sigue abierta.
+- **Una caja dice cuál falta y qué hacer.** "Te falta una estrella" y, según el caso: "Juntá 500 de recaudación (vas 120 de 500). Seguí jugando y la sumás." o "El tope era 750 y gastaste 5.000. Esa estrella sale si reintentás gastando menos." Con la estrella vacía o la etiqueta de precio como ícono.
+- **Los botones siguen al caso.** Si la estrella todavía sale, el principal es **Seguir jugando** y al lado **Siguiente nivel**. Si se perdió por presupuesto, **Reintentar** con texto (ya no un ícono solo) y **Siguiente nivel** como principal. Con las tres, el título pasa a "¡Las tres estrellas!" y reintentar vuelve a ser un ícono.
+- **Si seguís y la conseguís, la ventana vuelve** con las tres estrellas. La ayuda de abajo dice "Por la tercera estrella, …" en vez de "Para ganar".
+- **Chequeo:** a 1440 y 390, nivel 1 (presupuesto perdido), nivel 4 (estrella abierta) y tres estrellas. La prueba de humo arma las tres variantes en el navegador y compara título, caja y botones. Capturas `victoria-*` en `docs/ui-fase4/`.

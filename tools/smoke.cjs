@@ -200,6 +200,30 @@ async function main() {
     assert.equal(await page.locator(".zu-lot-sign").count(), 0);
     assert.deepEqual(issues, []);
     console.log("OK · Terreno: lote comprado y corral puesto en el lote");
+    const wins = await page.evaluate(async () => {
+      const { LevelWin } = await import("./ui/game.js");
+      const goals = (done) => done.map((d, i) => ({ label: "Objetivo " + i, done: d }));
+      const read = (html) => {
+        const box = document.createElement("div");
+        box.innerHTML = html;
+        return {
+          title: box.querySelector("h2").textContent,
+          miss: box.querySelector(".zu-win-miss")?.dataset.kind || "",
+          actions: [...box.querySelectorAll(".zu-dialog-actions button")].map((b) => b.id + ":" + b.dataset.tone + ":" + b.textContent.trim()),
+        };
+      };
+      return [
+        read(LevelWin({ title: "Uno", level: 1, goals: goals([true, true, true]) })),
+        read(LevelWin({ title: "Uno", level: 4, goals: goals([true, true, false]), missing: { kind: "open", text: "Juntá 500." } })),
+        read(LevelWin({ title: "Uno", level: 1, goals: goals([true, false, true]), missing: { kind: "budget", text: "El tope era 750." } })),
+      ];
+    });
+    assert.deepEqual(wins, [
+      { title: "¡Las tres estrellas!", miss: "", actions: ["mRe:secondary:", "mNext:primary:Siguiente nivel"] },
+      { title: "¡Superado!", miss: "open", actions: ["mNext:secondary:Siguiente nivel", "mKeep:primary:Seguir jugando"] },
+      { title: "¡Superado!", miss: "budget", actions: ["mRe:secondary:Reintentar", "mNext:primary:Siguiente nivel"] },
+    ]);
+    console.log("OK — victoria: tres estrellas, estrella que todavía sale y presupuesto perdido");
   } finally {
     await browser.close();
   }
