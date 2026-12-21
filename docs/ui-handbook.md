@@ -27,17 +27,17 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 
 **R2. Un solo sistema. Nada se pisa con una capa de encima: lo viejo se borra.**
 - **Por qué:** "falta todo ser más un sistema". La v18 apiló `toy.css` sobre dos sistemas viejos y lo que no pisó quedó con la cara vieja (la X con cuadrado gris).
-- **Estado:** Guido (el pedido) y propuesta (el mecanismo).
+- **Estado:** Guido, 21/12. Pidió el sistema, y el mecanismo quedó confirmado con R13 ("Esperar a las fases").
 - **Chequeo:** `ds-check` falla con `!important` y con selectores de la lista de borrados.
 
 **R3. Toda pieza nace en la galería antes de entrar a una pantalla.**
 - **Por qué:** sin galería, cada pantalla se arregla por su cuenta.
-- **Estado:** propuesta.
+- **Estado:** Guido, 21/12. La confirmó: "Galería primero".
 - **Chequeo:** un componente sin entrada en `ui-gallery` no pasa la revisión.
 
 ## Letra
 
-**R4. Dos fuentes y siete tamaños.**
+**R4. Dos fuentes y siete tamaños: títulos 40/28/20/16 en Lilita One, texto 17/15/13 en Nunito.**
 - **Fuentes:** Lilita One para títulos, números y botones; Nunito para el texto.
 - **Por qué:** "muchas tipografías, muchos tamaños". Hoy hay 59 tamaños.
 - **Estado:** Guido, 21/12. Eligió "Sí, esas dos y 7 tamaños".
@@ -46,7 +46,7 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 **R5. Un texto que es una línea nunca se parte en dos.**
 - **Qué se hace:** se corta con "…" o se achica el contenedor.
 - **Por qué:** "Nivel 1 · Primer corral" en tres líneas con las estrellas encima.
-- **Estado:** propuesta.
+- **Estado:** Guido, 21/12. La confirmó: "Nada se parte".
 - **Chequeo:** el detector de roturas mide el alto de los elementos marcados como de una línea.
 
 ## Botones e íconos
@@ -59,25 +59,67 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 
 **R7. Un solo botón cerrar: rojo, redondo, en la esquina de la ventana.**
 - **Por qué:** hoy hay cuatro definiciones.
-- **Estado:** propuesta.
+- **Estado:** Guido, 21/12, a través de R17 ("Cinta de color", con la X roja redonda en la esquina).
 - **Chequeo:** una sola clase de cerrar en todo el CSS.
 
 **R8. Nunca dos carteles a la vez. No se usan los carteles nativos del navegador.**
 - **Por qué:** el cartel "Piso" y el nativo "Caballos, burros, ciervos" aparecían juntos.
-- **Estado:** propuesta.
+- **Estado:** Guido, 21/12. La confirmó: "Sin carteles nativos".
 - **Chequeo:** `ds-check` falla con `title=` en botones.
 
 **R9. Todo lo tocable mide 44 px o más.**
 - **Por qué:** es para jugar en el celular.
-- **Estado:** propuesta.
+- **Estado:** Guido, 21/12. La confirmó: "Todo tocable ≥ 44 px".
 - **Chequeo:** el detector de roturas.
 
 ## Material
 
-**R10. Un solo material: contorno oscuro, brillo arriba y labio abajo, de botón a ventana.**
-- **Por qué:** hoy conviven cuatro (íconos planos, botones brillantes, sprites 3D y vidrio oscuro). "UIs muy mezcladas entre sí".
-- **Estado:** Guido (el problema) y propuesta (el material).
-- **Chequeo:** la galería; ninguna superficie sin el token de material.
+**R10. Un solo material, de botón a ventana: contorno oscuro de 2 px, degradé corto vertical, brillo arriba y labio de 4 px abajo.**
+- **Cómo se arma:**
+  - El contorno va en el tono oscuro del mismo color.
+  - El degradé va del tono claro arriba al color base abajo, siempre dentro del mismo color (nunca dos colores distintos).
+  - Al tocar, la pieza baja 3 px y el labio se achica.
+- **Por qué:** hoy conviven cuatro materiales ("UIs muy mezcladas entre sí"). Sin contorno, las piezas se pierden contra el fondo 3D: es lo que le pasó a la X gris.
+- **Estado:** Guido, 21/12. Eligió "Contorno oscuro + labio" y "Degradé corto vertical".
+- **Chequeo:** toda superficie usa los tokens de material (`--mat-*`). `ds-check` falla con un `linear-gradient` que mezcle dos colores distintos.
+
+**R14. Cada color tiene un rol fijo.**
+
+| Color | Rol |
+|---|---|
+| Verde | acción principal (Jugar, Seguir) |
+| Azul | acción secundaria |
+| Rojo | cerrar y peligro (Vender, Reiniciar) |
+| Dorado | premios y estrellas |
+| Crema | superficie de ventanas y paneles |
+| Pizarra | neutro |
+
+- **Por qué:** el color tiene que decir qué hace el botón antes de leerlo.
+- **Estado:** Guido, 21/12. Eligió "Verde, azul, rojo, dorado".
+- **Chequeo:** cada botón declara una variante (`primary`, `secondary`, `danger`, `reward`, `neutral`). No hay colores sueltos.
+
+**R15. Los números van en Lilita One, con cifras de ancho fijo.**
+- **Dónde:** plata, visitantes, metas y precios.
+- **Por qué:** los números son protagonistas, y un contador no tiene que saltar de ancho cuando cambia.
+- **Estado:** Guido, 21/12. Eligió "Lilita, cifras fijas".
+- **Chequeo:** el token `--num` trae `font-variant-numeric: tabular-nums`. Se revisa en la galería.
+
+**R16. Redondeado firme: 4 radios.**
+- **Los radios:** 8 (chip), 14 (botón), 20 (tarjeta) y 28 (ventana). La forma de píldora queda sólo para chips y contadores.
+- **Por qué:** con esos radios se ven como piezas sólidas de juguete. Las cápsulas altas de la v18 se veían blandas.
+- **Estado:** Guido, 21/12. Eligió "Redondeado firme".
+- **Chequeo:** `ds-check` falla con un radio fuera de los 4 tokens.
+
+**R17. Las ventanas llevan el título en una cinta de color montada sobre el borde de arriba, y la X roja redonda en la esquina.**
+- **Por qué:** es como lo resuelven Royal Match y Candy Crush. Una sola forma de encabezado reemplaza los cinco estilos de hoy.
+- **Estado:** Guido, 21/12. Eligió "Cinta de color".
+- **Chequeo:** toda ventana sale del componente Window. Una ventana armada a mano no pasa.
+
+**R18. La barra de arriba de la partida son pocos paneles crema, cada uno con su nombre en una pestañita.**
+- **Qué paneles:** Nivel y metas, Plata y Felicidad.
+- **Por qué:** menos piezas y más grandes, como el kit de Mdweller. La fila de pastillas de la v18 se partía y empujaba todo.
+- **Estado:** Guido, 21/12. Eligió "Pocos paneles con etiqueta".
+- **Chequeo:** el detector de roturas sobre `play` a 390, sin textos partidos y sin botones de menos de 44.
 
 ## Mapa
 
