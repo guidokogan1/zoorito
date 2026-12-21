@@ -10,6 +10,7 @@ const excluded = new Set([
 ]);
 
 const kitNames = (await readdir(new URL("ui/kit/", root))).filter((name) => /\.(js|css)$/.test(name)).map((name) => "ui/kit/" + name);
+const breakpoints = ["560px"];
 const strictFiles = ["ui/foundation.css", ...kitNames.filter((name) => name.endsWith(".css"))];
 const kitScripts = kitNames.filter((name) => name.endsWith(".js"));
 
@@ -46,7 +47,9 @@ function colorFamilies(args) {
 function strictProblems(name, source) {
   const text = stripCssComments(source);
   const problems = [];
-  const outsideProps = text.replace(/--[\w-]+\s*:[^;}]*/g, "");
+  for (const [query] of text.matchAll(/@media[^{]*/g))
+    for (const [px] of query.matchAll(/\b\d+(\.\d+)?px\b/g)) if (!breakpoints.includes(px)) problems.push("breakpoint fuera del sistema: " + px);
+  const outsideProps = text.replace(/@media[^{]*/g, "").replace(/--[\w-]+\s*:[^;}]*/g, "");
   if (/!important/.test(text)) problems.push("usa !important");
   if (/#[0-9a-f]{3,8}(?![\w-])|rgba?\(|hsla?\(/i.test(text)) problems.push("usa un color suelto");
   for (const [px] of outsideProps.matchAll(/\b\d+(\.\d+)?px\b/g)) problems.push("usa " + px + " sin token");

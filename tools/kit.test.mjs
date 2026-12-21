@@ -68,3 +68,55 @@ test("Tabs marca una sola pestaña elegida", () => {
   assert.match(html, /data-tab="b" aria-selected="true"/);
   assert.match(Tabs({ label: "x", items, active: "nada" }), /data-tab="a" aria-selected="true"/);
 });
+
+import { Window, ItemCard, GoalRow, LevelNode, Toast, Coach } from "../look-test/ui/kit/index.js";
+
+test("Window lleva cinta, cerrar rojo y como mucho dos botones", () => {
+  const html = Window({ title: "Tienda <3", ribbon: "reward", body: "<p>x</p>", actions: [{ label: "Comprar" }, { label: "Ahora no", role: "ghost" }] });
+  assert.match(html, /role="dialog"/);
+  assert.match(html, /Tienda &lt;3/);
+  assert.match(html, /zk-ribbon" data-role="reward"/);
+  assert.match(html, /zk-close/);
+  assert.match(html, /data-count="2"/);
+  const titleId = html.match(/aria-labelledby="([^"]+)"/)[1];
+  assert.match(html, new RegExp('id="' + titleId + '"'));
+  assert.throws(() => Window({ title: "x", actions: [{ label: "a" }, { label: "b" }, { label: "c" }] }), /dos/);
+  assert.doesNotMatch(Window({ title: "x", closable: false }), /zk-close/);
+});
+
+test("ItemCard cubre los cinco estados", () => {
+  assert.match(ItemCard({ name: "Caballo", price: 1200, icon: "caballo" }), /1\.200/);
+  assert.match(ItemCard({ name: "Caballo", price: 1200, icon: "caballo", state: "selected" }), /aria-pressed="true"/);
+  const locked = ItemCard({ name: "León", price: 900, icon: "leon", state: "locked", unlock: "Nivel 6" });
+  assert.match(locked, /aria-disabled="true"/);
+  assert.match(locked, /Nivel 6/);
+  assert.doesNotMatch(locked, /zu-num/);
+  assert.match(ItemCard({ name: "Cebra", price: 5, icon: "cebra", state: "poor" }), /no alcanza la plata/);
+  assert.match(ItemCard({ name: "Cebra", price: 5, icon: "cebra", state: "new" }), /zk-card-new">Nuevo/);
+});
+
+test("GoalRow marca la meta cumplida y no pasa del objetivo", () => {
+  assert.match(GoalRow({ icon: "caballo", value: 7, target: 5, text: "Caballos" }), /data-done="true".*5\/5.*Cumplida/s);
+  assert.match(GoalRow({ icon: "caballo", value: 2, target: 5, text: "Caballos" }), /data-done="false".*2\/5.*Pendiente/s);
+});
+
+test("LevelNode muestra el nombre sólo en el actual y número en los bloqueados", () => {
+  const current = LevelNode({ level: 4, state: "current", name: "Sabana" });
+  assert.match(current, /zk-node-name/);
+  assert.match(current, /zk-node-pin/);
+  const locked = LevelNode({ level: 9, state: "locked", name: "Selva" });
+  assert.doesNotMatch(locked, /Selva/);
+  assert.match(locked, /zk-node-number zu-num">9/);
+  assert.equal(LevelNode({ level: 2, state: "done", stars: 2 }).match(/data-on="true"/g).length, 2);
+  assert.match(LevelNode({ level: 10, state: "gate", gateStars: 24 }), /se abre con 24 estrellas/);
+  assert.match(LevelNode({ level: 15, state: "boss" }), /zk-node-crown/);
+});
+
+test("Toast y Coach escapan el texto", () => {
+  assert.match(Toast({ text: "<i>Hola</i>" }), /&lt;i&gt;Hola/);
+  const coach = Coach({ step: 2, total: 5, text: "Traé un caballo", point: "up" });
+  assert.match(coach, /2\/5/);
+  assert.match(coach, /data-point="up"/);
+  assert.match(coach, /Saltar guía/);
+  assert.doesNotMatch(Coach({ text: "x", skip: false }), /Saltar/);
+});

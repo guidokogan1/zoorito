@@ -56,6 +56,9 @@ export const tokens = {
     "pill-height": "40px",
     "progress-bar": "18px",
     "tip-max": "240px",
+    "card-art": "72px",
+    "coach-max": "320px",
+    "toast-max": "360px",
   },
   space: {
     "space-1": "4px",

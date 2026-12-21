@@ -917,3 +917,33 @@ nav {
   width: 420px;
   max-width: 100%;
 }
+.kit-window-demo {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding-top: var(--space-6);
+}
+.kit-copy {
+  margin: 0 0 var(--space-3);
+}
+.kit-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 112px));
+  width: 100%;
+  justify-content: center;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+}
+.kit-nodes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-5) var(--space-4);
+  padding-top: var(--space-7);
+}
+.kit-wide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}

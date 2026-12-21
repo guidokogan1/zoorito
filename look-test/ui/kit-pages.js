@@ -1,4 +1,23 @@
-import { Button, IconButton, CloseButton, ResourcePill, Stars, Progress, Tabs, wireTabs, installTooltip, ICON_ONLY } from "./kit/index.js";
+import {
+  Button,
+  IconButton,
+  CloseButton,
+  ResourcePill,
+  Stars,
+  Progress,
+  Tabs,
+  wireTabs,
+  installTooltip,
+  ICON_ONLY,
+  Window,
+  openWindow,
+  ItemCard,
+  GoalRow,
+  LevelNode,
+  Toast,
+  createToaster,
+  Coach,
+} from "./kit/index.js";
 
 const story = (key, title, expect, props = {}) => ({ key, title, expect, props });
 const roles = { primary: "Primario", secondary: "Secundario", danger: "Peligro", reward: "Premio", neutral: "Neutro", surface: "Superficie", ghost: "Fantasma" };
@@ -64,6 +83,63 @@ export const kitPages = {
   },
 };
 
+Object.assign(kitPages, {
+  "kit-ventana": {
+    group: "Kit",
+    title: "Ventana",
+    icon: "note",
+    desc: "Toda ventana del juego: cinta con el título, cuerpo crema, cerrar rojo y hasta dos botones.",
+    fields: { title: "Metas del nivel", ribbon: { secondary: "Azul", primary: "Verde", reward: "Dorado", danger: "Rojo", neutral: "Pizarra" }, actions: { "2": "Dos botones", "1": "Uno", "0": "Ninguno" } },
+    guide: "Window({ title, body, actions, ribbon }) arma el HTML y openWindow(html) la abre con fondo, Escape y foco. En pantallas de 560 o menos es una hoja que sube desde abajo.",
+    check: "El título va en la cinta y no se parte. La X roja está en la esquina y mide 44.",
+  },
+  "kit-tarjeta": {
+    group: "Kit",
+    title: "Tarjeta de catálogo",
+    icon: "caballo",
+    desc: "Un objeto o animal para comprar: arte en un fondo de color, nombre y precio.",
+    fields: { state: { normal: "Normal", selected: "Elegida", locked: "Bloqueada", poor: "Sin plata", new: "Nueva" }, name: "Caballo" },
+    guide: "ItemCard({ name, price, icon, tint, state, unlock }). Bloqueada dice en qué nivel se abre; sin plata pinta el precio de rojo.",
+    check: "El nombre no se parte. Cada estado se distingue sin depender sólo del color.",
+  },
+  "kit-meta": {
+    group: "Kit",
+    title: "Fila de meta",
+    icon: "check",
+    desc: "Una meta del nivel: ícono grande, cuenta y texto corto.",
+    fields: { value: 2, target: 5, text: "Caballos felices" },
+    guide: "GoalRow({ icon, value, target, text }). Al cumplirse aparece el tilde verde.",
+    check: "La cuenta nunca pasa del objetivo.",
+  },
+  "kit-nodo": {
+    group: "Kit",
+    title: "Nodo del mapa",
+    icon: "map",
+    desc: "Hecho, actual, bloqueado, jefe y portón de estrellas.",
+    fields: { name: "Sabana del León" },
+    guide: "LevelNode({ level, state, stars, name, gateStars }). Sólo el actual muestra el nombre y el pin; el avatar del pin es provisorio.",
+    check: "Los bloqueados muestran el número, no el nombre.",
+  },
+  "kit-aviso": {
+    group: "Kit",
+    title: "Aviso",
+    icon: "bell",
+    desc: "Un mensaje corto que aparece abajo y se va solo.",
+    fields: { text: "Llegó un caballo nuevo", tone: { neutral: "Neutro", primary: "Bueno", reward: "Premio", danger: "Problema" } },
+    guide: "createToaster().show(texto, { icon, tone }) muestra uno a la vez, en fila, y lo anuncia a lectores de pantalla.",
+    check: "Hasta dos líneas. Crema con contorno, sin vidrio.",
+  },
+  "kit-guia": {
+    group: "Kit",
+    title: "Guía",
+    icon: "info",
+    desc: "El cartel del tutorial, con el paso y una flecha hacia lo que hay que tocar.",
+    fields: { text: "Ahora traé un caballo desde Animales.", point: { down: "Abajo", up: "Arriba", none: "Sin flecha" } },
+    guide: "Coach({ step, total, text, point }). La flecha se mueve con la variable --coach-arrow.",
+    check: "Se lee en una mirada: paso, frase y salida.",
+  },
+});
+
 export const kitStories = {
   "kit-boton": [
     story("primario", "Primario", "Verde, la acción que avanza."),
@@ -96,13 +172,39 @@ export const kitStories = {
     story("lleno", "Completo", "Dorado y lleno.", { value: 5, text: "¡Listo!", role: "reward" }),
     story("fuera", "Fuera de rango", "Un valor mayor queda lleno.", { value: 9, text: "5 de 5" }),
   ],
+  "kit-ventana": [
+    story("metas", "Metas", "Azul con dos botones."),
+    story("premio", "Premio", "Dorada con un botón.", { title: "¡Regalo diario!", ribbon: "reward", actions: "1" }),
+    story("largo", "Título largo", "Termina en puntos suspensivos.", { title: "Recinto de los hipopótamos pigmeos del río", actions: "0" }),
+  ],
+  "kit-tarjeta": [
+    story("normal", "Normal", "Lista para comprar."),
+    story("elegida", "Elegida", "Con el anillo azul.", { state: "selected" }),
+    story("bloqueada", "Bloqueada", "Candado y nivel.", { state: "locked", name: "León" }),
+    story("pobre", "Sin plata", "Precio en rojo.", { state: "poor" }),
+    story("nueva", "Nueva", "Con la cinta.", { state: "new", name: "Cebra" }),
+  ],
+  "kit-meta": [
+    story("pendiente", "Pendiente", "Dos de cinco."),
+    story("hecha", "Cumplida", "Tilde verde.", { value: 5 }),
+    story("larga", "Texto largo", "Termina en puntos suspensivos.", { text: "Visitantes contentos con los recintos de la sabana" }),
+  ],
+  "kit-nodo": [story("todos", "Los cinco estados", "Hecho, actual, bloqueado, jefe y portón.")],
+  "kit-aviso": [
+    story("neutro", "Neutro", "Un dato."),
+    story("problema", "Problema", "Rojo.", { text: "Los visitantes no encuentran baños. Construí uno cerca de la entrada.", tone: "danger" }),
+  ],
+  "kit-guia": [
+    story("abajo", "Abajo", "Señala la barra de construir."),
+    story("arriba", "Arriba", "Señala la barra de arriba.", { point: "up", text: "Tocá 3× para que pase más rápido." }),
+  ],
   "kit-pestanas": [
     story("animales", "Animales", "La primera elegida."),
     story("tienda", "Tienda", "La última elegida.", { active: "tienda" }),
   ],
 };
 
-export const kitLabels = { role: "Rol", kind: "Acción", tone: "Recurso", value: "Valor", plus: "Botón +", count: "Ganadas", max: "Total", text: "Texto", active: "Elegida" };
+export const kitLabels = { ribbon: "Cinta", actions: "Botones", state: "Estado", name: "Nombre", target: "Objetivo", point: "Flecha", title: "Título", role: "Rol", kind: "Acción", tone: "Recurso", value: "Valor", plus: "Botón +", count: "Ganadas", max: "Total", text: "Texto", active: "Elegida" };
 
 export function kitView({ id, stage, props, status, code }) {
   installTooltip();
@@ -141,6 +243,51 @@ export function kitView({ id, stage, props, status, code }) {
     };
     html = '<div class="kit-wide">' + Tabs(args) + "</div>";
     call = "Tabs(" + JSON.stringify(args) + ")";
+  }
+  else if (id === "kit-ventana") {
+    const actions = [{ label: "Jugar", icon: "jugar" }, { label: "Ahora no", role: "ghost" }].slice(0, Number(props.actions));
+    const args = { title: props.title || "Ventana", ribbon: props.ribbon, actions, body: '<p class="kit-copy">Cumplí las metas para ganar las tres estrellas.</p>' + GoalRow({ icon: "caballo", value: 2, target: 3, text: "Caballos felices" }) };
+    html = '<div class="kit-window-demo">' + Window(args) + "</div>" + Button({ label: "Abrir de verdad", role: "secondary", size: "s", data: { open: "window" } });
+    call = "openWindow(Window(" + JSON.stringify({ ...args, body: "…" }) + "))";
+    frame.addEventListener("click", (event) => {
+      if (event.target.closest("[data-open=window]")) openWindow(Window(args), { onClose: () => (status.textContent = "Cerrada") });
+    });
+  } else if (id === "kit-tarjeta") {
+    const animal = { Caballo: "caballo", León: "leon", Cebra: "cebra" }[props.name] || "caballo";
+    const args = { name: props.name || "Caballo", price: 1200, icon: animal, tint: "primary", state: props.state, unlock: "Nivel 6" };
+    html =
+      '<div class="kit-cards">' +
+      ItemCard(args) +
+      ItemCard({ name: "Bebedero", price: 300, icon: "bebedero", tint: "secondary" }) +
+      ItemCard({ name: "Árbol", price: 80, icon: "arbol", tint: "reward" }) +
+      "</div>";
+    call = "ItemCard(" + JSON.stringify(args) + ")";
+  } else if (id === "kit-meta") {
+    const args = { icon: "caballo", value: Number(props.value), target: Number(props.target), text: props.text };
+    html = '<div class="kit-wide">' + GoalRow(args) + GoalRow({ icon: "gente", value: 40, target: 40, text: "Visitantes" }) + "</div>";
+    call = "GoalRow(" + JSON.stringify(args) + ")";
+  } else if (id === "kit-nodo") {
+    html =
+      '<div class="kit-nodes">' +
+      LevelNode({ level: 3, state: "done", stars: 3 }) +
+      LevelNode({ level: 4, state: "done", stars: 1 }) +
+      LevelNode({ level: 5, state: "current", name: props.name }) +
+      LevelNode({ level: 6, state: "locked", name: "Selva" }) +
+      LevelNode({ level: 10, state: "boss" }) +
+      LevelNode({ level: 11, state: "gate", gateStars: 24 }) +
+      "</div>";
+    call = 'LevelNode({ level: 5, state: "current", name: "' + props.name + '" })';
+  } else if (id === "kit-aviso") {
+    const args = { text: props.text, tone: props.tone, icon: { neutral: "info", primary: "check", reward: "coin", danger: "miss" }[props.tone] };
+    html = Toast(args) + Button({ label: "Mostrar abajo", role: "secondary", size: "s", data: { open: "toast" } });
+    call = "createToaster().show(" + JSON.stringify(args.text) + ", " + JSON.stringify({ icon: args.icon, tone: args.tone }) + ")";
+    frame.addEventListener("click", (event) => {
+      if (event.target.closest("[data-open=toast]")) (kitView.toaster ??= createToaster()).show(args.text, args);
+    });
+  } else if (id === "kit-guia") {
+    const args = { step: 2, total: 5, text: props.text, point: props.point };
+    html = Coach(args);
+    call = "Coach(" + JSON.stringify(args) + ")";
   }
   frame.innerHTML = html;
   if (id === "kit-pestanas") wireTabs(frame.querySelector(".zk-tabs"), (tab) => (status.textContent = tab));

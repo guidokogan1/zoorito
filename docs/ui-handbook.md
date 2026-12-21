@@ -226,4 +226,14 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Tooltip** propio (`installTooltip`): uno solo a la vez, con flecha, arriba o abajo sin tapar lo que señala, también con Tab (R8). Lee `data-tip`.
 - **Galería:** grupo "Kit" en `system.html`. Tests en `tools/kit.test.mjs`.
 - **ds-check:** los CSS del kit son estrictos como `foundation.css`; los JS del kit no pueden tener `title`, `style` en línea, `onclick` ni colores sueltos.
-- **Falta (parte B):** Window, ItemCard, GoalRow, LevelNode, Toast y Coach. El juego todavía no usa el kit: se cambia pantalla por pantalla en la fase 4.
+- El juego todavía no usa el kit: se cambia pantalla por pantalla en la fase 4.
+
+## Cómo se aplica (fase 2, parte B, 21/12)
+
+- **Window** (R17): cinta de color con el título (azul, verde, dorado, rojo o pizarra), X roja en la esquina, cuerpo crema y hasta dos botones grandes. `openWindow(html)` la abre con fondo, Escape, toque afuera y foco en el primer botón. En 560 px o menos es una hoja desde abajo, con agarrador y la cinta en tamaño 20.
+- **ItemCard**: arte sobre fondo de color, nombre en una línea y precio con moneda. Estados: normal, elegida (anillo azul), bloqueada (crema apagado, candado y "Nivel N"), sin plata (precio rojo), nueva (cinta "Nuevo").
+- **GoalRow**: ícono en baldosa, cuenta en Lilita y texto corto; cumplida suma el tilde verde. La cuenta no pasa del objetivo.
+- **LevelNode** (R24, R26): hecho (azul con estrellas), actual (verde, más grande, con pin y nombre), bloqueado (sólo número), jefe (rojo con corona) y portón (dorado con candado y las estrellas que pide). El ícono del pin es provisorio hasta definir el avatar (R25).
+- **Toast**: crema con contorno, hasta dos líneas, de a uno y anunciado; `createToaster().show(texto)`.
+- **Coach**: paso, frase y "Saltar guía", con flecha arriba o abajo que se mueve con `--coach-arrow`.
+- **ds-check:** en `@media` sólo se acepta el breakpoint del sistema, 560 px.

@@ -1,0 +1,127 @@
+.zk-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-modal);
+  display: grid;
+  place-items: center;
+  padding: var(--space-6) var(--space-4) var(--space-4);
+  background: var(--toy-scrim);
+}
+.zk-window {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: var(--dialog-m);
+  max-width: 100%;
+  max-height: calc(100dvh - var(--space-6) * 2);
+  padding-top: var(--space-6);
+  border: var(--mat-outline) solid var(--surface-line);
+  border-radius: var(--r-window);
+  background: var(--surface-hi);
+  color: var(--surface-ink);
+  box-shadow:
+    inset 0 var(--mat-shine) 0 var(--white),
+    0 var(--mat-lip) 0 var(--surface-lip),
+    0 calc(var(--mat-lip) + var(--mat-outline)) 0 var(--surface-line);
+}
+.zk-window[data-size="s"] { width: var(--dialog-s); }
+.zk-window[data-size="l"] { width: var(--dialog-l); }
+.zk-window-handle {
+  display: none;
+}
+.zk-ribbon {
+  --mat-hi: var(--secondary-hi);
+  --mat-base: var(--secondary-base);
+  --mat-lip-color: var(--secondary-lip);
+  --mat-line: var(--secondary-line);
+  position: absolute;
+  top: 0;
+  left: 50%;
+  max-width: calc(100% - var(--tap) * 2);
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 var(--mat-outline) 0 var(--mat-line)) drop-shadow(0 calc(-1 * var(--mat-outline)) 0 var(--mat-line));
+}
+.zk-ribbon[data-role="primary"] { --mat-hi: var(--primary-hi); --mat-base: var(--primary-base); --mat-lip-color: var(--primary-lip); --mat-line: var(--primary-line); }
+.zk-ribbon[data-role="reward"] { --mat-hi: var(--reward-hi); --mat-base: var(--reward-base); --mat-lip-color: var(--reward-lip); --mat-line: var(--reward-line); }
+.zk-ribbon[data-role="danger"] { --mat-hi: var(--danger-hi); --mat-base: var(--danger-base); --mat-lip-color: var(--danger-lip); --mat-line: var(--danger-line); }
+.zk-ribbon[data-role="neutral"] { --mat-hi: var(--neutral-hi); --mat-base: var(--neutral-base); --mat-lip-color: var(--neutral-lip); --mat-line: var(--neutral-line); }
+.zk-ribbon-title {
+  margin: 0;
+  padding: var(--space-2) var(--space-6) var(--space-3);
+  background: linear-gradient(var(--mat-hi), var(--mat-base));
+  color: var(--white);
+  font: var(--font-title-l);
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-shadow: 0 var(--toy-2) 0 var(--mat-lip-color);
+  box-shadow:
+    inset 0 var(--mat-shine) 0 var(--toy-shine),
+    inset 0 calc(-1 * var(--mat-lip)) 0 var(--mat-lip-color);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--space-4)) 50%, 100% 100%, 0 100%, var(--space-4) 50%);
+}
+.zk-ribbon[data-role="reward"] .zk-ribbon-title {
+  color: var(--reward-ink);
+  text-shadow: 0 var(--toy-2) 0 var(--reward-hi);
+}
+.zk-window > .zk-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translate(30%, -30%);
+}
+.zk-window-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-3) var(--space-5) var(--space-4);
+  font: var(--font-body-l);
+  overscroll-behavior: contain;
+}
+.zk-window-actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-5) var(--space-5);
+}
+.zk-window-actions[data-count="2"] > .zk-btn {
+  flex: 1 1 0;
+  min-width: 0;
+}
+@media (max-width: 560px) {
+  .zk-ribbon {
+    max-width: calc(100% - var(--tap) * 1.5);
+  }
+  .zk-ribbon-title {
+    padding: var(--space-2) var(--space-5) var(--space-3);
+    font: var(--font-title-m);
+  }
+  .zk-scrim {
+    align-items: end;
+    padding: var(--space-6) 0 0;
+  }
+  .zk-scrim .zk-window {
+    width: 100%;
+    max-height: calc(100dvh - var(--space-6));
+    border-bottom: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    box-shadow: inset 0 var(--mat-shine) 0 var(--white);
+  }
+  .zk-scrim .zk-window-handle {
+    display: block;
+    position: absolute;
+    top: var(--space-2);
+    left: 50%;
+    width: var(--space-6);
+    height: var(--space-1);
+    border-radius: var(--r-pill);
+    background: var(--surface-lip);
+    transform: translateX(-50%);
+  }
+  .zk-scrim .zk-window > .zk-close {
+    top: var(--space-2);
+    right: var(--space-2);
+    transform: none;
+  }
+}
