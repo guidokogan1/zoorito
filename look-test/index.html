@@ -569,7 +569,7 @@ const refresh=fresh=>{careRefresh();beauty();rebuildTiles();rebuildPaths();rebui
 
 let ac=null,soundOn=store.get('sound',true);
 const tone=(f,d=.12,type='sine',v=.08,delay=0)=>{if(!soundOn)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+delay;const o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn);gn.connect(ac.destination);o.start(t);o.stop(t+d+.02);}catch(e){}};
-const sClick=()=>tone(520,.06,'triangle',.05),sPlop=()=>tone(190,.12,'sine',.13),sPaint=()=>tone(330+Math.random()*60,.05,'triangle',.03),sMiss=()=>{tone(220,.12,'square',.035);tone(160,.18,'square',.035,.1);},sHappy=()=>{tone(660,.14,'triangle',.08);tone(990,.2,'triangle',.06,.08);},sWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.08,i*.12));
+const sClick=()=>tone(520,.06,'triangle',.05),sPlop=()=>tone(190,.12,'sine',.13),sPaint=()=>tone(330+Math.random()*60,.05,'triangle',.03),sMiss=()=>{if(S)S.miss=(S.miss||0)+1;tone(220,.12,'square',.035);tone(160,.18,'square',.035,.1);},sHappy=()=>{tone(660,.14,'triangle',.08);tone(990,.2,'triangle',.06,.08);},sWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.08,i*.12));
 
 const toastEl=$('toast');
 const toast=createToast(toastEl);
@@ -933,6 +933,7 @@ const guideAction=()=>{
 const renderCoach=()=>{if(S.lv==='free'){stepTool=null;const show=!S.encs.length&&!(PHONE.matches&&tool);coachEl.style.display=show?'block':'none';coachEl.innerHTML=show?'Elegí un diseño en <b>Corrales</b> y dibujalo sobre el pasto.':'';stepTool=show&&!tool?'recinto':null;guideAction();renderTray();return;}
 if(S.failed){stepTool=null;coachEl.style.display='block';coachEl.innerHTML='Te quedaste sin plata. Tocá '+(PHONE.matches?'<b>Más</b> › <b>Reiniciar nivel</b>':'<b>Reiniciar</b> arriba')+' para volver a empezar.';renderTray();return;}
 if(S.won||S.got[0]){const i=nextGoal();stepTool=null;coachEl.style.display='block';const G=L.goals[i];coachEl.innerHTML=i<0?'¡Tres estrellas! Abrí el <b>Mapa de niveles</b> para seguir.':G.budget?'Ya superaste el nivel. Podés volver a jugar para cuidar el presupuesto.':'Para ganar, <b>'+G.t.toLowerCase()+'</b>. Con <b>3×</b> va más rápido.';renderTray();return;}
+if(!L.steps.length&&L.hints){const h=L.hints[S.hint??-1];stepTool=h&&h.tool&&tool!==h.tool?h.tool:null;coachEl.style.display=h||S.stuck?'block':'none';coachEl.innerHTML=h?'<b>'+STR.hint.label+'</b> '+((PHONE.matches&&h.mobile)||h.t)+' <button class="mini" id="hintX">'+STR.hint.ok+'</button>':S.stuck?STR.hint.ask+' <button class="mini" id="hintB">'+STR.hint.show+'</button>':'';$('hintB')?.addEventListener('click',()=>{sClick();S.hint=hintNow();renderCoach();});$('hintX')?.addEventListener('click',()=>{sClick();S.hint=null;S.stuck=false;S.moveAt=S.gt;S.miss=0;renderCoach();});guideAction();renderTray();return;}
 const si=L.steps.findIndex(s=>!s.done(S));const st=L.steps[si];stepTool=st&&st.tool&&tool!==st.tool?st.tool:null;coachEl.style.display=st&&!(PHONE.matches&&S.lv===0&&tool===st.tool)?'block':'none';coachEl.innerHTML=st?UI.CoachStep(si+1,L.steps.length)+((PHONE.matches&&st.mobile)||st.t):'';guideAction();renderTray();};
 const hasToy=e=>S.objs.some(o=>o.t==='juguete'&&inEnc(e,o.c,o.r));
 const groupRate=g=>g.cnt*earnOf(g.k)*(g.mood==='feliz'?Math.max(.9,1+(g.score-7)*.1):g.mood==='regular'?.4:0);
@@ -1021,6 +1022,11 @@ L.goals.forEach((g,i)=>{if(S.got[i]||g.budget||!g.ok(S))return;S.got[i]=true;cha
 if(bg){const bi=L.goals.indexOf(bg);if(!S.got[bi]&&L.goals.every((g,i)=>i===bi||S.got[i])&&bg.ok(S)){S.got[bi]=true;changed=true;}}
 if(changed){const p=prog();const was=p.stars[S.lv]||0;p.stars[S.lv]=Math.max(was,S.got.filter(Boolean).length);if(p.stars[S.lv]>was)addTix(10*(p.stars[S.lv]-was));store.set('prog',p);}
 if(S.got.filter(Boolean).length>=2&&!S.won){S.won=true;setLosses(0);saveS();setTimeout(showWin,600);}};
+const STUCK_S=45;
+const hintNow=()=>{const i=(L.hints||[]).findIndex(h=>!h.done(S));return i<0?null:i;};
+const progressKey=()=>[S.encs.length,S.anims.length,S.objs.length,(S.deco||[]).length,Object.keys(S.terr).length,Object.keys(S.paths).length,groupsCache.filter(g=>g.mood==='feliz').length,S.got.filter(Boolean).length].join();
+const trackStuck=()=>{if(!L||S.lv==='free'||S.won||!L.hints)return;const k=progressKey();if(k!==S.pk){S.pk=k;S.moveAt=S.gt;S.miss=0;const was=S.stuck;S.stuck=false;if(S.hint!=null&&hintNow()!==S.hint)S.hint=null;if(was)renderCoach();return;}const idle=S.gt-(S.moveAt??S.gt),was=S.stuck;S.stuck=idle>STUCK_S||(S.miss||0)>=3;let show=false;if(idle>STUCK_S*2&&S.hint==null){S.hint=hintNow();show=S.hint!=null;}if(was!==S.stuck||show)renderCoach();};
+const dayTick=()=>{if(!L||S.lv==='free')return;const d=Math.floor((540+S.gt*4)/1440);if(S.dayN==null){S.dayN=d;S.dayAt={earned:S.earned,spent:S.spent};return;}if(d===S.dayN)return;const got=S.earned-S.dayAt.earned,out=S.spent-S.dayAt.spent,sad=groupsCache.filter(g=>g.mood!=='feliz').reduce((t,g)=>t+g.cnt,0);S.dayN=d;S.dayAt={earned:S.earned,spent:S.spent};say(STR.day.summary(d,fmt(got),fmt(out),sad,got>=out),5200);};
 const levelInfo=()=>({title:L.name,level:S.lv+1,hard:L.boss?'Jefe':!!L.hard});
 const levelGoals=(progress=false)=>L.goals.map((g,i)=>({label:g.t,done:!!S.got[i],progress:progress&&g.prog&&!S.got[i]?g.prog(S):''}));
 const showFail=()=>{if(!S.failed)return;sMiss();setTool(null);openGroup=null;catEnc=null;renderTray();showModal(UI.LevelFail({...levelInfo(),detail:failWhy()}));
@@ -1608,7 +1614,7 @@ if(S){
  accI+=dt;
  if(accI>.25){
   accI=0;renderHud();renderDeck();
-  if(!S.won||S.got.includes(false))checkGoals();
+  if(!S.won||S.got.includes(false))checkGoals();trackStuck();dayTick();
   if(S.lv!=='free'&&S.won)renderCoachLite();
  }
  placeBubbles(speed?dt:0);

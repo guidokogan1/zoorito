@@ -119,6 +119,17 @@ export const strings = {
     missing: (n) => (n === 1 ? "A 1 animal le falta algo" : "A " + n + " animales les falta algo"),
     allHappy: "Todos están felices. Probá con otra especie",
   },
+  hint: {
+    label: "Pista:",
+    ask: "¿Te trabaste?",
+    show: "Ver pista",
+    ok: "Entendido",
+  },
+  day: {
+    summary: (day, earned, spent, sad, ahead) =>
+      "Terminó el día " + day + ": entraron " + earned + " y gastaste " + spent + ". " +
+      (sad ? (sad === 1 ? "Un animal no está bien." : sad + " animales no están bien.") : ahead ? "Buen día." : "Gastaste más de lo que entró."),
+  },
   win: {
     title: "¡Superado!",
     next: "Siguiente nivel",

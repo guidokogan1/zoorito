@@ -6,6 +6,9 @@ Rediseño de cero pedido por Guido el 21/12: los primeros se sienten tutorial, d
 
 - **Cada nivel tiene un porqué.** Enseña una cosa nueva o pone a prueba una que ya enseñó. Si no se puede decir en una línea, el nivel no va.
 - **Del 1 al 9 no hay eventos.** Del 10 en adelante cada nivel elige qué eventos le tocan y cada cuánto.
+- **Pasos guiados sólo del 1 al 5.** Desde el 6 el nivel muestra la meta y nada más. Si pasan tres horas del zoo sin que cambie nada, o fallan tres acciones seguidas, aparece "¿Te trabaste? Ver pista"; si pasan seis horas, la pista se muestra sola.
+- **Portón de estrellas antes de cada jefe.** El jefe pide estrellas de los cuatro niveles anteriores: 9 de 12 para el 10, 10 de 12 para los demás.
+- **Balance al terminar cada día:** cuánto entró, cuánto gastaste y cuántos animales no están bien.
 - **Tres estrellas, se pasa con dos.** La primera es el objetivo del nivel; las otras dos son el desafío extra (presupuesto, belleza, recaudación o aguantar).
 - **Los jefes son largos.** Piden armar mucho, aguantar varias horas del zoo con todo andando y juntar mucha plata, con eventos más seguidos.
 - **La plata se ajusta nivel a nivel.** En el tutorial sobra; desde el desierto alcanza para la construcción más barata que gana y poco más. `tools/levels-economy.test.mjs` guarda esa construcción por nivel y falla si la plata o el presupuesto dejan de alcanzar.
@@ -35,7 +38,7 @@ Pradera con más vida. Cada nivel suma un sistema.
 | 7 | El lobo | medio | Los cazadores asustan: el lobo necesita corral propio, lejos de los caballos. | 2 lobos y 2 caballos felices · gastá hasta 1.050 · juntá 700 |
 | 8 | La laguna | medio | Una laguna da agua a todo el corral y ahorra bebederos. | 2 caballos y 2 burros felices · gastá hasta 1.250 · belleza 35 |
 | 9 | Día de visitas | medio | La gente también tiene necesidades: comida, bebida y baños. | comida, bebida y baños · juntá 1.500 · belleza 50 |
-| 10 | **Jefe: La gran apertura** | largo | Graduación: todo lo aprendido junto y los primeros eventos (lluvia, chicos de escuela, una fuga). | 9 animales felices de 3 especies · todos felices 3 h · juntá 3.000 |
+| 10 | **Jefe: La gran apertura** | largo | Graduación: todo lo aprendido junto y los primeros eventos (lluvia, chicos de escuela, una fuga). | 9 animales felices de 3 especies · todos felices 5 h · juntá 4.000 |
 
 ## Mundo 3 · El desierto (11–15) · el agua no alcanza
 
@@ -47,7 +50,7 @@ Arena por todos lados, calor siempre. **El pozo da para pocos bebederos** y no s
 | 12 | Cabras al sol | medio | Calor sin pausa: las cabras necesitan sombra y el pozo sigue siendo chico. | 4 cabras y 3 camellos felices · gastá hasta 1.150 · belleza 30 |
 | 13 | Sed | medio | Elegir quién vive en el desierto: con dos bebederos no entran animales sedientos. | 10 animales felices · gastá hasta 2.600 · juntá 1.800 |
 | 14 | El oasis | largo | Sin bebederos: tres charcos de agua tienen que regar tres corrales. | camellos, cabras y zorros felices · belleza 40 · juntá 2.500 |
-| 15 | **Jefe: La gran sequía** | largo | Todo el desierto a la vez: dos bebederos, dos charcos, hambre y fugas. | 14 animales felices · todos felices 4 h · juntá 5.000 |
+| 15 | **Jefe: La gran sequía** | largo | Todo el desierto a la vez: dos bebederos, dos charcos, hambre y fugas. | 14 animales felices · todos felices 6 h · juntá 7.000 |
 
 ## Mundo 4 · La sabana (16–20) · espacio y cazadores
 
@@ -59,7 +62,7 @@ Pasto seco y amarillo. Manadas que piden mucho lugar, árboles para las jirafas 
 | 17 | Cuellos largos | medio | En un corral compartido los m² se suman, y las jirafas comen de los árboles. | 3 cebras y 2 jirafas felices · gastá hasta 1.800 · belleza 45 |
 | 18 | Más terreno | largo | Los elefantes no entran en el terreno: hay que comprar lotes. | 2 elefantes felices · gastá hasta 4.000 · juntá 2.500 |
 | 19 | El cazador | medio | Leones y cebras en el mismo zoo, nunca en el mismo corral. | 2 leones y 3 cebras felices · gastá hasta 2.200 · juntá 2.500 |
-| 20 | **Jefe: El rey de la sabana** | largo | Una sabana entera con poco terreno, leones que se escapan y un inspector. | 12 animales felices de 4 especies · todos felices 4 h · juntá 7.000 |
+| 20 | **Jefe: El rey de la sabana** | largo | Una sabana entera con poco terreno, leones que se escapan y un inspector. | 12 animales felices de 4 especies · todos felices 6 h · juntá 10.000 |
 
 ## Mundo 5 · El río (21–25) · agua de sobra
 
@@ -68,10 +71,10 @@ Verde húmedo y lluvias seguidas. El agua sobra, pero los animales que nadan son
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
 | 21 | Hipopótamos | corto | Animales que viven en el agua: el 40 % del corral tiene que ser laguna. | 2 hipopótamos felices · gastá hasta 2.100 · belleza 50 |
-| 22 | Temporada de lluvias | medio | Con lluvia viene la mitad de la gente: hay que hacer un zoo que valga la pena igual. | juntá 3.000 · belleza 60 · todos felices 3 h |
+| 22 | Temporada de lluvias | medio | Con lluvia viene la mitad de la gente: hay que hacer un zoo que valga la pena igual. | juntá 4.000 · belleza 60 · todos felices 4 h |
 | 23 | El oso | medio | Un animal caro y grande: 750 m² con agua para nadar. | un oso feliz · gastá hasta 1.400 · juntá 2.500 |
 | 24 | El tigre | medio | El tigre nada y se escapa: corral con agua y atrapar a tiempo. | un tigre feliz · gastá hasta 1.350 · juntá 3.000 |
-| 25 | **Jefe: El gran río** | largo | Cuatro especies de agua, lluvias seguidas y fugas, con la plata justa. | hipopótamos, oso, tigre y elefantes felices · todos felices 4 h · juntá 9.000 |
+| 25 | **Jefe: El gran río** | largo | Cuatro especies de agua, lluvias seguidas y fugas, con la plata justa. | hipopótamos, oso, tigre y elefantes felices · todos felices 8 h · juntá 12.500 |
 
 ## Mundo 6 · Las estrellas (26–30) · fama
 
@@ -82,11 +85,12 @@ Selva y bambú. Animales famosos, exigentes y caros; la gente paga entrada y opi
 | 26 | Los babuinos | corto | Inquietos: viven aparte, necesitan juguetes y se escapan. | 4 babuinos felices · gastá hasta 1.850 · belleza 45 |
 | 27 | El rinoceronte | medio | Grande, caro y de tierra: el error sale caro. | un rinoceronte feliz · gastá hasta 1.350 · juntá 3.000 |
 | 28 | Lo que dice la gente | medio | La entrada y las opiniones: un zoo lindo cobra más. | 70 % de la gente contenta · entrada a $20 con 60 % contentos · juntá 3.500 |
-| 29 | El ciervo real | largo | Un animal estrella exigente: corral solo, pasto, juguete y un zoo lindo. | ciervo real feliz · belleza 70 · todos felices 4 h |
-| 30 | **Jefe final: El panda** | muy largo | Todo el juego: un panda 10/10, un zoo grande y feliz, todos los eventos. | panda 10/10 · 20 animales felices · juntá 15.000 |
+| 29 | El ciervo real | largo | Un animal estrella exigente: corral solo, pasto, juguete y un zoo lindo. | ciervo real feliz · belleza 70 · todos felices 6 h |
+| 30 | **Jefe final: El panda** | muy largo | Todo el juego: un panda 10/10, un zoo grande y feliz, todos los eventos. | panda 10/10 · 20 animales felices · juntá 21.000 |
 
 ## Lo que este rediseño no tiene todavía
 
 - El paisaje de cada mundo es el color del suelo dentro y fuera del terreno y la franja del mapa. No hay modelos nuevos (palmeras, cactus, bambú).
 - No hay crecidas en el río: la dificultad del mundo 5 viene de la lluvia, las fugas y el precio de los animales.
 - El progreso de niveles se reinició con esta versión (`LEVELS_VERSION = 16`): los niveles cambiaron de lugar y las estrellas viejas no corresponden.
+- Desde el nivel 11 la recaudación pedida subió un 40 % respecto de las tablas de arriba (el número vigente está en `look-test/content/levels.js`).

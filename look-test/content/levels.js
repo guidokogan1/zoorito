@@ -82,11 +82,13 @@ function holdGoal(hours, min, game) {
   };
 }
 
+const guidedUntil = (count, list) => list.map((level, i) => (i < count ? level : { ...level, hints: level.steps, steps: [] }));
+
 const PEN_STEP = "Tocá su globito para ver qué les falta.";
 
 // El orden identifica las partidas guardadas. Consultar el estado al jugar, nunca al registrar.
 export function createLevels(ALL, game) {
-  return [
+  return guidedUntil(5, [
     {
       key: "primercorral",
       name: "Primer corral",
@@ -500,8 +502,8 @@ export function createLevels(ALL, game) {
           ok: () => game.happyAll() >= 9 && game.spHappy() >= 3,
           prog: () => Math.min(9, game.happyAll()) + "/9",
         },
-        holdGoal(3, 9, game),
-        earnGoal(3000, game),
+        holdGoal(5, 9, game),
+        earnGoal(4000, game),
       ],
       steps: [
         {
@@ -509,7 +511,7 @@ export function createLevels(ALL, game) {
           done: (S) => S.encs.length > 1,
         },
         { t: "Sumá animales hasta tener nueve de tres especies. Los de granja pueden compartir.", done: () => game.happyAll() >= 9 },
-        { t: "Ahora aguantá: que estén todos felices tres horas seguidas.", done: () => false },
+        { t: "Ahora aguantá: que estén todos felices cinco horas seguidas.", done: () => false },
       ],
     },
     {
@@ -533,7 +535,7 @@ export function createLevels(ALL, game) {
       goals: [
         happyGoal("3 camellos felices", { camello: 3 }, game),
         budgetGoal(1750),
-        earnGoal(1000, game),
+        earnGoal(1500, game),
       ],
       steps: [
         {
@@ -621,7 +623,7 @@ export function createLevels(ALL, game) {
       goals: [
         { t: "10 animales felices", ok: () => game.happyAll() >= 10, prog: () => Math.min(10, game.happyAll()) + "/10" },
         budgetGoal(2600),
-        earnGoal(1800, game),
+        earnGoal(2500, game),
       ],
       steps: [
         {
@@ -673,7 +675,7 @@ export function createLevels(ALL, game) {
       goals: [
         happyGoal("Camellos, cabras y zorros felices", { camello: 2, cabra: 3, zorro: 2 }, game),
         beautyGoal(40, game),
-        earnGoal(2500, game),
+        earnGoal(3500, game),
       ],
       steps: [
         {
@@ -736,8 +738,8 @@ export function createLevels(ALL, game) {
       },
       goals: [
         { t: "14 animales felices", ok: () => game.happyAll() >= 14, prog: () => Math.min(14, game.happyAll()) + "/14" },
-        holdGoal(4, 14, game),
-        earnGoal(5000, game),
+        holdGoal(6, 14, game),
+        earnGoal(7000, game),
       ],
       steps: [
         {
@@ -745,7 +747,7 @@ export function createLevels(ALL, game) {
           done: (S) => S.encs.length > 1,
         },
         { t: "Llegá a catorce animales felices. El hambre y las fugas no avisan.", done: () => game.happyAll() >= 14 },
-        { t: "Aguantá cuatro horas con todos felices.", done: () => false },
+        { t: "Aguantá seis horas con todos felices.", done: () => false },
       ],
     },
     {
@@ -771,7 +773,7 @@ export function createLevels(ALL, game) {
       goals: [
         happyGoal("3 cebras felices", { cebra: 3 }, game),
         budgetGoal(500),
-        earnGoal(1800, game),
+        earnGoal(2500, game),
       ],
       steps: [
         {
@@ -852,7 +854,7 @@ export function createLevels(ALL, game) {
       goals: [
         happyGoal("2 elefantes felices", { elefante: 2 }, game),
         budgetGoal(4000),
-        earnGoal(2500, game),
+        earnGoal(3500, game),
       ],
       steps: [
         {
@@ -890,7 +892,7 @@ export function createLevels(ALL, game) {
       goals: [
         happyGoal("2 leones felices sin asustar a las cebras", { leon: 2, cebra: 3 }, game),
         budgetGoal(2200),
-        earnGoal(2500, game),
+        earnGoal(3500, game),
       ],
       steps: [
         {
@@ -959,8 +961,8 @@ export function createLevels(ALL, game) {
           ok: () => game.happyAll() >= 12 && game.spHappy() >= 4,
           prog: () => Math.min(12, game.happyAll()) + "/12",
         },
-        holdGoal(4, 12, game),
-        earnGoal(7000, game),
+        holdGoal(6, 12, game),
+        earnGoal(10000, game),
       ],
       steps: [
         {
@@ -968,7 +970,7 @@ export function createLevels(ALL, game) {
           done: () => game.spHappy() >= 4,
         },
         { t: "Si un león se escapa, atrapalo rápido: las cebras se asustan.", done: () => game.happyAll() >= 12 },
-        { t: "Aguantá cuatro horas con todos felices.", done: () => false },
+        { t: "Aguantá seis horas con todos felices.", done: () => false },
       ],
     },
     {
@@ -1029,9 +1031,9 @@ export function createLevels(ALL, game) {
         road(S, 8, 6, 8, 10);
       },
       goals: [
-        earnGoal(3000, game),
+        earnGoal(4000, game),
         beautyGoal(60, game),
-        holdGoal(3, 6, game),
+        holdGoal(4, 6, game),
       ],
       steps: [
         {
@@ -1061,7 +1063,7 @@ export function createLevels(ALL, game) {
       goals: [
         happyGoal("Un oso feliz", { oso: 1 }, game),
         budgetGoal(1400),
-        earnGoal(2500, game),
+        earnGoal(3500, game),
       ],
       steps: [
         {
@@ -1093,7 +1095,7 @@ export function createLevels(ALL, game) {
       goals: [
         happyGoal("Un tigre feliz", { tigre: 1 }, game),
         budgetGoal(1350),
-        earnGoal(3000, game),
+        earnGoal(4000, game),
       ],
       steps: [
         {
@@ -1153,15 +1155,15 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("Hipopótamos, oso, tigre y elefantes felices", { hipopotamo: 2, oso: 1, tigre: 1, elefante: 2 }, game),
-        holdGoal(4, 6, game),
-        earnGoal(9000, game),
+        holdGoal(8, 6, game),
+        earnGoal(12500, game),
       ],
       steps: [
         {
           t: "Jefe del río: un oso, un tigre y dos elefantes, cada uno en su corral. Sumá los m² antes de dibujar: no sobra lugar ni plata.",
           done: (S) => S.encs.length > 1,
         },
-        { t: "Cuando estén todos, aguantá cuatro horas con todos felices.", done: () => false },
+        { t: "Cuando estén todos, aguantá ocho horas con todos felices.", done: () => false },
       ],
     },
     {
@@ -1221,7 +1223,7 @@ export function createLevels(ALL, game) {
       goals: [
         happyGoal("Un rinoceronte feliz", { rinoceronte: 1 }, game),
         budgetGoal(1350),
-        earnGoal(3000, game),
+        earnGoal(4000, game),
       ],
       steps: [
         {
@@ -1263,7 +1265,7 @@ export function createLevels(ALL, game) {
       goals: [
         { t: "70% de la gente contenta", ok: () => game.satCache >= 70, prog: () => game.satCache + "%/70%" },
         { t: "Entrada a $20 o más con 60% contentos", ok: () => game.priceOf() >= 20 && game.satCache >= 60 },
-        earnGoal(3500, game),
+        earnGoal(5000, game),
       ],
       steps: [
         {
@@ -1302,7 +1304,7 @@ export function createLevels(ALL, game) {
       goals: [
         happyGoal("El ciervo real feliz", { real: 1 }, game),
         beautyGoal(70, game),
-        holdGoal(4, 6, game),
+        holdGoal(6, 6, game),
       ],
       steps: [
         {
@@ -1310,7 +1312,7 @@ export function createLevels(ALL, game) {
           done: (S) => S.anims.some((a) => a.sp === "real"),
         },
         { t: "Es exigente con el lugar: subí la <b>belleza</b> del zoo.", done: () => game.belCache >= 70 },
-        { t: "Aguantá cuatro horas con todos felices.", done: () => false },
+        { t: "Aguantá seis horas con todos felices.", done: () => false },
       ],
     },
     {
@@ -1337,7 +1339,7 @@ export function createLevels(ALL, game) {
       goals: [
         comfyGoal("Panda con 10/10: 400 m² y 4 árboles", ["panda"], 1, game, 10),
         { t: "20 animales felices", ok: () => game.happyAll() >= 20, prog: () => Math.min(20, game.happyAll()) + "/20" },
-        earnGoal(15000, game),
+        earnGoal(21000, game),
       ],
       steps: [
         {
@@ -1347,5 +1349,5 @@ export function createLevels(ALL, game) {
         { t: "Llegá a veinte animales felices: todos los eventos pueden tocar.", done: () => false },
       ],
     },
-  ];
+  ]);
 }
