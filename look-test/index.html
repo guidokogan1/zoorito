@@ -1099,7 +1099,7 @@ if(!s||!f){body='<p class="guide-intro">Conocé qué comen, dónde viven y algun
  }else{
   body='<button class="guide-back" id="guideBack">← Todas las especies</button>'+speciesCard(k);
 }
-showModal('<div class="guide">'+dHead(s?'Ficha de especie':'Guía de especies')+body+'</div>');bindDlg();box.querySelectorAll('[data-species]').forEach(b=>b.onclick=()=>{sClick();showGuide(b.dataset.species);});const back=box.querySelector('#guideBack');if(back)back.onclick=()=>{sClick();showGuide();};};
+showModal(UI.Dialog({title:s?'Ficha de especie':'Guía de especies',size:'l',body:'<div class="guide">'+body+'</div>'}));bindDlg();box.querySelectorAll('[data-species]').forEach(b=>b.onclick=()=>{sClick();showGuide(b.dataset.species);});const back=box.querySelector('#guideBack');if(back)back.onclick=()=>{sClick();showGuide();};};
 const showZoo=showMoney;
 const LIGHT={lluvia:{bg:'#9fb0b8',sun:'#dfe4e6',si:1.05,hi:.95,hg:'#4a5b48',hs:'#e3e9ec',pos:[50,80,25],lamp:.5,n:'Lluvia'},dia:{bg:'#a9d3e8',sun:'#fff1d2',si:2.32,hi:1.45,hg:'#b09a70',hs:'#fffcf2',pos:[52,74,-28],lamp:.15,n:'Día'},tarde:{bg:'#f2c08a',sun:'#ffb36b',si:2.3,hi:.85,hg:'#5a4a38',hs:'#ffd7a8',pos:[70,30,-10],lamp:.6,n:'Atardecer'},noche:{bg:'#1d2a44',sun:'#8fa8ff',si:.45,hi:.45,hg:'#1a2230',hs:'#6f86c0',pos:[-40,60,30],lamp:1.6,n:'Noche'}};
 let lightNow='dia';const lampLights=[];
