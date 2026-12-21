@@ -166,7 +166,7 @@ Cada pantalla tiene su lista de "listo cuando".
 - **Catálogo:** Window con cinta, CloseButton rojo, ItemCard en grilla y filtros en chips.
 - **Listo cuando:** no hay dos carteles a la vez, ningún botón queda cortado y no queda ningún estilo viejo (lo chequea un script que busca los selectores borrados).
 
-**4.3 Hoja de corral y menú contextual**
+**4.3 Hoja de corral y menú contextual** (hecha el 21/12, rehecha como ficha que cuenta y no construye: ver "Cómo se aplica (fase 4.3)" en el handbook)
 - Misma Window o Sheet.
 - Las acciones (Mover, Agrandar, Vender) van como Button con texto.
 - Vender usa la variante de peligro.

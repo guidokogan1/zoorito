@@ -20,7 +20,7 @@
   }
   button { min-height: var(--tap); border-radius: 11px; touch-action: manipulation; }
   .go, .danger { font-size: 1em; font-weight: 700; }
-  .quick button,.tabs2 button,.careAct button,.x,.modal .x,.ctx button,button.mini,.kstep button,.dh .ghost.sm,.grp .sell.link {
+  .tabs2 button,.careAct button,.x,.modal .x,button.mini,.kstep button,.dh .ghost.sm {
     min-height: var(--tap); min-width: var(--tap);
   }
   .x,.modal .x { border-radius: 50%; background: var(--bg2); }
@@ -35,17 +35,17 @@
   .need>span,.need>small { display: none; }
   .need>svg { width: 17px; height: 17px; }
   .need.out,.need.dirt { background: var(--red-314)!important; }
-  body:has(#sheet.open) #needs,body.tooling #needs { display: none; }
+  body:has(.zk-pen.open) #needs,body.tooling #needs { display: none; }
 
   /* Navegación principal, construcción, catálogo o colocación. */
   .dock {
     padding: 0 var(--right) var(--edge) var(--left);
     gap: 6px; grid-template-columns: minmax(0,1fr);
   }
-  .row,.coach,.sheet {
+  .row,.coach {
     width: 100% !important; max-width: 540px; min-width: 0;
   }
-  .panel,.tray:has(.placing) {
+  .tray:has(.placing) {
     background: var(--bgs); border: 1px solid var(--ln2);
     border-radius: var(--sheet-radius); box-shadow: var(--sh);
   }
@@ -54,14 +54,14 @@
   .row { grid-template-columns: minmax(0,1fr); }
   .row>.tray { grid-column: 1; width: 100%; min-width: 0; }
   body.mbuild .row,.dock:has(.placing) .row,.dock:has(.pen-bar) .row { display: grid; }
-  body .dock:has(.panel.open,.zk-cat.open) .row { display: none; }
+  body .dock:has(.zk-pen.open,.zk-cat.open) .row { display: none; }
   .tray:has(.pen-bar) { width: 100%; }
   .pen-bar { width: 100%;justify-content: space-between; }
   .pen-bar button { min-height: var(--tap); }
-  body.mbuild .coach,.dock:has(.panel.open,.zk-cat.open) .coach { display: none!important; }
+  body.mbuild .coach,.dock:has(.zk-pen.open,.zk-cat.open) .coach { display: none!important; }
   .coach { padding: 9px 12px; font-size: .9em; border-radius: 15px; line-height: 1.35; }
   .coach:after { display: none; }
-  body:not(.mbuild,.modal-on) .dock:not(:has(.panel.open,.zk-cat.open)) .coach:has(#guideAction) { display: flex!important; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; }
+  body:not(.mbuild,.modal-on) .dock:not(:has(.zk-pen.open,.zk-cat.open)) .coach:has(#guideAction) { display: flex!important; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; }
   #guideUndo { flex: none; padding: 0; }
   .coach:has(#guideAction)>div { flex: 1; }
   #guideAction { display: inline-flex; flex: none; font-size: 1em; }
@@ -83,9 +83,6 @@
   .tray:has(#mkEnc) .placing { flex-basis: 100%; }
   #mkEnc { flex: 1; }
 
-  /* Una fila desplazable, con la siguiente opción parcialmente visible. */
-  .ph { padding: 5px 7px 5px 13px; gap: 9px; flex: none; }
-  .ph>svg { width: 24px; height: 24px; }
 
   /* Confirmación táctil: se puede probar otra baldosa sin cerrar la vista previa. */
   .dock:has(#cfm.on) .row,.dock:has(#cfm.on) .coach { display: none!important; }
@@ -104,13 +101,6 @@
 
   /* Ficha de corral: el área central tiene su propio desplazamiento. */
   .hdl { width: var(--tap); height: var(--tap); }
-  .sheet { max-height: 53dvh; }
-  .sheet.tall { max-height: calc(100dvh - 110px - var(--edge) - env(safe-area-inset-top)); }
-  .grab { display: block; width: 44px; height: 5px; border-radius: 3px; background: var(--ln2); margin: 6px auto 0; touch-action: none; flex: none; }
-  .sheet .ph { touch-action: none; }
-  .sheet .pb { padding: 10px 12px; overscroll-behavior: contain; }
-  .shtabs { padding: 0 6px; }
-  .shtabs button { flex: 1; min-height: var(--tap); padding-inline: 4px; }
 
   /* Menús y confirmaciones, con el botón principal al alcance del pulgar. */
   .modal {
@@ -149,8 +139,6 @@
   .hf .zoo:disabled { opacity: .7; }
   .shopg { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .shopg .item { min-width: 0; overflow-wrap: anywhere; }
-  .sheet.editing .pb,.sheet.editing .shtabs { display: none; }
-  .sheet.editing { max-height: calc(100dvh - 110px - var(--edge) - env(safe-area-inset-top)); overflow-y: auto; }
   .hh,.hf { padding-inline: var(--left) var(--right); gap: 6px; }
   .hh .ib { min-height: var(--tap); min-width:var(--tap); padding-inline: 8px; }
   .hh .ib:not(.tix) span:not(.returnArrow) { display: none; }
@@ -169,12 +157,9 @@
     .hf .zoo { font-size: .75em; }
   }
   @media (max-height: 500px) {
-    .dock:has(.sheet.open) { justify-items: end; }
-    .sheet,.sheet.tall { width: clamp(296px,48vw,400px)!important; }
-    body:has(.sheet.open) #toast { left: 24%; max-width: 44%; }
-    .dock:has(.sheet.open) .sheet { overflow-y: auto; }
+    .dock:has(.zk-pen.open) { justify-items: end; }
+    body:has(.zk-pen.open) #toast { left: 24%; max-width: 44%; }
     .dock:has(.placing) .coach:not(:has(#guideAction)) { display: none!important; }
-    .sheet,.sheet.tall { max-height: calc(100dvh - 70px - var(--edge) - env(safe-area-inset-top)); }
 
     .modal { place-items: center; }
   }

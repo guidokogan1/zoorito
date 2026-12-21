@@ -12,3 +12,7 @@
 .guide-map{display:block;width:100%;max-height:240px;margin:8px 0;border-radius:10px}
 .guide-note{font-size:.78em;color:var(--tx3);line-height:1.4;margin:8px 0 0}
 .guide-alert{border-left:3px solid var(--bad);padding-left:10px;margin-top:10px;color:var(--red-80)}
+.guide-here{display:flex;align-items:center;gap:var(--space-3);margin:0 0 var(--space-3);padding:var(--space-2) var(--space-3);border-radius:var(--r-button);background:var(--toy-cream-2);font:var(--font-body-m)}
+.guide-here>svg{flex:none;width:var(--toy-34);height:var(--toy-34)}
+.guide-here>div{display:flex;flex-direction:column;gap:var(--space-1);min-width:0}
+.guide-here b{font:var(--font-title-s)}

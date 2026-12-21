@@ -14,3 +14,4 @@ export { Coach } from "./coach.js";
 export { Panel } from "./panel.js";
 export { SpeedControl } from "./speed.js";
 export { Chip } from "./chip.js";
+export { Menu } from "./menu.js";

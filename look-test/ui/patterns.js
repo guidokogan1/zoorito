@@ -198,28 +198,6 @@ define(
   ],
 );
 define(
-  "necesidad",
-  "Acción de cuidado",
-  "comida",
-  { detail: "Tiene sed. Falta agua.", action: "Bebedero" },
-  "Una necesidad lleva directamente a la herramienta adecuada.",
-  [
-    ["agua", "Agua", "La acción nombra el objeto necesario."],
-    [
-      "comida",
-      "Comida",
-      "El nombre de la herramienta acompaña al problema.",
-      { detail: "Tiene hambre. Falta comida.", action: "Comida" },
-    ],
-    [
-      "lleno",
-      "Sin acción",
-      "Omití el botón cuando no queda nada por resolver.",
-      { detail: "Tiene todo lo que necesita.", action: "" },
-    ],
-  ],
-);
-define(
   "animo",
   "Ánimo del animal",
   "feliz",

@@ -226,12 +226,6 @@ async function verify() {
                   "proporción",
                 );
                 break;
-              case "necesidad":
-                check(
-                  !!q("button") === !!props.action && q("li").textContent.includes(props.detail),
-                  "necesidad",
-                );
-                break;
               case "animo":
                 check(q("[role=img]").ariaLabel.includes(props.mood) && !!q("svg"), "gesto");
                 break;

@@ -19,6 +19,7 @@ const ICON = {
     '<path d="M4 4v16M15 11v9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M4 7l6.5 2.2v8.6L4 16z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M19 3v7M15.5 6.5h7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
   achicar:
     '<path d="M10 5v5H5M19 10h-5V5M14 19v-5h5M5 14h5v5M4 4l6 6M20 4l-6 6M20 20l-6-6M4 20l6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  caret: '<path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
   info:
     '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 11v6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.4" fill="currentColor"/>',
   rzv: '<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',

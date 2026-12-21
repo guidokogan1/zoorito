@@ -34,9 +34,7 @@
   }
 }
 
-.modal .box:has(.zu-dialog),
-.dock .panel,
-.ctx {
+.modal .box:has(.zu-dialog) {
   --bg: var(--toy-cream);
   --bg2: var(--toy-cream);
   --bg3: var(--toy-cream-2);
@@ -89,30 +87,6 @@
 
 .zu-dialog-body {
   color: var(--toy-ink-2);
-}
-
-.dock .panel {
-  border: 0;
-  border-radius: var(--radius-xl);
-  background: var(--toy-cream);
-  box-shadow: 0 var(--toy-6) 0 var(--toy-cream-lip), var(--float);
-}
-
-.dock .panel .ph h3 {
-  font-family: var(--disp);
-  font-weight: 400;
-  color: var(--toy-ink);
-}
-
-.dock .panel .ph > svg {
-  color: var(--toy-orange);
-}
-
-.ctx {
-  border: 0;
-  border-radius: var(--icon-s);
-  background: var(--toy-cream);
-  box-shadow: 0 var(--toy-5) 0 var(--toy-cream-lip), var(--float);
 }
 
 #toast {

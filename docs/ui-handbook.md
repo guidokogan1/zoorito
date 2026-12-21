@@ -288,3 +288,15 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Se borró:** `Tile` de `game.js`, la página "Tarjeta de compra" de la galería y las reglas viejas `.cat`, `#sub`, `.tiles`, `.design-tile`, `.lockd`, `.soon`, `.dots` (unas 90 líneas de CSS). Ahora hay una página "Catálogo de construir" en Pantallas, con sin plata, vacío y celu.
 - **Chequeo:** a 1440, 900, 761, 390 y en la galería, ningún filtro ni nombre cortado; cerrar rojo en la esquina sin pisar la cinta. Capturas `catalogo-*` en `docs/ui-fase4/`.
 
+## Cómo se aplica (fase 4.3, ficha del corral y menú, 21/12)
+
+- **La ficha cuenta, no construye.** Guido, 21/12: *"el modal de corral debería contarte la información de este corral"*. Antes medía 620 de alto, con indicadores, barras, porcentajes del piso, tres botones por especie, dos botones de agregar, Editar y Eliminar. Ahora mide entre 183 y 255, y en el celu entra sin scroll.
+- **Arriba, el ánimo en palabras:** cara, "Están felices", "Les falta algo" o "Están enojados" en el color del ánimo, la plata por segundo y un lápiz chico para editar.
+- **Los animales como retratos** (`PenAnimals`): el sprite de cada especie en una caja crema, la cantidad arriba a la izquierda y su cara abajo a la derecha; el borde se pone naranja o rojo si están mal. La especie peor va primero. Sin "2/10" ni "enojada" escritos.
+- **Una sola línea con lo que urge** (`PenIssue`) y, si tiene arreglo, su botón. En un corral mixto nombra a quién le pasa ("Jirafa: …"). Si está todo bien y falta el juguete, lo sugiere; si no, no hay línea.
+- **Lo demás se fue a su lugar.** Mover y Vender viven en la ficha de la especie, que se abre al tocar el retrato y arriba dice cómo está en este corral y qué le falta para subir. El equipo se contrata en Resumen del zoo, ya no desde cada corral. Agrandar, achicar, mover, puertas y eliminar están detrás del lápiz, y eliminar es la última y en rojo.
+- **Menú contextual del kit** (`Menu`): panel crema, filas de 44, separadores entre grupos, precio con moneda y lo que devuelve plata con "+" en verde. Los textos ya no se cortan ("Poner co…").
+- **Textos:** "Necesitan compañía de su especie: 1/2" pasó a "Les falta compañía. Traé 1 más de su especie".
+- **Se borró:** los indicadores, las barras del piso, las filas de cuidado, los grupos con acciones y las reglas viejas `.sheet`, `.panel`, `.gauges`, `.grp`, `.terrbar`, `.legend`, `.counts`, `.quick`, `.ctx` (unas 220 líneas). La galería suma "Ficha del corral" en Pantallas, con felices, mixto, editando y celu.
+- **Chequeo:** a 1440 y 390, cuatro corrales de la demo, el modo edición y la ficha de la especie abierta desde el retrato. Capturas `corral-*` en `docs/ui-fase4/`.
+

@@ -59,30 +59,6 @@ export function Settings({ sound, big, saved, zoos, lab = false }) {
     '<p class="small credits">Animales: «Ultimate Animated Animals» de Quaternius (CC0). Íconos: game-icons.net, de Lorc, Delapouite y otros (CC BY 3.0). Letras: Lilita One y Nunito (SIL OFL).</p>';
   return Dialog({ title: "Ajustes", size: "s", body });
 }
-export function FixList({ rows }) {
-  return (
-    '<div class="fixl">' +
-    rows
-      .map((row) => {
-        const attrs = (row.id ? ' id="' + text(row.id) + '"' : "") + (row.pfix ? ' data-pfix="' + text(row.pfix) + '"' : "");
-        const body =
-          svgI(row.icon, 22) +
-          '<span class="fn">' +
-          text(row.label) +
-          (row.detail ? "<small>" + text(row.detail) + "</small>" : "") +
-          "</span>" +
-          (row.price ? '<span class="fc">' + svgI("coin", 15) + text(row.price) + "</span>" : "");
-        return row.passive
-          ? '<div class="frow passive">' + body + "</div>"
-          : '<button class="frow' + (row.primary ? " go" : "") + '"' + attrs + ">" + body + "</button>";
-      })
-      .join("") +
-    "</div>"
-  );
-}
-export function Need({ detail, actionHtml = "" }) {
-  return "<li><span>" + text(detail) + "</span>" + actionHtml + "</li>";
-}
 export function Stepper({ value }) {
   return (
     '<div class="stepper"><button class="stp" id="pMinus" aria-label="Bajar la entrada"' +

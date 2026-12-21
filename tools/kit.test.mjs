@@ -188,3 +188,33 @@ test("BuildCatalog arma cinta, filtros, cerrar y la tira o el vacío", async () 
   assert.match(empty, /zk-cat-empty">No te alcanza/);
   assert.doesNotMatch(empty, /catU|zk-cat-hint|zk-cat-chips/);
 });
+
+test("Menu separa grupos, marca el peligro y sólo pone moneda a lo que se paga", async () => {
+  const { Menu } = await import("../look-test/ui/kit/index.js");
+  const html = Menu({ label: "Acciones", items: [{ icon: "recinto", label: "Ver corral", group: "pen" }, { icon: "comida", label: "Poner comida", price: "60", group: "put" }, { icon: "back", label: "Vender", price: "+325", danger: true, group: "put" }] });
+  assert.match(html, /role="menu" aria-label="Acciones"/);
+  assert.equal((html.match(/zk-menu-sep/g) || []).length, 1);
+  assert.match(html, /data-ci="2" data-tone="danger"/);
+  assert.match(html, /pi-coin[\s\S]*>60</);
+  assert.doesNotMatch(html.split('data-ci="2"')[1], /pi-coin/);
+  assert.throws(() => Menu({}));
+});
+
+test("PenSheet arma la ficha corta: ánimo, plata y lápiz, sin pie salvo al editar", async () => {
+  const { PenSheet, PenAnimals, PenIssue, PenFooter } = await import("../look-test/ui/screen/pen-sheet.js");
+  const html = PenSheet({ title: "Corral mixto", mood: "enojado", status: "Están enojados", income: "+5,2/s", body: "<i>b</i>", editLabel: "Editar el corral" });
+  assert.match(html, /zk-panel-tab zu-1line">Corral mixto/);
+  assert.match(html, /zk-pen-status zu-1line" data-mood="enojado">Están enojados/);
+  assert.match(html, /id="pfEd" aria-label="Editar el corral"/);
+  assert.doesNotMatch(html, /zk-pen-foot/);
+  assert.throws(() => PenSheet({}));
+  const animals = PenAnimals([{ id: "cebra", src: "sprites/cebra.webp", name: "Cebras", count: 3, mood: "raro", label: "3 cebras" }, { id: "jirafa", src: "sprites/jirafa.webp", name: "Jirafa", count: 1, mood: "enojado", label: "1 jirafa" }]);
+  assert.match(animals, /data-guide="cebra" data-mood="regular" aria-label="3 cebras"/);
+  assert.equal((animals.match(/zk-pen-count/g) || []).length, 1);
+  assert.equal(PenAnimals([]), "");
+  assert.match(PenIssue({ text: "<b>sed</b>", action: "<i>a</i>", mood: "enojado" }), /data-mood="enojado"><p>&lt;b&gt;sed&lt;\/b&gt;<\/p><i>a<\/i>/);
+  assert.equal(PenIssue({ text: "" }), "");
+  const foot = PenFooter({ tools: [{ label: "Eliminar", icon: "borrar", role: "danger", id: "rm" }] });
+  assert.match(foot, /id="rm" data-role="danger"/);
+  assert.match(foot, /id="pfEd"[^>]*data-editing="true"/);
+});

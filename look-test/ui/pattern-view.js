@@ -79,11 +79,6 @@ export function patternView({ id, stage, status, props, code }) {
       case "medidor":
         surface(use("Meter", p));
         break;
-      case "necesidad": {
-        const actionHtml = p.action ? Button({ label: p.action, size: "compact" }).outerHTML : "";
-        surface('<ul class="probs">' + use("Need", { detail: p.detail, actionHtml }) + "</ul>");
-        break;
-      }
       case "animo":
         surface(UI.faceSvg(p.mood, p.badge === "none" ? undefined : p.badge));
         frame.setAttribute("role", "img");

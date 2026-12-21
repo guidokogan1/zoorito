@@ -3,20 +3,6 @@
     position: relative;
   }
 
-  .pb .zu-empty-hint {
-    margin: 0 0 var(--space-3);
-  }
-
-  .pb .ptl.sect {
-    margin: var(--space-5) 0 var(--space-2);
-    font: 400 var(--text-l) / 1.1 var(--disp);
-    color: var(--tx);
-  }
-
-  [data-device="compact"] .sheet:not(.tall):not(.editing) {
-    max-height: 64dvh;
-  }
-
   :is(.dock .br) .ib > span:not(.bdg) {
     display: none;
   }
@@ -38,14 +24,6 @@
 
   :root:not([data-device="compact"])[data-input="pointer"] .dock {
     gap: var(--space-2);
-  }
-
-  :root:not([data-device="compact"])[data-input="pointer"] .dock .sheet {
-    position: fixed;
-    top: var(--hud-top);
-    right: max(var(--space-3), env(safe-area-inset-right));
-    width: min(var(--sheet-width), calc(100vw - var(--space-5)));
-    max-height: min(var(--sheet-max), calc(100dvh - var(--hud-top) - var(--dock-clear)));
   }
 
   :root:not([data-device="compact"])[data-input="pointer"] .row > .br {

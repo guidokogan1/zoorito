@@ -23,6 +23,8 @@ import {
 import { TopBar, moodFor } from "./screen/top-bar.js";
 import { BuildBar, BottomNav } from "./screen/build-bar.js";
 import { BuildCatalog, wireCatalogStrip } from "./screen/build-catalog.js";
+import { PenSheet, PenAnimals, PenIssue, PenFooter } from "./screen/pen-sheet.js";
+import { faceSvg } from "./game.js";
 
 const story = (key, title, expect, props = {}) => ({ key, title, expect, props });
 const roles = { primary: "Primario", secondary: "Secundario", danger: "Peligro", reward: "Premio", neutral: "Neutro", surface: "Superficie", ghost: "Fantasma" };
@@ -69,6 +71,15 @@ export const kitPages = {
     fields: { chips: true, poor: false, empty: false, canUndo: false, phone: false },
     guide: "BuildCatalog({ title, hint, chips, cards, empty, canUndo }) arma la cinta, la pista, los filtros Chip() y la tira de ItemCard. wireCatalogStrip(root) esfuma el borde que tiene más para ver y pasa la rueda del mouse a desplazamiento de costado. El juego escucha .zk-card[data-k], .zk-chip[data-f], [data-aff], #catU y #catX.",
     check: "Una sola fila de tarjetas, el mapa se sigue viendo. Ningún filtro cortado: si no entran al lado de la pista, bajan de renglón. El panel no cambia de alto cuando el filtro deja la tira vacía.",
+  },
+  "pantalla-corral": {
+    group: "Pantallas",
+    title: "Ficha del corral",
+    icon: "recinto",
+    desc: "Lo que se abre al tocar un corral: cómo están, quiénes viven ahí y lo único que conviene arreglar.",
+    fields: { mood: { feliz: "Felices", regular: "Les falta algo", enojado: "Enojados" }, mixed: false, editing: false, phone: false },
+    guide: "PenSheet({ title, face, mood, status, income, body, footer, editLabel }) arma la cinta, la cara, el ánimo y la plata. PenAnimals() pone un retrato por especie con su cara; al tocarlo se abre la ficha de la especie, donde viven Mover y Vender. PenIssue() es una sola línea con lo más urgente y, si tiene arreglo, su botón. El lápiz entra al modo de edición, que cambia el cuerpo por PenFooter({ tools }).",
+    check: "Nada de construir en la ficha salvo el arreglo del problema principal. Sin barras, porcentajes ni puntajes escritos. El equipo no aparece acá: vive en Resumen del zoo.",
   },
   "kit-boton": {
     group: "Kit",
@@ -203,6 +214,13 @@ export const kitStories = {
     story("pobre", "Sin plata", "Los que no alcanzan, con el precio en rojo.", { poor: true }),
     story("vacio", "Me alcanza, sin nada", "Mensaje centrado, mismo alto.", { empty: true }),
     story("celu", "Celular", "Ancho completo, filtros en su renglón y deshacer a mano.", { phone: true, canUndo: true }),
+  ],
+  "pantalla-corral": [
+    story("feliz", "Felices", "Cara verde, retratos y nada que arreglar."),
+    story("falta", "Les falta algo", "Una sola línea con su botón.", { mood: "regular" }),
+    story("mixto", "Mixto y enojado", "La especie peor va primero y nombra a quién le pasa.", { mood: "enojado", mixed: true }),
+    story("editar", "Editando", "Las herramientas reemplazan al cuerpo.", { editing: true }),
+    story("celu", "Celular", "Ancho completo, tarjeta corta sin scroll.", { mood: "regular", phone: true }),
   ],
   "kit-boton": [
     story("primario", "Primario", "Verde, la acción que avanza."),
@@ -369,6 +387,20 @@ export function kitView({ id, stage, props, status, code }) {
     const args = { title: "Animales", hint: "Elegí algo y tocalo en el mapa. Podés poner varios.", chips, cards, empty: "Con $5 todavía no te alcanza para nada de acá. Esperá a juntar un poco más.", canUndo: Boolean(props.canUndo) };
     html = '<div class="kit-screen ' + (props.phone ? 'kit-phone" data-device="compact"' : 'kit-build"') + '><div class="zk-cat open" role="dialog" aria-label="Animales">' + BuildCatalog(args) + "</div></div>";
     call = "BuildCatalog(" + JSON.stringify({ ...args, chips: "Chip(…)", cards: "ItemCard(…)" }) + ")";
+  } else if (id === "pantalla-corral") {
+    const mood = props.mood || "feliz";
+    const species = props.mixed
+      ? [{ id: "jirafa", name: "Jirafa", count: 1, mood }, { id: "cebra", name: "Cebras", count: 3, mood: "regular" }]
+      : [{ id: "hipopotamo", name: "Hipopótamos", count: 2, mood }];
+    const animals = PenAnimals(species.map((item) => ({ ...item, src: "sprites/" + item.id + ".webp", face: faceSvg(item.mood), label: item.count + " " + item.name.toLowerCase() })));
+    const issue =
+      mood === "feliz"
+        ? ""
+        : PenIssue({ mood, text: props.mixed ? "Jirafa: les falta compañía. Traé 1 más de su especie." : "Tienen sed. Necesitan 2 bebederos.", action: props.mixed ? "" : Button({ label: "Bebedero", icon: "bebedero", size: "s", role: "secondary" }) });
+    const tools = [{ label: "Agrandar $90", icon: "agrandar" }, { label: "Achicar", icon: "achicar" }, { label: "Mover", icon: "move" }, { label: "Mover puerta", icon: "puerta" }, { label: "Eliminar", icon: "borrar", role: "danger" }];
+    const args = { title: props.mixed ? "Corral mixto" : "Corral de hipopótamos", face: faceSvg(mood), mood, status: { feliz: "Están felices", regular: "Les falta algo", enojado: "Están enojados" }[mood], income: "+20,9/s", body: props.editing ? "" : animals + issue, footer: props.editing ? PenFooter({ tools }) : "", editLabel: props.editing ? "" : "Editar el corral" };
+    html = '<div class="kit-screen ' + (props.phone ? 'kit-phone" data-device="compact"' : 'kit-build"') + '><div class="zk-pen open" role="dialog" aria-label="' + args.title + '">' + PenSheet(args) + "</div></div>";
+    call = "PenSheet(" + JSON.stringify({ ...args, face: "faceSvg(…)", body: "PenAnimals(…) + PenIssue(…)", footer: props.editing ? "PenFooter(…)" : "" }) + ")";
   }
   frame.innerHTML = html;
   if (id === "pantalla-barra") fillTopBar(frame, props);

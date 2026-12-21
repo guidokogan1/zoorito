@@ -1,0 +1,345 @@
+.zk-pen {
+  --pen-pad: var(--space-4);
+  position: relative;
+  display: none;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: var(--space-3);
+  padding-top: var(--space-4);
+  border: var(--mat-outline) solid var(--surface-line);
+  border-radius: var(--r-card);
+  background: var(--surface-base);
+  color: var(--surface-ink);
+  box-shadow:
+    inset 0 var(--mat-shine) 0 var(--white),
+    0 var(--toy-3) 0 var(--surface-lip);
+  pointer-events: auto;
+}
+.zk-pen.open {
+  display: flex;
+}
+.zk-pen > .zk-panel-tab {
+  font: var(--font-title-s);
+}
+.zk-pen > .zk-close {
+  position: absolute;
+  top: calc(-1 * var(--space-3));
+  right: calc(-1 * var(--space-2));
+}
+.zk-pen-grab {
+  display: none;
+}
+.zk-pen-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-1) var(--space-6) var(--space-2) var(--pen-pad);
+  cursor: grab;
+}
+.zk-pen-head > svg {
+  flex: none;
+  width: var(--toy-34);
+  height: var(--toy-34);
+}
+.zk-pen-status {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: var(--font-title-m);
+}
+.zk-pen-status[data-mood="feliz"] {
+  color: var(--primary-base);
+}
+.zk-pen-status[data-mood="regular"] {
+  color: var(--toy-orange-ink);
+}
+.zk-pen-status[data-mood="enojado"] {
+  color: var(--danger-base);
+}
+.zk-pen-income {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--toy-28);
+  padding: 0 var(--space-2);
+  border-radius: var(--r-pill);
+  background: var(--toy-cream-2);
+  font: var(--font-title-s);
+  color: var(--primary-base);
+}
+.zk-pen-edit {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  margin: calc(-1 * var(--space-2)) 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-button);
+  background: transparent;
+  color: var(--toy-ink-2);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .zk-pen-edit:hover {
+    background: var(--toy-cream-2);
+    color: var(--surface-ink);
+  }
+}
+.zk-pen-edit:focus-visible,
+.zk-pen-animal:focus-visible {
+  outline: var(--toy-3) solid var(--secondary-base);
+  outline-offset: calc(-1 * var(--toy-3));
+}
+.zk-pen-body {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-2) var(--pen-pad) var(--space-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--toy-cream-lip) transparent;
+}
+.zk-pen-hint {
+  margin: 0 0 var(--space-3);
+  color: var(--toy-ink-2);
+  font: var(--font-body-m);
+  text-wrap: balance;
+}
+
+.zk-pen-animals {
+  --portrait: var(--card-art);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--portrait), 1fr));
+  gap: var(--space-3) var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.zk-pen-animal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-button);
+  background: transparent;
+  color: var(--surface-ink);
+  cursor: pointer;
+}
+.zk-pen-portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--portrait);
+  height: var(--portrait);
+  border: var(--mat-outline) solid var(--surface-line);
+  border-radius: var(--r-card);
+  background: var(--toy-cream-2);
+  box-shadow: 0 var(--toy-3) 0 var(--surface-lip);
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+.zk-pen-portrait > img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+}
+.zk-pen-animal[data-mood="regular"] .zk-pen-portrait {
+  border-color: var(--toy-orange);
+}
+.zk-pen-animal[data-mood="enojado"] .zk-pen-portrait {
+  border-color: var(--danger-base);
+}
+@media (hover: hover) {
+  .zk-pen-animal:hover .zk-pen-portrait {
+    transform: translateY(calc(-1 * var(--toy-2)));
+  }
+}
+.zk-pen-animal:active .zk-pen-portrait {
+  transform: translateY(var(--toy-2));
+  box-shadow: 0 var(--mat-outline) 0 var(--surface-lip);
+}
+.zk-pen-face {
+  position: absolute;
+  right: calc(-1 * var(--space-2));
+  bottom: calc(-1 * var(--space-1));
+  display: grid;
+  place-items: center;
+}
+.zk-pen-face > svg {
+  width: var(--toy-28);
+  height: var(--toy-28);
+}
+.zk-pen-count {
+  position: absolute;
+  top: calc(-1 * var(--space-2));
+  left: calc(-1 * var(--space-2));
+  min-width: var(--toy-28);
+  padding: 0 var(--space-1);
+  border: var(--mat-outline) solid var(--surface-line);
+  border-radius: var(--r-pill);
+  background: var(--surface-hi);
+  font: var(--font-title-s);
+  text-align: center;
+}
+.zk-pen-animal-name {
+  max-width: 100%;
+  font: var(--font-body-s);
+  font-weight: 800;
+}
+
+.zk-pen-issue {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border-radius: var(--r-button);
+  background: var(--toy-cream-2);
+}
+.zk-pen-issue > p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: var(--font-body-m);
+  font-weight: 700;
+  text-wrap: pretty;
+}
+.zk-pen-issue > .zk-btn {
+  flex: none;
+}
+.zk-pen-issue:not(:has(.zk-btn)) {
+  min-height: var(--tap);
+}
+
+.zk-pen-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.zk-pen-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: calc(var(--tap) + var(--space-2));
+  padding: var(--space-2) var(--space-3);
+  border: var(--mat-outline) solid var(--surface-line);
+  border-radius: var(--r-button);
+  background: var(--surface-hi);
+  color: var(--surface-ink);
+  text-align: left;
+  box-shadow: 0 var(--toy-3) 0 var(--surface-lip);
+}
+button.zk-pen-row {
+  cursor: pointer;
+  transition:
+    transform var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out),
+    filter var(--motion-fast) var(--ease-out);
+}
+button.zk-pen-row:not(.zu-mat):active {
+  transform: translateY(var(--toy-2));
+  box-shadow: 0 var(--mat-outline) 0 var(--surface-lip);
+}
+.zk-pen-row[data-passive] {
+  box-shadow: none;
+  background: var(--toy-cream-2);
+}
+.zk-pen-row-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--toy-34);
+  height: var(--toy-34);
+  border-radius: var(--r-chip);
+  background: var(--toy-cream-3);
+}
+.zk-pen-row.zu-mat .zk-pen-row-icon {
+  background: var(--toy-shine);
+}
+.zk-pen-row-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.zk-pen-row-text > b {
+  font: var(--font-body-m);
+  font-weight: 800;
+}
+.zk-pen-row-text > small {
+  color: var(--toy-ink-2);
+  font: var(--font-body-s);
+}
+.zk-pen-row.zu-mat .zk-pen-row-text > small {
+  color: inherit;
+}
+.zk-pen-row-price {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  font: var(--font-title-s);
+}
+
+.zk-pen-foot {
+  flex: none;
+  padding: var(--space-3) var(--pen-pad);
+}
+.zk-pen-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.zk-pen-tools > .zk-btn:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.zk-pen-tools > .zk-btn,
+.zk-pen-foot > #pfEd[data-editing] {
+  width: 100%;
+}
+
+:root:not([data-device="compact"])[data-input="pointer"] .dock .zk-pen {
+  position: fixed;
+  top: var(--hud-top);
+  right: max(var(--space-3), env(safe-area-inset-right));
+  width: min(var(--sheet-width), calc(100vw - var(--space-5)));
+  max-height: min(var(--sheet-max), calc(100dvh - var(--hud-top) - var(--dock-clear)));
+}
+
+[data-device="compact"] .zk-pen {
+  --pen-pad: var(--space-3);
+  --phone-max: 540px;
+  width: 100%;
+  max-width: var(--phone-max);
+  max-height: 56dvh;
+  margin-top: var(--space-4);
+}
+[data-device="compact"] .zk-pen.tall,
+[data-device="compact"] .zk-pen.editing {
+  max-height: calc(100dvh - var(--hud-top) - var(--space-4));
+}
+[data-device="compact"] .zk-pen-grab {
+  position: absolute;
+  top: var(--space-1);
+  left: 50%;
+  display: block;
+  width: var(--toy-46);
+  height: var(--space-1);
+  border-radius: var(--r-pill);
+  background: var(--toy-line-2);
+  transform: translateX(-50%);
+}
+[data-device="compact"] .zk-pen-head {
+  touch-action: none;
+}

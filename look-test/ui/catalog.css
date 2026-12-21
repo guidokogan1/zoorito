@@ -980,3 +980,10 @@ nav {
   max-width: 100%;
   margin: 0 auto;
 }
+.kit-build > .zk-pen {
+  width: var(--sheet-width);
+  margin-top: var(--space-5);
+}
+.kit-phone > .zk-pen {
+  margin-top: var(--space-5);
+}

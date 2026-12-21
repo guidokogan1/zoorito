@@ -190,7 +190,7 @@ body:has(.deckB.ready) .zk-nav [data-mn="mas"]:not([data-alert]:not([data-alert=
   width: var(--icon-m);
   height: var(--icon-m);
 }
-[data-device="compact"] .dock:has(.panel.open, .zk-cat.open, .placing, .pen-bar) .zk-nav {
+[data-device="compact"] .dock:has(.zk-pen.open, .zk-cat.open, .placing, .pen-bar) .zk-nav {
   display: none;
 }
 

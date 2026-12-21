@@ -63,27 +63,6 @@
 .example-game .gg {
   grid-template-columns: minmax(45px, auto) 1fr auto;
 }
-.example-game .probs {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.example-game .probs li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.example-game .shtabs {
-  padding: 0;
-  gap: 0;
-}
-.example-game .shtabs button {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 0 4px;
-  font-size: 13px;
-}
 .example-game .fstars,
 .example-game .stepper {
   width: fit-content;
