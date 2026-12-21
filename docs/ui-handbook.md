@@ -121,6 +121,35 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Estado:** Guido, 21/12. Eligió "Pocos paneles con etiqueta".
 - **Chequeo:** el detector de roturas sobre `play` a 390, sin textos partidos y sin botones de menos de 44.
 
+## Pantallas
+
+**R19. En la compu, la barra de construir es una fila abajo al centro, con botones de 64 px que llevan el ícono arriba y el nombre abajo.**
+- **Por qué:** así cumple R6 (ícono más texto) sin cartel. Es como la barra de edificios de Township.
+- **Estado:** Guido, 21/12. Eligió "Botón con texto abajo".
+- **Chequeo:** el detector, sin botones de sólo ícono en `play` a 1440.
+
+**R20. El catálogo es una tira horizontal de tarjetas que se desliza, encima de la barra de construir.**
+- **Por qué:** se sigue viendo el zoo mientras se elige, como en Hay Day.
+- **Estado:** Guido, 21/12. Eligió "Tira horizontal".
+- **Chequeo:** en las capturas `cat-*`, el zoo sigue visible por encima de la tira.
+
+**R21. En el celular, la barra de abajo de la partida tiene cuatro pestañas con ícono y texto: Construir, Animales, Zoo y Más.**
+- **Construir:** más grande, al centro.
+- **Más (los tres puntos):** junta Resumen, Avisos, Equipo y Ajustes.
+- **Estado:** Guido, 21/12. Eligió "Construir, Animales, Zoo, Más".
+- **Chequeo:** el detector sobre `play` a 390.
+
+**R22. Ganar es el momento grande, y va de a pasos.**
+1. Aparece la cinta "¡Nivel superado!".
+2. Caen las 3 estrellas, de a una y con sonido.
+3. La plata y los visitantes suben contando.
+4. Recién ahí aparece "Seguir".
+
+- **Duración:** unos 3 segundos. Tocar en cualquier lado lo saltea.
+- **Por qué:** el festejo es la recompensa del nivel. Se guarda para este momento y no se gasta en el resto.
+- **Estado:** Guido, 21/12. Eligió "Grande, de a pasos".
+- **Chequeo:** una captura cuadro por cuadro del momento de ganar. Con "menos movimiento" activado, todo aparece de una.
+
 ## Mapa
 
 **R11. En el mapa se entiende de un vistazo qué es cada cosa.**
