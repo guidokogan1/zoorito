@@ -184,6 +184,16 @@
     display: flex;
   }
 
+  #hub .node .st.gate {
+    align-items: center;
+    gap: var(--space-1);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--charcoal);
+    color: var(--ivory);
+    font: 400 var(--text-s) / 1.6 var(--disp);
+  }
+
   #hub .node .mascot {
     position: absolute;
     left: 50%;

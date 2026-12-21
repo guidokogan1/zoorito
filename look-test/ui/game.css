@@ -371,6 +371,7 @@ button.danger{background:var(--tom);color:var(--white);border-color:transparent}
 .pb{padding:12px 16px 16px}
 .pf{background:transparent;border-top:1px solid var(--ln);box-shadow:none;padding:10px 12px}
 .note{color:var(--tx2)}
+.zu-gate-note{margin:var(--space-2) 0 0;color:var(--tx2)}
 .sec h4,h4.h{color:var(--tx2);text-transform:none;letter-spacing:0;font-size:.82em;font-weight:600;border:0;padding:0;margin:14px 0 6px}
 .sec:first-child h4{margin-top:0}
 .tiles{gap:6px;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
@@ -514,6 +515,8 @@ button.danger{background:var(--tom);color:var(--white);border-color:transparent}
 @media(max-width:600px){.pf .hint{display:none}}
 .hdl{position:fixed;z-index:1;display:none;transform:translate(-50%,-50%);width:34px;height:34px;min-width:0;min-height:0;padding:0;border-radius:50%;background:var(--tx);color:var(--charcoal);border:2px solid var(--charcoal);box-shadow:0 3px 10px var(--neutral-1000-a40);cursor:grab;touch-action:none;align-items:center;justify-content:center}
 .hdl:active{cursor:grabbing;transform:translate(-50%,-50%)}
+.hdl-hint .hdl{animation:hdl-pulse var(--motion-slow) ease-in-out 3}
+@keyframes hdl-pulse{50%{transform:translate(-50%,-50%) scale(1.25)}}
 .hdl svg{width:18px;height:18px;display:block;transform:rotate(var(--a,0rad))}
 @media(hover:hover){button.hdl:hover{background:var(--white);border-color:var(--charcoal)}}
 body.resizing .tag,body.resizing #sheet,body.resizing .coach{opacity:.25;pointer-events:none}
