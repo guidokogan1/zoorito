@@ -243,13 +243,13 @@
   }
 
   .dock .tb .tool:enabled:hover {
-    transform: translateY(-var(--toy-3));
+    transform: translateY(calc(-1 * var(--toy-3)));
     background: linear-gradient(var(--t-hi), var(--t-mid));
   }
 }
 
 .dock .tb .tool.tcat.on {
-  transform: translateY(-var(--toy-6)) scale(1.06);
+  transform: translateY(calc(-1 * var(--toy-6))) scale(1.06);
   box-shadow: 0 var(--toy-5) 0 var(--t-lip), inset 0 var(--toy-2) 0 var(--toy-shine), 0 0 0 var(--toy-3) var(--white);
 }
 
@@ -261,6 +261,32 @@
   opacity: 1;
   background: var(--toy-orange);
   box-shadow: 0 var(--toy-3) 0 var(--toy-orange-lip);
+}
+
+.dock .tb .tool.pulse {
+  z-index: 1;
+  animation: toy-call 1s var(--ease-out) infinite;
+}
+
+@keyframes toy-call {
+  0%, 100% {
+    transform: translateY(0);
+    box-shadow: 0 var(--toy-5) 0 var(--t-lip), inset 0 var(--toy-2) 0 var(--toy-shine), 0 0 0 var(--toy-3) var(--white);
+  }
+  50% {
+    transform: translateY(calc(-1 * var(--toy-6)));
+    box-shadow: 0 var(--toy-5) 0 var(--t-lip), inset 0 var(--toy-2) 0 var(--toy-shine), 0 0 0 var(--toy-7) var(--white);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock .tb .tool.pulse {
+    animation: none;
+  }
+
+  .dock .tb .tool.pulse {
+    box-shadow: 0 var(--toy-5) 0 var(--t-lip), inset 0 var(--toy-2) 0 var(--toy-shine), 0 0 0 var(--toy-5) var(--white);
+  }
 }
 
 .dock .tb :is(#undo, #eraseB) {
@@ -825,17 +851,24 @@
   z-index: -1;
   width: var(--toy-320);
   height: var(--toy-320);
+  max-width: 100%;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: repeating-conic-gradient(var(--toy-ray) 0 10deg, transparent 10deg 20deg);
+  background: repeating-conic-gradient(from var(--ray-turn), var(--toy-ray) 0 10deg, transparent 10deg 20deg);
   -webkit-mask: radial-gradient(circle, var(--toy-ink) 28%, transparent 68%);
   mask: radial-gradient(circle, var(--toy-ink) 28%, transparent 68%);
   animation: toy-spin 24s linear infinite;
 }
 
+@property --ray-turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
 @keyframes toy-spin {
   to {
-    rotate: 1turn;
+    --ray-turn: 1turn;
   }
 }
 
@@ -987,6 +1020,30 @@
 .coach::after {
   background: var(--toy-cream);
   border: 0;
+}
+
+.coach:not([data-point="dock"])::after {
+  display: none;
+}
+
+.zu-speed button.pulse {
+  animation: toy-call-speed 1s var(--ease-out) infinite;
+}
+
+@keyframes toy-call-speed {
+  0%, 100% {
+    box-shadow: 0 0 0 0 var(--white);
+  }
+  50% {
+    box-shadow: 0 0 0 var(--toy-5) var(--white);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zu-speed button.pulse {
+    animation: none;
+    box-shadow: 0 0 0 var(--toy-3) var(--white);
+  }
 }
 
 .coach .n {

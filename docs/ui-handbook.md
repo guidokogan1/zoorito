@@ -175,6 +175,30 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Estado:** Guido, 21/12. Eligió "Esperar a las fases".
 - **Chequeo:** el commit de un arreglo de UI toca un componente o un token, no una pantalla suelta.
 
+**R23. El mapa del juego es la dirección B: una isla 3D por mundo.**
+- **Cómo es:** cada isla tiene sus animales y corrales, y los niveles son paradas en el camino de la isla.
+- **Lo que no ganaste:** es una maqueta blanca, y se pinta al ganar.
+- **Por qué:** es la que nadie más tiene. "Y el B es hermoso" (lab del mapa, `taste/sets/level-map.md`).
+- **Estado:** Guido, 21/12. Eligió "Llevar la B al juego".
+- **Chequeo:** el reemplazo del mapa de camino con nodos es una pantalla entera, en la fase 4.5.
+
+**R24. Un nivel bloqueado muestra su número y no su nombre. El nombre aparece al desbloquearlo.**
+- **Por qué:** da curiosidad, y se van los nombres grises ilegibles sobre el verde.
+- **Estado:** Guido, 21/12. Eligió "Número sí, nombre no".
+- **Chequeo:** la captura `map` no tiene nombres en los niveles bloqueados.
+
+**R25. El nivel que toca jugar lleva un pin redondo con el avatar del jugador.**
+- **Por qué:** como en Candy Crush, el jugador se ve a sí mismo en el mapa.
+- **Estado:** Guido, 21/12. Eligió "Pin con tu avatar".
+- **Pendiente:** el jugador hoy no elige avatar. Hace falta un selector, de qué se arma (los animales del juego son el candidato natural) y dónde se elige (ajustes o la primera vez).
+- **Chequeo:** el pin está en la captura `map` en los tres tamaños.
+
+**R26. En el mapa sólo el nivel actual muestra su nombre, en un cartel.**
+- **Los demás:** número y estrellas. El nombre aparece al tocarlos.
+- **Por qué:** un mapa limpio. Hoy los nombres de todos los niveles se parten y se pisan.
+- **Estado:** Guido, 21/12. Eligió "Sólo el actual".
+- **Chequeo:** la captura `map` tiene un solo cartel de nombre.
+
 ## Decisiones ya tomadas antes del handbook
 
 - Sin límite de movimientos ni vidas.
