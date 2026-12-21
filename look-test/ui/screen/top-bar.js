@@ -37,7 +37,7 @@ export function TopBar() {
     body:
       '<span class="zk-top-badge" data-tone="none" id="hapFace">' +
       svgI("feliz", 22) +
-      '</span><span class="zk-top-figure"><b class="zu-num zu-1line" id="hap"></b><small class="zu-1line" id="hapSub">felices</small></span>',
+      '</span><span class="zk-top-figure"><b class="zu-num zu-1line" id="hap"></b><b class="zu-num" id="hapShort"></b><small class="zu-1line" id="hapSub">felices</small></span>',
   });
   const time = Panel({
     label: "Día 1",
@@ -46,7 +46,7 @@ export function TopBar() {
     className: "zk-top-time",
     body: '<span class="zk-top-clock zu-num" id="clk"></span><div id="speedSeg"></div>',
   });
-  return '<header class="zk-top" id="hudTop">' + menu + level + '<div class="zk-top-right"><div class="zk-top-stats">' + money + happy + "</div>" + time + "</div></header>";
+  return '<header class="zk-top" id="hudTop">' + menu + level + time + '<div class="zk-top-stats">' + money + happy + "</div></header>";
 }
 
 export function moodFor(happy, total) {

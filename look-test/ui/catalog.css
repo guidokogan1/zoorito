@@ -957,3 +957,14 @@ nav {
   position: relative;
   padding: 0;
 }
+.kit-screen .zk-top:not([data-fit="mini"]) {
+  flex-wrap: wrap;
+}
+.kit-screen[data-mini="true"] {
+  width: 390px;
+  max-width: 100%;
+  margin: 0 auto;
+}
+.kit-screen[data-mini="true"] .zk-top-menu {
+  display: none;
+}

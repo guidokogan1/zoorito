@@ -17,11 +17,11 @@
     max-height: 64dvh;
   }
 
-  :is(.view-controls, .dock .br) .ib > span:not(.bdg) {
+  :is(.dock .br) .ib > span:not(.bdg) {
     display: none;
   }
 
-  :is(.view-controls, .dock .br) .ib {
+  :is(.dock .br) .ib {
     min-width: var(--btn-height-m);
     padding-inline: var(--space-3);
   }
@@ -73,19 +73,5 @@
 
   :root:not([data-device="compact"])[data-input="pointer"] .tb :is(#undo, #eraseB) span {
     display: none;
-  }
-
-  [data-device="medium"] .view-controls {
-    bottom: max(var(--space-3), env(safe-area-inset-bottom));
-    flex-direction: column-reverse;
-  }
-
-  [data-device="medium"] .view-controls .rots {
-    flex-direction: column;
-  }
-
-  [data-device="medium"] .view-controls .rots button + button {
-    border-left: 0;
-    border-top: thin solid var(--ln);
   }
 }

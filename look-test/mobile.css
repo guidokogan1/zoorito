@@ -66,7 +66,7 @@
     content: ''; position: absolute; top: 6px; left: calc(50% + 8px);
     width: 10px; height: 10px; border-radius: 50%; background: var(--acc); border: 2px solid var(--bgs);
   }
-  .br,.bl,.rots,.deckB { display: none!important; }
+  .br,.bl,.deckB { display: none!important; }
   .row,.tray .tb .sep,.tray [data-t=animales] { display: none; }
   .tray .tb #undo { order: 99; }
   .tray .tb #undo:disabled { display: none; }
@@ -74,8 +74,6 @@
   .row>.tray { grid-column: 1; width: 100%; min-width: 0; }
   body.mbuild .row,.dock:has(.placing) .row,.dock:has(.pen-bar) .row { display: grid; }
   .dock:has(.panel.open) .mnav,.dock:has(.placing) .mnav,.dock:has(.pen-bar) .mnav,body .dock:has(.panel.open) .row { display: none; }
-  .view-controls .rots { display: flex!important; }
-  .view-controls { top: calc(var(--hud-bottom, 104px) + 8px); bottom: auto; right: max(8px, env(safe-area-inset-right)); }
   .tray:has(.pen-bar) { width: 100%; }
   .pen-bar { width: 100%;justify-content: space-between; }
   .pen-bar button { min-height: var(--tap); }

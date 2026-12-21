@@ -1,6 +1,7 @@
 import { svgI } from "../icons.js";
 
 const LABELS = { 1: "Velocidad normal", 3: "Velocidad rápida" };
+const NEXT = { 1: 3, 3: 0, 0: 1 };
 
 export function SpeedControl({ speed, resumeSpeed = 1, onChange }) {
   const root = document.createElement("div");
@@ -31,8 +32,14 @@ export function SpeedControl({ speed, resumeSpeed = 1, onChange }) {
       button.setAttribute("aria-label", LABELS[value]);
     }
     button.addEventListener("click", () => {
-      if (speed) resumeSpeed = speed;
-      speed = !value && !speed ? resumeSpeed : value;
+      const alone = [...root.children].every((step) => step === button || !step.offsetParent);
+      if (alone) {
+        speed = NEXT[speed];
+        resumeSpeed = 1;
+      } else {
+        if (speed) resumeSpeed = speed;
+        speed = !value && !speed ? resumeSpeed : value;
+      }
       paint();
       onChange?.(speed, resumeSpeed);
     });

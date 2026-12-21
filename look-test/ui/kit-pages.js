@@ -34,8 +34,8 @@ export const kitPages = {
     title: "Barra de arriba",
     icon: "star",
     desc: "Nivel, plata, felicidad y velocidad: lo único que vive arriba mientras jugás.",
-    fields: { level: 1, cash: 1000, income: 12, happy: 3, animals: 4, free: false },
-    guide: "TopBar() arma tres paneles con pestaña y el reloj. El juego sólo cambia textos por id: qtab, qh, qs, qt, qp, money, inc, hap, hapFace, day, clk. Visitantes y belleza están en Resumen del zoo.",
+    fields: { level: 1, cash: 1000, income: 12, happy: 3, animals: 4, free: false, mini: false },
+    guide: "TopBar() arma tres paneles con pestaña y el reloj. Si no entra en una fila, o en el celu, pasa a la versión chica (data-fit=mini). El juego sólo cambia textos por id: qtab, qh, qs, qt, qp, money, inc, hap, hapFace, day, clk. Visitantes y belleza están en Resumen del zoo.",
     check: "Nada se parte en dos líneas a 390. Todo lo tocable mide 44. Nada necesita pasar el mouse para entenderse.",
   },
   "kit-boton": {
@@ -157,6 +157,7 @@ export const kitStories = {
     story("inicio", "Sin animales", "La felicidad dice que no hay a quién medir.", { cash: 1000, income: 0, happy: 0, animals: 0 }),
     story("deuda", "En pérdida", "La plata y el ingreso en rojo.", { cash: -40, income: -8 }),
     story("libre", "Modo libre", "La pestaña dice Mi zoo y no hay estrellas.", { free: true }),
+    story("celu", "Celular", "Una sola fila: nivel y avance, plata, felices y pausa con 1× o 3×.", { mini: true }),
   ],
   "kit-boton": [
     story("primario", "Primario", "Verde, la acción que avanza."),
@@ -221,7 +222,7 @@ export const kitStories = {
   ],
 };
 
-export const kitLabels = { level: "Nivel", cash: "Plata", income: "Por segundo", happy: "Felices", animals: "Animales", free: "Modo libre", ribbon: "Cinta", actions: "Botones", state: "Estado", name: "Nombre", target: "Objetivo", point: "Flecha", title: "Título", role: "Rol", kind: "Acción", tone: "Recurso", value: "Valor", plus: "Botón +", count: "Ganadas", max: "Total", text: "Texto", active: "Elegida" };
+export const kitLabels = { level: "Nivel", mini: "Versión chica", cash: "Plata", income: "Por segundo", happy: "Felices", animals: "Animales", free: "Modo libre", ribbon: "Cinta", actions: "Botones", state: "Estado", name: "Nombre", target: "Objetivo", point: "Flecha", title: "Título", role: "Rol", kind: "Acción", tone: "Recurso", value: "Valor", plus: "Botón +", count: "Ganadas", max: "Total", text: "Texto", active: "Elegida" };
 
 export function kitView({ id, stage, props, status, code }) {
   installTooltip();
@@ -336,8 +337,13 @@ function fillTopBar(root, props) {
   byId("inc").className = "zu-1line " + (income > 0 ? "up" : income < 0 ? "dn" : "");
   byId("hap").textContent = animals ? Math.min(happy, animals) + " de " + animals : "Sin animales";
   byId("hapSub").textContent = animals ? "felices" : "todavía";
+  byId("hapShort").textContent = animals ? Math.min(happy, animals) + "/" + animals : "";
+  byId("qt").dataset.level = props.free ? "Mi zoo" : "Nivel " + level;
   byId("hapFace").dataset.tone = moodFor(Math.min(happy, animals), animals);
   byId("day").textContent = "Día 1";
   byId("clk").textContent = "09:25";
   byId("speedSeg").replaceWith(SpeedControl({ speed: 1 }));
+  const bar = root.querySelector(".zk-top");
+  bar.dataset.fit = props.mini ? "mini" : "";
+  root.querySelector(".kit-screen").dataset.mini = String(Boolean(props.mini));
 }

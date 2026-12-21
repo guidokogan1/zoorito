@@ -350,28 +350,6 @@
   color: var(--white);
 }
 
-.view-controls .ib,
-.view-controls .rots button {
-  min-width: var(--tap);
-  min-height: var(--tap);
-  border: 0;
-  border-radius: var(--toy-14);
-  background: linear-gradient(var(--toy-slate-hi), var(--toy-slate));
-  color: var(--white);
-  box-shadow: 0 var(--space-1) 0 var(--toy-slate-lip);
-}
-
-.view-controls .rots {
-  gap: var(--toy-6);
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-}
-
-.view-controls .rots button + button {
-  border: 0;
-}
-
 .zu-intro {
   position: relative;
 }

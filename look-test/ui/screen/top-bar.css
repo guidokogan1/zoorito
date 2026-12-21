@@ -5,14 +5,12 @@
   right: 0;
   z-index: var(--layer-hud);
   display: flex;
-  flex-wrap: wrap;
   align-items: flex-start;
   gap: var(--space-3);
   padding: max(var(--space-2), env(safe-area-inset-top)) max(var(--space-3), env(safe-area-inset-right)) 0 max(var(--space-3), env(safe-area-inset-left));
   pointer-events: none;
 }
 .zk-top > *,
-.zk-top-right > *,
 .zk-top-stats > * {
   pointer-events: auto;
 }
@@ -88,18 +86,14 @@ body.photoing .zk-top {
 .zk-top-level .zk-progress progress {
   height: var(--space-3);
 }
-.zk-top-right {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--space-2) var(--space-3);
-  margin-left: auto;
-  pointer-events: none;
-}
 .zk-top-stats {
   display: flex;
   gap: var(--space-2);
   min-width: 0;
+  margin-left: auto;
+}
+#hapShort {
+  display: none;
 }
 .zk-top-stat {
   flex: none;
@@ -156,64 +150,103 @@ body.photoing .zk-top {
   padding-right: var(--space-2);
 }
 .zk-top-clock {
+  min-width: 5ch;
   font: var(--font-title-m);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
-[data-device="compact"] .zk-top {
-  flex-wrap: wrap;
-  gap: var(--space-2);
+body:has(#hub.open) .zk-top {
+  display: none;
+}
+
+.zk-top[data-fit="mini"] {
+  align-items: stretch;
+  gap: var(--space-1);
   padding-left: max(var(--space-2), env(safe-area-inset-left));
   padding-right: max(var(--space-2), env(safe-area-inset-right));
 }
-[data-device="compact"] .zk-top-menu {
+.zk-top[data-fit="mini"] .zk-panel {
+  min-height: var(--tap);
+  margin-top: 0;
+  padding: var(--space-1) var(--space-2);
+  gap: var(--space-1);
+}
+.zk-top[data-fit="mini"] .zk-panel-tab,
+.zk-top[data-fit="mini"] .zk-top-clock,
+.zk-top[data-fit="mini"] #inc,
+.zk-top[data-fit="mini"] #hapSub,
+.zk-top[data-fit="mini"] #hap,
+.zk-top[data-fit="mini"] .zk-top-name,
+.zk-top[data-fit="mini"] #qs,
+.zk-top[data-fit="mini"] .qtt {
   display: none;
 }
-[data-device="compact"] .zk-top-right {
-  display: contents;
+.zk-top[data-fit="mini"] #hapShort {
+  display: block;
 }
-[data-device="compact"] .zk-top-stats {
-  order: 1;
-  flex: 1 1 100%;
+.zk-top[data-fit="mini"] .zk-top-menu {
+  margin-top: 0;
+  align-self: center;
 }
-[data-device="compact"] .zk-top-stat {
-  flex: 1 1 0;
-}
-[data-device="compact"] .zk-top-level {
-  order: 2;
+.zk-top[data-fit="mini"] .zk-top-level {
   flex: 1 1 0;
   max-width: none;
 }
-[data-device="compact"] .zk-top-time {
-  order: 3;
-  padding: var(--space-3) var(--space-1) var(--space-1);
+.zk-top[data-fit="mini"] .zk-top-level-body {
+  gap: var(--toy-2);
 }
-[data-device="compact"] .zk-top-clock {
+.zk-top[data-fit="mini"] .zk-top-level-head {
   display: none;
 }
-[data-device="compact"] .zk-top-money {
-  min-width: 0;
-}
-[data-device="compact"] .zk-top-level-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--toy-2) var(--space-2);
-}
-[data-device="compact"] .zk-top-level-head {
-  display: contents;
-}
-[data-device="compact"] .zk-top-name {
-  display: none;
-}
-[data-device="compact"] .zk-top-goal {
-  grid-area: 1 / 1 / 2 / -1;
-  font: var(--font-body-m);
+.zk-top[data-fit="mini"] .zk-top-goal {
+  font: var(--font-body-s);
   color: var(--surface-ink);
 }
-[data-device="compact"] .zk-top-level #qs {
-  grid-area: 2 / 2;
+.zk-top[data-fit="mini"] .zk-top-goal::before {
+  content: attr(data-level);
+  flex: none;
+  font-weight: 900;
+  white-space: nowrap;
 }
-[data-device="compact"] .zk-top-level .zk-progress {
-  grid-area: 2 / 1;
+.zk-top[data-fit="mini"] .zk-top-goal .qtp {
+  font-weight: 700;
+  color: var(--toy-ink-2);
+}
+.zk-top[data-fit="mini"] .zk-top-level .zk-progress progress {
+  height: var(--space-2);
+}
+.zk-top[data-fit="mini"] .zk-top-time {
+  order: 3;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.zk-top[data-fit="mini"] .zk-top-stats {
+  order: 2;
+  flex: none;
+  gap: var(--space-1);
+  margin-left: 0;
+}
+.zk-top[data-fit="mini"] .zk-top-stat {
+  flex: none;
+}
+.zk-top[data-fit="mini"] .zk-top-money {
+  min-width: 0;
+}
+.zk-top[data-fit="mini"] .zk-top-badge {
+  width: var(--space-6);
+  height: var(--space-6);
+}
+.zk-top[data-fit="mini"] .zk-top-figure b {
+  font: var(--font-title-s);
+}
+.zk-top[data-fit="mini"] .zk-speed-step[aria-pressed="false"] {
+  display: none;
+}
+[data-device="compact"] .zk-top-menu {
+  display: none;
 }
 .mnav [data-mn="mas"] {
   position: relative;

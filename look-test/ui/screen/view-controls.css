@@ -1,0 +1,39 @@
+.zk-view {
+  position: fixed;
+  top: calc(var(--hud-bottom, var(--btn-height-l)) + var(--space-3));
+  right: max(var(--space-3), env(safe-area-inset-right));
+  z-index: var(--layer-hud);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.zk-view-btn {
+  --mat-drop: var(--toy-2);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--btn-height-s);
+  min-width: 0;
+  height: var(--btn-height-s);
+  min-height: 0;
+  padding: 0;
+  border-radius: var(--r-pill);
+  color: var(--toy-ink-2);
+}
+.zk-view-btn::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--btn-height-s) - var(--tap)) / 2);
+}
+.zk-view-btn svg {
+  pointer-events: none;
+}
+body.photoing .zk-view,
+body.modal-on .zk-view,
+body:has(.panel.open) .zk-view,
+body:has(#hub.open) .zk-view {
+  display: none;
+}
+[data-device="compact"] .zk-view {
+  right: max(var(--space-2), env(safe-area-inset-right));
+}

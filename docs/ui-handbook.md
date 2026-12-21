@@ -244,7 +244,11 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Visitantes y belleza salen de la barra.** Están en Resumen del zoo: en el celu es la pestaña Resumen de abajo; en la compu es una fila nueva en el menú.
 - **Un solo botón de menú** (`more`, redondo) reemplaza a Mapa, Reiniciar y Avisos. Lleva el globito rojo con los avisos pendientes. En el celu se esconde y el globito pasa a la pestaña Más.
 - **El reloj es un panel con pestaña "Día N"** y adentro la hora y las velocidades del kit (pausa, 1×, 3×). La elegida es dorada.
-- **En el celu son dos filas:** Plata y Felicidad arriba; el nivel y la velocidad abajo. La meta va en una línea y la cuenta ("0/2") nunca se corta. Los botones de girar y foto bajan solos según el alto de la barra (`--hud-bottom`).
+- **Orden en la compu** (Guido, 21/12): a la izquierda el menú, el nivel y el día; a la derecha plata y felicidad.
+- **Versión chica, una sola fila** (Guido, 21/12: *"en mobile hay que armar una versión más mobile friendly"*): en el celu siempre, y en la compu cuando la barra completa no entra en una fila. Sin pestañas ni textos de apoyo: "Nivel 2 · 0/3" con la barra de avance, la plata, "3/4" con la cara, y un solo botón de velocidad que va pasando por 1×, 3× y pausa (Guido, 21/12; pausar es ocasional en un tycoon). Mide 55 de alto, antes 165.
+- **Girar y foto son una columna chica y callada a la derecha** (Guido, 21/12: *"tienen demasiada jerarquía innecesaria"*): tres redondos crema de 36 a la vista y 44 al tacto, ícono gris, debajo de la barra (`--hud-bottom`). Se esconden en foto, con ventanas, con paneles abiertos y en el mapa. Se borró `.view-controls` y `.rots`.
+- **La hora va de a cuarto de hora y con ancho fijo**, así el panel del día no cambia de tamaño.
+- **En el mapa de niveles la barra no se muestra.**
 - **Se borró la barra vieja:** `.bar`, `.res`, `.quest`, `.clk`, `.seg`, el `SpeedControl` de `components.js` y las páginas Recursos y Objetivo de la galería. Ahora hay una página "Barra de arriba" en Pantallas.
 - **Pantallas en `ui/screen/`:** cada pantalla del juego se arma con el kit y pasa el mismo ds-check estricto que el kit.
-- **Chequeo:** sin textos cortados a 1440, 900, 768 y 390; todo lo tocable mide 44; ningún dato necesita pasar el mouse. Capturas en `docs/ui-fase4/`.
+- **Chequeo:** sin textos cortados a 1440, 822, 390 y 360, también con "Nivel 12 · 10/12" y $12.345; todo lo tocable mide 44; ningún dato necesita pasar el mouse. Capturas en `docs/ui-fase4/`.
