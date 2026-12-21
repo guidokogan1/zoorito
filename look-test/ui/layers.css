@@ -12,4 +12,5 @@
 @import url("land.css");
 @import url("win.css");
 @import url("foundation.css") layer(toy);
+@import url("kit/kit.css") layer(toy);
 @import url("toy.css") layer(toy);

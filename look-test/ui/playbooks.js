@@ -1,4 +1,5 @@
 import { patternPages, patternLabels } from "./patterns.js";
+import { kitPages, kitLabels } from "./kit-pages.js";
 import { care } from "../content/care.js";
 import { iconNames } from "./icons.js";
 const tone = { primary: "Principal", secondary: "Secundario", danger: "Peligro" };
@@ -158,9 +159,11 @@ export const pages = {
       "Elegí una variable por su función. Cambiá el valor en ui/tokens.js, ejecutá node tools/tokens.mjs y revisá tanto el juego como el catálogo.",
     check: "Tocá un valor para obtener su referencia CSS. Los alias muestran su valor resuelto.",
   },
+  ...kitPages,
 };
 export const labels = {
   ...patternLabels,
+  ...kitLabels,
   undo: "Primera acción",
   move: "Segunda acción",
   removeLabel: "Tercera acción",

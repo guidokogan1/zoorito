@@ -1,0 +1,33 @@
+.zk-btn {
+  max-width: 100%;
+}
+.zk-btn > svg {
+  flex: none;
+}
+.zk-btn:is([data-role="primary"], [data-role="secondary"], [data-role="danger"], [data-role="neutral"]):not(:disabled) {
+  text-shadow: 0 var(--toy-2) 0 var(--mat-lip-color);
+}
+.zk-btn[data-size="s"] {
+  min-height: var(--btn-height-s);
+  padding: 0 var(--space-3);
+  gap: var(--space-1);
+}
+.zk-btn[data-size="s"]::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--btn-height-s) - var(--tap)) / 2) 0;
+}
+.zk-btn[data-role="ghost"] {
+  --mat-ink: var(--toy-ink);
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  margin-bottom: 0;
+}
+.zk-btn[data-role="ghost"]:hover {
+  background: var(--toy-cream-3);
+}
+.zk-btn[data-role="ghost"]:is(:active, [data-state="pressed"]):not(:disabled) {
+  transform: none;
+  background: var(--toy-cream-lip);
+}

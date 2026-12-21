@@ -1,0 +1,37 @@
+.zk-tip {
+  --tip-arrow: 50%;
+  position: fixed;
+  z-index: var(--layer-tip);
+  max-width: var(--tip-max);
+  padding: var(--space-2) var(--space-3);
+  border: var(--mat-outline) solid var(--surface-line);
+  border-radius: var(--r-chip);
+  background: var(--surface-hi);
+  color: var(--surface-ink);
+  font: var(--font-body-s);
+  box-shadow: 0 var(--toy-3) 0 var(--surface-lip);
+  pointer-events: none;
+}
+.zk-tip[hidden] {
+  display: none;
+}
+.zk-tip::after {
+  content: "";
+  position: absolute;
+  left: var(--tip-arrow);
+  width: var(--space-3);
+  height: var(--space-3);
+  border: var(--mat-outline) solid var(--surface-line);
+  background: var(--surface-hi);
+  transform: translateX(-50%) rotate(45deg);
+}
+.zk-tip[data-side="top"]::after {
+  bottom: calc(-1 * var(--space-2));
+  border-top: 0;
+  border-left: 0;
+}
+.zk-tip[data-side="bottom"]::after {
+  top: calc(-1 * var(--space-2));
+  border-bottom: 0;
+  border-right: 0;
+}

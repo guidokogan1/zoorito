@@ -1,0 +1,12 @@
+.zk-icon,
+.zk-close {
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border-radius: var(--r-pill);
+}
+.zk-icon > svg,
+.zk-close > svg {
+  flex: none;
+  filter: drop-shadow(0 var(--toy-2) 0 var(--mat-lip-color));
+}

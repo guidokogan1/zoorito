@@ -1,5 +1,6 @@
 import { patternPages } from "./patterns.js";
 import { pages } from "./playbooks.js";
+import { kitPages, kitView } from "./kit-pages.js";
 import { patternView } from "./pattern-view.js";
 import { tokens as tokenGroups } from "./tokens.js";
 import { care, placeCare, careIssue, careTools } from "../content/care.js";
@@ -37,6 +38,7 @@ export function mount({ id, story, props, stage, status, code = document.createE
     if (id === "corral") return sandbox();
     if (id === "iconos" || id === "tokens") return gallery();
     if (id === "material") return material();
+    if (Object.hasOwn(kitPages, id)) return kitView({ id, stage, props, status, code });
     if (id === "velocidad") {
       const data = { speed: Number(props.speed), resumeSpeed: Number(props.resumeSpeed) };
       stage.append(

@@ -9,7 +9,9 @@ const excluded = new Set([
   "catalog.js", "catalog.css", "pattern-view.js", "pattern-view.css", "objetos.css", "corrales.css",
 ]);
 
-const strictFiles = ["ui/foundation.css"];
+const kitNames = (await readdir(new URL("ui/kit/", root))).filter((name) => /\.(js|css)$/.test(name)).map((name) => "ui/kit/" + name);
+const strictFiles = ["ui/foundation.css", ...kitNames.filter((name) => name.endsWith(".css"))];
+const kitScripts = kitNames.filter((name) => name.endsWith(".js"));
 
 async function gameFiles() {
   const uiNames = (await readdir(new URL("ui/", root)))
@@ -56,6 +58,15 @@ function strictProblems(name, source) {
   for (const [, value] of text.matchAll(/border-radius\s*:\s*([^;}]+)/g))
     if (!/^var\(--r-(chip|button|card|window|pill)\)$/.test(value.trim())) problems.push("radio fuera de los cuatro: " + value.trim());
   for (const args of gradients(text)) if (colorFamilies(args).size > 1) problems.push("degradé de dos colores: " + args.trim());
+  return problems.map((problem) => name + " " + problem);
+}
+
+function kitScriptProblems(name, source) {
+  const problems = [];
+  if (/\btitle\s*[:=]\s*["'`]|["']title["']\s*:/.test(source)) problems.push("usa un cartel nativo (title)");
+  if (/\bstyle\s*=\s*["'`]|\bstyle\s*:\s*["'`]/.test(source)) problems.push("usa style en línea");
+  if (/\.onclick\s*=/.test(source)) problems.push("usa onclick");
+  if (/#[0-9a-f]{3,8}(?![\w-])|rgba?\(/i.test(source)) problems.push("usa un color suelto");
   return problems.map((problem) => name + " " + problem);
 }
 
@@ -115,7 +126,13 @@ const metricKeys = [
   "rawButtons", "fontSizes", "radii", "colorLiterals", "pxLiterals", "inlineStyles", "inlineSvgs", "inlineHandlers",
   "nativeTitles", "importants", "mixedGradients",
 ];
-const strict = files.filter(({ name }) => strictFiles.includes(name)).flatMap(({ name, source }) => strictProblems(name, source));
+const kitFiles = await Promise.all(
+  kitNames.map(async (name) => ({ name, source: await readFile(new URL(name, root), "utf8") })),
+);
+const strict = [
+  ...[...files, ...kitFiles].filter(({ name }) => strictFiles.includes(name)).flatMap(({ name, source }) => strictProblems(name, source)),
+  ...kitFiles.filter(({ name }) => kitScripts.includes(name)).flatMap(({ name, source }) => kitScriptProblems(name, source)),
+];
 for (const problem of strict) console.error("estricto · " + problem);
 const existing = await readFile(baselinePath, "utf8").then(JSON.parse, () => null);
 
@@ -145,7 +162,7 @@ if (process.argv.includes("--ratchet") && improved.length && !regressions.length
 }
 
 if (strict.length) {
-  console.error("\nds-check falla: los archivos del sistema (" + strictFiles.join(", ") + ") sólo usan tokens de la escala.");
+  console.error("\nds-check falla: la base y el kit (ui/foundation.css, ui/kit/) sólo usan tokens de la escala y no llevan carteles nativos ni estilos en línea.");
   process.exit(1);
 }
 

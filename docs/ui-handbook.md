@@ -215,3 +215,15 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Galería:** `system.html#material`, página "Material y tipo" en Fundamentos.
 - **ds-check:** `foundation.css` es estricto (sin px sueltos, colores sueltos, `!important`, tamaños o radios fuera de escala, ni degradés de dos colores). El resto sigue en el trinquete, que ahora también cuenta `nativeTitles` (R8), `importants` y `mixedGradients` (R10).
 - Los tokens viejos siguen vivos hasta la fase 3, cuando se borra lo legacy.
+
+## Cómo se aplica (fase 2, parte A, 21/12)
+
+- **Kit** en `look-test/ui/kit/`, un `.js` y un `.css` por componente. Cada función devuelve HTML como texto; `ui/kit/index.js` los exporta y `ui/kit/kit.css` los carga en la capa `toy`.
+- **Button** (`role`: primary, secondary, danger, reward, neutral, surface, ghost; `size`: s 36 con área de toque de 44, m 44, l 56). Ícono más texto; no se parte (R5).
+- **IconButton** sólo acepta pausa, seguir, cerrar, ajustes, volver, deshacer y más; cualquier otro tira error (R6). **CloseButton** es la X roja redonda (R7).
+- **ResourcePill**: 40 de alto, ícono de 44 montado, cifras de ancho fijo y ancho reservado por cantidad de cifras (R15).
+- **Stars**: dorada o hueca con contorno, en tres tamaños. **Progress**: barra nativa con el texto al lado. **Tabs**: ícono más texto, la elegida se levanta, flechas del teclado con `wireTabs`.
+- **Tooltip** propio (`installTooltip`): uno solo a la vez, con flecha, arriba o abajo sin tapar lo que señala, también con Tab (R8). Lee `data-tip`.
+- **Galería:** grupo "Kit" en `system.html`. Tests en `tools/kit.test.mjs`.
+- **ds-check:** los CSS del kit son estrictos como `foundation.css`; los JS del kit no pueden tener `title`, `style` en línea, `onclick` ni colores sueltos.
+- **Falta (parte B):** Window, ItemCard, GoalRow, LevelNode, Toast y Coach. El juego todavía no usa el kit: se cambia pantalla por pantalla en la fase 4.

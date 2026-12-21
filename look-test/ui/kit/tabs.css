@@ -1,0 +1,23 @@
+.zk-tabs {
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+  padding-top: var(--space-1);
+}
+.zk-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 var(--space-3);
+}
+.zk-tab[aria-selected="false"] {
+  --mat-drop: var(--toy-2);
+  --mat-hi: var(--toy-cream-3);
+  --mat-base: var(--toy-cream-3);
+  --mat-ink: var(--toy-ink-2);
+  transform: translateY(var(--toy-2));
+}
+.zk-tab[aria-selected="true"] {
+  --mat-hi: var(--white);
+  --mat-base: var(--surface-hi);
+  transform: translateY(calc(-1 * var(--toy-2)));
+}

@@ -53,6 +53,9 @@ export const tokens = {
     "mat-lip": "4px",
     "mat-press": "3px",
     "control-xl": "64px",
+    "pill-height": "40px",
+    "progress-bar": "18px",
+    "tip-max": "240px",
   },
   space: {
     "space-1": "4px",

@@ -1,5 +1,6 @@
 import { patternStories } from "./patterns.js";
 import { pages } from "./playbooks.js";
+import { kitStories } from "./kit-pages.js";
 import { care } from "../content/care.js";
 
 // El primer caso conserva los valores iniciales de la ficha.
@@ -24,6 +25,7 @@ function series() {
 }
 export const stories = {
   ...patternStories,
+  ...kitStories,
   corral: [
     story("libre", "Explorar", "Elegí un lugar libre. El cobro ocurre al confirmar."),
     story(

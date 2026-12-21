@@ -54,6 +54,7 @@ if (process.argv.includes("--check")) {
   const dir = new URL("../look-test/ui/", import.meta.url);
   const files = [
     ...(await readdir(dir)).filter((name) => name.endsWith(".css") && name !== "tokens.css"),
+    ...(await readdir(new URL("kit/", dir))).filter((name) => name.endsWith(".css")).map((name) => "kit/" + name),
     "../mobile.css",
     "../lab.css",
   ];

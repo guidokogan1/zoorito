@@ -1,0 +1,38 @@
+.zk-progress {
+  --bar-hi: var(--primary-hi);
+  --bar-base: var(--primary-base);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.zk-progress[data-role="secondary"] { --bar-hi: var(--secondary-hi); --bar-base: var(--secondary-base); }
+.zk-progress[data-role="reward"] { --bar-hi: var(--reward-hi); --bar-base: var(--reward-base); }
+.zk-progress[data-role="danger"] { --bar-hi: var(--danger-hi); --bar-base: var(--danger-base); }
+.zk-progress progress {
+  flex: 1;
+  min-width: 0;
+  height: var(--progress-bar);
+  border: var(--mat-outline) solid var(--surface-line);
+  border-radius: var(--r-chip);
+  background: var(--toy-cream-3);
+  box-shadow: 0 var(--toy-2) 0 var(--surface-lip);
+  overflow: hidden;
+  appearance: none;
+}
+.zk-progress progress::-webkit-progress-bar {
+  background: var(--toy-cream-3);
+}
+.zk-progress progress::-webkit-progress-value {
+  background: linear-gradient(var(--bar-hi), var(--bar-base));
+  box-shadow: inset 0 var(--mat-shine) 0 var(--toy-shine);
+}
+.zk-progress progress::-moz-progress-bar {
+  background: linear-gradient(var(--bar-hi), var(--bar-base));
+  box-shadow: inset 0 var(--mat-shine) 0 var(--toy-shine);
+}
+.zk-progress-text {
+  flex: none;
+  font: var(--font-title-s);
+  color: var(--surface-ink);
+}
