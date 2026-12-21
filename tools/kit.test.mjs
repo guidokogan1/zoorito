@@ -112,6 +112,12 @@ test("LevelNode muestra el nombre sólo en el actual y número en los bloqueados
   assert.match(LevelNode({ level: 15, state: "boss" }), /zk-node-crown/);
 });
 
+test("LevelNode en el mapa: el nombre va en el nivel elegido, nunca en dos a la vez", () => {
+  assert.match(LevelNode({ level: 2, state: "done", stars: 3, name: "Granja", showName: true }), /zk-node-name zu-1line">Granja/);
+  assert.doesNotMatch(LevelNode({ level: 4, state: "current", name: "Sabana", showName: false }), /zk-node-name/);
+  assert.match(LevelNode({ level: 4, state: "current", name: "Sabana", showName: false }), /zk-node-pin/);
+});
+
 test("Toast y Coach escapan el texto", () => {
   assert.match(Toast({ text: "<i>Hola</i>" }), /&lt;i&gt;Hola/);
   const coach = Coach({ step: 2, total: 5, text: "Traé un caballo", point: "up" });

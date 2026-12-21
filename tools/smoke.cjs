@@ -246,6 +246,49 @@ async function main() {
       fail: ["$3", "$1", "fMap", "fRe"],
     });
     console.log("OK — metas con avance y derrota con lo que entraba y salía");
+    await go("index.html?dev");
+    await page.waitForFunction(() => window.__zoo && document.getElementById("load").style.display === "none");
+    await page.evaluate(() => {
+      __zoo.store.set("prog", { stars: { 0: 3, 1: 3, 2: 2, 3: 1, 4: 2, 5: 1 }, pass: { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1 }, seen: true });
+      __zoo.store.set("mapPainted", [0, 1, 2, 3, 4, 5]);
+      __zoo.showMenu();
+    });
+    await page.waitForTimeout(1200);
+    const map = await page.evaluate(() => {
+      const pins = () => [...document.querySelectorAll(".isle-pin:not([hidden]) .zk-node")];
+      const read = () => ({
+        world: document.querySelector("#isleWorld .chapter b").textContent,
+        pins: pins().map((n) => n.dataset.state + (n.querySelector(".zk-node-name") ? ":" + n.querySelector(".zk-node-name").textContent : "")),
+        play: document.getElementById("hubPlay").textContent + (document.getElementById("hubPlay").disabled ? ":off" : ""),
+      });
+      const first = read();
+      const inside = pins().every((n) => {
+        const r = n.querySelector("button").getBoundingClientRect();
+        return r.left >= 0 && r.right <= innerWidth && r.top > 0 && r.bottom < innerHeight;
+      });
+      const canvas = !!document.querySelector("#isleGl canvas");
+      document.querySelector('.isle-pin[data-pin="0"] button').click();
+      const picked = read();
+      document.getElementById("isNext").click();
+      const next = read();
+      return { first, inside, canvas, picked, next };
+    });
+    assert.deepEqual(map.first, {
+      world: "Mundo 1",
+      pins: ["done", "done", "current:Necesitan lugar", "done", "done"],
+      play: "Jugar nivel 3",
+    });
+    assert.ok(map.canvas && map.inside, "las islas se dibujan y los niveles entran en pantalla");
+    assert.match(map.picked.pins[0], /^done:.+/);
+    assert.equal(map.picked.pins[2], "current");
+    assert.match(map.picked.play, /^Jugar nivel 1$/);
+    assert.equal(map.next.world, "Mundo 2");
+    assert.deepEqual(map.next.pins.slice(1), ["locked", "locked", "locked", "gate"]);
+    assert.match(map.next.play, /^Jugar nivel 6$/);
+    await page.click("#hubPlay");
+    await page.waitForFunction(() => !document.getElementById("hub").classList.contains("open"), null, { timeout: 15000 });
+    assert.ok(await page.evaluate(() => !!document.querySelector("#c canvas")), "el juego vuelve a dibujarse en su lugar");
+    console.log("OK — mapa de islas: un mundo por isla, niveles en sus corrales y jugar desde el mapa");
   } finally {
     await browser.close();
   }

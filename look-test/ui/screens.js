@@ -22,7 +22,7 @@ export const screens = {
   caminos: ["Construcción", "Caminos", "#sub .tile"],
   servicios: ["Construcción", "Servicios", "#sub .tile"],
   deco: ["Construcción", "Decoración", "#sub .tile"],
-  mapa: ["Progreso", "Mapa de niveles", "#hub .node"],
+  mapa: ["Progreso", "Mapa de niveles", "#hub .isle-pin"],
   inicio: ["Progreso", "Inicio del nivel", ".zu-dialog .goals"],
   tutorial: ["Progreso", "Primer corral", "#coach"],
   vacio: ["Progreso", "Corral vacío", "#sheet.open"],

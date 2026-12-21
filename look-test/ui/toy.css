@@ -707,3 +707,34 @@
 .zu-goals li.lost .zu-goal-note {
   color: var(--toy-red-lip);
 }
+
+#hub .isle-pin .zk-node {
+  --node: var(--isle-node);
+  transform: translate(-50%, calc(-0.2 * var(--node)));
+  gap: var(--toy-2);
+}
+
+#hub .isle-pin .zk-node[data-state="current"] {
+  --node: var(--isle-node-current);
+}
+
+#hub .isle-pin .zk-node-number {
+  font: var(--font-title-m);
+}
+
+#hub .isle-pin .zk-node[data-state="current"] .zk-node-number {
+  font: var(--font-title-l);
+}
+
+#hub .isle-pin .zk-node-button {
+  margin-bottom: var(--toy-3);
+}
+
+#hub .isle-pin .zk-node-name {
+  font: var(--font-title-s);
+}
+
+#hub .isle-pin .zk-node-pin {
+  width: var(--isle-node);
+  height: var(--isle-node);
+}

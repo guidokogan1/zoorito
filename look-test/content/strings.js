@@ -130,6 +130,14 @@ export const strings = {
       "Terminó el día " + day + ": entraron " + earned + " y gastaste " + spent + ". " +
       (sad ? (sad === 1 ? "Un animal no está bien." : sad + " animales no están bien.") : ahead ? "Buen día." : "Gastaste más de lo que entró."),
   },
+  map: {
+    prev: "Mundo anterior",
+    next: "Mundo siguiente",
+    play: (level) => "Jugar nivel " + level,
+    free: "Ir a Mi zoo",
+    locked: (world) => "Mundo " + world + " cerrado",
+    lockedWhy: (level) => "Se abre al ganar el nivel " + level + ".",
+  },
   goals: {
     summary: (count, total) => (count >= 2 ? "Nivel superado · " : "Con 2 estrellas pasás · ") + count + " de " + total,
     restart: "Reiniciar",

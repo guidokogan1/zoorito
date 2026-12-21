@@ -177,7 +177,7 @@ Cada pantalla tiene su lista de "listo cuando".
 - **Perder:** qué faltó, con la meta en rojo, y "Reintentar".
 - **Ganar con menos de tres** (hecho el 21/12): dice qué estrella falta y por qué, y ofrece "Seguir jugando" si todavía sale o "Reintentar" si se perdió el presupuesto. Ver "Cómo se aplica (fase 4.4)" en el handbook. Intro, metas y perder también hechos el 21/12 (ver "Cómo se aplica (fase 4.4, intro, metas y perder)"). Falta la plata y los visitantes contando en la victoria.
 
-**4.5 Mapa**
+**4.5 Mapa** (hecho el 21/12 como islas 3D, ver "Cómo se aplica (fase 4.5, mapa de islas)" en el handbook; falta el avatar del pin)
 - **Nodos:** cada uno de los cinco estados de LevelNode. El actual late y tiene encima un marcador con la cara del animal del mundo.
 - **Bloqueados:** gris claro con el número visible. Sus nombres se ocultan hasta desbloquear, o se muestran en crema con contraste.
 - **Jefe:** escudo o corona, más grande. El portón de estrellas muestra "★ 12" para entrar.

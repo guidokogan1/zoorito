@@ -115,11 +115,6 @@ body.photoing .photo{display:flex}
 .hs{flex:1;overflow:auto;touch-action:pan-y}
 .map{position:relative;width:min(440px,100%);margin:0 auto}
 .road{position:absolute;inset:0;width:100%;height:100%}
-#hub .node{position:absolute;transform:translate(-50%,-50%);width:62px;height:62px;padding:0;border-radius:50%;border:3px solid var(--ink);background:var(--paper);font-family:var(--disp);font-weight:400;font-size:1.5em;box-shadow:0 4px 0 var(--ink)}
-#hub .node.done{background:var(--sun)}
-#hub .node.cur{width:76px;height:76px;font-size:1.8em;background:var(--sun);animation:bob 1.2s ease-in-out infinite}
-#hub .node.lock{background:var(--yellow-261);opacity:1}
-#hub .node.hard{outline:3px solid var(--tom);outline-offset:3px}
 @keyframes bob{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,-60%)}}
 .node .st{position:absolute;top:100%;left:50%;transform:translate(-50%,2px);display:flex}
 .node .nm{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--paper);border:2px solid var(--ink);border-radius:8px;padding:3px 9px;font:800 13px/1.15 Nunito,system-ui,sans-serif;color:var(--ink);text-align:left}
@@ -132,7 +127,7 @@ body.photoing .photo{display:flex}
 .hf .go{flex:1;min-height:58px;font-size:1.35em}
 .hf .zoo{flex-direction:column;gap:1px;font-size:.8em;min-width:96px;min-height:58px}
 .hf .zoo small{font-weight:700;color:var(--muted)}
-@media(prefers-reduced-motion:reduce){.tag.bad svg,.plus,.pulse,#hub .node.cur,.bigstars.pop span,.conf{animation:none!important}.conf{display:none}}
+@media(prefers-reduced-motion:reduce){.tag.bad svg,.plus,.pulse,.bigstars.pop span,.conf{animation:none!important}.conf{display:none}}
 @media(max-width:600px){
 body.tooling .bl,body.tooling .br{display:none}
 .placing{max-width:calc(100vw - 110px)}
@@ -302,11 +297,6 @@ button.danger{background:var(--tom);color:var(--white);border-color:transparent}
 .tot{font-family:var(--ui);font-weight:700;border:1px solid var(--ln);border-radius:6px;background:var(--bg3);color:var(--tx);box-shadow:none;font-size:1em;padding:4px 10px 4px 7px}
 .tot small{color:var(--tx3);font-weight:500}
 .hh .ib.tix span{font-family:var(--ui);font-weight:700;font-size:1em}
-#hub .node{border:2px solid var(--neutral-1000-a55);background:var(--bg2);color:var(--tx);font-family:var(--ui);font-weight:800;box-shadow:0 0 0 3px var(--neutral-0-a12),0 6px 14px var(--neutral-1000-a35)}
-#hub .node.done{background:var(--acc);color:var(--action-ink)}
-#hub .node.cur{background:var(--acc);color:var(--action-ink);box-shadow:0 0 0 4px var(--neutral-0-a85),0 8px 18px var(--neutral-1000-a40)}
-#hub .node.lock{background:var(--neutral-755);color:var(--neutral-471)}
-#hub .node.hard{outline:2px solid var(--bad);outline-offset:4px}
 .node .nm{background:var(--bg);border:1px solid var(--ln);border-radius:5px;box-shadow:0 4px 12px var(--neutral-1000-a30);color:var(--tx);font:600 13px/1.2 var(--ui);padding:4px 9px}
 .node .nm em{color:var(--bad);font-weight:600}
 .node.lock .nm{color:var(--tx3)}

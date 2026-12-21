@@ -19,6 +19,8 @@ export const tokens = {
     "map-play": "360px",
     "node-size": "64px",
     "node-size-current": "84px",
+    "isle-node": "40px",
+    "isle-node-current": "54px",
     "dialog-s": "360px",
     "dialog-m": "420px",
     "dialog-l": "560px",

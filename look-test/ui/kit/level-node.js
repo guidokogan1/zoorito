@@ -4,13 +4,14 @@ import { Stars } from "./stars.js";
 
 export const NODE_STATES = ["done", "current", "locked", "boss", "gate"];
 
-export function LevelNode({ level, state = "locked", stars = 0, name = "", gateStars = 0, avatar = "pata", id }) {
+export function LevelNode({ level, state = "locked", stars = 0, name = "", gateStars = 0, avatar = "pata", id, showName = null }) {
   const safeState = pick(state, NODE_STATES, "locked");
   const current = safeState === "current";
+  const named = (showName ?? current) && name;
   const label =
     "Nivel " +
     level +
-    (current && name ? ", " + name : "") +
+    (named ? ", " + name : "") +
     { done: ", " + stars + " de 3 estrellas", current: ", el que sigue", locked: ", bloqueado", boss: ", jefe", gate: ", se abre con " + gateStars + " estrellas" }[safeState];
   const face =
     safeState === "gate"
@@ -29,7 +30,7 @@ export function LevelNode({ level, state = "locked", stars = 0, name = "", gateS
     "</button>" +
     (safeState === "done" ? Stars({ count: stars, size: "s" }) : "") +
     (safeState === "gate" ? '<span class="zk-node-gate zu-num">' + svgI("star", 14) + esc(gateStars) + "</span>" : "") +
-    (current && name ? '<span class="zk-node-name zu-1line">' + esc(name) + "</span>" : "") +
+    (named ? '<span class="zk-node-name zu-1line">' + esc(name) + "</span>" : "") +
     "</div>"
   );
 }

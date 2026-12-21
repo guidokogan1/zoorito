@@ -117,24 +117,6 @@ export function EventBanner({ icon, title, detail = "", time }) {
   );
 }
 const hardLabel = (hard) => (hard === true ? "Difícil" : hard ? String(hard) : "");
-export function LevelNode({ index, name, hard, boss = false, open, stars, current, x, y, avatar = "", gate = null }) {
-  const state = !open ? "locked" : current ? "current" : stars ? "done" : "open";
-  const starRow = open
-    ? '<span class="st">' + [0, 1, 2].map((j) => starSvg(j < stars, current ? 18 : 16)).join("") + "</span>"
-    : gate
-      ? '<span class="st gate">' + starSvg(true, 16) + Number(gate.have) + "/" + Number(gate.need) + "</span>"
-      : "";
-  const mascot = current && avatar ? `<img class="mascot" src="sprites/${text(avatar)}.webp" alt="" />` : "";
-  return (
-    `<button class="node" data-state="${state}"${hard ? ' data-hard="true"' : ""}${boss ? ' data-boss="true"' : ""} style="left:${Number(x)}%;top:${Number(y)}px" ` +
-    (open ? `data-lv="${Number(index)}"` : "disabled") +
-    ` aria-label="Nivel ${index + 1}: ${text(name)}${open ? ", " + stars + " de 3 estrellas" : gate ? ", " + text(strings.win.gate(gate.have, gate.need)) : ", cerrado"}">` +
-    mascot +
-    `<span class="num">${open ? index + 1 : svgI("lockw", 26)}</span>` +
-    starRow +
-    `<span class="nm ${x > 50 ? "l" : "r"}">${text(name)}${hard ? "<em>" + text(hardLabel(hard)) + "</em>" : ""}</span></button>`
-  );
-}
 export function MapTabs({ active = "map", tabs }) {
   return (
     '<nav class="htabs" aria-label="Secciones">' +
