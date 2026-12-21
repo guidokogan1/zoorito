@@ -8,9 +8,9 @@ export function charge(state, price) {
 }
 
 export const PEN_BASE_COST = 100;
-export const PEN_TILE_PRICE = 15 / 9;
-export const PEN_TILE_REFUND = 7 / 9;
-export const FLOOR_TILE_PRICE = 10 / 9;
+export const PEN_TILE_PRICE = 15;
+export const PEN_TILE_REFUND = 7;
+export const FLOOR_TILE_PRICE = 10;
 export const FLOOR_PRICE_M2 = 100;
 export const floorPrice = (tiles) => Math.round(tiles * FLOOR_TILE_PRICE);
 export const penCost = (tiles) => Math.round(PEN_BASE_COST + tiles * PEN_TILE_PRICE);

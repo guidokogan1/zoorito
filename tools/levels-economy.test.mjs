@@ -16,8 +16,8 @@ const DECO_COST = { puesto: 200, bebidas: 180, banos: 250, arbol: 40, arbusto: 2
 const builds = {
   primercorral: { pens: [{ use: 1, animals: { caballo: 2 }, paint: { pasto: 0.6 } }] },
   alpacasdemontana: { pens: [{ use: 1, animals: { alpaca: 3 }, paint: { roca: 0.3 } }] },
-  oladecalor: { pens: [{ use: 1, animals: {}, grow: 49, keep: { zorro: 4 } }] },
-  abrirlaspuertas: { paths: 6, deco: { puesto: 1 } },
+  oladecalor: { pens: [{ use: 1, animals: {}, grow: 6, keep: { zorro: 10 } }] },
+  abrirlaspuertas: { paths: 4, deco: { puesto: 1 } },
   burrosyciervos: { pens: [{ animals: { burro: 2 } }, { animals: { ciervo: 2 }, comfy: true }] },
   unzoolindo: { deco: { fuente: 1 } },
   ellobo: { pens: [{ animals: { lobo: 2 } }] },

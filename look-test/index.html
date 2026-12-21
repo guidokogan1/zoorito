@@ -72,7 +72,7 @@ import {GLTFLoader, SkeletonUtils} from './lib/addons.js';
 import {ager,babyStage} from './ager.js';
 import {GUIDE,PREDATION} from './fieldguide.js';
 import {SP,GROUP_MIN,SOLO,needM2} from './animal-catalog.js';
-import {TILE_M,AUTHORED_SCALE,PEN_MIN_SIDE,PEN_MAX_TILES,PEN_MAX_M2,CAMERA_SPAN_M,m2Of,tilesFor,upscaleState} from './scale.js';
+import {TILE_M,AUTHORED_SCALE,PEN_MIN_SIDE,PEN_MAX_TILES,PEN_MAX_M2,CAMERA_ZOOM,WORLD_PER_TILE,m2Of,tilesFor,upscaleState} from './scale.js';
 import {speciesCard} from './species-card.js';
 import {IDEALS,assessWelfare,largestPatchCells} from './welfare.js';
 import {activities,activityRoute} from './activities.js';
@@ -98,7 +98,7 @@ const renderFrame=()=>{renderer.render(scene,cam);renderer.getDrawingBufferSize(
 scene.background=new THREE.Color('#a9d3e8');scene.fog=new THREE.Fog(scene.background.clone(),146,232);
 const cam=new THREE.OrthographicCamera(-1,1,1,-1,-400,600);
 const target=new THREE.Vector3();
-const zoomMin=CAMERA_SPAN_M.min/2;let zoomMax=CAMERA_SPAN_M.max/2;const clampZoom=z=>Math.max(zoomMin,Math.min(zoomMax,z));
+const zoomMin=CAMERA_ZOOM.min;let zoomMax=CAMERA_ZOOM.max;const clampZoom=z=>Math.max(zoomMin,Math.min(zoomMax,z));
 let zoom=14,zoomGoal=null,az=Math.PI/4,azGoal=az;
 const hemi=new THREE.HemisphereLight('#fff7e0','#4a6b38',1.15);scene.add(hemi);
 const bounce=new THREE.DirectionalLight('#d3e5ff',.53);bounce.position.set(-22,24,52);scene.add(bounce);
@@ -114,7 +114,7 @@ for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=gh(x,z);p.setY(i,h);c
 g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,map:(()=>{const t=habitat.surface('grass');t.repeat.set(size/8.3,size/8.3);return t})()}));m.receiveShadow=true;scene.add(m);hills.mesh=m;};
 buildTerrain(46);
 
-const T=TILE_M;
+const T=WORLD_PER_TILE;
 let W=10,H=8;
 const tw=(c,r)=>[(c-W/2+.5)*T,(r-H/2+.5)*T];
 const tileOf=(x,z)=>[Math.floor(x/T+W/2),Math.floor(z/T+H/2)];
@@ -138,7 +138,7 @@ world.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(o.isInstancedMesh)o.disp
 world.clear();borderM=null;borderKey=null;ownedGround.count=0;const hx=W*T/2,hz=H*T/2,m=2.8;
 const lb=L?.land?limits(W,H,L.land):{minC:0,maxC:W-1,minR:0,maxR:H-1};
 const xMin=(lb.minC-W/2)*T,xMax=(lb.maxC+1-W/2)*T,zMin=(lb.minR-H/2)*T,zMax=(lb.maxR+1-H/2)*T;
-const reach=Math.max(Math.abs(xMin),Math.abs(xMax),Math.abs(zMin),Math.abs(zMax));const radius=reach*1.36+8;shadowMax=radius;shadowR=0;zoomMax=Math.max(CAMERA_SPAN_M.max/2,reach*.62);buildTerrain(Math.max(46,Math.ceil(reach*1.42/10)*10));
+const reach=Math.max(Math.abs(xMin),Math.abs(xMax),Math.abs(zMin),Math.abs(zMax));const radius=reach*1.36+8;shadowMax=radius;shadowR=0;zoomMax=Math.max(CAMERA_ZOOM.max,reach*.62);buildTerrain(Math.max(46,Math.ceil(reach*1.42/10)*10));
 Object.assign(sun.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius});sun.shadow.camera.updateProjectionMatrix();
  const c=[[-hx-m,-hz-m],[hx+m,-hz-m],[hx+m,hz+m],[-hx-m,hz+m]];if(!L?.land){for(let i=0;i<4;i++)strip(c[i],c[(i+1)%4],3.2);strip([0,hz+m+1.6],[0,hz+m+90],3.6);}
 const base=new THREE.Mesh(new THREE.PlaneGeometry(xMax-xMin+1.2,zMax-zMin+1.2),new THREE.MeshLambertMaterial({color:MEADOW,map:(()=>{meadow.repeat.set((lb.maxC-lb.minC+1)/3,(lb.maxR-lb.minR+1)/3);return meadow})()}));base.rotation.x=-Math.PI/2;if(L?.land)base.material.color.offsetHSL(-.035,-.12,.03);base.position.set((xMin+xMax)/2,.03,(zMin+zMax)/2);base.receiveShadow=true;world.add(base);
@@ -301,7 +301,7 @@ const hapIn=ks=>groupsCache.filter(g=>ks.includes(g.k)&&g.mood==='feliz').reduce
 const spHappy=()=>new Set(groupsCache.filter(g=>g.mood==='feliz').map(g=>g.k)).size;
 const happyAll=()=>groupsCache.filter(g=>g.mood==='feliz').reduce((t,g)=>t+g.cnt,0);
 const reachEnc=S0=>{const P=S.paths||{};const seen=new Set();const q=Object.keys(P).filter(k=>{const [c,r]=k.split(',').map(Number);return edgePlot(c,r);});q.forEach(k=>seen.add(k));while(q.length){const k=q.pop();const [c,r]=k.split(',').map(Number);for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const n=key(c+a,r+b);if(P[n]&&!seen.has(n)){seen.add(n);q.push(n);}}}let n=0;for(const e of S.encs)if([...seen].some(k=>{const [c,r]=k.split(',').map(Number);return c>=e.c0-1&&c<=e.c0+e.w&&r>=e.r0-1&&r<=e.r0+e.h&&!((c===e.c0-1||c===e.c0+e.w)&&(r===e.r0-1||r===e.r0+e.h));}))n++;return n;};
-const FREE=({name:'Modo libre',tix:true,land:{mw:108,mh:78},outerPath:'piedra',W:60,H:42,money:3000,wx:'sol',tools:ALL,edit:true,fix:true,start:()=>{},goals:[],steps:[]});
+const FREE=({name:'Modo libre',tix:true,land:{mw:36,mh:26},outerPath:'piedra',W:20,H:14,money:3000,wx:'sol',tools:ALL,edit:true,fix:true,start:()=>{},goals:[],steps:[]});
 
 let S=null,L=null,LV=0;
 const fmt=n=>Math.floor(n).toLocaleString('es-AR');

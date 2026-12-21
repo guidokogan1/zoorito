@@ -12,30 +12,30 @@ const horse=(w,h,options={})=>assessWelfare({
 
 test('dos caballos necesitan 150 m² y lo cómodo es una vez y media',()=>{
  assert.equal(minAreaM2('caballo',2),150);
- assert.equal(horse(7,8).stages[1][0].target,225);
- assert.match(horse(7,8).stages[1][0].text,/224\/225 m²/);
+ assert.equal(horse(2,3).stages[1][0].target,225);
+ assert.match(horse(2,3).stages[1][0].text,/216\/225 m²/);
 });
 
 test('bienestar básico gana con 6 y un corral apenas por debajo de lo cómodo vale 7',()=>{
- assert.equal(horse(7,8,{comfort:false}).score,6);
- assert.equal(horse(7,8).score,7);
- assert.equal(horse(8,8).score,8);
- assert.equal(horse(7,8,{critical:[{txt:'Sin agua'}]}).score,4);
+ assert.equal(horse(2,3,{comfort:false}).score,6);
+ assert.equal(horse(2,3).score,7);
+ assert.equal(horse(3,3,{blocked:new Set(['1,1'])}).score,8);
+ assert.equal(horse(2,3,{critical:[{txt:'Sin agua'}]}).score,4);
 });
 
 test('el 9 y el 10 del caballo piden pista larga además de superficie',()=>{
- assert.equal(horse(8,8).score,8);
- assert.equal(horse(10,8).score,9);
- assert.ok(horse(10,8).next.some(goal=>/\/26 m$/.test(goal.text)));
- assert.equal(horse(12,12).score,9);
- assert.equal(horse(13,6).score,10);
+ assert.equal(horse(3,3).score,9);
+ assert.ok(horse(3,3).next.some(goal=>/\/24 m$/.test(goal.text)));
+ assert.equal(horse(2,4).score,9);
+ assert.equal(horse(4,4).score,10);
+ assert.equal(horse(5,2).score,10);
 });
 
 test('un obstáculo que corta los dos carriles impide galopar',()=>{
- const blocked=new Set(['10,0','10,1','10,2','10,3']);
- assert.equal(runwayOf({c0:0,r0:0,w:20,h:4},()=> 'pasto',(c,r)=>blocked.has(c+','+r)).value,10);
- assert.equal(horse(20,4).score,10);
- assert.equal(horse(20,4,{blocked}).score,9);
+ const blocked=new Set(['3,0','3,1']);
+ assert.equal(runwayOf({c0:0,r0:0,w:6,h:2},()=> 'pasto',(c,r)=>blocked.has(c+','+r)).value,3);
+ assert.equal(horse(6,2).score,10);
+ assert.equal(horse(6,2,{blocked}).score,9);
 });
 
 test('los hábitats ideales entran en el corral excepcional y no son triviales',()=>{

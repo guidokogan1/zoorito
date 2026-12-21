@@ -1,4 +1,3 @@
-import { TILE_M2 } from "./scale.js";
 
 const key = (c, r) => `${c},${r}`;
 
@@ -58,9 +57,9 @@ export function plotBounds(w, h, cells) {
   return { minC, minR, maxC, maxR };
 }
 
-export const LOT_SIDE = 12;
-export const LAND_PRICE_M2 = 20 / 9 / TILE_M2;
-export const LAND_RISE_M2 = 0.02 / 9 / TILE_M2;
+export const LOT_SIDE = 4;
+export const LAND_PRICE_M2 = 20 / 36;
+export const LAND_RISE_M2 = 0.02 / 36;
 
 export function lotPrice(m2, boughtM2 = 0) {
   const price = m2 * LAND_PRICE_M2 * (1 + LAND_RISE_M2 * (boughtM2 + m2 / 2));

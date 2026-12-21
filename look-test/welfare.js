@@ -30,10 +30,11 @@ const HABITAT={
 };
 const tilesUp=m2=>Math.ceil(m2/TILE_M2-1e-9)*TILE_M2;
 const metersUp=m=>Math.ceil(m/TILE_M-1e-9)*TILE_M;
+const metersNear=m=>Math.max(1,Math.round(m/TILE_M))*TILE_M;
 const TREES=[2,4];
 function targets(kind,good,best){
  if(kind==='trees')return TREES;
- if(kind==='run')return [metersUp(1.2*Math.sqrt(good)),metersUp(1.5*Math.sqrt(best))];
+ if(kind==='run')return [metersNear(1.2*Math.sqrt(good)),metersNear(1.5*Math.sqrt(best))];
  if(kind==='pool')return [tilesUp(.15*good),tilesUp(.2*best)];
  return [tilesUp(.5*good),tilesUp(.6*best)];
 }

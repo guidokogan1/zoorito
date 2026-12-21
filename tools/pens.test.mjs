@@ -118,7 +118,7 @@ test("una puerta no puede caer en la misma casilla que otra", () => {
 
 test("la segunda puerta solo se compra en corrales grandes y una sola vez", () => {
   assert.equal(SECOND_GATE_PRICE, 50);
-  const small = { c0: 0, r0: 0, w: 10, h: 10, gate: { side: "S", i: 4 } };
+  const small = { c0: 0, r0: 0, w: 4, h: 4, gate: { side: "S", i: 1 } };
   assert.equal(isLargePen(small), false);
   assert.equal(canAddGate(small), false);
   const large = { c0: 0, r0: 0, w: sideOfLarge, h: sideOfLarge, gate: { side: "S", i: 4 } };

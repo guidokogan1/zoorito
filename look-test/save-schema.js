@@ -1,8 +1,8 @@
-import { AUTHORED_SCALE, tilesFor, upscaleState } from "./scale.js";
+import { FINE_GRID, tilesFor, downscaleState } from "./scale.js";
 import { minAreaM2 } from "./animal-catalog.js";
 import { defaultGate, isValidGate } from "./pens.js";
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 export const LEGACY_SPACE_TILES = Object.freeze({
   caballo: 5, burro: 4, alpaca: 4, ciervo: 5, zorro: 4, real: 8, lobo: 6, vaca: 5, oveja: 3, cerdo: 3, cabra: 3,
@@ -72,9 +72,16 @@ function growPen(save, pen, target, bounds) {
   return grew;
 }
 
-function toRealScale(save, context) {
+function growToNeeds(save, context) {
   const legacyAreas = new Map((save.encs || []).map((e) => [e.id, e.w * e.h]));
-  const scaled = upscaleState(save, AUTHORED_SCALE);
+  const scaled = {
+    ...save,
+    encs: (save.encs || []).map((e) => ({ ...e })),
+    terr: { ...(save.terr || {}) },
+    paths: { ...(save.paths || {}) },
+    objs: [...(save.objs || [])],
+    deco: [...(save.deco || [])],
+  };
   const bounds = {
     W: Number.isFinite(scaled.W) ? scaled.W : context?.W ?? Infinity,
     H: Number.isFinite(scaled.H) ? scaled.H : context?.H ?? Infinity,
@@ -108,11 +115,19 @@ export function fitPlot(save, context) {
   return next;
 }
 
+function toGameGrid(save, context) {
+  const coarse = downscaleState(save, FINE_GRID);
+  const isPath = (c, r) => !!coarse.paths[c + "," + r];
+  for (const pen of coarse.encs) pen.gate = defaultGate(pen, isPath);
+  return { ...fitPlot(coarse, context), v: 5 };
+}
+
 const migrations = {
   0: (save) => ({ ...save, v: 1 }),
   1: (save) => ({ ...save, cleaners: save.cleaners ?? save.keepers ?? 0, v: 2 }),
-  2: toRealScale,
-  3: fitPlot,
+  2: (save, context) => ({ ...fitPlot(growToNeeds(save, context), context), v: 5 }),
+  3: toGameGrid,
+  4: toGameGrid,
 };
 
 export function migrateSave(save, context) {

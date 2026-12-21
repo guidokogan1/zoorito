@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { SAVE_VERSION, LEGACY_SPACE_TILES, migrateSave, stampSave, targetTiles } from "../look-test/save-schema.js";
-import { AUTHORED_SCALE, m2Of } from "../look-test/scale.js";
+import { FINE_GRID, m2Of } from "../look-test/scale.js";
 import { needM2 } from "../look-test/animal-catalog.js";
 import { isValidGate } from "../look-test/pens.js";
 
@@ -80,24 +80,70 @@ const realRatio = (save, pen) => {
   return m2Of(pen.w * pen.h) / needM2(counts);
 };
 
-test("la escala real agranda el mapa y cada corral por tres de lado", () => {
+test("una partida del mapa de 6 m queda en la misma grilla", () => {
   const migrated = migrateSave(legacyZoo());
   assert.equal(migrated.v, SAVE_VERSION);
-  assert.equal(migrated.W, 20 * AUTHORED_SCALE);
-  assert.equal(migrated.H, 14 * AUTHORED_SCALE);
+  assert.equal(migrated.W, 20);
+  assert.equal(migrated.H, 14);
   assert.deepEqual(
     { c0: migrated.encs[0].c0, r0: migrated.encs[0].r0, w: migrated.encs[0].w, h: migrated.encs[0].h },
-    { c0: 3, r0: 3, w: 12, h: 9 },
+    { c0: 1, r0: 1, w: 4, h: 3 },
   );
-  assert.equal(migrated.terr["3,3"], "pasto");
-  assert.equal(migrated.terr["5,5"], "pasto");
-  assert.equal(migrated.terr["3,6"], "agua");
-  assert.equal(migrated.paths["3,12"], "piedra");
-  assert.equal(migrated.paths["5,14"], "piedra");
-  assert.deepEqual(migrated.objs[0], { t: "agua", c: 7, r: 7, f: 1 });
-  assert.deepEqual(migrated.dung[0], { e: 1, x: 6, z: -9 });
-  assert.equal(migrated.landCells["-3,0"], true);
-  assert.equal(migrated.landCells["-1,2"], true);
+  assert.equal(migrated.terr["1,1"], "pasto");
+  assert.equal(migrated.terr["1,2"], "agua");
+  assert.equal(migrated.paths["1,4"], "piedra");
+  assert.deepEqual(migrated.objs[0], { t: "agua", c: 2, r: 2, f: 1 });
+  assert.deepEqual(migrated.dung[0], { e: 1, x: 2, z: -3 });
+  assert.equal(migrated.landCells["-1,0"], true);
+});
+
+const fineZoo = () => ({
+  v: 4,
+  lv: "free",
+  W: 60,
+  H: 42,
+  money: 900,
+  bought: 9,
+  encs: [{ id: 1, c0: 3, r0: 3, w: 12, h: 9, gate: { side: "S", i: 4 }, gate2: { side: "N", i: 2 } }],
+  terr: { "3,3": "pasto", "4,3": "pasto", "5,3": "pasto", "3,4": "pasto", "4,4": "agua" },
+  paths: { "3,12": "piedra", "4,12": "piedra", "5,13": "piedra", "8,13": "piedra" },
+  objs: [
+    { t: "agua", c: 7, r: 7, f: 1 },
+    { t: "comida", c: 8, r: 8 },
+  ],
+  deco: [
+    { t: "arbol", c: 30, r: 30 },
+    { t: "arbol", c: 31, r: 31 },
+  ],
+  anims: [{ id: 3, sp: "caballo", enc: 1 }],
+  dung: [{ e: 1, x: 6, z: -9 }],
+  landCells: { "-3,0": true, "-2,0": true, "-1,1": true },
+});
+
+test("una partida de la escala de 2 m vuelve a la grilla de 6 m", () => {
+  const migrated = migrateSave(fineZoo());
+  assert.equal(migrated.v, SAVE_VERSION);
+  assert.equal(migrated.W, 60 / FINE_GRID);
+  assert.equal(migrated.H, 42 / FINE_GRID);
+  assert.equal(migrated.bought, 1);
+  const pen = migrated.encs[0];
+  assert.deepEqual({ c0: pen.c0, r0: pen.r0, w: pen.w, h: pen.h }, { c0: 1, r0: 1, w: 4, h: 3 });
+  assert.ok(isValidGate(pen, pen.gate));
+  assert.equal(pen.gate2, undefined);
+  assert.equal(migrated.terr["1,1"], "pasto");
+  assert.equal(migrated.paths["1,4"], "piedra");
+  assert.equal(migrated.paths["2,4"], "piedra");
+  assert.equal(migrated.deco.length, 1);
+  assert.deepEqual(migrated.dung[0], { e: 1, x: 2, z: -3 });
+  assert.equal(migrated.landCells["-1,0"], true);
+});
+
+test("dos objetos que caen en la misma celda quedan separados dentro del corral", () => {
+  const migrated = migrateSave(fineZoo());
+  const [pen] = migrated.encs;
+  const cells = migrated.objs.map((o) => o.c + "," + o.r);
+  assert.equal(new Set(cells).size, migrated.objs.length);
+  for (const o of migrated.objs) assert.ok(o.c >= pen.c0 && o.c < pen.c0 + pen.w && o.r >= pen.r0 && o.r < pen.r0 + pen.h);
 });
 
 test("cada corral queda con una puerta válida", () => {
@@ -116,26 +162,26 @@ test("los animales quedan al menos tan cómodos como antes", () => {
   }
 });
 
-test("el corral del oso crece en el lugar libre y copia el piso del borde", () => {
+test("el corral del oso crece en el lugar libre hasta lo que necesita", () => {
   const migrated = migrateSave(legacyZoo());
   const bear = migrated.encs[1];
-  assert.ok(bear.w * bear.h > 81);
+  assert.ok(bear.w * bear.h > 9);
   assert.ok(targetTiles({ oso: 1 }, 9) <= bear.w * bear.h);
 });
 
 test("un corral sin lugar para crecer se queda como está", () => {
   const save = { v: 2, lv: 3, encs: [{ id: 1, c0: 0, r0: 0, w: 3, h: 3 }], anims: [{ id: 2, sp: "oso", enc: 1 }] };
-  const migrated = migrateSave(save, { W: 9, H: 9 });
-  assert.deepEqual([migrated.encs[0].w, migrated.encs[0].h], [9, 9]);
+  const migrated = migrateSave(save, { W: 3, H: 3 });
+  assert.deepEqual([migrated.encs[0].w, migrated.encs[0].h], [3, 3]);
   assert.ok(isValidGate(migrated.encs[0], migrated.encs[0].gate));
 });
 
 test("una partida nueva ya está en escala real y no se toca", () => {
-  const fresh = { v: SAVE_VERSION, encs: [{ id: 1, c0: 0, r0: 0, w: 12, h: 9 }] };
+  const fresh = { v: SAVE_VERSION, encs: [{ id: 1, c0: 0, r0: 0, w: 4, h: 3 }] };
   assert.deepEqual(migrateSave(fresh), fresh);
 });
 
-test("una partida de nivel guardada con el mapa viejo agranda el terreno hasta lo que tiene", () => {
+test("una partida de nivel en escala de 2 m agranda el terreno hasta lo que tiene", () => {
   const save = {
     v: 3,
     lv: 4,
@@ -147,21 +193,24 @@ test("una partida de nivel guardada con el mapa viejo agranda el terreno hasta l
     anims: [],
     terr: {},
   };
-  const migrated = migrateSave(save, { W: 26, H: 18 });
+  const migrated = migrateSave(save, { W: 10, H: 8 });
   assert.equal(migrated.v, SAVE_VERSION);
-  assert.equal(migrated.W, 34);
-  assert.equal(migrated.H, 27);
-  assert.deepEqual(migrated.encs, save.encs);
+  assert.equal(migrated.W, 12);
+  assert.equal(migrated.H, 9);
+  assert.deepEqual(
+    { c0: migrated.encs[0].c0, r0: migrated.encs[0].r0, w: migrated.encs[0].w, h: migrated.encs[0].h },
+    { c0: 7, r0: 2, w: 4, h: 3 },
+  );
 });
 
 test("una partida que entra en el nivel nuevo no cambia de terreno", () => {
-  const migrated = migrateSave({ v: 3, lv: 1, encs: [{ id: 1, c0: 2, r0: 2, w: 10, h: 8 }], anims: [], terr: {} }, { W: 22, H: 16 });
+  const migrated = migrateSave({ v: 3, lv: 1, encs: [{ id: 1, c0: 3, r0: 3, w: 9, h: 9 }], anims: [], terr: {} }, { W: 10, H: 8 });
   assert.equal(migrated.W, undefined);
   assert.equal(migrated.H, undefined);
 });
 
 test("una partida actual conserva la segunda puerta tal cual, sin cambiar de versión", () => {
-  const pen = { id: 7, c0: 0, r0: 0, w: 16, h: 16, gate: { side: "S", i: 7 }, gate2: { side: "N", i: 3 } };
+  const pen = { id: 7, c0: 0, r0: 0, w: 6, h: 6, gate: { side: "S", i: 2 }, gate2: { side: "N", i: 3 } };
   const loaded = migrateSave({ v: SAVE_VERSION, lv: "free", encs: [pen] });
   assert.equal(loaded.v, SAVE_VERSION);
   assert.deepEqual(loaded.encs[0].gate, pen.gate);
