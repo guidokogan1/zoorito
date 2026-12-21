@@ -40,7 +40,7 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 **R4. Dos fuentes y siete tamaños.**
 - **Fuentes:** Lilita One para títulos, números y botones; Nunito para el texto.
 - **Por qué:** "muchas tipografías, muchos tamaños". Hoy hay 59 tamaños.
-- **Estado:** Guido (el problema) y propuesta (la escala).
+- **Estado:** Guido, 21/12. Eligió "Sí, esas dos y 7 tamaños".
 - **Chequeo:** `ds-check` falla con un tamaño fuera de la escala.
 
 **R5. Un texto que es una línea nunca se parte en dos.**
@@ -54,7 +54,7 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 **R6. Sólo ícono únicamente para lo universal; todo lo demás va con ícono y texto.**
 - **Qué es lo universal:** pausa, velocidad, cerrar, ajustes, volver y deshacer.
 - **Por qué:** "hay algunos botones que sí tienen que ser texto". Las pestañas del mapa sin texto no se entienden.
-- **Estado:** Guido (el principio) y propuesta (la lista).
+- **Estado:** Guido, 21/12. Eligió "Sólo los universales": pausa, velocidad, cerrar, ajustes, volver, deshacer y el "..." de Más. Todo lo demás lleva texto, incluidas las pestañas del mapa y la barra de construir.
 - **Chequeo:** `ds-check` exige texto visible en todo botón fuera de esa lista.
 
 **R7. Un solo botón cerrar: rojo, redondo, en la esquina de la ventana.**
@@ -86,6 +86,23 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Por qué:** "en el mapa no es claro qué es cada cosa".
 - **Estado:** Guido.
 - **Chequeo:** una persona que no lo vio nunca dice qué hace cada pieza mirando la captura.
+
+## Arte
+
+**R12. El arte que no sale de CSS, SVG o nuestros sprites 3D viene de packs CC0.**
+- **Por qué:** Claude no genera imágenes, y dibujar personajes en SVG a mano queda flojo.
+- **Estado:** Guido, 21/12. Eligió "Buscar packs CC0".
+- **Qué entra:** un pack entra sólo si combina con el 3D del juego.
+- **Chequeo:**
+  - captura del pack al lado del juego antes de usarlo;
+  - la licencia se guarda junto a los archivos.
+
+## Proceso
+
+**R13. No hay parches visuales sueltos: todo arreglo de UI pasa por el componente de la galería.**
+- **Por qué:** un parche es otra capa encima de capa, que es lo que rompió la v18.
+- **Estado:** Guido, 21/12. Eligió "Esperar a las fases".
+- **Chequeo:** el commit de un arreglo de UI toca un componente o un token, no una pantalla suelta.
 
 ## Decisiones ya tomadas antes del handbook
 
