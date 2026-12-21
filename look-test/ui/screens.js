@@ -26,7 +26,7 @@ export const screens = {
   inicio: ["Progreso", "Inicio del nivel", ".zu-dialog .goals"],
   tutorial: ["Progreso", "Primer corral", "#coach"],
   vacio: ["Progreso", "Corral vacío", "#sheet.open"],
-  metas: ["Progreso", "Objetivos", ".gstars"],
+  metas: ["Progreso", "Objetivos", ".zu-goals"],
   reinicio: ["Progreso", "Reiniciar", "#confirmAction"],
   victoria: ["Progreso", "Victoria", ".bigstars"],
   derrota: ["Progreso", "Derrota", ".zu-dialog[data-tone=\"warn\"]"],

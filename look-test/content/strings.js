@@ -130,6 +130,22 @@ export const strings = {
       "Terminó el día " + day + ": entraron " + earned + " y gastaste " + spent + ". " +
       (sad ? (sad === 1 ? "Un animal no está bien." : sad + " animales no están bien.") : ahead ? "Buen día." : "Gastaste más de lo que entró."),
   },
+  goals: {
+    summary: (count, total) => (count >= 2 ? "Nivel superado · " : "Con 2 estrellas pasás · ") + count + " de " + total,
+    restart: "Reiniciar",
+    progress: (value, max) => value + " de " + max,
+    spent: (spent) => "Llevás gastado " + spent,
+    over: (spent) => "Te pasaste: llevás " + spent,
+  },
+  fail: {
+    title: "Te quedaste sin plata",
+    out: "Gastabas",
+    in: "Entraban",
+    perSecond: "por segundo",
+    keepers: (salary) => "Cada cuidador cobra " + salary + " por segundo. Contratalo cuando tus animales ya ganen más que eso.",
+    happyFirst: "Juntá animales felices antes de sumar gastos.",
+    coach: "Te quedaste sin plata.",
+  },
   win: {
     title: "¡Superado!",
     next: "Siguiente nivel",

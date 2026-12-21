@@ -6,6 +6,7 @@ import { Dialog } from "./dialog.js";
 export { Dialog, DialogSection, DialogStat, DialogList } from "./dialog.js";
 export { Badge, Meter, Banner, Chip, paintMeters } from "./primitives.js";
 import { Banner } from "./primitives.js";
+import { Progress } from "./kit/index.js";
 import { strings } from "../content/strings.js";
 const text = (value) =>
   String(value)
@@ -217,11 +218,19 @@ const GOAL_ICON = [
 ];
 const goalIcon = (label) => (GOAL_ICON.find(([re]) => re.test(label)) || [null, "star"])[1];
 const goalSplit = (label) => {
-  const match = String(label).match(/^(\D*?)([\d.,]+\s?h?)\s+(.*)$/);
+  const match = String(label).match(/^(\D*?)([\d.,]+\s?h?)(?:\s+(.*))?$/);
   if (!match) return { big: "", small: label };
+  if (/gastá hasta/i.test(match[1]) && !match[3]) return { big: match[2], small: "de gasto, como máximo" };
   const lead = /hasta|menos|más de/i.test(match[1]) ? match[1].trim() + " · " : "";
-  return { big: match[2], small: lead + match[3] };
+  return { big: match[2], small: lead + (match[3] || "") };
 };
+function goalRow({ label, done = false, progress = null }, i, { intro = false } = {}) {
+  const { big, small } = goalSplit(label);
+  const state = intro ? (i ? "extra" : "main") : done ? "done" : progress?.lost ? "lost" : "open";
+  const bar = intro || done || !progress ? "" : progress.budget ? `<span class="zu-goal-note zu-num">${text(progress.text)}</span>` : Progress({ value: progress.value, max: progress.max, label, text: progress.text });
+  const starLabel = intro ? (i ? "Estrella extra" : "Objetivo del nivel") : done ? "Estrella ganada" : "Estrella pendiente";
+  return `<li class="${state}"><span class="gi" data-i="${goalIcon(label)}">${svgI(goalIcon(label), 30)}</span><span class="gt">${big ? `<b>${text(big)}</b>` : ""}<small>${text(big ? small : label)}</small>${bar}</span><span class="gs" aria-label="${starLabel}">${starSvg(intro ? !i : done, 26)}</span></li>`;
+}
 const introButton = (id, props) => {
   const button = Button(props);
   button.id = id;
@@ -246,12 +255,7 @@ export function LevelIntro({ free = false, title, level, hard, detail, goals = [
       tools.map(({ icon, label }) => `<span>${svgI(icon, 20)}${text(label)}</span>`).join("") +
       "</div>"
     : "";
-  const rows = goals
-    .map(({ label }, i) => {
-      const { big, small } = goalSplit(label);
-      return `<li class="${i ? "extra" : "main"}"><span class="gi" data-i="${goalIcon(label)}">${svgI(goalIcon(label), 30)}</span><span class="gt">${big ? `<b>${text(big)}</b>` : ""}<small>${text(big ? small : label)}</small></span><span class="gs" aria-label="${i ? "Estrella extra" : "Objetivo del nivel"}">${starSvg(!i, 26)}</span></li>`;
-    })
-    .join("");
+  const rows = goals.map((goal, i) => goalRow(goal, i, { intro: true })).join("");
   return `<div class="zu-dialog zu-intro" data-tone="${hard ? "warn" : "calm"}" data-size="m" data-step="1">
 <div class="zu-intro-stage"><i class="cloud c1"></i><i class="cloud c2"></i><div class="zu-cast">${actors}</div><span class="zu-intro-badge">${hard ? svgI("corona", 20) : ""}Nivel ${text(level)}</span></div>
 <section class="zu-intro-step s1">${hard ? `<small class="zu-intro-kicker">${text(hardLabel(hard))}</small>` : ""}<h2>${text(title)}</h2><p>${text(detail)}</p>
@@ -260,24 +264,17 @@ export function LevelIntro({ free = false, title, level, hard, detail, goals = [
 <footer>${pips(2)}${introButton("mBack1", { label: "Volver", icon: "back", iconOnly: true })}${introButton("mGo", { label: "Jugar", icon: "jugar", tone: "primary" })}</footer></section>
 </div>`;
 }
-function results(goals) {
-  const count = goals.filter((g) => g.done).length;
-  return `<div class="gstars" role="img" aria-label="${count} de ${goals.length} estrellas">${goals.map(({ done }) => starSvg(done, 40)).join("")}</div>`;
-}
 export function LevelGoals({ goals, ...level }) {
-  const rows = goals
-    .map(
-      ({ label, done, progress = "" }) =>
-        `<li class="${done ? "done" : ""}">${starSvg(done, 22)}<span>${text(label)}</span>${done ? '<em class="ok" aria-label="Hecho">' + svgI("check", 18) + "</em>" : progress !== "" ? "<em>" + text(progress) + "</em>" : ""}</li>`,
-    )
-    .join("");
+  const count = goals.filter((g) => g.done).length;
   return Dialog({
     kicker: levelKicker(level),
     title: level.title,
-    body: results(goals) + `<ol class="gl">${rows}</ol>`,
+    body:
+      `<p class="zu-goals-sum">${text(strings.goals.summary(count, goals.length))}</p>` +
+      `<ul class="zu-intro-goals zu-goals">${goals.map((goal, i) => goalRow(goal, i)).join("")}</ul>`,
     actions: [
-      { id: "mRe", label: "Reiniciar nivel", icon: "reini", iconOnly: true, tone: "ghost" },
-      { id: "mOk2", label: "Seguir jugando", tone: "primary" },
+      { id: "mRe", label: strings.goals.restart, icon: "reini", tone: "ghost" },
+      { id: "mOk2", label: strings.win.keepPlaying, tone: "primary" },
     ],
   });
 }
@@ -307,15 +304,18 @@ export function LevelWin({ title, level, goals, next = true, gated = null, missi
     actions: winActions({ next, gated, missing }),
   });
 }
-export function LevelFail({ detail, level, title }) {
+export function LevelFail({ level, title, out, income, tip }) {
+  const flow = (kind, label, amount) => `<div data-kind="${kind}"><small>${text(label)}</small><b class="zu-num">${text(amount)}</b><span>${text(strings.fail.perSecond)}</span></div>`;
   return Dialog({
     tone: "warn",
     kicker: `Nivel ${level} · ${title}`,
-    title: "Te quedaste sin plata",
-    body: `<p>${text(detail)}</p>`,
+    title: strings.fail.title,
+    body:
+      `<div class="zu-fail-flow">${flow("out", strings.fail.out, out)}${flow("in", strings.fail.in, income)}</div>` +
+      `<p class="zu-fail-tip">${svgI("info", 22)}<span>${text(tip)}</span></p>`,
     actions: [
-      { id: "fMap", label: "Ver el mapa", tone: "ghost" },
-      { id: "fRe", label: "Reiniciar nivel", tone: "primary" },
+      { id: "fMap", label: strings.win.map, tone: "ghost" },
+      { id: "fRe", label: strings.win.retry, icon: "reini", tone: "primary" },
     ],
   });
 }

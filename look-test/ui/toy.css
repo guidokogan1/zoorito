@@ -577,3 +577,133 @@
   color: var(--toy-orange-ink);
   font-weight: 800;
 }
+
+
+.zu-win-miss {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-m);
+  background: var(--toy-cream-2);
+  color: var(--toy-ink-2);
+  text-align: left;
+}
+
+.zu-win-miss>svg {
+  flex: none;
+  color: var(--toy-gold-ink);
+}
+
+.zu-win-miss[data-kind=budget]>svg {
+  color: var(--toy-orange-ink);
+}
+
+.zu-win-miss>span {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.zu-win-miss b {
+  color: var(--toy-ink);
+  font: var(--font-title-s);
+}
+
+.zu-fail-flow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: var(--space-1) 0 var(--space-4);
+}
+
+.zu-fail-flow>div {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+}
+
+.zu-fail-flow>div+div {
+  border-left: var(--toy-2) solid var(--toy-cream-3);
+}
+
+.zu-fail-flow small {
+  color: var(--toy-ink-2);
+  font: var(--font-body-m);
+}
+
+.zu-fail-flow b {
+  font: var(--font-title-l);
+}
+
+.zu-fail-flow [data-kind=out] b {
+  color: var(--toy-red);
+}
+
+.zu-fail-flow [data-kind=in] b {
+  color: var(--toy-green);
+}
+
+.zu-fail-flow span {
+  color: var(--toy-ink-3);
+  font-size: var(--text-s);
+}
+
+.zu-fail-tip {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-m);
+  background: var(--toy-cream-2);
+  color: var(--toy-ink-2);
+  text-align: left;
+}
+
+.zu-fail-tip>svg {
+  flex: none;
+  color: var(--toy-blue);
+}
+
+.zu-goals-sum {
+  margin: 0 0 var(--space-2);
+  color: var(--toy-ink-2);
+  font: var(--font-body-m);
+}
+
+.zu-goals .gt {
+  flex: 1;
+}
+
+.zu-goals .zk-progress {
+  margin-top: var(--space-2);
+}
+
+.zu-goals .zk-progress-text {
+  color: var(--toy-ink-2);
+  font-size: var(--text-s);
+}
+
+.zu-goals .zu-goal-note {
+  margin-top: var(--space-1);
+  color: var(--toy-ink-2);
+  font: var(--font-body-m);
+}
+
+.zu-goals li.done {
+  box-shadow: 0 var(--space-1) 0 var(--toy-cream-lip),inset 0 0 0 var(--toy-2) var(--toy-gold);
+}
+
+.zu-goals li.done .gs {
+  color: var(--toy-gold);
+}
+
+.zu-goals li.lost .gi {
+  background: var(--toy-cream-3);
+  color: var(--toy-ink-3);
+}
+
+.zu-goals li.lost .zu-goal-note {
+  color: var(--toy-red-lip);
+}

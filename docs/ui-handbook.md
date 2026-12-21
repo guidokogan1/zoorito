@@ -320,3 +320,14 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Los botones siguen al caso.** Si la estrella todavía sale, el principal es **Seguir jugando** y al lado **Siguiente nivel**. Si se perdió por presupuesto, **Reintentar** con texto (ya no un ícono solo) y **Siguiente nivel** como principal. Con las tres, el título pasa a "¡Las tres estrellas!" y reintentar vuelve a ser un ícono.
 - **Si seguís y la conseguís, la ventana vuelve** con las tres estrellas. La ayuda de abajo dice "Por la tercera estrella, …" en vez de "Para ganar".
 - **Chequeo:** a 1440 y 390, nivel 1 (presupuesto perdido), nivel 4 (estrella abierta) y tres estrellas. La prueba de humo arma las tres variantes en el navegador y compara título, caja y botones. Capturas `victoria-*` en `docs/ui-fase4/`.
+
+## Cómo se aplica (fase 4.4, intro, metas y perder, 21/12)
+
+- **Metas con el mismo lenguaje que la intro.** La ventana de Objetivos usaba estrellas negras, un tilde verde chico y "10/600" suelto; la intro, filas con ícono de color y número grande. Ahora las dos usan la misma fila (`goalRow` en `ui/game.js`): ícono, número grande, qué es, y la estrella. En Objetivos, la meta lograda lleva borde y estrella dorados; la pendiente, una barra de avance ("10 de 600"); la de presupuesto, una línea "Llevás gastado 120" y, si te pasaste, "Te pasaste: llevás 1.200" en rojo con el ícono apagado. Arriba, "Con 2 estrellas pasás · 1 de 3". Reiniciar va con texto.
+- **El presupuesto tiene su número grande:** "900 · de gasto, como máximo", igual que las otras metas.
+- **La intro muestra primero al animal nuevo del nivel.** En "Tu propio corral" salía un caballo adelante y el cerdo atrás.
+- **Perder cuenta la cuenta.** "Gastabas $3 / Entraban $1 por segundo" en dos columnas, rojo y verde, y abajo un consejo en una caja crema. Botones: "Ver el mapa" y "Reintentar" con ícono, el mismo texto que en la victoria.
+- **La ayuda de abajo ya no manda a un botón que no existe.** Decía "Tocá Reiniciar arriba" y en la compu no hay Reiniciar arriba. Ahora dice "Te quedaste sin plata." con un botón Reintentar ahí mismo.
+- **Se borró:** las reglas `.gl` y `.gstars` y la función de resultados vieja. Las reglas nuevas van en `ui/toy.css`: en `game.css` (capa `legacy`) perdían contra las de la intro aunque fueran más específicas.
+- **No se tocó:** el balance del día (sigue siendo un aviso de una línea) y las pistas (ya rehechas en la fase 2). La plata y los visitantes contando en la victoria quedan para después.
+- **Chequeo:** a 1440 y 390, nivel 5: intro, metas con una lograda, y derrota. La prueba de humo arma Objetivos y Perder en el navegador y compara filas y botones. Capturas `intro-*`, `metas-*` y `perder-*` en `docs/ui-fase4/`.

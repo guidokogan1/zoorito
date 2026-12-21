@@ -224,6 +224,28 @@ async function main() {
       { title: "¡Superado!", miss: "budget", actions: ["mRe:secondary:Reintentar", "mNext:primary:Siguiente nivel"] },
     ]);
     console.log("OK — victoria: tres estrellas, estrella que todavía sale y presupuesto perdido");
+    const others = await page.evaluate(async () => {
+      const { LevelGoals, LevelFail } = await import("./ui/game.js");
+      const box = document.createElement("div");
+      box.innerHTML = LevelGoals({
+        title: "Uno",
+        level: 5,
+        goals: [
+          { label: "3 cerdos felices", done: true, progress: null },
+          { label: "Gastá hasta 900", done: false, progress: { budget: true, lost: true, text: "Te pasaste: llevás 1.200" } },
+          { label: "Juntá 600 de recaudación", done: false, progress: { value: 10, max: 600, text: "10 de 600" } },
+        ],
+      });
+      const goals = [...box.querySelectorAll(".zu-goals li")].map((li) => li.className + ":" + (li.querySelector("b")?.textContent || "") + ":" + !!li.querySelector("progress"));
+      box.innerHTML = LevelFail({ title: "Uno", level: 5, out: "$3", income: "$1", tip: "Juntá animales felices." });
+      const fail = [...box.querySelectorAll(".zu-fail-flow b")].map((b) => b.textContent).concat([...box.querySelectorAll(".zu-dialog-actions button")].map((b) => b.id));
+      return { goals, fail };
+    });
+    assert.deepEqual(others, {
+      goals: ["done:3:false", "lost:900:false", "open:600:true"],
+      fail: ["$3", "$1", "fMap", "fRe"],
+    });
+    console.log("OK — metas con avance y derrota con lo que entraba y salía");
   } finally {
     await browser.close();
   }

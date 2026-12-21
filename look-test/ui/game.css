@@ -475,15 +475,6 @@ button.ghost{background:transparent;border:1px solid var(--ln2);color:var(--tx2)
 button.ghost.warn{color:var(--bad);border-color:var(--red-384-a50)}
 .df{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px 16px;position:sticky;bottom:0;background:var(--bgs);border-top:1px solid var(--ln)}
 .df .ghost{margin-right:auto}
-.gstars{display:flex;justify-content:center;gap:10px;padding:18px 20px 6px}
-.gstars svg:nth-child(2){transform:translateY(-8px)}
-.gl{list-style:none;margin:0;padding:6px 20px 14px}
-.gl li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln)}
-.gl li:last-child{border-bottom:0}
-.gl li span{flex:1;min-width:0}
-.gl li em{flex:none;font-style:normal;font-size:.86em;font-weight:600;color:var(--tx2);font-variant-numeric:tabular-nums}
-.gl li em.ok{color:var(--good)}
-.gl li.done span{color:var(--tx2)}
 .hero.inc{gap:16px}
 .hero.inc .hv{flex:none}
 .hero.inc .spark{flex:1;min-width:0;height:48px;width:auto}
@@ -624,8 +615,3 @@ body.modal-on #needs,body.photoing #needs,body.loading #needs{display:none}
 .zslot{display:flex;justify-content:space-between;text-align:left;align-items:center;width:100%;padding:12px 14px;background:var(--bg2);border:1px solid var(--ln2);color:var(--tx)}
 .zslot span{display:grid;gap:3px}.zslot small{color:var(--tx2)}.zslot em{font-style:normal;color:var(--acc)}
 .znew{display:grid;gap:6px;font-size:.9em;font-weight:700}.znew input{width:100%;padding:11px;border:1px solid var(--ln2);border-radius:8px;background:var(--bg2);color:var(--tx);font:inherit}
-.zu-win-miss{display:flex;gap:var(--space-3);align-items:flex-start;margin:var(--space-3) 0 0;padding:var(--space-3) var(--space-4);border-radius:var(--radius-m);background:var(--toy-cream-2);color:var(--toy-ink-2);text-align:left}
-.zu-win-miss>svg{flex:none;color:var(--toy-gold-ink)}
-.zu-win-miss[data-kind=budget]>svg{color:var(--toy-orange-ink)}
-.zu-win-miss>span{display:grid;gap:var(--space-1)}
-.zu-win-miss b{color:var(--toy-ink);font:var(--font-title-s)}
