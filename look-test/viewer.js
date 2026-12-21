@@ -1,6 +1,7 @@
 import {SpeciesChip} from "./ui/assets.js";
 import * as THREE from "three";
 import { speciesCard } from "./species-card.js";
+import { SP } from "./animal-catalog.js";
 import { loadCoats } from "./coats.js";
 import { rigs, preload, rigged } from "./imported.js?v=lab-activity-1";
 import { activities } from "./activities.js";
@@ -237,6 +238,7 @@ $("out").onclick = () => adjust(1 / 1.2);
 $("reset").onclick = () => select(id);
 const speciesDialog = $("speciesDialog");
 $("openCard").onclick = () => {
+  $("cardHeading").textContent = SP[id]?.name || "Ficha de especie";
   $("cardBody").innerHTML = speciesCard(id);
   speciesDialog.showModal();
   speciesDialog.scrollTop = 0;

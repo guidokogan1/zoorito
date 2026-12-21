@@ -32,14 +32,3 @@ export const GUIDE = {
   panda: {food:'Casi exclusivamente bambú.',habitat:'Bosques de montaña con bambú.',home:'Montañas del centro de China.',zones:['as'],fact:'Tiene un hueso de la muñeca que funciona como un falso pulgar.'},
 };
 
-const land = {
-  na:'M26 27 38 14 61 18 77 28 68 41 62 49 50 51 45 62 35 58 30 45 20 39Z',
-  sa:'M55 62 74 59 81 76 76 95 70 111 65 133 55 121 50 99 44 82Z',
-  eu:'M145 30 158 25 174 29 177 41 164 47 149 43Z',
-  af:'M145 51 169 48 183 66 175 89 162 112 151 103 144 78 138 63Z',
-  as:'M176 23 203 14 248 19 279 34 271 50 251 57 239 74 218 68 203 53 183 50 174 40Z',
-  oc:'M248 99 271 95 287 106 281 119 263 123 249 114Z',
-};
-export const worldMap = zones => '<svg viewBox="0 0 310 145" role="img" aria-label="Mapa esquemático de regiones" class="guide-map"><rect width="310" height="145" rx="12" fill="#dceae4"/><path d="M0 72h310M0 36h310M0 108h310M77 0v145M155 0v145M232 0v145" stroke="#b8d2cb" stroke-width=".7"/>'+
-  Object.entries(land).map(([k,d])=>'<path d="'+d+'" fill="'+(zones.includes(k)?'#e5a957':'#93b8a3')+'" stroke="#f6f3e9" stroke-width="2" stroke-linejoin="round"/>').join('')+
-  '<text x="10" y="138" fill="#3b5c54" font-size="10" font-family="sans-serif">REGIONES ORIENTATIVAS</text></svg>';

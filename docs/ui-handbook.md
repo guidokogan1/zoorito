@@ -300,3 +300,15 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Se borró:** los indicadores, las barras del piso, las filas de cuidado, los grupos con acciones y las reglas viejas `.sheet`, `.panel`, `.gauges`, `.grp`, `.terrbar`, `.legend`, `.counts`, `.quick`, `.ctx` (unas 220 líneas). La galería suma "Ficha del corral" en Pantallas, con felices, mixto, editando y celu.
 - **Chequeo:** a 1440 y 390, cuatro corrales de la demo, el modo edición y la ficha de la especie abierta desde el retrato. Capturas `corral-*` en `docs/ui-fase4/`.
 
+
+## Cómo se aplica (fase 4.3b, ficha de la especie, 21/12)
+
+- **El título es el animal.** Guido, 21/12: *"está muy hecho con IA [...] tiene que ser mucho más visual, mucho más interesante. El mapa también [...] es horrible"*. El modal se llama "Jirafa", no "Guía de especie, jirafa". Abierta desde un corral, arriba dice cómo está en ese corral y qué le falta; abierta desde la guía, un botón fantasma vuelve a todas las especies.
+- **Arriba, el animal en su ambiente:** el sprite grande sobre una sombra de piso, en una caja del color de su hábitat (lima para granja y bambú, verde para bosque y selva, arena para sabana y desierto, celeste para río). Al lado, el hábitat en una frase y tres datos con ícono: dónde vive, con quién, qué come.
+- **El dato curioso es la pieza destacada:** "¿Sabías?" en naranja, la frase en la tipografía de títulos, en una tarjeta crema con borde.
+- **Lo que pide y lo que no se mezcla** van en una línea cada uno: la carita con lo que quiere, y en rojo con quién no puede compartir corral.
+- **Mapa del mundo de verdad:** costas de Natural Earth (dominio público), tomadas del paquete `world-atlas` 2.0.2 (licencia ISC, Mike Bostock), proyectadas con Natural Earth 1 y simplificadas a unos 15 KB en `content/world-land.js`. Cada polígono va al continente de su centro, así la Guayana Francesa es Sudamérica y no Europa. El continente donde vive se pinta del color de su hábitat y lleva un solo pin con el animal. Marca regiones amplias, y una nota lo dice.
+- **Cómo hacerlo feliz, en cinco escalones** (6 a 10), con lo que pide cada uno. Abierta desde un corral, los escalones logrados se tildan en verde y el próximo lleva un aro dorado: es la respuesta a "¿qué le falta?".
+- **El espacio en tres paradas** (mínimo, cómodo, excepcional) en m², con la fuente al pie.
+- **Se borró:** el mapa de cajas, `worldMap` y las filas de datos con etiqueta y valor. El laboratorio (`gen.html`) usa la misma ficha, con el nombre del animal como título.
+- **Chequeo:** a 1440 y 390, desde un corral y desde la guía, león (dos continentes), caballo (granja) y el laboratorio. Capturas `especie-*` en `docs/ui-fase4/`. Tests en `tools/species-card.test.mjs`: las 22 especies tienen ficha completa, el mapa prende sólo sus zonas con un pin, y la escalera marca lo logrado según el puntaje.

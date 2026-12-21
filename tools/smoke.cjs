@@ -53,9 +53,9 @@ async function main() {
       await click("#eat");
       await page.locator("#openCard").tap();
       const card = page.locator("#speciesDialog");
-      assert.equal(await card.locator("h3").textContent(), await page.locator("#animal").textContent());
-      assert.ok(await card.locator(".guide-map").isVisible());
-      assert.match(await card.innerText(), /10\/10/);
+      assert.equal(await card.locator("#cardHeading").textContent(), await page.locator("#animal").textContent());
+      assert.ok(await card.locator(".sp-map").isVisible());
+      assert.match(await card.innerText(), /Excepcional/);
       await page.keyboard.press("ArrowRight");
       await page.keyboard.press("Escape");
       assert.ok(!(await card.isVisible()));

@@ -399,11 +399,10 @@ main.meadow {
   background: var(--forest);
 }
 .card-bar h2 { font-size: 18px; margin: 0; }
-@media (max-width: 600px) {
-  #speciesDialog .guide-facts { grid-template-columns: 1fr; }
-  #speciesDialog .guide-hero { gap: 8px; padding: 12px; }
-  #speciesDialog .guide-hero img { width: 88px; height: 88px; }
-  #speciesDialog .guide-hero h3 { font-size: 1.45em; }
+#cardBody {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--toy-cream);
 }
 
 #activityCaption {
