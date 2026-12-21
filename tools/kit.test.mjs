@@ -120,3 +120,20 @@ test("Toast y Coach escapan el texto", () => {
   assert.match(coach, /Saltar guía/);
   assert.doesNotMatch(Coach({ text: "x", skip: false }), /Saltar/);
 });
+
+test("TopBar trae los ids que el juego actualiza y deja visitantes y belleza afuera", async () => {
+  const { TopBar } = await import("../look-test/ui/screen/top-bar.js");
+  const html = TopBar();
+  for (const id of ["hudTop", "masB", "bellN", "goal", "qtab", "qh", "qs", "qt", "qp", "zooB", "money", "inc", "hapB", "hap", "hapFace", "day", "clk", "speedSeg"])
+    assert.ok(html.includes('id="' + id + '"'), id);
+  assert.ok(!/id="(vis|bel|visB|belB|menuB|reB|bellB)"/.test(html));
+  assert.ok(!/ title=| style=/.test(html));
+});
+
+test("La cara de felicidad sigue la proporción de animales felices", async () => {
+  const { moodFor } = await import("../look-test/ui/screen/top-bar.js");
+  assert.equal(moodFor(0, 0), "none");
+  assert.equal(moodFor(4, 4), "good");
+  assert.equal(moodFor(2, 4), "ok");
+  assert.equal(moodFor(1, 4), "bad");
+});

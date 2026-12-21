@@ -14,14 +14,14 @@ body {
   grid-template-columns: 236px minmax(0, 1fr);
   min-height: 100dvh;
 }
-button:not(.zu-button, .zu-mat, .zk-pill, .zu-speed button),
+button:not(.zu-button, .zu-mat, .zk-pill),
 select,
 input {
   font: inherit;
   color: inherit;
   cursor: pointer;
 }
-button:not(.zu-button, .zu-mat, .zk-pill, .zu-speed button) {
+button:not(.zu-button, .zu-mat, .zk-pill) {
   border: none;
 }
 aside {
@@ -946,4 +946,14 @@ nav {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+.kit-frame:has(.kit-screen) {
+  width: 100%;
+}
+.kit-screen {
+  width: 100%;
+}
+.kit-screen .zk-top {
+  position: relative;
+  padding: 0;
 }

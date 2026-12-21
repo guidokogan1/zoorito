@@ -15,27 +15,6 @@ const text = (value) =>
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
 const percent = (value) => Math.round(Math.max(0, Math.min(1, value)) * 100);
-export function Resources({ money = "", income = "", visitors = 0, happy = "–", beauty = "" } = {}) {
-  const entries = [
-    ["zooB", "money", "plata", "Plata del zoo", "coin", money, income, ""],
-    ["visB", "vis", "vis", "Visitantes", "gente", visitors, "visitas", "kp"],
-    ["hapB", "hap", "hap", strings.hud.happyName, "feliz", happy, strings.hud.happyUnit, "kp"],
-    ["belB", "bel", "bel", "Belleza del zoo", "flor", beauty, "belleza", "bel"],
-  ];
-  return (
-    '<div class="tr">' +
-    entries
-      .map(
-        ([id, field, tip, label, icon, value, detail, variant]) =>
-          `<button class="res ${variant}" id="${id}" aria-label="${label}" data-tipk="${tip}"><span class="rc">${svgI(icon, 22)}</span><span class="rv"><b id="${field}">${text(value)}</b><small${field === "money" ? ' id="inc"' : ""}>${text(detail)}</small></span></button>`,
-      )
-      .join("") +
-    "</div>"
-  );
-}
-export function Objective({ title = "", goal = "", progress = 0, stars = 0 } = {}) {
-  return `<button class="quest" id="goal" aria-label="Ver objetivos" data-tipk="goal"><span class="qh"><span id="qh">${text(title)}</span><span class="qs" id="qs">${[0, 1, 2].map((i) => starSvg(i < stars, 16)).join("")}</span></span><span class="qt" id="qt">${text(goal)}</span><span class="qbar"><i id="qp" style="width:${percent(progress)}%"></i></span></button>`;
-}
 export function Navigation({ active = "", animals = true } = {}) {
   return [
     ["build", svgI("recinto", 26), "Construir"],

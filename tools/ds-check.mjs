@@ -9,7 +9,9 @@ const excluded = new Set([
   "catalog.js", "catalog.css", "pattern-view.js", "pattern-view.css", "objetos.css", "corrales.css",
 ]);
 
-const kitNames = (await readdir(new URL("ui/kit/", root))).filter((name) => /\.(js|css)$/.test(name)).map((name) => "ui/kit/" + name);
+const listed = async (folder) =>
+  (await readdir(new URL(folder, root))).filter((name) => /\.(js|css)$/.test(name)).map((name) => folder + name);
+const kitNames = [...(await listed("ui/kit/")), ...(await listed("ui/screen/"))];
 const breakpoints = ["560px"];
 const strictFiles = ["ui/foundation.css", ...kitNames.filter((name) => name.endsWith(".css"))];
 const kitScripts = kitNames.filter((name) => name.endsWith(".js"));
@@ -165,7 +167,7 @@ if (process.argv.includes("--ratchet") && improved.length && !regressions.length
 }
 
 if (strict.length) {
-  console.error("\nds-check falla: la base y el kit (ui/foundation.css, ui/kit/) sólo usan tokens de la escala y no llevan carteles nativos ni estilos en línea.");
+  console.error("\nds-check falla: la base, el kit y las pantallas (ui/foundation.css, ui/kit/, ui/screen/) sólo usan tokens de la escala y no llevan carteles nativos ni estilos en línea.");
   process.exit(1);
 }
 

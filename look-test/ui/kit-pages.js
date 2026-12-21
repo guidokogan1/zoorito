@@ -17,7 +17,9 @@ import {
   Toast,
   createToaster,
   Coach,
+  SpeedControl,
 } from "./kit/index.js";
+import { TopBar, moodFor } from "./screen/top-bar.js";
 
 const story = (key, title, expect, props = {}) => ({ key, title, expect, props });
 const roles = { primary: "Primario", secondary: "Secundario", danger: "Peligro", reward: "Premio", neutral: "Neutro", surface: "Superficie", ghost: "Fantasma" };
@@ -27,6 +29,15 @@ const tones = { reward: "Plata", danger: "Felicidad", secondary: "Visitantes", p
 const toneIcons = { reward: "coin", danger: "heart", secondary: "gente", primary: "comida" };
 
 export const kitPages = {
+  "pantalla-barra": {
+    group: "Pantallas",
+    title: "Barra de arriba",
+    icon: "star",
+    desc: "Nivel, plata, felicidad y velocidad: lo único que vive arriba mientras jugás.",
+    fields: { level: 1, cash: 1000, income: 12, happy: 3, animals: 4, free: false },
+    guide: "TopBar() arma tres paneles con pestaña y el reloj. El juego sólo cambia textos por id: qtab, qh, qs, qt, qp, money, inc, hap, hapFace, day, clk. Visitantes y belleza están en Resumen del zoo.",
+    check: "Nada se parte en dos líneas a 390. Todo lo tocable mide 44. Nada necesita pasar el mouse para entenderse.",
+  },
   "kit-boton": {
     group: "Kit",
     title: "Botón",
@@ -141,6 +152,12 @@ Object.assign(kitPages, {
 });
 
 export const kitStories = {
+  "pantalla-barra": [
+    story("curso", "Nivel en curso", "Una meta a la vez, con su avance."),
+    story("inicio", "Sin animales", "La felicidad dice que no hay a quién medir.", { cash: 1000, income: 0, happy: 0, animals: 0 }),
+    story("deuda", "En pérdida", "La plata y el ingreso en rojo.", { cash: -40, income: -8 }),
+    story("libre", "Modo libre", "La pestaña dice Mi zoo y no hay estrellas.", { free: true }),
+  ],
   "kit-boton": [
     story("primario", "Primario", "Verde, la acción que avanza."),
     story("premio", "Premio grande", "Dorado y alto, para cobrar.", { label: "Reclamar", icon: "gift", role: "reward", size: "l" }),
@@ -204,7 +221,7 @@ export const kitStories = {
   ],
 };
 
-export const kitLabels = { ribbon: "Cinta", actions: "Botones", state: "Estado", name: "Nombre", target: "Objetivo", point: "Flecha", title: "Título", role: "Rol", kind: "Acción", tone: "Recurso", value: "Valor", plus: "Botón +", count: "Ganadas", max: "Total", text: "Texto", active: "Elegida" };
+export const kitLabels = { level: "Nivel", cash: "Plata", income: "Por segundo", happy: "Felices", animals: "Animales", free: "Modo libre", ribbon: "Cinta", actions: "Botones", state: "Estado", name: "Nombre", target: "Objetivo", point: "Flecha", title: "Título", role: "Rol", kind: "Acción", tone: "Recurso", value: "Valor", plus: "Botón +", count: "Ganadas", max: "Total", text: "Texto", active: "Elegida" };
 
 export function kitView({ id, stage, props, status, code }) {
   installTooltip();
@@ -288,10 +305,39 @@ export function kitView({ id, stage, props, status, code }) {
     const args = { step: 2, total: 5, text: props.text, point: props.point };
     html = Coach(args);
     call = "Coach(" + JSON.stringify(args) + ")";
+  } else if (id === "pantalla-barra") {
+    html = '<div class="kit-screen">' + TopBar() + "</div>";
+    call = "TopBar()";
   }
   frame.innerHTML = html;
+  if (id === "pantalla-barra") fillTopBar(frame, props);
   if (id === "kit-pestanas") wireTabs(frame.querySelector(".zk-tabs"), (tab) => (status.textContent = tab));
   stage.append(frame);
   status.textContent = kitPages[id].title;
   code.textContent = 'import { ' + call.split("(")[0] + ' } from "./ui/kit/index.js"\n\n' + call;
+}
+
+const money = (value) => (value < 0 ? "−" : "") + Math.abs(value).toLocaleString("es-AR");
+
+function fillTopBar(root, props) {
+  const byId = (name) => root.querySelector("#" + name);
+  const level = Number(props.level) || 1;
+  const happy = Number(props.happy);
+  const animals = Number(props.animals);
+  const income = Number(props.income);
+  byId("qtab").textContent = props.free ? "Mi zoo" : "Nivel " + level;
+  byId("qh").textContent = props.free ? "Tu zoo" : "Primer corral";
+  byId("qs").innerHTML = props.free ? "" : Stars({ count: Math.min(3, happy >= 2 ? 1 : 0), size: "s" });
+  byId("qt").innerHTML = props.free ? "Que todos estén felices" : '<span class="qtt">Caballos felices</span><b class="qtp"> · ' + Math.min(2, happy) + "/2</b>";
+  byId("qp").value = props.free ? (animals ? (happy / animals) * 100 : 0) : Math.min(100, (happy / 2) * 100);
+  byId("money").textContent = money(Number(props.cash));
+  byId("zooB").classList.toggle("red", Number(props.cash) < 0);
+  byId("inc").textContent = income ? (income > 0 ? "+" : "−") + Math.abs(income) + "/s" : "sin ingresos";
+  byId("inc").className = "zu-1line " + (income > 0 ? "up" : income < 0 ? "dn" : "");
+  byId("hap").textContent = animals ? Math.min(happy, animals) + " de " + animals : "Sin animales";
+  byId("hapSub").textContent = animals ? "felices" : "todavía";
+  byId("hapFace").dataset.tone = moodFor(Math.min(happy, animals), animals);
+  byId("day").textContent = "Día 1";
+  byId("clk").textContent = "09:25";
+  byId("speedSeg").replaceWith(SpeedControl({ speed: 1 }));
 }

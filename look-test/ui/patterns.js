@@ -89,45 +89,6 @@ function define(id, title, icon, fields, guide, cases) {
   patternStories[id] = rows;
 }
 define(
-  "recursos",
-  "Recursos",
-  "coin",
-  { moneyText: "1.400", income: "+12/s", visitors: 26, happy: "84%", beauty: 36 },
-  "Cuatro indicadores que abren el resumen correspondiente.",
-  [
-    ["activo", "Zoo activo", "Tocá cada recurso para identificar su destino."],
-    [
-      "inicio",
-      "Sin animales",
-      "Sin animales, la felicidad queda sin calcular.",
-      { income: "Sin ingresos", happy: "–", beauty: 0, visitors: 0 },
-    ],
-    [
-      "deuda",
-      "En pérdida",
-      "El signo del ingreso debe ser visible.",
-      { moneyText: "42", income: "−8/s", happy: "0%" },
-    ],
-  ],
-);
-define(
-  "objetivo",
-  "Objetivo del nivel",
-  "star",
-  { title: "Nivel 1 · Primer corral", goal: "2 caballos felices", progress: 50, stars: 1 },
-  "El objetivo y el avance comparten el mismo acceso al detalle.",
-  [
-    ["mitad", "En curso", "Mostrá una sola meta a la vez."],
-    ["inicio", "Primer paso", "Una barra en cero queda vacía.", { progress: 0, stars: 0 }],
-    [
-      "final",
-      "Completado",
-      "La barra se llena y se iluminan las tres estrellas.",
-      { progress: 100, stars: 3 },
-    ],
-  ],
-);
-define(
   "guia",
   "Guía del tutorial",
   "note",

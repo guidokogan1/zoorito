@@ -24,24 +24,6 @@
     min-height: var(--tap); min-width: var(--tap);
   }
   .x,.modal .x { border-radius: 50%; background: var(--bg2); }
-  .bar {
-    display: grid;
-    grid-template-columns: minmax(0,1fr) auto;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
-  }
-  .bar #menuB,.bar #reB,.bar .clk .rv,.kp .rv small,.bel .rv small { display: none; }
-  .bar .tr { margin: 0; grid-area: 1 / 1 / 2 / -1; justify-self: stretch; }
-  .bar .res { justify-content: center; padding: 0 3px; gap: 5px; min-height: var(--tap); flex: 1 1 auto; }
-  .bar #zooB { border-left: none !important; }
-  .res .rc svg { width: 18px; height: 18px; }
-  .bar .rv b { font-size: 1em; }
-  .bar #goal {
-    grid-area: 2 / 1; padding: 5px 10px; gap: 2px; width: auto; min-width: 0;
-    border-top: 1px solid var(--ln); border-right: none !important;
-  }
-  .bar .clk { grid-area: 2 / 2; padding: 3px 6px; border-top: 1px solid var(--ln); }
-  .bar .seg { border-radius:var(--r); }
-  .bar .seg button { min-width: var(--tap); min-height: var(--tap); }
   #toast { font-size: .9em; padding: 8px 12px; border-radius: 16px; max-width: calc(100% - 32px); }
   #needs { z-index: 3; }
   .need {
@@ -93,7 +75,7 @@
   body.mbuild .row,.dock:has(.placing) .row,.dock:has(.pen-bar) .row { display: grid; }
   .dock:has(.panel.open) .mnav,.dock:has(.placing) .mnav,.dock:has(.pen-bar) .mnav,body .dock:has(.panel.open) .row { display: none; }
   .view-controls .rots { display: flex!important; }
-  .view-controls { top: 104px; bottom: auto; right: max(8px, env(safe-area-inset-right)); }
+  .view-controls { top: calc(var(--hud-bottom, 104px) + 8px); bottom: auto; right: max(8px, env(safe-area-inset-right)); }
   .tray:has(.pen-bar) { width: 100%; }
   .pen-bar { width: 100%;justify-content: space-between; }
   .pen-bar button { min-height: var(--tap); }
@@ -227,10 +209,6 @@
   .photo .pbar { max-width: 100%; }
   .photo .pbar button { padding-inline: 9px; }
   @media (max-width: 370px) {
-    .bar .rv b { font-size: .92em; }
-    .bar .qh { font-size: .73em; }
-    .bar .qt { font-size: .9em; }
-    .bar .res { gap: 3px; }
     .hh .logo { font-size: 17px; }
     .hh .tot small { display: none; }
     .hh .ib.tix { padding: 0 5px; }
@@ -248,12 +226,5 @@
     .sheet,.sheet.tall,.cat { max-height: calc(100dvh - 70px - var(--edge) - env(safe-area-inset-top)); }
 
     .modal { place-items: center; }
-  }
-  @media (min-width: 640px) {
-    .bar { grid-template-columns: minmax(0,1fr) auto auto; }
-    .bar #goal { grid-area: 1/1; }
-    .bar .tr { grid-area: 1/2; }
-    .bar .res { padding: 0 8px; }
-    .bar .clk { grid-area: 1/3; }
   }
 }

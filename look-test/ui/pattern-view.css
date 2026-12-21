@@ -14,7 +14,7 @@
 .example-game.big {
   font-size: var(--fs-large);
 }
-.example-game :is(.bar, .modal, .coach, #toast, .photo, .ev) {
+.example-game :is(.modal, .coach, #toast, .photo, .ev) {
   position: static;
   inset: auto;
   width: 100%;
@@ -25,35 +25,6 @@
   pointer-events: auto;
   max-width: none;
   height: auto;
-}
-.example-game .bar {
-  border-radius: var(--r);
-  padding: 0;
-  overflow: hidden;
-}
-.example-game .bar .tr {
-  display: grid;
-  width: 100%;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.example-game .bar .res {
-  padding: 6px;
-  justify-content: center;
-}
-.example-game .bar .rv small {
-  display: block;
-}
-.example-game .bar #goal {
-  display: flex;
-  flex: 1;
-  width: 100%;
-  padding: 10px;
-  border: none;
-}
-.example-game .qt,
-.example-game .qh {
-  max-width: 100%;
-  white-space: normal;
 }
 .example-game .coach,
 .example-game #toast {

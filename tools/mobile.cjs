@@ -56,7 +56,7 @@ async function main() {
     await page.waitForTimeout(1800);
     assert.equal(await page.locator("#toast").evaluate((el) => getComputedStyle(el).opacity), "1");
     const price = await size("#toast");
-    assert.ok(price.height <= 44 && price.y >= (await size(".bar")).height);
+    assert.ok(price.height <= 44 && price.y >= (await size("#hudTop")).height);
     await touch("touchEnd");
     await visible("#guideAction");
     await tap("[data-mn=anim]");
@@ -108,7 +108,7 @@ async function main() {
       const more = await size(".mlist");
       assert.ok(more.x >= 0 && more.x + more.width <= width);
       await tap(".dh .dx");
-      for (const selector of [".mnav", ".bar", "#goal", "#speedSeg"]) {
+      for (const selector of [".mnav", "#hudTop", "#goal", "#speedSeg"]) {
         const rect = await size(selector);
         assert.ok(
           rect.x >= 0 && rect.x + rect.width <= width && rect.y + rect.height <= height,

@@ -4,8 +4,8 @@ import { kitPages, kitView } from "./kit-pages.js";
 import { patternView } from "./pattern-view.js";
 import { tokens as tokenGroups } from "./tokens.js";
 import { care, placeCare, careIssue, careTools } from "../content/care.js";
+import { SpeedControl } from "./kit/index.js";
 import {
-  SpeedControl,
   Button,
   ButtonGroup,
   Price,
@@ -20,11 +20,11 @@ import { iconNames, svgI } from "./icons.js";
 export function mount({ id, story, props, stage, status, code = document.createElement("code") }) {
   let state = null,
     selected = story.cell ?? null;
-  function snippet(fn, data, callback) {
+  function snippet(fn, data, callback, from = "./ui/components.js") {
     const args = JSON.stringify(data, null, 2);
     const options = callback ? "{\n  " + callback + ": console.log," + args.slice(1) : args;
     code.textContent =
-      "import { " + fn + ' } from "./ui/components.js"\n\nconst element = ' + fn + "(" + options + ")";
+      "import { " + fn + ' } from "' + from + '"\n\nconst element = ' + fn + "(" + options + ")";
   }
   function render() {
     stage.className = "stage " + id;
@@ -50,7 +50,7 @@ export function mount({ id, story, props, stage, status, code = document.createE
               : "En pausa · Reanudar a " + resume + "×"),
         }),
       );
-      snippet("SpeedControl", data, "onChange");
+      snippet("SpeedControl", data, "onChange", "./ui/kit/index.js");
       return;
     }
     if (id === "precio") {

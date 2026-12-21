@@ -17,11 +17,11 @@
     max-height: 64dvh;
   }
 
-  :is(.bar, .view-controls, .dock .br) .ib > span:not(.bdg) {
+  :is(.view-controls, .dock .br) .ib > span:not(.bdg) {
     display: none;
   }
 
-  :is(.bar, .view-controls, .dock .br) .ib {
+  :is(.view-controls, .dock .br) .ib {
     min-width: var(--btn-height-m);
     padding-inline: var(--space-3);
   }
@@ -73,30 +73,6 @@
 
   :root:not([data-device="compact"])[data-input="pointer"] .tb :is(#undo, #eraseB) span {
     display: none;
-  }
-
-  [data-device="compact"] .bar {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-  }
-
-  [data-device="compact"] .bar .tr {
-    grid-area: 1 / 1 / 2 / -1;
-  }
-
-  [data-device="compact"] .bar #goal {
-    grid-area: 2 / 1;
-  }
-
-  [data-device="compact"] .bar #bellB {
-    grid-area: 2 / 2;
-    min-width: var(--btn-height-m);
-    padding-inline: var(--space-2);
-    border-top: thin solid var(--ln);
-    border-right: 0;
-  }
-
-  [data-device="compact"] .bar .clk {
-    grid-area: 2 / 3;
   }
 
   [data-device="medium"] .view-controls {

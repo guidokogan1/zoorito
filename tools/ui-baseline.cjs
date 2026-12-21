@@ -75,7 +75,7 @@ function audit(iconOnlyOk) {
     families.set(fam, (families.get(fam) || 0) + 1);
     if (el.scrollWidth > el.clientWidth + 1 && /hidden|clip/.test(cs.overflow + cs.overflowX) && cs.textOverflow !== "ellipsis") issues.clipped.push(label(el));
     const short = el.textContent.trim().length <= 28;
-    if (short && el.closest("button, .quest, .res, .chip, .nm, .tot, h2, h3")) {
+    if (short && el.closest("button, .zk-panel, .chip, .nm, .tot, h2, h3")) {
       for (const node of el.childNodes) {
         if (node.nodeType !== 3 || !node.textContent.trim()) continue;
         const range = document.createRange();

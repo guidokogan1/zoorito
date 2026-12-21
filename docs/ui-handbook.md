@@ -237,3 +237,14 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Toast**: crema con contorno, hasta dos líneas, de a uno y anunciado; `createToaster().show(texto)`.
 - **Coach**: paso, frase y "Saltar guía", con flecha arriba o abajo que se mueve con `--coach-arrow`.
 - **ds-check:** en `@media` sólo se acepta el breakpoint del sistema, 560 px.
+
+## Cómo se aplica (fase 4.1, barra de arriba, 21/12)
+
+- **Tres paneles** (R18): "Nivel N" con el nombre, las estrellas, la meta en curso y su avance; "Plata" con la caja y lo que entra por segundo (en rojo si se pierde); "Felicidad" con "3 de 4 felices" y una cara que pasa de verde a dorado a rojo. En modo libre la pestaña dice "Mi zoo" y no hay estrellas.
+- **Visitantes y belleza salen de la barra.** Están en Resumen del zoo: en el celu es la pestaña Resumen de abajo; en la compu es una fila nueva en el menú.
+- **Un solo botón de menú** (`more`, redondo) reemplaza a Mapa, Reiniciar y Avisos. Lleva el globito rojo con los avisos pendientes. En el celu se esconde y el globito pasa a la pestaña Más.
+- **El reloj es un panel con pestaña "Día N"** y adentro la hora y las velocidades del kit (pausa, 1×, 3×). La elegida es dorada.
+- **En el celu son dos filas:** Plata y Felicidad arriba; el nivel y la velocidad abajo. La meta va en una línea y la cuenta ("0/2") nunca se corta. Los botones de girar y foto bajan solos según el alto de la barra (`--hud-bottom`).
+- **Se borró la barra vieja:** `.bar`, `.res`, `.quest`, `.clk`, `.seg`, el `SpeedControl` de `components.js` y las páginas Recursos y Objetivo de la galería. Ahora hay una página "Barra de arriba" en Pantallas.
+- **Pantallas en `ui/screen/`:** cada pantalla del juego se arma con el kit y pasa el mismo ds-check estricto que el kit.
+- **Chequeo:** sin textos cortados a 1440, 900, 768 y 390; todo lo tocable mide 44; ningún dato necesita pasar el mouse. Capturas en `docs/ui-fase4/`.

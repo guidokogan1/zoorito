@@ -37,22 +37,6 @@ export function patternView({ id, stage, status, props, code }) {
     const surface = (html) => (frame.innerHTML = html);
     const dialog = (html) => surface('<div class="modal"><div class="box">' + html + "</div></div>");
     switch (id) {
-      case "recursos":
-        surface(
-          '<div class="bar">' +
-            use("Resources", {
-              money: p.moneyText,
-              income: p.income,
-              visitors: p.visitors,
-              happy: p.happy,
-              beauty: p.beauty,
-            }) +
-            "</div>",
-        );
-        break;
-      case "objetivo":
-        surface('<div class="bar">' + use("Objective", { ...p, progress: p.progress / 100 }) + "</div>");
-        break;
       case "guia":
         surface('<div class="coach">' + UI.CoachStep(p.step, p.total) + "</div>");
         q(".coach").append(p.detail);

@@ -187,21 +187,6 @@ async function verify() {
                   if (id === "iconos") check(q("svg").getAttribute("width") === props.pixels, "tamaño");
                 }
                 break;
-              case "recursos":
-                check(
-                  q("#money").textContent === props.moneyText &&
-                    q("#vis").textContent === String(props.visitors),
-                  "recursos",
-                );
-                q("#zooB").click();
-                check(status().includes("Plata"), "abrir caja");
-                break;
-              case "objetivo":
-                check(
-                  q("#qp").style.width === props.progress + "%" && q("#qt").textContent === props.goal,
-                  "objetivo",
-                );
-                break;
               case "guia":
                 check(
                   !!q(".coach .n") === props.total > 1 && q(".coach").textContent.includes(props.detail),

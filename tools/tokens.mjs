@@ -55,6 +55,7 @@ if (process.argv.includes("--check")) {
   const files = [
     ...(await readdir(dir)).filter((name) => name.endsWith(".css") && name !== "tokens.css"),
     ...(await readdir(new URL("kit/", dir))).filter((name) => name.endsWith(".css")).map((name) => "kit/" + name),
+    ...(await readdir(new URL("screen/", dir))).filter((name) => name.endsWith(".css")).map((name) => "screen/" + name),
     "../mobile.css",
     "../lab.css",
   ];

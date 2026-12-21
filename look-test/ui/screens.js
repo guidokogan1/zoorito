@@ -1,6 +1,6 @@
 // ID públicos estables para enlaces, galería y verificación del modo de prueba.
 export const screens = {
-  parque: ["Parque", "Zoo de muestra", ".bar"],
+  parque: ["Parque", "Zoo de muestra", ".zk-top"],
   estado: ["Parque", "Ficha del corral", "#sheet.open"],
   problemas: ["Parque", "Ficha con problemas", "#sheet.open"],
   problemasA: ["Parque", "Animales con problemas", '#sheet [data-st2="animales"][aria-selected="true"]'],

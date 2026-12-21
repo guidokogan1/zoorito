@@ -1,0 +1,28 @@
+.zk-speed {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+.zk-speed-step {
+  min-width: var(--tap);
+  padding: 0 var(--space-2);
+  margin-bottom: var(--toy-3);
+  --mat-drop: var(--toy-3);
+}
+.zk-speed-step[aria-pressed="true"] {
+  --mat-drop: var(--toy-2);
+}
+.zk-speed-step.pulse {
+  animation: zk-call 1s var(--ease-out) infinite;
+}
+@keyframes zk-call {
+  0%, 100% { transform: translateY(0); }
+  30% { transform: translateY(calc(-1 * var(--space-2))); }
+  55% { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zk-speed-step.pulse {
+    animation: none;
+    outline: var(--toy-3) solid var(--white);
+    outline-offset: var(--toy-2);
+  }
+}

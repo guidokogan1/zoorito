@@ -153,7 +153,7 @@ Uno por archivo, con su lugar en la galería.
 
 Cada pantalla tiene su lista de "listo cuando".
 
-**4.1 Barra de arriba**
+**4.1 Barra de arriba** (hecha el 21/12: ver "Cómo se aplica (fase 4.1)" en el handbook)
 - **Izquierda:** botón redondo de menú (que adentro tiene mapa, reiniciar y avisos) y la tarjeta del nivel con el título en una línea (se corta con "…"), tres estrellas chicas a la derecha y la barra de progreso abajo.
 - **Derecha:** plata, visitantes y felicidad en ResourcePill de ancho fijo. La felicidad va como una carita con el porcentaje; sin animales dice "Sin animales". La fama va dentro de la tarjeta de visitantes.
 - **Velocidad:** un control segmentado chico (pausa, 1×, 3×).
