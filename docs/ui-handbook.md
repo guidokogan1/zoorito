@@ -331,3 +331,5 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Se borró:** las reglas `.gl` y `.gstars` y la función de resultados vieja. Las reglas nuevas van en `ui/toy.css`: en `game.css` (capa `legacy`) perdían contra las de la intro aunque fueran más específicas.
 - **No se tocó:** el balance del día (sigue siendo un aviso de una línea) y las pistas (ya rehechas en la fase 2). La plata y los visitantes contando en la victoria quedan para después.
 - **Chequeo:** a 1440 y 390, nivel 5: intro, metas con una lograda, y derrota. La prueba de humo arma Objetivos y Perder en el navegador y compara filas y botones. Capturas `intro-*`, `metas-*` y `perder-*` en `docs/ui-fase4/`.
+
+**Reintentar es una flecha que gira (21/12).** Guido: *"el botón de reintentar tiene que ser un real botón de reintentar, no un botón de volver atrás"*. El ícono `reini` era "volver al principio" (barra y triángulo). Ahora es `arrow-clockwise` de Phosphor (relleno, del paquete `@phosphor-icons/core` 2.1.1), y va siempre con texto: Reintentar en la victoria (también con tres estrellas), en la derrota y en la ayuda de abajo; Reiniciar en Objetivos y en el menú Más.

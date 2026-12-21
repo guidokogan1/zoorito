@@ -287,7 +287,7 @@ function winActions({ next, gated, missing }) {
   const nextAction = { id: "mNext", label: next ? strings.win.next : gated ? strings.win.map : strings.win.free };
   if (missing?.kind === "open") return [{ ...nextAction, tone: "secondary" }, { id: "mKeep", label: strings.win.keepPlaying, tone: "primary" }];
   if (missing) return [{ id: "mRe", label: strings.win.retry, icon: "reini", tone: "secondary" }, { ...nextAction, tone: "primary" }];
-  return [{ id: "mRe", label: strings.win.retry, icon: "reini", iconOnly: true, tone: "secondary" }, { ...nextAction, tone: "primary" }];
+  return [{ id: "mRe", label: strings.win.retry, icon: "reini", tone: "secondary" }, { ...nextAction, tone: "primary" }];
 }
 export function LevelWin({ title, level, goals, next = true, gated = null, missing = null }) {
   const count = goals.filter((g) => g.done).length;

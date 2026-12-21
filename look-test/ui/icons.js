@@ -2,7 +2,7 @@ import { PH } from "./phosphor.js";
 
 const ICON = {
   reini:
-    '<path d="M6.5 5.5v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M18.5 6.2v11.6a.8.8 0 0 1-1.2.7L9.6 12.7a.8.8 0 0 1 0-1.4l7.7-5.8a.8.8 0 0 1 1.2.7z" fill="currentColor"/>',
+    '<path d="M18.5 5.5v4h-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.2 9.3A7 7 0 1 0 19 15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
   escoba:
     '<path d="M17.5 3.5l-6.2 8.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M9.6 10.6l4.4 3.3-2.3 3c-1.2 1.6-3.6 3.2-7.2 3.6.6-3.6 1.6-6.3 2.8-7.9z" fill="currentColor"/><path d="M6.3 16.4l2.2 1.7M7.9 14.2l2.6 2" stroke="#fbf4e2" stroke-width="1.2" stroke-linecap="round"/>',
   x: '<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',

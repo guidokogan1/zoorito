@@ -219,7 +219,7 @@ async function main() {
       ];
     });
     assert.deepEqual(wins, [
-      { title: "¡Las tres estrellas!", miss: "", actions: ["mRe:secondary:", "mNext:primary:Siguiente nivel"] },
+      { title: "¡Las tres estrellas!", miss: "", actions: ["mRe:secondary:Reintentar", "mNext:primary:Siguiente nivel"] },
       { title: "¡Superado!", miss: "open", actions: ["mNext:secondary:Siguiente nivel", "mKeep:primary:Seguir jugando"] },
       { title: "¡Superado!", miss: "budget", actions: ["mRe:secondary:Reintentar", "mNext:primary:Siguiente nivel"] },
     ]);
