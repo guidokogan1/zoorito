@@ -11,6 +11,8 @@ export const PEN_SPOTS = [
   [-1.2, -9.0],
 ];
 const WORLD_GAP = 46;
+export const FIELD_FRAME = { halfWidth: 7.4, depth: 12.2 };
+const FIELD_LEVEL = 0.552;
 const TILT_WIDE = (28 * Math.PI) / 180;
 const TILT_TALL = (62 * Math.PI) / 180;
 export const tiltFor = (aspect) => (aspect >= 1 ? TILT_WIDE : TILT_TALL + (TILT_WIDE - TILT_TALL) * Math.max(0, (aspect - 0.5) / 0.5));
@@ -63,11 +65,28 @@ function segmentDistance(x, z, [ax, az], [bx, bz]) {
   return Math.hypot(ax + dx * t - x, az + dz * t - z);
 }
 
-export function cameraDistance(aspect, fov, fill = 1, tilt = tiltFor(aspect)) {
+export const fullBleed = (aspect) => aspect < 1;
+
+export function cameraDistance(aspect, fov, fill = 1, tilt = tiltFor(aspect), field = fullBleed(aspect)) {
   const half = (fov * Math.PI) / 360;
-  const wide = (ISLAND_RADIUS * 1.04) / (Math.tan(half) * aspect);
-  const tall = (ISLAND_DEPTH * Math.sin(tilt) + 2.4 * Math.cos(tilt)) / (Math.tan(half) * fill);
+  const halfWidth = field ? FIELD_FRAME.halfWidth : ISLAND_RADIUS * 1.04;
+  const depth = field ? FIELD_FRAME.depth : ISLAND_DEPTH;
+  const wide = halfWidth / (Math.tan(half) * aspect);
+  const tall = (depth * Math.sin(tilt) + 2.4 * Math.cos(tilt)) / (Math.tan(half) * fill);
   return Math.max(wide, tall);
+}
+
+export function fieldSpots(world, count = 8) {
+  const rand = seeded(world * 131 + 7);
+  const spots = [];
+  for (let tries = 0; spots.length < count && tries < 600; tries++) {
+    const x = (rand() * 2 - 1) * 12;
+    const z = (rand() * 2 - 1) * 22;
+    const outside = (x / ISLAND_RADIUS) ** 2 + (z / ISLAND_DEPTH) ** 2 > 1.12;
+    const nearOther = spots.some(([sx, sz]) => Math.hypot(sx - x, sz - z) < 3.2);
+    if (outside && !nearOther) spots.push([x, z]);
+  }
+  return spots;
 }
 
 function mergeParts(parts) {
@@ -249,14 +268,36 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
     });
     remember(decor);
     group.add(decor);
+    const field = new THREE.Mesh(new THREE.PlaneGeometry(WORLD_GAP, 120), new THREE.MeshLambertMaterial({ color: look.grass }));
+    field.rotation.x = -Math.PI / 2;
+    field.position.y = FIELD_LEVEL;
+    field.receiveShadow = true;
+    remember(field);
+    field.castShadow = false;
+    group.add(field);
+    const outer = new THREE.Group();
+    fieldSpots(w).forEach(([x, z], i) => {
+      const kind = kinds[(i + 2) % kinds.length];
+      const make = props[kind];
+      if (!make) return;
+      const holder = new THREE.Group();
+      holder.add(fitHeight(make(), PROP_HEIGHT[kind] || 1));
+      holder.position.set(x, FIELD_LEVEL, z);
+      holder.rotation.y = i * 2.3;
+      outer.add(holder);
+    });
+    remember(outer);
+    group.add(outer);
     scene.add(group);
-    return { group, base, top, dirt, rock, pens, decor, path, look, center: group.position.clone(), biome: worldInfo.biome };
+    return { group, base, top, dirt, rock, pens, decor, path, field, outer, look, center: group.position.clone(), biome: worldInfo.biome };
   }
 
   function paint(progress) {
     islands.forEach((island, w) => {
       const open = progress.worldOpen(w);
       setClay(island.decor, !open, clay);
+      setClay(island.outer, !open, clay);
+      island.field.material = open ? island.field.userData.paint : clayGround;
       island.top.material = open ? island.top.userData.paint : clayGround;
       island.dirt.material = open ? island.dirt.userData.paint : clayDirt;
       island.rock.material = open ? island.rock.userData.paint : clayDirt;
@@ -315,8 +356,12 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
     camera.updateProjectionMatrix();
     sun.position.set(focus.x - 14, 34, 22);
     sun.target.position.set(focus.x, 0, 0);
+    const field = fullBleed(camera.aspect);
     islands.forEach((island) => {
       island.group.visible = Math.abs(island.center.x - focus.x) < WORLD_GAP * 0.9;
+      island.field.visible = field;
+      island.top.visible = !field;
+      island.outer.visible = field;
     });
     for (const { mixer, world: home } of mixers) if (islands[home].group.visible) mixer.update(dt);
     const pulse = 1 + Math.sin(time * 3.2) * 0.035;
