@@ -13,8 +13,8 @@ test("el precio del piso por 100 m² es lo que cuesta pintar 100 m² baldosa por
   assert.ok(Math.abs(state.spent - floorPrice(tiles)) < 0.5);
 });
 
-test("el catálogo muestra el piso por 100 m² y no el precio viejo por baldosa", () => {
-  assert.match(game, /FLOOR_UNIT_PRICE=floorPrice\(tilesFor\(FLOOR_PRICE_M2\)\)/);
+test("el catálogo muestra el piso por cuadradito y no el precio viejo por baldosa", () => {
+  assert.match(game, /FLOOR_UNIT_PRICE=floorPrice\(1\)/);
   assert.doesNotMatch(game, /TOOLS\['p:[a-z]+'\]\.cost/);
 });
 

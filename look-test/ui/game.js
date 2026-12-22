@@ -195,7 +195,7 @@ function goalList(goals, intro = false, past = false) {
 }
 const GOAL_ICON = [
   [/hora|\d\s?h\b|seguid/i, "clock"],
-  [/feli|animal/i, "pata"],
+  [/feli|animal|cómod|10\/10/i, "pata"],
   [/recaud|juntá|ganá|plata/i, "coin"],
   [/gastá/i, "precio"],
   [/visit|gente/i, "gente"],
@@ -203,11 +203,17 @@ const GOAL_ICON = [
 ];
 const goalIcon = (label) => (GOAL_ICON.find(([re]) => re.test(label)) || [null, "star"])[1];
 const goalSplit = (label) => {
-  const match = String(label).match(/^(\D*?)([\d.,]+\s?h?)(?:\s+(.*))?$/);
+  const titled = String(label).match(/^([^:]{3,40}):\s+(.+)$/);
+  if (titled) return { big: titled[1], small: titled[2] };
+  const match = String(label).match(/^(\D*?)(\d[\d.,]*\s?h?)(?:\s+(.*))?$/);
   if (!match) return { big: "", small: label };
-  if (/gastá hasta/i.test(match[1]) && !match[3]) return { big: match[2], small: "de gasto, como máximo" };
-  const lead = /hasta|menos|más de/i.test(match[1]) ? match[1].trim() + " · " : "";
-  return { big: match[2], small: lead + (match[3] || "") };
+  const [, head, big, rest = ""] = match;
+  if (/gastá hasta/i.test(head)) return { big, small: rest || "de gasto, como máximo" };
+  const lead = head.replace(/^juntá\s*/i, "").trim();
+  if (!lead) return { big, small: rest };
+  if (/\bh$/.test(big)) return { big, small: rest + " con " + lead.toLowerCase() };
+  if (!rest) return { big, small: "de " + lead.toLowerCase() };
+  return { big: "", small: label };
 };
 function goalRow({ label, done = false, progress = null }, i, { intro = false } = {}) {
   const { big, small } = goalSplit(label);

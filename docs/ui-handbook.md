@@ -432,3 +432,13 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Intro.** "150 m²" va con espacio que no corta. El cielo de la primera hoja tiene las esquinas redondeadas de la hoja, y en el teléfono la hoja llega al borde de abajo sin esquinas. El texto de la etiqueta "Nivel 1" quedó centrado. Los puntitos van centrados arriba y el botón ocupa el ancho; en el segundo paso la flecha de volver queda a la izquierda.
 - **Más.** Sin "Modo foto", "Girar la vista" ni "Resumen del zoo": los dos primeros están en el riel de la derecha y el resumen es la pestaña Zoo. Las filas son una lista plana con separadores rectos.
 - **Avisos vacío.** En lugar del cartel verde con un tilde, una pantalla vacía con una carita, "Todo tranquilo" y qué va a aparecer ahí, con alto mínimo.
+
+## La superficie se cuenta en cuadraditos (22/12)
+
+Guido: *"¿Qué es 150 metros cuadrados? ¿No debería decir bloques tipo cuadraditos quizás?"*. Eligió "Usar cuadraditos".
+
+- **Un cuadradito es una baldosa del piso, 6 × 6 m (36 m²).** Los requisitos siguen calculándose en m² reales (las leyes alemanas de `animal-catalog.js`) y se muestran redondeados para arriba: 150 m² para dos caballos son 5 cuadraditos. Lo que tiene un corral siempre es exacto: 3 × 3 son 9.
+- **`STR.area.m2(n)`** convierte a cuadraditos. **`STR.area.tiles(n)`** escribe una cantidad que ya está en baldosas. **`STR.area.realM2(n)`** queda sólo para citar la fuente real en la ficha de la especie ("En zoológicos reales piden 150 m². En Zoorito alcanza con la mitad: 3 cuadraditos").
+- **Los textos de los 30 niveles** pasaron a cuadraditos, también los números sueltos ("tienen 4 cuadraditos y necesitan 7"). El avance de las metas de espacio va en cuadraditos enteros ("6/7 cuadraditos"), el piso se cobra por cuadradito y el máximo de un corral es de 66.
+- **Los cuadraditos se ven.** Las baldosas de adentro de los corrales alternan un tono un 3,5% más oscuro, como un damero suave, así que se pueden contar.
+- **"Para ganar" ya no arranca con una coma.** Una meta con título ("Ciervos cómodos: pasto, un arbusto y 9 cuadraditos") pone el título grande y el resto abajo; "Belleza 30" se lee "30 de belleza" y "Todos felices 5 h seguidas" se lee "5 h seguidas con todos felices". Las metas sin número quedan como una sola línea.

@@ -10,10 +10,10 @@ const horse=(w,h,options={})=>assessWelfare({
  tile:()=> 'pasto',blocked:(c,r)=>!!options.blocked?.has(c+','+r),trees:0,toys:0
 });
 
-test('dos caballos necesitan 150 m² y lo cómodo es una vez y media',()=>{
+test('dos caballos necesitan 150 m² (5 cuadraditos) y lo cómodo es una vez y media',()=>{
  assert.equal(minAreaM2('caballo',2),150);
  assert.equal(horse(2,3).stages[1][0].target,225);
- assert.match(horse(2,3).stages[1][0].text,/216\/225\sm²/);
+ assert.match(horse(2,3).stages[1][0].text,/6\/7\scuadraditos/);
 });
 
 test('bienestar básico gana con 6 y un corral apenas por debajo de lo cómodo vale 7',()=>{

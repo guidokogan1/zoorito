@@ -1,3 +1,7 @@
+import { tilesFor } from "../scale.js";
+
+const tileCount = (n) => (n === 1 ? "1\u00a0cuadradito" : Math.round(n).toLocaleString("es-AR") + "\u00a0cuadraditos");
+
 export const wasteCount = (n) => (n === 1 ? "1 residuo" : n + " residuos");
 
 export const strings = {
@@ -184,7 +188,9 @@ export const strings = {
     peakNote: "a la vez en el zoo",
   },
   area: {
-    m2: (n) => Math.round(n).toLocaleString("es-AR") + "\u00a0m²",
+    m2: (n) => tileCount(tilesFor(n)),
+    tiles: tileCount,
+    realM2: (n) => Math.round(n).toLocaleString("es-AR") + "\u00a0m²",
     meters: (n) => Math.round(n).toLocaleString("es-AR") + " m",
     minimum: (area) => "Mínimo " + area,
     comfortable: "Espacio cómodo",
@@ -211,7 +217,7 @@ export const strings = {
     cardBest: "Excepcional",
     cardFor: (n, pl) => (n === 1 ? "Para 1." : "Para hasta " + n + " " + pl + "."),
     cardExtra: (m2) => "Cada animal más suma " + m2 + ".",
-    cardHalf: (real, game) => "En zoológicos reales piden " + real + ". En Zoorito alcanza con " + game + ", la mitad.",
+    cardHalf: (real, game) => "En zoológicos reales piden " + real + ". En Zoorito alcanza con la mitad: " + game + ".",
     cardSource: "Fuente",
   },
   land: {
@@ -297,8 +303,8 @@ export const strings = {
     quickHint: (area) => "Arrastrá sobre el pasto para dibujarlo. Un toque hace uno de " + area + ".",
   },
   floor: {
-    per: "c/100 m²",
-    perLabel: "cada 100 m²",
+    per: "c/cuadradito",
+    perLabel: "cada cuadradito",
     fill: (floor) => "Llenar de " + floor,
     filled: (floor, price) => "Corral lleno de " + floor + " por " + price + ".",
     emptyHint: "Todavía no hay animales. Llená el piso que les gusta y después traelos.",

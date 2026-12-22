@@ -83,7 +83,7 @@ const counted=kind=>kind==='trees'||kind==='toys';
 export const idealUnit=kind=>kind in realUnit?realUnit[kind]:TILE_M2;
 export const idealName=kind=>AREA.units[kind]||AREA.units.patch(kind);
 export const idealAmount=(kind,value)=>counted(kind)?String(value):kind in realUnit?AREA.meters(value):AREA.m2(value);
-const progress=(kind,value,target)=>counted(kind)?value+'/'+target:Math.round(value).toLocaleString('es-AR')+'/'+idealAmount(kind,target);
+const progress=(kind,value,target)=>counted(kind)?value+'/'+target:kind in realUnit?Math.round(value).toLocaleString('es-AR')+'/'+idealAmount(kind,target):Math.floor(value/TILE_M2+1e-9)+'/'+idealAmount(kind,target);
 
 export function assessWelfare({key,e,need,critical,comfort,tile,blocked,trees,toys}){const cfg=IDEALS[key];if(!cfg)throw new Error('Falta hábitat ideal: '+key);const area=m2Of(e.w*e.h);const patch={};const edge=kind=>{let n=0;for(let c=e.c0;c<e.c0+e.w;c++)for(let r=e.r0;r<e.r0+e.h;r++){const t=tile(c,r);if(t==='agua'||blocked(c,r)||(kind==='mud'&&t!=='tierra'))continue;if(around.some(([dc,dr])=>{const x=c+dc,y=r+dr;return x>=e.c0&&x<e.c0+e.w&&y>=e.r0&&y<e.r0+e.h&&tile(x,y)==='agua';}))n++;}return n;};const count=kind=>{if(kind==='run')return runwayOf(e,tile,blocked).value;if(kind==='trees')return trees;if(kind==='toys')return toys;if(kind==='shore'||kind==='mud')return edge(kind);return patch[kind]??(patch[kind]=largestPatch(e,kind,tile));};const metric=kind=>count(kind)*idealUnit(kind);const goal=(label,kind,value,target)=>({label,value,target,ok:value>=target,text:label[0].toUpperCase()+label.slice(1)+': '+progress(kind,value,target)});
  const stages=[

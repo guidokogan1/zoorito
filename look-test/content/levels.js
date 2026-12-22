@@ -99,7 +99,7 @@ export function createLevels(ALL, game) {
       events: [],
       tools: ["p:pasto", "o:agua", "o:comida", "a:caballo", "borrar"],
       edit: false,
-      news: "Dos caballos necesitan 150 m² con pasto, agua y comida.",
+      news: "Dos caballos necesitan 5 cuadraditos con pasto, agua y comida.",
       start: (S) => {
         pen(S, 1, 3, 2, 3, 3);
       },
@@ -167,7 +167,7 @@ export function createLevels(ALL, game) {
           done: (S) => game.frac(S, 1, "roca") >= 0.3,
         },
         {
-          t: "Traé <b>3 alpacas</b>. Tres necesitan 300 m² y este corral tiene 324.",
+          t: "Traé <b>3 alpacas</b>. Tres necesitan 9 cuadraditos y este corral tiene justo 9.",
           tool: "a:alpaca",
           done: (S) => game.count(S, "alpaca") >= 3,
         },
@@ -184,7 +184,7 @@ export function createLevels(ALL, game) {
       tools: ["p:pasto", "o:agua", "o:comida", "a:oveja", "borrar"],
       edit: true,
       events: [],
-      news: "Cuatro ovejas necesitan 250 m² y el corral tiene 144: hay que agrandarlo.",
+      news: "Cuatro ovejas necesitan 7 cuadraditos y el corral tiene 4: hay que agrandarlo.",
       start: (S) => {
         pen(S, 1, 5, 3, 2, 2, grass);
         herd(S, "oveja", 4, 1);
@@ -197,7 +197,7 @@ export function createLevels(ALL, game) {
       steps: [
         {
           mobile: "Las ovejas están <b>apretadas</b>. Tocá el corral, <b>Editar</b>, y arrastrá una flecha hacia afuera.",
-          t: "Las ovejas están <b>apretadas</b>: tienen 144 m² y necesitan 250. Tocá el corral y arrastrá una de las <b>flechas</b> hacia afuera.",
+          t: "Las ovejas están <b>apretadas</b>: tienen 4 cuadraditos y necesitan 7. Tocá el corral y arrastrá una de las <b>flechas</b> hacia afuera.",
           done: (S) => S.encs[0] && S.encs[0].w * S.encs[0].h >= 7,
         },
         {
@@ -256,7 +256,7 @@ export function createLevels(ALL, game) {
       tools: ["recinto", "p:tierra", "p:pasto", "o:agua", "o:comida", "a:cerdo", "borrar"],
       edit: true,
       events: [],
-      news: "Tres cerdos y un corral que dibujás vos: 100 m² y tierra para revolcarse.",
+      news: "Tres cerdos y un corral que dibujás vos: 3 cuadraditos y tierra para revolcarse.",
       start: (S) => {
         pen(S, 1, 1, 1, 4, 3, grass);
         care(S, 1, 1, 4, 3, ["agua", "comida"]);
@@ -271,7 +271,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "Esta vez el corral lo hacés vos. Elegí <b>Corral</b> y dibujá uno al lado del camino arrastrando. El más chico ya tiene 144 m².",
+          t: "Esta vez el corral lo hacés vos. Elegí <b>Corral</b> y dibujá uno al lado del camino arrastrando. El más chico ya tiene 4 cuadraditos.",
           tool: "recinto",
           done: (S) => S.encs.length > 1,
         },
@@ -294,24 +294,24 @@ export function createLevels(ALL, game) {
       events: [],
       tools: ["recinto", "p:pasto", "p:tierra", "o:agua", "o:comida", "a:burro", "a:ciervo", "d:arbol", "d:arbusto", "borrar"],
       edit: true,
-      news: "Cada especie en su corral: burros 150 m², ciervos 200 m².",
+      news: "Cada especie en su corral: burros 5 cuadraditos, ciervos 6 cuadraditos.",
       start: (S) => {
         road(S, 6, 5, 6, 8);
       },
       goals: [
         happyGoal("2 burros y 2 ciervos felices", { burro: 2, ciervo: 2 }, game),
         budgetGoal(1700),
-        comfyGoal("Ciervos cómodos: pasto, un arbusto y 300 m²", ["ciervo"], 2, game),
+        comfyGoal("Ciervos cómodos: pasto, un arbusto y 9 cuadraditos", ["ciervo"], 2, game),
       ],
       steps: [
         {
-          t: "Los burros son de granja y los ciervos del bosque: cada uno va en su corral. Elegí <b>Corral</b> y dibujá uno de al menos 150 m² arrastrando.",
+          t: "Los burros son de granja y los ciervos del bosque: cada uno va en su corral. Elegí <b>Corral</b> y dibujá uno de al menos 5 cuadraditos arrastrando.",
           tool: "recinto",
           done: (S) => S.encs.length > 0,
         },
         { t: "Tocalo, <b>Animales</b>, y traé 2 burros.", done: (S) => game.count(S, "burro") >= 2 },
         {
-          t: "Ahora otro <b>corral</b> aparte para los ciervos. Para que estén cómodos: 300 m², piso de pasto y un arbusto adentro, que son asustadizos.",
+          t: "Ahora otro <b>corral</b> aparte para los ciervos. Para que estén cómodos: 9 cuadraditos, piso de pasto y un arbusto adentro, que son asustadizos.",
           tool: "recinto",
           done: (S) => S.encs.length > 1,
         },
@@ -344,7 +344,7 @@ export function createLevels(ALL, game) {
       events: [],
       tools: ["recinto", "p:pasto", "p:roca", "o:agua", "o:comida", "a:lobo", "d:arbol", "d:arbusto", "borrar"],
       edit: true,
-      news: "Un cazador: 300 m² propios, lejos de los caballos.",
+      news: "Un cazador: 9 cuadraditos propios, lejos de los caballos.",
       start: (S) => {
         pen(S, 1, 1, 1, 4, 3, grass);
         care(S, 1, 1, 4, 3, ["agua", "comida"]);
@@ -359,7 +359,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "Los lobos cazan: si los ponés con los caballos, se asustan. Dibujá un <b>corral aparte</b> de 300 m².",
+          t: "Los lobos cazan: si los ponés con los caballos, se asustan. Dibujá un <b>corral aparte</b> de 9 cuadraditos.",
           tool: "recinto",
           done: (S) => S.encs.length > 1,
         },
@@ -397,7 +397,7 @@ export function createLevels(ALL, game) {
           done: (S) => Object.values(S.terr).includes("agua"),
         },
         {
-          t: "Caballos y burros son de granja: pueden vivir juntos. Dos y dos suman 300 m² y el corral tiene 540. Traelos.",
+          t: "Caballos y burros son de granja: pueden vivir juntos. Dos y dos suman 9 cuadraditos y el corral tiene 15. Traelos.",
           done: (S) => game.count(S, "caballo") >= 2 && game.count(S, "burro") >= 2,
         },
         { t: PEN_STEP, done: () => false },
@@ -534,7 +534,7 @@ export function createLevels(ALL, game) {
           t: "Llegaste al <b>desierto</b>: el agua es poca y el pozo da para <b>un solo bebedero</b>. Por suerte el camello casi no toma: uno alcanza para doce.",
           done: (S) => S.encs.length > 0,
         },
-        { t: "Dibujá un corral de 300 m² y traé <b>3 camellos</b>. Quieren mucha <b>arena</b>.", done: (S) => game.count(S, "camello") >= 3 },
+        { t: "Dibujá un corral de 9 cuadraditos y traé <b>3 camellos</b>. Quieren mucha <b>arena</b>.", done: (S) => game.count(S, "camello") >= 3 },
         { t: PEN_STEP, done: () => false },
       ],
     },
@@ -565,7 +565,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "Las cabras son de granja: no viven con los camellos. Dibujales un <b>corral aparte</b> de 250 m².",
+          t: "Las cabras son de granja: no viven con los camellos. Dibujales un <b>corral aparte</b> de 7 cuadraditos.",
           tool: "recinto",
           done: (S) => S.encs.length > 1,
         },
@@ -621,7 +621,7 @@ export function createLevels(ALL, game) {
           done: (S) => S.encs.length > 0,
         },
         {
-          t: "Los <b>zorros del desierto</b> son chiquitos y viven aparte: 40 m² les alcanzan.",
+          t: "Los <b>zorros del desierto</b> son chiquitos y viven aparte: 2 cuadraditos les alcanzan.",
           done: (S) => game.count(S, "zorro") >= 2,
         },
         { t: "Llegá a diez animales felices.", done: () => false },
@@ -781,7 +781,7 @@ export function createLevels(ALL, game) {
       edit: true,
       events: ["escape", "lluvia", "escuela", "cria", "donacion"],
       eventGap: 65,
-      news: "Dos jirafas se suman a las cebras. En un corral compartido los m² se suman.",
+      news: "Dos jirafas se suman a las cebras. En un corral compartido los cuadraditos se suman.",
       start: (S) => {
         pen(S, 1, 1, 1, 4, 4, sided("pasto", "arena", 0.7));
         care(S, 1, 1, 4, 4, ["agua", "comida"]);
@@ -796,7 +796,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "Cebras y jirafas son de la sabana y comparten corral, pero los m² se suman: 500 de las cebras y 500 de las jirafas. Tocá el corral y <b>agrandalo</b> a 1.000 m².",
+          t: "Cebras y jirafas son de la sabana y comparten corral, pero los cuadraditos se suman: 14 de las cebras y 14 de las jirafas. Tocá el corral y <b>agrandalo</b> a 28 cuadraditos.",
           done: (S) => S.encs[0] && S.encs[0].w * S.encs[0].h >= 28,
         },
         {
@@ -820,7 +820,7 @@ export function createLevels(ALL, game) {
       eventGap: 65,
       tools: ["recinto", "camino", "c:piedra", "p:pasto", "p:tierra", "p:agua", "o:agua", "o:comida", "a:elefante", "d:arbol", "borrar"],
       edit: true,
-      news: "Dos elefantes necesitan 1.000 m²: comprá terreno.",
+      news: "Dos elefantes necesitan 28 cuadraditos: comprá terreno.",
       start: (S) => {
         const pens = [
           [1, 1, 4, 3, "caballo", 2],
@@ -843,8 +843,8 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          mobile: "Los elefantes necesitan 1.000 m² y acá no entran. Abrí <b>Terreno</b> y comprá dos lotes pegados.",
-          t: "Los elefantes necesitan 1.000 m² y acá no entran. Abrí <b>Terreno</b>, abajo, y comprá dos lotes pegados.",
+          mobile: "Los elefantes necesitan 28 cuadraditos y acá no entran. Abrí <b>Terreno</b> y comprá dos lotes pegados.",
+          t: "Los elefantes necesitan 28 cuadraditos y acá no entran. Abrí <b>Terreno</b>, abajo, y comprá dos lotes pegados.",
           done: (S) => (S.bought || 0) >= 28,
         },
         {
@@ -865,7 +865,7 @@ export function createLevels(ALL, game) {
       eventGap: 65,
       tools: ["recinto", "p:pasto", "p:arena", "p:tierra", "o:agua", "o:comida", "a:leon", "a:cebra", "d:arbol", "d:arbusto", "borrar"],
       edit: true,
-      news: "Leones: cazadores, con 200 m² propios.",
+      news: "Leones: cazadores, con 6 cuadraditos propios.",
       start: (S) => {
         pen(S, 1, 1, 1, 6, 3, sided("arena", "pasto", 0.3));
         care(S, 1, 1, 6, 3, ["agua", "comida"]);
@@ -880,7 +880,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "Los leones cazan: lejos de las cebras. Dibujá un corral aparte de al menos 200 m².",
+          t: "Los leones cazan: lejos de las cebras. Dibujá un corral aparte de al menos 6 cuadraditos.",
           tool: "recinto",
           done: (S) => S.encs.length > 1,
         },
@@ -967,7 +967,7 @@ export function createLevels(ALL, game) {
       eventGap: 60,
       tools: ["recinto", "p:pasto", "p:agua", "p:tierra", "o:comida", "o:sombra", "a:hipopotamo", "d:arbol", "d:arbusto", "d:flores", "d:banco", "d:fuente", "borrar"],
       edit: true,
-      news: "Hipopótamos: 200 m² con mucha agua y sombra.",
+      news: "Hipopótamos: 6 cuadraditos con mucha agua y sombra.",
       start: (S) => {
         road(S, 0, 5, 13, 5);
       },
@@ -978,7 +978,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "Los hipopótamos quieren un río: dibujá un corral de al menos 200 m² y pintá mucha <b>agua</b> adentro.",
+          t: "Los hipopótamos quieren un río: dibujá un corral de al menos 6 cuadraditos y pintá mucha <b>agua</b> adentro.",
           tool: "recinto",
           done: (S) => S.encs.length > 0,
         },
@@ -1035,7 +1035,7 @@ export function createLevels(ALL, game) {
       edit: true,
       events: ["lluvia", "escuela", "cria"],
       eventGap: 60,
-      news: "Un oso pide 750 m² para él solo, con pasto, roca y agua para nadar.",
+      news: "Un oso pide 21 cuadraditos para él solo, con pasto, roca y agua para nadar.",
       start: (S) => {
         road(S, 0, 5, 15, 5);
         road(S, 8, 6, 8, 10);
@@ -1047,7 +1047,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "El oso es grande y caro: un error sale caro. Necesita <b>750 m²</b> para él solo. Dibujá el corral antes de traerlo.",
+          t: "El oso es grande y caro: un error sale caro. Necesita <b>21 cuadraditos</b> para él solo. Dibujá el corral antes de traerlo.",
           tool: "recinto",
           done: (S) => S.encs.length > 0,
         },
@@ -1078,7 +1078,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "El tigre vive solo: corral de 200 m² con algo de <b>agua</b>, que le encanta nadar.",
+          t: "El tigre vive solo: corral de 6 cuadraditos con algo de <b>agua</b>, que le encanta nadar.",
           tool: "recinto",
           done: (S) => S.encs.length > 0,
         },
@@ -1138,7 +1138,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "Jefe del río: un oso, un tigre y dos elefantes, cada uno en su corral. Sumá los m² antes de dibujar: no sobra lugar ni plata.",
+          t: "Jefe del río: un oso, un tigre y dos elefantes, cada uno en su corral. Sumá los cuadraditos antes de dibujar: no sobra lugar ni plata.",
           done: (S) => S.encs.length > 1,
         },
         { t: "Cuando estén todos, aguantá ocho horas con todos felices.", done: () => false },
@@ -1155,7 +1155,7 @@ export function createLevels(ALL, game) {
       eventGap: 60,
       tools: ["recinto", "p:pasto", "p:roca", "p:arena", "o:agua", "o:comida", "o:juguete", "a:mono", "d:arbol", "d:piedra", "d:flores", "borrar"],
       edit: true,
-      news: "Inquietos: viven aparte y quieren jugar. Les alcanza con 40 m².",
+      news: "Inquietos: viven aparte y quieren jugar. Les alcanza con 2 cuadraditos.",
       start: (S) => {
         road(S, 0, 4, 13, 4);
         pen(S, 1, 1, 1, 3, 3, grass);
@@ -1191,7 +1191,7 @@ export function createLevels(ALL, game) {
       edit: true,
       events: ["escape", "viral", "influencer", "cria"],
       eventGap: 60,
-      news: "Grande, caro y de tierra: 500 m² con barro para revolcarse.",
+      news: "Grande, caro y de tierra: 14 cuadraditos con barro para revolcarse.",
       start: (S) => {
         road(S, 0, 5, 13, 5);
         road(S, 7, 6, 7, 9);
@@ -1203,7 +1203,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "El rinoceronte necesita <b>500 m²</b> y mucha <b>tierra</b>. Sale caro: planeá el corral antes de comprar.",
+          t: "El rinoceronte necesita <b>14 cuadraditos</b> y mucha <b>tierra</b>. Sale caro: planeá el corral antes de comprar.",
           tool: "recinto",
           done: (S) => S.encs.length > 0,
         },
@@ -1263,7 +1263,7 @@ export function createLevels(ALL, game) {
       edit: true,
       events: ["escape", "viral", "influencer", "inspector"],
       eventGap: 60,
-      news: "Llega el ciervo real, la estrella del zoo: quiere 400 m² para él solo y un zoo a su altura.",
+      news: "Llega el ciervo real, la estrella del zoo: quiere 12 cuadraditos para él solo y un zoo a su altura.",
       start: (S) => {
         pen(S, 1, 1, 1, 4, 3, grass);
         care(S, 1, 1, 4, 3, ["agua", "comida"]);
@@ -1282,7 +1282,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "El <b>ciervo real</b> está esperando. Vive solo y quiere 400 m² de pasto: tocá <b>Ubicar</b> y hacele un corral nuevo.",
+          t: "El <b>ciervo real</b> está esperando. Vive solo y quiere 12 cuadraditos de pasto: tocá <b>Ubicar</b> y hacele un corral nuevo.",
           done: (S) => S.anims.some((a) => a.sp === "real"),
         },
         { t: "Es exigente con el lugar: subí la <b>belleza</b> del zoo.", done: () => game.belCache >= 70 },
@@ -1305,12 +1305,12 @@ export function createLevels(ALL, game) {
       tix: true,
       tools: ALL.filter((k) => k !== "a:real"),
       edit: true,
-      news: "Tímido, caro y muy famoso. Quiere 200 m² con árboles.",
+      news: "Tímido, caro y muy famoso. Quiere 6 cuadraditos con árboles.",
       start: (S) => {
         road(S, 8, 0, 8, 10);
       },
       goals: [
-        comfyGoal("Panda con 10/10: pasto, 400 m² y 4 árboles", ["panda"], 1, game, 10),
+        comfyGoal("Panda con 10/10: pasto, 12 cuadraditos y 4 árboles", ["panda"], 1, game, 10),
         { t: "20 animales felices", ok: () => game.happyAll() >= 20, prog: () => Math.min(20, game.happyAll()) + "/20" },
         earnGoal(21000, game),
       ],

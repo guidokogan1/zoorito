@@ -27,7 +27,7 @@ function rangeMap(id, zones) {
 function spaceRow(id) {
   const animal = SP[id], { group, src } = animal.area;
   const stops = [[AREA.cardMin, minAreaM2(id, group)], [AREA.cardGood, goodAreaM2(id, group)], [AREA.cardBest, bestAreaM2(id, group)]];
-  const half = animal.area.half ? `<p class="sp-note">${AREA.cardHalf(AREA.m2(realMinM2(id, group)), AREA.m2(minAreaM2(id, group)))}</p>` : '';
+  const half = animal.area.half ? `<p class="sp-note">${AREA.cardHalf(AREA.realM2(realMinM2(id, group)), AREA.m2(minAreaM2(id, group)))}</p>` : '';
   return `<section class="sp-block"><h4>${AREA.cardFor(group, animal.pl).replace(/[.:]$/, '')}</h4><ol class="sp-space">${stops.map(([label, m2], index) => `<li data-step="${index}"><b class="zu-num">${AREA.m2(m2)}</b><span>${label}</span></li>`).join('')}</ol>${half}<p class="sp-note">${AREA.cardSource}: ${AREA_SOURCES[src]}</p></section>`;
 }
 
