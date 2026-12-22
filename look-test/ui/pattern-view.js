@@ -2,6 +2,7 @@ import { eventCards, eventMessage } from "../content/events.js";
 import * as UI from "./game.js";
 import { Button } from "./components.js";
 import { LevelNode } from "./kit/index.js";
+import { MenuRows } from "./screen/zoo-menu.js";
 import { AssetCard, SpeciesChip } from "./assets.js";
 import { patternPages, objects, species } from "./patterns.js";
 
@@ -57,18 +58,18 @@ export function patternView({ id, stage, status, props, code }) {
         const summary = p.section === "summary";
         const rows = summary
           ? [
-              ["zooB", "coin", "Plata", "1.400"],
-              ["hapB", "feliz", "Animales felices", "84%"],
-              ["visB", "gente", "Visitantes", "26"],
-              ["belB", "flor", "Belleza", "36"],
+              { id: "hapB", icon: "feliz", tone: "good", label: "Animales", hint: "Todos están bien", value: "6/6" },
+              { id: "staff", icon: "cuidar", tone: "good", label: "Equipo", hint: "1 cuidador · 1 limpiador", value: "2" },
+              { id: "zooB", icon: "coin", tone: "reward", label: "Plata", hint: "Entran $4,3 por segundo", value: "$1.400" },
+              { id: "belB", icon: "flor", tone: "beauty", label: "Belleza", hint: "Plantas, flores y bancos la suben", value: "36" },
+              { id: "visB", icon: "gente", label: "Visitantes", hint: "Entrada y qué opinan", value: "26" },
             ]
           : [
-              ["fotoB", "cam", "Modo foto"],
-              ["rot", "rotr", "Girar la vista", "Dos dedos"],
-              ["menuB", "map", "Mapa de niveles"],
-              ["gearB", "gear", "Ajustes"],
+              { id: "menuB", icon: "map", label: "Mapa de niveles", hint: "Elegí otro nivel" },
+              { id: "reB", icon: "reini", label: "Reiniciar nivel", hint: "Empieza de cero" },
+              { id: "gearB", icon: "gear", label: "Ajustes", hint: "Sonido, texto grande y tu partida" },
             ];
-        dialog(use("Menu", { title: summary ? "Resumen del zoo" : "Más", rows }));
+        dialog(UI.Dialog({ title: summary ? "Tu zoo" : "Más", size: "s", body: MenuRows(rows) }));
         break;
       }
       case "confirmar":

@@ -198,7 +198,7 @@ async function verify() {
                 break;
               case "menu":
                 check(
-                  q("h2").textContent === (props.section === "more" ? "Más" : "Resumen del zoo"),
+                  q("h2").textContent === (props.section === "more" ? "Más" : "Tu zoo"),
                   "destino",
                 );
                 q("[data-mrow]").click();

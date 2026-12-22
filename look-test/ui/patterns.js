@@ -131,7 +131,7 @@ define(
   "Agrupá destinos secundarios y datos de contexto.",
   [
     ["mas", "Más", "Mostrá el destino y el atajo disponibles."],
-    ["resumen", "Resumen del zoo", "La cifra acompaña al nombre de cada indicador.", { section: "summary" }],
+    ["resumen", "Tu zoo", "Cada fila dice qué es, cómo viene y su número; Equipo se pone en rojo si falta alguien.", { section: "summary" }],
   ],
 );
 define(

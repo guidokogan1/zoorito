@@ -1,5 +1,5 @@
 import { svgI } from "../icons.js";
-import { IconButton, Panel, Progress, Stars } from "../kit/index.js";
+import { IconButton, Panel, Stars } from "../kit/index.js";
 
 export function TopBar() {
   const menu =
@@ -14,11 +14,9 @@ export function TopBar() {
     ariaLabel: "Ver metas del nivel",
     tip: "Metas del nivel",
     body:
-      '<span class="zk-top-level-body"><span class="zk-top-level-head"><span class="zk-top-name zu-1line" id="qh"></span><span id="qs">' +
+      '<span class="zk-top-level-body"><span class="zk-top-name zu-1line" id="qh"></span><span class="zk-top-stars" id="qs">' +
       Stars({ count: 0, size: "s" }) +
-      '</span></span><span class="zk-top-goal" id="qt"></span>' +
-      Progress({ id: "qp", value: 0, max: 100, label: "Avance de la meta" }) +
-      "</span>",
+      "</span></span>",
   });
   const money = Panel({
     label: "Plata",
@@ -42,6 +40,17 @@ export function TopBar() {
       svgI("feliz", 22) +
       '</span><span class="zk-top-figure"><b class="zu-num zu-1line" id="hap"></b><b class="zu-num" id="hapShort"></b><small class="zu-1line" id="hapSub">felices</small></span>',
   });
+  const beauty = Panel({
+    label: "Belleza",
+    id: "belB",
+    className: "zk-top-stat zk-top-beauty",
+    ariaLabel: "Belleza del zoo",
+    tip: "Belleza",
+    body:
+      '<span class="zk-top-badge" data-tone="beauty">' +
+      svgI("flor", 22) +
+      '</span><span class="zk-top-figure"><b class="zu-num" id="bel"></b><small class="zu-1line" id="belSub">belleza</small></span>',
+  });
   const time = Panel({
     label: "Día 1",
     tabId: "day",
@@ -49,7 +58,7 @@ export function TopBar() {
     className: "zk-top-time",
     body: '<span class="zk-top-sky" id="skyIco" data-tip="Mañana"></span><span class="zk-top-clock zu-num" id="clk"></span><div id="speedSeg"></div>',
   });
-  return '<header class="zk-top" id="hudTop">' + menu + level + time + '<div class="zk-top-stats">' + money + happy + "</div></header>";
+  return '<header class="zk-top" id="hudTop">' + menu + level + time + '<div class="zk-top-stats">' + money + beauty + happy + "</div></header>";
 }
 
 export function moodFor(happy, total) {

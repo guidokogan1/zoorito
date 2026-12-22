@@ -1,0 +1,119 @@
+.zk-list {
+  display: flex;
+  flex-direction: column;
+}
+.zk-list-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: calc(var(--tap) + var(--space-4));
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--r-chip);
+  background: transparent;
+  color: var(--toy-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.zk-list-row {
+  position: relative;
+}
+.zk-list-row + .zk-list-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--space-2);
+  right: var(--space-2);
+  border-top: var(--mat-outline) solid var(--toy-line);
+}
+.zk-list-row:focus-visible {
+  background: var(--toy-cream-2);
+}
+.zk-list-row:focus-visible::before,
+.zk-list-row:focus-visible + .zk-list-row::before {
+  border-top-color: transparent;
+}
+.zk-list-row > .zk-top-badge {
+  width: var(--btn-height-m);
+  height: var(--btn-height-m);
+}
+.zk-list-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--toy-2);
+  min-width: 0;
+}
+.zk-list-text > b {
+  font: var(--font-title-m);
+  letter-spacing: 0.01em;
+}
+.zk-list-text > small {
+  font: var(--font-body-m);
+  color: var(--toy-ink-2);
+}
+.zk-list-value {
+  flex: none;
+  font: var(--font-title-m);
+  color: var(--toy-ink);
+}
+.zk-list-go {
+  display: grid;
+  flex: none;
+  color: var(--toy-ink-3);
+}
+.zk-alerts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.zk-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+}
+.zk-alert + .zk-alert {
+  border-top: var(--mat-outline) solid var(--toy-line);
+}
+.zk-alert > .zu-list-media {
+  flex: none;
+  width: var(--btn-height-l);
+  height: var(--btn-height-l);
+}
+.zk-alert-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.zk-alert-title {
+  font: var(--font-title-m);
+  letter-spacing: 0.01em;
+  color: var(--toy-ink);
+}
+.zk-alert-text {
+  margin: 0;
+  font: var(--font-body-l);
+  color: var(--toy-ink-2);
+}
+.zk-alert-body > .zk-btn {
+  margin-top: var(--space-1);
+}
+.zk-alert[data-status="bad"] .zk-alert-title {
+  color: var(--danger-lip);
+}
+@media (hover: hover) {
+  .zk-list-row:hover {
+    background: var(--toy-cream-2);
+  }
+  .zk-list-row:hover::before,
+  .zk-list-row:hover + .zk-list-row::before {
+    border-top-color: transparent;
+  }
+}

@@ -204,3 +204,14 @@ body:has(.deckB.ready) .zk-nav [data-mn="mas"]:not([data-alert]:not([data-alert=
     outline-color: var(--reward-base);
   }
 }
+.zk-nav-tab[data-alert]::after {
+  content: "";
+  position: absolute;
+  top: var(--space-1);
+  right: calc(50% - var(--space-5));
+  width: var(--space-3);
+  height: var(--space-3);
+  border: var(--mat-outline) solid var(--white);
+  border-radius: var(--r-pill);
+  background: var(--danger-base);
+}

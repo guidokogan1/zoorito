@@ -105,7 +105,7 @@ async function main() {
     ]) {
       await page.setViewportSize({ width, height });
       await tap("[data-mn=mas]");
-      const more = await size(".mlist");
+      const more = await size(".zk-list");
       assert.ok(more.x >= 0 && more.x + more.width <= width);
       await tap("#modal .dx");
       for (const selector of [".zk-nav", "#hudTop", "#goal", "#speedSeg"]) {

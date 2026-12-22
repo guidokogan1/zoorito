@@ -427,11 +427,9 @@ function fillTopBar(root, props) {
   const happy = Number(props.happy);
   const animals = Number(props.animals);
   const income = Number(props.income);
-  byId("qtab").textContent = props.free ? "Mi zoo" : "Nivel " + level;
-  byId("qh").textContent = props.free ? "Tu zoo" : "Primer corral";
+  byId("qtab").textContent = props.free ? "Mi zoo" : "Primer corral";
+  byId("qh").textContent = props.free ? "Mi zoo" : "Nivel " + level;
   byId("qs").innerHTML = props.free ? "" : Stars({ count: Math.min(3, happy >= 2 ? 1 : 0), size: "s" });
-  byId("qt").innerHTML = props.free ? "Que todos estén felices" : '<span class="qtt">Caballos felices</span><b class="qtp"> · ' + Math.min(2, happy) + "/2</b>";
-  byId("qp").value = props.free ? (animals ? (happy / animals) * 100 : 0) : Math.min(100, (happy / 2) * 100);
   byId("money").textContent = money(Number(props.cash));
   byId("zooB").classList.toggle("red", Number(props.cash) < 0);
   byId("inc").textContent = income ? (income > 0 ? "+" : "−") + Math.abs(income) + "/s" : "sin ingresos";
@@ -439,7 +437,7 @@ function fillTopBar(root, props) {
   byId("hap").textContent = animals ? Math.min(happy, animals) + " de " + animals : "Sin animales";
   byId("hapSub").textContent = animals ? "felices" : "todavía";
   byId("hapShort").textContent = animals ? Math.min(happy, animals) + "/" + animals : "";
-  byId("qt").dataset.level = props.free ? "Mi zoo" : "Nivel " + level;
+  byId("bel").textContent = "24";
   byId("hapFace").dataset.tone = moodFor(Math.min(happy, animals), animals);
   byId("day").textContent = "Día 1";
   byId("clk").textContent = "09:25";

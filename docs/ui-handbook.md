@@ -468,3 +468,12 @@ Guido: *"¿Qué es 150 metros cuadrados? ¿No debería decir bloques tipo cuadra
 - **La plata entra por visitante**: lo que el zoo gana se acredita de a una entrada (el precio de la entrada) con un "+$" en la puerta, no de a centavos por segundo.
 - **Jerarquía de texto**: botones medianos y grandes en 20 px, subtítulos de ventana en 16 px, títulos de aviso por encima del texto. La plata siempre con $.
 - **Un nivel ya ganado arranca de cero** al entrar de nuevo.
+
+## Tu zoo, Más, barra de arriba y Avisos (22/12, tercer playtest)
+
+- **Tu zoo** (pestaña Zoo) dice cómo viene el zoo: Animales, Equipo, Plata, Belleza, Visitantes y Guía de especies. Cada fila tiene un ícono de color, una línea que explica y el número a la derecha. Equipo aparece desde que hay cuidado y se pone en rojo con "Falta alguien" cuando un problema lo resuelve alguien que no contrataste.
+- **Más** queda para el juego: Mapa de niveles, Reiniciar nivel y Ajustes. La guía vive sólo en Tu zoo, así los dos menús no repiten nada.
+- **Filas con texto de lectura**: título a 20 px, explicación a 15 px, el ícono alineado con el título de la ventana. Sin caja alrededor de la lista: separadores finos.
+- **Barra de arriba**: el nivel con sus estrellas (sin la meta ni la barra de avance; tocándolo se ven las metas), la plata, la **belleza** con su flor rosa y la carita. Si no entra, se ajusta sola: primero achica el nivel y los espacios, y en pantallas de 320 px esconde la carita (las caritas siguen sobre los animales).
+- **Avisos**: cada aviso dice quiénes son, qué les pasa y trae un botón que lo resuelve. Si lo arregla alguien del equipo que falta, el botón es "Contratar limpiador / cuidador / veterinario" y abre Equipo; si no, "Ver el corral".
+- **Puntito rojo en la pestaña Zoo** cuando falta contratar a alguien.

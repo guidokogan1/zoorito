@@ -50,7 +50,8 @@ body.photoing .zk-top {
   right: calc(-1 * var(--space-2));
 }
 .zk-top-level {
-  flex: 1 1 calc(var(--tap) * 5);
+  flex: 0 1 auto;
+  min-width: calc(var(--tap) * 3);
   max-width: var(--dialog-s);
 }
 .zk-top-level-body {
@@ -60,40 +61,14 @@ body.photoing .zk-top {
   width: 100%;
   min-width: 0;
 }
-.zk-top-level-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  min-width: 0;
-}
 .zk-top-name {
-  font: var(--font-title-s);
+  font: var(--font-title-m);
   letter-spacing: 0.01em;
 }
-.zk-top-goal {
-  font: var(--font-body-s);
-  color: var(--toy-ink-2);
-}
-.zk-top-goal {
+.zk-top-stars {
   display: flex;
-  min-width: 0;
 }
-.zk-top-goal .qtt {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  min-width: 0;
-}
-.zk-top-goal .qtp {
-  flex: none;
-  color: var(--surface-ink);
-  font-weight: 900;
-  white-space: pre;
-}
-.zk-top-level .zk-progress progress {
-  height: var(--space-3);
-}
+
 .zk-top-stats {
   display: flex;
   gap: var(--space-2);
@@ -129,6 +104,7 @@ body.photoing .zk-top {
 .zk-top-badge[data-tone="ok"] { --tone-hi: var(--reward-hi); --tone-base: var(--reward-base); --tone-line: var(--reward-line); }
 .zk-top-badge[data-tone="good"] { --tone-hi: var(--primary-hi); --tone-base: var(--primary-base); --tone-line: var(--primary-line); }
 .zk-top-badge[data-tone="bad"] { --tone-hi: var(--danger-hi); --tone-base: var(--danger-base); --tone-line: var(--danger-line); }
+.zk-top-badge[data-tone="beauty"] { --tone-hi: var(--rose-286); --tone-base: var(--rose); --tone-line: var(--rose-lip); }
 .zk-top-badge[data-tone="none"] { color: var(--toy-ink-3); }
 .zk-top-figure {
   display: flex;
@@ -185,9 +161,7 @@ body:has(#hub.open) .zk-top {
 .zk-top[data-fit="mini"] #inc,
 .zk-top[data-fit="mini"] #hapSub,
 .zk-top[data-fit="mini"] #hap,
-.zk-top[data-fit="mini"] .zk-top-name,
-.zk-top[data-fit="mini"] #qs,
-.zk-top[data-fit="mini"] .qtt {
+.zk-top[data-fit="mini"] #belSub {
   display: none;
 }
 .zk-top[data-fit="mini"] #hapShort {
@@ -198,33 +172,12 @@ body:has(#hub.open) .zk-top {
   align-self: center;
 }
 .zk-top[data-fit="mini"] .zk-top-level {
-  flex: 1 1 0;
+  flex: 1 1 auto;
+  min-width: 0;
   max-width: none;
 }
 .zk-top[data-fit="mini"] .zk-top-level-body {
-  gap: var(--toy-2);
-}
-.zk-top[data-fit="mini"] .zk-top-level-head {
-  display: none;
-}
-.zk-top[data-fit="mini"] .zk-top-goal {
-  align-items: baseline;
-  font: var(--font-body-m);
-  color: var(--surface-ink);
-}
-.zk-top[data-fit="mini"] .zk-top-goal::before {
-  content: attr(data-level);
-  flex: none;
-  font: var(--font-title-s);
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-}
-.zk-top[data-fit="mini"] .zk-top-goal .qtp {
-  font-weight: 700;
-  color: var(--toy-ink-2);
-}
-.zk-top[data-fit="mini"] .zk-top-level .zk-progress progress {
-  height: var(--space-2);
+  gap: 0;
 }
 .zk-top[data-fit="mini"] .zk-top-time {
   order: 3;
@@ -270,4 +223,20 @@ body:has(#hub.open) .zk-top {
 }
 .zk-top-sky[data-phase="noche"] > svg {
   color: var(--neutral-base);
+}
+.zk-top[data-fit="mini"] .zk-top-stat {
+  padding-left: var(--space-1);
+}
+.zk-top[data-fit="mini"] .zk-top-level {
+  flex: none;
+}
+.zk-top[data-tight],
+.zk-top[data-tight] .zk-top-stats {
+  gap: var(--toy-2);
+}
+.zk-top[data-tight] .zk-top-name {
+  font: var(--font-title-s);
+}
+.zk-top[data-tight="2"] .zk-top-happy {
+  display: none;
 }
