@@ -15,7 +15,7 @@ async function main() {
       hasTouch: true,
       viewport: { width: 392, height: 674 },
     });
-    page.setDefaultTimeout(60000);
+    page.setDefaultTimeout(Number(process.env.MOBILE_TIMEOUT) || 60000);
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("response", (r) => {
@@ -41,17 +41,17 @@ async function main() {
     await tap("#mGo");
     await tap("[data-mn=mas]");
     await tap("[data-mrow=gearB]");
-    await tap("#sX");
+    await tap("#modal .dx");
     await tap("[data-mn=mas]");
     await tap("[data-mrow=reB]");
-    await tap(".df .dx");
+    await tap("#modal .zu-dialog-actions .dx");
     await tap("[data-mn=build]");
     await tap("[data-t=piso]");
-    await checkDock(150);
+    await checkDock(230);
     await tap('[data-k="p:pasto"]');
     await touch("touchStart", 141, 298);
     await touch("touchMove", 324, 321);
-    await page.waitForFunction(() => document.querySelector("#toast").textContent.includes("12 baldosas"));
+    await page.waitForFunction(() => document.querySelector("#toast").textContent.includes("9 baldosas"));
     // Mantener quieto el dedo no debería ocultar la cotización.
     await page.waitForTimeout(1800);
     assert.equal(await page.locator("#toast").evaluate((el) => getComputedStyle(el).opacity), "1");
@@ -60,7 +60,7 @@ async function main() {
     await touch("touchEnd");
     await visible("#guideAction");
     await tap("[data-mn=anim]");
-    await checkDock(150);
+    await checkDock(230);
     await tap('[data-k="a:caballo"]');
     await checkDock(100);
     await page.touchscreen.tap(214, 298);
@@ -96,8 +96,8 @@ async function main() {
       await page.touchscreen.tap(x, y);
       if (name !== "Caballo") await tap("#cfOk");
     }
-    await page.waitForFunction(() => document.querySelector("#hap").textContent === "7.0/10");
-    console.log("OK — deshacer y completar los cinco pasos con dos caballos en 7/10");
+    await page.waitForFunction(() => document.querySelector("#hapShort").textContent === "2/2");
+    console.log("OK — deshacer y completar los cinco pasos con los dos caballos felices");
     for (const [width, height] of [
       [320, 568],
       [430, 810],
@@ -107,7 +107,7 @@ async function main() {
       await tap("[data-mn=mas]");
       const more = await size(".mlist");
       assert.ok(more.x >= 0 && more.x + more.width <= width);
-      await tap(".dh .dx");
+      await tap("#modal .dx");
       for (const selector of [".zk-nav", "#hudTop", "#goal", "#speedSeg"]) {
         const rect = await size(selector);
         assert.ok(

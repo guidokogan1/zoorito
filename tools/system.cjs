@@ -150,9 +150,10 @@ async function test() {
             const { tokens } = await import("./ui/tokens.js");
             const styles = getComputedStyle(document.documentElement);
             const invalid = [];
+            const property = { space: "margin", radius: "border-radius", duration: "transition-duration", easing: "transition-timing-function" };
             for (const [type, group] of Object.entries(tokens)) {
               for (const name of Object.keys(group)) {
-                if (!CSS.supports(type, styles.getPropertyValue("--" + name).trim())) invalid.push(name);
+                if (!CSS.supports(property[type] ?? type, styles.getPropertyValue("--" + name).trim())) invalid.push(name);
               }
             }
             return invalid;

@@ -285,7 +285,7 @@ export const kitStories = {
   ],
 };
 
-export const kitLabels = { level: "Nivel", mini: "Versión chica", cash: "Plata", income: "Por segundo", happy: "Felices", animals: "Animales", free: "Modo libre", ribbon: "Cinta", actions: "Botones", state: "Estado", name: "Nombre", target: "Objetivo", point: "Flecha", title: "Título", role: "Rol", kind: "Acción", tone: "Recurso", value: "Valor", plus: "Botón +", count: "Ganadas", max: "Total", text: "Texto", active: "Elegida", canUndo: "Con algo para deshacer", erase: "Quitar", pulse: "Con pista", phone: "Celular", chips: "Filtros", poor: "Poca plata", empty: "Sin nada que alcance" };
+export const kitLabels = { level: "Nivel", mini: "Versión chica", cash: "Plata", income: "Por segundo", happy: "Felices", animals: "Animales", free: "Modo libre", ribbon: "Cinta", actions: "Botones", state: "Estado", name: "Nombre", target: "Objetivo", point: "Flecha", title: "Título", role: "Rol", kind: "Acción", tone: "Recurso", value: "Valor", plus: "Botón +", count: "Ganadas", max: "Total", text: "Texto", active: "Elegida", canUndo: "Con algo para deshacer", erase: "Quitar", pulse: "Con pista", phone: "Celular", chips: "Filtros", poor: "Poca plata", empty: "Sin nada que alcance", mixed: "Varias especies", editing: "Editando" };
 
 export function kitView({ id, stage, props, status, code }) {
   installTooltip();

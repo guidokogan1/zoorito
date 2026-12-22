@@ -133,3 +133,9 @@
 [data-device="compact"] .zk-cat-strip {
   gap: var(--space-2);
 }
+[data-device="compact"] .zk-cat-head:not(:has(.zk-cat-chips)) {
+  position: absolute;
+  top: calc(-1 * var(--space-3));
+  right: calc(var(--tap) + var(--space-2));
+  padding: 0;
+}
