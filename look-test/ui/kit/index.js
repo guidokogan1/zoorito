@@ -17,3 +17,4 @@ export { Chip } from "./chip.js";
 export { Menu } from "./menu.js";
 export { createCounter, flyTo, bump, countValue, arcPoint, coinsFor, easeOutCubic } from "./motion.js";
 export { soundKindOf, SOUNDS, SOUND_KINDS } from "./sound.js";
+export { spread } from "./spread.js";
