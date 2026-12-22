@@ -23,16 +23,6 @@
   box-shadow: 0 calc(var(--btn-depth) - var(--btn-press)) 0 var(--btn-lip), inset 0 var(--toy-2) 0 var(--toy-shine);
 }
 
-@keyframes toy-call {
-  0%, 100% {
-    transform: translateY(0);
-    box-shadow: 0 var(--toy-5) 0 var(--t-lip), inset 0 var(--toy-2) 0 var(--toy-shine), 0 0 0 var(--toy-3) var(--white);
-  }
-  50% {
-    transform: translateY(calc(-1 * var(--toy-6)));
-    box-shadow: 0 var(--toy-5) 0 var(--t-lip), inset 0 var(--toy-2) 0 var(--toy-shine), 0 0 0 var(--toy-7) var(--white);
-  }
-}
 
 .modal .box:has(.zu-dialog) {
   --bg: var(--toy-cream);
@@ -463,80 +453,21 @@
   color: var(--toy-gold);
 }
 
-#hub .htabs {
-  gap: var(--space-2);
-  min-height: 0;
-  margin: 0 var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom));
-  padding: var(--toy-10) var(--space-3) var(--toy-14);
-  border-radius: var(--radius-xl);
-  background: var(--toy-glass);
-  box-shadow: var(--float);
-}
 
-#hub .htabs button {
-  --t-hi: var(--toy-slate-hi);
-  --t-mid: var(--toy-slate);
-  --t-lip: var(--toy-slate-lip);
-  min-height: var(--toy-52);
-  border-radius: var(--space-4);
-  background: linear-gradient(var(--t-hi), var(--t-mid));
-  color: var(--white);
-  box-shadow: 0 var(--toy-5) 0 var(--t-lip), inset 0 var(--toy-2) 0 var(--toy-shine);
-}
 
-#hub .htabs button > span {
-  display: none;
-}
 
-#hub .htabs button svg {
-  width: var(--toy-28);
-  height: var(--toy-28);
-}
 
-#hub .htabs button[data-tab="map"] {
-  --t-hi: var(--toy-orange-hi);
-  --t-mid: var(--toy-orange);
-  --t-lip: var(--toy-orange-lip);
-}
 
-#hub .htabs button[data-tab="zoo"] {
-  --t-hi: var(--toy-brown-hi);
-  --t-mid: var(--toy-brown);
-  --t-lip: var(--toy-brown-lip);
-}
 
-#hub .htabs button[data-tab="guide"] {
-  --t-hi: var(--toy-blue-hi);
-  --t-mid: var(--toy-blue);
-  --t-lip: var(--toy-blue-lip);
-}
 
-#hub .htabs button[data-tab="shop"] {
-  --t-hi: var(--toy-pink-hi);
-  --t-mid: var(--toy-pink);
-  --t-lip: var(--toy-pink-lip);
-}
 
-#hub .htabs button[aria-current="page"] {
-  color: var(--white);
-  box-shadow: 0 var(--toy-5) 0 var(--t-lip), inset 0 var(--toy-2) 0 var(--toy-shine), 0 0 0 var(--toy-3) var(--white);
-}
 
 #hub .hplay {
   bottom: calc(var(--dock-clear) + env(safe-area-inset-bottom));
   --btn-height: var(--btn-height-l);
 }
 
-[data-device="expanded"] #hub .htabs {
-  margin: 0;
-  padding: var(--space-3);
-}
 
-[data-device="expanded"] #hub .htabs button {
-  width: var(--btn-height-l);
-  height: var(--btn-height-l);
-  min-height: 0;
-}
 
 .coach {
   --bg: var(--toy-cream);
@@ -1125,4 +1056,7 @@
 }
 .tot small {
   color: var(--toy-ink-2);
+}
+[data-device="expanded"] #hub .hplay {
+  bottom: calc(var(--dock-clear) + env(safe-area-inset-bottom));
 }

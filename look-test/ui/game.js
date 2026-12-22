@@ -119,11 +119,11 @@ export function EventBanner({ icon, title, detail = "", time }) {
 const hardLabel = (hard) => (hard === true ? "Difícil" : hard ? String(hard) : "");
 export function MapTabs({ active = "map", tabs }) {
   return (
-    '<nav class="htabs" aria-label="Secciones">' +
+    '<nav class="zk-hub-nav" aria-label="Secciones">' +
     tabs
       .map(
         ({ id, icon, label, badge = "" }) =>
-          `<button data-tab="${text(id)}"${id === active ? ' aria-current="page"' : ""}>${svgI(icon, 26)}<span>${text(label)}</span>${badge ? `<i class="bdg">${text(badge)}</i>` : ""}</button>`,
+          `<button type="button" class="zk-nav-tab" data-tab="${text(id)}"${id === active ? ' aria-current="page"' : ""}>${svgI(icon, 26)}<span class="zk-nav-label">${text(label)}</span>${badge ? `<span class="zk-badge zu-num">${text(badge)}</span>` : ""}</button>`,
       )
       .join("") +
     "</nav>"

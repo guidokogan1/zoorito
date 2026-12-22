@@ -57,46 +57,9 @@
     opacity: 0.85;
   }
 
-  #hub .htabs {
-    display: flex;
-    flex: none;
-    min-height: var(--tab-bar);
-    padding: 0 var(--space-2) env(safe-area-inset-bottom);
-    background: var(--bg3);
-    position: relative;
-    z-index: 3;
-  }
 
-  #hub .htabs button {
-    position: relative;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-1);
-    min-height: var(--tab-bar);
-    margin: 0;
-    padding: 0 var(--space-2);
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    color: var(--tx3);
-    font: 400 var(--text-s) / 1 var(--disp);
-    cursor: pointer;
-  }
 
-  #hub .htabs button[aria-current="page"] {
-    color: var(--acc);
-  }
 
-  #hub .htabs .bdg {
-    position: absolute;
-    top: var(--space-2);
-    left: 50%;
-    margin-left: var(--space-2);
-  }
 
   #hub .hplay {
     position: absolute;
@@ -108,23 +71,7 @@
     margin: 0;
   }
 
-  [data-device="expanded"] #hub .htabs {
-    position: absolute;
-    left: var(--space-4);
-    top: 50%;
-    transform: translateY(-50%);
-    flex-direction: column;
-    min-height: 0;
-    padding: var(--space-2);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--lip-l);
-  }
 
-  [data-device="expanded"] #hub .htabs button {
-    flex: none;
-    width: calc(var(--tab-bar) + var(--space-2));
-    border-radius: var(--radius-l);
-  }
 
   [data-device="expanded"] #hub .hplay {
     bottom: var(--space-5);
@@ -191,6 +138,7 @@
     position: fixed;
     top: 0;
     left: 0;
+    transform-origin: 0 0;
     pointer-events: auto;
     will-change: transform;
   }

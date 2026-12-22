@@ -64,7 +64,7 @@
   line-height: 1.1;
 }
 @media (hover: hover) {
-  :is(.zk-tool, .zk-nav-tab:not([data-mn="build"])):hover:not(:disabled, [aria-pressed="true"]) {
+  :is(.zk-tool, .zk-nav-tab:not([data-mn="build"])):hover:not(:disabled, [aria-pressed="true"], [aria-current="page"]) {
     background: var(--toy-cream-2);
     color: var(--surface-ink);
   }
