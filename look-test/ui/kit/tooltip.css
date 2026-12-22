@@ -35,3 +35,27 @@
   border-bottom: 0;
   border-right: 0;
 }
+.zk-tip[data-rich="true"] {
+  display: grid;
+  gap: var(--space-1);
+}
+.zk-tip[data-rich="true"][hidden] {
+  display: none;
+}
+.zk-tip > b {
+  font: var(--font-body-m);
+  font-weight: 800;
+}
+.zk-tip-detail {
+  color: var(--toy-ink-2);
+}
+.zk-tip-key {
+  justify-self: start;
+  padding: 0 var(--space-2);
+  border: var(--mat-outline) solid var(--surface-line);
+  border-radius: var(--r-chip);
+  background: var(--toy-cream-2);
+  color: var(--toy-ink-2);
+  font: var(--font-body-s);
+  font-weight: 800;
+}

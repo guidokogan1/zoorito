@@ -34,10 +34,10 @@ export function IconButton({ kind, label, role = "neutral", id, disabled = false
   );
 }
 
-export function CloseButton({ label = "Cerrar", id } = {}) {
+export function CloseButton({ label = "Cerrar", id, className = "" } = {}) {
   return (
     "<button" +
-    attrs({ type: "button", class: "zu-mat zk-close", id, "data-role": "danger", "aria-label": label, "data-close": true }) +
+    attrs({ type: "button", class: ("zu-mat zk-close " + className).trim(), id, "data-role": "danger", "aria-label": label, "data-close": true }) +
     ">" +
     glyph("x", 20) +
     "</button>"

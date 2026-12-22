@@ -59,11 +59,29 @@ export function Chip({ id, label, icon = "", selected = false, count }) {
 }
 
 /** @param {HTMLElement} element */
+const TOAST_LOOK = {
+  info: ["neutral", "info"],
+  good: ["primary", "check"],
+  warn: ["reward", "info"],
+  bad: ["danger", "x"],
+};
+
 export function createToast(element) {
   let timer = null;
-  element.classList.add("zu-toast");
-  function show(text, { ms = 2200, status = "info", action = null } = {}) {
-    element.replaceChildren(text);
+  element.classList.add("zu-toast", "zk-toast");
+  function show(text, { ms = 2200, status = "info", action = null, heading = "", icon = "" } = {}) {
+    const [tone, mark] = TOAST_LOOK[statusOf(status)];
+    const badge = document.createElement("span");
+    badge.className = "zk-toast-icon";
+    badge.setAttribute("aria-hidden", "true");
+    badge.innerHTML = svgI(icon || mark, 22);
+    const body = document.createElement("span");
+    body.className = "zk-toast-text";
+    if (heading) body.append(Object.assign(document.createElement("b"), { className: "zk-toast-title", textContent: heading }));
+    body.append(Object.assign(document.createElement("span"), { textContent: text }));
+    element.replaceChildren(badge, body);
+    element.dataset.tone = tone;
+    element.dataset.rich = String(!!heading);
     if (action) element.append(action);
     element.dataset.action = String(!!action);
     element.dataset.status = statusOf(status);

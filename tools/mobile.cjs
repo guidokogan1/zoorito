@@ -56,7 +56,7 @@ async function main() {
     await page.waitForTimeout(1800);
     assert.equal(await page.locator("#toast").evaluate((el) => getComputedStyle(el).opacity), "1");
     const price = await size("#toast");
-    assert.ok(price.height <= 44 && price.y >= (await size("#hudTop")).height);
+    assert.ok(price.height <= 56 && price.y >= (await size("#hudTop")).height);
     await touch("touchEnd");
     await visible("#guideAction");
     await tap("[data-mn=anim]");

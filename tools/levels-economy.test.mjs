@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createLevels } from "../look-test/content/levels.js";
 import { penCost, growCost, FLOOR_TILE_PRICE } from "../look-test/content/economy.js";
 import { care, waterNeed } from "../look-test/content/care.js";
-import { SP, needM2, goodAreaM2, minAreaM2 } from "../look-test/animal-catalog.js";
+import { SP, needM2, goodAreaM2, bestAreaM2, minAreaM2 } from "../look-test/animal-catalog.js";
 import { lotPrice, LOT_SIDE } from "../look-test/land.js";
 import { TILE_M2, tilesFor, PEN_MIN_SIDE, PEN_MAX_TILES } from "../look-test/scale.js";
 
@@ -45,7 +45,7 @@ const builds = {
   elciervoreal: { pens: [{ animals: { real: 1 } }] },
   elpanda: {
     pens: [
-      { animals: { panda: 1 }, trees: 4, comfy: true },
+      { animals: { panda: 1 }, trees: 4, comfy: true, best: true },
       { animals: { zorro: 6 } },
       { animals: { cabra: 6 } },
       { animals: { cerdo: 4 } },
@@ -83,6 +83,21 @@ function careItems(counts, have, level, lake, water) {
   return cost;
 }
 
+function itemCount(counts, level, spec) {
+  const species = Object.entries(counts);
+  const water = spec.lake ? 1 : waterNeed(counts);
+  const food = species.reduce((t, [sp, n]) => t + Math.ceil(n / SP[sp].food), 0);
+  const shade = level.wx === "calor" ? species.reduce((t, [sp, n]) => t + (SP[sp].heat ? Math.ceil(n / SP[sp].heat) : 0), 0) : 0;
+  const toy = species.some(([sp]) => SP[sp].toy) ? 1 : 0;
+  return water + food + shade + toy + (spec.trees || 0);
+}
+
+function comfortFloor(counts) {
+  const floor = {};
+  for (const sp of Object.keys(counts)) for (const [kind, share] of Object.entries(SP[sp].terr)) floor[kind] = Math.max(floor[kind] || 0, share);
+  return floor;
+}
+
 function costOf(level, build) {
   const state = initial(level);
   let manual = 0;
@@ -93,8 +108,10 @@ function costOf(level, build) {
     const counts = { ...(existing ? countIn(state, existing) : {}), ...(spec.keep || {}) };
     for (const [sp, n] of Object.entries(spec.animals)) counts[sp] = (counts[sp] || 0) + n;
     const need = needM2(counts);
-    const target = spec.comfy ? Object.entries(counts).reduce((t, [sp, n]) => t + goodAreaM2(sp, n), 0) : need;
-    let tiles = existing ? existing.w * existing.h : Math.max(PEN_MIN_SIDE * PEN_MIN_SIDE, spec.tiles || tilesFor(target));
+    const roomFor = spec.best ? bestAreaM2 : goodAreaM2;
+    const target = spec.comfy ? Object.entries(counts).reduce((t, [sp, n]) => t + roomFor(sp, n), 0) : need;
+    const things = itemCount(counts, level, spec);
+    let tiles = existing ? existing.w * existing.h : Math.max(PEN_MIN_SIDE * PEN_MIN_SIDE, spec.tiles || tilesFor(target), things);
     if (existing && spec.grow) {
       manual += growCost(tiles, spec.grow);
       tiles = spec.grow;
@@ -110,7 +127,9 @@ function costOf(level, build) {
     const items = careItems(counts, have, level, spec.lake, water) + (spec.trees || 0) * DECO_COST.arbol;
     const lakeTiles = spec.lake ? Math.ceil(tiles * 0.1) : 0;
     water.lake += lakeTiles && level.limits ? 1 : lakeTiles;
-    const painted = Object.values(spec.paint || {}).reduce((t, m) => t + Math.ceil(m * tiles), 0);
+    const floor = spec.comfy ? comfortFloor(counts) : spec.paint || {};
+    const painted = Object.values(floor).reduce((t, m) => t + Math.ceil(m * tiles - 1e-9), 0);
+    if (spec.comfy && !spec.trees && Object.keys(counts).some((sp) => SP[sp].shy)) manual += DECO_COST.arbusto;
     for (const [sp, n] of Object.entries(spec.animals)) manual += SP[sp].price * n;
     manual += items + Math.round((lakeTiles + painted) * FLOOR_TILE_PRICE);
   }
@@ -211,4 +230,16 @@ test("si el nivel arranca con caminos, llegan a cada corral que arranca con anim
     }
   }
   assert.deepEqual(cut, []);
+});
+
+test("una meta de animales cómodos nombra lo que pide además del espacio", () => {
+  for (const level of levels)
+    for (const goal of level.goals) {
+      const build = builds[level.key].pens?.find((p) => p.comfy);
+      if (!build || !/cómod|10\/10/.test(goal.t)) continue;
+      const shy = Object.keys(build.animals).some((sp) => SP[sp].shy);
+      assert.ok(!shy || /arbusto|árbol/.test(goal.t), level.key + ": " + goal.t);
+      const floors = Object.keys(comfortFloor(build.animals));
+      assert.ok(floors.every((kind) => goal.t.includes(kind)), level.key + ": la meta no nombra el piso " + floors.join(", "));
+    }
 });

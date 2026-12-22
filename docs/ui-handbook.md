@@ -198,7 +198,7 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 **R25. El nivel que toca jugar lleva un pin redondo con el avatar del jugador.**
 - **Por qué:** como en Candy Crush, el jugador se ve a sí mismo en el mapa.
 - **Estado:** Guido, 21/12. Eligió "Pin con tu avatar".
-- **Pendiente:** el jugador hoy no elige avatar. Hace falta un selector, de qué se arma (los animales del juego son el candidato natural) y dónde se elige (ajustes o la primera vez).
+- **Hecho (22/12):** el avatar es la cara de un animal del juego. Arranca en caballo y se cambia en Ajustes › Tu avatar; cada especie que el jugador conoce se suma, las que faltan se ven en silueta con el nivel que las trae.
 - **Chequeo:** el pin está en la captura `map` en los tres tamaños.
 
 **R26. En el mapa sólo el nivel actual muestra su nombre, en un cartel.**
@@ -241,7 +241,7 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Window** (R17): cinta de color con el título (azul, verde, dorado, rojo o pizarra), X roja en la esquina, cuerpo crema y hasta dos botones grandes. `openWindow(html)` la abre con fondo, Escape, toque afuera y foco en el primer botón. En 560 px o menos es una hoja desde abajo, con agarrador y la cinta en tamaño 20.
 - **ItemCard**: arte sobre fondo de color, nombre en una línea y precio con moneda. Estados: normal, elegida (anillo azul), bloqueada (crema apagado, candado y "Nivel N"), sin plata (precio rojo), nueva (cinta "Nuevo").
 - **GoalRow**: ícono en baldosa, cuenta en Lilita y texto corto; cumplida suma el tilde verde. La cuenta no pasa del objetivo.
-- **LevelNode** (R24, R26): hecho (azul con estrellas), actual (verde, más grande, con pin y nombre), bloqueado (sólo número), jefe (rojo con corona) y portón (dorado con candado y las estrellas que pide). El ícono del pin es provisorio hasta definir el avatar (R25).
+- **LevelNode** (R24, R26): hecho (azul con estrellas), actual (verde, más grande, con pin y nombre), bloqueado (sólo número), jefe (rojo con corona) y portón (dorado con candado y las estrellas que pide). El pin lleva la cara del avatar del jugador (R25).
 - **Toast**: crema con contorno, hasta dos líneas, de a uno y anunciado; `createToaster().show(texto)`.
 - **Coach**: paso, frase y "Saltar guía", con flecha arriba o abajo que se mueve con `--coach-arrow`.
 - **ds-check:** en `@media` sólo se acepta el breakpoint del sistema, 560 px.
@@ -395,4 +395,17 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Las seis pruebas viejas del navegador corren otra vez:** pantallas, guía, sistema, teléfono, bienestar y conductas. Las había roto el rearmado de la interfaz. Arreglándolas aparecieron fallas reales: la carta de la demo abría un nivel sin eventos, en la guía la derrota decía "undefined", el medidor estaba vacío y el nodo se rompía, y en el teléfono el botón de deshacer del catálogo ocupaba una fila entera.
 - **Ronda de críticos.** Revisé a ojo las 99 capturas en hojas de contacto, mirando composición, textos y patrones. Sólo agregó dos arreglos, el logo y las filas del menú; el resto se ve parejo en los tres tamaños. Capturas de muestra en `docs/ui-fase6/`.
 - **Las burbujas de ánimo ya no se tapan.** Cada cuadro, después de ubicarlas sobre su animal, `spread` (`ui/kit/spread.js`, con test) separa las que se pisan. Las corre por el camino más corto: de costado si están casi a la misma altura, para arriba o para abajo si están casi en la misma columna. Al borde de la pantalla, si de costado se saldría, va para arriba o para abajo. La primera de cada par queda quieta y el orden es siempre el mismo, así que no se pelean. Si al mover la cámara una cambia de lado, se desliza en vez de saltar (directo con "menos movimiento"). Las burbujas apagadas no cuentan. Antes y después en `docs/ui-fase6/burbujas*.jpg`.
+
+## Cómo se aplica (cierre del megaplan, 22/12)
+
+- **Avatar (R25).** 22 caras recortadas de los retratos de cada especie (`look-test/avatars/`, 96 px). `LevelNode` recibe `avatarSrc`; Ajustes tiene la fila "Tu avatar" con un `Button` de superficie que abre `AvatarPicker`, una grilla de `ItemCard`.
+- **Tooltip único.** Se borró el `#tip` viejo. Todo pasa por `installTooltip` del kit: `data-tip` es el título, `data-tip-detail` la línea de abajo y `data-tip-key` el atajo de teclado. Los botones que son sólo ícono toman su `aria-label` solos. Plata, Felicidad y Metas explican su número; las caritas de ánimo dicen qué les falta.
+- **Balance del día.** El toast del kit tiene tono (bien, aviso, mal), ícono y título: "Terminó el día 3" y abajo cuánto entró, cuánto se gastó y cómo están los animales.
+- **Botón cerrar (R7) en todos los diálogos.** Los 19 diálogos viejos usaban el ícono "x-square" de Phosphor, una X adentro de un cuadrado, sobre un botón blanco. Ahora `Dialog` usa `CloseButton`: rojo, redondo y en la esquina, igual que `Window`; en el teléfono va adentro de la hoja. Las claves `x` y `close` de `phosphor.js` son la X bold simple.
+- **Switch.** El riel mide 32, va centrado en un área de toque de 44 y la perilla blanca tiene labio. Apagado es crema con contorno; prendido, el verde de los botones principales.
+- **Una sola librería de íconos.** Toda la interfaz sale de Phosphor (relleno, y bold en los glifos del kit: x, más y tilde). Los animales usan su retrato en todas partes, no un dibujo. Lo que no es ícono queda aparte a propósito: las caritas de ánimo, las ilustraciones de las tarjetas, las muestras de piso y de camino, y el gráfico de la caja.
+- **Muestras de camino.** Los caminos del catálogo se ven como el material (arena, piedra, ladrillo, madera) sobre pasto, con el color del camino en el juego.
+- **Fila principal de la ficha del corral.** "Llenar de pasto" había perdido el verde: la regla base de la fila pisaba el material. La base ahora sólo aplica a las filas que no son material.
+- **Día y noche.** `look-test/sky.js` mezcla las luces que ya existían (día, atardecer, noche) según la hora del zoo: madrugada de 5 a 7, mañana, mediodía, tarde, atardecer de 18 a 20:30 y noche. La noche llega como mucho al 70% para que se pueda seguir jugando, los faroles se prenden solos y el reloj lleva el ícono de la fase (sol, amanecer o luna) con la fase en el cartel. Calor cambia el día por su luz; lluvia, apagón y el modo foto siguen mandando. Tests en `tools/sky.test.mjs`.
+- **Metas que dicen todo lo que piden.** La del ciervo en el nivel 6 decía "300 m²", pero el ciervo, que es asustadizo, pide antes piso de pasto y un arbusto; sin eso la estrella no llegaba nunca. Ahora dice "pasto, un arbusto y 300 m²", y la del panda suma el pasto. `levels-economy.test.mjs` cobra el piso y el arbusto en los corrales cómodos, exige que el corral tenga lugar para cada objeto y falla si una meta de "cómodo" no nombra su piso o su planta.
 

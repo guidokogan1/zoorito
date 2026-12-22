@@ -232,11 +232,13 @@
   gap: var(--space-3);
   min-height: calc(var(--tap) + var(--space-2));
   padding: var(--space-2) var(--space-3);
-  border: var(--mat-outline) solid var(--surface-line);
   border-radius: var(--r-button);
+  text-align: left;
+}
+.zk-pen-row:not(.zu-mat) {
+  border: var(--mat-outline) solid var(--surface-line);
   background: var(--surface-hi);
   color: var(--surface-ink);
-  text-align: left;
   box-shadow: 0 var(--toy-3) 0 var(--surface-lip);
 }
 button.zk-pen-row {

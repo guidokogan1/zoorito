@@ -1,10 +1,8 @@
-const stroke = (d, size) =>
-  '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" aria-hidden="true" class="zk-glyph" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>';
-
-export const GLYPHS = {
-  x: "M6.5 6.5l11 11M17.5 6.5l-11 11",
-  plus: "M12 5.5v13M5.5 12h13",
-  check: "M5.5 12.5l4.2 4.2 8.8-9.4",
+const BOLD = {
+  x: "<path d=\"M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z\"/>",
+  plus: "<path d=\"M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z\"/>",
+  check: "<path d=\"M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z\"/>",
 };
 
-export const glyph = (name, size = 20) => stroke(GLYPHS[name], size);
+export const glyph = (name, size = 20) =>
+  '<svg viewBox="0 0 256 256" width="' + size + '" height="' + size + '" aria-hidden="true" class="zk-glyph" fill="currentColor">' + BOLD[name] + "</svg>";

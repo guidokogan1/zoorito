@@ -71,20 +71,8 @@
   letter-spacing: 0.02em;
 }
 
-.zu-dialog-head .x {
-  background: var(--white);
-  color: var(--toy-ink);
-  box-shadow: 0 var(--toy-3) 0 var(--toy-cream-lip);
-}
-
 .zu-dialog-body {
   color: var(--toy-ink-2);
-}
-
-#toast {
-  border-radius: var(--radius-pill);
-  background: var(--toy-ink);
-  color: var(--white);
 }
 
 .zu-intro {

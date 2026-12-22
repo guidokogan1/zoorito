@@ -12,6 +12,7 @@ export function TopBar() {
     id: "goal",
     className: "zk-top-level",
     ariaLabel: "Ver metas del nivel",
+    tip: "Metas del nivel",
     body:
       '<span class="zk-top-level-body"><span class="zk-top-level-head"><span class="zk-top-name zu-1line" id="qh"></span><span id="qs">' +
       Stars({ count: 0, size: "s" }) +
@@ -24,6 +25,7 @@ export function TopBar() {
     id: "zooB",
     className: "zk-top-stat zk-top-money",
     ariaLabel: "Plata del zoo",
+    tip: "Plata",
     body:
       '<span class="zk-top-badge" data-tone="reward">' +
       svgI("coin", 22) +
@@ -34,6 +36,7 @@ export function TopBar() {
     id: "hapB",
     className: "zk-top-stat zk-top-happy",
     ariaLabel: "Animales felices",
+    tip: "Felicidad",
     body:
       '<span class="zk-top-badge" data-tone="none" id="hapFace">' +
       svgI("feliz", 22) +
@@ -44,7 +47,7 @@ export function TopBar() {
     tabId: "day",
     as: "div",
     className: "zk-top-time",
-    body: '<span class="zk-top-clock zu-num" id="clk"></span><div id="speedSeg"></div>',
+    body: '<span class="zk-top-sky" id="skyIco" data-tip="Mañana"></span><span class="zk-top-clock zu-num" id="clk"></span><div id="speedSeg"></div>',
   });
   return '<header class="zk-top" id="hudTop">' + menu + level + time + '<div class="zk-top-stats">' + money + happy + "</div></header>";
 }

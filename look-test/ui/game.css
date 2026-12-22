@@ -217,7 +217,7 @@ button svg{display:block}
 button.danger{background:var(--tom);color:var(--white);border-color:transparent}
 .link,.link:hover{background:none;border-color:transparent;box-shadow:none;color:var(--tx2);text-decoration:underline;text-underline-offset:3px}
 .link.warn{color:var(--bad)}
-.modal .box,.coach,.placing,.ev,#toast{background:var(--bg);border:1px solid var(--ln);border-radius:var(--r);box-shadow:var(--sh);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.modal .box,.coach,.placing,.ev{background:var(--bg);border:1px solid var(--ln);border-radius:var(--r);box-shadow:var(--sh);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .dock{gap:10px}
 .bl{display:none}
 .row{align-items:end}
@@ -247,7 +247,6 @@ button.danger{background:var(--tom);color:var(--white);border-color:transparent}
 .wlinks{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-top:6px}
 .fixB svg{color:currentColor}
 .fixB{margin:0 0 14px}
-#toast{color:var(--tx);font-weight:500;top:72px;padding:8px 14px}
 #load{background:var(--bgs);color:var(--tx2);font-weight:500}
 #load .logo{font-family:var(--ui);font-weight:800;color:var(--tx);letter-spacing:-.02em}
 .modal{background:var(--grass-973-a55)}
@@ -287,9 +286,6 @@ button.danger{background:var(--tom);color:var(--white);border-color:transparent}
 .ledger tr.ltot td+td{color:var(--acc)}
 .spark{display:block;width:100%;height:84px;background:var(--bg3);border:1px solid var(--ln);border-radius:6px;margin:0 0 4px}
 .sparkl{display:flex;justify-content:space-between;font-size:.78em;color:var(--tx3);text-transform:none;letter-spacing:0}
-#tip{position:fixed;z-index:8;pointer-events:none;display:none;max-width:280px;background:var(--bgs);color:var(--tx);border:1px solid var(--ln2);border-radius:6px;box-shadow:var(--sh);padding:8px 11px;font-size:.86em;line-height:1.35}
-#tip b{color:var(--tx);font-weight:700}
-#tip .ledger{margin:6px 0 0;font-size:1em}
 #hub{background-color:var(--lime-649)}
 .hh{background:var(--bg);border-bottom:1px solid var(--ln);box-shadow:0 6px 20px var(--neutral-1000-a25);padding:max(8px,env(safe-area-inset-top)) 12px 8px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .hh .logo{font-family:var(--ui);font-weight:800;color:var(--tx);font-size:1.5em;letter-spacing:-.02em}
@@ -356,7 +352,7 @@ body.resizing .tag,body.resizing .zk-pen,body.resizing .coach{opacity:.25;pointe
 .cost svg{width:14px;height:14px;color:var(--acc)}
 .go .cost{color:inherit;border-left-color:var(--neutral-1000-a20)}
 .go .cost svg{color:inherit}
-body.modal-on .coach,body.modal-on #tip{display:none!important}
+body.modal-on .coach{display:none!important}
 .rib{display:flex;flex-direction:column-reverse}
 .rib small{margin-top:3px}
 .newt{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
@@ -408,10 +404,6 @@ body:not(.hasland) #landB{display:none}
 .pricer span{display:flex;flex-direction:column;gap:2px;margin-left:6px}
 .pricer small{color:var(--tx3);font-size:.86em}
 .sprite{object-fit:contain;filter:drop-shadow(0 2px 2px var(--neutral-933-a40));pointer-events:none}
-#tip{max-width:260px;padding:9px 11px;font-size:.86em;line-height:1.35}
-#tip b{display:block;font-weight:700;color:var(--tx)}
-#tip span{display:block;color:var(--tx2);margin-top:2px}
-#tip kbd{display:inline-block;margin-top:6px;padding:1px 6px;border:1px solid var(--ln2);border-radius:4px;font:600 .82em var(--ui);color:var(--tx3)}
 .modal .box:has(.dlg){padding:0;width:min(440px,100%)}
 .dlg{display:flex;flex-direction:column}
 .dh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:14px 14px 12px 20px;background:var(--bgs);border-bottom:1px solid var(--ln)}

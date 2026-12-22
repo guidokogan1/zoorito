@@ -2,6 +2,7 @@ const GAP = 10;
 const EDGE = 8;
 let tip = null;
 let owner = null;
+let resolveTip = null;
 
 function hide() {
   if (!tip) return;
@@ -10,11 +11,35 @@ function hide() {
   owner = null;
 }
 
+function contentFor(target) {
+  const rich = resolveTip?.(target);
+  if (rich) return rich;
+  return {
+    title: target.dataset.tip || target.getAttribute("aria-label"),
+    detail: target.dataset.tipDetail,
+    key: target.dataset.tipKey,
+  };
+}
+
+function fill(target) {
+  const { title, detail, key } = contentFor(target);
+  const parts = [];
+  if (title) parts.push(Object.assign(document.createElement(detail || key ? "b" : "span"), { textContent: title }));
+  if (detail) parts.push(Object.assign(document.createElement("span"), { className: "zk-tip-detail", textContent: detail }));
+  if (key) parts.push(Object.assign(document.createElement("kbd"), { className: "zk-tip-key", textContent: key }));
+  tip.replaceChildren(...parts);
+  tip.dataset.rich = String(!!(detail || key));
+}
+
+export function refreshTooltip() {
+  if (owner && tip && !tip.hidden) fill(owner);
+}
+
 function show(target) {
   if (target === owner) return;
   hide();
   owner = target;
-  tip.textContent = target.dataset.tip;
+  fill(target);
   tip.hidden = false;
   target.setAttribute("aria-describedby", tip.id);
   const box = target.getBoundingClientRect();
@@ -28,7 +53,8 @@ function show(target) {
   tip.style.setProperty("--tip-arrow", box.left + box.width / 2 - left + "px");
 }
 
-export function installTooltip(doc = document) {
+export function installTooltip(doc = document, { resolve } = {}) {
+  if (resolve) resolveTip = resolve;
   if (tip) return tip;
   tip = doc.createElement("div");
   tip.id = "zk-tip";
@@ -37,7 +63,12 @@ export function installTooltip(doc = document) {
   tip.hidden = true;
   doc.body.append(tip);
   const hover = matchMedia("(hover: hover)").matches;
-  const find = (event) => event.target.closest?.("[data-tip]");
+  const find = (event) => {
+    const tagged = event.target.closest?.("[data-tip]");
+    if (tagged) return tagged;
+    const bare = event.target.closest?.("button[aria-label], [role='button'][aria-label]");
+    return bare && !bare.textContent.trim() && !bare.matches("[role='switch'], [aria-checked]") ? bare : null;
+  };
   const track = (event) => {
     if (event.pointerType !== "mouse") return;
     const target = find(event);

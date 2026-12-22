@@ -174,6 +174,7 @@ body:has(#hub.open) .zk-top {
   gap: var(--space-1);
 }
 .zk-top[data-fit="mini"] .zk-panel-tab,
+.zk-top[data-fit="mini"] .zk-top-sky,
 .zk-top[data-fit="mini"] .zk-top-clock,
 .zk-top[data-fit="mini"] #inc,
 .zk-top[data-fit="mini"] #hapSub,
@@ -249,4 +250,16 @@ body:has(#hub.open) .zk-top {
 }
 [data-device="compact"] .zk-top-menu {
   display: none;
+}
+.zk-top-sky {
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+.zk-top-sky > svg {
+  color: var(--reward-base);
+  filter: drop-shadow(0 var(--toy-2) 0 var(--surface-lip));
+}
+.zk-top-sky[data-phase="noche"] > svg {
+  color: var(--neutral-base);
 }

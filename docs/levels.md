@@ -88,6 +88,29 @@ Selva y bambú. Animales famosos, exigentes y caros; la gente paga entrada y opi
 | 29 | El ciervo real | largo | Un animal estrella exigente: corral solo, pasto, juguete y un zoo lindo. | ciervo real feliz · belleza 70 · todos felices 6 h |
 | 30 | **Jefe final: El panda** | muy largo | Todo el juego: un panda 10/10, un zoo grande y feliz, todos los eventos. | panda 10/10 · 20 animales felices · juntá 21.000 |
 
+## Auditoría jugada (22/12)
+
+Guido encontró el nivel 6 imposible: la meta decía "Ciervos cómodos: 300 m²" y no llegaba nunca. El ciervo es asustadizo y su escala de bienestar pide, antes del espacio, piso de pasto y un arbusto o árbol. La prueba de economía no lo veía porque no cobraba ni el piso ni las plantas.
+
+Se jugaron los 30 niveles dentro del juego con el armado más barato: corrales del tamaño mínimo (o el cómodo, cuando la meta lo pide), lo que cada especie necesita (agua, comida, sombra con calor, juguete, plantas) y, si hay meta de belleza, flores de a una hasta llegar. Cada meta se leyó con su propia condición. Las de tiempo (recaudación, horas seguidas felices, gente contenta) no se esperaron: alcanza con que haya ingreso.
+
+| Nivel | Gastó / tope | Nivel | Gastó / tope | Nivel | Gastó / tope |
+|---|---|---|---|---|---|
+| 1 | 680 / 750 | 11 | 1.615 / 1.750 | 21 | 2.060 / 2.100 |
+| 2 | 750 / 850 | 12 | 1.075 / 1.150 | 22 | 730 / — |
+| 3 | 255 / 400 | 13 | 2.525 / 2.600 | 23 | 1.295 / 1.400 |
+| 4 | 245 / — | 14 | 2.650 / — | 24 | 1.210 / 1.350 |
+| 5 | 700 / 900 | 15 | 2.760 / — | 25 | 5.345 / — |
+| 6 | 1.475 / 1.700 | 16 | 380 / 500 | 26 | 1.810 / 1.850 |
+| 7 | 995 / 1.050 | 17 | 1.770 / 1.800 | 27 | 1.260 / 1.350 |
+| 8 | 1.040 / 1.250 | 18 | 3.725 / 4.000 | 28 | 380 / — |
+| 9 | 630 / — | 19 | 2.110 / 2.200 | 29 | 700 / — |
+| 10 | 1.510 / — | 20 | 2.675 / — | 30 | 6.700 / — |
+
+- **Todos se pueden ganar con tres estrellas.** Los más justos son el 17 (sobran 30), el 21 y el 26 (40) y el 7 (55).
+- **Se corrigieron dos metas:** la del ciervo (nivel 6) y la del panda (nivel 30), que no decía que también pide pasto.
+- **En los niveles 10, 13, 15 y 26 el corral mínimo no tiene lugar para todo.** Cinco cerdos, cuatro zorros con calor o cuatro babuinos con su juguete piden más objetos que celdas tiene el corral más chico. Hay que hacerlo una o dos celdas más grande, y el presupuesto igual alcanza. La prueba de economía ya lo cuenta.
+
 ## Lo que este rediseño no tiene todavía
 
 - El paisaje de cada mundo es el color del suelo dentro y fuera del terreno y la franja del mapa. No hay modelos nuevos (palmeras, cactus, bambú).

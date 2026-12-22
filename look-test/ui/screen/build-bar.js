@@ -45,6 +45,8 @@ export function BottomNav({ active = "", animals = true } = {}) {
         class: "zk-nav-tab",
         "data-mn": key,
         "aria-pressed": String(key === active),
+        "data-tip": key === "build" ? "Construir" : undefined,
+        "data-tip-key": key === "build" ? "B" : undefined,
         disabled: key === "anim" && !animals,
       }) +
       ">" +

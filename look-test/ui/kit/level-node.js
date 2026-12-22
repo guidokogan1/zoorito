@@ -4,7 +4,7 @@ import { Stars } from "./stars.js";
 
 export const NODE_STATES = ["done", "current", "locked", "boss", "gate"];
 
-export function LevelNode({ level, state = "locked", stars = 0, name = "", gateStars = 0, avatar = "pata", id, showName = null }) {
+export function LevelNode({ level, state = "locked", stars = 0, name = "", gateStars = 0, avatar = "pata", avatarSrc = "", id, showName = null }) {
   const safeState = pick(state, NODE_STATES, "locked");
   const current = safeState === "current";
   const named = (showName ?? current) && name;
@@ -21,7 +21,7 @@ export function LevelNode({ level, state = "locked", stars = 0, name = "", gateS
     '<div class="zk-node" data-state="' +
     safeState +
     '">' +
-    (current ? '<span class="zk-node-pin" aria-hidden="true"><span class="zk-node-avatar">' + svgI(avatar, 26) + "</span></span>" : "") +
+    (current ? '<span class="zk-node-pin" aria-hidden="true"><span class="zk-node-avatar">' + (avatarSrc ? '<img src="' + esc(avatarSrc) + '" alt="">' : svgI(avatar, 26)) + "</span></span>" : "") +
     (safeState === "boss" ? '<span class="zk-node-crown" aria-hidden="true">' + svgI("corona", 26) + "</span>" : "") +
     "<button" +
     attrs({ type: "button", class: "zk-node-button", id, "aria-label": label, "aria-disabled": safeState === "locked" || safeState === "gate" ? "true" : undefined }) +

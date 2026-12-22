@@ -92,6 +92,14 @@
   position: relative;
   z-index: 1;
   display: grid;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+}
+.zk-node-avatar > img {
+  display: block;
+  width: calc(var(--tap) - 2 * var(--mat-outline));
+  height: calc(var(--tap) - 2 * var(--mat-outline));
+  object-fit: cover;
 }
 .zk-node-name {
   max-width: calc(var(--node-size-current) * 2);

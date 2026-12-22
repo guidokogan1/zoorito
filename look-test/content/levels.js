@@ -301,7 +301,7 @@ export function createLevels(ALL, game) {
       goals: [
         happyGoal("2 burros y 2 ciervos felices", { burro: 2, ciervo: 2 }, game),
         budgetGoal(1700),
-        comfyGoal("Ciervos cómodos: 300 m²", ["ciervo"], 2, game),
+        comfyGoal("Ciervos cómodos: pasto, un arbusto y 300 m²", ["ciervo"], 2, game),
       ],
       steps: [
         {
@@ -311,7 +311,7 @@ export function createLevels(ALL, game) {
         },
         { t: "Tocalo, <b>Animales</b>, y traé 2 burros.", done: (S) => game.count(S, "burro") >= 2 },
         {
-          t: "Ahora otro <b>corral</b> aparte para los ciervos. Con 300 m² van a estar cómodos.",
+          t: "Ahora otro <b>corral</b> aparte para los ciervos. Para que estén cómodos: 300 m², piso de pasto y un arbusto adentro, que son asustadizos.",
           tool: "recinto",
           done: (S) => S.encs.length > 1,
         },
@@ -1310,7 +1310,7 @@ export function createLevels(ALL, game) {
         road(S, 8, 0, 8, 10);
       },
       goals: [
-        comfyGoal("Panda con 10/10: 400 m² y 4 árboles", ["panda"], 1, game, 10),
+        comfyGoal("Panda con 10/10: pasto, 400 m² y 4 árboles", ["panda"], 1, game, 10),
         { t: "20 animales felices", ok: () => game.happyAll() >= 20, prog: () => Math.min(20, game.happyAll()) + "/20" },
         earnGoal(21000, game),
       ],

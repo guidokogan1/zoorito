@@ -1,0 +1,23 @@
+.modal .box:has(.zu-dialog) {
+  overflow: visible;
+}
+.modal .box:has(.zu-dialog) > .zu-dialog {
+  max-height: inherit;
+}
+.zu-dialog-head > .zk-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  transform: translate(30%, -30%);
+}
+.zu-dialog[data-tone] .zu-dialog-head > .zk-close {
+  color: var(--danger-ink);
+}
+@media (max-width: 560px) {
+  .zu-dialog-head > .zk-close {
+    top: var(--space-2);
+    right: var(--space-2);
+    transform: none;
+  }
+}

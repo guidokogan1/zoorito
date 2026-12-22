@@ -6,7 +6,7 @@ import { Dialog } from "./dialog.js";
 export { Dialog, DialogSection, DialogStat, DialogList } from "./dialog.js";
 export { Badge, Meter, Banner, Chip, paintMeters } from "./primitives.js";
 import { Banner } from "./primitives.js";
-import { Progress } from "./kit/index.js";
+import { Progress, ItemCard, Button as KitButton } from "./kit/index.js";
 import { strings } from "../content/strings.js";
 const text = (value) =>
   String(value)
@@ -47,8 +47,11 @@ export function Confirm({ title, detail, label }) {
 export function Toggle({ label, checked, id }) {
   return `<div class="toggle"><span>${text(label)}</span><button class="zu-switch" id="${text(id)}" role="switch" aria-label="${text(label)}" aria-checked="${!!checked}"></button></div>`;
 }
-export function Settings({ sound, big, saved, zoos, lab = false }) {
+export function Settings({ sound, big, saved, zoos, lab = false, avatar = null }) {
   const body =
+    (avatar
+      ? `<div class="toggle"><span>${text(strings.avatar.row)}</span>${KitButton({ label: strings.avatar.change, media: `<img src="${text(avatar.src)}" alt="">`, role: "surface", size: "m", id: "avatarB", className: "zk-avatar-pick" })}</div>`
+      : "") +
     Toggle({ label: "Sonido", checked: sound, id: "tSnd" }) +
     Toggle({ label: "Texto grande", checked: big, id: "tBig" }) +
     (zoos
@@ -314,5 +317,17 @@ export function EventCard({ type, heading, icon, title, detail, tickets = 0, act
     closable: false,
     body: `<div class="zu-event" data-type="${text(type)}"><span class="zu-event-art">${svgI(icon, 60)}</span><p>${text(detail)}</p>${reward}</div>`,
     actions: [{ id: "cGo", label: action, tone: "primary" }],
+  });
+}
+export function AvatarPicker({ choices }) {
+  const cards = choices
+    .map(({ id, name, src, state, unlock }) =>
+      ItemCard({ name, art: `<img src="${text(src)}" alt="">`, tint: "surface", state, unlock, clay: state === "locked", data: state === "locked" ? {} : { avatar: id } }),
+    )
+    .join("");
+  return Dialog({
+    title: strings.avatar.title,
+    size: "m",
+    body: `<p class="zk-avatar-lead">${text(strings.avatar.lead)}</p><div class="zu-species-grid zk-avatar-grid">${cards}</div>`,
   });
 }

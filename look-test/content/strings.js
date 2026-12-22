@@ -126,8 +126,9 @@ export const strings = {
     ok: "Entendido",
   },
   day: {
-    summary: (day, earned, spent, sad, ahead) =>
-      "Terminó el día " + day + ": entraron " + earned + " y gastaste " + spent + ". " +
+    title: (day) => "Terminó el día " + day,
+    detail: (earned, spent, sad, ahead) =>
+      "Entraron $" + earned + " y gastaste $" + spent + ". " +
       (sad ? (sad === 1 ? "Un animal no está bien." : sad + " animales no están bien.") : ahead ? "Buen día." : "Gastaste más de lo que entró."),
   },
   map: {
@@ -244,6 +245,12 @@ export const strings = {
     hire: (name) => "Contratar un " + name,
     fire: (name) => "Despedir un " + name,
     done: "Listo",
+  },
+  avatar: {
+    row: "Tu avatar",
+    change: "Cambiar",
+    title: "Tu avatar",
+    lead: "Aparece en el mapa, arriba del nivel que te toca. Cada animal nuevo que conocés se suma.",
   },
   species: {
     title: "Especies",

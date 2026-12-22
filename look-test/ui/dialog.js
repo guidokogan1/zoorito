@@ -1,4 +1,4 @@
-import { svgI } from "./icons.js";
+import { CloseButton } from "./kit/icon-button.js";
 import { Button } from "./components.js";
 
 const escapeHtml = (value) =>
@@ -27,7 +27,7 @@ function actionButton({ id, label, tone = "secondary", icon, iconOnly = false, c
 export function Dialog({ title, kicker = "", tone = "calm", body = "", sections, actions = [], closable = true, size = "m", headerExtra = "" }) {
   const safeTone = TONES.includes(tone) ? tone : "calm";
   const close = closable
-    ? `<button class="x dx" aria-label="Cerrar">${svgI("x", 20)}</button>`
+    ? CloseButton({ className: "x dx" })
     : "";
   const footer = actions.length
     ? `<footer class="zu-dialog-actions" data-count="${actions.length}">${actions.map(actionButton).join("")}</footer>`
