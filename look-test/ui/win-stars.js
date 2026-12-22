@@ -2,9 +2,9 @@ import * as THREE from "three";
 import { tokens } from "./tokens.js";
 
 const SPARKS_PER_STAR = 22;
-const POP_SECONDS = 0.62;
-const FIRST_DELAY = 0.3;
-const STEP_DELAY = 0.42;
+export const POP_SECONDS = 0.62;
+export const FIRST_DELAY = 0.3;
+export const STEP_DELAY = 0.42;
 const SPARK_SECONDS = 0.9;
 const SLOT_X = [-2.35, 0, 2.35];
 const SLOT_Y = [-0.12, 0.28, -0.12];

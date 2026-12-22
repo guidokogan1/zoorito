@@ -63,7 +63,7 @@ import * as THREE from 'three';
 import {owned,limits,plotCells,outerCells,entranceCells,plotBounds,lots,lotAt,lotPrice,LOT_SIDE} from './land.js';
 import {penSite,reaches,reconnect} from './path-net.js';
 import {tokens} from './ui/tokens.js';
-import {mountWinStars} from './ui/win-stars.js';
+import {mountWinStars,FIRST_DELAY,STEP_DELAY,POP_SECONDS} from './ui/win-stars.js';
 import {createIslandMap} from './map-islands.js';import {skyMix,phaseOf,clockMinute,PHASE_ICON} from './sky.js';
 import {loadCoats} from './coats.js';
 import {demoZoo,demoStore} from './demo.js?v=unlock-2';
@@ -1027,12 +1027,14 @@ if($('fMap'))$('fMap').onclick=()=>{hideModal();showMenu();};};
 const winMissing=()=>{const i=L.goals.findIndex((g,j)=>!S.got[j]);if(i<0)return null;const g=L.goals[i];return g.budget?{kind:'budget',text:STR.win.missingBudget(fmt(S.spent),fmt(g.budget))}:{kind:'open',text:STR.win.missingOpen(g.t,g.prog?String(g.prog(S)):'')};};
 const showWin=()=>{sWin();setTool(null);openGroup=null;catEnc=null;renderTray();const gated=LEVELS[S.lv+1]&&!lvOpen(prog(),S.lv+1)?gateOf(prog(),S.lv+1):null;const next=gated?null:LEVELS[S.lv+1];
 const cols=['#ffc23d','#e9789f','#5fb3dc','#7fbf4d','#fbf4e2'];for(let i=0;i<40;i++){const c=document.createElement('div');c.className='conf';c.style.left=R(0,100)+'vw';c.style.background=cols[i%5];c.style.animationDelay=R(0,.8)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3200);}
-const goals=levelGoals(),missing=winMissing();showModal(UI.LevelWin({...levelInfo(),goals,next:!!next,gated,missing}));bindDlg();
-const winStars=mountWinStars($('winStars'),{earned:goals.filter(g=>g.done).length,total:goals.length,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,onPop:i=>tone(660+i*220,.22,'triangle',.07)});onModalClose(()=>winStars.dispose());
+const goals=levelGoals(),missing=winMissing(),earnedNow=Math.round(S.earned||0),peakNow=Math.max(S.peak||0,crowdAll);showModal(UI.LevelWin({...levelInfo(),goals,next:!!next,gated,missing,tally:{earned:'$'+fmt(earnedNow),peak:fmt(peakNow)}}));bindDlg();
+const winStars=mountWinStars($('winStars'),{earned:goals.filter(g=>g.done).length,total:goals.length,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,onPop:i=>tone(660+i*220,.22,'triangle',.07)});onModalClose(()=>winStars.dispose());countWinTally(goals.filter(g=>g.done).length,earnedNow,peakNow);
 box.querySelector('.dx').addEventListener('click',renderCoach);$('mNext').addEventListener('click',ev=>{if(next)goLevel(S.lv+1,true,false,ev.currentTarget);else if(gated)showMenu();else goLevel('free',false,false,ev.currentTarget);});$('mRe')?.addEventListener('click',ev=>goLevel(S.lv,true,true,ev.currentTarget,()=>say(STR.win.restarted,1800)));$('mKeep')?.addEventListener('click',()=>{sClick();hideModal();renderCoach();});};
+const countWinTally=(earned,money,peak)=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cells=[[$('winEarned'),money,v=>'$'+fmt(v)],[$('winPeak'),peak,fmt]].filter(([el])=>el);const counters=cells.map(([el,value,format])=>{const out=el.querySelector('span'),counter=createCounter(out,{format,minStep:1,duration:WIN_COUNT_MS});counter.reset(0);return [counter,value,el];});const wait=Math.round((FIRST_DELAY+Math.max(0,earned-1)*STEP_DELAY+POP_SECONDS)*1000);const timer=setTimeout(()=>{counters.forEach(([counter,value,el])=>{counter.set(value);setTimeout(()=>bump(el),WIN_COUNT_MS);});},wait);onModalClose(()=>clearTimeout(timer));};
 const showGoals=()=>{if(S.lv==='free'){showAnimals();return;}if(S.failed){showFail();return;}
 showModal(UI.LevelGoals({...levelInfo(),goals:levelGoals(true)}));bindDlg();$('mOk2').onclick=()=>{sClick();hideModal();};$('mRe').onclick=confirmRestart;};
 const freeOpen=()=>freeTest||lvOpen(prog(),3);
+const WIN_COUNT_MS=1100;
 const hist=[];let accG=0;let accSky=0;const gtick=gdt=>{S.gt=(S.gt||0)+gdt;accG+=gdt;accSky+=gdt;if(accSky>=.5){accSky=0;skyTick();}if(accG>2){accG=0;hist.push(S.money);if(hist.length>90)hist.shift();}};
 const ledgerHtml=()=>{const an=groupsCache.reduce((t,g)=>t+groupRate(g),0),st=standRate(),zb=zooBonus(),em=evMul(),tot=incomeRate();const pct=v=>(v>=1?'+':'−')+Math.abs(Math.round((v-1)*100))+'%';
 return '<table class="ledger"><tr><td>Animales felices</td><td class="pos">+'+fmt(an)+'/s</td></tr><tr><td>Puestos</td><td class="'+(st?'pos':'')+'">+'+fmt(st)+'/s</td></tr><tr><td>Belleza y servicios</td><td class="'+(zb>=1?'pos':'neg')+'">'+pct(zb)+'</td></tr>'+(em!==1?'<tr><td>Carta en juego</td><td class="'+(em>=1?'pos':'neg')+'">'+pct(em)+'</td></tr>':'')+(TIX()?'<tr><td>Entradas</td><td class="pos">+'+fmt(tixRate())+'/s</td></tr>':'')+(costRate()?'<tr><td>Gastos</td><td class="neg">−'+fmt1(costRate())+'/s</td></tr>':'')+'<tr class="ltot"><td>Total</td><td>'+(netRate()<0?'−':'+')+fmt1(Math.abs(netRate()))+'/s</td></tr></table>';};
@@ -1639,7 +1641,7 @@ if(S&&speed){
  fxBeasts(gdt);
  water.time.value+=dt;
  rainTick(dt);
- const rate=incomeRate(),cost=costRate();S.money+=(rate-cost)*gdt;moneyFlow+=(rate-cost)*gdt;S.run=(S.run||0)+cost*gdt;S.earned+=rate*gdt;careTick(gdt);gatesTick(gdt);crowdAll=Math.round((4+groupsCache.reduce((t,g)=>t+g.cnt*(g.mood==='feliz'?5:g.mood==='regular'?2:0),0))*(.6+belCache/100*.8)*evCrowd()*priceMul()*fameMul());crowd=Math.min(NV,crowdAll);shown+=(crowd-shown)*Math.min(1,dt*.8);shownAll+=(crowdAll-shownAll)*Math.min(1,dt*.8);
+ const rate=incomeRate(),cost=costRate();S.money+=(rate-cost)*gdt;moneyFlow+=(rate-cost)*gdt;S.run=(S.run||0)+cost*gdt;S.earned+=rate*gdt;careTick(gdt);gatesTick(gdt);crowdAll=Math.round((4+groupsCache.reduce((t,g)=>t+g.cnt*(g.mood==='feliz'?5:g.mood==='regular'?2:0),0))*(.6+belCache/100*.8)*evCrowd()*priceMul()*fameMul());crowd=Math.min(NV,crowdAll);shown+=(crowd-shown)*Math.min(1,dt*.8);shownAll+=(crowdAll-shownAll)*Math.min(1,dt*.8);if(crowdAll>(S.peak||0))S.peak=crowdAll;
 cardsTick(gdt);peepTick(gdt,dt);santaTick(gdt);gtick(gdt);
 accF+=gdt;if(accF>3){accF=0;const hg=groupsCache.filter(g=>g.mood==='feliz');if(hg.length){const g=hg[Math.floor(Math.random()*hg.length)];const b=beasts.find(x=>x.enc===g.e&&x.sp===g.k);if(b)floatText(b.root.position.x,SP[b.sp].size+1,b.root.position.z,'+'+fmt(groupRate(g)*3));}}
 accH+=gdt;if(accH>2.2&&belCache>25){accH=0;const vis=Math.round(shown);const cand=people.filter((q,i)=>i<vis&&q.lx!==undefined);if(cand.length&&Math.random()<belCache/100){const q=pick(cand);const [sx,sy]=toScreen(q.lx,3.2,q.lz);if(sx>0&&sy>60&&sx<innerWidth&&sy<innerHeight-90){const el=document.createElement('div');el.className='plus heart';el.textContent='♥';el.style.left=sx+'px';el.style.top=sy+'px';$('fx').appendChild(el);setTimeout(()=>el.remove(),1250);}}}}

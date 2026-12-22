@@ -212,18 +212,19 @@ async function main() {
           title: box.querySelector("h2").textContent,
           miss: box.querySelector(".zu-win-miss")?.dataset.kind || "",
           actions: [...box.querySelectorAll(".zu-dialog-actions button")].map((b) => b.id + ":" + b.dataset.tone + ":" + b.textContent.trim()),
+          tally: [...box.querySelectorAll(".zu-win-tally b")].map((b) => b.textContent),
         };
       };
       return [
-        read(LevelWin({ title: "Uno", level: 1, goals: goals([true, true, true]) })),
+        read(LevelWin({ title: "Uno", level: 1, goals: goals([true, true, true]), tally: { earned: "$300", peak: "11" } })),
         read(LevelWin({ title: "Uno", level: 4, goals: goals([true, true, false]), missing: { kind: "open", text: "Juntá 500." } })),
         read(LevelWin({ title: "Uno", level: 1, goals: goals([true, false, true]), missing: { kind: "budget", text: "El tope era 750." } })),
       ];
     });
     assert.deepEqual(wins, [
-      { title: "¡Las tres estrellas!", miss: "", actions: ["mRe:secondary:Reintentar", "mNext:primary:Siguiente nivel"] },
-      { title: "¡Superado!", miss: "open", actions: ["mNext:secondary:Siguiente nivel", "mKeep:primary:Seguir jugando"] },
-      { title: "¡Superado!", miss: "budget", actions: ["mRe:secondary:Reintentar", "mNext:primary:Siguiente nivel"] },
+      { title: "¡Las tres estrellas!", miss: "", actions: ["mRe:secondary:Reintentar", "mNext:primary:Siguiente nivel"], tally: ["$300", "11"] },
+      { title: "¡Superado!", miss: "open", actions: ["mNext:secondary:Siguiente nivel", "mKeep:primary:Seguir jugando"], tally: [] },
+      { title: "¡Superado!", miss: "budget", actions: ["mRe:secondary:Reintentar", "mNext:primary:Siguiente nivel"], tally: [] },
     ]);
     console.log("OK — victoria: tres estrellas, estrella que todavía sale y presupuesto perdido");
     const others = await page.evaluate(async () => {

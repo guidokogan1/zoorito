@@ -274,7 +274,13 @@ function winActions({ next, gated, missing }) {
   if (missing) return [{ id: "mRe", label: strings.win.retry, icon: "reini", tone: "secondary" }, { ...nextAction, tone: "primary" }];
   return [{ id: "mRe", label: strings.win.retry, icon: "reini", tone: "secondary" }, { ...nextAction, tone: "primary" }];
 }
-export function LevelWin({ title, level, goals, next = true, gated = null, missing = null }) {
+function winTally(tally) {
+  if (!tally) return "";
+  const cell = (kind, icon, label, value, note) =>
+    `<div data-kind="${kind}"><small>${text(label)}</small><b class="zu-num" id="${kind === "money" ? "winEarned" : "winPeak"}">${svgI(icon, 26)}<span>${text(value)}</span></b><span>${text(note)}</span></div>`;
+  return `<div class="zu-win-tally">${cell("money", "coin", strings.win.earned, tally.earned, strings.win.earnedNote)}${cell("people", "gente", strings.win.peak, tally.peak, strings.win.peakNote)}</div>`;
+}
+export function LevelWin({ title, level, goals, next = true, gated = null, missing = null, tally = null }) {
   const count = goals.filter((g) => g.done).length;
   const fallback = goals.map((_, i) => "<span>" + starSvg(i < count, i === 1 ? 78 : 62) + "</span>").join("");
   return Dialog({
@@ -283,6 +289,7 @@ export function LevelWin({ title, level, goals, next = true, gated = null, missi
     title: count === goals.length ? strings.win.allThree : strings.win.title,
     body:
       `<div class="zu-win-stars bigstars" id="winStars" role="img" aria-label="${text(strings.win.stars(count, goals.length))}">${fallback}</div>` +
+      winTally(tally) +
       goalList(goals, false, true) +
       missingNote(missing) +
       (gated ? `<p class="zu-gate-note">${text(strings.win.gate(gated.have, gated.need))}</p>` : ""),

@@ -319,3 +319,16 @@ test("soundKindOf elige el sonido por el tipo de botón", () => {
   assert.equal(soundKindOf(null), null);
   assert.deepEqual(Object.keys(SOUNDS).sort(), [...SOUND_KINDS].sort());
 });
+
+test("createCounter respeta la duración que se le pide", () => {
+  const el = { textContent: "", setAttribute() {}, removeAttribute() {} };
+  let queued = null;
+  const win = { requestAnimationFrame: (fn) => ((queued = fn), 1), cancelAnimationFrame: () => {}, performance: { now: () => 0 }, matchMedia: () => ({ matches: false }) };
+  const counter = createCounter(el, { minStep: 1, duration: 1100, win });
+  counter.reset(0);
+  counter.set(300);
+  queued(600);
+  assert.ok(+el.textContent < 300, "a los 600 ms todavía cuenta");
+  queued(1100);
+  assert.equal(el.textContent, "300");
+});

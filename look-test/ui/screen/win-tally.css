@@ -1,0 +1,45 @@
+.zu-win-tally {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0 0 var(--space-3);
+  border-radius: var(--r-card);
+  background: var(--surface-hi);
+}
+.zu-win-tally > div {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-2);
+  text-align: center;
+}
+.zu-win-tally > div + div {
+  border-left: var(--toy-2) solid var(--surface-line);
+}
+.zu-win-tally small {
+  color: var(--toy-ink-2);
+  font: var(--font-body-s);
+}
+.zu-win-tally b {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--surface-ink);
+  font: var(--font-title-l);
+  white-space: nowrap;
+}
+.zu-win-tally b > svg {
+  flex: none;
+}
+.zu-win-tally [data-kind="money"] b > svg {
+  color: var(--reward-base);
+}
+.zu-win-tally [data-kind="people"] b > svg {
+  color: var(--secondary-base);
+}
+.zu-win-tally b > span[data-counting] {
+  color: var(--text-good);
+}
+.zu-win-tally > div > span {
+  color: var(--toy-ink-3);
+  font: var(--font-body-s);
+}

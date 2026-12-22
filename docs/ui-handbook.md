@@ -329,7 +329,7 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Perder cuenta la cuenta.** "Gastabas $3 / Entraban $1 por segundo" en dos columnas, rojo y verde, y abajo un consejo en una caja crema. Botones: "Ver el mapa" y "Reintentar" con ícono, el mismo texto que en la victoria.
 - **La ayuda de abajo ya no manda a un botón que no existe.** Decía "Tocá Reiniciar arriba" y en la compu no hay Reiniciar arriba. Ahora dice "Te quedaste sin plata." con un botón Reintentar ahí mismo.
 - **Se borró:** las reglas `.gl` y `.gstars` y la función de resultados vieja. Las reglas nuevas van en `ui/toy.css`: en `game.css` (capa `legacy`) perdían contra las de la intro aunque fueran más específicas.
-- **No se tocó:** el balance del día (sigue siendo un aviso de una línea) y las pistas (ya rehechas en la fase 2). La plata y los visitantes contando en la victoria quedan para después.
+- **No se tocó:** el balance del día (sigue siendo un aviso de una línea) y las pistas (ya rehechas en la fase 2). La plata y los visitantes contando en la victoria se hicieron el 22/12.
 - **Chequeo:** a 1440 y 390, nivel 5: intro, metas con una lograda, y derrota. La prueba de humo arma Objetivos y Perder en el navegador y compara filas y botones. Capturas `intro-*`, `metas-*` y `perder-*` en `docs/ui-fase4/`.
 
 **Reintentar es una flecha que gira (21/12).** Guido: *"el botón de reintentar tiene que ser un real botón de reintentar, no un botón de volver atrás"*. El ícono `reini` era "volver al principio" (barra y triángulo). Ahora es `arrow-clockwise` de Phosphor (relleno, del paquete `@phosphor-icons/core` 2.1.1), y va siempre con texto: Reintentar en la victoria (también con tres estrellas), en la derrota y en la ayuda de abajo; Reiniciar en Objetivos y en el menú Más.
@@ -413,4 +413,12 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
   - **Cartel del mundo:** placa crema con el material de siempre, "Mundo 1" chico arriba de "La granja" y las estrellas del mundo en su propia pastilla (estrella dorada, número en Lilita).
   - **Flechas de mundo:** `IconButton` del kit en crema, con los triángulos de Phosphor (`caretIzq` y `caret`). R6 suma "anterior" y "siguiente" a los íconos que van sin texto: es paginado, se entiende solo. En el primer y el último mundo la flecha que no lleva a ningún lado se oculta en vez de quedar gris, y el cartel sigue centrado.
   - **Ajustes** usa el `IconButton` del kit; se fue el botón con degradé.
+
+## Cómo se aplica (victoria que cuenta, 22/12)
+
+- **Debajo de las estrellas, dos números que suben contando:** "Recaudaste $300 en este nivel" (moneda dorada) y "Récord de gente: 11 a la vez en el zoo" (ícono de gente). Arrancan en cero cuando la última estrella termina de caer, cuentan en 1,1 s y saltan al llegar. Mientras cuentan van en verde.
+- **Por qué "récord a la vez" y no "visitantes":** el juego no cuenta gente que entra, sólo cuánta hay al mismo tiempo. Inventar un total de visitas sería un número falso. El récord (`S.peak`) se guarda en la partida y es lo más alto que llegó en el nivel.
+- **Los tiempos salen de las estrellas:** `win-stars.js` exporta `FIRST_DELAY`, `STEP_DELAY` y `POP_SECONDS`, así la cuenta no se adelanta si cambia la animación. `createCounter` suma la opción `duration`.
+- **Menos movimiento:** el número aparece directo, sin cuenta ni salto.
+- **Chequeo:** test del contador con duración; la prueba de humo pide los dos números en la victoria con tres estrellas. A mano: la secuencia $0 → $121 → $194 → $249 → $284 → $300 en el teléfono.
 

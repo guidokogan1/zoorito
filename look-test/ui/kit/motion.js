@@ -23,7 +23,7 @@ export const coinsFor = (amount) => Math.max(1, Math.min(6, Math.round(Math.log1
 
 const prefersReduced = (win) => !!win.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-export function createCounter(el, { format = (value) => String(value), minStep = COUNT_MIN_STEP, win = globalThis } = {}) {
+export function createCounter(el, { format = (value) => String(value), minStep = COUNT_MIN_STEP, duration = COUNT_MS, win = globalThis } = {}) {
   let shown = null;
   let target = null;
   let from = 0;
@@ -34,7 +34,7 @@ export function createCounter(el, { format = (value) => String(value), minStep =
     el.textContent = format(value);
   };
   const tick = (now) => {
-    const value = countValue(from, target, now - start);
+    const value = countValue(from, target, now - start, duration);
     paint(value);
     if (value === target) {
       frame = 0;

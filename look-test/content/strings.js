@@ -172,6 +172,10 @@ export const strings = {
     allThree: "¡Las tres estrellas!",
     restarted: "Nivel reiniciado.",
     stars: (count, total) => count + " de " + total + " estrellas",
+    earned: "Recaudaste",
+    earnedNote: "en este nivel",
+    peak: "Récord de gente",
+    peakNote: "a la vez en el zoo",
   },
   area: {
     m2: (n) => Math.round(n).toLocaleString("es-AR") + " m²",
