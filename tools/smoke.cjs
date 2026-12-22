@@ -185,7 +185,9 @@ async function main() {
           button.setAttribute("data-pressed-probe", "");
           const pressed = button.getBoundingClientRect();
           button.removeAttribute("data-pressed-probe");
-          return { name: button.getAttribute("aria-label") || button.textContent.trim(), dx: pressed.x - resting.x, dy: pressed.y - resting.y };
+          const center = (box) => ({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
+          const [from, to] = [center(resting), center(pressed)];
+          return { name: button.getAttribute("aria-label") || button.textContent.trim(), dx: to.x - from.x, dy: to.y - from.y };
         })
         .filter(({ dx, dy }) => Math.abs(dx) > 2 || Math.abs(dy) > 6);
       still.remove();
@@ -339,6 +341,36 @@ async function main() {
     assert.ok(windows.guide.clay > 0 && windows.guide.open > 0 && !windows.guide.firstClayFirst && !windows.guide.explore);
     assert.ok(windows.guide.zooEmpty, "En tu zoo sin animales muestra el vacío");
     console.log("OK — ventanas: tienda con tickets y compra, equipo, ajustes con créditos plegados y especies con siluetas");
+    await page.evaluate(() => {
+      document.querySelector("#modal .x, #modal .dx")?.click();
+    });
+    await page.waitForTimeout(400);
+    const motion = await page.evaluate(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      __zoo.S().money += 600;
+      let flew = 0;
+      let counted = false;
+      for (let i = 0; i < 40 && !(flew && counted); i++) {
+        await wait(50);
+        flew = Math.max(flew, document.querySelectorAll(".zk-fly").length);
+        counted = counted || !!document.getElementById("money").dataset.counting;
+      }
+      await wait(1600);
+      const left = document.querySelectorAll(".zk-fly").length;
+      const flow = { before: document.querySelectorAll(".zk-fly").length };
+      __zoo.S().money += 30;
+      await wait(400);
+      flow.after = document.querySelectorAll(".zk-fly").length;
+      __zoo.windows.settings();
+      await wait(30);
+      const pop = getComputedStyle(document.querySelector("#modal .box")).animationDuration;
+      return { flew, counted, left, flow, pop };
+    });
+    assert.ok(motion.flew > 0 && motion.counted, "al ganar de golpe vuelan monedas y la plata sube contando");
+    assert.equal(motion.left, 0, "las monedas se borran al llegar");
+    assert.deepEqual(motion.flow, { before: 0, after: 0 }, "una suma chica no larga monedas");
+    assert.ok(["0.22s", "220ms"].includes(motion.pop), "las ventanas entran en 220 ms, salió " + motion.pop);
+    console.log("OK — movimiento: monedas al ganar, plata que cuenta y ventanas que entran en 220 ms");
   } finally {
     await browser.close();
   }

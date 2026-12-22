@@ -24,6 +24,7 @@ export const tokens = {
     "shop-card": "150px",
     "shop-art": "76px",
     "species-card": "132px",
+    "fly-size": "28px",
     "dialog-s": "360px",
     "dialog-m": "420px",
     "dialog-l": "560px",
@@ -105,6 +106,7 @@ export const tokens = {
     "motion-fast": "120ms",
     "motion-base": "200ms",
     "motion-slow": "360ms",
+    "motion-pop": "220ms",
   },
   easing: {
     "ease-out": "cubic-bezier(0.2, 0.8, 0.2, 1)",
@@ -118,6 +120,7 @@ export const tokens = {
     "layer-modal": "40",
     "layer-toast": "50",
     "layer-tip": "60",
+    "layer-fly": "70",
   },
   color: {
     ...palette,

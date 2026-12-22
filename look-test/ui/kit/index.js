@@ -15,3 +15,5 @@ export { Panel } from "./panel.js";
 export { SpeedControl } from "./speed.js";
 export { Chip } from "./chip.js";
 export { Menu } from "./menu.js";
+export { createCounter, flyTo, bump, countValue, arcPoint, coinsFor, easeOutCubic } from "./motion.js";
+export { soundKindOf, SOUNDS, SOUND_KINDS } from "./sound.js";

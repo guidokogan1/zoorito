@@ -1009,3 +1009,93 @@
 .zu-shop-grid[data-tab="paq"] {
   min-height: 0;
 }
+
+.zu-mat:is(:active, [data-state="pressed"]):not(:disabled, [aria-disabled="true"]),
+.zu-button:active:enabled,
+.zk-card:active:not([aria-disabled="true"]),
+.zk-node-button:active:not([aria-disabled="true"]) {
+  scale: 0.96 1.02;
+  transition: scale 60ms var(--ease-out);
+}
+
+.zu-mat,
+.zu-button,
+.zk-card,
+.zk-node-button {
+  transition-property: transform, box-shadow, filter, background-color, scale;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease-pop);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zu-mat:is(:active, [data-state="pressed"]),
+  .zu-button:active,
+  .zk-card:active,
+  .zk-node-button:active {
+    scale: none;
+  }
+}
+
+#hub .isle-pin[data-unlock] .zk-node-button {
+  animation: isle-node-open var(--motion-slow) var(--ease-out) 1.05s;
+}
+
+#hub .isle-pin[data-unlock] .zk-node-button {
+  position: relative;
+}
+
+#hub .isle-unlock {
+  position: absolute;
+  inset: calc(-1 * var(--mat-outline));
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: linear-gradient(var(--toy-cream-3), var(--toy-cream-lip));
+  color: var(--toy-ink-2);
+  pointer-events: none;
+  animation: isle-lock-break 900ms var(--ease-out) 400ms both;
+}
+
+@keyframes isle-lock-break {
+  0% {
+    rotate: 0deg;
+    opacity: 1;
+  }
+  25% {
+    rotate: -14deg;
+  }
+  45% {
+    rotate: 12deg;
+    scale: 1.08;
+  }
+  60% {
+    rotate: 0deg;
+    scale: 1.15;
+    opacity: 1;
+  }
+  100% {
+    translate: 0 var(--space-6);
+    rotate: 40deg;
+    scale: 0.6;
+    opacity: 0;
+  }
+}
+
+@keyframes isle-node-open {
+  45% {
+    scale: 1.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hub .isle-unlock {
+    animation-duration: 1ms;
+    animation-delay: 0s;
+  }
+
+  #hub .isle-pin[data-unlock] .zk-node-button {
+    animation: none;
+  }
+}
+

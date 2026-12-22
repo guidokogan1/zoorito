@@ -190,7 +190,7 @@ Cada pantalla tiene su lista de "listo cuando".
 **4.6 Tienda, personal, ajustes y guía** · hecha el 21/12
 - Window más ItemCard más Tabs. Sin piezas propias.
 
-### Fase 5 · Movimiento y respuesta (1 sesión)
+### Fase 5 · Movimiento y respuesta (1 sesión) · hecha el 22/12
 
 - **Entradas y toques:** las ventanas entran con escala de 0,9 a 1, con rebote, en 220 ms. Los botones se aplastan al tocarlos.
 - **Números:** los contadores suben contando, y al ganar plata una moneda vuela al contador.

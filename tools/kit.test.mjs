@@ -239,3 +239,83 @@ test("ItemCard cobra en tickets, cambia el precio por una nota y arma la silueta
   assert.doesNotMatch(clay, /zk-card-veil/);
   assert.match(ItemCard({ name: "Navidad", price: 60, wide: true }), / data-wide[ >]/);
 });
+
+import { countValue, arcPoint, coinsFor, createCounter, soundKindOf, SOUNDS, SOUND_KINDS } from "../look-test/ui/kit/index.js";
+
+test("countValue llega exacto al final y sube sin pasarse", () => {
+  assert.equal(countValue(100, 400, 0), 100);
+  assert.equal(countValue(100, 400, 600), 400);
+  assert.equal(countValue(100, 400, 9999), 400);
+  const mid = countValue(100, 400, 300);
+  assert.ok(mid > 250 && mid < 400);
+  assert.ok(countValue(500, 200, 300) < 500);
+});
+
+test("arcPoint sale del origen, llega al destino y sube en el medio", () => {
+  const from = { x: 0, y: 300 };
+  const to = { x: 200, y: 0 };
+  assert.deepEqual(arcPoint(from, to, 0), from);
+  assert.deepEqual(arcPoint(from, to, 1), to);
+  const mid = arcPoint(from, to, 0.5, 80);
+  assert.ok(mid.y < 300 - 300 * 0.875 + 1);
+});
+
+test("coinsFor manda más monedas cuanto más ganás, entre 1 y 6", () => {
+  assert.equal(coinsFor(1), 1);
+  assert.ok(coinsFor(50) < coinsFor(5000));
+  assert.equal(coinsFor(1e9), 6);
+});
+
+test("createCounter pinta directo los cambios chicos y cuenta los grandes", () => {
+  const attrs = {};
+  const el = { textContent: "", setAttribute: (k, v) => (attrs[k] = v), removeAttribute: (k) => delete attrs[k] };
+  let queued = null;
+  let now = 0;
+  const win = { requestAnimationFrame: (fn) => ((queued = fn), 1), cancelAnimationFrame: () => {}, performance: { now: () => now }, matchMedia: () => ({ matches: false }) };
+  const counter = createCounter(el, { format: (v) => "$" + v, win });
+  counter.reset(100);
+  assert.equal(el.textContent, "$100");
+  counter.set(105);
+  assert.equal(el.textContent, "$105");
+  assert.equal(queued, null);
+  counter.set(405);
+  assert.equal(attrs["data-counting"], "up");
+  now = 300;
+  queued(now);
+  assert.ok(+el.textContent.slice(1) > 105 && +el.textContent.slice(1) < 405);
+  counter.set(410);
+  now = 600;
+  queued(now);
+  assert.equal(el.textContent, "$410");
+  assert.equal(attrs["data-counting"], undefined);
+});
+
+test("createCounter no cuenta con menos movimiento", () => {
+  const el = { textContent: "", setAttribute() {}, removeAttribute() {} };
+  const win = { requestAnimationFrame: () => assert.fail("no debería animar"), performance: { now: () => 0 }, matchMedia: () => ({ matches: true }) };
+  const counter = createCounter(el, { win });
+  counter.reset(0);
+  counter.set(5000);
+  assert.equal(el.textContent, "5000");
+});
+
+test("soundKindOf elige el sonido por el tipo de botón", () => {
+  const fake = ({ classes = [], role, data = {}, disabled = false, aria } = {}) => ({
+    disabled,
+    classList: { contains: (c) => classes.includes(c) },
+    dataset: data,
+    getAttribute: (k) => (k === "role" ? role ?? null : k === "aria-disabled" ? aria ?? null : null),
+  });
+  assert.equal(soundKindOf(fake({ data: { role: "primary" } })), "go");
+  assert.equal(soundKindOf(fake({ data: { tone: "danger" } })), "danger");
+  assert.equal(soundKindOf(fake({ classes: ["zk-close"], data: { close: "", role: "danger" } })), "close");
+  assert.equal(soundKindOf(fake({ classes: ["dx"] })), "close");
+  assert.equal(soundKindOf(fake({ classes: ["zk-tab"], role: "tab" })), "tab");
+  assert.equal(soundKindOf(fake({ role: "switch" })), "toggle");
+  assert.equal(soundKindOf(fake({ classes: ["zk-card"] })), "card");
+  assert.equal(soundKindOf(fake({})), "tap");
+  assert.equal(soundKindOf(fake({ disabled: true })), null);
+  assert.equal(soundKindOf(fake({ aria: "true" })), null);
+  assert.equal(soundKindOf(null), null);
+  assert.deepEqual(Object.keys(SOUNDS).sort(), [...SOUND_KINDS].sort());
+});
