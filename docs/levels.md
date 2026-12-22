@@ -128,3 +128,12 @@ Son 32 objetos con modelo propio. Los datos (precio, desde qué mundo, qué hace
 - **Juguetes.** Todos cuentan como juguete. Cada uno tiene especies favoritas: si están en su corral, ese grupo deja 15% más de plata.
 - **Para la gente.** El tacho evita los papeles cuando hay más de 20 visitantes (sin tachos, viene 8% menos gente). Mirador y juegos traen más visitantes. La tienda vende cuando la gente está contenta. El café cuenta como puesto de comida y de bebida. La estación de cuidadores acelera al equipo en los corrales cercanos. Tienda, café, juegos y estación se ven más chicos que en `objetos.html` para entrar en una baldosa.
 - **Quedaron afuera:** la loma, que espera al relieve de verdad, y el nido, porque todavía no hay crías.
+
+## Relieve (22/12)
+
+- En Piso hay dos herramientas nuevas: **Subir** ($20 por baldosa) y **Bajar** ($5). Se arrastran sobre el corral como el piso, y cada pasada mueve un escalón. Hay hasta tres escalones (0,8 m cada uno), con paredes de tierra, arena o roca según el piso de arriba.
+- Aparecen en modo libre y en los niveles desde la sabana (16 en adelante), siempre que el nivel ya deje pintar el piso. Los niveles anteriores no cambian.
+- El agua no se levanta. Para poner agua en una baldosa alta, primero hay que bajarla al ras.
+- Cabra, alpaca, mono, león, tigre, panda y oso son trepadores: suben cualquier escalón. Con dos o más baldosas altas en el corral cuentan como un objeto favorito (+15% de plata), y si su hábitat ideal es roca, una baldosa alta les vale como roca. Los demás animales sólo suben o bajan de a un escalón.
+- Todo lo que está arriba (objetos, decoración, animales, bosta) se apoya a la altura de su baldosa. Quitar una baldosa alta la deja al ras, y Deshacer funciona igual que con el resto.
+- La loma del catálogo ya no hace falta: el relieve la reemplaza.

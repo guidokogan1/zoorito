@@ -1386,7 +1386,7 @@ export function dress(group, corrals, world) {
           r,
           x,
           z,
-          y: world.height(ground),
+          y: world.height(ground) + (world.lift ? world.lift(c, r) : 0),
           ground,
           wet,
           shore: shore?.length ? shore : null,
