@@ -25,6 +25,12 @@ export const MOVE = Object.freeze({
   tigre: jumper(2.2, 5, 3, { swim: true }),
   elefante: walker(3, 5, 0.9),
   panda: climber(3, 5, 0.8),
+  guepardo: jumper(2.0, 7, 3),
+  osopolar: climber(4, 4, 0.9, { swim: true }),
+  bisonte: walker(3, 4),
+  gacela: jumper(2.4, 6, 3),
+  nu: jumper(1.6, 6, 3),
+  gorila: climber(3, 5, 0.8),
 });
 
 export const CLIMBABLE_MAX_FENCE = 2;

@@ -36,7 +36,7 @@ async function main() {
     await go("gen.html#vaca");
     await page.waitForSelector("[data-id=vaca][aria-pressed=true]");
     const ids = await page.locator("#strip button").evaluateAll((items) => items.map((i) => i.dataset.id));
-    assert.equal(new Set(ids).size, 22);
+    assert.equal(new Set(ids).size, 28);
     assert.ok(
       await page.evaluate(
         () => document.querySelector("#actions").getBoundingClientRect().width <= innerWidth,

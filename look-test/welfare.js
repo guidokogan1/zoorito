@@ -26,7 +26,13 @@ const HABITAT={
  leon:['roca','zona rocosa de observación','trees',2],
  tigre:['pool','laguna continua','trees',3],
  elefante:['pool','laguna para bañarse','mud'],
- panda:['trees','árboles dentro del corral','pasto']
+ panda:['trees','árboles dentro del corral','pasto'],
+ guepardo:['run','recorrido largo para correr','pasto'],
+ osopolar:['pool','laguna fría continua','roca'],
+ bisonte:['pasto','pastizal continuo','trees',1],
+ gacela:['run','pradera libre para correr','pasto'],
+ nu:['run','pradera libre para la manada','pasto'],
+ gorila:['trees','árboles dentro del corral','toys',2]
 };
 const tilesUp=m2=>Math.ceil(m2/TILE_M2-1e-9)*TILE_M2;
 const metersUp=m=>Math.ceil(m/TILE_M-1e-9)*TILE_M;

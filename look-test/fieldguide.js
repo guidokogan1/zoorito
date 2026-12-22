@@ -30,5 +30,11 @@ export const GUIDE = {
   tigre: {food:'Ciervos y otros mamíferos.',habitat:'Bosques y humedales.',home:'Distintas regiones de Asia.',zones:['as'],fact:'A diferencia de muchos felinos, suele entrar al agua y nadar.'},
   elefante: {food:'Hierbas, hojas, corteza y frutos.',habitat:'Sabanas y bosques.',home:'África y Asia, según la especie.',zones:['af','as'],fact:'La trompa sirve para oler, agarrar comida y beber.'},
   panda: {food:'Casi exclusivamente bambú.',habitat:'Bosques de montaña con bambú.',home:'Montañas del centro de China.',zones:['as'],fact:'Tiene un hueso de la muñeca que funciona como un falso pulgar.'},
+  guepardo: {food:'Gacelas y otros antílopes chicos.',habitat:'Sabanas y pastizales abiertos.',home:'África; muy pocos en Irán.',zones:['af','as'],fact:'Es el animal terrestre más rápido: pasa de 0 a 100 km/h en unos tres segundos.'},
+  osopolar: {food:'Focas, sobre todo.',habitat:'Hielo marino y costas del Ártico.',home:'El Ártico: Canadá, Alaska, Groenlandia, Noruega y Rusia.',zones:['na','eu','as'],fact:'Su piel es negra y su pelo es transparente: se ve blanco por cómo refleja la luz.'},
+  bisonte: {food:'Pastos y hierbas.',habitat:'Praderas y bosques abiertos.',home:'Norteamérica; el bisonte europeo, en Polonia y alrededores.',zones:['na','eu'],fact:'Es el mamífero terrestre más pesado de Norteamérica y aun así corre a 55 km/h.'},
+  gacela: {food:'Pastos, hojas y brotes.',habitat:'Sabanas y semidesiertos.',home:'África y Asia.',zones:['af','as'],fact:'Cuando ve un peligro salta en el lugar con las patas rígidas, como un resorte.'},
+  nu: {food:'Pastos cortos.',habitat:'Sabanas y llanuras abiertas.',home:'África del este y del sur.',zones:['af'],fact:'Más de un millón cruzan cada año el Serengueti y el Masái Mara siguiendo la lluvia.'},
+  gorila: {food:'Hojas, tallos, frutos y algún insecto.',habitat:'Selvas y bosques de montaña.',home:'África central.',zones:['af'],fact:'Comparte con las personas más del 98% de su ADN.'},
 };
 

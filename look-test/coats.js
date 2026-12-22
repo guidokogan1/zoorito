@@ -43,8 +43,9 @@ const fbm = (x, y, z) =>
 
 const TEXC = new Map();
 const coated = ["vaca", "jirafa", "cebra", "tigre", "panda"];
+const painted = ["guepardo", "gacela", "gorila"];
 export function hasCoat(id) {
-  return coated.includes(id);
+  return coated.includes(id) || painted.includes(id);
 }
 export const variants = coated.flatMap((id) => [0, 1, 2].map((seed) => [id, seed]));
 function material(t) {
@@ -105,6 +106,10 @@ export const makeTex = (sp, P, vs) => {
     for (let gx = TR.x0; gx < TR.x1; gx += 0.2)
       for (let gy = 0.8; gy < TR.y1; gy += 0.2)
         seeds.push([gx + (R() - 0.5) * 0.14, gy + (R() - 0.5) * 0.14, 0.85 + R() * 0.3]);
+  if (P.pat === "spots")
+    for (let gx = TR.x0; gx < TR.x1; gx += 0.055)
+      for (let gy = 0; gy < TR.y1; gy += 0.055)
+        seeds.push([gx + (R() - 0.5) * 0.04, gy + (R() - 0.5) * 0.04, 0.012 + R() * 0.01]);
   const cowB = [
     [-0.71, 1.14, 0.205],
     [0.55, 1.03, 0.209],
@@ -163,6 +168,25 @@ export const makeTex = (sp, P, vs) => {
         o = st ? dark : base;
         const bl = bellyAt(P, x);
         if (y < bl + 0.07 && y > 0.423 && !st) o = belly;
+      }
+      if (P.pat === "spots") {
+        const bl = bellyAt(P, x);
+        o = y < bl + 0.05 && y > legTop * 0.9 ? belly : base;
+        for (const s of nearby)
+          if (Math.abs(s[0] - x) < 0.03 && Math.hypot(x - s[0], y - s[1]) < s[2] * (y < bl ? 0.7 : 1)) {
+            o = dark;
+            break;
+          }
+      }
+      if (P.pat === "gazelle") {
+        const bl = bellyAt(P, x);
+        o = y < bl + 0.03 && y > legTop * 0.85 ? belly : base;
+        if (y > bl + 0.03 && y < bl + 0.075 && x > -0.45 && x < 0.42) o = dark;
+        if (x < -0.5 && y > legTop * 0.85 && y < bl + 0.3) o = belly;
+      }
+      if (P.pat === "silverback") {
+        const w = (fbm(x * 6, y * 6, 5) - 0.5) * 0.08;
+        o = x > -0.4 + w && x < 0.15 + w && y > 0.98 ? line : base;
       }
       if (P.pat === "panda") {
         const e = Math.sin(y * 10) * 0.045;

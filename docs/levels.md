@@ -137,3 +137,18 @@ Son 32 objetos con modelo propio. Los datos (precio, desde qué mundo, qué hace
 - Cabra, alpaca, mono, león, tigre, panda y oso son trepadores: suben cualquier escalón. Con dos o más baldosas altas en el corral cuentan como un objeto favorito (+15% de plata), y si su hábitat ideal es roca, una baldosa alta les vale como roca. Los demás animales sólo suben o bajan de a un escalón.
 - Todo lo que está arriba (objetos, decoración, animales, bosta) se apoya a la altura de su baldosa. Quitar una baldosa alta la deja al ras, y Deshacer funciona igual que con el resto.
 - La loma del catálogo ya no hace falta: el relieve la reemplaza.
+
+## Animales nuevos (22/12)
+
+Seis mamíferos nuevos, esculpidos con los mismos cuerpos que el resto. Cada uno tiene retrato, ficha con datos reales y su propio hábitat ideal.
+
+| Animal | Precio | Mundo | Hábitat | Lo suyo |
+|---|---|---|---|---|
+| Bisonte | 450 | desierto (11+) | bosque | Manada en pastizal grande. |
+| Gacela | 260 | sabana (16+) | sabana | Asustadiza, mejor de a tres, convive con cebras y ñus. |
+| Ñu | 400 | sabana (16+) | sabana | Manada, convive con cebras, jirafas y gacelas. |
+| Guepardo | 850 | sabana (16+) | sabana | Cazador: corral propio con pista para correr. |
+| Gorila | 1300 | sabana (16+) | aparte | Tímido: árboles y un juguete. No convive con otros. |
+| Oso polar | 1200 | río (21+) | hielo | Laguna y rocas. Sufre mucho el calor: una sombra por oso. |
+
+En modo libre están todos, con el nivel de fama de cada uno. Los niveles 1 a 10 no cambian.

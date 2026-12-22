@@ -123,7 +123,7 @@ test("el reparto sigue lo acordado: el cerdo camina, el mono entra a corrales, e
     ["mono"],
   );
   const count = (fence) => Object.values(MOVE).filter((m) => m.fence === fence).length;
-  assert.deepEqual([count("jump"), count("climb"), count("walk")], [7, 5, 10]);
+  assert.deepEqual([count("jump"), count("climb"), count("walk")], [10, 7, 11]);
 });
 
 test("con la puerta tapada el cerdo sale por la segunda puerta", () => {

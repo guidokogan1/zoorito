@@ -268,7 +268,7 @@ export function buildAnimal(sp, seed, baby = false, detail = false) {
   }
   const hg = joint(nb, P.poll[0] - x0, P.poll[1] - y0, 0);
   hg.scale.setScalar(
-    (baby ? 1.29 : 1) * (cat ? 1.34 : panda ? 1.22 : P.ossi ? 1.23 : cow ? 1.23 : P.trunk ? 1.085 : 1.155),
+    (baby ? 1.29 : 1) * (P.headScale || 1) * (cat ? 1.34 : panda ? 1.22 : P.ossi ? 1.23 : cow ? 1.23 : P.trunk ? 1.085 : 1.155),
   );
   const eyes = [],
     ears = [],
@@ -310,7 +310,7 @@ export function buildAnimal(sp, seed, baby = false, detail = false) {
     head.oval(0.307, -0.2, 0, 0.012, 0.009, 0.092, "#7d4239");
     head.oval(0.071, 0.177, 0, 0.081, 0.033, 0.064, "#f4e2c4", -0.22);
     head.oval(0.123, 0.154, 0.024, 0.064, 0.023, 0.034, "#fff2ce", -0.63);
-  } else if (cat || panda || sp === "oso") {
+  } else if (cat || panda || (sp === "oso" || P.bear)) {
     const d = cat ? 0.186 : panda ? 0.243 : 0.22;
     head.oval(0.042, 0.014, 0, d * 1.03, d, d * 1.07, face, 0, 0, 16);
     if (P.lion && male && !baby) {
@@ -435,7 +435,7 @@ export function buildAnimal(sp, seed, baby = false, detail = false) {
       z = 0.147;
       yaw = 0.76;
       rad = baby ? 0.044 : 0.037;
-    } else if (cat || panda || sp === "oso") {
+    } else if (cat || panda || (sp === "oso" || P.bear)) {
       x = cat ? 0.213 : panda ? 0.266 : 0.238;
       y = cat ? 0.047 : 0.051;
       z = cat ? 0.099 : 0.13;
@@ -481,7 +481,7 @@ export function buildAnimal(sp, seed, baby = false, detail = false) {
     eyes.push(socket);
     if (P.ears) {
       const E = P.ears,
-        round = cat || panda || sp === "oso" || P.brow;
+        round = cat || panda || (sp === "oso" || P.bear) || P.brow;
       const ear = joint(
         hg,
         cat ? 0.065 : panda ? 0.027 : E.at[0],
@@ -563,7 +563,7 @@ export function buildAnimal(sp, seed, baby = false, detail = false) {
       head.oval(-0.028, 0.17, s * 0.048, 0.026, 0.024, 0.025, dark);
     }
     if (P.horns && !baby) {
-      if (cow)
+      if (P.horns === "vaca")
         head.sweep(
           [
             [0, 0.114, 0.041, 0.039, s * 0.086],
@@ -571,7 +571,7 @@ export function buildAnimal(sp, seed, baby = false, detail = false) {
             [0.002, 0.213, 0.021, 0.02, s * 0.159],
             [0.027, 0.248, 0.002, 0.002, s * 0.172],
           ],
-          "#f0d197",
+          c.horn || "#f0d197",
         );
       else
         head.sweep(

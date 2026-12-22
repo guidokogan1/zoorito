@@ -22,6 +22,12 @@ export const activities = {
   oso: ['agua', 'Walk', 'Nada por la laguna del corral.'],
   tigre: ['agua', 'Walk', 'Se mete en la laguna y la recorre a nado.'],
   hipopotamo: ['agua', 'Walk', 'Busca una zona de la laguna donde sumergirse.'],
+  guepardo: ['pista', 'Gallop', 'Sale disparado por la pista y frena de golpe.'],
+  gacela: ['pista', 'Gallop', 'Salta y corre por la pradera.'],
+  nu: ['pista', 'Gallop', 'Cruza la pradera con la manada.'],
+  bisonte: ['pasto', 'Eating', 'Baja la cabeza y pasta en el pastizal.'],
+  osopolar: ['agua', 'Walk', 'Se tira a la laguna y nada.'],
+  gorila: ['árbol', 'Low', 'Se sienta entre los árboles a mirar a la gente.'],
 };
 
 const directions = [[1, 0], [-1, 0], [0, 1], [0, -1]];
