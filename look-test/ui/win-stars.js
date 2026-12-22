@@ -154,11 +154,11 @@ export function mountWinStars(host, { earned = 0, total = 3, reduced = false, on
 
   const geometry = starGeometry();
   const gold = new THREE.MeshStandardMaterial({
-    color: tokenColor("amber-400"),
-    metalness: 0.6,
-    roughness: 0.28,
-    emissive: tokenColor("btn-primary-lip"),
-    emissiveIntensity: 0.12,
+    color: tokenColor("toy-gold"),
+    metalness: 0.2,
+    roughness: 0.45,
+    emissive: tokenColor("toy-gold"),
+    emissiveIntensity: 0.18,
   });
   const dim = new THREE.MeshStandardMaterial({ color: tokenColor("hi"), metalness: 0, roughness: 0.9 });
   const edges = new THREE.EdgesGeometry(geometry, 28);

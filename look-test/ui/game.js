@@ -187,7 +187,7 @@ function goalList(goals, intro = false, past = false) {
     goals
       .map(
         ({ label, done }, i) =>
-          `<li>${starSvg(!intro && done, 26)}<span>${text(past && done ? pastGoal(label) : label)}${intro ? "<small>" + (i ? "Estrella extra" : "Objetivo del nivel") + "</small>" : ""}</span></li>`,
+          `<li${intro ? "" : ` data-done="${done ? "true" : "false"}"`}>${starSvg(!intro && done, 26)}<span>${text(past && done ? pastGoal(label) : label)}${intro ? "<small>" + (i ? "Estrella extra" : "Objetivo del nivel") + "</small>" : ""}</span></li>`,
       )
       .join("") +
     "</ul>"

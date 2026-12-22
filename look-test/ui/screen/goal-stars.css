@@ -1,0 +1,13 @@
+.goals li[data-done] > svg {
+  filter: drop-shadow(0 var(--toy-2) 0 var(--reward-lip));
+}
+.goals li[data-done="true"] > svg {
+  color: var(--reward-base);
+}
+.goals li[data-done="false"] > svg {
+  color: var(--toy-ink-3);
+  filter: none;
+}
+.goals li[data-done="false"] > span {
+  color: var(--toy-ink-2);
+}
