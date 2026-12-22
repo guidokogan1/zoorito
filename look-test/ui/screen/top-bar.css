@@ -208,13 +208,15 @@ body:has(#hub.open) .zk-top {
   display: none;
 }
 .zk-top[data-fit="mini"] .zk-top-goal {
-  font: var(--font-body-s);
+  align-items: baseline;
+  font: var(--font-body-m);
   color: var(--surface-ink);
 }
 .zk-top[data-fit="mini"] .zk-top-goal::before {
   content: attr(data-level);
   flex: none;
-  font-weight: 900;
+  font: var(--font-title-s);
+  letter-spacing: 0.01em;
   white-space: nowrap;
 }
 .zk-top[data-fit="mini"] .zk-top-goal .qtp {

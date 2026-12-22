@@ -32,3 +32,7 @@
 .zu-intro-step.s2 {
   padding-top: var(--space-6);
 }
+.zu-intro-step h2.zk-ribbon-title {
+  color: var(--white);
+  font: var(--font-title-l);
+}

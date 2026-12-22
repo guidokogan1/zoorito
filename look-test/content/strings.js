@@ -137,6 +137,21 @@ export const strings = {
     ok: "Entendido",
     dismiss: "Ahora no",
   },
+  care: {
+    lake: "Pintá Agua adentro del corral (Construir › Piso): esa laguna les da de beber a todos.",
+    refillWater: "Se terminó el agua: la repone un cuidador (Zoo › Equipo).",
+    refillFood: "Se terminó la comida: la repone un cuidador (Zoo › Equipo).",
+    dirty: "El corral está sucio: lo limpia un limpiador (Zoo › Equipo).",
+    crew: "Un cuidador lo resuelve solo (Zoo › Equipo).",
+    lakeMade: "Laguna lista: es el agua de todo el corral. A diferencia del bebedero, no se vacía ni hay que reponerla.",
+  },
+  sick: {
+    cured: "Curado",
+    problem: (n, vet) => (n === 1 ? "Hay uno enfermo" : "Hay " + n + " enfermos") + (vet ? ": el veterinario va en camino." : ". Contratá un veterinario en Equipo."),
+    news: (art, name, spread, vet) =>
+      (spread ? "Se contagió " : "Se enfermó ") + art + " " + name + "." + (vet ? " El veterinario va en camino." : " Contratá un veterinario en Equipo: si no, contagia al resto."),
+    tag: "Está enfermo",
+  },
   day: {
     title: (day) => "Terminó el día " + day,
     detail: (earned, spent, sad, ahead) =>
@@ -158,10 +173,10 @@ export const strings = {
     summary: (count, total) => (count >= 2 ? "Nivel superado · " : "Con 2 estrellas pasás · ") + count + " de " + total,
     restart: "Reiniciar",
     progress: (value, max) => value + " de " + max,
-    spent: (spent) => "Llevás gastado " + spent,
-    over: (spent) => "Te pasaste: llevás " + spent,
+    spent: (spent) => "Llevás gastado $" + spent,
+    over: (spent) => "Te pasaste: llevás $" + spent,
     overBudget: "Te pasaste del presupuesto: esa estrella ya no sale. Con las otras dos igual pasás el nivel.",
-    nearBudget: (left) => "Ojo: te quedan " + left + " para la estrella del presupuesto.",
+    nearBudget: (left) => "Ojo: te quedan $" + left + " para la estrella del presupuesto.",
   },
   fail: {
     title: "Te quedaste sin plata",
@@ -182,7 +197,7 @@ export const strings = {
     keepPlaying: "Seguir jugando",
     missingTitle: "Te falta una estrella",
     missingOpen: (goal, progress) => goal.replace(/^./, (c) => c.toUpperCase()) + (progress ? " (vas " + progress.replace(/\s*\/\s*/, " de ") + ")" : "") + ". Seguí jugando y la sumás.",
-    missingBudget: (spent, budget) => "El tope era " + budget + " y gastaste " + spent + ". Esa estrella sale si reintentás gastando menos.",
+    missingBudget: (spent, budget) => "El tope era $" + budget + " y gastaste $" + spent + ". Esa estrella sale si reintentás gastando menos.",
     allThree: "¡Las tres estrellas!",
     restarted: "Nivel reiniciado.",
     stars: (count, total) => count + " de " + total + " estrellas",
@@ -318,6 +333,6 @@ export const strings = {
   },
   tutorial: {
     careIntro:
-      "Desde ahora la comida y el agua <b>se gastan</b> y los animales <b>ensucian</b>. Nadie lo hace solo: hay que contratar un cuidador y un limpiador.",
+      "Desde ahora la comida y el agua <b>se gastan</b> y los animales <b>ensucian</b>. Nadie lo hace solo: hay que contratar un cuidador y un limpiador. Si un corral pasa mucho tiempo sucio o con hambre, un animal se puede <b>enfermar</b>: lo cura un veterinario.",
   },
 };

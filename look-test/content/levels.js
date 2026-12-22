@@ -1,7 +1,7 @@
 import { strings } from "./strings.js";
 // Presupuesto inclusivo. El texto puede cambiar sin alterar la condición de victoria.
 function budgetGoal(budget) {
-  return { budget, t: "Gastá hasta " + budget.toLocaleString("es-AR"), ok: (state) => state.spent <= budget };
+  return { budget, t: "Gastá hasta $" + budget.toLocaleString("es-AR"), ok: (state) => state.spent <= budget };
 }
 
 const cell = (c, r) => c + "," + r;
@@ -31,7 +31,7 @@ const sided = (left, right, share) => (c, r, w) => (c < Math.round(w * share) ? 
 function earnGoal(amount, game) {
   const total = amount.toLocaleString("es-AR");
   return {
-    t: "Juntá " + total + " de recaudación",
+    t: "Juntá $" + total + " de recaudación",
     ok: (S) => S.earned >= amount,
     prog: (S) => game.fmt(Math.min(amount, S.earned)) + "/" + total,
   };
@@ -196,7 +196,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          mobile: "Las ovejas están <b>apretadas</b>. Tocá el corral, <b>Editar</b>, y arrastrá una flecha hacia afuera.",
+          mobile: "Las ovejas están <b>apretadas</b>. Tocá el corral, el <b>lápiz</b>, y arrastrá una flecha hacia afuera.",
           t: "Las ovejas están <b>apretadas</b>: tienen 4 cuadraditos y necesitan 7. Tocá el corral y arrastrá una de las <b>flechas</b> hacia afuera.",
           done: (S) => S.encs[0] && S.encs[0].w * S.encs[0].h >= 7,
         },
@@ -243,7 +243,7 @@ export function createLevels(ALL, game) {
           tool: "d:puesto",
           done: (S) => (S.deco || []).some((d) => d.t === "puesto"),
         },
-        { t: "Poné flores y un banco para que se vea lindo.", done: () => false },
+        { t: "Ahora sumá <b>belleza</b>: flores y un banco desde <b>Construir › Decoración</b>. Todo lo lindo que pongas suma puntos de belleza.", done: () => false },
       ],
     },
     {
@@ -317,7 +317,7 @@ export function createLevels(ALL, game) {
         },
         { t: "Traé 2 ciervos a ese corral.", done: (S) => game.count(S, "ciervo") >= 2 },
         {
-          t: "Tocá cada corral: dice qué les falta y el botón lo pone. Dejá felices a burros y ciervos.",
+          t: "Tocá cada corral: te dice qué les falta. Dejá felices a burros y ciervos.",
           done: (S) =>
             (S.encs.length > 1 &&
               game.groupsCache.length > 1 &&
@@ -328,7 +328,7 @@ export function createLevels(ALL, game) {
           done: (S) => (S.keepers || 0) + (S.cleaners || 0) > 0,
         },
         {
-          t: "Abrí <b>Resumen del zoo</b> y elegí <b>Equipo</b>. El <b>cuidador</b> repone comida y agua; el <b>limpiador</b> retira lo que ensucian. Cada uno cobra $0,8 por segundo.",
+          t: "Tocá <b>Zoo</b>, abajo, y elegí <b>Equipo</b>. El <b>cuidador</b> repone comida y agua; el <b>limpiador</b> retira lo que ensucian. Cada uno cobra $0,8 por segundo.",
           done: (S) => (S.keepers || 0) > 0 && (S.cleaners || 0) > 0,
         },
       ],
@@ -380,7 +380,7 @@ export function createLevels(ALL, game) {
       events: [],
       tools: ["recinto", "p:pasto", "p:tierra", "p:agua", "o:comida", "a:caballo", "a:burro", "d:arbol", "d:arbusto", "borrar"],
       edit: true,
-      news: "Sin bebederos: una laguna da agua a todo el corral.",
+      news: "Acá no hay bebederos: el agua es una laguna. Pintá Agua (en Piso) adentro del corral y todos toman de ahí, sin reponer nada.",
       start: (S) => {
         pen(S, 1, 3, 1, 5, 3);
         road(S, 6, 5, 6, 8);

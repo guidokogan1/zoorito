@@ -1,6 +1,9 @@
 .zk-btn {
   max-width: 100%;
 }
+.zk-btn:is([data-size="m"], [data-size="l"]) {
+  font: var(--font-title-m);
+}
 .zk-btn > svg {
   flex: none;
 }

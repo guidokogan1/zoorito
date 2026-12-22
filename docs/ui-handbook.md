@@ -455,3 +455,16 @@ Guido: *"¿Qué es 150 metros cuadrados? ¿No debería decir bloques tipo cuadra
 - **El mundo se pausa** mientras está abierto el mapa de niveles: no corre el día ni salen avisos encima del mapa.
 - **Presupuesto.** Avisa una vez al gastar el 80% y otra al pasarse.
 - **Intro del nivel.** "Nuevo" son íconos redondos sin texto en la primera página (el nombre en el tooltip, cinco como máximo). "Para ganar" va en una cinta, como las ventanas, y volver es el botón redondo del kit.
+
+## Animales enfermos, veterinario y playtest de niveles 7 y 8 (22/12)
+
+- **Cada animal tiene su carita** sobre la cabeza. Las de los que están bien se esconden y aparecen al pasar por el corral; las de los que necesitan algo quedan a la vista.
+- **Enfermedad** (desde el nivel 5, junto con el cuidado): un animal que pasa 90 s con hambre, sed, calor, miedo o el corral sucio se puede enfermar. Camina más lento, su carita es violeta con una cruz y llega un aviso. Si en 120 s no lo cura nadie, contagia a otro del mismo corral. Nunca se muere.
+- **Lo cura sólo el veterinario**, tercer puesto de Equipo, con el mismo sueldo que los otros. Recorre los corrales y cura a los enfermos al llegar.
+- **Ayudas de la ficha hasta el nivel 5**: "Llenar de pasto", "Traer animales" y los atajos que ponen lo que falta desaparecen desde el 6 (en modo libre siguen). La ficha dice qué falta y se construye desde Construir.
+- **Los textos no nombran botones que no existen.** Reponer y limpiar los hace el equipo (Zoo › Equipo); la sed en un nivel sin bebederos explica la laguna.
+- **Laguna**: pintar Agua dentro del corral es el agua de todos, no se vacía. La primera vez aparece un aviso que lo explica.
+- **El nivel arranca al tocar Jugar**: mientras está la intro no corre el tiempo, y el contador de "¿Te trabaste?" empieza ahí.
+- **La plata entra por visitante**: lo que el zoo gana se acredita de a una entrada (el precio de la entrada) con un "+$" en la puerta, no de a centavos por segundo.
+- **Jerarquía de texto**: botones medianos y grandes en 20 px, subtítulos de ventana en 16 px, títulos de aviso por encima del texto. La plata siempre con $.
+- **Un nivel ya ganado arranca de cero** al entrar de nuevo.

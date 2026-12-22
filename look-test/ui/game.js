@@ -140,11 +140,15 @@ export function PhotoBar({ mode = "Atardecer" } = {}) {
 }
 export const CoachStep = (step, total) =>
   total > 1 ? '<span class="n">' + Number(step) + "/" + Number(total) + "</span>" : "";
-const FCOL = { feliz: "#2f8f3a", regular: "#c48a12", enojado: "#d2491a" };
+const FCOL = { feliz: "#2f8f3a", regular: "#c48a12", enojado: "#d2491a", enfermo: "currentColor" };
 export const faceSvg = (m, badge) => {
   const c = FCOL[m];
   const mouth =
-    m === "feliz" ? "M7 14 Q12 19 17 14" : m === "regular" ? "M8 15.5 L16 15.5" : "M7 17 Q12 12 17 17";
+    m === "feliz" ? "M7 14 Q12 19 17 14" : m === "regular" ? "M8 15.5 L16 15.5" : m === "enfermo" ? "M7 16.5 Q9.5 14 12 16.5 T17 16.5" : "M7 17 Q12 12 17 17";
+  const eyes =
+    m === "enfermo"
+      ? '<path d="M7 9.5h3M14 9.5h3" stroke="' + c + '" stroke-width="1.8" stroke-linecap="round"/>'
+      : '<circle cx="8.5" cy="9.5" r="1.5" fill="' + c + '"/><circle cx="15.5" cy="9.5" r="1.5" fill="' + c + '"/>';
   const brows =
     m === "enojado"
       ? '<path d="M6.5 7l3.5 1.5M17.5 7l-3.5 1.5" stroke="' +
@@ -152,13 +156,11 @@ export const faceSvg = (m, badge) => {
         '" stroke-width="1.6" stroke-linecap="round"/>'
       : "";
   return (
-    '<svg viewBox="0 0 26 30" aria-hidden="true"><path d="M10 22 L13 29 L16 22Z" fill="#fff"/><circle cx="13" cy="13" r="11.5" fill="#fff" stroke="' +
+    '<svg viewBox="0 0 26 30" aria-hidden="true"' + (m === "enfermo" ? ' class="face-sick"' : "") + '><path d="M10 22 L13 29 L16 22Z" fill="#fff"/><circle cx="13" cy="13" r="11.5" fill="#fff" stroke="' +
     c +
-    '" stroke-width="1.8"/><g transform="translate(1 1)"><circle cx="8.5" cy="9.5" r="1.5" fill="' +
-    c +
-    '"/><circle cx="15.5" cy="9.5" r="1.5" fill="' +
-    c +
-    '"/><path d="' +
+    '" stroke-width="1.8"/><g transform="translate(1 1)">' +
+    eyes +
+    '<path d="' +
     mouth +
     '" stroke="' +
     c +
@@ -204,10 +206,11 @@ const goalIcon = (label) => (GOAL_ICON.find(([re]) => re.test(label)) || [null, 
 const goalSplit = (label) => {
   const titled = String(label).match(/^([^:]{3,40}):\s+(.+)$/);
   if (titled) return { big: titled[1], small: titled[2] };
-  const match = String(label).match(/^(\D*?)(\d[\d.,]*\s?h?)(?:\s+(.*))?$/);
+  const match = String(label).match(/^(\D*?)(\$?\d[\d.,]*\s?h?)(?:\s+(.*))?$/);
   if (!match) return { big: "", small: label };
   const [, head, big, rest = ""] = match;
   if (/gastá hasta/i.test(head)) return { big, small: rest || "de gasto, como máximo" };
+  if (/^belleza\s*$/i.test(head.trim()) && !rest) return { big, small: "de belleza: sumá plantas, flores y bancos" };
   const lead = head.replace(/^juntá\s*/i, "").trim();
   if (!lead) return { big, small: rest };
   if (/\bh$/.test(big)) return { big, small: rest + " con " + lead.toLowerCase() };

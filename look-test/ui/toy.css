@@ -65,7 +65,7 @@
 }
 
 .zu-dialog-head small {
-  font: 400 var(--text-s) / 1.2 var(--disp);
+  font: var(--font-title-s);
   color: var(--text-warn);
   opacity: 1;
   letter-spacing: 0.02em;
@@ -535,7 +535,7 @@
 
 .zu-win-miss b {
   color: var(--toy-ink);
-  font: var(--font-title-s);
+  font: var(--font-title-m);
 }
 
 .zu-fail-flow {
@@ -1052,4 +1052,8 @@
 }
 [data-device="expanded"] #hub .hplay {
   bottom: calc(var(--dock-clear) + env(safe-area-inset-bottom));
+}
+
+.zu-dialog-actions > button {
+  font: var(--font-title-m);
 }

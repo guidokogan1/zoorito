@@ -139,6 +139,7 @@ export const tokens = {
     acc2: "#ffd56a",
     good: "#7cc46a",
     bad: "#ea6a50",
+    sick: "#7a52b8",
     ink: "#0b0c0b",
     paper: "@bgs",
     paper2: "@bg3",

@@ -111,7 +111,7 @@ async function main() {
     console.log("OK — primer nivel guardado al salir");
     assert.equal(await page.locator(".tag .score").count(), 0);
     const groupTags = await page.locator(".tag").count();
-    assert.ok(groupTags >= 3 && groupTags < 12);
+    assert.ok(groupTags >= 3);
     assert.ok((await page.locator(".tag.bad").count()) > 0 && (await page.locator(".tag.ok").count()) > 0);
     await page.locator("#bellV").evaluate((el) => el.click());
     await page.waitForSelector(".zu-dialog h2");
@@ -350,7 +350,7 @@ async function main() {
     assert.deepEqual(windows.shop, { title: "Tienda", tabs: 3, buy: true });
     assert.deepEqual(windows.bought, { tix: 15, use: "blanco", inUse: "En uso" });
     assert.ok(!windows.shopClip, "la tienda no corta textos");
-    assert.deepEqual(windows.staff, { rows: 2, sum: 2, clip: false });
+    assert.deepEqual(windows.staff, { rows: 3, sum: 2, clip: false });
     assert.deepEqual(windows.settings, { credits: true, lab: true });
     assert.equal(windows.guide.title, "Especies");
     assert.ok(windows.guide.clay > 0 && windows.guide.open > 0 && !windows.guide.firstClayFirst && !windows.guide.explore);
