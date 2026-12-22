@@ -330,11 +330,11 @@ button.danger{background:var(--tom);color:var(--white);border-color:transparent}
 .cfm .ok{background:var(--good);color:var(--grass-929);border-color:transparent}
 .plus{font-family:var(--ui);font-weight:800;color:var(--yellow-80);-webkit-text-stroke:0;text-shadow:0 1px 0 var(--neutral-1000-a60),0 0 6px var(--neutral-1000-a45)}
 .gi-coin,.gi-ticket{color:var(--acc)}
-.hdl{position:fixed;z-index:1;display:none;transform:translate(-50%,-50%);width:34px;height:34px;min-width:0;min-height:0;padding:0;border-radius:50%;background:var(--tx);color:var(--charcoal);border:2px solid var(--charcoal);box-shadow:0 3px 10px var(--neutral-1000-a40);cursor:grab;touch-action:none;align-items:center;justify-content:center}
-.hdl:active{cursor:grabbing;transform:translate(-50%,-50%)}
+.hdl,.hdl-move{position:fixed;z-index:1;display:none;transform:translate(-50%,-50%);width:34px;height:34px;min-width:0;min-height:0;padding:0;border-radius:50%;background:var(--tx);color:var(--charcoal);border:2px solid var(--charcoal);box-shadow:0 3px 10px var(--neutral-1000-a40);cursor:grab;touch-action:none;align-items:center;justify-content:center}
+.hdl:active,.hdl-move:active{cursor:grabbing;transform:translate(-50%,-50%)}
 .hdl-hint .hdl{animation:hdl-pulse var(--motion-slow) ease-in-out 3}
 @keyframes hdl-pulse{50%{transform:translate(-50%,-50%) scale(1.25)}}
-.hdl svg{width:18px;height:18px;display:block;transform:rotate(var(--a,0rad))}
+.hdl-move{width:42px;height:42px}.hdl-move svg{width:22px;height:22px;display:block}.hdl svg{width:18px;height:18px;display:block;transform:rotate(var(--a,0rad))}
 @media(hover:hover){button.hdl:hover{background:var(--white);border-color:var(--charcoal)}}
 body.resizing .tag,body.resizing .zk-pen,body.resizing .coach{opacity:.25;pointer-events:none}
 @media(max-width:600px){

@@ -52,8 +52,8 @@
   .row,.tray [data-t=animales] { display: none; }
   .row { grid-template-columns: minmax(0,1fr); }
   .row>.tray { grid-column: 1; width: 100%; min-width: 0; }
-  body.mbuild .row,.dock:has(.placing) .row,.dock:has(.pen-bar) .row { display: grid; }
-  body .dock:has(.zk-pen.open,.zk-cat.open) .row { display: none; }
+  body.mbuild .row,.dock:has(.placing) .row,.dock:has(.pen-bar) .row,.dock:has(.zk-place) .row { display: grid; }
+  body .dock:has(.zk-pen.open:not(.editing),.zk-cat.open) .row { display: none; }
   .tray:has(.pen-bar) { width: 100%; }
   .pen-bar { width: 100%;justify-content: space-between; }
   .pen-bar button { min-height: var(--tap); }
@@ -158,7 +158,7 @@
   @media (max-height: 500px) {
     .dock:has(.zk-pen.open) { justify-items: end; }
     body:has(.zk-pen.open) #toast { left: 24%; max-width: 44%; }
-    .dock:has(.placing) .coach:not(:has(#guideAction)) { display: none!important; }
+    .dock:has(.placing,.zk-place) .coach:not(:has(#guideAction)) { display: none!important; }
 
     .modal { place-items: center; }
   }

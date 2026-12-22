@@ -442,3 +442,16 @@ Guido: *"¿Qué es 150 metros cuadrados? ¿No debería decir bloques tipo cuadra
 - **Los textos de los 30 niveles** pasaron a cuadraditos, también los números sueltos ("tienen 4 cuadraditos y necesitan 7"). El avance de las metas de espacio va en cuadraditos enteros ("6/7 cuadraditos"), el piso se cobra por cuadradito y el máximo de un corral es de 66.
 - **Los cuadraditos se ven.** Las baldosas de adentro de los corrales alternan un tono un 3,5% más oscuro, como un damero suave, así que se pueden contar.
 - **"Para ganar" ya no arranca con una coma.** Una meta con título ("Ciervos cómodos: pasto, un arbusto y 9 cuadraditos") pone el título grande y el resto abajo; "Belleza 30" se lee "30 de belleza" y "Todos felices 5 h seguidas" se lee "5 h seguidas con todos felices". Las metas sin número quedan como una sola línea.
+
+## Construir, avisos y pistas (22/12, segundo playtest)
+
+- **Construir con botones flotantes.** Con una herramienta elegida, abajo queda una pastilla con ícono, nombre, precio y una pista corta, y a su derecha botones redondos: deshacer, elegir otro (la grilla) y el ✓ grande para terminar. Mover y reubicar usan la X en lugar del ✓.
+- **Corrales.** Al tocar Corrales queda elegido el Clásico, y después de dibujar uno se sigue en modo corral para dibujar otro hasta tocar ✓.
+- **Editar un corral** es la ficha escondida y una barra flotante: deshacer, otra puerta si el nivel la permite, eliminar (rojo) y ✓. Se agranda y achica con las flechas de los lados y se mueve arrastrando el ícono del centro. La puerta se ubica sola. La ficha ya no muestra m².
+- **Checks y cruces** son trazos redondeados, nunca un cuadrado con tilde: un tilde en un cuadrado se lee como checkbox.
+- **Avisos tiene su campana** arriba de los controles de vista, con el número encima. Más no lleva número.
+- **Filas de avisos sin borde de color a la izquierda.** Llevan la foto del animal con su carita, el nombre, el motivo en chico y un botón chico "Ver". Se separan con una línea fina, no con tarjetas.
+- **La pista** usa botones del kit: "Entendido" del tamaño de un botón de verdad y, junto al "¿Te trabaste?", una X para cerrarlo.
+- **El mundo se pausa** mientras está abierto el mapa de niveles: no corre el día ni salen avisos encima del mapa.
+- **Presupuesto.** Avisa una vez al gastar el 80% y otra al pasarse.
+- **Intro del nivel.** "Nuevo" son íconos redondos sin texto en la primera página (el nombre en el tooltip, cinco como máximo). "Para ganar" va en una cinta, como las ventanas, y volver es el botón redondo del kit.

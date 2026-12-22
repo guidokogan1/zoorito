@@ -345,3 +345,6 @@ button.zk-pen-row:not(.zu-mat):active {
 [data-device="compact"] .zk-pen-head {
   touch-action: none;
 }
+.zk-pen.open.editing {
+  display: none;
+}

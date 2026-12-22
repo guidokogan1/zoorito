@@ -47,5 +47,5 @@ export function DialogStat({ value, label, leading = "", trailing = "" }) {
 
 /** @param {Array<{html:string, status?:"info"|"bad", actionHtml?:string}>} rows */
 export function DialogList(rows) {
-  return `<ul class="zu-list">${rows.map(({ html, status = "info", actionHtml = "" }) => `<li data-status="${status === "bad" ? "bad" : "info"}"><span>${html}</span>${actionHtml}</li>`).join("")}</ul>`;
+  return `<ul class="zu-list">${rows.map(({ html, status = "info", actionHtml = "", media = "" }) => `<li data-status="${status === "bad" ? "bad" : "info"}">${media ? `<span class="zu-list-media">${media}</span>` : ""}<span>${html}</span>${actionHtml}</li>`).join("")}</ul>`;
 }

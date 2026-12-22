@@ -24,7 +24,7 @@ test("Button pasa los data y el deshabilitado", () => {
 });
 
 test("IconButton sólo acepta los íconos permitidos sin texto", () => {
-  assert.deepEqual(Object.keys(ICON_ONLY).sort(), ["back", "close", "more", "next", "pause", "play", "prev", "settings", "undo"]);
+  assert.deepEqual(Object.keys(ICON_ONLY).sort(), ["back", "close", "done", "erase", "gate", "more", "move", "next", "pause", "play", "prev", "settings", "swap", "undo"]);
   const html = IconButton({ kind: "pause" });
   assert.match(html, /aria-label="Pausa"/);
   assert.match(html, /data-tip="Pausa"/);
@@ -130,7 +130,7 @@ test("Toast y Coach escapan el texto", () => {
 test("TopBar trae los ids que el juego actualiza y deja visitantes y belleza afuera", async () => {
   const { TopBar } = await import("../look-test/ui/screen/top-bar.js");
   const html = TopBar();
-  for (const id of ["hudTop", "masB", "bellN", "goal", "qtab", "qh", "qs", "qt", "qp", "zooB", "money", "inc", "hapB", "hap", "hapFace", "day", "clk", "speedSeg"])
+  for (const id of ["hudTop", "masB", "goal", "qtab", "qh", "qs", "qt", "qp", "zooB", "money", "inc", "hapB", "hap", "hapFace", "day", "clk", "speedSeg"])
     assert.ok(html.includes('id="' + id + '"'), id);
   assert.ok(!/id="(vis|bel|visB|belB|menuB|reB|bellB)"/.test(html));
   assert.ok(!/ title=| style=/.test(html));
@@ -146,12 +146,12 @@ test("La cara de felicidad sigue la proporción de animales felices", async () =
 
 test("BuildBar pone nombre a cada botón y marca la categoría abierta", async () => {
   const { BuildBar } = await import("../look-test/ui/screen/build-bar.js");
-  const html = BuildBar({ tabs: [["corral", "Corrales", "recinto"], ["deco", "Decoración", "deco"]], active: "deco", pulse: "corral", canUndo: false, canErase: true });
-  assert.equal((html.match(/class="zk-tool"/g) || []).length, 4);
-  assert.equal((html.match(/zk-tool-label/g) || []).length, 4);
+  const html = BuildBar({ tabs: [["corral", "Corrales", "recinto"], ["deco", "Decoración", "deco"]], active: "deco", pulse: "corral", canErase: true });
+  assert.equal((html.match(/class="zk-tool"/g) || []).length, 3);
+  assert.equal((html.match(/zk-tool-label/g) || []).length, 3);
   assert.match(html, /data-t="deco" aria-pressed="true"/);
   assert.match(html, /data-t="corral" aria-pressed="false" data-pulse/);
-  assert.match(html, /id="undo" disabled/);
+  assert.doesNotMatch(html, /id="undo"/);
   assert.match(html, /id="eraseB"/);
   assert.doesNotMatch(BuildBar({ tabs: [], canErase: false }), /eraseB/);
 });
@@ -184,10 +184,10 @@ test("Chip marca el elegido en dorado y exige texto", async () => {
 
 test("BuildCatalog arma cinta, filtros, cerrar y la tira o el vacío", async () => {
   const { BuildCatalog } = await import("../look-test/ui/screen/build-catalog.js");
-  const html = BuildCatalog({ title: "Animales", hint: "Elegí uno", chips: "<i>c</i>", cards: "<i>card</i>", canUndo: true });
+  const html = BuildCatalog({ title: "Animales", hint: "Elegí uno", chips: "<i>c</i>", cards: "<i>card</i>" });
   assert.match(html, /zk-panel-tab">Animales/);
   assert.match(html, /role="group" aria-label="Filtrar"><i>c<\/i>/);
-  assert.match(html, /id="catU"/);
+  assert.doesNotMatch(html, /id="catU"/);
   assert.match(html, /id="catX"/);
   assert.match(html, /zk-cat-strip" data-edge="none"><i>card<\/i>/);
   const empty = BuildCatalog({ title: "Deco", empty: "No te alcanza" });

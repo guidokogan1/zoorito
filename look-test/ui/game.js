@@ -1,12 +1,11 @@
 // Plantillas del juego. Los campos de texto se escapan en este límite.
 // Los argumentos terminados en Html pertenecen al compositor, nunca a campos editables.
 import { ICON, svgI } from "./icons.js";
-import { Button } from "./components.js";
 import { Dialog } from "./dialog.js";
 export { Dialog, DialogSection, DialogStat, DialogList } from "./dialog.js";
 export { Badge, Meter, Banner, Chip, paintMeters } from "./primitives.js";
 import { Banner } from "./primitives.js";
-import { Progress, ItemCard, Button as KitButton } from "./kit/index.js";
+import { Progress, ItemCard, Button as KitButton, IconButton as KitIconButton } from "./kit/index.js";
 import { strings } from "../content/strings.js";
 const text = (value) =>
   String(value)
@@ -222,11 +221,6 @@ function goalRow({ label, done = false, progress = null }, i, { intro = false } 
   const starLabel = intro ? (i ? "Estrella extra" : "Objetivo del nivel") : done ? "Estrella ganada" : "Estrella pendiente";
   return `<li class="${state}"><span class="gi" data-i="${goalIcon(label)}">${svgI(goalIcon(label), 30)}</span><span class="gt">${big ? `<b>${text(big)}</b>` : ""}<small>${text(big ? small : label)}</small>${bar}</span><span class="gs" aria-label="${starLabel}">${starSvg(intro ? !i : done, 26)}</span></li>`;
 }
-const introButton = (id, props) => {
-  const button = Button(props);
-  button.id = id;
-  return button.outerHTML;
-};
 export function LevelIntro({ free = false, title, level, hard, detail, goals = [], tools = [], cast = [] }) {
   if (free)
     return Dialog({
@@ -242,17 +236,17 @@ export function LevelIntro({ free = false, title, level, hard, detail, goals = [
     .map((name, i) => `<img class="zu-actor a${i}" src="sprites/${text(name)}.webp" alt="">`)
     .join("");
   const unlocked = tools.length
-    ? '<div class="zu-intro-new"><small>Nuevo</small>' +
-      tools.map(({ icon, label }) => `<span>${svgI(icon, 20)}${text(label)}</span>`).join("") +
-      "</div>"
+    ? '<div class="zu-intro-new"><small>Nuevo</small><span class="zu-intro-new-list">' +
+      tools.map(({ icon, label }) => `<span class="zu-intro-new-item" role="img" aria-label="${text(label)}" data-tip="${text(label)}">${svgI(icon, 22)}</span>`).join("") +
+      "</span></div>"
     : "";
   const rows = goals.map((goal, i) => goalRow(goal, i, { intro: true })).join("");
   return `<div class="zu-dialog zu-intro" data-tone="${hard ? "warn" : "calm"}" data-size="m" data-step="1">
 <div class="zu-intro-stage"><i class="cloud c1"></i><i class="cloud c2"></i><div class="zu-cast">${actors}</div><span class="zu-intro-badge">${hard ? svgI("corona", 20) : ""}Nivel ${text(level)}</span></div>
-<section class="zu-intro-step s1">${hard ? `<small class="zu-intro-kicker">${text(hardLabel(hard))}</small>` : ""}<h2>${text(title)}</h2><p>${text(detail)}</p>
-<footer>${pips(1)}${introButton("mNext1", { label: "Siguiente", icon: "flechaDer", tone: "primary" })}</footer></section>
-<section class="zu-intro-step s2"><h2>Para ganar</h2><ul class="zu-intro-goals">${rows}</ul>${unlocked}
-<footer>${pips(2)}${introButton("mBack1", { label: "Volver", icon: "back", iconOnly: true })}${introButton("mGo", { label: "Jugar", icon: "jugar", tone: "primary" })}</footer></section>
+<section class="zu-intro-step s1">${hard ? `<small class="zu-intro-kicker">${text(hardLabel(hard))}</small>` : ""}<h2>${text(title)}</h2><p>${text(detail)}</p>${unlocked}
+<footer>${pips(1)}${KitButton({ label: "Siguiente", icon: "flechaDer", size: "l", id: "mNext1" })}</footer></section>
+<section class="zu-intro-step s2"><div class="zk-ribbon" data-role="secondary"><h2 class="zk-ribbon-title zu-1line">Para ganar</h2></div><ul class="zu-intro-goals">${rows}</ul>
+<footer>${pips(2)}${KitIconButton({ kind: "back", id: "mBack1", size: "l", role: "surface" })}${KitButton({ label: "Jugar", icon: "jugar", size: "l", id: "mGo" })}</footer></section>
 </div>`;
 }
 export function LevelGoals({ goals, ...level }) {

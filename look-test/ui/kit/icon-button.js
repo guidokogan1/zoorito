@@ -12,10 +12,15 @@ export const ICON_ONLY = {
   more: { icon: "dots", label: "Más" },
   prev: { icon: "caretIzq", label: "Anterior" },
   next: { icon: "caret", label: "Siguiente" },
+  swap: { icon: "catalogo", label: "Cambiar" },
+  done: { icon: "check", label: "Listo" },
+  erase: { icon: "borrar", label: "Eliminar" },
+  move: { icon: "move", label: "Mover" },
+  gate: { icon: "puertaMas", label: "Otra puerta" },
 };
 
-export function IconButton({ kind, label, role = "neutral", id, disabled = false }) {
-  if (!Object.hasOwn(ICON_ONLY, kind)) throw Error("Sólo pausa, seguir, cerrar, ajustes, volver, deshacer, más, anterior y siguiente van sin texto: " + kind);
+export function IconButton({ kind, label, role = "neutral", size = "m", id, disabled = false }) {
+  if (!Object.hasOwn(ICON_ONLY, kind)) throw Error("Sólo pausa, seguir, cerrar, ajustes, volver, deshacer, más, anterior, siguiente, cambiar, listo, eliminar, mover y puerta van sin texto: " + kind);
   const spec = ICON_ONLY[kind];
   const name = label || spec.label;
   return (
@@ -24,14 +29,15 @@ export function IconButton({ kind, label, role = "neutral", id, disabled = false
       type: "button",
       class: "zu-mat zk-icon",
       id,
-      "data-role": pick(role, ["neutral", "primary", "secondary", "surface"], "neutral"),
+      "data-role": pick(role, ["neutral", "primary", "secondary", "surface", "danger"], "neutral"),
+      "data-size": size === "l" ? "l" : undefined,
       "data-kind": kind,
       "aria-label": name,
       "data-tip": name,
       disabled,
     }) +
     ">" +
-    (kind === "close" ? glyph("x", 20) : svgI(spec.icon, 22)) +
+    (kind === "close" ? glyph("x", 20) : svgI(spec.icon, size === "l" ? 28 : 22)) +
     "</button>"
   );
 }

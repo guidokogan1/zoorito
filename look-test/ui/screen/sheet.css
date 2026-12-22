@@ -29,3 +29,6 @@
 .zu-intro-step footer > #mNext1 {
   grid-column: 1 / -1;
 }
+.zu-intro-step.s2 {
+  padding-top: var(--space-6);
+}

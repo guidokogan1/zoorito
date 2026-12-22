@@ -1,7 +1,7 @@
-import { CloseButton, IconButton } from "../kit/index.js";
+import { CloseButton } from "../kit/index.js";
 import { esc } from "../kit/html.js";
 
-export function BuildCatalog({ title, hint = "", chips = "", cards = "", empty = "", canUndo = false }) {
+export function BuildCatalog({ title, hint = "", chips = "", cards = "", empty = "" }) {
   return (
     '<span class="zk-panel-tab">' +
     esc(title) +
@@ -9,7 +9,6 @@ export function BuildCatalog({ title, hint = "", chips = "", cards = "", empty =
     '<div class="zk-cat-head">' +
     (hint ? '<p class="zk-cat-hint">' + esc(hint) + "</p>" : "") +
     (chips ? '<div class="zk-cat-chips" role="group" aria-label="Filtrar">' + chips + "</div>" : "") +
-    (canUndo ? '<span class="zk-cat-undo">' + IconButton({ kind: "undo", id: "catU", role: "surface" }) + "</span>" : "") +
     "</div>" +
     CloseButton({ label: "Cerrar " + title.toLowerCase(), id: "catX" }) +
     '<div class="zk-cat-strip" data-edge="none">' +

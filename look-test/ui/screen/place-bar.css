@@ -1,0 +1,47 @@
+.zk-place {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  pointer-events: none;
+}
+.zk-place > * {
+  pointer-events: auto;
+}
+.zk-place-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
+  border: var(--mat-outline) solid var(--surface-line);
+  border-radius: var(--r-pill);
+  background: var(--surface-hi);
+  color: var(--surface-ink);
+  box-shadow:
+    inset 0 var(--mat-shine) 0 var(--white),
+    0 var(--toy-3) 0 var(--surface-lip);
+}
+.zk-place-label > svg {
+  flex: none;
+}
+.zk-place-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.zk-place-text b {
+  font: var(--font-body-m);
+  font-weight: 800;
+}
+.zk-place-text small {
+  font: var(--font-body-s);
+  color: var(--toy-ink-2);
+}
+.zk-place-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}

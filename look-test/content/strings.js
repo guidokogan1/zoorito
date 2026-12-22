@@ -87,6 +87,7 @@ export const strings = {
     allCalm: "Todo tranquilo",
     allCalmNote: "Cuando un animal necesite algo o pase algo en el zoo, te avisamos acá.",
     seePen: "Ver corral",
+    see: "Ver",
     animals: "Animales",
     happyOf: (happy, total) => happy + " de " + total + " felices",
     happyLabel: "con bienestar suficiente",
@@ -134,6 +135,7 @@ export const strings = {
     ask: "¿Te trabaste?",
     show: "Ver pista",
     ok: "Entendido",
+    dismiss: "Ahora no",
   },
   day: {
     title: (day) => "Terminó el día " + day,
@@ -158,6 +160,8 @@ export const strings = {
     progress: (value, max) => value + " de " + max,
     spent: (spent) => "Llevás gastado " + spent,
     over: (spent) => "Te pasaste: llevás " + spent,
+    overBudget: "Te pasaste del presupuesto: esa estrella ya no sale. Con las otras dos igual pasás el nivel.",
+    nearBudget: (left) => "Ojo: te quedan " + left + " para la estrella del presupuesto.",
   },
   fail: {
     title: "Te quedaste sin plata",

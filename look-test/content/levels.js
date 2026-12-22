@@ -300,7 +300,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("2 burros y 2 ciervos felices", { burro: 2, ciervo: 2 }, game),
-        budgetGoal(1700),
+        budgetGoal(1850),
         comfyGoal("Ciervos cómodos: pasto, un arbusto y 9 cuadraditos", ["ciervo"], 2, game),
       ],
       steps: [

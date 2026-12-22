@@ -5,7 +5,7 @@ export function TopBar() {
   const menu =
     '<span class="zk-top-menu">' +
     IconButton({ kind: "more", label: "Menú", id: "masB" }) +
-    '<span class="zk-badge zu-num" id="bellN" hidden></span></span>';
+    "</span>";
   const level = Panel({
     label: "Nivel 1",
     tabId: "qtab",

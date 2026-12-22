@@ -10,3 +10,7 @@
   flex: none;
   filter: drop-shadow(0 var(--toy-2) 0 var(--mat-lip-color));
 }
+.zk-icon[data-size="l"] {
+  width: var(--btn-height-l);
+  height: var(--btn-height-l);
+}

@@ -1,6 +1,8 @@
 import { PH } from "./phosphor.js";
 
 const ICON = {
+  catalogo:
+    '<rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2" fill="currentColor"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2" fill="currentColor" opacity=".5"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2" fill="currentColor" opacity=".5"/><rect x="13" y="13" width="7.5" height="7.5" rx="2" fill="currentColor"/>',
   reini:
     '<path d="M18.5 5.5v4h-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.2 9.3A7 7 0 1 0 19 15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
   escoba:

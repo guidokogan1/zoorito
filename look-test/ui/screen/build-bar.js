@@ -20,13 +20,12 @@ const Tool = ({ id, kind, label, icon, pressed, pulse, disabled }) =>
 
 const SEPARATOR = '<i class="zk-build-sep" aria-hidden="true"></i>';
 
-export function BuildBar({ tabs = [], active = null, pulse = null, canUndo = false, canErase = false } = {}) {
-  const undo = Tool({ id: "undo", label: "Deshacer", icon: "undo", disabled: !canUndo });
+export function BuildBar({ tabs = [], active = null, pulse = null, canErase = false } = {}) {
   const categories = tabs
     .map(([kind, label, icon]) => Tool({ kind, label, icon, pressed: kind === active, pulse: kind === pulse }))
     .join("");
   const erase = canErase ? SEPARATOR + Tool({ id: "eraseB", label: "Quitar", icon: "borrar" }) : "";
-  return '<div class="zk-build" role="toolbar" aria-label="Construir">' + undo + SEPARATOR + categories + erase + "</div>";
+  return '<div class="zk-build" role="toolbar" aria-label="Construir">' + categories + erase + "</div>";
 }
 
 export const NAV_TABS = [

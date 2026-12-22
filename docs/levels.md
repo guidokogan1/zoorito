@@ -34,7 +34,7 @@ Pradera con más vida. Cada nivel suma un sistema.
 
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
-| 6 | Cada uno en su casa | medio | Especies distintas no conviven: burros y ciervos van en corrales separados. | 2 burros y 2 ciervos felices · gastá hasta 1.700 · ciervos cómodos |
+| 6 | Cada uno en su casa | medio | Especies distintas no conviven: burros y ciervos van en corrales separados. | 2 burros y 2 ciervos felices · gastá hasta 1.850 · ciervos cómodos |
 | 7 | El lobo | medio | Los cazadores asustan: el lobo necesita corral propio, lejos de los caballos. | 2 lobos y 2 caballos felices · gastá hasta 1.050 · juntá 700 |
 | 8 | La laguna | medio | Una laguna da agua a todo el corral y ahorra bebederos. | 2 caballos y 2 burros felices · gastá hasta 1.250 · belleza 35 |
 | 9 | Día de visitas | medio | La gente también tiene necesidades: comida, bebida y baños. | comida, bebida y baños · juntá 1.500 · belleza 50 |
@@ -101,7 +101,7 @@ Se jugaron los 30 niveles dentro del juego con el armado más barato: corrales d
 | 3 | 255 / 400 | 13 | 2.525 / 2.600 | 23 | 1.295 / 1.400 |
 | 4 | 245 / — | 14 | 2.650 / — | 24 | 1.210 / 1.350 |
 | 5 | 700 / 900 | 15 | 2.760 / — | 25 | 5.345 / — |
-| 6 | 1.475 / 1.700 | 16 | 380 / 500 | 26 | 1.810 / 1.850 |
+| 6 | 1.460 / 1.850 | 16 | 380 / 500 | 26 | 1.810 / 1.850 |
 | 7 | 995 / 1.050 | 17 | 1.770 / 1.800 | 27 | 1.260 / 1.350 |
 | 8 | 1.040 / 1.250 | 18 | 3.725 / 4.000 | 28 | 380 / — |
 | 9 | 630 / — | 19 | 2.110 / 2.200 | 29 | 700 / — |

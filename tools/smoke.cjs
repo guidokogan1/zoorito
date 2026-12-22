@@ -113,8 +113,7 @@ async function main() {
     const groupTags = await page.locator(".tag").count();
     assert.ok(groupTags >= 3 && groupTags < 12);
     assert.ok((await page.locator(".tag.bad").count()) > 0 && (await page.locator(".tag.ok").count()) > 0);
-    await page.locator("#masB").evaluate((el) => el.click());
-    await page.locator('[data-mrow="bellB"]').click();
+    await page.locator("#bellV").evaluate((el) => el.click());
     await page.waitForSelector(".zu-dialog h2");
     assert.equal(await page.locator(".zu-dialog h2").innerText(), "Avisos");
     assert.ok((await page.locator(".zu-dialog [data-go]").count()) > 0);

@@ -9,3 +9,22 @@
 #coachNext {
   flex: none;
 }
+.coach:has(.zk-hint-text) {
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+}
+.zk-hint-text {
+  flex: 1;
+  min-width: 0;
+}
+.coach:has(.zk-hint-text) > :is(.zk-btn, .zk-icon) {
+  flex: none;
+}
+.coach:has(#hintOk):has(#guideAction) {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.coach:has(#hintOk):has(#guideAction) > .zk-hint-text {
+  flex-basis: 100%;
+}

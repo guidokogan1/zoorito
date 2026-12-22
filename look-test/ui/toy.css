@@ -328,10 +328,10 @@
 
 .zu-intro-new {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
-  margin-top: var(--space-2);
+  margin-top: var(--space-3);
 }
 
 .zu-intro-new small {
@@ -339,20 +339,24 @@
   color: var(--text-warn);
 }
 
-.zu-intro-new span {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--toy-6);
-  padding: var(--toy-6) var(--space-3) var(--toy-6) var(--space-2);
+.zu-intro-new-list {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.zu-intro-new-item {
+  display: grid;
+  place-items: center;
+  width: var(--btn-height-s);
+  height: var(--btn-height-s);
   border-radius: var(--radius-pill);
   background: var(--white);
-  color: var(--toy-ink);
-  font: 700 var(--text-s) / 1 var(--ui);
+  color: var(--toy-orange);
   box-shadow: 0 var(--toy-3) 0 var(--toy-cream-3);
 }
 
-.zu-intro-new svg {
-  color: var(--toy-orange);
+.zu-intro-new-item:nth-child(n + 6) {
+  display: none;
 }
 
 .zu-dialog[data-tone="win"] {
