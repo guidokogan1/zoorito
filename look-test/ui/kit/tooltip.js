@@ -42,6 +42,17 @@ function show(target) {
   fill(target);
   tip.hidden = false;
   target.setAttribute("aria-describedby", tip.id);
+  place(target);
+}
+
+export function trackTooltip() {
+  if (owner && tip && !tip.hidden) {
+    if (!owner.isConnected) hide();
+    else place(owner);
+  }
+}
+
+function place(target) {
   const box = target.getBoundingClientRect();
   const width = tip.offsetWidth;
   const height = tip.offsetHeight;

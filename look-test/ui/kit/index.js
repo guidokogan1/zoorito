@@ -4,7 +4,7 @@ export { ResourcePill } from "./resource-pill.js";
 export { Stars } from "./stars.js";
 export { Progress } from "./progress.js";
 export { Tabs, wireTabs } from "./tabs.js";
-export { installTooltip, refreshTooltip } from "./tooltip.js";
+export { installTooltip, refreshTooltip, trackTooltip } from "./tooltip.js";
 export { Window, openWindow } from "./window.js";
 export { ItemCard, CARD_STATES } from "./item-card.js";
 export { GoalRow } from "./goal-row.js";

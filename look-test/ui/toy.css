@@ -44,7 +44,7 @@
 }
 
 .modal .box:has(.zu-dialog) {
-  border-radius: var(--toy-30);
+  border-radius: var(--r-window);
   background: var(--toy-cream);
   box-shadow: 0 var(--space-2) 0 var(--toy-cream-lip), var(--float);
 }
@@ -151,7 +151,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--toy-6);
-  padding: var(--toy-5) var(--space-4) var(--toy-7);
+  padding: var(--toy-7) var(--space-4) var(--toy-5);
   border-radius: var(--radius-pill);
   background: linear-gradient(var(--toy-orange-hi), var(--toy-orange));
   color: var(--white);
@@ -204,7 +204,8 @@
 }
 
 .zu-intro-step footer {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: var(--space-3);
   margin-top: var(--space-3);

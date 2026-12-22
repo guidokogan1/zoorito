@@ -80,7 +80,8 @@ export const strings = {
     inbox: "Avisos",
     needsAttention: "Necesita atención",
     recent: "Reciente",
-    allCalm: "Todo tranquilo por ahora.",
+    allCalm: "Todo tranquilo",
+    allCalmNote: "Cuando un animal necesite algo o pase algo en el zoo, te avisamos acá.",
     seePen: "Ver corral",
     animals: "Animales",
     happyOf: (happy, total) => happy + " de " + total + " felices",
@@ -118,6 +119,11 @@ export const strings = {
     empty: "Dibujá tu primer corral",
     missing: (n) => (n === 1 ? "A 1 animal le falta algo" : "A " + n + " animales les falta algo"),
     allHappy: "Todos están felices. Probá con otra especie",
+  },
+  coach: {
+    allStars: "¡Tres estrellas! Este nivel ya está completo.",
+    nextLevel: (n) => "Ir al nivel " + n,
+    openMap: "Ver el mapa",
   },
   hint: {
     label: "Pista:",
@@ -178,7 +184,7 @@ export const strings = {
     peakNote: "a la vez en el zoo",
   },
   area: {
-    m2: (n) => Math.round(n).toLocaleString("es-AR") + " m²",
+    m2: (n) => Math.round(n).toLocaleString("es-AR") + "\u00a0m²",
     meters: (n) => Math.round(n).toLocaleString("es-AR") + " m",
     minimum: (area) => "Mínimo " + area,
     comfortable: "Espacio cómodo",
@@ -291,8 +297,8 @@ export const strings = {
     quickHint: (area) => "Arrastrá sobre el pasto para dibujarlo. Un toque hace uno de " + area + ".",
   },
   floor: {
-    per: "c/100 m²",
-    perLabel: "cada 100 m²",
+    per: "c/100 m²",
+    perLabel: "cada 100 m²",
     fill: (floor) => "Llenar de " + floor,
     filled: (floor, price) => "Corral lleno de " + floor + " por " + price + ".",
     emptyHint: "Todavía no hay animales. Llená el piso que les gusta y después traelos.",

@@ -1,0 +1,11 @@
+.coach:has(#coachNext) {
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+}
+.coach:has(#coachNext) > div {
+  flex: 1;
+}
+#coachNext {
+  flex: none;
+}
