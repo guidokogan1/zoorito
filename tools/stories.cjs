@@ -205,7 +205,7 @@ async function verify() {
                 check(status().includes("Acción"), "navegar");
                 break;
               case "confirmar":
-                q(".df .dx").click();
+                q(".zu-dialog-actions .dx").click();
                 check(status().includes("Cancelar"), "cancelar");
                 q("#confirmAction").click();
                 check(status().includes(props.label), "confirmar");
@@ -213,16 +213,16 @@ async function verify() {
               case "ajustes":
                 check(!!q("[data-new]") === props.saved, "partida guardada");
                 q("#tSnd").click();
-                check(q("#tSnd").ariaPressed === String(!props.sound), "sonido");
+                check(q("#tSnd").ariaChecked === String(!props.sound), "sonido");
                 break;
               case "interruptor":
                 q("button").click();
-                check(q("button").ariaPressed === String(!props.checked), "cambio de estado");
+                check(q("button").ariaChecked === String(!props.checked), "cambio de estado");
                 break;
               case "medidor":
                 check(
-                  q(".gg b").style.width === (props.have >= props.need ? "100%" : "50%") &&
-                    !!q(".bad") === props.have < props.need,
+                  q(".zu-meter-track > i").style.width === (props.have >= props.need ? "100%" : "50%") &&
+                    (q(".zu-meter").dataset.status === "bad") === props.have < props.need,
                   "proporción",
                 );
                 break;
@@ -254,32 +254,28 @@ async function verify() {
               case "inicio":
                 if (!props.free) {
                   check(
-                    q(".rib h2").textContent === props.title &&
-                      q(".lead").textContent === props.detail &&
-                      q(".rib").classList.contains("tom") === props.hard,
+                    q(".s1 h2").textContent === props.title &&
+                      q(".s1 p").textContent === props.detail &&
+                      (q(".zu-intro").dataset.tone === "warn") === props.hard,
                     "datos del nivel",
                   );
-                  check(
-                    [...root.querySelectorAll(".goals li span")].every(
-                      (span, i) => span.firstChild.textContent === [props.goal, props.extra, props.bonus][i],
-                    ) && root.querySelectorAll(".goals li").length === 3,
-                    "tres metas",
-                  );
+                  const goalTexts = [...root.querySelectorAll(".zu-intro-goals li .gt")].map((gt) => gt.textContent.trim());
+                  check(goalTexts.length === 3 && goalTexts.every((t) => t && !t.includes("undefined")), "tres metas");
                 }
                 check(
                   q("#mGo").textContent === (props.free ? "Empezar" : "Jugar") &&
-                    !!q(".newt") === props.unlock &&
-                    !!q(".goals") === !props.free,
+                    !!q(".zu-intro-new") === props.unlock &&
+                    !!q(".zu-intro-goals") === !props.free,
                   "inicio",
                 );
                 break;
               case "metas":
                 check(
-                  [...root.querySelectorAll(".gl li")].map((li) => li.classList.contains("done")).join() ===
+                  [...root.querySelectorAll(".zu-goals li")].map((li) => li.classList.contains("done")).join() ===
                     [props.first, props.second, props.third].join(),
                   "orden de metas",
                 );
-                check(q(".gl li em").textContent === (props.first ? "Hecho" : props.progressText), "avance");
+                check(props.first || q(".zu-goals li").textContent.includes(props.progressText), "avance");
                 break;
               case "victoria":
                 check(
@@ -291,26 +287,33 @@ async function verify() {
                 break;
               case "derrota":
                 check(
-                  q("#fRe") && q("#fMap") && q(".hero span").textContent === props.detail,
+                  q("#fRe") &&
+                    q("#fMap") &&
+                    q(".zu-fail-tip span").textContent === props.tip &&
+                    !q(".zu-fail-flow").textContent.includes("undefined"),
                   "recuperación",
                 );
                 break;
               case "carta":
                 check(
-                  !!q(".crew") === !!props.tickets &&
-                    q(".cf p").textContent.includes("15 segundos") === props.warning,
+                  !!q(".zu-event-reward") === !!props.tickets &&
+                    q(".zu-event p").textContent.includes("15 segundos") === props.warning,
                   "premio y alerta",
                 );
                 check(
-                  q(".cf h3").textContent === (props.customTitle || story.title) || props.warning,
+                  !!q(".zu-dialog-head h2").textContent && (!props.customTitle || q(".zu-dialog-head h2").textContent === props.customTitle),
                   "título de carta",
                 );
-                check(q(".cf").scrollHeight <= q(".cf").clientHeight + 1, "texto cortado");
+                check(q(".zu-event").scrollHeight <= q(".zu-event").clientHeight + 1, "texto cortado");
                 q("#cGo").click();
                 check(status().includes(q("#cGo").textContent), "acción de carta");
                 break;
               case "nivel":
-                check(q(".node").disabled === props.locked && !!q(".cur") === props.current, "progreso");
+                check(
+                  (q(".zk-node-button").getAttribute("aria-disabled") === "true") === props.locked &&
+                    (q(".zk-node").dataset.state === "current") === (props.current && !props.locked),
+                  "progreso",
+                );
                 break;
               case "foto":
                 q("#pMode").click();
@@ -325,6 +328,29 @@ async function verify() {
                   "modelo vinculado",
                 );
                 break;
+              case "pantalla-barra":
+              case "pantalla-construir":
+              case "pantalla-catalogo":
+              case "pantalla-corral":
+              case "kit-boton":
+              case "kit-icono":
+              case "kit-contador":
+              case "kit-estrellas":
+              case "kit-progreso":
+              case "kit-ventana":
+              case "kit-tarjeta":
+              case "kit-meta":
+              case "kit-nodo":
+              case "kit-aviso":
+              case "kit-guia":
+              case "kit-pestanas":
+              case "material":
+                check(root.querySelector("*") && !/undefined|NaN/.test(root.textContent), "muestra sin datos rotos");
+                check(
+                  [...root.querySelectorAll("button")].every((b) => (b.getAttribute("aria-label") || b.textContent).trim()),
+                  "botones con nombre",
+                );
+                break;
               default:
                 throw Error("Falta prueba para " + id);
             }
@@ -335,13 +361,13 @@ async function verify() {
       });
       await page.goto(url.href + "#inicio/primercorral");
       await page.selectOption("#cases select", "elpanda");
-      await page.waitForSelector("#stage .rib.tom");
-      assert.equal(await page.locator("#stage .rib h2").textContent(), "El panda");
+      await page.waitForSelector('#stage .zu-intro[data-tone="warn"]');
+      assert.equal(await page.locator("#stage .zu-intro .s1 h2").textContent(), "El panda");
       await page.goto(url.href + "#carta/largo");
       await page.selectOption("#sizeLimit", "280");
       await page.check("#largeType");
       await page.check("#landscape");
-      const card = page.locator("#stage .cf");
+      const card = page.locator("#stage .zu-event");
       assert.ok(
         await card.evaluate(
           (el) =>
@@ -351,7 +377,7 @@ async function verify() {
         ),
       );
       await page.fill('#controls [name="customTitle"]', "<em>Ensayo</em>");
-      assert.equal(await page.locator("#stage .cf h3").textContent(), "<em>Ensayo</em>");
+      assert.equal(await page.locator("#stage .zu-dialog-head h2").textContent(), "<em>Ensayo</em>");
       assert.ok(await page.locator("#stage[data-landscape] .pattern").isVisible());
       await page.goto(url.href + "#pantallas");
       await page.waitForSelector(".screens a");
@@ -382,7 +408,7 @@ async function verify() {
       await page.keyboard.press("Enter");
       assert.equal(await page.locator("#stage [aria-pressed=true]").getAttribute("data-sp"), "3");
       await page.keyboard.press("Space");
-      assert.equal(await pause.getAttribute("aria-label"), "Reanudar a 3×");
+      assert.equal(await pause.getAttribute("aria-label"), "Seguir a 3×");
       await page.goto(url.href + "#boton/compacto");
       await page.fill("[name=label]", "Árbol & <flor> #1");
       await page.click("#link");

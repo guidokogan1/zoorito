@@ -1,10 +1,15 @@
 import { eventCards, eventMessage } from "../content/events.js";
 import * as UI from "./game.js";
 import { Button } from "./components.js";
+import { LevelNode } from "./kit/index.js";
 import { AssetCard, SpeciesChip } from "./assets.js";
 import { patternPages, objects, species } from "./patterns.js";
 
 // Aislar los selectores de la escena y los ID que usan los controladores originales.
+const goalProgress = (label) => {
+  const [value, max] = /^(\d+)\/(\d+)$/.exec(label ?? "")?.slice(1).map(Number) ?? [0, 1];
+  return { value, max, text: label };
+};
 export function patternView({ id, stage, status, props, code }) {
   const host = document.createElement("div");
   host.className = "pattern";
@@ -77,7 +82,8 @@ export function patternView({ id, stage, status, props, code }) {
         surface(use("Toggle", { ...p, id: "toggle" }));
         break;
       case "medidor":
-        surface(use("Meter", p));
+        surface(use("Meter", { label: p.label, value: p.need ? p.have : 1, max: p.need || 1, detail: p.have + " de " + p.need, status: p.have >= p.need ? "good" : "bad" }));
+        UI.paintMeters(frame);
         break;
       case "animo":
         surface(UI.faceSvg(p.mood, p.badge === "none" ? undefined : p.badge));
@@ -122,7 +128,7 @@ export function patternView({ id, stage, status, props, code }) {
         const level = { title: p.title, level: p.level, hard: p.hard };
         const won = id === "victoria";
         const goals = [
-          { label: p.goal, done: won || p.first, progress: p.progressText },
+          { label: p.goal, done: won || p.first, progress: goalProgress(p.progressText) },
           { label: p.extra, done: won ? !p.restart || p.third : p.second },
           { label: p.bonus, done: won ? p.restart || p.third : p.third },
         ];
@@ -142,7 +148,7 @@ export function patternView({ id, stage, status, props, code }) {
           );
         if (id === "metas") dialog(use("LevelGoals", { ...level, goals }));
         if (won) dialog(use("LevelWin", { ...level, goals, next: p.next }));
-        if (id === "derrota") dialog(use("LevelFail", { ...level, detail: p.detail }));
+        if (id === "derrota") dialog(use("LevelFail", { ...level, out: p.out, income: p.income, tip: p.tip }));
         break;
       }
       case "carta": {
@@ -160,22 +166,17 @@ export function patternView({ id, stage, status, props, code }) {
         );
         break;
       }
-      case "nivel":
-        surface(
-          '<div id="hub">' +
-            use("LevelNode", {
-              name: p.title,
-              hard: p.hard,
-              index: Math.max(0, Math.floor(p.level) - 1),
-              open: !p.locked,
-              stars: Math.min(3, p.stars),
-              current: p.current,
-              x: 24,
-              y: 64,
-            }) +
-            "</div>",
-        );
+      case "nivel": {
+        const options = {
+          level: Math.max(1, Math.floor(p.level)),
+          state: p.locked ? "locked" : p.current ? "current" : p.hard ? "boss" : "done",
+          stars: Math.min(3, p.stars),
+          name: p.title,
+        };
+        code.textContent = 'import { LevelNode } from "./ui/kit/index.js"\n\nconst html = LevelNode(' + JSON.stringify(options, null, 2) + ")";
+        surface('<div class="zu-node-demo">' + LevelNode(options) + "</div>");
         break;
+      }
       case "foto":
         surface('<div class="photo">' + use("PhotoBar", p) + "</div>");
         break;

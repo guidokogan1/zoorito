@@ -407,8 +407,16 @@ export function kitView({ id, stage, props, status, code }) {
   if (id === "pantalla-catalogo") wireCatalogStrip(frame);
   if (id === "kit-pestanas") wireTabs(frame.querySelector(".zk-tabs"), (tab) => (status.textContent = tab));
   stage.append(frame);
+  if (id.startsWith("pantalla-")) fitPreview(stage, frame);
   status.textContent = kitPages[id].title;
   code.textContent = 'import { ' + call.split("(")[0] + ' } from "./ui/kit/index.js"\n\n' + call;
+}
+
+function fitPreview(stage, frame) {
+  frame.style.zoom = "";
+  const room = stage.clientWidth - parseFloat(getComputedStyle(stage).paddingLeft) - parseFloat(getComputedStyle(stage).paddingRight);
+  const need = frame.scrollWidth;
+  if (need > room && room > 0) frame.style.zoom = String(Math.floor((room / need) * 100) / 100);
 }
 
 const money = (value) => (value < 0 ? "−" : "") + Math.abs(value).toLocaleString("es-AR");

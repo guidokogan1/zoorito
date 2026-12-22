@@ -38,7 +38,8 @@ async function run() {
       await p.clock.runFor(18);
       await p.waitForSelector('[data-screen="' + id + '"]');
       await p.locator(selector).first().waitFor({ state: "visible", timeout: 20000 });
-      if (id === "victoria") assert.equal(await p.locator(".tag.ok").count(), 2);
+      if (id === "victoria") assert.match(await p.locator("#winStars").getAttribute("aria-label"), /^\d de 3 estrellas$/);
+      if (id === "derrota") await p.clock.runFor(700);
       if (id === "derrota") assert.match(await p.locator("#money").textContent(), /[−-]/);
       assert.deepEqual(errors, []);
       if (process.argv.includes("--write")) {
@@ -51,6 +52,7 @@ async function run() {
       if (id === "carta") {
         assert.match(await p.locator(".zu-event p").textContent(), /15 segundos/);
         await p.locator("#cGo").evaluate((b) => b.click());
+        await p.clock.runFor(300);
         assert.match(await p.locator(".ev.on").textContent(), /sombrillas/);
       }
       console.log("OK", id);

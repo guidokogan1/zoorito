@@ -14,6 +14,8 @@ export const patternPages = {},
 export const patternLabels = {
   moneyText: "Saldo",
   income: "Ingresos",
+  out: "Gastos",
+  tip: "Consejo",
   visitors: "Visitas",
   happy: "Felicidad",
   beauty: "Belleza",
@@ -382,7 +384,7 @@ define(
   "derrota",
   "Fin de partida",
   "coin",
-  { ...baseLevel, detail: "Juntá animales felices antes de sumar gastos." },
+  { ...baseLevel, out: 12, income: 4, tip: "Juntá animales felices antes de sumar gastos." },
   "Explicá la causa y ofrecé un camino de recuperación.",
   [
     ["saldo", "Sin plata", "Reiniciar es la acción principal."],
@@ -392,8 +394,9 @@ define(
       "La explicación completa debe quedar accesible.",
       {
         hard: true,
-        detail:
-          "Gastabas $12 por segundo y entraban $4. Cada cuidador cobra $5 por segundo. Contratalo cuando tus animales ya ganen más que eso.",
+        out: 37,
+        income: 9,
+        tip: "Cada cuidador cobra 5 por segundo. Contratalo cuando tus animales ya ganen más que eso.",
       },
     ],
   ],

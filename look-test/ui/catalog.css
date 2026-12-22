@@ -520,6 +520,7 @@ nav a span {
 #collection .stage {
   min-height: 210px;
   padding: 16px;
+  overflow-x: auto;
 }
 #collection .stage.corral {
   padding: 52px 10px 10px;
