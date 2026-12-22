@@ -31,7 +31,7 @@ const sided = (left, right, share) => (c, r, w) => (c < Math.round(w * share) ? 
 function earnGoal(amount, game) {
   const total = amount.toLocaleString("es-AR");
   return {
-    t: "Juntá $" + total + " de recaudación",
+    t: "Juntá $" + total + " ganados con el zoo, sin contar la plata del inicio",
     ok: (S) => S.earned >= amount,
     prog: (S) => game.fmt(Math.min(amount, S.earned)) + "/" + total,
   };

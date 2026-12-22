@@ -75,7 +75,7 @@ async function main() {
     for (const dir of ["sprites", "coats"]) await fs.mkdir(path.join(folder, dir), { recursive: true });
 
     for (const [id, b] of Object.entries(files)) {
-      if (!/^(sprites\/[a-z]+\.webp|coats\/[a-z]+[0-2]\.png)$/.test(id)) throw Error("Invalid sprite name");
+      if (!/^(sprites\/[a-zA-Z]+\.webp|coats\/[a-z]+[0-2]\.png)$/.test(id)) throw Error("Invalid sprite name");
       await fs.writeFile(path.join(folder, id), Buffer.from(b, "base64"));
     }
     console.log(Object.keys(files).length, "sprites y pelajes");
