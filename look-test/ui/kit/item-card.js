@@ -83,7 +83,7 @@ export function ItemCard({
     "</span>" +
     (count ? '<span class="zk-card-count zu-num" aria-hidden="true">' + Number(count) + "</span>" : "") +
     (safeState === "new" ? '<span class="zk-card-new">Nuevo</span>' : "") +
-    '<span class="zk-card-name zu-1line">' +
+    '<span class="zk-card-name">' +
     esc(name) +
     "</span>" +
     (variant ? '<span class="zk-card-variant zu-1line">' + esc(variant) + "</span>" : "") +

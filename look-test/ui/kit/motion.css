@@ -20,10 +20,10 @@
   animation: zk-bump var(--motion-pop) var(--ease-pop);
 }
 [data-counting="up"] {
-  color: var(--reward-lip);
+  color: var(--text-reward);
 }
 [data-counting="down"] {
-  color: var(--danger-lip);
+  color: var(--text-bad);
 }
 @keyframes zk-bump {
   40% {

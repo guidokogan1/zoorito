@@ -1,0 +1,13 @@
+[
+  {
+    "kind": "fuera de pantalla",
+    "who": "zu-lot-sign",
+    "screens": ["terrenos"],
+    "why": "Los carteles de lotes están pegados al terreno en 3D: los que quedan fuera de cuadro se ven al mover la cámara."
+  },
+  {
+    "kind": "se pisan",
+    "who": "^button\\.tag\\.mini",
+    "why": "Las burbujas de ánimo están pegadas a cada corral en 3D y se pueden cruzar según el ángulo de la cámara. Pendiente: acomodarlas para que no se tapen."
+  }
+]

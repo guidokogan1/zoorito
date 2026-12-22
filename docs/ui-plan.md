@@ -197,7 +197,7 @@ Cada pantalla tiene su lista de "listo cuando".
 - **Mapa:** cuando se desbloquea un nodo, se rompe el candado y el camino se pinta hasta el nodo nuevo.
 - **Sonido y accesibilidad:** cada tipo de botón tiene su sonido. Todo respeta "menos movimiento".
 
-### Fase 6 · Control de calidad automático (se arma en la fase 0 y corre siempre)
+### Fase 6 · Control de calidad automático (se arma en la fase 0 y corre siempre) · hecha el 22/12
 
 1. **Matriz de capturas:** cada pantalla en 390, 768 y 1440, en cada estado.
 2. **Detector de roturas:**

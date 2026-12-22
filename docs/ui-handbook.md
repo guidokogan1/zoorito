@@ -369,3 +369,30 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Menos movimiento.** Sin monedas que vuelan, sin conteo (el número cambia directo), sin aplastado, sin entrada de ventanas (tampoco la hoja del teléfono) y el candado desaparece sin animarse.
 - **Chequeo:** tests de las cuentas, del contador (con y sin menos movimiento) y de los sonidos. La prueba de humo suma plata de golpe y pide monedas, conteo y que se borren al llegar; suma poca y pide que no vuelen; y pide 220 ms en la ventana. A mano: el candado cuadro a cuadro, las monedas en la compu y en el teléfono, las estrellas contando de 7 a 10 y el modo menos movimiento. Capturas en `docs/ui-fase5/`.
 
+## Cómo se aplica (fase 6, control de calidad automático, 22/12)
+
+- **Un comando revisa todo el juego.** `node tools/qa.cjs <url>` abre las 33 pantallas de la demo (`ui/screens.js`, ahora también Equipo y Especies) en 390, 768 y 1440: 99 estados. Con `--shots=<carpeta>` guarda cada captura y un `report.json`; con `--screen=` y `--sizes=` corre una parte.
+- **Qué busca, en cada estado:**
+  - botones de menos de 44 px en pantallas táctiles y de menos de 32 con mouse; cuenta el área de toque extra (`::before`), no sólo el dibujo;
+  - botones que se salen de la pantalla, salvo los que viven dentro de algo que se desplaza;
+  - botones que se pisan más de un 15 %;
+  - texto cortado, de costado o de abajo (incluye los puntos suspensivos);
+  - texto partido en lo que tiene que ir en una línea: botones, pestañas, chips, títulos de ventana, `.zu-1line`;
+  - texto apretado: cualquier texto de dos palabras o más que queda con una palabra por línea;
+  - contraste: 4,5 a 1 para texto común y 3 a 1 para texto grande, contra el peor color del degradé de atrás. Cuenta el contorno del texto (`-webkit-text-stroke`) cuando lo hay. No mide texto sobre una imagen ni sobre el 3D: eso queda para la ronda de críticos.
+- **Falla sólo con lo nuevo.** Las excepciones aceptadas viven en `tools/qa-accept.json`, cada una con su porqué. Hoy hay dos, y son del mundo 3D: los carteles de lotes que quedan fuera de cuadro y las burbujas de ánimo, que se pueden cruzar según la cámara. Si una excepción deja de hacer falta, el comando falla hasta que se borra.
+- **Lo que encontró y se arregló:**
+  - **Texto blanco sobre verde, rojo y gris.** El blanco sobre esos rellenos daba 1,7 a 3,8. Ahora todo texto blanco sobre un material lleva un contorno del color de su borde (token nuevo `--text-halo`, 3 px, que se ve 1,5 afuera): botones principales y de peligro, pestañas de panel, la pestaña Construir, los nodos del mapa, el cartel del nivel en la intro y los globos de avisos (estos con 2 px).
+  - **Colores de texto nuevos.** Para palabras en color hay cuatro tokens que pasan sobre la crema más oscura: `--text-good`, `--text-warn`, `--text-bad` y `--text-reward`. Los usan el ánimo del corral, lo que entra por segundo, la plata mientras cuenta, lo que gastabas y entraba al perder, el subtítulo naranja de las ventanas y el menú del corral.
+  - **El gris de texto secundario** (`--toy-ink-3`) bajó de `#6a7880` a `#5f6d75`: daba 3,9 sobre la crema de las fichas y ahora da 4,6.
+  - **Nodos bloqueados del mapa:** fondo más claro y número en `--toy-ink-2`.
+  - **Contadores rojos** (avisos del menú, entradas del mapa): rojo más profundo o contorno.
+  - **La X del catálogo** se salía 2 px del borde en el teléfono. Ahora sobresale 4 px de la hoja en vez de 12, y la fila de filtros deja lugar para la X en vez de pasar por debajo.
+  - **El logo del mapa** era blanco sobre verde claro. Ahora lleva el contorno pizarra de los botones del mapa. Lo encontró la ronda de críticos, no el detector, porque el fondo es una imagen.
+  - **Filas del menú** ("Resumen del zoo", "Animales felices"): el nombre quedaba en tres líneas para dejarle lugar a la descripción. Ahora el nombre no se parte y la descripción se acomoda en el espacio que queda.
+  - **Nombres largos en las tarjetas** ("Muñeco de nieve", "Árbol de Navidad") se cortaban con puntos suspensivos. Ahora usan hasta dos líneas balanceadas, y el precio queda abajo de todo, a la misma altura en toda la fila.
+- **ds-check más duro.** El kit y las pantallas ya no pueden pintar texto con un color de relleno (`--primary-base`, `--toy-orange-ink`, `--reward-lip` y familia): lo marca como estricto y nombra los cuatro tokens de texto. Los íconos (`> svg`) quedan afuera. En el resto del juego se cuentan (53) y no pueden subir. La línea de base se bajó a los valores de hoy, así que botones sueltos, tamaños de letra, px y estilos en línea tampoco pueden volver a subir.
+- **Las seis pruebas viejas del navegador corren otra vez:** pantallas, guía, sistema, teléfono, bienestar y conductas. Las había roto el rearmado de la interfaz. Arreglándolas aparecieron fallas reales: la carta de la demo abría un nivel sin eventos, en la guía la derrota decía "undefined", el medidor estaba vacío y el nodo se rompía, y en el teléfono el botón de deshacer del catálogo ocupaba una fila entera.
+- **Ronda de críticos.** Revisé a ojo las 99 capturas en hojas de contacto, mirando composición, textos y patrones. Sólo agregó dos arreglos, el logo y las filas del menú; el resto se ve parejo en los tres tamaños. Capturas de muestra en `docs/ui-fase6/`.
+- **Pendiente:** acomodar las burbujas de ánimo para que no se tapen entre sí.
+

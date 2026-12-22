@@ -37,7 +37,7 @@
   align-items: center;
   gap: var(--space-3);
   min-width: 0;
-  padding: 0 var(--space-5) 0 var(--space-3);
+  padding: 0 var(--tap) 0 var(--space-3);
 }
 .zk-cat-hint {
   flex: 1 1 var(--hint-min);
@@ -138,4 +138,7 @@
   top: calc(-1 * var(--space-3));
   right: calc(var(--tap) + var(--space-2));
   padding: 0;
+}
+[data-device="compact"] .zk-cat > .zk-close {
+  right: calc(-1 * var(--space-1));
 }

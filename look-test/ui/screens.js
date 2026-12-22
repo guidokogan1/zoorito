@@ -15,6 +15,8 @@ export const screens = {
   bienestar: ["Gestión", "Animales felices", ".zu-dialog .zu-stat .zu-stat-main"],
   belleza: ["Gestión", "Belleza", ".zu-dialog .zu-meter"],
   tienda: ["Gestión", "Tienda", ".zu-shop-bar"],
+  equipo: ["Gestión", "Equipo", ".zu-staff-sum"],
+  fichas: ["Gestión", "Especies", ".zu-dialog .zk-tabs"],
   construir: ["Construcción", "Herramientas", "body.mbuild"],
   piso: ["Construcción", "Piso", "#sub .zk-card"],
   cuidado: ["Construcción", "Cuidado", "#sub .zk-card"],

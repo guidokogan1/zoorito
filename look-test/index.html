@@ -1664,7 +1664,7 @@ if(demo&&new URLSearchParams(location.search).has('pantallas')){
   problemas:()=>{const e=S.encs[0];S.objs.forEach(o=>{if(feeder(o)&&inEnc(e,o.c,o.r))o.f=.1;});S.dung=S.dung||[];for(let i=0;i<3;i++){const [x,z]=tw(e.c0+i%e.w,e.r0+1);S.dung.push({e:e.id,x,z});}const k=S.anims.find(a=>a.enc===e.id).sp;for(let i=0;i<4;i++)S.anims.push({id:++S.nid,sp:k,enc:e.id});refresh();careChanged();openSheet(e);sheet.classList.add('tall')},
   animales:()=>openSheet(S.encs[0]),
   terrenos:openLand,foto:enterPhoto,mas:menuMas,ajustes:showSettings,resumen:menuZoo,
-  caja:showMoney,personas:showPeople,bienestar:showAnimals,belleza:showBetter,tienda:showShop,
+  caja:showMoney,personas:showPeople,bienestar:showAnimals,belleza:showBetter,tienda:showShop,equipo:showStaff,fichas:showGuide,
   piso:()=>openCat('piso'),cuidado:()=>openCat('cuidado'),especies:()=>openCat('animales'),
   caminos:()=>openCat('caminos'),servicios:()=>openCat('servicios'),deco:()=>openCat('deco'),
   mapa:showMenu,inicio:showIntro,tutorial:()=>{},metas:showGoals,reinicio:confirmRestart,

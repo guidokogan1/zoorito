@@ -39,7 +39,7 @@
 }
 .zk-menu-item[data-tone="danger"],
 .zk-menu-item[data-tone="danger"] > svg {
-  color: var(--danger-base);
+  color: var(--text-bad);
 }
 .zk-menu-price {
   display: inline-flex;
@@ -49,7 +49,7 @@
   font: var(--font-title-s);
 }
 .zk-menu-item[data-tone="danger"] .zk-menu-price {
-  color: var(--primary-base);
+  color: var(--text-good);
 }
 .zk-menu-sep {
   height: var(--mat-outline);

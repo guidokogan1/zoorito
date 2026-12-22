@@ -46,6 +46,19 @@ function colorFamilies(args) {
   return families;
 }
 
+const weakInk =
+  /var\(--(?:(?:primary|secondary|danger|reward|neutral)-(?:hi|base)|toy-(?:green|red|orange|blue|gold|lime|pink|sand)(?:-hi)?|toy-orange-ink|reward-lip|good|bad|tx3)\)/;
+
+function weakTextColors(text) {
+  const found = [];
+  for (const [, selector, body] of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (/svg\s*$|::?(before|after)\s*$/.test(selector.trim().split(",").pop())) continue;
+    for (const [, value] of body.matchAll(/(?<![\w-])color\s*:\s*([^;}]+)/g))
+      if (weakInk.test(value)) found.push(selector.trim().replace(/\s+/g, " ") + " → " + value.trim());
+  }
+  return found;
+}
+
 function strictProblems(name, source) {
   const text = stripCssComments(source);
   const problems = [];
@@ -63,6 +76,7 @@ function strictProblems(name, source) {
   for (const [, value] of text.matchAll(/border-radius\s*:\s*([^;}]+)/g))
     if (!/^var\(--r-(chip|button|card|window|pill)\)$/.test(value.trim())) problems.push("radio fuera de los cuatro: " + value.trim());
   for (const args of gradients(text)) if (colorFamilies(args).size > 1) problems.push("degradé de dos colores: " + args.trim());
+  for (const rule of weakTextColors(text)) problems.push("texto con un color de relleno, que no llega a 4,5:1 (usá --text-good, --text-warn, --text-bad, --text-reward o una tinta): " + rule);
   return problems.map((problem) => name + " " + problem);
 }
 
@@ -87,6 +101,7 @@ function collect(files) {
   let nativeTitles = 0;
   let importants = 0;
   let mixedGradients = 0;
+  let weakTextColorCount = 0;
   for (const { name, source } of files) {
     const isCss = name.endsWith(".css");
     const text = isCss ? stripCssComments(source) : source;
@@ -105,6 +120,7 @@ function collect(files) {
     if (!isCss) nativeTitles += (text.match(/\btitle\s*=\s*["'`]|\.title\s*=[^=]/g) || []).length;
     if (isCss) importants += (text.match(/!important/g) || []).length;
     mixedGradients += gradients(text).filter((args) => colorFamilies(args).size > 1).length;
+    if (isCss) weakTextColorCount += weakTextColors(text).length;
   }
   return {
     rawButtons: rawButtons.total,
@@ -118,6 +134,7 @@ function collect(files) {
     nativeTitles,
     importants,
     mixedGradients,
+    weakTextColors: weakTextColorCount,
     detail: { rawButtons: rawButtons.byFile, colorLiterals: colorLiterals.byFile },
   };
 }
@@ -129,7 +146,7 @@ const files = await Promise.all(
 const current = collect(files);
 const metricKeys = [
   "rawButtons", "fontSizes", "radii", "colorLiterals", "pxLiterals", "inlineStyles", "inlineSvgs", "inlineHandlers",
-  "nativeTitles", "importants", "mixedGradients",
+  "nativeTitles", "importants", "mixedGradients", "weakTextColors",
 ];
 const kitFiles = await Promise.all(
   kitNames.map(async (name) => ({ name, source: await readFile(new URL(name, root), "utf8") })),

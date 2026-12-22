@@ -1,13 +1,14 @@
 {
-  "rawButtons": 54,
-  "fontSizes": 43,
+  "rawButtons": 42,
+  "fontSizes": 39,
   "radii": 23,
   "colorLiterals": 204,
-  "pxLiterals": 1135,
-  "inlineStyles": 12,
-  "inlineSvgs": 6,
-  "inlineHandlers": 72,
+  "pxLiterals": 894,
+  "inlineStyles": 6,
+  "inlineSvgs": 5,
+  "inlineHandlers": 67,
   "nativeTitles": 2,
-  "importants": 14,
-  "mixedGradients": 3
+  "importants": 13,
+  "mixedGradients": 3,
+  "weakTextColors": 53
 }

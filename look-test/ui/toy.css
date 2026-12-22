@@ -44,7 +44,9 @@
   --tx3: var(--toy-ink-3);
   --ln: var(--toy-line);
   --ln2: var(--toy-line-2);
-  --acc: var(--toy-orange-ink);
+  --acc: var(--text-warn);
+  --good: var(--text-good);
+  --bad: var(--text-bad);
   --btn-secondary-bg: var(--white);
   --btn-secondary-lip: var(--toy-cream-lip);
   --btn-secondary-ink: var(--toy-ink);
@@ -74,7 +76,7 @@
 
 .zu-dialog-head small {
   font: 400 var(--text-s) / 1.2 var(--disp);
-  color: var(--toy-orange-ink);
+  color: var(--text-warn);
   opacity: 1;
   letter-spacing: 0.02em;
 }
@@ -211,7 +213,7 @@
 
 .zu-intro-kicker {
   font: 400 var(--text-s) / 1 var(--disp);
-  color: var(--toy-orange-ink);
+  color: var(--text-warn);
   letter-spacing: 0.04em;
 }
 
@@ -355,7 +357,7 @@
 
 .zu-intro-new small {
   font: 400 var(--text-s) / 1 var(--disp);
-  color: var(--toy-orange-ink);
+  color: var(--text-warn);
 }
 
 .zu-intro-new span {
@@ -446,7 +448,9 @@
 #hub .hh .logo {
   color: var(--white);
   font: 400 var(--toy-30) / 1 var(--disp);
-  text-shadow: 0 var(--toy-3) 0 var(--toy-shade);
+  -webkit-text-stroke: calc(var(--text-halo) * 2) var(--toy-slate-lip);
+  paint-order: stroke fill;
+  text-shadow: 0 var(--toy-3) 0 var(--toy-slate-lip);
 }
 
 #hub .tot {
@@ -567,14 +571,14 @@
 .coach .n {
   padding: var(--toy-2) var(--toy-7);
   border-radius: var(--radius-pill);
-  background: var(--toy-orange);
+  background: var(--toy-orange-lip);
   color: var(--white);
   font-family: var(--disp);
   font-weight: 400;
 }
 
 .coach b {
-  color: var(--toy-orange-ink);
+  color: var(--text-warn);
   font-weight: 800;
 }
 
@@ -597,7 +601,7 @@
 }
 
 .zu-win-miss[data-kind=budget]>svg {
-  color: var(--toy-orange-ink);
+  color: var(--text-warn);
 }
 
 .zu-win-miss>span {
@@ -637,11 +641,11 @@
 }
 
 .zu-fail-flow [data-kind=out] b {
-  color: var(--toy-red);
+  color: var(--text-bad);
 }
 
 .zu-fail-flow [data-kind=in] b {
-  color: var(--toy-green);
+  color: var(--text-good);
 }
 
 .zu-fail-flow span {
@@ -1099,3 +1103,26 @@
   }
 }
 
+:is(.zu-mat:is([data-role="primary"], [data-role="secondary"], [data-role="danger"], [data-role="neutral"]), .zk-node-button, .zk-ribbon) {
+  -webkit-text-stroke: var(--text-halo) var(--mat-lip-color);
+  paint-order: stroke fill;
+}
+.zk-panel-tab {
+  -webkit-text-stroke: var(--text-halo) var(--neutral-lip);
+  paint-order: stroke fill;
+}
+.zk-nav-tab[data-mn="build"] {
+  -webkit-text-stroke: var(--text-halo) var(--primary-lip);
+  paint-order: stroke fill;
+}
+:is(.zu-button[data-tone="primary"], .zu-button[data-tone="danger"], button.go, button.danger) {
+  -webkit-text-stroke: var(--text-halo) var(--btn-lip);
+  paint-order: stroke fill;
+}
+.zu-intro-badge {
+  -webkit-text-stroke: var(--text-halo) var(--toy-orange-lip);
+  paint-order: stroke fill;
+}
+.tot small {
+  color: var(--toy-ink-2);
+}

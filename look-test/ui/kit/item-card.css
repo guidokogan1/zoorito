@@ -69,9 +69,15 @@
   height: 100%;
 }
 .zk-card-name {
+  display: -webkit-box;
+  overflow: hidden;
   padding: 0 var(--space-1);
   font: var(--font-title-s);
   letter-spacing: 0.01em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .zk-card-price,
 .zk-card-lock {

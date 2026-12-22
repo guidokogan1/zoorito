@@ -9,7 +9,7 @@
     padding: 0 var(--space-1);
     box-sizing: border-box;
     border-radius: var(--radius-pill);
-    background: var(--btn-danger-bg);
+    background: var(--danger-lip);
     color: var(--btn-danger-ink);
     font: 400 var(--text-xs) / var(--bdg-size) var(--disp);
     text-align: center;
@@ -239,10 +239,13 @@
   }
 
   .zu-menu-row > span {
-    flex: 1;
+    flex: 1 0 auto;
+    white-space: nowrap;
   }
 
   .zu-menu-row > small {
+    flex: 0 1 auto;
+    min-width: 0;
     font: 600 var(--text-s) / 1.2 var(--ui);
     color: var(--tx3);
     text-align: right;

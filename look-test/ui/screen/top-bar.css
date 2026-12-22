@@ -35,6 +35,8 @@ body.photoing .zk-top {
   color: var(--white);
   font: var(--font-body-s);
   line-height: 1.5;
+  -webkit-text-stroke: var(--toy-2) var(--danger-lip);
+  paint-order: stroke fill;
   text-align: center;
   pointer-events: none;
 }

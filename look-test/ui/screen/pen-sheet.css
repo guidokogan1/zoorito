@@ -50,13 +50,13 @@
   font: var(--font-title-m);
 }
 .zk-pen-status[data-mood="feliz"] {
-  color: var(--primary-base);
+  color: var(--text-good);
 }
 .zk-pen-status[data-mood="regular"] {
-  color: var(--toy-orange-ink);
+  color: var(--text-warn);
 }
 .zk-pen-status[data-mood="enojado"] {
-  color: var(--danger-base);
+  color: var(--text-bad);
 }
 .zk-pen-income {
   display: inline-flex;
@@ -68,7 +68,7 @@
   border-radius: var(--r-pill);
   background: var(--toy-cream-2);
   font: var(--font-title-s);
-  color: var(--primary-base);
+  color: var(--text-good);
 }
 .zk-pen-edit {
   display: grid;

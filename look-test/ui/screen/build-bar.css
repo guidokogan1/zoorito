@@ -156,6 +156,8 @@
   font: var(--font-body-s);
   line-height: 1.5;
   text-align: center;
+  -webkit-text-stroke: var(--toy-2) var(--danger-lip);
+  paint-order: stroke fill;
 }
 body:has(.deckB.ready) .zk-nav [data-mn="mas"]:not([data-alert]:not([data-alert=""]))::before {
   content: "";
