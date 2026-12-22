@@ -259,7 +259,7 @@ async function main() {
     const map = await page.evaluate(() => {
       const pins = () => [...document.querySelectorAll(".isle-pin:not([hidden]) .zk-node")];
       const read = () => ({
-        world: document.querySelector("#isleWorld .chapter b").textContent,
+        world: document.querySelector("#isleWorld .chapter-name small").textContent,
         pins: pins().map((n) => n.dataset.state + (n.querySelector(".zk-node-name") ? ":" + n.querySelector(".zk-node-name").textContent : "")),
         play: document.getElementById("hubPlay").textContent + (document.getElementById("hubPlay").disabled ? ":off" : ""),
       });
@@ -290,6 +290,21 @@ async function main() {
     await page.click("#hubPlay");
     await page.waitForFunction(() => !document.getElementById("hub").classList.contains("open"), null, { timeout: 15000 });
     assert.ok(await page.evaluate(() => !!document.querySelector("#c canvas")), "el juego vuelve a dibujarse en su lugar");
+    await page.waitForFunction(() => document.getElementById("load").style.display === "none");
+    await page.evaluate(() => {
+      __zoo.S().spent = 120;
+      __zoo.showMenu();
+    });
+    await page.waitForTimeout(900);
+    const resume = await page.evaluate(() => ({
+      back: !!document.getElementById("mBack"),
+      world: document.querySelector("#isleWorld .chapter-name small").textContent,
+      play: document.getElementById("hubPlay").textContent,
+    }));
+    assert.deepEqual(resume, { back: false, world: "Mundo 2", play: "Seguir nivel 6" });
+    await page.click("#hubPlay");
+    await page.waitForFunction(() => !document.getElementById("hub").classList.contains("open"), null, { timeout: 5000 });
+    assert.equal(await page.evaluate(() => __zoo.level().name), "Cada uno en su casa");
     console.log("OK — mapa de islas: un mundo por isla, niveles en sus corrales y jugar desde el mapa");
     await page.waitForFunction(() => document.getElementById("load").style.display === "none");
     await page.waitForTimeout(800);

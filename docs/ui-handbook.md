@@ -228,7 +228,7 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 
 - **Kit** en `look-test/ui/kit/`, un `.js` y un `.css` por componente. Cada función devuelve HTML como texto; `ui/kit/index.js` los exporta y `ui/kit/kit.css` los carga en la capa `toy`.
 - **Button** (`role`: primary, secondary, danger, reward, neutral, surface, ghost; `size`: s 36 con área de toque de 44, m 44, l 56). Ícono más texto; no se parte (R5).
-- **IconButton** sólo acepta pausa, seguir, cerrar, ajustes, volver, deshacer y más; cualquier otro tira error (R6). **CloseButton** es la X roja redonda (R7).
+- **IconButton** sólo acepta pausa, seguir, cerrar, ajustes, volver, deshacer, más, anterior y siguiente; cualquier otro tira error (R6). **CloseButton** es la X roja redonda (R7).
 - **ResourcePill**: 40 de alto, ícono de 44 montado, cifras de ancho fijo y ancho reservado por cantidad de cifras (R15).
 - **Stars**: dorada o hueca con contorno, en tres tamaños. **Progress**: barra nativa con el texto al lado. **Tabs**: ícono más texto, la elegida se levanta, flechas del teclado con `wireTabs`.
 - **Tooltip** propio (`installTooltip`): uno solo a la vez, con flecha, arriba o abajo sin tapar lo que señala, también con Tab (R8). Lee `data-tip`.
@@ -408,4 +408,9 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Fila principal de la ficha del corral.** "Llenar de pasto" había perdido el verde: la regla base de la fila pisaba el material. La base ahora sólo aplica a las filas que no son material.
 - **Día y noche.** `look-test/sky.js` mezcla las luces que ya existían (día, atardecer, noche) según la hora del zoo: madrugada de 5 a 7, mañana, mediodía, tarde, atardecer de 18 a 20:30 y noche. La noche llega como mucho al 70% para que se pueda seguir jugando, los faroles se prenden solos y el reloj lleva el ícono de la fase (sol, amanecer o luna) con la fase en el cartel. Calor cambia el día por su luz; lluvia, apagón y el modo foto siguen mandando. Tests en `tools/sky.test.mjs`.
 - **Metas que dicen todo lo que piden.** La del ciervo en el nivel 6 decía "300 m²", pero el ciervo, que es asustadizo, pide antes piso de pasto y un arbusto; sin eso la estrella no llegaba nunca. Ahora dice "pasto, un arbusto y 300 m²", y la del panda suma el pasto. `levels-economy.test.mjs` cobra el piso y el arbusto en los corrales cómodos, exige que el corral tenga lugar para cada objeto y falla si una meta de "cómodo" no nombra su piso o su planta.
+- **Encabezado del mapa sin doble "volver" (22/12).** Guido: *"este menu es raro no? doble back, el arrow ese es feo de por si"*. Arriba había una flecha para volver al juego y, justo abajo, la flecha de mundo anterior, iguales; el cartel del mundo era una pastilla negra con "Mundo 1La granja" pegado.
+  - **Se sacó la flecha de arriba.** La vuelta a la partida la hace el botón verde: si el nivel elegido es el que estás jugando (ya gastaste algo, no ganaste ni perdiste), dice "Seguir nivel N" y vuelve al instante; al abrir el mapa en medio de un nivel, queda elegido ese nivel en su isla. "Mi zoo" sigue en las pestañas.
+  - **Cartel del mundo:** placa crema con el material de siempre, "Mundo 1" chico arriba de "La granja" y las estrellas del mundo en su propia pastilla (estrella dorada, número en Lilita).
+  - **Flechas de mundo:** `IconButton` del kit en crema, con los triángulos de Phosphor (`caretIzq` y `caret`). R6 suma "anterior" y "siguiente" a los íconos que van sin texto: es paginado, se entiende solo. En el primer y el último mundo la flecha que no lleva a ningún lado se oculta en vez de quedar gris, y el cartel sigue centrado.
+  - **Ajustes** usa el `IconButton` del kit; se fue el botón con degradé.
 

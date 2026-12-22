@@ -24,7 +24,7 @@ test("Button pasa los data y el deshabilitado", () => {
 });
 
 test("IconButton sólo acepta los íconos permitidos sin texto", () => {
-  assert.deepEqual(Object.keys(ICON_ONLY).sort(), ["back", "close", "more", "pause", "play", "settings", "undo"]);
+  assert.deepEqual(Object.keys(ICON_ONLY).sort(), ["back", "close", "more", "next", "pause", "play", "prev", "settings", "undo"]);
   const html = IconButton({ kind: "pause" });
   assert.match(html, /aria-label="Pausa"/);
   assert.match(html, /data-tip="Pausa"/);

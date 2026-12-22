@@ -10,10 +10,12 @@ export const ICON_ONLY = {
   back: { icon: "back", label: "Volver" },
   undo: { icon: "undo", label: "Deshacer" },
   more: { icon: "dots", label: "Más" },
+  prev: { icon: "caretIzq", label: "Anterior" },
+  next: { icon: "caret", label: "Siguiente" },
 };
 
 export function IconButton({ kind, label, role = "neutral", id, disabled = false }) {
-  if (!Object.hasOwn(ICON_ONLY, kind)) throw Error("Sólo pausa, seguir, cerrar, ajustes, volver, deshacer y más van sin texto: " + kind);
+  if (!Object.hasOwn(ICON_ONLY, kind)) throw Error("Sólo pausa, seguir, cerrar, ajustes, volver, deshacer, más, anterior y siguiente van sin texto: " + kind);
   const spec = ICON_ONLY[kind];
   const name = label || spec.label;
   return (
