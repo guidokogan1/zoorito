@@ -319,6 +319,12 @@ export const tokens = {
     "lip-l": "0 6px 0 rgba(0, 0, 0, 0.35)",
     float: "0 10px 24px rgba(0, 0, 0, 0.3)",
     "fm-well": "inset 0 2px 0 rgba(0, 0, 0, 0.35)",
+  },
+  filter: {
     "fm-drop": "drop-shadow(0 6px 0 rgba(0, 0, 0, 0.35))",
+  },
+  offset: {
+    "fm-bob": "-4px",
+    "fm-lift": "-6px",
   },
 };
