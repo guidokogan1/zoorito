@@ -250,9 +250,13 @@ async function main() {
     console.log("OK — metas con avance y derrota con lo que entraba y salía");
     await go("index.html?dev");
     await page.waitForFunction(() => window.__zoo && document.getElementById("load").style.display === "none");
+    await page.waitForSelector(".zu-postcard", { timeout: 5000 });
+    await page.click("#cardGo");
+    await page.waitForSelector(".zu-postcard", { state: "hidden" });
     await page.evaluate(() => {
       __zoo.store.set("prog", { stars: { 0: 3, 1: 3, 2: 2, 3: 1, 4: 2, 5: 1 }, pass: { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1 }, seen: true });
       __zoo.store.set("mapPainted", [0, 1, 2, 3, 4, 5]);
+      __zoo.store.set("mapOpened", [0, 1, 2, 3, 4, 5]);
       __zoo.showMenu();
     });
     await page.waitForTimeout(1200);

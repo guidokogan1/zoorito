@@ -77,7 +77,7 @@ Sin texturas: colores por material. Exportá un GLB a look-test/m/<especie>.glb 
 
 ## Qué llegó (23/12/2026)
 
-Todo está en `look-test/m/`. Conectado al juego: la tapa (pantalla de carga), las cuatro postales (al abrirse cada mundo), los cinco efectos y la música (ver abajo). Sin conectar: los pelajes y `carpincho.glb`.
+Todo está en `look-test/m/`. Conectado al juego: la tapa (pantalla de carga), las diez postales (al abrirse cada mundo; la de la granja, la primera vez que se abre el mapa), los cinco efectos y la música (ver abajo). Sin conectar: los pelajes y `carpincho.glb`.
 
 | Archivo | Qué es |
 |---|---|

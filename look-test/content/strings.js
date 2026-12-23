@@ -235,10 +235,16 @@ export const strings = {
     request: (who) => who + " quiere venir",
   },
   postcard: {
-    kicker: (n) => "Mundo " + n + " abierto",
+    kicker: (n) => (n === 1 ? "Tu primer mundo" : "Mundo " + n + " abierto"),
     go: "Ver el mundo",
     alt: (name) => "Postal de " + name.toLowerCase(),
     lines: {
+      pradera: "Donde empieza todo: vacas, caballos y un granero para aprender a armar corrales.",
+      zoo: "Ya tenés un zoo de verdad: boletería, visitantes que pagan y animales que piden más.",
+      desierto: "Mucho sol y poca agua: animales que aguantan la sed y otros que no.",
+      sabana: "Pasto seco hasta el horizonte y animales que viven en manada.",
+      rio: "Un arroyo que cruza todo: animales que pasan el día en el agua.",
+      selva: "Los animales más raros y más pedidos: cada uno con sus mañas.",
       pantano: "Agua por todos lados: acá hay animales que nadan y otros que no quieren mojarse.",
       polo: "Nieve, pinos y animales que sufren el calor.",
       jungla: "Calor siempre, árboles altos y animales que se escapan.",
