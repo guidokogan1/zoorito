@@ -830,6 +830,7 @@ const habitatBiome = {
   rio: "swamp",
   polar: "mountain",
   gorila: "jungle",
+  pantano: "swamp",
 };
 export function biomeOf(habitats) {
   const votes = new Map();

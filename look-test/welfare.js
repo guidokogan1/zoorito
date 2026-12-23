@@ -32,7 +32,12 @@ const HABITAT={
  bisonte:['pasto','pastizal continuo','trees',1],
  gacela:['run','pradera libre para correr','pasto'],
  nu:['run','pradera libre para la manada','pasto'],
- gorila:['trees','árboles dentro del corral','toys',2]
+ gorila:['trees','árboles dentro del corral','toys',2],
+ carpincho:['agua','laguna continua','pasto'],
+ tapir:['pool','laguna continua','trees',2],
+ ciervopantano:['agua','laguna con orilla de pasto','pasto'],
+ reno:['pasto','pastizal continuo','roca'],
+ jaguar:['pool','laguna continua','trees',3]
 };
 const tilesUp=m2=>Math.ceil(m2/TILE_M2-1e-9)*TILE_M2;
 const metersUp=m=>Math.ceil(m/TILE_M-1e-9)*TILE_M;

@@ -31,7 +31,7 @@ test("doce categorías en orden y cada animal llega en una sola", () => {
   FP.CATS.forEach((c, i) => i && assert.ok(c.at > FP.CATS[i - 1].at));
   const all = FP.CATS.flatMap((c) => c.sp);
   assert.equal(new Set(all).size, all.length);
-  Object.keys(SP).filter((k) => SP[k].price).forEach((k) => assert.ok(all.includes(k), k));
+  Object.keys(SP).filter((k) => SP[k].price).forEach((k) => assert.ok(all.includes(k) !== k in FP.TRADE, k));
   FP.CATS.slice(1).forEach((c) => assert.ok(c.sp.length <= 2));
 });
 
@@ -118,4 +118,17 @@ test("candidatos: tres distintos, el aprendiz mejora con los días y el experto 
   assert.ok(FP.crewSpeed(novato, FP.DAY * 6) > FP.crewSpeed(novato, 0));
   assert.ok(FP.crewSpeed(novato, FP.DAY * 60) <= 1.2);
   assert.ok(FP.crewPay({ trait: "experto" }) > FP.crewPay({ trait: "normal" }));
+});
+
+test("los animales de canje no se compran y llegan sólo como propuesta de otro zoo", () => {
+  assert.equal(FP.unlocked("jaguar", 11), false);
+  const anims = [1, 2, 3, 4].map((id) => ({ id, sp: "cabra" }));
+  let seen = false;
+  for (let i = 0; i < 60 && !seen; i++) {
+    let n = i;
+    const offers = FP.offersFor({ renown: FP.CATS[2].at + 1, anims, gt: i }, SP, () => ((n = (n * 9301 + 49297) % 233280) / 233280));
+    seen = offers.some((o) => o.get === "carpincho");
+    assert.ok(!offers.some((o) => o.get === "jaguar"));
+  }
+  assert.ok(seen);
 });

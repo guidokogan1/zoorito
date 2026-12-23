@@ -27,6 +27,11 @@ export const activities = {
   nu: ['pista', 'Gallop', 'Cruza la pradera con la manada.'],
   bisonte: ['pasto', 'Eating', 'Baja la cabeza y pasta en el pastizal.'],
   osopolar: ['agua', 'Walk', 'Se tira a la laguna y nada.'],
+  carpincho: ['agua', 'Walk', 'Se mete en la laguna y se queda flotando.'],
+  tapir: ['agua', 'Walk', 'Cruza la laguna nadando despacio.'],
+  ciervopantano: ['agua', 'Eating', 'Come plantas con las patas en el agua.'],
+  reno: ['pasto', 'Eating', 'Pasta con la manada.'],
+  jaguar: ['agua', 'Walk', 'Se tira al agua y nada hasta la otra orilla.'],
   gorila: ['árbol', 'Low', 'Se sienta entre los árboles a mirar a la gente.'],
 };
 

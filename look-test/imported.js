@@ -14,6 +14,7 @@ const AGES = {
 const params = new URLSearchParams(location.search);
 if (params.has("viejos")) rigs.caballo[0] = "Horse";
 else rigs.cebra = ["Zebra", "Cebra", "sabana"];
+export const TINT = { reno: [0.01, -0.22, 0.12], ciervopantano: [-0.025, 0.14, -0.03] };
 const cache = new Map(),
   loader = new GLTFLoader(),
   remodeled = {
@@ -72,7 +73,7 @@ export function rigged(asset, seed, baby, age = params.get("edad"), species) {
     o.frustumCulled = false;
     o.material = finish(o.material.clone());
     o.material.color
-      .offsetHSL(0, ((seed % 7) - 3) * 0.015 + stage.tone[0], stage.tone[1])
+      .offsetHSL(TINT[species]?.[0] || 0, ((seed % 7) - 3) * 0.015 + stage.tone[0] + (TINT[species]?.[1] || 0), stage.tone[1] + (TINT[species]?.[2] || 0))
       .multiplyScalar(0.94 + (seed % 5) * 0.032);
   });
   root.scale.setScalar(scale);

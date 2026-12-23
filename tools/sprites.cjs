@@ -52,7 +52,7 @@ async function main() {
         const o = props[id]
           ? props[id]()
           : rigs[id]
-            ? rigged(await preload(id), 1, false)
+            ? rigged(await preload(id), 1, false, undefined, id)
             : buildAnimal(id, 1, false, true);
         if (ORDER.includes(id) && !rigs[id]) animate(o, 0.016);
         o.rotation.y = props[id] ? -0.53 : -0.628;

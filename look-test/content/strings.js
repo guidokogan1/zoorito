@@ -225,6 +225,8 @@ export const strings = {
     candLead: "Elegí a quién contratar. Mañana se presentan otros.",
     candPick: "Elegir",
     hired: (name, role) => name + " empieza hoy como " + role.toLowerCase() + ".",
+    tradeTag: "Por canje",
+    tradeOnly: "No se compra: llega sólo si otro zoo te lo ofrece a cambio de tus animales.",
     tierLocked: (name, cat) => name + " llega cuando seas " + cat.toLowerCase() + ".",
     dayTitle: (d) => "Día " + d + " en el zoo",
     born: (name) => "Nació un " + name + " bebé",

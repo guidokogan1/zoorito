@@ -7,6 +7,8 @@ const FAMILY = {
   alpaca: "equid",
   ciervo: "equid",
   real: "equid",
+  ciervopantano: "equid",
+  reno: "equid",
   zorro: "canid",
   lobo: "canid",
 };

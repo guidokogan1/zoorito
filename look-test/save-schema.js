@@ -8,6 +8,7 @@ export const LEGACY_SPACE_TILES = Object.freeze({
   caballo: 5, burro: 4, alpaca: 4, ciervo: 5, zorro: 4, real: 8, lobo: 6, vaca: 5, oveja: 3, cerdo: 3, cabra: 3,
   camello: 7, cebra: 6, mono: 3, oso: 9, jirafa: 9, rinoceronte: 10, hipopotamo: 10, leon: 10, tigre: 10,
   elefante: 14, panda: 7, guepardo: 9, osopolar: 9, bisonte: 7, gacela: 4, nu: 6, gorila: 6,
+  carpincho: 4, tapir: 6, ciervopantano: 6, reno: 7, jaguar: 10,
 });
 
 const key = (c, r) => c + "," + r;

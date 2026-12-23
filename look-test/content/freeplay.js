@@ -26,7 +26,10 @@ export const catIndex = (renown) => {
   return i;
 };
 
+export const TRADE = { carpincho: 2, ciervopantano: 4, reno: 6, tapir: 8, jaguar: 10 };
+
 export const unlockCat = (sp) => {
+  if (sp in TRADE) return Infinity;
   const i = CATS.findIndex((c) => c.sp.includes(sp));
   return i < 0 ? 0 : i;
 };
@@ -115,7 +118,7 @@ export function offersFor(S, SP, rand) {
   S.anims.forEach((a) => (counts[a.sp] = (counts[a.sp] || 0) + 1));
   const mine = Object.keys(counts).filter((sp) => counts[sp] >= 3);
   const owned = new Set(Object.keys(counts));
-  const wanted = Object.keys(SP).filter((sp) => !owned.has(sp) && unlockCat(sp) <= cat + 1 && SP[sp].price);
+  const wanted = Object.keys(SP).filter((sp) => !owned.has(sp) && (sp in TRADE ? TRADE[sp] <= cat : unlockCat(sp) <= cat + 1) && SP[sp].price);
   const out = [];
   if (mine.length) {
     const give = pick(mine, rand);
