@@ -77,7 +77,7 @@ Sin texturas: colores por material. Exportá un GLB a look-test/m/<especie>.glb 
 
 ## Qué llegó (23/12/2026)
 
-Todo está en `look-test/m/`. Conectado al juego: la tapa (pantalla de carga), las diez postales (al abrirse cada mundo; la de la granja, la primera vez que se abre el mapa), los cinco efectos y la música (ver abajo). Sin conectar: los pelajes y `carpincho.glb`.
+Todo está en `look-test/m/`. Conectado al juego: la tapa (pantalla de carga), las diez postales (al abrirse cada mundo; la de la granja, la primera vez que se abre el mapa), los cinco efectos y la música (ver abajo). El pelaje del jaguar se usa como estampado: el juego lee dónde va la mancha y la pinta con los colores del jaguar, en un tamaño más chico para que desde arriba no parezcan rayas. Quedan sin usar, a propósito: `cebra-coat.webp` (la cebra ya tiene su textura hecha a medida), `tapir-coat.webp` (es un gris liso) y `carpincho.glb` (no tiene esqueleto, así que en el juego no podría caminar). Del modelo se tomaron el color más cálido y las patas más gruesas para el carpincho del juego.
 
 | Archivo | Qué es |
 |---|---|

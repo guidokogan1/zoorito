@@ -48,6 +48,27 @@ const blend = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
 export function hasCoat(id) {
   return coated.includes(id) || painted.includes(id);
 }
+const PRINTS = { jaguar: "./m/jaguar-coat.webp" };
+const PRINT_DATA = new Map();
+async function loadPrint(id, url) {
+  try {
+    const img = await new THREE.ImageLoader().loadAsync(url);
+    const cv = document.createElement("canvas");
+    cv.width = img.width;
+    cv.height = img.height;
+    const cx = cv.getContext("2d", { willReadFrequently: true });
+    cx.drawImage(img, 0, 0);
+    PRINT_DATA.set(id, cx.getImageData(0, 0, img.width, img.height));
+  } catch {
+    console.warn("Sin estampado", id);
+  }
+}
+const printInk = (print, u, v) => {
+  const px = Math.floor((((u % 1) + 1) % 1) * print.width);
+  const py = Math.floor(Math.min(Math.max(v, 0), 0.999) * print.height);
+  const i = (py * print.width + px) * 4;
+  return print.data[i] * 0.3 + print.data[i + 1] * 0.59 + print.data[i + 2] * 0.11 < 96;
+};
 export const variants = coated.flatMap((id) => [0, 1, 2].map((seed) => [id, seed]));
 function material(t) {
   t.colorSpace = THREE.SRGBColorSpace;
@@ -59,6 +80,7 @@ function material(t) {
 // asset falls back to the procedural painter when the animal is created.
 export async function loadCoats() {
   const loader = new THREE.TextureLoader();
+  await Promise.all([...Object.entries(PRINTS)].map(([id, url]) => loadPrint(id, url)));
   await Promise.all(
     variants.map(async ([id, seed]) => {
       const key = id + ":" + seed;
@@ -122,6 +144,8 @@ export const makeTex = (sp, P, vs) => {
   ];
   for (let i = 0; i < 5; i++) cowB.push([(R() - 0.5) * 1.26, 0.61 + R() * 0.69, 0.079 + R() * 0.135]);
   const ph = R() * 10;
+  const print = PRINT_DATA.get(sp);
+  const shift = R();
   const legTop = P.legs.top,
     fx = P.legs.fx;
   for (let py = 0; py < Hd; py++) {
@@ -183,7 +207,11 @@ export const makeTex = (sp, P, vs) => {
             break;
           }
       }
-      if (P.pat === "rosettes") {
+      if (P.pat === "rosettes" && print) {
+        const bl = bellyAt(P, x);
+        o = y < bl + 0.05 && y > legTop * 0.9 ? belly : base;
+        if (printInk(print, (x - TR.x0) / 0.7 + shift, ((1.75 - y) / 0.9) % 1)) o = dark;
+      } else if (P.pat === "rosettes") {
         const bl = bellyAt(P, x);
         o = y < bl + 0.05 && y > legTop * 0.9 ? belly : base;
         for (const s of nearby) {
