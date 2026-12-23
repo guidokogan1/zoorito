@@ -406,19 +406,16 @@ export function buildAnimal(sp, seed, baby = false, detail = false) {
         h = tip[2],
         x = tip[0],
         y = tip[1];
-      head.oval(x - 0.019, y, 0, h * 0.93, h * 1.1, w * 1.15, muzzle);
-      if (P.snoutDisc) head.oval(x + 0.031, y, 0, 0.031, h * 1.13, w * 1.17, "#f08e89");
-      for (const s of sides)
-        head.oval(
-          x + (P.snoutDisc ? 0.059 : h * 0.51),
-          y + h * (P.snoutDisc ? 0 : 0.26),
-          s * w * 0.51,
-          h * 0.17,
-          h * 0.268,
-          w * 0.154,
-          ink,
-          0.29,
-        );
+      if (P.snoutDisc) {
+        head.oval(x - 0.019, y, 0, h * 0.93, h * 1.1, w * 1.15, muzzle);
+        head.oval(x + 0.031, y, 0, 0.031, h * 1.13, w * 1.17, "#f08e89");
+        for (const s of sides) head.oval(x + 0.059, y, s * w * 0.51, h * 0.17, h * 0.268, w * 0.154, ink, 0.29);
+      } else {
+        head.oval(x - 0.022, y, 0, h * 0.86, h * 1.0, w * 1.06, muzzle);
+        if (c.nose) head.oval(x + h * 0.5, y + h * 0.22, 0, h * 0.3, h * 0.34, w * 0.66, c.nose, 0.55);
+        for (const s of sides)
+          head.oval(x + h * 0.6, y + h * 0.2, s * w * 0.5, h * 0.08, h * 0.26, w * 0.13, ink, 0.55, s * 0.6);
+      }
       head.oval(x + h * 0.29, y - h * 0.53, 0, h * 0.344, h * 0.064, w * 0.73, mix(muzzle, ink, 0.68), 0.16);
     }
   }
@@ -427,8 +424,8 @@ export function buildAnimal(sp, seed, baby = false, detail = false) {
     let x = ox,
       y = oy,
       z = 0,
-      yaw = 0.33,
-      rad = r * (baby ? 1.54 : cat || panda ? 1.64 : 1.41);
+      yaw = P.brow || sp === "mono" ? 0.33 : 0.88,
+      rad = r * (baby ? 1.54 : cat || panda ? 1.64 : cow || P.brow || sp === "mono" ? 1.41 : 1.28);
     if (cow) {
       x = 0.162;
       y = 0.013;
@@ -563,7 +560,19 @@ export function buildAnimal(sp, seed, baby = false, detail = false) {
       head.oval(-0.028, 0.17, s * 0.048, 0.026, 0.024, 0.025, dark);
     }
     if (P.horns && !baby) {
-      if (P.horns === "vaca")
+      if (P.horns === "gnu") {
+        head.oval(0.0, 0.088, 0, 0.05, 0.03, 0.07, c.horn);
+        head.sweep(
+          [
+            [0.0, 0.09, 0.03, 0.03, s * 0.04],
+            [0.004, 0.098, 0.027, 0.026, s * 0.095],
+            [0.014, 0.096, 0.021, 0.02, s * 0.14],
+            [0.022, 0.128, 0.014, 0.014, s * 0.17],
+            [0.006, 0.172, 0.002, 0.002, s * 0.172],
+          ],
+          c.horn,
+        );
+      } else if (P.horns === "vaca")
         head.sweep(
           [
             [0, 0.114, 0.041, 0.039, s * 0.086],

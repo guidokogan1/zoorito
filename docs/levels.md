@@ -159,3 +159,10 @@ En modo libre están todos, con el nivel de fama de cada uno. Los niveles 1 a 10
 - Oso polar con cuello largo y la grupa más alta que los hombros; ñu gris pizarra con rayas en cuello y hombros; gorila con la espalda plateada difuminada; gacela con la franja negra más ancha y la panza blanca a la vista; camello con patas más gruesas.
 - Las piedras del piso de roca quedan sueltas, de distintos tamaños, y ya no forman una grilla.
 - Las paredes del relieve muestran capas de roca y se oscurecen al pie; el borde claro de cada escalón es fino, así que la montaña ya no parece una pila de fardos.
+
+## Caras (23/12)
+
+- Los herbívoros esculpidos miran con los ojos a los costados de la cabeza, no al frente, y los ojos son un poco más chicos. Babuino y gorila siguen con los ojos al frente, como los primates.
+- La nariz ya no es un tubo con dos puntos: el hocico es más fino, las fosas son ranuras inclinadas y la gacela tiene la nariz oscura.
+- El ñu tiene los ojos a los costados (antes caían arriba de la cabeza) y cuernos propios, que salen hacia los lados y suben.
+- La cebra usa el mismo modelo con el pelaje limpio, sin escalones de píxel.

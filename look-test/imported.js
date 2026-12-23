@@ -20,14 +20,24 @@ const cache = new Map(),
     ...(params.has("v2") ? { caballo: "HorseV2" } : {}),
     ...Object.fromEntries(params.getAll("m").map((pair) => pair.split(":"))),
   };
+async function recoat(scene, url) {
+  const coat = await new THREE.TextureLoader().loadAsync(url);
+  coat.flipY = false;
+  coat.colorSpace = THREE.SRGBColorSpace;
+  coat.anisotropy = 4;
+  scene.traverse((m) => {
+    if (m.isMesh && m.material.map) m.material.map = coat;
+  });
+}
 export function preload(id) {
   if (!cache.has(id))
     cache.set(
       id,
       loader
         .loadAsync("./m/" + (remodeled[id] || rigs[id][0]) + ".glb")
-        .then((asset) => {
+        .then(async (asset) => {
           groom(asset.scene);
+          if (id === "cebra" && !remodeled[id]) await recoat(asset.scene, "./m/zebra-coat.webp");
           return asset;
         })
         .catch((err) => {
