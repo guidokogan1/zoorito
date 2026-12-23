@@ -327,10 +327,39 @@ function starStage() {
   return group;
 }
 
+function lighthouse() {
+  const group = new THREE.Group();
+  const rock = tone("#8a8478");
+  for (const [x, z, r, h] of [[0, 0, 1.35, 0.42], [1.1, 0.7, 0.7, 0.3], [-1.0, 0.9, 0.55, 0.24], [0.6, -1.1, 0.6, 0.26]])
+    group.add(mesh(new THREE.DodecahedronGeometry(r, 0), rock, x, h - r * 0.55, z));
+  const white = tone("#f4efe4");
+  const red = tone("#d0463a");
+  const bands = 5;
+  for (let i = 0; i < bands; i++) {
+    const r0 = 0.62 - i * 0.07,
+      r1 = 0.62 - (i + 1) * 0.07;
+    group.add(mesh(new THREE.CylinderGeometry(r1, r0, 0.5, 10), i % 2 ? red : white, 0, 0.6 + i * 0.5, 0));
+  }
+  const top = 0.35 + bands * 0.5;
+  group.add(mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.08, 10), tone("#2f3a44"), 0, top + 0.04, 0));
+  const lamp = mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.42, 8), new THREE.MeshLambertMaterial({ color: "#ffe9a6", emissive: "#ffcf5a", emissiveIntensity: 0.6 }), 0, top + 0.29, 0);
+  group.add(lamp);
+  group.add(mesh(new THREE.ConeGeometry(0.4, 0.42, 10), red, 0, top + 0.71, 0));
+  group.add(mesh(new THREE.SphereGeometry(0.07, 6, 4), tone("#2f3a44"), 0, top + 0.95, 0));
+  const shell = tone("#5a4a32");
+  const tortoise = new THREE.Group();
+  tortoise.add(mesh(new THREE.SphereGeometry(0.34, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), shell, 0, 0.06, 0));
+  tortoise.add(mesh(new THREE.SphereGeometry(0.11, 8, 6), tone("#8d8574"), 0.4, 0.14, 0));
+  tortoise.position.set(1.3, 0.12, 1.0);
+  tortoise.rotation.y = -0.6;
+  group.add(tortoise);
+  return group;
+}
+
 const TURN = { jungla: 0.75, pantano: -0.4, pradera: 0.35, zoo: 0.6, rio: 0.15, sabana: -0.5 };
 const SIZE = { zoo: 1.35, desierto: 1.1 };
 
-const LANDMARKS = { pradera: barn, zoo: gate, desierto: oasis, sabana: baobab, rio: waterwheel, selva: starStage, pantano: dock, polo: igloo, jungla: walkway, granzoo: train };
+const LANDMARKS = { pradera: barn, zoo: gate, desierto: oasis, sabana: baobab, rio: waterwheel, selva: starStage, pantano: dock, polo: igloo, jungla: walkway, granzoo: train, islas: lighthouse };
 
 export function landmarkFor(biome) {
   const make = LANDMARKS[biome];

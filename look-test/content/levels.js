@@ -93,6 +93,9 @@ const guidedUntil = (count, list) => list.map((level, i) => (i < count ? level :
 
 const PEN_STEP = "Tocá su globito para ver qué les falta.";
 
+const ISLANDERS = ["a:cocodrilo", "a:tortuga", "a:komodo", "a:avestruz", "a:flamenco", "a:pinguino"];
+const mainland = (k) => !ISLANDERS.includes(k);
+
 // El orden identifica las partidas guardadas. Consultar el estado al jugar, nunca al registrar.
 export function createLevels(ALL, game) {
   return guidedUntil(5, [
@@ -1310,7 +1313,7 @@ export function createLevels(ALL, game) {
       wx: "sol",
       eventGap: 40,
       tix: true,
-      tools: ALL.filter((k) => k !== "a:real"),
+      tools: ALL.filter((k) => k !== "a:real" && mainland(k)),
       edit: true,
       news: "Tímido, caro y muy famoso. Quiere 6 cuadraditos con árboles.",
       start: (S) => {
@@ -1749,7 +1752,7 @@ export function createLevels(ALL, game) {
       tix: true,
       events: ["escape", "escuela", "viral", "influencer", "cria"],
       eventGap: 50,
-      tools: ALL.filter((k) => k !== "a:real" && k !== "a:panda"),
+      tools: ALL.filter((k) => k !== "a:real" && k !== "a:panda" && mainland(k)),
       edit: true,
       cast: ["carpincho", "reno", "jaguar"],
       news: "El gran zoo: un animal de cada mundo que recorriste.",
@@ -1840,7 +1843,7 @@ export function createLevels(ALL, game) {
       tix: true,
       events: ["escape", "escuela", "viral", "influencer", "cria", "inspector"],
       eventGap: 45,
-      tools: ALL.filter((k) => k !== "a:real"),
+      tools: ALL.filter((k) => k !== "a:real" && mainland(k)),
       edit: true,
       cast: ["jirafa", "elefante", "panda"],
       news: "Se inaugura el gran zoo: tiene que ser lindo y estar lleno.",
@@ -1868,7 +1871,7 @@ export function createLevels(ALL, game) {
       wx: "sol",
       eventGap: 35,
       tix: true,
-      tools: ALL.filter((k) => k !== "a:real"),
+      tools: ALL.filter((k) => k !== "a:real" && mainland(k)),
       edit: true,
       cast: ["elefante", "panda", "jaguar"],
       news: "Jefe final: el zoo más grande de todos. Todo lo que aprendiste, al mismo tiempo.",
@@ -1883,6 +1886,140 @@ export function createLevels(ALL, game) {
       steps: [
         { t: "Jefe final: diez especies felices, treinta animales y mucha plata. Planeá el terreno antes de gastar.", done: (S) => S.encs.length > 0 },
         { t: "Todos los eventos pueden tocar.", done: () => false },
+      ],
+    },
+    {
+      key: "latortugacentenaria",
+      name: "La tortuga centenaria",
+      W: 16,
+      H: 11,
+      money: 3000,
+      wx: "sol",
+      events: ["escuela", "viral"],
+      eventGap: 60,
+      tools: ["recinto", "camino", "p:pasto", "p:arena", "p:roca", "o:agua", "o:comida", "o:sombra", "a:tortuga", "d:arbol", "d:arbusto", "d:piedra", "d:banco", "borrar"],
+      edit: true,
+      news: "Llegaste a las islas. Las tortugas gigantes viven más de cien años: pasto, arena y calma.",
+      start: (S) => {
+        road(S, 0, 5, 15, 5);
+      },
+      goals: [
+        happyGoal("3 tortugas gigantes felices", { tortuga: 3 }, game),
+        budgetGoal(2750),
+        earnGoal(5000, game),
+      ],
+      steps: [
+        { t: "Un corral con <b>pasto</b> y algo de <b>arena</b>. Traé <b>3 tortugas</b>.", tool: "recinto", done: (S) => game.count(S, "tortuga") >= 3 },
+        { t: PEN_STEP, done: () => false },
+      ],
+    },
+    {
+      key: "pataslargas",
+      name: "Patas largas",
+      W: 16,
+      H: 11,
+      money: 5600,
+      wx: "sol",
+      events: ["escuela", "viral", "cria"],
+      eventGap: 55,
+      tools: ["recinto", "camino", "p:pasto", "p:arena", "p:agua", "o:agua", "o:comida", "a:flamenco", "a:avestruz", "a:tortuga", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
+      edit: true,
+      news: "Los flamencos viven en bandada en la laguna. El avestruz necesita mucho lugar para correr.",
+      start: (S) => {
+        road(S, 0, 5, 15, 5);
+      },
+      goals: [
+        happyGoal("6 flamencos y 2 avestruces felices", { flamenco: 6, avestruz: 2 }, game),
+        budgetGoal(5200),
+        earnGoal(6000, game),
+      ],
+      steps: [
+        { t: "Los flamencos van de a <b>6</b>, con laguna. Los avestruces, en un corral grande aparte.", done: (S) => S.encs.length > 1 },
+        { t: PEN_STEP, done: () => false },
+      ],
+    },
+    {
+      key: "lacolonia",
+      name: "La colonia",
+      W: 16,
+      H: 11,
+      money: 3200,
+      wx: "calor",
+      events: ["calor", "escuela", "viral", "cria"],
+      eventGap: 45,
+      tools: ["recinto", "camino", "p:agua", "p:roca", "p:arena", "o:agua", "o:comida", "o:sombra", "a:pinguino", "a:flamenco", "d:piedra", "d:arbusto", "d:fuente", "borrar"],
+      edit: true,
+      news: "Hace calor en las islas: los pingüinos quieren pileta, rocas y sombra.",
+      start: (S) => {
+        road(S, 0, 5, 15, 5);
+      },
+      goals: [
+        happyGoal("4 pingüinos felices", { pinguino: 4 }, game),
+        holdGoal(4, 4, game),
+        earnGoal(5500, game),
+      ],
+      steps: [
+        { t: "Una colonia de <b>4 pingüinos</b>: agua para nadar, rocas y sombra contra el calor.", tool: "recinto", done: (S) => game.count(S, "pinguino") >= 4 },
+        { t: PEN_STEP, done: () => false },
+      ],
+    },
+    {
+      key: "solyescamas",
+      name: "Sol y escamas",
+      W: 16,
+      H: 11,
+      money: 4000,
+      wx: "sol",
+      events: ["escape", "escuela", "viral", "inspector"],
+      eventGap: 45,
+      tools: ["recinto", "camino", "p:agua", "p:arena", "p:tierra", "p:pasto", "o:agua", "o:comida", "a:cocodrilo", "a:komodo", "a:tortuga", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:banco", "borrar"],
+      edit: true,
+      news: "Dos cazadores de sangre fría: el cocodrilo vive en el agua y el dragón de Komodo, solo.",
+      start: (S) => {
+        road(S, 0, 5, 15, 5);
+        pen(S, 1, 1, 1, 4, 4, sided("pasto", "arena", 0.6));
+        care(S, 1, 1, 4, 4, ["agua", "comida"]);
+        herd(S, "tortuga", 2, 1);
+      },
+      goals: [
+        happyGoal("Un cocodrilo y un dragón de Komodo felices", { cocodrilo: 1, komodo: 1 }, game),
+        budgetGoal(3700),
+        beautyGoal(50, game),
+      ],
+      steps: [
+        { t: "Cada cazador en su corral, lejos de las tortugas: el cocodrilo con laguna, el Komodo con tierra.", done: (S) => S.encs.length > 2 },
+        { t: PEN_STEP, done: () => false },
+      ],
+    },
+    {
+      key: "elfaro",
+      name: "El faro",
+      boss: true,
+      starGate: 10,
+      hard: true,
+      W: 16,
+      H: 11,
+      land: { mw: 24, mh: 17 },
+      outerPath: "arena",
+      money: 15000,
+      wx: "calor",
+      tix: true,
+      events: ["calor", "escape", "escuela", "cria", "viral", "inspector"],
+      eventGap: 40,
+      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:arena", "p:roca", "p:tierra", "o:agua", "o:comida", "o:sombra", "a:tortuga", "a:flamenco", "a:avestruz", "a:pinguino", "a:cocodrilo", "a:komodo", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "d:farol", "d:puesto", "d:bebidas", "d:banos", "borrar"],
+      edit: true,
+      news: "Jefe de las islas: seis especies, calor y escapes. Cada una en su corral.",
+      start: (S) => {
+        road(S, 8, 0, 8, 10);
+      },
+      goals: [
+        happyGoal("Tortugas, flamencos, avestruces, pingüinos, cocodrilo y Komodo felices", { tortuga: 3, flamenco: 6, avestruz: 2, pinguino: 4, cocodrilo: 1, komodo: 1 }, game),
+        holdGoal(6, 12, game),
+        earnGoal(22000, game),
+      ],
+      steps: [
+        { t: "Jefe de las islas: seis corrales, agua para los que nadan y sombra para todos. Planeá antes de gastar.", done: (S) => S.encs.length > 0 },
+        { t: "Aguantá seis horas con todos felices.", done: () => false },
       ],
     },
   ]);

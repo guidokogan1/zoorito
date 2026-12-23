@@ -249,6 +249,7 @@ export const tokens = {
     "biome-polo": "#8fb3c4",
     "biome-jungla": "#2a5e3c",
     "biome-granzoo": "#b98a3a",
+    "biome-islas": "#2f8a8f",
     "path-edge": "#233b2c",
     "path-sand": "#efe3c2",
     "path-dash": "#cdbb8f",

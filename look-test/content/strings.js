@@ -249,6 +249,7 @@ export const strings = {
       polo: "Nieve, pinos y animales que sufren el calor.",
       jungla: "Calor siempre, árboles altos y animales que se escapan.",
       granzoo: "El zoo más grande: un animal de cada mundo, mucha gente y todo a la vez.",
+      islas: "Tortugas que viven cien años, reptiles al sol y aves que no vuelan.",
     },
   },
   day: {

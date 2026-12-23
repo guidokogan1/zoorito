@@ -25,6 +25,7 @@ const DECOR = {
   polo: ["pino", "piedra", "pino", "tronco", "piedra", "pino"],
   jungla: ["arbol", "arbusto", "arbol", "flores", "arbol", "arbusto"],
   granzoo: ["fuente", "banco", "flores", "arbol", "banco", "flores"],
+  islas: ["piedra", "arbusto", "piedra", "tronco", "arbusto", "piedra"],
 };
 export const BIOME_LOOK = {
   pradera: { sky: "#e4ecd3", grass: "#8cc152", pad: "#d5e6a8" },
@@ -37,6 +38,7 @@ export const BIOME_LOOK = {
   polo: { sky: "#e6eef3", grass: "#e9f1f4", pad: "#ffffff" },
   jungla: { sky: "#d5e6d6", grass: "#3f9a48", pad: "#b9dca2" },
   granzoo: { sky: "#f1e7d0", grass: "#7cbf5c", pad: "#e8dcae" },
+  islas: { sky: "#d9ecec", grass: "#b9b068", pad: "#efe3b8" },
 };
 
 
@@ -102,7 +104,7 @@ function fitLength(object, length) {
   object.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(object, true);
   const size = box.getSize(new THREE.Vector3());
-  const span = Math.max(size.x, size.z);
+  const span = Math.max(size.x, size.z, size.y * 0.75);
   if (span > 0) object.scale.multiplyScalar(length / span);
   object.updateMatrixWorld(true);
   const after = new THREE.Box3().setFromObject(object, true);

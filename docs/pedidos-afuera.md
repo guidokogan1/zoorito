@@ -37,6 +37,16 @@ Mismo prompt de arriba, mismo tamaño y mismo estilo que las cuatro que ya llega
 
 Cuando lleguen: en `look-test/index.html`, agregar `card:'<nombre>'` a cada uno de los seis primeros `CHAPTERS`, igual que en los mundos 7 a 10. La postal de la granja no tiene momento de apertura (el mundo 1 arranca abierto): se puede mostrar la primera vez que se abre el mapa. Eso lo conecta Claude.
 
+### Postal del mundo 11 y su música (pedido del 23/12, noche)
+
+Mismo prompt y estilo que las otras diez. Va en `look-test/m/postales/islas.webp`.
+
+- Las islas: una isla de arena y rocas negras con un faro de rayas rojas y blancas, una tortuga gigante en primer plano, flamencos rosados en una laguna baja y dos pingüinos sobre las rocas. Mar turquesa alrededor. Fondo turquesa claro.
+
+Música para el mundo 11, si se consigue: un loop instrumental de 1 a 2 minutos, CC0 o de uso libre, con aire de isla (ukelele, steel drum o marimba, tranquilo). Va en `look-test/m/musica/tema-islas.mp3`, con el nombre del autor y el link de la fuente para los créditos. Si no aparece una buena, las islas usan `tema-principal` y no pasa nada.
+
+Cuando lleguen: agregar `card:'islas'` al último de los `CHAPTERS` en `look-test/index.html` y sumar `islas` a la lista de temas de `look-test/audio.js`. Eso lo conecta Claude.
+
 ## 2. Texturas de pelaje (ChatGPT, imágenes)
 
 Van en `look-test/m/<especie>-coat.webp`. Tienen que ser planas, sin luz ni sombra, y repetirse sin cortes.

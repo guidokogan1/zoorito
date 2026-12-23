@@ -18,6 +18,8 @@ export const palette = {
   "ground-jungla-high": "#4f9a44",
   "ground-granzoo-low": "#5a9a46",
   "ground-granzoo-high": "#7cb556",
+  "ground-islas-low": "#b59a62",
+  "ground-islas-high": "#d8c27e",
   "action-ink": "#1b1707",
   "amber-100-a26": "#ffeccc42",
   "amber-147-a99": "rgba(239,228,196,.99)",

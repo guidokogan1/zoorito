@@ -26,7 +26,7 @@ export const catIndex = (renown) => {
   return i;
 };
 
-export const TRADE = { carpincho: 2, ciervopantano: 4, reno: 6, tapir: 8, jaguar: 10 };
+export const TRADE = { carpincho: 2, ciervopantano: 4, reno: 6, tapir: 8, jaguar: 10, flamenco: 3, tortuga: 5, pinguino: 7, avestruz: 8, cocodrilo: 9, komodo: 11 };
 
 export const unlockCat = (sp) => {
   if (sp in TRADE) return Infinity;

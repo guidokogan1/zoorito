@@ -136,7 +136,21 @@ Fuentes, bancos y gente. Fama, servicios y muchas especies.
 | 49 | La gran apertura | largo | Un zoo lindo y lleno. | 20 animales felices · belleza 85 · juntá 14.000 |
 | 50 | **Jefe final: El zoo más grande** | muy largo | Todo el juego a la vez. | 10 especies felices · 30 animales felices · juntá 40.000 |
 
-Animales nuevos para estos mundos (23/12): carpincho, tapir y jaguar son procedurales; el ciervo de los pantanos y el reno usan el modelo del ciervo real, con otro color. En el modo libre no se compran: llegan sólo por canje con otros zoos, desde Zoo de barrio (carpincho), Zoo municipal (ciervo de los pantanos), Zoo regional (reno), Gran zoo (tapir) y Zoo famoso (jaguar). Aves y reptiles (garza, yacaré, pingüino, foca, tucán) quedan para cuando haya cuerpos nuevos.
+Animales nuevos para estos mundos (23/12): carpincho, tapir y jaguar son procedurales; el ciervo de los pantanos y el reno usan el modelo del ciervo real, con otro color. En el modo libre no se compran: llegan sólo por canje con otros zoos, desde Zoo de barrio (carpincho), Zoo municipal (ciervo de los pantanos), Zoo regional (reno), Gran zoo (tapir) y Zoo famoso (jaguar). Aves y reptiles llegaron después, en el mundo 11.
+
+## Mundo 11 · Las islas (51–55) · sangre fría y aves que no vuelan
+
+Islas de arena y roca con un faro. Seis especies con cuerpos nuevos: tres reptiles de patas abiertas y cola larga, y tres aves que caminan en dos patas.
+
+| # | Nivel | Duración | Por qué | Estrellas |
+|---|---|---|---|---|
+| 51 | La tortuga centenaria | corto | Presenta las islas con un animal lento y fácil. | 3 tortugas gigantes felices · gastá hasta 2.750 · juntá 5.000 |
+| 52 | Patas largas | medio | Una bandada de 6 con laguna y un corral grande para correr. | 6 flamencos y 2 avestruces felices · gastá hasta 5.200 · juntá 6.000 |
+| 53 | La colonia | medio | Pingüinos con calor: agua, rocas y sombra. | 4 pingüinos felices · todos felices 4 h · juntá 5.500 |
+| 54 | Sol y escamas | medio | Dos cazadores, cada uno en su corral y lejos de las tortugas. | cocodrilo y Komodo felices · gastá hasta 3.700 · belleza 50 |
+| 55 | **Jefe: El faro** | muy largo | Las seis especies a la vez, con calor y escapes. | las seis especies felices · todos felices 6 h · juntá 22.000 |
+
+El mínimo del avestruz sale del Gutachten alemán de ratites (1000 m² para hasta 3, más 200 por animal). Los de los reptiles, el flamenco y el pingüino son valores de juego sin norma verificada, y la ficha lo dice. En el modo libre las seis especies llegan sólo por canje.
 
 ## Auditoría jugada (22/12)
 

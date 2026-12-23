@@ -32,6 +32,12 @@ export const activities = {
   ciervopantano: ['agua', 'Eating', 'Come plantas con las patas en el agua.'],
   reno: ['pasto', 'Eating', 'Pasta con la manada.'],
   jaguar: ['agua', 'Walk', 'Se tira al agua y nada hasta la otra orilla.'],
+  cocodrilo: ['agua', 'Walk', 'Se desliza al agua y deja solo los ojos afuera.'],
+  tortuga: ['pasto', 'Eating', 'Avanza despacio por el pasto y come.'],
+  komodo: ['tierra', 'Walk', 'Recorre su corral sacando la lengua.'],
+  avestruz: ['pista', 'Gallop', 'Corre a toda velocidad por la arena.'],
+  flamenco: ['agua', 'Eating', 'Filtra comida en la laguna con la cabeza abajo.'],
+  pinguino: ['agua', 'Walk', 'Se zambulle en la pileta y nada.'],
   gorila: ['árbol', 'Low', 'Se sienta entre los árboles a mirar a la gente.'],
 };
 

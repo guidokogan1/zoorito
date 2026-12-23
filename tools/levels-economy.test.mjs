@@ -113,6 +113,20 @@ const builds = {
     ],
     deco: { fuente: 4, arbol: 10, flores: 10 },
   },
+  latortugacentenaria: { pens: [{ animals: { tortuga: 3 } }] },
+  pataslargas: { pens: [{ animals: { flamenco: 6 }, lake: true }, { animals: { avestruz: 2 } }] },
+  lacolonia: { pens: [{ animals: { pinguino: 4 }, lake: true }] },
+  solyescamas: { pens: [{ animals: { cocodrilo: 1 }, lake: true }, { animals: { komodo: 1 } }], deco: { arbol: 4, flores: 4 } },
+  elfaro: {
+    pens: [
+      { animals: { tortuga: 3 } },
+      { animals: { flamenco: 6 }, lake: true },
+      { animals: { avestruz: 2 } },
+      { animals: { pinguino: 4 }, lake: true },
+      { animals: { cocodrilo: 1 }, lake: true },
+      { animals: { komodo: 1 } },
+    ],
+  },
   elzoomasgrande: {
     lots: 1,
     pens: [

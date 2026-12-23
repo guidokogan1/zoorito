@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { SPEC, ORDER } from "./species.js";
 import { rng, makeTex, hasCoat } from "./coats.js";
+import { buildReptile, buildBird, animateReptile, animateBird } from "./bodies.js";
 import { Sculpt } from "./sculpt.js";
 export { SPEC, ORDER };
 const sides = [-1, 1];
@@ -66,6 +67,8 @@ function wool(u, a) {
   return 1 + Math.sin(Math.PI * u) ** 0.6 * (0.131 * tuft - 0.045 + 0.012 * Math.sin(2 * f - g));
 }
 export function buildAnimal(sp, seed, baby = false, detail = false) {
+  if (SPEC[sp].kind === "reptile") return buildReptile(sp, SPEC[sp], seed, baby, detail);
+  if (SPEC[sp].kind === "bird") return buildBird(sp, SPEC[sp], seed, baby, detail);
   const P = SPEC[sp],
     c = P.col,
     R = rng(seed),
@@ -733,6 +736,8 @@ export function animate(model, dt, walk = 0, eat = 0, frequency = 1) {
   const t = a.t;
   a.amp += (walk - a.amp) * (1 - Math.exp(-dt * 8));
   a.eat += (eat - a.eat) * (1 - Math.exp(-dt * 4));
+  if (a.kind === "reptile") return animateReptile(a, SPEC[a.sp], t, dt * frequency);
+  if (a.kind === "bird") return animateBird(a, SPEC[a.sp], t, dt * frequency);
   a.phase += dt * (walk > 1 ? 9 : 5.9) * frequency;
   const bob = 0.012 * a.amp * Math.sin(a.phase * 2);
   a.body.position.y = bob;

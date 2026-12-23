@@ -144,6 +144,8 @@
   --ground-jungla-high: #4f9a44;
   --ground-granzoo-low: #5a9a46;
   --ground-granzoo-high: #7cb556;
+  --ground-islas-low: #b59a62;
+  --ground-islas-high: #d8c27e;
   --action-ink: #1b1707;
   --amber-100-a26: #ffeccc42;
   --amber-147-a99: rgba(239,228,196,.99);
@@ -389,6 +391,7 @@
   --biome-polo: #8fb3c4;
   --biome-jungla: #2a5e3c;
   --biome-granzoo: #b98a3a;
+  --biome-islas: #2f8a8f;
   --path-edge: #233b2c;
   --path-sand: #efe3c2;
   --path-dash: #cdbb8f;

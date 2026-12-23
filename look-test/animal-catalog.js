@@ -31,9 +31,15 @@ tapir:{hab:'pantano',gen:'tapir',name:'Tapir',pl:'tapires',art:'un',size:3.4,wal
 ciervopantano:{hab:'pantano',file:'m/Stag.glb',name:'Ciervo de los pantanos',pl:'ciervos de los pantanos',art:'un',size:3.8,walk:1.2,run:5,price:380,area:{group:4,min:300,extra:20,src:'§23.6'},terr:{agua:.3,pasto:.4},food:3,heat:3,graze:true,prey:true,shy:true,tier:1,from:6,d:'Vive con las patas en el agua: laguna y pasto.'},
 reno:{hab:'polar',file:'m/Stag.glb',name:'Reno',pl:'renos',art:'un',size:4,walk:1.1,run:5,price:420,area:{group:4,min:400,extra:30,src:'§23.6'},terr:{pasto:.4,roca:.3},food:3,heat:1,graze:true,prey:true,tier:1,from:7,d:'Del frío y en manada: pasto y roca. Sufre el calor.'},
 jaguar:{hab:'selva',gen:'jaguar',name:'Jaguar',pl:'jaguares',art:'un',size:3.8,walk:1,run:6,price:1000,area:{group:2,min:250,extra:100,src:'§21.2'},terr:{pasto:.4,agua:.2},food:2,heat:2,predator:true,swim:true,sink:.22,tier:3,from:8,d:'Nada y acecha entre los árboles. Solo.'},
+cocodrilo:{hab:'rio',gen:'cocodrilo',name:'Cocodrilo',pl:'cocodrilos',art:'un',size:4.4,walk:.6,run:4,price:1150,area:{group:2,min:250,extra:80,src:'juego-reptil'},terr:{agua:.5,arena:.2},food:2,heat:1,predator:true,swim:true,sink:.3,tier:3,from:10,d:'Pasa el día en el agua y sale a tomar sol en la orilla.'},
+tortuga:{hab:'desierto',gen:'tortuga',name:'Tortuga gigante',pl:'tortugas gigantes',art:'una',size:2.6,walk:.35,run:3,price:700,area:{group:3,min:150,extra:40,src:'juego-reptil'},terr:{pasto:.4,arena:.2},food:3,heat:1,graze:true,tier:2,from:10,d:'Lenta y tranquila: pasto, arena y sol.'},
+komodo:{hab:'selva',gen:'komodo',name:'Dragón de Komodo',pl:'dragones de Komodo',art:'un',size:3.6,walk:.7,run:4,price:1250,area:{group:1,min:200,extra:150,src:'juego-reptil'},terr:{tierra:.4,arena:.2},food:2,heat:1,predator:true,tier:3,from:10,d:'Cazador solitario: tierra para cavar y sol.'},
+avestruz:{hab:'sabana',gen:'avestruz',name:'Avestruz',pl:'avestruces',art:'un',size:4.6,walk:1.2,run:8,price:600,area:{group:3,min:1000,extra:200,src:'Straußenvögel'},terr:{arena:.4,pasto:.3},food:3,heat:4,graze:true,prey:true,tier:2,from:10,d:'Corre más que nadie: mucho espacio y arena.'},
+flamenco:{hab:'pantano',gen:'flamenco',name:'Flamenco',pl:'flamencos',art:'un',size:3.2,walk:.9,run:3,price:450,area:{group:6,min:150,extra:10,src:'juego-ave'},terr:{agua:.5,arena:.1},food:3,heat:3,prey:true,herd:6,tier:1,from:10,d:'Vive en bandada: laguna baja y muchos compañeros.'},
+pinguino:{hab:'polar',gen:'pinguino',name:'Pingüino de Magallanes',pl:'pingüinos',art:'un',size:1.6,walk:.6,run:3,price:550,area:{group:6,min:120,extra:12,src:'juego-ave'},terr:{agua:.4,roca:.3},food:3,heat:2,swim:true,sink:.2,herd:4,tier:2,from:10,d:'En colonia: pileta, rocas y un rincón fresco.'},
 gorila:{hab:'gorila',gen:'gorila',name:'Gorila',pl:'gorilas',art:'un',size:3.2,walk:.8,run:4,price:1300,area:{group:3,min:250,extra:25,src:'§14.16',proxy:'grandes simios'},terr:{pasto:.4,tierra:.2},food:2,heat:2,shy:true,toy:true,tier:3,from:3,d:'Tranquilo y tímido: árboles y un juguete.'}};
-export const GROUP_MIN={caballo:2,burro:2,alpaca:2,ciervo:2,lobo:2,vaca:2,oveja:2,cerdo:2,cabra:2,camello:2,cebra:3,mono:2,jirafa:2,hipopotamo:2,leon:2,elefante:2,guepardo:2,osopolar:2,bisonte:2,gacela:2,nu:2,gorila:2,carpincho:3,tapir:1,ciervopantano:2,reno:3,jaguar:1};
-export const SOLO=new Set(['real','oso','tigre','panda']);
+export const GROUP_MIN={caballo:2,burro:2,alpaca:2,ciervo:2,lobo:2,vaca:2,oveja:2,cerdo:2,cabra:2,camello:2,cebra:3,mono:2,jirafa:2,hipopotamo:2,leon:2,elefante:2,guepardo:2,osopolar:2,bisonte:2,gacela:2,nu:2,gorila:2,carpincho:3,tapir:1,ciervopantano:2,reno:3,jaguar:1,cocodrilo:1,tortuga:2,komodo:1,avestruz:2,flamenco:6,pinguino:4};
+export const SOLO=new Set(['real','oso','tigre','panda','komodo']);
 export const GIANT_SHARE=.5;
 export const AREA_SOURCES={
 'Pferdehaltung':'BMEL (2009), Leitlinien zur Beurteilung von Pferdehaltungen unter Tierschutzgesichtspunkten: 150 m² de corral para 2 caballos. El extra por animal se deriva de ese valor.',
@@ -49,7 +55,10 @@ export const AREA_SOURCES={
 '§23.3':'BMEL (2014), Gutachten Säugetiere, §23.3 Camélidos: camello 300 m² para hasta 3 (+50), alpaca 300 m² para hasta 6 (+25).',
 '§23.6':'BMEL (2014), Gutachten Säugetiere, §23.6 Ciervos: medianos 200 m² para hasta 5 (+10), grandes 400 m² para hasta 5 (+20).',
 '§23.7':'BMEL (2014), Gutachten Säugetiere, §23.7 Bóvidos: bovinos 400 m² para hasta 5 (+30), ovejas y cabras salvajes 250 m² para hasta 5 (+20).',
-'§23.8':'BMEL (2014), Gutachten Säugetiere, §23.8 Jirafa: 1000 m² para hasta 4, 10% más por animal.'
+'§23.8':'BMEL (2014), Gutachten Säugetiere, §23.8 Jirafa: 1000 m² para hasta 4, 10% más por animal.',
+'Straußenvögel':'BML (1994), Gutachten über Mindestanforderungen an die Haltung von Straußen, Nandus, Emus und Kasuaren: 1000 m² para hasta 3 avestruces adultos y 200 m² por animal extra.',
+'juego-reptil':'Valor de juego, sin norma verificada: el Gutachten alemán de reptiles (1997) no se pudo leer para esta versión. Se pensó a partir de los felinos grandes y se revisará con la norma.',
+'juego-ave':'Valor de juego, sin norma verificada para flamencos ni pingüinos: se pensó para una bandada chica con pileta o laguna. Se revisará con una norma real.'
 };
 export const realMinM2=(id,count=1)=>{const a=SP[id].area;return a.min+Math.max(0,count-a.group)*a.extra;};
 export const minAreaM2=(id,count=1)=>Math.round(realMinM2(id,count)*(SP[id].area.half?GIANT_SHARE:1));
