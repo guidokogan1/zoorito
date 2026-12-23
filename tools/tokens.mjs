@@ -8,8 +8,6 @@ const SHAPES = {
   color: null,
   "font-family": null,
   "box-shadow": null,
-  filter: null,
-  offset: /^-?\d+px$/,
   width: PIXELS,
   space: PIXELS,
   radius: PIXELS,
