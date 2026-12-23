@@ -24,6 +24,19 @@ Escenas, una por imagen:
 - La selva: árboles altos, una cascada, una pasarela colgante, un jaguar sobre una rama. Fondo verde oscuro.
 - El gran zoo: un portón de hierro antiguo, un trencito, árboles en flor, jirafas al fondo. Fondo lila suave.
 
+### Postales de los mundos 1 a 6 (pedido del 23/12, tarde)
+
+Mismo prompt de arriba, mismo tamaño y mismo estilo que las cuatro que ya llegaron. Cada escena repite el ícono que ese mundo tiene en la isla del mapa, para que la postal y el mapa se reconozcan. Van en `look-test/m/postales/` con estos nombres: `granja.webp`, `zoo.webp`, `desierto.webp`, `sabana.webp`, `rio.webp`, `estrellas.webp`.
+
+- La granja: un granero rojo de techo a dos aguas, un molino de viento con aspas de madera, fardos de pasto, una vaca y un caballo junto a un corral de madera. Fondo verde manzana.
+- El zoo: la boletería de entrada con un toldo a rayas verdes y blancas, globos de colores atados a un poste, un camino de piedras y un lobo mirando desde su corral. Fondo verde menta.
+- El desierto: un oasis con una laguna chica, tres palmeras inclinadas, una carpa de tela clara y dos camellos descansando en la arena. Fondo arena clara.
+- La sabana: un baobab grande de copa plana, un jeep de safari amarillo arenoso, jirafas y cebras en el pasto seco. Fondo ocre suave.
+- El río: una casita de piedra con un molino de agua de madera sobre un arroyo, dos hipopótamos en el agua y juncos en la orilla. Fondo celeste.
+- Las estrellas: un escenario redondo con columnas blancas y techo violeta, una estrella dorada arriba, un panda sentado comiendo bambú y un ciervo con astas grandes. Fondo lila.
+
+Cuando lleguen: en `look-test/index.html`, agregar `card:'<nombre>'` a cada uno de los seis primeros `CHAPTERS`, igual que en los mundos 7 a 10. La postal de la granja no tiene momento de apertura (el mundo 1 arranca abierto): se puede mostrar la primera vez que se abre el mapa. Eso lo conecta Claude.
+
 ## 2. Texturas de pelaje (ChatGPT, imágenes)
 
 Van en `look-test/m/<especie>-coat.webp`. Tienen que ser planas, sin luz ni sombra, y repetirse sin cortes.
@@ -64,7 +77,7 @@ Sin texturas: colores por material. Exportá un GLB a look-test/m/<especie>.glb 
 
 ## Qué llegó (23/12/2026)
 
-Todo está en `look-test/m/` y nada está conectado al juego todavía.
+Todo está en `look-test/m/`. Conectado al juego: la tapa (pantalla de carga), las cuatro postales (al abrirse cada mundo), los cinco efectos y la música (ver abajo). Sin conectar: los pelajes y `carpincho.glb`.
 
 | Archivo | Qué es |
 |---|---|
@@ -78,3 +91,14 @@ Todo está en `look-test/m/` y nada está conectado al juego todavía.
 - Música, en vez de Suno (su plan gratis no permite descargas). Las dos son CC0 de OpenGameArt: uso comercial libre, sin crédito obligatorio. Son loops completos: conviene reproducirlos con Web Audio (`loop = true`), porque un `<audio loop>` puede dejar un silencio en la unión.
   - `musica/tema-principal.mp3`: "Apple Cider" (loop, 1:26), de Zane Little Music. https://opengameart.org/content/apple-cider-juiced
   - `musica/tema-alternativo.mp3`: "Bluebonnet" (loop, 1:48), de Kistol. https://opengameart.org/content/bluebonnet
+
+### Dónde suena cada cosa (conectado el 23/12)
+
+| Sonido | Cuándo |
+|---|---|
+| `moneda` | Vendés un animal, un visitante te paga un pedido, o termina un día en que entró más de lo que gastaste y todos están bien |
+| `porton` | Volvés al mapa y se abrió un nivel o un mundo nuevo |
+| `pasto` | Pintás piso de pasto (se corta a 0,7 s y no se repite más de una vez cada 0,6 s) |
+| `logro` | Ganás una estrella en un nivel, o subís de categoría en el modo libre |
+| `aplausos` | Ganás el nivel |
+| Música | `tema-principal` en el mapa y en los niveles, `tema-alternativo` en el modo libre. Arranca con el primer toque, entra y sale con fundido, se corta cuando la pestaña queda oculta, y se apaga en Ajustes con el interruptor Música (aparte de Sonido) |

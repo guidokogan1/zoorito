@@ -46,12 +46,13 @@ export function Confirm({ title, detail, label }) {
 export function Toggle({ label, checked, id }) {
   return `<div class="toggle"><span>${text(label)}</span><button class="zu-switch" id="${text(id)}" role="switch" aria-label="${text(label)}" aria-checked="${!!checked}"></button></div>`;
 }
-export function Settings({ sound, big, saved, zoos, lab = false, avatar = null }) {
+export function Settings({ sound, music, big, saved, zoos, lab = false, avatar = null }) {
   const body =
     (avatar
       ? `<div class="toggle"><span>${text(strings.avatar.row)}</span>${KitButton({ label: strings.avatar.change, media: `<img src="${text(avatar.src)}" alt="">`, role: "surface", size: "m", id: "avatarB", className: "zk-avatar-pick" })}</div>`
       : "") +
     Toggle({ label: "Sonido", checked: sound, id: "tSnd" }) +
+    Toggle({ label: "Música", checked: music, id: "tMus" }) +
     Toggle({ label: "Texto grande", checked: big, id: "tBig" }) +
     (zoos
       ? '<div class="toggle"><span>Mi zoo</span><button class="link" id="manageZoos">Ver partidas</button></div>'
@@ -59,7 +60,7 @@ export function Settings({ sound, big, saved, zoos, lab = false, avatar = null }
         ? '<div class="toggle"><span>Mi zoo</span><button class="link warn" data-new="1">Empezar de cero</button></div>'
         : "") +
     (lab ? '<div class="toggle"><span>Desarrollo</span><button class="link" id="openLab">Laboratorio</button></div>' : "") +
-    '<details class="zu-credits"><summary><span>Créditos</span>' + svgI("caret", 18) + '</summary><ul><li>Animales: «Ultimate Animated Animals» de Quaternius (CC0).</li><li>Íconos: game-icons.net, de Lorc, Delapouite y otros (CC BY 3.0).</li><li>Letras: Lilita One y Nunito (SIL OFL).</li></ul></details>';
+    '<details class="zu-credits"><summary><span>Créditos</span>' + svgI("caret", 18) + '</summary><ul><li>Animales: «Ultimate Animated Animals» de Quaternius (CC0).</li><li>Íconos: game-icons.net, de Lorc, Delapouite y otros (CC BY 3.0).</li><li>Letras: Lilita One y Nunito (SIL OFL).</li><li>Música: «Apple Cider» de Zane Little Music y «Bluebonnet» de Kistol, en OpenGameArt (CC0).</li></ul></details>';
   return Dialog({ title: "Ajustes", size: "s", body });
 }
 export function Stepper({ value }) {
