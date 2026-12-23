@@ -1,7 +1,7 @@
 import { strings } from "./strings.js";
 // Presupuesto inclusivo. El texto puede cambiar sin alterar la condición de victoria.
 function budgetGoal(budget) {
-  return { budget, t: "Gastá hasta $" + budget.toLocaleString("es-AR"), ok: (state) => state.spent <= budget };
+  return { budget, t: "Gastá hasta $" + budget.toLocaleString("es-AR"), ok: (state) => state.spent <= budget * (1 + 0.1 * (state.ease || 0)) };
 }
 
 const cell = (c, r) => c + "," + r;
@@ -28,12 +28,14 @@ function care(S, c0, r0, w, h, items) {
 
 const sided = (left, right, share) => (c, r, w) => (c < Math.round(w * share) ? left : right);
 
+const easeShare = (S) => 1 - 0.15 * (S.ease || 0);
+
 function earnGoal(amount, game) {
   const total = amount.toLocaleString("es-AR");
   return {
     t: "Juntá $" + total + " ganados con el zoo, sin contar la plata del inicio",
-    ok: (S) => S.earned >= amount,
-    prog: (S) => game.fmt(Math.min(amount, S.earned)) + "/" + total,
+    ok: (S) => S.earned >= amount * easeShare(S),
+    prog: (S) => game.fmt(Math.min(amount, Math.round(S.earned / easeShare(S)))) + "/" + total,
   };
 }
 
@@ -64,7 +66,7 @@ function beautyGoal(n, game) {
 }
 
 function holdGoal(hours, min, game) {
-  const span = hours * 15;
+  const spanOf = (S) => hours * 15 * (1 - 0.25 * (S.ease || 0));
   const key = "h" + hours;
   const since = (S) => (S.hold && S.hold[key] != null ? S.gt - S.hold[key] : 0);
   return {
@@ -76,7 +78,7 @@ function holdGoal(hours, min, game) {
         return false;
       }
       if (S.hold[key] == null) S.hold[key] = S.gt;
-      return since(S) >= span;
+      return since(S) >= spanOf(S);
     },
     prog: (S) => Math.min(hours, Math.floor(since(S) / 15)) + "/" + hours + " h",
   };

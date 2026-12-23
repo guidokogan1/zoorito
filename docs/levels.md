@@ -166,3 +166,15 @@ En modo libre están todos, con el nivel de fama de cada uno. Los niveles 1 a 10
 - La nariz ya no es un tubo con dos puntos: el hocico es más fino, las fosas son ranuras inclinadas y la gacela tiene la nariz oscura.
 - El ñu tiene los ojos a los costados (antes caían arriba de la cabeza) y cuernos propios, que salen hacia los lados y suben.
 - La cebra usa el mismo modelo con el pelaje limpio, sin escalones de píxel.
+
+## Ayuda silenciosa (23/12)
+
+El juego cuenta cuántas veces reiniciaste un nivel sin ganarlo (sólo cuenta si ya habías gastado algo). Nunca lo dice.
+
+| Intentos | Ayuda | Plata al arrancar | Presupuesto | Meta de recaudación | Horas felices seguidas | Eventos |
+|---|---|---|---|---|---|---|
+| 1–2 | ninguna | igual | igual | igual | igual | igual |
+| 3–4 | paso 1 | +15% | +10% | −15% | −25% | 40% más espaciados |
+| 5 o más | paso 2 | +30% | +20% | −30% | −50% | 80% más espaciados |
+
+Los textos de las metas no cambian: el jugador ve "Gastá hasta $X" y "Juntá $Y", y la barra de progreso se llena antes. El contador vive en `prog.tries` y se borra con los cambios de versión de niveles. Se prueba en `tools/levels-ease.test.mjs`.
