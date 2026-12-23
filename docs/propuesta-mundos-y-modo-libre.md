@@ -47,6 +47,17 @@ Granjita → Granja escuela → Zoo de barrio → Zoo del pueblo → Zoo municip
 - Al subir de categoría hay una ceremonia corta: la medalla sube girando, un destello y los animales nuevos.
 
 ### 2. Cambiar de animales (lo que pidió Guido)
+
+**Hecho el 23/12:**
+- **Crías.** Nacen sólo en grupos felices, de dos o más animales, en un corral cómodo y con espacio de sobra. Hay hasta dos crías por corral y crecen a los tres días.
+- **Otros zoos** (Zoo → Otros zoos). Desde Granja escuela llegan propuestas cada día:
+  - venderles animales que te sobran, por plata y algo de fama;
+  - cambiarlos por dos de una especie que no tenés, a veces una que todavía no podrías comprar.
+  - Los animales que llegan aparecen primeros en el catálogo, gratis y marcados "de regalo".
+- **Pedidos.** "Una escuela viene a ver jirafas": si las tenés contentas en dos días, sumás fama y plata. Si no, se van y queda el aviso.
+- Cada día nuevo aparece un aviso con lo que pasó.
+
+Pendiente de esta sección: las especies estrella por temporada.
 - **Atractivo y novedad.** Cada especie da fama por hora según su atractivo (una gallina poco, un jaguar mucho). La novedad se gasta: si hace mucho que tenés los mismos animales, la gente se aburre y la fama que dan baja de a poco. Traer una especie nueva la renueva.
 - **Las crías llenan el corral.** Los animales contentos tienen crías. Un corral que se llena pierde comodidad, así que hay que agrandar o mandar animales a otro zoo.
 - **Intercambio con otros zoos.** Una vez por día llegan dos o tres ofertas: "El zoo del lago te da un puma por tres cabras". Con eso cambiar de animales es una decisión, no un trámite. Vender un animal feliz da fama por buen trato; uno triste te la quita.

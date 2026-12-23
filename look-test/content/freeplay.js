@@ -96,7 +96,7 @@ export function tickRenown(S, ctx, gdt) {
 export function birthsFor(S, SP, groups, rand) {
   const born = [];
   for (const g of groups) {
-    if (g.mood !== "feliz" || g.cnt < 2 || (g.score || 0) < 8 || !g.e) continue;
+    if (g.mood !== "feliz" || g.cnt < 2 || (g.sc || 0) > 0.5 || !g.e) continue;
     const babies = S.anims.filter((a) => a.enc === g.e.id && a.sp === g.k && a.baby).length;
     if (babies >= 2 || rand() > 0.3) continue;
     born.push({ sp: g.k, enc: g.e.id });
@@ -124,7 +124,8 @@ export function offersFor(S, SP, rand) {
   }
   if (mine.length && wanted.length) {
     const give = pick(mine, rand);
-    const get = pick(wanted, rand);
+    const ahead = wanted.filter((sp) => !unlocked(sp, cat));
+    const get = pick(ahead.length && rand() < 0.7 ? ahead : wanted, rand);
     const n = Math.min(counts[give] - 1, Math.max(2, Math.round(SP[get].price / SP[give].price)));
     out.push({ kind: "swap", give, n, get, getN: 2, zoo: pick(ZOOS, rand) });
   }
@@ -139,7 +140,7 @@ export function requestFor(S, SP, rand) {
   if (!options.length) return null;
   const sp = pick(options, rand);
   const who = pick(["Una escuela", "Un grupo de turistas", "Una familia grande", "Un club de fotos"], rand);
-  return { sp, who, until: (S.gt || 0) + DAY * 2, renown: 20 + cat * 12, money: Math.round(SP[sp].price * 0.8 / 10) * 10 };
+  return { id: "r" + (S.gt | 0), sp, who, until: (S.gt || 0) + DAY * 2, renown: 20 + cat * 12, money: Math.round(SP[sp].price * 0.8 / 10) * 10 };
 }
 
 export const TRAITS = {

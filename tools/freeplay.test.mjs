@@ -64,10 +64,10 @@ test("la fama no baja de la categoría alcanzada", () => {
 test("crías sólo en grupos felices y cómodos, hasta dos por corral", () => {
   const S = { anims: [{ sp: "vaca", enc: 1, baby: true }, { sp: "vaca", enc: 1, baby: true }] };
   const groups = [
-    { k: "vaca", cnt: 4, mood: "feliz", score: 9, e: { id: 1 } },
-    { k: "oveja", cnt: 3, mood: "feliz", score: 9, e: { id: 2 } },
-    { k: "cerdo", cnt: 3, mood: "regular", score: 9, e: { id: 3 } },
-    { k: "cabra", cnt: 3, mood: "feliz", score: 5, e: { id: 4 } },
+    { k: "vaca", cnt: 4, mood: "feliz", sc: 0, e: { id: 1 } },
+    { k: "oveja", cnt: 3, mood: "feliz", sc: 0, e: { id: 2 } },
+    { k: "cerdo", cnt: 3, mood: "regular", sc: 0, e: { id: 3 } },
+    { k: "cabra", cnt: 3, mood: "feliz", sc: 2, e: { id: 4 } },
   ];
   assert.deepEqual(FP.birthsFor(S, SP, groups, () => 0), [{ sp: "oveja", enc: 2 }]);
 });
