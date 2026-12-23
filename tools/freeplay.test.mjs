@@ -1,0 +1,92 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import * as FP from "../look-test/content/freeplay.js";
+import { SP } from "../look-test/animal-catalog.js";
+
+function play(style, days) {
+  const S = { gt: 0, renown: 0, anims: [] };
+  let sps = ["vaca", "oveja", "cabra"];
+  for (let gt = 0; gt < FP.DAY * days; gt += 5) {
+    S.gt = gt;
+    const cat = FP.catIndex(S.renown);
+    if (gt % FP.DAY === 0 && gt > 0 && style !== "quieto") {
+      const pool = Object.keys(SP).filter((k) => SP[k].price && FP.unlocked(k, cat) && !sps.includes(k)).sort((a, b) => SP[b].price - SP[a].price);
+      const cap = 3 + Math.floor(cat / 2);
+      if (pool.length) {
+        if (sps.length >= cap) {
+          sps.sort((a, b) => FP.novelty(S, b) - FP.novelty(S, a));
+          sps.pop();
+        }
+        sps.push(pool[0]);
+      }
+    }
+    FP.updateNovelty(S, new Set(sps));
+    FP.tickRenown(S, { SP, groups: sps.map((k) => ({ k, cnt: 3, mood: "feliz" })), sat: Math.min(90, 62 + cat * 3) }, 5);
+  }
+  return FP.catIndex(S.renown);
+}
+
+test("doce categorías en orden y cada animal llega en una sola", () => {
+  assert.equal(FP.CATS.length, 12);
+  FP.CATS.forEach((c, i) => i && assert.ok(c.at > FP.CATS[i - 1].at));
+  const all = FP.CATS.flatMap((c) => c.sp);
+  assert.equal(new Set(all).size, all.length);
+  Object.keys(SP).filter((k) => SP[k].price).forEach((k) => assert.ok(all.includes(k), k));
+  FP.CATS.slice(1).forEach((c) => assert.ok(c.sp.length <= 2));
+});
+
+test("la fama es larga: nadie llega arriba en un mes y quien no cambia sus animales se traba", () => {
+  assert.ok(play("rota", 30) <= 4);
+  assert.ok(play("rota", 120) >= 7);
+  assert.ok(play("rota", 120) < FP.TOP);
+  assert.ok(play("quieto", 60) <= 3);
+  assert.ok(play("quieto", 120) <= play("rota", 120) - 3);
+});
+
+test("la novedad se gasta y vuelve si la especie se va un tiempo", () => {
+  const S = { gt: 0 };
+  FP.updateNovelty(S, new Set(["vaca"]));
+  assert.equal(FP.novelty(S, "vaca"), 1);
+  S.gt = FP.DAY * 6;
+  assert.ok(FP.novelty(S, "vaca") < 0.4);
+  FP.updateNovelty(S, new Set());
+  S.gt = FP.DAY * 9;
+  FP.updateNovelty(S, new Set(["vaca"]));
+  assert.ok(FP.novelty(S, "vaca") > 0.7);
+});
+
+test("la fama no baja de la categoría alcanzada", () => {
+  const S = { gt: 0, renown: FP.CATS[3].at + 5, anims: [] };
+  FP.tickRenown(S, { SP, groups: [], sat: 10 }, FP.DAY);
+  assert.equal(S.renown, FP.CATS[3].at);
+});
+
+test("crías sólo en grupos felices y cómodos, hasta dos por corral", () => {
+  const S = { anims: [{ sp: "vaca", enc: 1, baby: true }, { sp: "vaca", enc: 1, baby: true }] };
+  const groups = [
+    { k: "vaca", cnt: 4, mood: "feliz", score: 9, e: { id: 1 } },
+    { k: "oveja", cnt: 3, mood: "feliz", score: 9, e: { id: 2 } },
+    { k: "cerdo", cnt: 3, mood: "regular", score: 9, e: { id: 3 } },
+    { k: "cabra", cnt: 3, mood: "feliz", score: 5, e: { id: 4 } },
+  ];
+  assert.deepEqual(FP.birthsFor(S, SP, groups, () => 0), [{ sp: "oveja", enc: 2 }]);
+});
+
+test("ofertas: vender y cambiar por una especie que no tenés", () => {
+  const S = { gt: 100, renown: FP.CATS[2].at, anims: Array.from({ length: 4 }, () => ({ sp: "oveja" })) };
+  const offers = FP.offersFor(S, SP, () => 0.1);
+  assert.equal(offers.length, 2);
+  assert.equal(offers[0].kind, "sell");
+  assert.ok(offers[0].n < 4 && offers[0].money > 0);
+  assert.equal(offers[1].kind, "swap");
+  assert.notEqual(offers[1].get, "oveja");
+  assert.ok(FP.unlockCat(offers[1].get) <= 3);
+  assert.deepEqual(FP.offersFor({ ...S, renown: 0 }, SP, () => 0.1), []);
+});
+
+test("candidatos: tres con virtudes distintas; el aprendiz mejora con los días", () => {
+  const list = FP.candidatesFor("keeper", Math.random);
+  assert.equal(new Set(list.map((c) => c.trait)).size, 3);
+  const m = { trait: "novato", since: 0 };
+  assert.ok(FP.crewSpeed(m, 0) < FP.crewSpeed(m, FP.DAY * 4));
+});

@@ -182,6 +182,19 @@ export const strings = {
       (spread ? "Se contagió " : "Se enfermó ") + art + " " + name + "." + (vet ? " El veterinario va en camino." : " Contratá un veterinario en Equipo: si no, contagia al resto."),
     tag: "Está enfermo",
   },
+  free: {
+    catUpTitle: "Subió la fama del zoo",
+    catUp: (name, species) => "Ahora sos " + name.toLowerCase() + "." + (species.length ? " Ya podés traer " + (species.length > 1 ? species.slice(0, -1).join(", ") + " y " + species[species.length - 1] : species[0]) + "." : ""),
+    menu: "Fama del zoo",
+    menuHint: (name, left, next) => (next ? name + " · faltan " + left + " para " + next.toLowerCase() : name + " · lo más alto"),
+    ladderTitle: "Fama del zoo",
+    ladderLead: "La fama sube cuando la gente ve animales contentos y está conforme con el zoo. Los animales nuevos atraen más; los que están hace mucho, menos.",
+    expect: (pct) => "La gente espera estar " + pct + "% conforme. Si queda por debajo, la fama baja.",
+    unlocks: (bits) => bits.join(" · "),
+    staffUp: "+1 empleado por puesto",
+    tired: "Ya los vieron mucho",
+    fresh: "Novedad",
+  },
   day: {
     title: (day) => "Terminó el día " + day,
     detail: (earned, spent, sad, ahead) =>

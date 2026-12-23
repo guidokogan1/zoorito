@@ -27,10 +27,24 @@ Jefes en el 35, 40, 45 y 50, con un portón de estrellas antes de cada uno, igua
 
 ## Modo libre: que la fama mande
 
-### 1. La fama como escalera
-Ocho categorías visibles, cada una con lo que desbloquea:
-Granjita → Zoo de barrio → Zoo municipal → Parque de fauna → Zoo regional → Reserva → Zoo nacional → Zoo de renombre mundial.
-Cada salto desbloquea especies, versiones mejores de los servicios, más terreno, un tipo de empleado y un ícono para el zoo. Arriba siempre se ve "Para Zoo regional te faltan 340 de fama · Desbloquea: jaguar, restaurante, guías".
+### 1. La fama como escalera (hecho el 23/12)
+Doce categorías, y llegar arriba es lo máximo del juego. Guido, 23/12: *"que sea difícil, largo, que vayas teniendo de a un animal o de a dos animales nuevos, que estés un poco trabado en algún nivel"*.
+
+Granjita → Granja escuela → Zoo de barrio → Zoo del pueblo → Zoo municipal → Parque de fauna → Zoo regional → Reserva → Gran zoo → Zoo nacional → Zoo famoso → Zoo de renombre mundial.
+
+- La Granjita arranca con seis animales de granja. Cada categoría suma una o dos especies; el elefante llega sólo con la última.
+- Una de cada dos categorías suma un empleado por puesto.
+- Cuánto tarda (un día de juego son unos 6 minutos), según la simulación de `tools/freeplay.test.mjs`:
+  - **Quien rota animales**: categoría 3 a los 19 días, 6 a los 90, 8 a los 143. Arriba, unos 200 días, más de 20 horas de juego.
+  - **Quien nunca cambia de animales**: tarda 42 días en la categoría 3 y a los 145 días todavía está en la 5.
+- La fama no baja de la categoría ya alcanzada. Sí deja de subir cuando la gente está menos conforme de lo que espera, y lo que espera sube con cada categoría (de 45% a 88%).
+- Pantalla "Fama del zoo" (Zoo → Fama), con este diseño:
+  - las medallas en carrusel;
+  - la barra hasta la próxima categoría;
+  - cuatro datos de cómo sumar, con el más urgente resaltado;
+  - lo que viene a ver la gente, con su novedad;
+  - la escalera con los animales de cada categoría, en arcilla mientras no llegaste.
+- Al subir de categoría hay una ceremonia corta: la medalla sube girando, un destello y los animales nuevos.
 
 ### 2. Cambiar de animales (lo que pidió Guido)
 - **Atractivo y novedad.** Cada especie da fama por hora según su atractivo (una gallina poco, un jaguar mucho). La novedad se gasta: si hace mucho que tenés los mismos animales, la gente se aburre y la fama que dan baja de a poco. Traer una especie nueva la renueva.
