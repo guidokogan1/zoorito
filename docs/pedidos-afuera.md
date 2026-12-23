@@ -61,3 +61,20 @@ Blender abre una ventana en la computadora. Desde la nube no se maneja, así que
 Con Blender, modelá un [ANIMAL] low-poly estilizado y cozy (menos de 3.000 triángulos), en pose parado, de 1 metro de alto, mirando a +X.
 Sin texturas: colores por material. Exportá un GLB a look-test/m/<especie>.glb y validalo con glTF-Validator.
 ```
+
+## Qué llegó (23/12/2026)
+
+Todo está en `look-test/m/` y nada está conectado al juego todavía.
+
+| Archivo | Qué es |
+|---|---|
+| `postales/pantano.webp`, `polo.webp`, `selva.webp`, `gran-zoo.webp` | Postales de 1024x1024 |
+| `portada.webp` | Tapa de 1920x1080, sin texto, tercio de arriba libre |
+| `jaguar-coat.webp`, `cebra-coat.webp`, `tapir-coat.webp` | Pelajes que se repiten. En el jaguar las manchas cambian de tamaño al repetir en vertical |
+| `carpincho.glb` | 2.918 triángulos, 1 m de alto, mira a +X, un material por color, sin esqueleto ni animaciones. Se genera con `tools/blender/carpincho.py` |
+| `sfx/moneda.mp3`, `porton.mp3`, `pasto.mp3`, `logro.mp3`, `aplausos.mp3` | Efectos recortados y nivelados. Falta que alguien los escuche |
+
+- `cebra-coat.webp` no reemplaza a `zebra-coat.webp`: esa está hecha para las UV del modelo de la cebra.
+- Música, en vez de Suno (su plan gratis no permite descargas). Las dos son CC0 de OpenGameArt: uso comercial libre, sin crédito obligatorio. Son loops completos: conviene reproducirlos con Web Audio (`loop = true`), porque un `<audio loop>` puede dejar un silencio en la unión.
+  - `musica/tema-principal.mp3`: "Apple Cider" (loop, 1:26), de Zane Little Music. https://opengameart.org/content/apple-cider-juiced
+  - `musica/tema-alternativo.mp3`: "Bluebonnet" (loop, 1:48), de Kistol. https://opengameart.org/content/bluebonnet
