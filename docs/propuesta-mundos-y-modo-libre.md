@@ -84,6 +84,15 @@ Cada servicio tiene tres versiones que cambian capacidad, precio, belleza, satis
 Servicios nuevos: tienda de regalos (vende peluches del animal estrella), primeros auxilios (evita quejas en olas de calor), mirador (belleza y fama), trencito (los visitantes recorren más y gastan más) y show de comida a hora fija (pico de visitantes).
 
 ### 4. Contratar gente
+
+**Hecho el 23/12 (en el modo libre):** al contratar se elige entre tres candidatos, que cambian cada día.
+- Veloz: 35% más rápido y cobra un poco más.
+- Paciente: con su trato los animales se enferman la mitad de seguido.
+- Con experiencia: 60% más rápido y cobra casi el doble.
+- Aprendiz: cobra 60%, arranca lento y mejora cada día.
+- Responsable: ritmo y sueldo normales.
+
+Cada persona tiene nombre, ritmo y sueldo propios, y se la puede despedir. Las partidas viejas pasan sus empleados como "Responsable".
 - Al contratar aparecen tres candidatos con nombre, sueldo y una virtud o un defecto: rápido, cariñoso con los animales, caro pero experto, principiante que aprende.
 - Los empleados suben de nivel con los días y tienen ánimo: si trabajan de más, rinden menos.
 - Puestos nuevos: guía (más fama por visitante), seguridad (menos fugas) y especialista (cuidador de felinos o de animales de agua).

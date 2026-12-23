@@ -107,3 +107,15 @@ test("servicios: el de más nivel atiende a más gente, rinde más y cuesta más
   assert.equal(FP.serviceIncome(small, 0), 0);
   assert.deepEqual(FP.serviceLoad(big, 10).comida.joys, ["Comimos riquísimo en el restaurante"]);
 });
+
+test("candidatos: tres distintos, el aprendiz mejora con los días y el experto cobra más", () => {
+  let n = 0;
+  const rand = () => ((n += 0.37) % 1);
+  const c = FP.candidatesFor("keeper", rand);
+  assert.equal(c.length, 3);
+  assert.equal(new Set(c.map((x) => x.trait)).size, 3);
+  const novato = { trait: "novato", since: 0 };
+  assert.ok(FP.crewSpeed(novato, FP.DAY * 6) > FP.crewSpeed(novato, 0));
+  assert.ok(FP.crewSpeed(novato, FP.DAY * 60) <= 1.2);
+  assert.ok(FP.crewPay({ trait: "experto" }) > FP.crewPay({ trait: "normal" }));
+});
