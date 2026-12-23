@@ -234,6 +234,17 @@ export const strings = {
     offers: (n) => n + (n > 1 ? " propuestas" : " propuesta") + " de otros zoos",
     request: (who) => who + " quiere venir",
   },
+  postcard: {
+    kicker: (n) => "Mundo " + n + " abierto",
+    go: "Ver el mundo",
+    alt: (name) => "Postal de " + name.toLowerCase(),
+    lines: {
+      pantano: "Agua por todos lados: acá hay animales que nadan y otros que no quieren mojarse.",
+      polo: "Nieve, pinos y animales que sufren el calor.",
+      jungla: "Calor siempre, árboles altos y animales que se escapan.",
+      granzoo: "El zoo más grande: un animal de cada mundo, mucha gente y todo a la vez.",
+    },
+  },
   day: {
     title: (day) => "Terminó el día " + day,
     detail: (earned, spent, sad, ahead) =>

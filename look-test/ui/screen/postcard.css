@@ -1,0 +1,51 @@
+#load {
+  background: var(--bgs) url("../../m/portada.webp") center bottom / cover no-repeat;
+  z-index: var(--layer-fly);
+  place-content: start center;
+  padding-top: var(--space-7);
+  gap: var(--space-2);
+}
+
+#load .logo {
+  font: var(--font-title-xl);
+  color: var(--toy-ink);
+}
+
+#load > div:last-child {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--r-pill);
+  background: var(--toy-cream);
+  color: var(--toy-ink);
+}
+
+.zu-postcard {
+  margin: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.zu-postcard img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--r-card);
+  display: block;
+}
+
+.zu-postcard figcaption {
+  text-align: center;
+  color: var(--tx2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zu-postcard img {
+    animation: zu-postcard-in var(--motion-slow) var(--ease-out) both;
+  }
+}
+
+@keyframes zu-postcard-in {
+  from {
+    transform: rotate(-4deg) scale(0.92);
+    opacity: 0;
+  }
+}
