@@ -40,6 +40,7 @@ export function createAudio({ context, soundOn, musicOn }) {
     const buffer = await load(sample.file);
     if (!buffer) return;
     const ac = context();
+    if (ac.state !== "running") await ac.resume().catch(() => {});
     const source = ac.createBufferSource();
     const gain = ac.createGain();
     source.buffer = buffer;
