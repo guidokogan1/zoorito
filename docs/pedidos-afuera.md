@@ -19,10 +19,10 @@ Formas simples y redondeadas, como juguetes de madera pintados. Fondo que se fun
 ```
 
 Escenas, una por imagen:
-- Esteros del Iberá: laguna con camalotes, un muelle de palafitos, carpinchos en la orilla, una lancha chica. Fondo verde agua.
-- Patagonia: estepa con coirones, un faro rojo y blanco, un glaciar celeste al fondo, guanacos. Fondo celeste claro.
-- Misiones y las Yungas: selva espesa, un salto de agua, una pasarela de madera, un yaguareté sobre una rama. Fondo verde oscuro.
-- Buenos Aires: el portón de hierro de un zoo viejo, un trencito, jacarandás en flor, un templete. Fondo lila suave.
+- El pantano: laguna con plantas flotantes, una casita de madera sobre el agua, carpinchos en la orilla. Fondo verde agua.
+- El polo: hielo y nieve, un iglú, un faro rojo y blanco, osos polares. Fondo celeste claro.
+- La selva: árboles altos, una cascada, una pasarela colgante, un jaguar sobre una rama. Fondo verde oscuro.
+- El gran zoo: un portón de hierro antiguo, un trencito, árboles en flor, jirafas al fondo. Fondo lila suave.
 
 ## 2. Texturas de pelaje (ChatGPT, imágenes)
 
@@ -33,15 +33,15 @@ Textura plana y cuadrada de 1024x1024 de pelaje de [ANIMAL], vista de arriba, si
 Estilo pintado a mano, simple, para un juego 3D cozy. Solo el patrón y el color del pelaje: [PATRÓN].
 ```
 
-- Yaguareté: fondo dorado anaranjado, rosetas negras abiertas con un punto adentro, más chicas hacia las patas.
+- Jaguar: fondo dorado anaranjado, rosetas negras abiertas con un punto adentro, más chicas hacia las patas.
 - Cebra: rayas negras y blancas limpias y parejas, sin manchas (reemplaza la textura actual, que trae manchas en la frente).
 - Tapir: gris marrón liso con apenas variación.
 
 ## 3. Arte de tapa y logo (ChatGPT, imágenes)
 
 ```
-Arte de portada horizontal 1920x1080 para "Zoorito", un juego cozy de armar un zoológico en la Argentina.
-Diorama isométrico de una isla con corrales, un carpincho, un guanaco y una jirafa, un trencito y visitantes chiquitos.
+Arte de portada horizontal 1920x1080 para "Zoorito", un juego cozy de armar un zoológico.
+Diorama isométrico de una isla con corrales, un elefante, una cebra y una jirafa, un trencito y visitantes chiquitos.
 Paleta cálida y suave, luz de atardecer. Dejá el tercio de arriba despejado para el título. Sin texto.
 ```
 
@@ -50,9 +50,9 @@ Paleta cálida y suave, luz de atardecer. Dejá el tercio de arriba despejado pa
 ChatGPT no hace audio. Para música, en Suno:
 ```
 Instrumental cozy de 2 minutos para un juego de zoológico, en loop.
-Guitarra criolla suave, marimba y una flauta. Tempo tranquilo, alegre sin ser infantil, con aire de chamamé lento.
+Guitarra acústica suave, marimba y una flauta. Tempo tranquilo, alegre sin ser infantil.
 ```
-Efectos cortos (ElevenLabs Sound Effects), uno por archivo, en `look-test/m/sfx/`: moneda al cobrar, portón que se abre, carpincho que come pasto, campanita de logro, visitantes que aplauden de lejos.
+Efectos cortos (ElevenLabs Sound Effects), uno por archivo, en `look-test/m/sfx/`: moneda al cobrar, portón que se abre, animal que come pasto, campanita de logro, visitantes que aplauden de lejos.
 
 ## 5. Modelos 3D (Codex o una sesión en la Mac, opcional)
 
