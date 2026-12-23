@@ -119,6 +119,14 @@
   --ground-rio-high: #73b860;
   --ground-selva-low: #3f8a3c;
   --ground-selva-high: #5fa64a;
+  --ground-pantano-low: #5d8a4a;
+  --ground-pantano-high: #7fa060;
+  --ground-polo-low: #cfdde3;
+  --ground-polo-high: #eef4f6;
+  --ground-jungla-low: #2f7a3a;
+  --ground-jungla-high: #4f9a44;
+  --ground-granzoo-low: #5a9a46;
+  --ground-granzoo-high: #7cb556;
   --action-ink: #1b1707;
   --amber-100-a26: #ffeccc42;
   --amber-147-a99: rgba(239,228,196,.99);
@@ -360,6 +368,10 @@
   --biome-sabana: #b6a24c;
   --biome-rio: #3f8fa0;
   --biome-selva: #2f6b57;
+  --biome-pantano: #55806a;
+  --biome-polo: #8fb3c4;
+  --biome-jungla: #2a5e3c;
+  --biome-granzoo: #b98a3a;
   --path-edge: #233b2c;
   --path-sand: #efe3c2;
   --path-dash: #cdbb8f;

@@ -23,6 +23,8 @@ Lo que sí se toma: cada mundo es una zona del zoo con sus construcciones, un í
 
 Las especies sin "después" salen con los cuerpos que ya tenemos; las aves y reptiles necesitan cuerpos nuevos.
 
+**Hecho el 23/12:** los cuatro mundos y los 20 niveles están en el juego; el detalle está en `docs/levels.md`. Faltan los íconos de cada mundo en el mapa (muelle, iglú, pasarela, trencito) y las aves y reptiles.
+
 Jefes en el 35, 40, 45 y 50, con un portón de estrellas antes de cada uno, igual que en el 1–30. La dificultad sube con presupuestos más ajustados, más metas a la vez, horas felices más largas y eventos más seguidos. La ayuda silenciosa ya cubre a quien se traba.
 
 ## Modo libre: que la fama mande

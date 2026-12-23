@@ -53,6 +53,82 @@ const builds = {
     ],
     deco: { puesto: 1, bebidas: 1 },
   },
+  loscarpinchos: { pens: [{ animals: { carpincho: 4 }, lake: true }], deco: { arbol: 2, flores: 2 } },
+  patasenelagua: { pens: [{ animals: { ciervopantano: 3 }, lake: true }] },
+  eltapir: { pens: [{ animals: { tapir: 1 }, lake: true, trees: 2, comfy: true }] },
+  losquenosemojan: { pens: [{ animals: { cabra: 4 } }] },
+  elgranestero: {
+    pens: [
+      { animals: { carpincho: 4 }, lake: true },
+      { animals: { ciervopantano: 3 }, lake: true },
+      { animals: { tapir: 1 }, lake: true, trees: 2 },
+      { animals: { hipopotamo: 2 }, lake: true },
+    ],
+  },
+  losrenos: { pens: [{ animals: { reno: 4 } }] },
+  lamanadaylobos: { pens: [{ animals: { lobo: 2 } }] },
+  elosopolar: { pens: [{ animals: { osopolar: 1 }, lake: true, comfy: true }] },
+  oladecalor: { pens: [] },
+  laexpedicion: {
+    pens: [
+      { animals: { osopolar: 1 }, lake: true },
+      { animals: { reno: 4 } },
+      { animals: { lobo: 2 } },
+      { animals: { bisonte: 3 } },
+      { animals: { cabra: 5 } },
+    ],
+  },
+  eljaguar: { pens: [{ animals: { jaguar: 1 }, lake: true }] },
+  losgorilas: { pens: [{ animals: { gorila: 3 }, trees: 2 }] },
+  escapistas: { pens: [{ animals: { mono: 5 } }] },
+  lasombradelaselva: { pens: [{ animals: { tigre: 1 }, lake: true }, { animals: { tapir: 1 }, lake: true }] },
+  corazondelaselva: {
+    pens: [
+      { animals: { jaguar: 1 }, lake: true },
+      { animals: { tigre: 1 }, lake: true },
+      { animals: { gorila: 3 }, trees: 2 },
+      { animals: { tapir: 1 }, lake: true },
+      { animals: { mono: 4 } },
+    ],
+  },
+  todoslosmundos: {
+    pens: [
+      { animals: { cabra: 3 } },
+      { animals: { cerdo: 2 } },
+      { animals: { oveja: 2 } },
+      { animals: { carpincho: 3 }, lake: true },
+      { animals: { zorro: 2 } },
+      { animals: { burro: 2 } },
+    ],
+  },
+  laentradacara: { deco: { puesto: 1, bebidas: 1, banos: 1 } },
+  findesemanalargo: { deco: { puesto: 2, bebidas: 2, banos: 1 } },
+  lagranapertura: {
+    pens: [
+      { animals: { cabra: 5 } },
+      { animals: { cerdo: 4 } },
+      { animals: { oveja: 4 } },
+      { animals: { carpincho: 4 }, lake: true },
+      { animals: { burro: 3 } },
+    ],
+    deco: { fuente: 4, arbol: 10, flores: 10 },
+  },
+  elzoomasgrande: {
+    lots: 1,
+    pens: [
+      { animals: { cabra: 4 } },
+      { animals: { cerdo: 3 } },
+      { animals: { oveja: 3 } },
+      { animals: { carpincho: 4 }, lake: true },
+      { animals: { burro: 3 } },
+      { animals: { vaca: 2 } },
+      { animals: { zorro: 2 } },
+      { animals: { reno: 3 } },
+      { animals: { cebra: 3 } },
+      { animals: { gacela: 3 } },
+    ],
+    deco: { puesto: 1, bebidas: 1, banos: 1 },
+  },
 };
 
 function initial(level) {
@@ -142,6 +218,7 @@ function costOf(level, build) {
 
 test("cada nivel tiene una forma de ganar que la plata inicial paga", () => {
   levels.forEach((level) => {
+    if (process.env.COSTS) { const r = costOf(level, builds[level.key] || {}); console.log(level.key, level.money, r.manual, r.drawn + r.used, level.W * level.H, level.goals.find((g) => g.budget)?.budget); return; }
     const build = builds[level.key];
     assert.ok(build, "falta el plan de " + level.key);
     const { manual, drawn, used, state, water } = costOf(level, build);

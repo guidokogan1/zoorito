@@ -11,7 +11,7 @@ const AREA = strings.area;
 const measure = (kind, value) => idealName(kind) + ': ' + idealAmount(kind, value);
 
 const ZONE_NAMES = { na: 'Norteamérica', sa: 'Sudamérica', eu: 'Europa', as: 'Asia', af: 'África', oc: 'Oceanía' };
-const HAB_TONE = { granja: 'lime', bambu: 'lime', bosque: 'green', lobo: 'green', zorro: 'green', selva: 'green', mono: 'green', sabana: 'sand', desierto: 'sand', rio: 'blue' };
+const HAB_TONE = { granja: 'lime', bambu: 'lime', bosque: 'green', lobo: 'green', zorro: 'green', selva: 'green', mono: 'green', sabana: 'sand', desierto: 'sand', rio: 'blue', pantano: 'blue', polar: 'blue' };
 const listEs = (items) => (items.length > 1 ? items.slice(0, -1).join(', ') + ' y ' + items.at(-1) : items[0] || '');
 
 function rangeMap(id, zones) {

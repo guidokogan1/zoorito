@@ -88,6 +88,56 @@ Selva y bambú. Animales famosos, exigentes y caros; la gente paga entrada y opi
 | 29 | El ciervo real | largo | Un animal estrella exigente: corral solo, pasto, juguete y un zoo lindo. | ciervo real feliz · belleza 70 · todos felices 6 h |
 | 30 | **Jefe final: El panda** | muy largo | Todo el juego: un panda 10/10, un zoo grande y feliz, todos los eventos. | panda 10/10 · 20 animales felices · juntá 21.000 |
 
+## Mundo 7 · El pantano (31–35) · agua de sobra
+
+Estero y lagunas. Animales que nadan y otros que no pueden mojarse.
+
+| # | Nivel | Duración | Por qué | Estrellas |
+|---|---|---|---|---|
+| 31 | Los carpinchos | corto | Entrada al pantano: un grupo que vive medio en el agua. | 4 carpinchos felices · gastá hasta 1.500 · belleza 40 |
+| 32 | Patas en el agua | medio | El ciervo de los pantanos comparte el estero con los carpinchos. | 3 ciervos de los pantanos felices · todos felices 3 h · juntá 2.500 |
+| 33 | El tapir | medio | Tímido y nadador: un corral completo para un solo animal. | tapir 10/10 · gastá hasta 1.350 · juntá 3.000 |
+| 34 | Los que no se mojan | medio | Las cabras quieren piso seco en un mundo inundado, con pocos bebederos. | 4 cabras felices · 4 carpinchos felices · belleza 50 |
+| 35 | **Jefe: El gran estero** | largo | Cuatro especies de agua, felices a la vez. | carpinchos, ciervos, tapir e hipopótamos felices · todos felices 5 h · juntá 12.000 |
+
+## Mundo 8 · El polo (36–40) · frío
+
+Nieve y pinos. Animales que sufren el calor.
+
+| # | Nivel | Duración | Por qué | Estrellas |
+|---|---|---|---|---|
+| 36 | Los renos | corto | Manada del frío: pasto y roca. | 4 renos felices · gastá hasta 2.450 · belleza 45 |
+| 37 | La manada y los lobos | medio | Cazadores y presas: los lobos lejos de los renos. | 2 lobos felices sin asustar a los renos · todos felices 3 h · juntá 3.500 |
+| 38 | El oso polar | medio | Grande y caro: agua fría y roca. | oso polar 10/10 · gastá hasta 3.400 · juntá 4.500 |
+| 39 | Ola de calor | largo | El calor llega al polo: sombra y agua para los que la sufren. | renos y oso polar felices · todos felices 6 h · gastá hasta 700 |
+| 40 | **Jefe: La expedición** | muy largo | Un zoo del frío entero, con cazadores y presas. | oso polar, renos, lobos y bisontes felices · 15 felices · juntá 15.000 |
+
+## Mundo 9 · La selva (41–45) · calor y escapes
+
+Árboles altos, calor siempre y escapes seguidos.
+
+| # | Nivel | Duración | Por qué | Estrellas |
+|---|---|---|---|---|
+| 41 | El jaguar | corto | Felino que nada: agua y sombra. | un jaguar feliz · gastá hasta 1.850 · belleza 50 |
+| 42 | Los gorilas | medio | Familia aparte, con árboles y juguetes. | 3 gorilas felices · gastá hasta 4.900 · juntá 5.000 |
+| 43 | Escapistas | medio | Escapes muy seguidos: los animales contentos se escapan menos. | 5 babuinos felices · todos felices 4 h · juntá 4.500 |
+| 44 | La sombra de la selva | medio | El tigre caza tapires: dos corrales, sombra y agua. | tigre y tapir felices · gastá hasta 2.450 · belleza 60 |
+| 45 | **Jefe: Corazón de la selva** | muy largo | Cinco especies que no conviven, con calor y escapes. | jaguar, tigre, gorilas, tapir y babuinos felices · todos felices 6 h · juntá 18.000 |
+
+## Mundo 10 · El gran zoo (46–50) · todo junto
+
+Fuentes, bancos y gente. Fama, servicios y muchas especies.
+
+| # | Nivel | Duración | Por qué | Estrellas |
+|---|---|---|---|---|
+| 46 | Todos los mundos | medio | Elegir qué especies entran en el terreno. | 6 especies felices · gastá hasta 4.300 · belleza 60 |
+| 47 | La entrada cara | medio | Cobrar más sin que la gente salga enojada. | entrada a $30 con 70 % contentos · 80 % contentos · juntá 6.000 |
+| 48 | Fin de semana largo | medio | Mucha gente: los servicios tienen que dar abasto. | 75 % contentos · todos felices 5 h · juntá 9.000 |
+| 49 | La gran apertura | largo | Un zoo lindo y lleno. | 20 animales felices · belleza 85 · juntá 14.000 |
+| 50 | **Jefe final: El zoo más grande** | muy largo | Todo el juego a la vez. | 10 especies felices · 30 animales felices · juntá 40.000 |
+
+Animales nuevos para estos mundos (23/12): carpincho, tapir y jaguar son procedurales; el ciervo de los pantanos y el reno usan el modelo del ciervo real, con otro color. En el modo libre no se compran: llegan sólo por canje con otros zoos, desde Zoo de barrio (carpincho), Zoo municipal (ciervo de los pantanos), Zoo regional (reno), Gran zoo (tapir) y Zoo famoso (jaguar). Aves y reptiles (garza, yacaré, pingüino, foca, tucán) quedan para cuando haya cuerpos nuevos.
+
 ## Auditoría jugada (22/12)
 
 Guido encontró el nivel 6 imposible: la meta decía "Ciervos cómodos: 300 m²" y no llegaba nunca. El ciervo es asustadizo y su escala de bienestar pide, antes del espacio, piso de pasto y un arbusto o árbol. La prueba de economía no lo veía porque no cobraba ni el piso ni las plantas.

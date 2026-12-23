@@ -84,6 +84,11 @@ function holdGoal(hours, min, game) {
   };
 }
 
+function speciesGoal(n, game) {
+  const count = (S) => [...new Set(S.anims.map((a) => a.sp))].filter((sp) => game.happy(S, sp) >= 1).length;
+  return { t: n + " especies distintas felices", ok: (S) => count(S) >= n, prog: (S) => Math.min(n, count(S)) + "/" + n };
+}
+
 const guidedUntil = (count, list) => list.map((level, i) => (i < count ? level : { ...level, hints: level.steps, steps: [] }));
 
 const PEN_STEP = "Tocá su globito para ver qué les falta.";
@@ -1322,6 +1327,562 @@ export function createLevels(ALL, game) {
           done: (S) => S.encs.length > 0,
         },
         { t: "Llegá a veinte animales felices: todos los eventos pueden tocar.", done: () => false },
+      ],
+    },
+    {
+      key: "loscarpinchos",
+      name: "Los carpinchos",
+      W: 14,
+      H: 10,
+      money: 1600,
+      wx: "sol",
+      events: ["lluvia", "escuela", "cria"],
+      eventGap: 60,
+      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "o:comida", "a:carpincho", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
+      edit: true,
+      news: "Llegaste al pantano. Los carpinchos viven en grupo y pasan medio día en el agua.",
+      start: (S) => {
+        road(S, 0, 5, 13, 5);
+      },
+      goals: [
+        happyGoal("4 carpinchos felices", { carpincho: 4 }, game),
+        budgetGoal(1500),
+        beautyGoal(40, game),
+      ],
+      steps: [
+        { t: "Dibujá un corral y pintá una <b>laguna</b> adentro: el agua les sirve para tomar y para nadar.", tool: "recinto", done: (S) => S.encs.length > 0 },
+        { t: "Traé <b>4 carpinchos</b>.", done: (S) => game.count(S, "carpincho") >= 4 },
+        { t: PEN_STEP, done: () => false },
+      ],
+    },
+    {
+      key: "patasenelagua",
+      name: "Patas en el agua",
+      W: 14,
+      H: 10,
+      money: 2600,
+      wx: "sol",
+      events: ["lluvia", "escuela", "cria"],
+      eventGap: 55,
+      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "o:comida", "a:carpincho", "a:ciervopantano", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
+      edit: true,
+      news: "El ciervo de los pantanos vive con las patas en el agua y comparte el estero con los carpinchos.",
+      start: (S) => {
+        road(S, 0, 5, 13, 5);
+        pen(S, 1, 1, 1, 4, 4, sided("agua", "pasto", 0.4));
+        care(S, 1, 1, 4, 4, ["comida"]);
+        herd(S, "carpincho", 3, 1);
+      },
+      goals: [
+        happyGoal("3 ciervos de los pantanos felices", { ciervopantano: 3 }, game),
+        holdGoal(3, 6, game),
+        earnGoal(2500, game),
+      ],
+      steps: [
+        { t: "Los ciervos de los pantanos necesitan un corral con <b>agua</b> y pasto. Pueden vivir con los carpinchos si el corral alcanza.", done: (S) => game.count(S, "ciervopantano") >= 1 },
+        { t: "Traé <b>3</b> y aguantá tres horas con todos felices.", done: () => false },
+      ],
+    },
+    {
+      key: "eltapir",
+      name: "El tapir",
+      W: 14,
+      H: 10,
+      money: 1500,
+      wx: "sol",
+      events: ["lluvia", "escuela", "escape"],
+      eventGap: 55,
+      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "o:comida", "a:tapir", "d:arbol", "d:arbusto", "d:pino", "d:flores", "borrar"],
+      edit: true,
+      news: "Tímido y nadador: el tapir quiere laguna, barro y árboles para esconderse.",
+      start: (S) => {
+        road(S, 0, 5, 13, 5);
+        road(S, 7, 6, 7, 9);
+      },
+      goals: [
+        comfyGoal("Tapir con 10/10: agua, tierra y árboles", ["tapir"], 1, game, 10),
+        budgetGoal(1350),
+        earnGoal(3000, game),
+      ],
+      steps: [
+        { t: "El tapir vive solo. Hacele un corral con <b>agua</b>, <b>tierra</b> y algún <b>árbol</b>.", tool: "recinto", done: (S) => S.encs.length > 0 },
+        { t: "Mirá su ficha: el 10/10 dice qué le falta.", done: () => false },
+      ],
+    },
+    {
+      key: "losquenosemojan",
+      name: "Los que no se mojan",
+      W: 14,
+      H: 10,
+      money: 1700,
+      wx: "sol",
+      events: ["lluvia", "escuela", "cria", "inspector"],
+      eventGap: 50,
+      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:roca", "p:tierra", "o:agua", "o:comida", "a:cabra", "a:carpincho", "d:arbol", "d:arbusto", "d:piedra", "borrar"],
+      edit: true,
+      limits: { agua: 2, laguna: 1 },
+      news: "El estero inunda todo. Las cabras quieren piso seco y roca, los carpinchos, agua.",
+      start: (S) => {
+        road(S, 0, 5, 13, 5);
+        pen(S, 1, 1, 1, 4, 4, sided("agua", "pasto", 0.5));
+        care(S, 1, 1, 4, 4, ["comida"]);
+        herd(S, "carpincho", 4, 1);
+      },
+      goals: [
+        happyGoal("4 cabras felices", { cabra: 4 }, game),
+        happyGoal("4 carpinchos felices", { carpincho: 4 }, game),
+        beautyGoal(50, game),
+      ],
+      steps: [
+        { t: "Las cabras no pueden vivir en el agua: hacelas aparte, con <b>roca</b>. Tenés pocos bebederos.", done: (S) => game.count(S, "cabra") >= 1 },
+        { t: PEN_STEP, done: () => false },
+      ],
+    },
+    {
+      key: "elgranestero",
+      name: "El gran estero",
+      boss: true,
+      starGate: 10,
+      hard: true,
+      W: 16,
+      H: 11,
+      land: { mw: 22, mh: 15 },
+      outerPath: "arena",
+      money: 6500,
+      wx: "sol",
+      events: ["lluvia", "escuela", "cria", "escape", "inspector"],
+      eventGap: 45,
+      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "p:roca", "o:agua", "o:comida", "o:juguete", "a:carpincho", "a:ciervopantano", "a:tapir", "a:hipopotamo", "d:arbol", "d:arbusto", "d:pino", "d:flores", "d:banco", "d:farol", "d:puesto", "d:bebidas", "d:banos", "borrar"],
+      edit: true,
+      news: "Jefe del pantano: un estero entero, con todos sus animales felices al mismo tiempo.",
+      start: (S) => {
+        road(S, 8, 0, 8, 10);
+      },
+      goals: [
+        happyGoal("Carpinchos, ciervos, tapir e hipopótamos felices", { carpincho: 4, ciervopantano: 3, tapir: 1, hipopotamo: 2 }, game),
+        holdGoal(5, 10, game),
+        earnGoal(12000, game),
+      ],
+      steps: [
+        { t: "Jefe del pantano: cuatro especies que viven en el agua. Planeá dónde va cada laguna antes de gastar.", done: (S) => S.encs.length > 0 },
+        { t: "Aguantá cinco horas con todos felices.", done: () => false },
+      ],
+    },
+    {
+      key: "losrenos",
+      name: "Los renos",
+      W: 14,
+      H: 10,
+      money: 2600,
+      wx: "sol",
+      events: ["escuela", "cria", "viral"],
+      eventGap: 55,
+      tools: ["recinto", "camino", "p:pasto", "p:roca", "p:tierra", "o:agua", "o:comida", "a:reno", "d:pino", "d:piedra", "d:arbusto", "d:banco", "borrar"],
+      edit: true,
+      news: "Llegaste al polo. Los renos viven en manada: pasto y roca.",
+      start: (S) => {
+        road(S, 0, 5, 13, 5);
+      },
+      goals: [
+        happyGoal("4 renos felices", { reno: 4 }, game),
+        budgetGoal(2450),
+        beautyGoal(45, game),
+      ],
+      steps: [
+        { t: "Dibujá un corral con <b>pasto</b> y <b>roca</b> y traé <b>4 renos</b>.", tool: "recinto", done: (S) => game.count(S, "reno") >= 4 },
+        { t: PEN_STEP, done: () => false },
+      ],
+    },
+    {
+      key: "lamanadaylobos",
+      name: "La manada y los lobos",
+      W: 16,
+      H: 11,
+      money: 2000,
+      wx: "sol",
+      events: ["escuela", "cria", "escape", "viral"],
+      eventGap: 50,
+      tools: ["recinto", "camino", "p:pasto", "p:roca", "p:tierra", "o:agua", "o:comida", "a:reno", "a:lobo", "d:pino", "d:piedra", "d:arbusto", "borrar"],
+      edit: true,
+      news: "Los lobos cazan renos. Si los ven de cerca, los renos se asustan.",
+      start: (S) => {
+        road(S, 0, 5, 15, 5);
+        pen(S, 1, 1, 1, 5, 4, sided("pasto", "roca", 0.6));
+        care(S, 1, 1, 5, 4, ["agua", "comida", "comida"]);
+        herd(S, "reno", 4, 1);
+      },
+      goals: [
+        happyGoal("2 lobos felices sin asustar a los renos", { lobo: 2, reno: 4 }, game),
+        holdGoal(3, 6, game),
+        earnGoal(3500, game),
+      ],
+      steps: [
+        { t: "Poné a los <b>lobos</b> lejos del corral de los renos: del otro lado del camino.", done: (S) => game.count(S, "lobo") >= 1 },
+        { t: PEN_STEP, done: () => false },
+      ],
+    },
+    {
+      key: "elosopolar",
+      name: "El oso polar",
+      W: 16,
+      H: 11,
+      money: 3600,
+      wx: "sol",
+      events: ["escuela", "viral", "influencer"],
+      eventGap: 55,
+      tools: ["recinto", "camino", "p:agua", "p:roca", "p:pasto", "o:agua", "o:comida", "a:osopolar", "d:pino", "d:piedra", "d:banco", "d:farol", "borrar"],
+      edit: true,
+      news: "El oso polar necesita mucho lugar, agua fría para nadar y rocas.",
+      start: (S) => {
+        road(S, 0, 5, 15, 5);
+        road(S, 8, 6, 8, 10);
+      },
+      goals: [
+        comfyGoal("Oso polar con 10/10: agua y roca", ["osopolar"], 1, game, 10),
+        budgetGoal(3400),
+        earnGoal(4500, game),
+      ],
+      steps: [
+        { t: "Es caro y grande: planeá un corral con <b>agua</b> y <b>roca</b> antes de traerlo.", tool: "recinto", done: (S) => S.encs.length > 0 },
+        { t: "Mirá su ficha: el 10/10 dice qué le falta.", done: () => false },
+      ],
+    },
+    {
+      key: "oladecalor",
+      name: "Ola de calor",
+      W: 16,
+      H: 11,
+      money: 1800,
+      wx: "calor",
+      events: ["calor", "escuela", "cria", "inspector"],
+      eventGap: 45,
+      tools: ["recinto", "camino", "p:agua", "p:roca", "p:pasto", "o:agua", "o:comida", "o:sombra", "a:reno", "a:osopolar", "d:pino", "d:arbol", "d:piedra", "d:fuente", "borrar"],
+      edit: true,
+      news: "Llegó una ola de calor al polo. Los renos y el oso polar la sufren mucho.",
+      start: (S) => {
+        road(S, 0, 5, 15, 5);
+        pen(S, 1, 1, 1, 5, 4, sided("pasto", "roca", 0.6));
+        care(S, 1, 1, 5, 4, ["agua", "comida", "comida"]);
+        herd(S, "reno", 4, 1);
+        pen(S, 2, 9, 0, 6, 5, sided("agua", "roca", 0.4));
+        care(S, 9, 0, 6, 5, ["comida"]);
+        herd(S, "osopolar", 1, 2);
+      },
+      goals: [
+        happyGoal("Renos y oso polar felices con calor", { reno: 4, osopolar: 1 }, game),
+        holdGoal(6, 5, game),
+        budgetGoal(700),
+      ],
+      steps: [
+        { t: "Con calor, los animales del frío necesitan <b>sombra</b> y agua. Mirá cada corral.", done: () => false },
+      ],
+    },
+    {
+      key: "laexpedicion",
+      name: "La expedición",
+      boss: true,
+      starGate: 10,
+      hard: true,
+      W: 16,
+      H: 11,
+      land: { mw: 24, mh: 17 },
+      outerPath: "arena",
+      money: 9000,
+      wx: "sol",
+      events: ["escuela", "cria", "escape", "viral", "inspector", "calor"],
+      eventGap: 40,
+      tools: ["recinto", "camino", "p:agua", "p:roca", "p:pasto", "p:tierra", "o:agua", "o:comida", "o:sombra", "a:reno", "a:osopolar", "a:lobo", "a:bisonte", "d:pino", "d:arbol", "d:piedra", "d:banco", "d:farol", "d:fuente", "d:puesto", "d:bebidas", "d:banos", "borrar"],
+      edit: true,
+      news: "Jefe del polo: un zoo del frío entero, con cazadores y presas.",
+      start: (S) => {
+        road(S, 8, 0, 8, 10);
+      },
+      goals: [
+        happyGoal("Oso polar, renos, lobos y bisontes felices", { osopolar: 1, reno: 4, lobo: 2, bisonte: 3 }, game),
+        { t: "15 animales felices", ok: () => game.happyAll() >= 15, prog: () => Math.min(15, game.happyAll()) + "/15" },
+        earnGoal(15000, game),
+      ],
+      steps: [
+        { t: "Jefe del polo: los lobos lejos de renos y bisontes, el oso con su laguna. Planeá antes de gastar.", done: (S) => S.encs.length > 0 },
+        { t: "Llegá a quince animales felices.", done: () => false },
+      ],
+    },
+    {
+      key: "eljaguar",
+      name: "El jaguar",
+      W: 14,
+      H: 10,
+      money: 2000,
+      wx: "calor",
+      events: ["escape", "escuela", "viral"],
+      eventGap: 55,
+      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "o:agua", "o:comida", "o:sombra", "a:jaguar", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
+      edit: true,
+      news: "Llegaste a la selva. El jaguar nada, acecha entre los árboles y vive solo.",
+      start: (S) => {
+        road(S, 0, 5, 13, 5);
+      },
+      goals: [
+        happyGoal("Un jaguar feliz", { jaguar: 1 }, game),
+        budgetGoal(1850),
+        beautyGoal(50, game),
+      ],
+      steps: [
+        { t: "Un corral para él solo, con <b>agua</b> para nadar y <b>sombra</b>: en la selva hace calor.", tool: "recinto", done: (S) => S.encs.length > 0 },
+        { t: PEN_STEP, done: () => false },
+      ],
+    },
+    {
+      key: "losgorilas",
+      name: "Los gorilas",
+      W: 14,
+      H: 10,
+      money: 5300,
+      wx: "calor",
+      events: ["escape", "escuela", "viral", "influencer"],
+      eventGap: 55,
+      tools: ["recinto", "camino", "p:pasto", "p:tierra", "o:agua", "o:comida", "o:sombra", "o:juguete", "a:gorila", "d:arbol", "d:arbusto", "d:flores", "borrar"],
+      edit: true,
+      news: "Los gorilas viven en familia, aparte, con árboles y algo para jugar.",
+      start: (S) => {
+        road(S, 0, 5, 13, 5);
+      },
+      goals: [
+        happyGoal("3 gorilas felices", { gorila: 3 }, game),
+        budgetGoal(4900),
+        earnGoal(5000, game),
+      ],
+      steps: [
+        { t: "Corral propio con <b>árboles</b> y un <b>juguete</b>. Traé <b>3 gorilas</b>.", tool: "recinto", done: (S) => game.count(S, "gorila") >= 3 },
+        { t: PEN_STEP, done: () => false },
+      ],
+    },
+    {
+      key: "escapistas",
+      name: "Escapistas",
+      W: 16,
+      H: 11,
+      money: 2600,
+      wx: "calor",
+      events: ["escape", "escape", "escuela", "viral"],
+      eventGap: 35,
+      tools: ["recinto", "camino", "p:pasto", "p:roca", "p:arena", "p:agua", "o:agua", "o:comida", "o:sombra", "o:juguete", "a:mono", "a:jaguar", "d:arbol", "d:arbusto", "d:piedra", "borrar"],
+      edit: true,
+      news: "En la selva todo se escapa: los babuinos trepan y el jaguar salta.",
+      start: (S) => {
+        road(S, 0, 5, 15, 5);
+        pen(S, 1, 1, 1, 4, 4, sided("pasto", "agua", 0.7));
+        care(S, 1, 1, 4, 4, ["comida", "sombra"]);
+        herd(S, "jaguar", 1, 1);
+      },
+      goals: [
+        happyGoal("5 babuinos felices", { mono: 5 }, game),
+        holdGoal(4, 6, game),
+        earnGoal(4500, game),
+      ],
+      steps: [
+        { t: "Los escapes van a ser seguidos. Los animales contentos se escapan menos: cuidá cada corral.", done: () => false },
+      ],
+    },
+    {
+      key: "lasombradelaselva",
+      name: "La sombra de la selva",
+      W: 16,
+      H: 11,
+      money: 2600,
+      wx: "calor",
+      events: ["calor", "escape", "escuela", "cria"],
+      eventGap: 45,
+      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "o:agua", "o:comida", "o:sombra", "a:tigre", "a:tapir", "d:arbol", "d:arbusto", "d:flores", "d:fuente", "borrar"],
+      edit: true,
+      news: "Calor fuerte: el tigre y el tapir pasan el día en el agua y a la sombra.",
+      start: (S) => {
+        road(S, 0, 5, 15, 5);
+      },
+      goals: [
+        happyGoal("Un tigre y un tapir felices", { tigre: 1, tapir: 1 }, game),
+        budgetGoal(2450),
+        beautyGoal(60, game),
+      ],
+      steps: [
+        { t: "Dos corrales, uno a cada lado del camino: el tigre caza tapires.", done: (S) => S.encs.length > 1 },
+        { t: PEN_STEP, done: () => false },
+      ],
+    },
+    {
+      key: "corazondelaselva",
+      name: "Corazón de la selva",
+      boss: true,
+      starGate: 10,
+      hard: true,
+      W: 16,
+      H: 11,
+      land: { mw: 24, mh: 17 },
+      outerPath: "arena",
+      money: 11000,
+      wx: "calor",
+      events: ["calor", "escape", "escuela", "cria", "viral", "inspector"],
+      eventGap: 40,
+      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "p:roca", "p:arena", "o:agua", "o:comida", "o:sombra", "o:juguete", "a:jaguar", "a:tigre", "a:gorila", "a:tapir", "a:mono", "d:arbol", "d:arbusto", "d:flores", "d:fuente", "d:banco", "d:farol", "d:puesto", "d:bebidas", "d:banos", "borrar"],
+      edit: true,
+      news: "Jefe de la selva: calor, escapes y cinco especies que no conviven entre sí.",
+      start: (S) => {
+        road(S, 8, 0, 8, 10);
+      },
+      goals: [
+        happyGoal("Jaguar, tigre, gorilas, tapir y babuinos felices", { jaguar: 1, tigre: 1, gorila: 3, tapir: 1, mono: 4 }, game),
+        holdGoal(6, 10, game),
+        earnGoal(18000, game),
+      ],
+      steps: [
+        { t: "Jefe de la selva: cada especie en su corral, con sombra y agua. Planeá antes de gastar.", done: (S) => S.encs.length > 0 },
+        { t: "Aguantá seis horas con todos felices.", done: () => false },
+      ],
+    },
+    {
+      key: "todoslosmundos",
+      name: "Todos los mundos",
+      W: 16,
+      H: 11,
+      money: 4800,
+      wx: "sol",
+      tix: true,
+      events: ["escape", "escuela", "viral", "influencer", "cria"],
+      eventGap: 50,
+      tools: ALL.filter((k) => k !== "a:real" && k !== "a:panda"),
+      edit: true,
+      cast: ["carpincho", "reno", "jaguar"],
+      news: "El gran zoo: un animal de cada mundo que recorriste.",
+      start: (S) => {
+        road(S, 0, 5, 15, 5);
+        road(S, 8, 6, 8, 10);
+      },
+      goals: [
+        speciesGoal(6, game),
+        budgetGoal(4300),
+        beautyGoal(60, game),
+      ],
+      steps: [{ t: "Seis especies distintas felices: elegí las que mejor entran en el terreno.", done: () => false }],
+    },
+    {
+      key: "laentradacara",
+      name: "La entrada cara",
+      W: 16,
+      H: 11,
+      money: 1600,
+      wx: "sol",
+      tix: true,
+      events: ["escuela", "viral", "influencer", "inspector"],
+      eventGap: 50,
+      tools: ["camino", "c:piedra", "c:ladrillo", "c:madera", "d:puesto", "d:bebidas", "d:banos", "d:banco", "d:farol", "d:flores", "d:arbol", "d:fuente", "borrar"],
+      edit: true,
+      cast: ["reno", "carpincho", "cebra"],
+      news: "Un gran zoo puede cobrar más, si la gente sale contenta.",
+      start: (S) => {
+        pen(S, 1, 1, 1, 4, 4, sided("agua", "pasto", 0.4));
+        care(S, 1, 1, 4, 4, ["comida", "comida"]);
+        herd(S, "carpincho", 4, 1);
+        pen(S, 2, 6, 1, 4, 4, sided("pasto", "roca", 0.6));
+        care(S, 6, 1, 4, 4, ["agua", "comida", "comida"]);
+        herd(S, "reno", 4, 2);
+        pen(S, 3, 11, 1, 4, 4, grass);
+        care(S, 11, 1, 4, 4, ["agua", "comida"]);
+        herd(S, "cebra", 3, 3);
+        road(S, 0, 5, 15, 5);
+        road(S, 8, 6, 8, 10);
+      },
+      goals: [
+        { t: "Entrada a $30 o más con 70% contentos", ok: () => game.priceOf() >= 30 && game.satCache >= 70 },
+        { t: "80% de la gente contenta", ok: () => game.satCache >= 80, prog: () => game.satCache + "%/80%" },
+        earnGoal(6000, game),
+      ],
+      steps: [{ t: "Subí la entrada de a poco y arreglá lo que más se repite en las quejas.", done: () => false }],
+    },
+    {
+      key: "findesemanalargo",
+      name: "Fin de semana largo",
+      W: 16,
+      H: 11,
+      money: 3000,
+      wx: "sol",
+      tix: true,
+      events: ["escuela", "escuela", "viral", "influencer", "apagon"],
+      eventGap: 30,
+      tools: ["recinto", "camino", "c:piedra", "c:ladrillo", "p:pasto", "p:agua", "p:roca", "o:agua", "o:comida", "a:carpincho", "a:reno", "a:cebra", "d:puesto", "d:bebidas", "d:banos", "d:banco", "d:farol", "d:flores", "d:arbol", "d:fuente", "borrar"],
+      edit: true,
+      cast: ["cebra", "carpincho", "reno"],
+      news: "Viene muchísima gente: los servicios tienen que dar abasto.",
+      start: (S) => {
+        pen(S, 1, 1, 1, 4, 4, sided("agua", "pasto", 0.4));
+        care(S, 1, 1, 4, 4, ["comida", "comida"]);
+        herd(S, "carpincho", 4, 1);
+        pen(S, 2, 6, 1, 4, 4, grass);
+        care(S, 6, 1, 4, 4, ["agua", "comida"]);
+        herd(S, "cebra", 3, 2);
+        road(S, 0, 5, 15, 5);
+        road(S, 8, 6, 8, 10);
+      },
+      goals: [
+        { t: "75% de la gente contenta", ok: () => game.satCache >= 75, prog: () => game.satCache + "%/75%" },
+        holdGoal(5, 7, game),
+        earnGoal(9000, game),
+      ],
+      steps: [{ t: "Mirá qué dice la gente: si hay fila, faltan servicios.", done: () => false }],
+    },
+    {
+      key: "lagranapertura",
+      name: "La gran apertura",
+      W: 16,
+      H: 11,
+      land: { mw: 22, mh: 15 },
+      money: 9500,
+      wx: "sol",
+      tix: true,
+      events: ["escape", "escuela", "viral", "influencer", "cria", "inspector"],
+      eventGap: 45,
+      tools: ALL.filter((k) => k !== "a:real"),
+      edit: true,
+      cast: ["jirafa", "elefante", "panda"],
+      news: "Se inaugura el gran zoo: tiene que ser lindo y estar lleno.",
+      start: (S) => {
+        road(S, 8, 0, 8, 10);
+      },
+      goals: [
+        { t: "20 animales felices", ok: () => game.happyAll() >= 20, prog: () => Math.min(20, game.happyAll()) + "/20" },
+        beautyGoal(85, game),
+        earnGoal(14000, game),
+      ],
+      steps: [{ t: "Veinte animales felices y un zoo de belleza 85.", done: () => false }],
+    },
+    {
+      key: "elzoomasgrande",
+      name: "El zoo más grande",
+      boss: true,
+      starGate: 10,
+      hard: true,
+      W: 16,
+      H: 11,
+      land: { mw: 26, mh: 19 },
+      outerPath: "arena",
+      money: 16000,
+      wx: "sol",
+      eventGap: 35,
+      tix: true,
+      tools: ALL.filter((k) => k !== "a:real"),
+      edit: true,
+      cast: ["elefante", "panda", "jaguar"],
+      news: "Jefe final: el zoo más grande de todos. Todo lo que aprendiste, al mismo tiempo.",
+      start: (S) => {
+        road(S, 8, 0, 8, 10);
+      },
+      goals: [
+        speciesGoal(10, game),
+        { t: "30 animales felices", ok: () => game.happyAll() >= 30, prog: () => Math.min(30, game.happyAll()) + "/30" },
+        earnGoal(40000, game),
+      ],
+      steps: [
+        { t: "Jefe final: diez especies felices, treinta animales y mucha plata. Planeá el terreno antes de gastar.", done: (S) => S.encs.length > 0 },
+        { t: "Todos los eventos pueden tocar.", done: () => false },
       ],
     },
   ]);

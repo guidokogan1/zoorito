@@ -27,6 +27,10 @@ const DECOR = {
   sabana: ["arbol", "arbusto", "piedra", "arbol", "flores", "arbusto"],
   rio: ["arbusto", "arbol", "flores", "piedra", "arbusto", "flores"],
   selva: ["pino", "arbol", "arbusto", "flores", "pino", "arbusto"],
+  pantano: ["arbusto", "tronco", "arbol", "arbusto", "flores", "tronco"],
+  polo: ["pino", "piedra", "pino", "tronco", "piedra", "pino"],
+  jungla: ["arbol", "arbusto", "arbol", "flores", "arbol", "arbusto"],
+  granzoo: ["fuente", "banco", "flores", "arbol", "banco", "flores"],
 };
 export const BIOME_LOOK = {
   pradera: { sky: "#e4ecd3", grass: "#8cc152", pad: "#d5e6a8" },
@@ -35,6 +39,10 @@ export const BIOME_LOOK = {
   sabana: { sky: "#efe4c7", grass: "#c3b85e", pad: "#e6dda2" },
   rio: { sky: "#d6e9ef", grass: "#7cc07a", pad: "#cfe7bf" },
   selva: { sky: "#dcd9ec", grass: "#55a35a", pad: "#c3e0ad" },
+  pantano: { sky: "#d8e4dc", grass: "#6f9a58", pad: "#c9dcb4" },
+  polo: { sky: "#e6eef3", grass: "#e9f1f4", pad: "#ffffff" },
+  jungla: { sky: "#d5e6d6", grass: "#3f9a48", pad: "#b9dca2" },
+  granzoo: { sky: "#f1e7d0", grass: "#7cbf5c", pad: "#e8dcae" },
 };
 
 const seeded = (seed) => () => {
