@@ -90,3 +90,20 @@ test("candidatos: tres con virtudes distintas; el aprendiz mejora con los días"
   const m = { trait: "novato", since: 0 };
   assert.ok(FP.crewSpeed(m, 0) < FP.crewSpeed(m, FP.DAY * 4));
 });
+
+test("servicios: el de más nivel atiende a más gente, rinde más y cuesta más", () => {
+  for (const s of Object.values(FP.SERVICES)) {
+    const [a, b, c] = ["clasico", "mercado", "moderno"].map((k) => s.tiers[k]);
+    assert.ok(a.cost < b.cost && b.cost < c.cost);
+    assert.ok(a.cap < b.cap && b.cap < c.cap);
+    assert.ok(a.up < b.up && b.up < c.up);
+    assert.ok(a.cat < b.cat && b.cat < c.cat);
+  }
+  const small = [{ t: "puesto", design: "clasico" }];
+  const big = [{ t: "puesto", design: "moderno" }];
+  assert.ok(FP.serviceLoad(small, 40).comida.queue > 1);
+  assert.equal(FP.serviceLoad(big, 40).comida.queue, 0);
+  assert.ok(FP.serviceIncome(big, 20) > FP.serviceIncome(small, 20) * 2);
+  assert.equal(FP.serviceIncome(small, 0), 0);
+  assert.deepEqual(FP.serviceLoad(big, 10).comida.joys, ["Comimos riquísimo en el restaurante"]);
+});

@@ -174,3 +174,66 @@ export function crewSpeed(member, gt) {
 }
 
 export const crewPay = (member) => (TRAITS[member.trait] || TRAITS.normal).pay;
+
+export const SERVICES = {
+  puesto: {
+    svc: "comida",
+    tiers: {
+      clasico: { n: "Carrito de comida", cost: 200, cap: 14, inc: 5, up: 0.15, cat: 0 },
+      mercado: { n: "Heladería", cost: 480, cap: 28, inc: 8, up: 0.3, cat: 3, joy: "¡Qué rico el helado!" },
+      moderno: { n: "Restaurante", cost: 1100, cap: 50, inc: 14, up: 0.6, cat: 6, joy: "Comimos riquísimo en el restaurante" },
+    },
+  },
+  bebidas: {
+    svc: "bebida",
+    tiers: {
+      clasico: { n: "Puesto de jugos", cost: 180, cap: 14, inc: 4, up: 0.15, cat: 0 },
+      mercado: { n: "Kiosco", cost: 420, cap: 28, inc: 7, up: 0.3, cat: 3, joy: "Había de todo para tomar" },
+      moderno: { n: "Cafetería", cost: 950, cap: 50, inc: 12, up: 0.55, cat: 6, joy: "Qué rico el café" },
+    },
+  },
+  banos: {
+    svc: "bano",
+    tiers: {
+      clasico: { n: "Baño químico", cost: 250, cap: 16, inc: 0, up: 0.2, cat: 0 },
+      mercado: { n: "Baños", cost: 520, cap: 34, inc: 0, up: 0.35, cat: 3 },
+      moderno: { n: "Baños familiares", cost: 1100, cap: 60, inc: 0, up: 0.6, cat: 6, joy: "Los baños están impecables" },
+    },
+  },
+};
+
+export const tierOf = (d) => {
+  const s = SERVICES[d.t];
+  return s ? s.tiers[d.design] || s.tiers.clasico : null;
+};
+
+export function serviceLoad(deco, crowd) {
+  const out = {};
+  for (const { svc } of Object.values(SERVICES)) out[svc] = { cap: 0, n: 0, joys: [] };
+  for (const d of deco || []) {
+    const t = tierOf(d);
+    if (!t) continue;
+    const o = out[SERVICES[d.t].svc];
+    o.cap += t.cap;
+    o.n++;
+    if (t.joy && !o.joys.includes(t.joy)) o.joys.push(t.joy);
+  }
+  for (const o of Object.values(out)) o.queue = o.n ? Math.max(0, crowd / o.cap - 1) : 0;
+  return out;
+}
+
+export function serviceIncome(deco, happyN) {
+  const served = { comida: 0, bebida: 0 };
+  let total = 0;
+  const list = (deco || []).filter((d) => tierOf(d) && tierOf(d).inc).sort((a, b) => tierOf(b).inc - tierOf(a).inc);
+  for (const d of list) {
+    const svc = SERVICES[d.t].svc;
+    const t = tierOf(d);
+    const room = Math.max(0, happyN - served[svc]);
+    if (!room) continue;
+    const use = Math.min(room, t.cap / 4);
+    served[svc] += use;
+    total += t.inc * (use / (t.cap / 4));
+  }
+  return total;
+}

@@ -64,6 +64,15 @@ Pendiente de esta sección: las especies estrella por temporada.
 - **Especies estrella por temporada.** Cada temporada el público pide algo ("este verano todos quieren ver pingüinos") y el que lo tiene gana fama doble.
 
 ### 3. Servicios que se distinguen
+
+**Hecho el 23/12 (en el modo libre):** comida, bebida y baños tienen tres niveles cada uno.
+- Comida: Carrito de comida, Heladería y Restaurante.
+- Bebida: Puesto de jugos, Kiosco y Cafetería.
+- Baños: Baño químico, Baños y Baños familiares. Cada nivel se ve distinto en el mapa.
+
+Cada nivel atiende a más gente, deja más plata y cuesta más mantener. El segundo llega con Zoo del pueblo y el tercero con Zoo regional.
+
+Si un servicio no da abasto, la gente se queja de la fila y baja la satisfacción. Los de nivel alto suman comentarios buenos. En los niveles del juego los diseños siguen siendo sólo estéticos.
 Cada servicio tiene tres versiones que cambian capacidad, precio, belleza, satisfacción y mantenimiento:
 
 | Servicio | Básico | Medio | Mejor |
