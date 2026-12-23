@@ -152,3 +152,10 @@ Seis mamíferos nuevos, esculpidos con los mismos cuerpos que el resto. Cada uno
 | Oso polar | 1200 | río (21+) | hielo | Laguna y rocas. Sufre mucho el calor: una sombra por oso. |
 
 En modo libre están todos, con el nivel de fama de cada uno. Los niveles 1 a 10 no cambian.
+
+## Pulido de animales y terreno (23/12)
+
+- Los siete animales importados (caballo, burro, alpaca, ciervo, ciervo real, zorro y lobo) ahora tienen el sombreado liso de los esculpidos, sin facetas.
+- Oso polar con cuello largo y la grupa más alta que los hombros; ñu gris pizarra con rayas en cuello y hombros; gorila con la espalda plateada difuminada; gacela con la franja negra más ancha y la panza blanca a la vista; camello con patas más gruesas.
+- Las piedras del piso de roca quedan sueltas, de distintos tamaños, y ya no forman una grilla.
+- Las paredes del relieve muestran capas de roca y se oscurecen al pie; el borde claro de cada escalón es fino, así que la montaña ya no parece una pila de fardos.

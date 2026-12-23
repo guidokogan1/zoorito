@@ -80,9 +80,9 @@ export function groom(root) {
         sum.copy(original);
         for (const j of group) {
           v.fromBufferAttribute(src, j).normalize();
-          if (v.dot(original) > 0.34) sum.add(v);
+          if (v.dot(original) > -0.25) sum.add(v);
         }
-        original.lerp(sum.normalize(), 0.83).normalize();
+        original.lerp(sum.normalize(), 1).normalize();
         n.setXYZ(i, original.x, original.y, original.z);
       }
     n.needsUpdate = true;

@@ -43,7 +43,8 @@ const fbm = (x, y, z) =>
 
 const TEXC = new Map();
 const coated = ["vaca", "jirafa", "cebra", "tigre", "panda"];
-const painted = ["guepardo", "gacela", "gorila"];
+const painted = ["guepardo", "gacela", "gorila", "nu"];
+const blend = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
 export function hasCoat(id) {
   return coated.includes(id) || painted.includes(id);
 }
@@ -180,13 +181,21 @@ export const makeTex = (sp, P, vs) => {
       }
       if (P.pat === "gazelle") {
         const bl = bellyAt(P, x);
-        o = y < bl + 0.03 && y > legTop * 0.85 ? belly : base;
-        if (y > bl + 0.03 && y < bl + 0.075 && x > -0.45 && x < 0.42) o = dark;
+        o = y < bl + 0.05 && y > legTop * 0.85 ? belly : base;
+        if (y > bl + 0.05 && y < bl + 0.1 && x > -0.45 && x < 0.42) o = dark;
         if (x < -0.5 && y > legTop * 0.85 && y < bl + 0.3) o = belly;
       }
       if (P.pat === "silverback") {
-        const w = (fbm(x * 6, y * 6, 5) - 0.5) * 0.08;
-        o = x > -0.4 + w && x < 0.15 + w && y > 0.98 ? line : base;
+        const w = (fbm(x * 6, y * 6, 5) - 0.5) * 0.1;
+        const edge = Math.min(x + 0.42 + w, 0.18 + w - x, y - 0.9) / 0.12;
+        o = blend(base, line, THREE.MathUtils.clamp(edge, 0, 1) * (0.75 + fbm(x * 20, y * 20, 6) * 0.35));
+      }
+      if (P.pat === "gnu") {
+        const bl = bellyAt(P, x);
+        const fade = THREE.MathUtils.smoothstep(x, -0.35, 0.35);
+        const v = Math.sin(x * 38 + (fbm(x * 4, y * 4, 8) - 0.5) * 3);
+        o = y > legTop * 0.92 && y > bl - 0.02 && v > 0.5 ? blend(base, dark, fade * 0.42) : base;
+        if (y < legTop * 0.62) o = blend(base, dark, 0.45);
       }
       if (P.pat === "panda") {
         const e = Math.sin(y * 10) * 0.045;
