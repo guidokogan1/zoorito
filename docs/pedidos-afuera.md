@@ -75,4 +75,6 @@ Todo está en `look-test/m/` y nada está conectado al juego todavía.
 | `sfx/moneda.mp3`, `porton.mp3`, `pasto.mp3`, `logro.mp3`, `aplausos.mp3` | Efectos recortados y nivelados. Falta que alguien los escuche |
 
 - `cebra-coat.webp` no reemplaza a `zebra-coat.webp`: esa está hecha para las UV del modelo de la cebra.
-- La música está generada en Suno (dos temas de 2:00) y no se pudo bajar: el plan gratis no permite descargas.
+- Música, en vez de Suno (su plan gratis no permite descargas). Las dos son CC0 de OpenGameArt: uso comercial libre, sin crédito obligatorio. Son loops completos: conviene reproducirlos con Web Audio (`loop = true`), porque un `<audio loop>` puede dejar un silencio en la unión.
+  - `musica/tema-principal.mp3`: "Apple Cider" (loop, 1:26), de Zane Little Music. https://opengameart.org/content/apple-cider-juiced
+  - `musica/tema-alternativo.mp3`: "Bluebonnet" (loop, 1:48), de Kistol. https://opengameart.org/content/bluebonnet
