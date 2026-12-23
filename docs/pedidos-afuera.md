@@ -92,15 +92,17 @@ Todo está en `look-test/m/`. Conectado al juego: la tapa (pantalla de carga), l
 | Archivo | Qué es |
 |---|---|
 | `postales/pantano.webp`, `polo.webp`, `selva.webp`, `gran-zoo.webp` | Postales de 1024x1024 |
+| `postales/islas.webp` | Postal de 1024x1024 para el mundo 11. Sin conectar todavía |
 | `portada.webp` | Tapa de 1920x1080, sin texto, tercio de arriba libre |
 | `jaguar-coat.webp`, `cebra-coat.webp`, `tapir-coat.webp` | Pelajes que se repiten. En el jaguar las manchas cambian de tamaño al repetir en vertical |
 | `carpincho.glb` | 2.918 triángulos, 1 m de alto, mira a +X, un material por color, sin esqueleto ni animaciones. Se genera con `tools/blender/carpincho.py` |
 | `sfx/moneda.mp3`, `porton.mp3`, `pasto.mp3`, `logro.mp3`, `aplausos.mp3` | Efectos recortados y nivelados. Falta que alguien los escuche |
 
 - `cebra-coat.webp` no reemplaza a `zebra-coat.webp`: esa está hecha para las UV del modelo de la cebra.
-- Música, en vez de Suno (su plan gratis no permite descargas). Las dos son CC0 de OpenGameArt: uso comercial libre, sin crédito obligatorio. Son loops completos: conviene reproducirlos con Web Audio (`loop = true`), porque un `<audio loop>` puede dejar un silencio en la unión.
+- Música, en vez de Suno (su plan gratis no permite descargas). Todas son CC0 de OpenGameArt: uso comercial libre, sin crédito obligatorio. Son loops completos: conviene reproducirlos con Web Audio (`loop = true`), porque un `<audio loop>` puede dejar un silencio en la unión.
   - `musica/tema-principal.mp3`: "Apple Cider" (loop, 1:26), de Zane Little Music. https://opengameart.org/content/apple-cider-juiced
   - `musica/tema-alternativo.mp3`: "Bluebonnet" (loop, 1:48), de Kistol. https://opengameart.org/content/bluebonnet
+  - `musica/tema-islas.mp3`: "Feel Good Island Loop" (loop, 0:52, con marimba), de Brandon Morris (HaelDB), recortado por AntumDeluge para repetirse. CC0. https://opengameart.org/content/feel-good-island-loop. Dura un poco menos que el minuto pedido. Sin conectar todavía
 
 ### Dónde suena cada cosa (conectado el 23/12)
 
