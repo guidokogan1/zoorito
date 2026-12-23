@@ -1,8 +1,3 @@
-:root {
-  --fm-bob: -4px;
-  --fm-lift: -6px;
-}
-
 .fm {
   position: fixed;
   inset: 0;
