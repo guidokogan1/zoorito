@@ -13,7 +13,7 @@ function halt([x, z], [fx, fz], p) {
   return [(fx - x) * (x - p.x) < -1e-6 ? p.x : x, (fz - z) * (z - p.z) < -1e-6 ? p.z : z];
 }
 
-const spots = (b, reach) => {
+export const spots = (b, reach) => {
   const [half, r, ahead = 0] = reach(b),
     p = b.root.position,
     y = b.root.rotation.y,

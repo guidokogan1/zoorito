@@ -112,6 +112,16 @@ export function stance(p, swing = 1) {
   return { legs, drop: THIGH + SHIN - reach, arm: 0.5 * Math.sin(p) * swing, turn: 0.09 * Math.sin(p) * swing, lean: 0.045 * swing };
 }
 
+const SMOOTH = 0.12;
+const ARMS = {
+  look: () => [[0.05, 0.3, 0.13], [0.05, 0.3, 0.13], [-0.02, 0]],
+  point: (t) => [[0.05, 0.3, 0.13], [-1.38 + 0.05 * Math.sin(t * 5), 0.08, 0.06], [-0.04, 0.1]],
+  photo: () => [[-1.12, 1.15, -0.16], [-1.12, 1.15, -0.16], [-0.02, 0]],
+  wave: (t) => [[0.05, 0.3, 0.13], [-2.5, 0.35, 0.42 + 0.3 * Math.sin(t * 9)], [-0.05, 0]],
+  chat: (t) => [[-0.35 + 0.14 * Math.sin(t * 3.1), 0.95, 0.16], [-0.3 + 0.16 * Math.sin(t * 2.3 + 1), 1.0, 0.16], [0.03 * Math.sin(t * 3), 0.55]],
+  hop: (t) => [[-2.3 + 0.3 * Math.sin(t * 11), 0.3, 0.3], [-2.3 - 0.3 * Math.sin(t * 11), 0.3, 0.3], [-0.12, 0]],
+};
+
 export const STRIDE = TAU / (4 * (THIGH + SHIN) * Math.sin(0.42));
 
 export function createPeople(scene, count) {
@@ -190,7 +200,7 @@ export function createPeople(scene, count) {
     hide(i) {
       people[i].x = null;
     },
-    walk(i, x, z, r, kid) {
+    walk(i, x, z, r, kid, act = null, dt = 0) {
       const p = people[i],
         k = kid ? 0.66 : 1;
       const far = p.x === null ? 0 : Math.hypot(x - p.x, z - p.z);
@@ -199,7 +209,14 @@ export function createPeople(scene, count) {
       p.pace = (p.pace ?? 1) + ((far > 0.0005 ? 1 : 0) - (p.pace ?? 1)) * 0.15;
       if (far < 1) p.phase += (far / k) * STRIDE;
       const s = stance(p.phase, p.pace);
-      place(x, 0.055, z, r, k);
+      p.time = (p.time ?? i) + dt;
+      const rest = 1 - p.pace;
+      const [left, right, nod] = (ARMS[act] ?? ARMS.look)(p.time);
+      const want = [...left, ...right, ...nod, act === "hop" ? 1 : 0];
+      p.hold = p.hold ? p.hold.map((v, n) => v + (want[n] - v) * (dt ? SMOOTH : 0)) : want;
+      const h = p.hold;
+      const breath = 0.012 * Math.sin(p.time * 2.2) * rest;
+      place(x, 0.055 + h[8] * rest * 0.16 * Math.abs(Math.sin(p.time * 7)), z, r, k);
       const y = HIP - s.drop;
       s.legs.forEach((l, n) => {
         const side = n ? 1 : -1,
@@ -211,9 +228,10 @@ export function createPeople(scene, count) {
       });
       if (p.skirt) put("skirt", p, 0, y, 0, s.turn * 0.5, s.turn);
       const look = Math.sin(p.phase * 0.21 + i) * 0.35;
-      upper(p, i, y, 0, s.lean, -s.turn, [0.02, look, Math.sin(p.phase) * 0.02]);
-      limb(p, -1, y, 0.02, -s.arm, 0.28 + Math.max(0, s.arm) * 0.7, 0.13);
-      limb(p, 1, y, 0.02, s.arm, 0.28 + Math.max(0, -s.arm) * 0.7, 0.13);
+      upper(p, i, y, 0, s.lean + breath, -s.turn, [0.02 + h[6] * rest, look * p.pace + (h[7] + 0.22 * Math.sin(p.time * 0.8 + i * 2)) * rest, Math.sin(p.phase) * 0.02]);
+      const mix = (a, b) => a * p.pace + b * rest;
+      limb(p, -1, y, 0.02, mix(-s.arm, h[0]), mix(0.28 + Math.max(0, s.arm) * 0.7, h[1]), mix(0.13, h[2]));
+      limb(p, 1, y, 0.02, mix(s.arm, h[3]), mix(0.28 + Math.max(0, -s.arm) * 0.7, h[4]), mix(0.13, h[5]));
     },
     sit(i, x, z, r, kid) {
       const p = people[i],

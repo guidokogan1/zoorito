@@ -13,6 +13,8 @@ export const luck = (seed) => () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 
+const SUNK = 0.8;
+
 export class Beast extends Clay {
   constructor(o) {
     super(o);
@@ -147,20 +149,42 @@ export class Beast extends Clay {
     this.after.push(f);
     return this;
   }
+  seat(c, n, r) {
+    const a = norm(cross([0, 1, 0], n)),
+      b = cross(n, a),
+      R = r * 1.05;
+    for (let round = 0; round < 6; round++) {
+      const shift = [0, 0, 0];
+      for (let i = 0; i < 12; i++) {
+        const t = (i / 12) * Math.PI * 2;
+        const d = [0, 1, 2].map((j) => n[j] * 0.52 + (a[j] * Math.cos(t) + b[j] * Math.sin(t)) * 0.854);
+        const out = Math.max(0, this.field(c[0] + d[0] * R, c[1] + d[1] * R, c[2] + d[2] * R));
+        for (let j = 0; j < 3; j++) shift[j] -= d[j] * out * 0.3;
+      }
+      for (let j = 0; j < 3; j++) c[j] += shift[j];
+      const proud = this.field(c[0] + n[0] * r, c[1] + n[1] * r, c[2] + n[2] * r) - r * 0.2;
+      if (proud < 0) for (let j = 0; j < 3; j++) c[j] -= n[j] * proud;
+    }
+  }
   eyes(at, r, { iris = "#5a3418", look = [0.35, 0.05, 1], lid = null, slit = 0, droop = 0.31, cruel = 0, ring = "#1a1114" } = {}) {
+    this.sockets.push([...this.H(at), r * this.hs]);
     return this.later(() => {
       const p = this.settle(...this.H(at)),
         n = this.slope(...p);
-      const gaze = norm(blend(n.slice(0, 3), norm(this.D(look)), 0.5));
+      const gaze = norm(blend(n.slice(0, 3), norm(this.D(look)), 0.22));
       const side = norm(cross([0, 1, 0], gaze)),
         up = cross(gaze, side);
-      r *= this.hs * 1.32;
-      const c = [p[0] - n[0] * r * 0.6, p[1] - n[1] * r * 0.6, p[2] - n[2] * r * 0.6];
+      r *= this.hs * 1.72;
+      const c = [p[0] - n[0] * r * SUNK, p[1] - n[1] * r * SUNK, p[2] - n[2] * r * SUNK];
+      this.seat(c, n, r);
       this.bone("eye", "head", ...c, true);
-      const rings = [0, 0.3, 0.56, 0.58, 0.61, 0.86, 0.96, 1.02, 1.4, 1.9];
-      const inkAt = [0, 0, 0, 1, 1, 1, 2, 2, 2, 2].map((i) => ["#0b0709", iris, ring][i]);
+      const rings = [0, 0.3, 0.56, 0.58, 0.61, 0.86, 0.96, 1.02, 1.12, 1.15, 1.3, 1.45].map((a) => a * 0.7);
+      const over = this.settle(...[0, 1, 2].map((i) => p[i] + up[i] * r * 0.9 + n[i] * r * 0.2)),
+        coat = this.coat(over, this.slope(...over)),
+        under = this.coat(p, n);
+      const inkAt = [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3].map((i) => ["#0b0709", iris, ring, under][i]);
       this.surface(
-        "eye", rings.length - 1, 14,
+        "eye", rings.length - 1, 20,
         (u, v) => {
           const a = rings[Math.round(u * (rings.length - 1))],
             t = v * Math.PI * 2,
@@ -172,20 +196,23 @@ export class Beast extends Clay {
         (u) => inkAt[Math.round(u * (rings.length - 1))],
         { gloss: 1 },
       );
-      const shine = [0, 1, 2].map((i) => c[i] + (gaze[i] * 0.86 + up[i] * 0.42 + side[i] * 0.2) * r * 1.0);
-      this.orb("eye", shine, [r * 0.2, r * 0.2, r * 0.2], "#ffffff", { rows: 4, sides: 6, gloss: 1 });
-      const skin = tone(lid || this.base);
-      const lean = [0, 1, 2].map((i) => up[i] * 0.86 - gaze[i] * 0.42 - side[i] * (0.16 - cruel));
+      const shine = [0, 1, 2].map((i) => c[i] + (gaze[i] * 0.93 + up[i] * 0.3 + side[i] * 0.14) * r * 0.95);
+      this.orb("eye", shine, [r * 0.14, r * 0.14, r * 0.14], "#ffffff", { rows: 6, sides: 10, gloss: 1 });
+      const skin = lid ? blend(tone(lid), coat, 0.8) : coat;
+      const lean = [0, 1, 2].map((i) => up[i] * 0.86 - n[i] * 0.42 - side[i] * (0.16 - cruel));
       for (const v of [norm(lean)]) lean.splice(0, 3, ...v);
       const across = norm(cross(lean, gaze)),
         fwd = cross(across, lean);
       this.surface(
-        "eye", 5, 12,
+        "eye", 8, 18,
         (u, v) => {
-          const a = u * Math.PI * droop,
+          const a = u * Math.PI * (0.198 + 0.69 * droop),
             t = v * Math.PI * 2,
-            w = Math.sin(a) * r * 1.09;
-          return [0, 1, 2].map((i) => c[i] + lean[i] * Math.cos(a) * r * 1.09 + across[i] * Math.cos(t) * w + fwd[i] * Math.sin(t) * w);
+            w = Math.sin(a);
+          const d = [0, 1, 2].map((i) => lean[i] * Math.cos(a) + across[i] * Math.cos(t) * w + fwd[i] * Math.sin(t) * w);
+          const facing = d[0] * n[0] + d[1] * n[1] + d[2] * n[2],
+            reach = r * (0.7 + 0.35 * step(0.3, 0.62, facing));
+          return [0, 1, 2].map((i) => c[i] + d[i] * reach);
         },
         (u) => blend(skin, tone(ring), u > 0.9 ? 0.75 : 0.18),
       );
@@ -220,7 +247,30 @@ export class Beast extends Clay {
       if (i === 0 && path[0][2] === 0) q[2] = 0;
       fine.push([...q, path[j][3] + (path[j + 1][3] - path[j][3]) * (f - j)]);
     }
-    return this.cane(bone, fine, color, { sides: 5, steps: 1, squash });
+    return this.cane(bone, fine, color, { sides: 8, steps: 1, squash });
+  }
+  dots(list, color) {
+    return this.later(() => {
+      list.forEach(([r, ...at], k) => {
+        const p = this.settle(...this.H(at)),
+          n = this.slope(...p).slice(0, 3),
+          a = norm(cross([0, 1, 0], n)),
+          b = cross(n, a);
+        r *= this.hs;
+        this.surface(
+          "head", 3, 14,
+          (u, v) => {
+            const t = v * Math.PI * 2,
+              w = u * r * (1 + 0.16 * Math.sin(t * 2 + k * 1.7) + 0.08 * Math.sin(t * 3 + k));
+            const q = this.settle(...[0, 1, 2].map((i) => p[i] + a[i] * Math.cos(t) * w * 1.15 + b[i] * Math.sin(t) * w * 0.85), 2),
+              up = this.slope(...q);
+            return [0, 1, 2].map((i) => q[i] + up[i] * r * (0.1 - 0.14 * u * u * u));
+          },
+          color,
+          { fur: 1 },
+        );
+      });
+    });
   }
   marks(list, color) {
     return this.later(() => {
@@ -243,7 +293,7 @@ export class Beast extends Clay {
       const back = tone(outer || this.base),
         front = tone(inner);
       this.surface(
-        "ear", 9, 16,
+        "ear", 12, 20,
         (u, v) => {
           const w = width(u),
             a = v * Math.PI * 2,

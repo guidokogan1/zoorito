@@ -26,6 +26,7 @@ export class Clay {
     this.zones = [];
     this.crisp = 0.006;
     this.relief = null;
+    this.sockets = [];
     this.paint = null;
     this.position = [];
     this.normal = [];
@@ -116,7 +117,16 @@ export class Clay {
       d = Math.min(d, e) - h * h * m.k * 0.25;
     }
     if (d === FAR) return Math.max(0.3, Math.sqrt(Math.max(0, off)) * 0.5);
-    return this.relief && d < 0.06 ? d + this.relief(x, y, z) * (d > 0 ? 1 - d / 0.06 : 1) : d;
+    const shaped = this.relief && d < 0.06 ? d + this.relief(x, y, z) * (d > 0 ? 1 - d / 0.06 : 1) : d;
+    return shaped > 0.1 || !this.sockets.length ? shaped : shaped + this.hollow(x, y, z);
+  }
+  hollow(x, y, z) {
+    let deep = 0;
+    for (const [sx, sy, sz, r] of this.sockets) {
+      const away = ((x - sx) ** 2 + (y - sy) ** 2 + (z - sz) ** 2) / (r * r);
+      if (away < 16) deep += r * 0.42 * Math.exp(-away * 0.3) * (1 - away / 16);
+    }
+    return deep;
   }
   slope(x, y, z, e = 0.004) {
     const nx = this.field(x + e, y, z) - this.field(x - e, y, z),
@@ -199,6 +209,10 @@ export class Clay {
       gloss: gloss / total,
       ring: ring / total,
     };
+  }
+  coat(p, n) {
+    const b = this.bindings(...p);
+    return (this.paint && this.paint(p, n, b.color, b)) || b.color;
   }
   vertex(p, n, color, fur, gloss, ids, weights) {
     this.position.push(...p);
