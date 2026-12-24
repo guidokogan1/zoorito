@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { SP } from "../look-test/animal-catalog.js";
-import { clashIn, companionsOf, getsAlong } from "../look-test/company.js";
+import { clashIn, companionsOf, getsAlong, headcount } from "../look-test/company.js";
 
 test("en el nivel Sed sólo conviven los de granja", () => {
   const offered = ["camello", "cabra", "zorro", "burro"];
@@ -23,4 +23,10 @@ test("un corral avisa con quién choca el animal nuevo", () => {
   assert.equal(clashIn("cabra", ["burro", "caballo"]), null);
   assert.equal(clashIn("cabra", ["camello"]), "camello");
   assert.equal(clashIn("cabra", []), null);
+});
+
+test("las crías se cuentan pero no piden lugar ni compañía aparte", () => {
+  assert.deepEqual(headcount([{ sp: "tigre" }, { sp: "tigre", baby: true }]), { all: { tigre: 2 }, needs: { tigre: 1 } });
+  assert.deepEqual(headcount([{ sp: "vaca", baby: true }]), { all: { vaca: 1 }, needs: { vaca: 1 } });
+  assert.deepEqual(headcount([]), { all: {}, needs: {} });
 });

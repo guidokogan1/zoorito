@@ -71,7 +71,7 @@ export const eventCards = {
     i: "heart",
     h: "Buena suerte",
     t: "¡Nació una cría!",
-    d: "Una de tus parejas tuvo un bebé. Viene gratis, pero también come.",
+    d: "Una de tus parejas tuvo un bebé. Viene gratis y no necesita más lugar.",
   },
   viral: {
     ty: "risa",

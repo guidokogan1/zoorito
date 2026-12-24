@@ -62,7 +62,7 @@ test("la fama no baja de la categoría alcanzada", () => {
 });
 
 test("crías sólo en grupos felices y cómodos, hasta dos por corral", () => {
-  const S = { anims: [{ sp: "vaca", enc: 1, baby: true }, { sp: "vaca", enc: 1, baby: true }] };
+  const S = { anims: [{ sp: "vaca", enc: 1, baby: true }, { sp: "vaca", enc: 1, baby: true }, ...[["vaca", 1], ["oveja", 2], ["cerdo", 3], ["cabra", 4]].flatMap(([sp, enc]) => [{ sp, enc }, { sp, enc }])] };
   const groups = [
     { k: "vaca", cnt: 4, mood: "feliz", sc: 0, e: { id: 1 } },
     { k: "oveja", cnt: 3, mood: "feliz", sc: 0, e: { id: 2 } },
@@ -131,4 +131,15 @@ test("los animales de canje no se compran y llegan sólo como propuesta de otro 
     assert.ok(!offers.some((o) => o.get === "jaguar"));
   }
   assert.ok(seen);
+});
+
+test("sin dos adultos en el mismo corral no nace nadie", () => {
+  const cow = (enc, baby = false) => ({ sp: "vaca", enc, baby });
+  const born = (anims) => FP.birthsFor({ anims }, SP, [{ k: "vaca", cnt: anims.length, mood: "feliz", sc: 0, e: { id: 1 } }], () => 0);
+  assert.deepEqual(born([cow(1)]), []);
+  assert.deepEqual(born([cow(1), cow(1, true)]), []);
+  assert.deepEqual(born([cow(1), cow(2)]), []);
+  assert.deepEqual(born([cow(1), cow(1)]), [{ sp: "vaca", enc: 1 }]);
+  assert.deepEqual(FP.couples([cow(1), { sp: "oveja", enc: 1 }]), []);
+  assert.deepEqual(FP.couples([{ sp: "tigre", enc: 1 }, { sp: "tigre", enc: 1 }]), []);
 });

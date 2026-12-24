@@ -1,3 +1,5 @@
+import { SOLO } from "../animal-catalog.js";
+
 export const HOUR = 15;
 export const DAY = HOUR * 24;
 
@@ -96,10 +98,22 @@ export function tickRenown(S, ctx, gdt) {
   return after > before ? after : null;
 }
 
+export function couples(anims) {
+  const grown = new Map();
+  for (const a of anims) {
+    if (a.baby) continue;
+    const k = a.enc + "|" + a.sp;
+    const group = grown.get(k) || { sp: a.sp, enc: a.enc, count: 0 };
+    group.count++;
+    grown.set(k, group);
+  }
+  return [...grown.values()].filter((group) => group.count >= 2 && !SOLO.has(group.sp));
+}
+
 export function birthsFor(S, SP, groups, rand) {
-  const born = [];
+  const born = [], pairs = couples(S.anims);
   for (const g of groups) {
-    if (g.mood !== "feliz" || g.cnt < 2 || (g.sc || 0) > 0.5 || !g.e) continue;
+    if (g.mood !== "feliz" || !pairs.some((p) => p.sp === g.k && p.enc === g.e?.id) || (g.sc || 0) > 0.5 || !g.e) continue;
     const babies = S.anims.filter((a) => a.enc === g.e.id && a.sp === g.k && a.baby).length;
     if (babies >= 2 || rand() > 0.3) continue;
     born.push({ sp: g.k, enc: g.e.id });

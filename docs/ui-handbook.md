@@ -477,3 +477,7 @@ Guido: *"¿Qué es 150 metros cuadrados? ¿No debería decir bloques tipo cuadra
 - **Barra de arriba**: el nivel con sus estrellas (sin la meta ni la barra de avance; tocándolo se ven las metas), la plata, la **belleza** con su flor rosa y la carita. Si no entra, se ajusta sola: primero achica el nivel y los espacios, y en pantallas de 320 px esconde la carita (las caritas siguen sobre los animales).
 - **Avisos**: cada aviso dice quiénes son, qué les pasa y trae un botón que lo resuelve. Si lo arregla alguien del equipo que falta, el botón es "Contratar limpiador / cuidador / veterinario" y abre Equipo; si no, "Ver el corral".
 - **Puntito rojo en la pestaña Zoo** cuando falta contratar a alguien.
+
+- **Mudar animales** muestra dos fichas arriba de la barra: "Los 4 juntos" y "De a uno". De a uno, el modo sigue abierto hasta tocar Listo. Nada de más y menos.
+- **La gente sólo pide lo que el nivel pide** (`asks` y `wants` en `levels.js`): sin meta de especies no reclama variedad, sin meta de belleza no reclama decoración.
+- **El borde del terreno no se pavimenta.** La gente puede caminar por afuera, pero el único camino que pone el juego es el de la entrada.

@@ -42,6 +42,36 @@ const cap = (r, from, tilt, x = 1) => {
   return g.rotateX(tilt);
 };
 
+const PANELS = 8,
+  DOME = 0.84,
+  GRIP = 1.24;
+function canopy() {
+  const at = [],
+    color = [],
+    rows = 5;
+  const point = (turn, t) => {
+    const slack = Math.abs(Math.sin((turn * PANELS) / 2)),
+      r = DOME * Math.sin(t * 1.42) * (1 - 0.09 * slack * t);
+    return [Math.cos(turn) * r, GRIP + 0.4 * Math.cos(t * 1.42) + 0.075 * slack * t * t, Math.sin(turn) * r];
+  };
+  for (let j = 0; j < PANELS * 2; j++)
+    for (let i = 0; i < rows; i++) {
+      const [a, b] = [j, j + 1].map((n) => (n / (PANELS * 2)) * TAU),
+        [t, u] = [i / rows, (i + 1) / rows];
+      const quad = [point(a, t), point(b, t), point(b, u), point(a, u)];
+      const lit = j >> 1 & 1 ? 1 : 0.8;
+      for (const k of [0, 1, 2, 0, 2, 3]) {
+        at.push(...quad[k]);
+        color.push(lit, lit, lit);
+      }
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(color, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
 export const HIP = 1.05;
 const THIGH = 0.5,
   SHIN = 0.47,
@@ -76,12 +106,15 @@ const FORMS = {
   pack: join(ball(0, 0, 0, 0.235, 0.3, 0.13, 10, 8), ball(0, -0.09, -0.1, 0.16, 0.14, 0.07, 8, 6), ...both((s) => shape([{ y: -0.2, x: 0.028, dx: s * 0.2, z: 0.3 }, { y: 0.17, x: 0.03, dx: s * 0.2, z: 0.33 }, { y: 0.3, x: 0.03, dx: s * 0.17, z: 0.14 }], 5))),
   party: new THREE.ConeGeometry(0.24, 0.55, 12),
   pom: ball(0, 0, 0, 0.1),
+  canopy: canopy(),
+  shaft: join(shape([{ y: -0.16, x: 0.024 }, { y: GRIP + 0.52, x: 0.02 }], 6), ball(0, -0.17, 0.0, 0.045, 0.06, 0.045, 7, 5)),
 };
 
 const SHIRTS = ["#d96c4a", "#4f86a8", "#e3b347", "#6aa35a", "#efe8da", "#b8608f", "#5b5a9a", "#e89a5c", "#3f8f86", "#c94f5f"],
   PANTS = ["#33435c", "#4a3d33", "#6b6f78", "#2f3a2f", "#7a5a3a", "#3b3b46"],
   SKINS = ["#f1c8a5", "#d9a27a", "#a86b45", "#6e4429", "#f6d9bf", "#c58c62"],
   HAIRS = ["#2b1d14", "#5a3a1e", "#a8742e", "#e1c27a", "#1a1a1a", "#8a3a1e", "#d8d2c8"],
+  UMBRELLAS = ["#d8433b", "#f0b429", "#2f7fb8", "#f3ede0", "#3f9a5b", "#8a5bb0", "#ef7f4d", "#33435c"],
   PACKS = ["#d38235", "#298583", "#8d4435"];
 
 const looks = (i) => {
@@ -127,9 +160,9 @@ export const STRIDE = TAU / (4 * (THIGH + SHIN) * Math.sin(0.42));
 export function createPeople(scene, count) {
   const meshes = {};
   const pairs = new Set(["thigh", "shin", "shoe", "upper", "fore", "hand"]),
-    flat = new Set(["eyes", "smile", "hand", "pom", "fore", "shoe"]);
+    flat = new Set(["eyes", "smile", "hand", "pom", "fore", "shoe", "shaft"]);
   for (const [name, g] of Object.entries(FORMS)) {
-    const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: name === "eyes" ? 0.3 : 0.86 }), count * (pairs.has(name) ? 2 : 1));
+    const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: name === "eyes" ? 0.3 : 0.86, vertexColors: name === "canopy", side: name === "canopy" ? THREE.DoubleSide : THREE.FrontSide }), count * (pairs.has(name) ? 2 : 1));
     m.castShadow = !flat.has(name);
     m.frustumCulled = false;
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -137,7 +170,7 @@ export function createPeople(scene, count) {
     meshes[name] = m;
   }
   const people = Array.from({ length: count }, (_, i) => ({ ...looks(i), phase: i * 1.7, x: null, z: 0 }));
-  people.forEach((p) => {
+  people.forEach((p, i) => {
     p.tone = {};
     const set = (name, hex) => (p.tone[name] = new THREE.Color(hex));
     for (const n of ["torso", "upper"]) set(n, p.shirt);
@@ -155,7 +188,14 @@ export function createPeople(scene, count) {
     set("smile", "#9c4a3c");
     set("party", "#c8302c");
     set("pom", "#f7f3ea");
+    set("canopy", UMBRELLAS[(i * 5 + 2) % UMBRELLAS.length]);
+    set("shaft", "#4a3a34");
   });
+  let wet = 0;
+  const coverOf = (i) => {
+    const t = Math.min(1, Math.max(0, wet * 1.8 - ((i * 0.37) % 1) * 0.8));
+    return t * t * (3 - 2 * t);
+  };
   let festive = false;
   const base = new THREE.Matrix4(),
     local = new THREE.Matrix4(),
@@ -194,9 +234,23 @@ export function createPeople(scene, count) {
     put("fore", p, ...elbow, swing - bend, 0, side * out * 0.2);
     put("hand", p, ...elbow, swing - bend, 0, side * out * 0.2);
   };
+  const umbrella = (p, i, y, z, open) => {
+    const shoulder = [0.355, y + 0.87, z],
+      hold = -0.1 * open,
+      elbow = down(...shoulder, UPPER, hold, 0.1),
+      hand = down(...elbow, 0.43, hold - 2.2, 0.02);
+    const tilt = [-0.2 + 0.03 * Math.sin(p.phase * 0.5 + i), 0, 0.17];
+    put("shaft", p, ...hand, ...tilt);
+    const n = used.canopy || 0;
+    used.canopy = n + 1;
+    const spread = 0.12 + 0.88 * open;
+    meshes.canopy.setMatrixAt(n, world.multiplyMatrices(base, at(local, ...hand, ...tilt)).scale(size.set(spread, 1, spread)));
+    meshes.canopy.setColorAt(n, p.tone.canopy);
+  };
   return {
     meshes,
     festive: (on) => (festive = on),
+    rain: (on, dt) => (wet = Math.min(1, Math.max(0, wet + (on ? dt : -dt) * 0.7))),
     hide(i) {
       people[i].x = null;
     },
@@ -231,7 +285,11 @@ export function createPeople(scene, count) {
       upper(p, i, y, 0, s.lean + breath, -s.turn, [0.02 + h[6] * rest, look * p.pace + (h[7] + 0.22 * Math.sin(p.time * 0.8 + i * 2)) * rest, Math.sin(p.phase) * 0.02]);
       const mix = (a, b) => a * p.pace + b * rest;
       limb(p, -1, y, 0.02, mix(-s.arm, h[0]), mix(0.28 + Math.max(0, s.arm) * 0.7, h[1]), mix(0.13, h[2]));
-      limb(p, 1, y, 0.02, mix(s.arm, h[3]), mix(0.28 + Math.max(0, -s.arm) * 0.7, h[4]), mix(0.13, h[5]));
+      const open = coverOf(i),
+        lift = Math.min(1, open * 3),
+        raise = (a, b) => a + (b - a) * lift;
+      limb(p, 1, y, 0.02, raise(mix(s.arm, h[3]), -0.1), raise(mix(0.28 + Math.max(0, -s.arm) * 0.7, h[4]), 2.2), raise(mix(0.13, h[5]), 0.1));
+      if (open > 0.02) umbrella(p, i, y, 0.02, open);
     },
     sit(i, x, z, r, kid) {
       const p = people[i],
@@ -239,7 +297,8 @@ export function createPeople(scene, count) {
       p.x = null;
       p.phase += 0.012;
       place(x, 0.75 - 0.74 * k, z, r, k);
-      const y = 0.84;
+      const y = 0.84,
+        open = coverOf(i);
       for (const side of [-1, 1]) {
         const hip = [side * 0.135, y, 0.02],
           swing = kid ? 0.18 * Math.sin(p.phase * 5 + side) : 0;
@@ -247,8 +306,10 @@ export function createPeople(scene, count) {
         const knee = down(...hip, THIGH, -1.42);
         put("shin", p, ...knee, -0.08 + swing);
         put("shoe", p, ...down(...knee, SHIN, -0.08 + swing), swing);
-        limb(p, side, y, 0, -0.42, 0.75, 0.12);
+        if (side > 0 && open > 0.02) limb(p, side, y, 0, -0.1, 2.2, 0.1);
+        else limb(p, side, y, 0, -0.42, 0.75, 0.12);
       }
+      if (open > 0.02) umbrella(p, i, y, 0, open);
       if (p.skirt) put("skirt", p, 0, y + 0.03, 0.0, -1.22);
       upper(p, i, y, 0, -0.05, 0, [0.05, 0.5 * Math.sin(p.phase * 0.7 + i), 0]);
     },

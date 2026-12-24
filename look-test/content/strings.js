@@ -101,6 +101,8 @@ export const strings = {
     cleanRow: wasteCount,
   },
   visitors: {
+    where: (name, fem) => (fem ? "¿Y las " : "¿Y los ") + name + "?",
+    whereHint: (count, name) => "Este nivel es de " + name + ": traé " + count + ".",
     wantDecor: "Falta decoración",
     wantDecorHint: "Decorá al lado de los caminos: flores, árboles y una fuente.",
     barePens: "Hay corrales sin pasto",
@@ -433,6 +435,9 @@ export const strings = {
     hereLabel: (names) => "Traer a este corral" + (names ? ", con " + names : ", vacío"),
     no: "Se pelean",
     clash: (names, foes) => names.replace(/^./, (c) => c.toUpperCase()) + " y " + foes + " se pelean.",
+    all: (count) => (count === 2 ? "Los 2 juntos" : "Los " + count + " juntos"),
+    one: "De a uno",
+    many: "Cuántos mudar",
     title: (count, name) => "Mudar " + count + " " + name,
     done: (count, name) => "Mudaste " + count + " " + name + ".",
   },

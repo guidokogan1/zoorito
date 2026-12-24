@@ -378,7 +378,7 @@ async function verify() {
       );
       await page.fill('#controls [name="customTitle"]', "<em>Ensayo</em>");
       assert.equal(await page.locator("#stage .zu-dialog-head h2").textContent(), "<em>Ensayo</em>");
-      assert.ok(await page.locator("#stage[data-landscape] .pattern").isVisible());
+      await page.locator("#stage[data-landscape] .pattern").waitFor({ state: "visible", timeout: 10000 });
       await page.goto(url.href + "#pantallas");
       await page.waitForSelector(".screens a");
       const { screens } = await import("../look-test/ui/screens.js");

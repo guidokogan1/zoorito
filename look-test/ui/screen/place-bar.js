@@ -1,8 +1,8 @@
 import { svgI } from "../icons.js";
-import { IconButton, Button } from "../kit/index.js";
+import { IconButton, Button, Chip } from "../kit/index.js";
 import { esc } from "../kit/html.js";
 
-export function PlaceBar({ icon, name, price = "", hint = "", canUndo = false, canSwap = true, cancel = false, extra = null, tools = [] }) {
+export function PlaceBar({ icon, name, price = "", hint = "", canUndo = false, canSwap = true, cancel = false, extra = null, tools = [], choices = null }) {
   if (!name) throw Error("PlaceBar necesita qué se está colocando");
   const detail = [price, hint].filter(Boolean).map(esc).join(" · ");
   const label =
@@ -24,5 +24,8 @@ export function PlaceBar({ icon, name, price = "", hint = "", canUndo = false, c
       ? IconButton({ kind: "close", id: "drop", role: "surface", size: "l", label: "Cancelar" })
       : IconButton({ kind: "done", id: "drop", role: "primary", size: "l", label: "Listo" })) +
     "</div>";
-  return '<div class="zk-place" role="group" aria-label="' + esc(name) + '">' + label + actions + "</div>";
+  const options = choices
+    ? '<div class="zk-place-choices" role="group" aria-label="' + esc(choices.label) + '">' + choices.items.map((item) => Chip(item)).join("") + "</div>"
+    : "";
+  return '<div class="zk-place" role="group" aria-label="' + esc(name) + '">' + options + label + actions + "</div>";
 }

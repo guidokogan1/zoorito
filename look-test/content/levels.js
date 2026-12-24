@@ -46,6 +46,7 @@ function happyGoal(t, wants, game) {
   const total = Object.values(wants).reduce((a, b) => a + b, 0);
   return {
     t,
+    wants,
     ok: (S) => Object.entries(wants).every(([sp, n]) => game.happy(S, sp) >= n),
     prog: (S) => Object.entries(wants).reduce((a, [sp, n]) => a + Math.min(n, game.happy(S, sp)), 0) + "/" + total,
     parts: Object.keys(wants).length > 1 ? (S) => Object.entries(wants).map(([sp, need]) => ({ sp, need, have: Math.min(need, game.happy(S, sp)) })) : null,
@@ -66,7 +67,7 @@ function comfyGoal(t, kinds, n, game, min = 8) {
 }
 
 function beautyGoal(n, game) {
-  return { t: "Belleza " + n, ok: () => game.belCache >= n, prog: () => game.belCache + "/" + n };
+  return { asks: "beauty", t: "Belleza " + n, ok: () => game.belCache >= n, prog: () => game.belCache + "/" + n };
 }
 
 function holdGoal(hours, min, game) {
@@ -90,7 +91,7 @@ function holdGoal(hours, min, game) {
 
 function speciesGoal(n, game) {
   const count = (S) => [...new Set(S.anims.map((a) => a.sp))].filter((sp) => game.happy(S, sp) >= 1).length;
-  return { t: n + " especies distintas felices", ok: (S) => count(S) >= n, prog: (S) => Math.min(n, count(S)) + "/" + n };
+  return { asks: "species", t: n + " especies distintas felices", ok: (S) => count(S) >= n, prog: (S) => Math.min(n, count(S)) + "/" + n };
 }
 
 const guidedUntil = (count, list) => list.map((level, i) => (i < count ? level : { ...level, hints: level.steps, steps: [] }));
@@ -258,7 +259,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "La gente quiere ver los caballos de cerca. Abrí <b>Caminos</b> y trazá uno desde el borde de abajo hasta el corral.",
+          t: "La gente quiere ver los caballos de cerca. Abrí <b>Caminos</b> y trazá uno desde la entrada hasta el corral.",
           tool: "camino",
           done: (S) => game.reachEnc(S) > 0,
         },

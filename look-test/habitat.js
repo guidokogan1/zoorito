@@ -605,7 +605,7 @@ export function gardenBorder(hx, hz, openings) {
       const length = horizontal ? hx : hz;
       const cuts = openings[horizontal ? (side > 0 ? "south" : "north") : (side > 0 ? "east" : "west")];
       for (let i = -length; i <= length; i += 1.21) {
-        const off = side * (edge + 0.794),
+        const off = side * (edge + 0.12),
           color = i % 2 > 1 ? "#b8946b" : "#ccab7e";
         let parts = [[i - 0.588, i + 0.588]];
         for (const [start, end] of cuts) {
