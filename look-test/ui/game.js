@@ -239,10 +239,19 @@ export function LevelIntro({ free = false, title, level, hard, detail, goals = [
     .slice(0, 3)
     .map((name, i) => `<img class="zu-actor a${i}" src="sprites/${text(name)}.webp" alt="">`)
     .join("");
+  const NEW_ROWS = 3;
+  const newMark = ({ icon, sprite }) => (sprite ? `<img src="sprites/${text(sprite)}.webp" alt="">` : svgI(icon, 22));
+  const newRow = (tool) =>
+    `<li class="zu-intro-new-item"><span class="zu-intro-new-mark">${newMark(tool)}</span><span class="zu-intro-new-text"><b>${text(tool.label)}</b>${tool.detail ? `<small>${text(tool.detail)}</small>` : ""}</span></li>`;
+  const extra = tools.length - NEW_ROWS;
   const unlocked = tools.length
-    ? '<div class="zu-intro-new"><small>Nuevo</small><span class="zu-intro-new-list">' +
-      tools.map(({ icon, label }) => `<span class="zu-intro-new-item" role="img" aria-label="${text(label)}" data-tip="${text(label)}">${svgI(icon, 22)}</span>`).join("") +
-      "</span></div>"
+    ? '<div class="zu-intro-new"><small class="zu-intro-new-title">' +
+      text(strings.intro.newTitle(tools.length)) +
+      '</small><ul class="zu-intro-new-list">' +
+      tools.slice(0, NEW_ROWS).map(newRow).join("") +
+      "</ul>" +
+      (extra > 0 ? `<small class="zu-intro-new-more">${text(strings.intro.newMore(extra))}</small>` : "") +
+      "</div>"
     : "";
   const rows = goals.map((goal, i) => goalRow(goal, i, { intro: true })).join("");
   return `<div class="zu-dialog zu-intro" data-tone="${hard ? "warn" : "calm"}" data-size="m" data-step="1">

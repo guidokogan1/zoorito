@@ -177,10 +177,11 @@ export const strings = {
   },
   sick: {
     cured: "Curado",
-    problem: (n, vet) => (n === 1 ? "Hay uno enfermo" : "Hay " + n + " enfermos") + (vet ? ": el veterinario va en camino." : ". Contratá un veterinario en Equipo."),
+    problem: (n, vet) => (n === 1 ? "Hay uno enfermo" : "Hay " + n + " enfermos") + (vet ? ": el veterinario va en camino." : ". Necesita un veterinario."),
     news: (art, name, spread, vet) =>
-      (spread ? "Se contagió " : "Se enfermó ") + art + " " + name + "." + (vet ? " El veterinario va en camino." : " Contratá un veterinario en Equipo: si no, contagia al resto."),
+      (spread ? "Se contagió " : "Se enfermó ") + art + " " + name + "." + (vet ? " El veterinario va en camino." : " Tocá su corral y contratá un veterinario: si no, contagia al resto."),
     tag: "Está enfermo",
+    hireVet: "Contratar veterinario",
   },
   free: {
     catUpTitle: "Subió la fama del zoo",
@@ -269,6 +270,27 @@ export const strings = {
     locked: (world) => "Mundo " + world + " cerrado",
     lockedWhy: (level) => "Se abre al ganar el nivel " + level + ".",
   },
+  wait: {
+    eta: (money, time, fast) => "Faltan $" + money + (time ? ", unos " + time + " (con 3×, " + fast + ")." : "."),
+    seconds: (n) => n + " segundos",
+    minutes: (n) => (n === 1 ? "1 minuto" : n + " minutos"),
+    happy: (name) => "Mientras tanto, mejorá a los " + name + ": un animal feliz atrae más gente.",
+    species: "Mientras tanto, sumá otra especie: más animales, más visitantes.",
+    decor: "Mientras tanto, decorá: con más belleza vienen más visitantes.",
+    price: "Mientras tanto, probá otro precio de entrada.",
+    photo: "Mientras tanto, sacale una foto al zoo con la cámara de la derecha.",
+  },
+  move: {
+    button: "Mudar",
+    pick: "Tocá el corral adonde los querés llevar.",
+    hint: "Elegí cuántos y tocá el corral nuevo.",
+    title: (count, name) => "Mudar " + count + " " + name,
+    done: (count, name) => "Mudaste " + count + " " + name + ".",
+  },
+  intro: {
+    newTitle: (count) => (count > 1 ? "Novedades de este nivel" : "Novedad de este nivel"),
+    newMore: (count) => "Y " + count + (count > 1 ? " cosas nuevas más" : " cosa nueva más") + " en Construir.",
+  },
   goals: {
     summary: (count, total) => (count >= 2 ? "Nivel superado · " : "Con 2 estrellas pasás · ") + count + " de " + total,
     restart: "Reiniciar",
@@ -276,6 +298,7 @@ export const strings = {
     spent: (spent) => "Llevás gastado $" + spent,
     over: (spent) => "Te pasaste: llevás $" + spent,
     overBudget: "Te pasaste del presupuesto: esa estrella ya no sale. Con las otras dos igual pasás el nivel.",
+    almostThird: "¡Ya ganaste! Te falta poco para la tercera estrella: seguí juntando plata.",
     nearBudget: (left) => "Ojo: te quedan $" + left + " para la estrella del presupuesto.",
   },
   fail: {

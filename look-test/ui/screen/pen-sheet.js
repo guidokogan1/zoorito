@@ -28,7 +28,7 @@ export function PenSheet({ title, face = "", mood = "", status = "", income = ""
   );
 }
 
-export function PenAnimals(animals) {
+export function PenAnimals(animals, { move = "" } = {}) {
   if (!animals.length) return "";
   return (
     '<ul class="zk-pen-animals">' +
@@ -45,7 +45,9 @@ export function PenAnimals(animals) {
           face +
           '</span></span><span class="zk-pen-animal-name zu-1line">' +
           esc(name) +
-          "</span></button></li>",
+          "</span></button>" +
+          (move ? Button({ label: move, role: "secondary", size: "s", data: { move: id }, className: "zk-pen-move" }) : "") +
+          "</li>",
       )
       .join("") +
     "</ul>"

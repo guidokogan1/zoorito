@@ -17,10 +17,12 @@ export const ICON_ONLY = {
   erase: { icon: "borrar", label: "Eliminar" },
   move: { icon: "move", label: "Mover" },
   gate: { icon: "puertaMas", label: "Otra puerta" },
+  fewer: { icon: "menos", label: "Uno menos" },
+  oneMore: { icon: "mas", label: "Uno más" },
 };
 
 export function IconButton({ kind, label, role = "neutral", size = "m", id, disabled = false }) {
-  if (!Object.hasOwn(ICON_ONLY, kind)) throw Error("Sólo pausa, seguir, cerrar, ajustes, volver, deshacer, más, anterior, siguiente, cambiar, listo, eliminar, mover y puerta van sin texto: " + kind);
+  if (!Object.hasOwn(ICON_ONLY, kind)) throw Error("Sólo pausa, seguir, cerrar, ajustes, volver, deshacer, más, anterior, siguiente, cambiar, listo, eliminar, mover, puerta, menos y más van sin texto: " + kind);
   const spec = ICON_ONLY[kind];
   const name = label || spec.label;
   return (

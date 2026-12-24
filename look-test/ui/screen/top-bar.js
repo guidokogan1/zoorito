@@ -16,7 +16,8 @@ export function TopBar() {
     body:
       '<span class="zk-top-level-body"><span class="zk-top-name zu-1line" id="qh"></span><span class="zk-top-stars" id="qs">' +
       Stars({ count: 0, size: "s" }) +
-      "</span></span>",
+      "</span></span>" +
+      '<span class="zk-top-cta"><span class="zk-top-cta-text">Metas</span>' + svgI("caret", 14) + "</span>",
   });
   const money = Panel({
     label: "Plata",

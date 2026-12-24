@@ -68,6 +68,22 @@ body.photoing .zk-top {
 .zk-top-stars {
   display: flex;
 }
+.zk-top-cta {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--toy-2);
+  margin-left: var(--space-2);
+  padding: var(--toy-2) var(--space-2);
+  border-radius: var(--r-pill);
+  background: var(--primary-base);
+  color: var(--surface-base);
+  font: var(--font-title-s);
+}
+.zk-top-cta > svg {
+  flex: none;
+}
+
 
 .zk-top-stats {
   display: flex;
@@ -239,4 +255,15 @@ body:has(#hub.open) .zk-top {
 }
 .zk-top[data-tight="2"] .zk-top-happy {
   display: none;
+}
+.zk-top[data-fit="mini"] .zk-top-level {
+  position: relative;
+}
+.zk-top[data-fit="mini"] .zk-top-cta {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  margin-left: 0;
+  padding: 0 var(--space-2);
+  transform: translate(-50%, 80%);
 }

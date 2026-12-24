@@ -121,6 +121,14 @@
   padding: 0;
   list-style: none;
 }
+.zk-pen-animals > li {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+}
+.zk-pen-move {
+  width: 100%;
+}
 .zk-pen-animal {
   display: flex;
   flex-direction: column;

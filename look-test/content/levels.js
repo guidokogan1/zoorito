@@ -35,6 +35,8 @@ function earnGoal(amount, game) {
   return {
     t: "Juntá $" + total + " ganados con el zoo, sin contar la plata del inicio",
     ok: (S) => S.earned >= amount * easeShare(S),
+    frac: (S) => S.earned / (amount * easeShare(S)),
+    left: (S) => Math.max(0, amount * easeShare(S) - S.earned),
     prog: (S) => game.fmt(Math.min(amount, Math.round(S.earned / easeShare(S)))) + "/" + total,
   };
 }
@@ -90,6 +92,16 @@ function speciesGoal(n, game) {
 }
 
 const guidedUntil = (count, list) => list.map((level, i) => (i < count ? level : { ...level, hints: level.steps, steps: [] }));
+const KEEP_ONCE_LEARNED = ["camino"];
+const keepLearned = (list) => {
+  const learned = new Set();
+  return list.map((level) => {
+    const tools = [...level.tools];
+    for (const k of learned) if (!tools.includes(k) && tools.includes("recinto")) tools.splice(tools.indexOf("borrar") < 0 ? tools.length : tools.indexOf("borrar"), 0, k);
+    for (const k of KEEP_ONCE_LEARNED) if (level.tools.includes(k)) learned.add(k);
+    return { ...level, tools };
+  });
+};
 
 const PEN_STEP = "Tocá su globito para ver qué les falta.";
 
@@ -98,7 +110,7 @@ const mainland = (k) => !ISLANDERS.includes(k);
 
 // El orden identifica las partidas guardadas. Consultar el estado al jugar, nunca al registrar.
 export function createLevels(ALL, game) {
-  return guidedUntil(5, [
+  return keepLearned(guidedUntil(5, [
     {
       key: "primercorral",
       name: "Primer corral",
@@ -2022,5 +2034,5 @@ export function createLevels(ALL, game) {
         { t: "Aguantá seis horas con todos felices.", done: () => false },
       ],
     },
-  ]);
+  ]));
 }

@@ -102,6 +102,8 @@ const ICON = {
   lobo: '<path d="M4 6l4 3h8l4-3-1 7-7 7-7-7z" fill="#7d8188"/><path d="M8 13l4 4 4-4" fill="#d7d9dc"/><circle cx="9.5" cy="11" r=".9" fill="#ffd34d"/><circle cx="14.5" cy="11" r=".9" fill="#ffd34d"/>',
   camino:
     '<path d="M8 22l2-20h4l2 20z" fill="#d9c9a3"/><path d="M12 5v3M12 11v3M12 17v3" stroke="#fff" stroke-width="1.4"/>',
+  menos: '<path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>',
+  mas: '<path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>',
   plus: '<circle cx="12" cy="12" r="10" fill="#23301f"/><path d="M12 7v10M7 12h10" stroke="#ffc23d" stroke-width="3.2" stroke-linecap="round"/>',
   close: '<path d="M6 6l12 12M18 6L6 18" stroke="#1b1208" stroke-width="3" stroke-linecap="round"/>',
   bebidas:
