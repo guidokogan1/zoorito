@@ -2,6 +2,7 @@
 // Los argumentos terminados en Html pertenecen al compositor, nunca a campos editables.
 import { ICON, svgI } from "./icons.js";
 import { Dialog } from "./dialog.js";
+export { SavePanel, SaveChoice } from "./screen/save-panel.js";
 export { Dialog, DialogSection, DialogStat, DialogList } from "./dialog.js";
 export { Badge, Meter, Banner, Chip, paintMeters } from "./primitives.js";
 import { Banner } from "./primitives.js";
@@ -46,7 +47,7 @@ export function Confirm({ title, detail, label }) {
 export function Toggle({ label, checked, id }) {
   return `<div class="toggle"><span>${text(label)}</span><button class="zu-switch" id="${text(id)}" role="switch" aria-label="${text(label)}" aria-checked="${!!checked}"></button></div>`;
 }
-export function Settings({ sound, music, big, saved, zoos, lab = false, avatar = null }) {
+export function Settings({ sound, music, big, saved, zoos, lab = false, avatar = null, game = false }) {
   const body =
     (avatar
       ? `<div class="toggle"><span>${text(strings.avatar.row)}</span>${KitButton({ label: strings.avatar.change, media: `<img src="${text(avatar.src)}" alt="">`, role: "surface", size: "m", id: "avatarB", className: "zk-avatar-pick" })}</div>`
@@ -54,6 +55,7 @@ export function Settings({ sound, music, big, saved, zoos, lab = false, avatar =
     Toggle({ label: "Sonido", checked: sound, id: "tSnd" }) +
     Toggle({ label: "Música", checked: music, id: "tMus" }) +
     Toggle({ label: "Texto grande", checked: big, id: "tBig" }) +
+    (game ? `<div class="toggle"><span>${text(strings.save.row)}</span><button class="link" id="myGame">${text(strings.save.see)}</button></div>` : "") +
     (zoos
       ? '<div class="toggle"><span>Mi zoo</span><button class="link" id="manageZoos">Ver partidas</button></div>'
       : saved
@@ -134,7 +136,11 @@ export function MapTabs({ active = "map", tabs }) {
 }
 export function PhotoBar({ mode = "Atardecer" } = {}) {
   return (
-    '<div class="pbar"><button id="pMode">' +
+    '<div class="pbar"><div class="pwho" id="pWho" hidden><button id="pPrev" aria-label="Animal anterior">' +
+    svgI("rotl", 18) +
+    '</button><b id="pName"></b><button id="pNext" aria-label="Animal siguiente">' +
+    svgI("rotr", 18) +
+    '</button></div><button id="pNear" aria-pressed="false">De cerca</button><button id="pMode">' +
     text(mode) +
     '</button><button class="go" id="pShot">Sacar foto</button><button id="pOut">Salir</button></div>'
   );

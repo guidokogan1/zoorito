@@ -63,6 +63,7 @@ export function buildAnimal(sp, seed = 1, baby = false, fine = false) {
   const root = new THREE.Group();
   root.add(mesh);
   root.userData = rig(root, made.beast, bone, sp, R);
+  root.userData.male = male;
   root.scale.setScalar(baby ? 0.57 : 0.965 + R() * 0.07);
   bone.head.scale.setScalar(baby ? BABY_HEAD[root.userData.kind] : 0.985 + R() * 0.045);
   animate(root, 0.001);

@@ -737,6 +737,72 @@ export function banks(capacity, tile) {
   return { mesh, rebuild };
 }
 
+const WILD = {
+  acacia: (m) => acacia(m),
+  cipres: (m) => swampTree(m),
+  palmera(m) {
+    let [x, y] = [0, 0];
+    for (let i = 0; i < 9; i++) {
+      const lean = 0.05 + i * 0.022;
+      m.add(new THREE.CylinderGeometry(0.15 - i * 0.008, 0.21 - i * 0.008, 0.56, 8), i % 2 ? "#9b7650" : "#86633f", x, y + 0.26, 0, 1, 1, 1, 0, 0, -lean);
+      x += Math.sin(lean) * 0.5;
+      y += Math.cos(lean) * 0.5;
+    }
+    for (let i = 0; i < 11; i++) {
+      const a = (tau * i) / 11 + (i % 2) * 0.2;
+      const rise = i % 2 ? 0.55 : 0.18;
+      const tone = ["#4d8f3a", "#66a843", "#86c152"][i % 3];
+      let [d, h] = [0.1, 0.1];
+      for (let j = 0; j < 6; j++) {
+        const pitch = rise - j * 0.34;
+        d += Math.cos(pitch) * 0.2;
+        h += Math.sin(pitch) * 0.2;
+        m.add(skirt(1, 1, 4), tone, x + Math.cos(a) * d, y + h, Math.sin(a) * d, 0.3 - Math.abs(j - 2) * 0.045, 0.045, 0.3 - Math.abs(j - 2) * 0.045, 0, -a, pitch);
+        d += Math.cos(pitch) * 0.2;
+        h += Math.sin(pitch) * 0.2;
+      }
+    }
+    for (let i = 0; i < 4; i++) m.oval("#7a4d2a", x + Math.cos(i * 1.6) * 0.2, y - 0.12, Math.sin(i * 1.6) * 0.2, 0.15, 0.16, 0.15);
+  },
+  cardon(m) {
+    const [skin, rib] = ["#5f8f4e", "#7dab5f"];
+    const arm = (x, y, z, r0, h) => {
+      m.add(new THREE.CapsuleGeometry(1, 2, 4, 10), skin, x, y + h / 2, z, r0, h / 4, r0);
+      for (let i = 0; i < 7; i++) m.block(rib, x + Math.cos((tau * i) / 7) * r0 * 0.96, y + h * 0.5, z + Math.sin((tau * i) / 7) * r0 * 0.96, 0.05, h * 0.74, 0.05, 0, i, 0);
+    };
+    arm(0, 0, 0, 0.36, 4);
+    for (const [s, y, h] of [[1, 1.4, 1.7], [-1, 1.9, 1.35]]) {
+      m.add(new THREE.CapsuleGeometry(0.2, 0.55, 4, 9), skin, s * 0.52, y, 0, 1, 1, 1, 0, 0, Math.PI / 2);
+      arm(s * 0.86, y - 0.12, 0, 0.2, h);
+    }
+    for (let i = 0; i < 5; i++) m.oval(i % 2 ? "#f0739a" : "#ffd3e0", Math.cos(i * 1.26) * 0.17, 3.98, Math.sin(i * 1.26) * 0.17, 0.09, 0.08, 0.09);
+  },
+  gigante(m) {
+    m.add(new THREE.CylinderGeometry(0.2, 0.36, 4.6, 9), "#8a7256", 0, 2.3, 0);
+    for (let i = 0; i < 5; i++) m.add(new THREE.ConeGeometry(0.16, 1.1, 5), "#7c654b", Math.cos((tau * i) / 5) * 0.34, 0.5, Math.sin((tau * i) / 5) * 0.34, 1, 1, 1, Math.sin((tau * i) / 5) * -0.3, 0, Math.cos((tau * i) / 5) * 0.3);
+    puff(m, ["#2f6b34", "#3f8440", "#57a04a", "#7fbf58"], 0, 5.3, 0, 1.7, 0.85, 1.7, 110, 0.5);
+    for (let i = 0; i < 5; i++) {
+      const a = (tau * i) / 5;
+      puff(m, ["#3f8440", "#57a04a", "#7fbf58"], Math.cos(a) * 1.25, 4.8 + (i % 2) * 0.5, Math.sin(a) * 1.25, 0.95, 0.55, 0.95, 40, 0.42);
+    }
+    for (let i = 0; i < 7; i++) m.block("#6d9a45", Math.cos(i * 2.1) * 1.2, 3.7, Math.sin(i * 2.1) * 1.2, 0.05, 1.6 + (i % 3) * 0.4, 0.05);
+  },
+  mata(m) {
+    for (const [x, z, s] of [[0, 0, 0.62], [0.55, 0.2, 0.42], [-0.42, 0.32, 0.46]]) puff(m, ["#6f8f63", "#93b57d", "#b7d499", "#e2f0bf"], x, s * 0.6, z, s, s * 0.72, s, 44, 0.24);
+  },
+  roca(m) {
+    for (const [x, z, s, k] of [[0, 0, 0.72, 0], [0.74, 0.26, 0.42, 1], [-0.5, 0.46, 0.34, 2]]) m.add(bigStone, ["#b9b2a4", "#cbc5b6", "#a59e90"][k], x, s * 0.45, z, s, s * 0.82, s * 0.92, 0, x * 3 + k, 0);
+  },
+  paja(m) {
+    for (let i = 0; i < 4; i++) strawTuft(m, Math.cos(i * 1.7) * 0.4, 0, Math.sin(i * 1.7) * 0.4, i);
+  },
+  juncos: (m) => reeds(m, 0, 0, 0, 3),
+  flores(m) {
+    for (let i = 0; i < 9; i++) petal(m, Math.cos(i * 2.4) * 0.16 * Math.sqrt(i) * 1.6, 0.3 + (i % 3) * 0.07, Math.sin(i * 2.4) * 0.16 * Math.sqrt(i) * 1.6, 0.1, ["#fff6dc", "#ffc94d", "#f08bb0"][i % 3]);
+  },
+};
+export const wildProp = (kind) => cached("wild-" + kind, WILD[kind]);
+
 export function forestGeometry(pine) {
   const m = new Model();
   if (pine) {

@@ -3,8 +3,9 @@ import * as THREE from "three";
 const QUAD = "varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}";
 const GRADE = `uniform float sat,contrast;uniform vec3 tint,lift;
 vec3 grade(vec3 c){float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,sat);c=max((c-.5)*contrast+.5,0.);return c*tint+lift*(1.-smoothstep(0.,.5,l));}`;
-const SPACE = `uniform sampler2D tDepth;uniform mat4 unproject;uniform vec2 span;uniform float depthRange;
-vec3 viewAt(vec2 uv){return vec3((uv-.5)*span,-texture2D(tDepth,uv).r*depthRange);}`;
+const SPACE = `uniform sampler2D tDepth;uniform mat4 unproject;uniform vec2 span;uniform float depthRange,persp;
+float farAt(vec2 uv){float d=texture2D(tDepth,uv).r;return persp>0.?persp*(persp+depthRange)/(persp+depthRange-d*depthRange):d*depthRange;}
+vec3 viewAt(vec2 uv){float z=farAt(uv);return vec3((uv-.5)*span*(persp>0.?z:1.),-z);}`;
 
 const AO_FRAGMENT = `varying vec2 vUv;uniform vec2 texel;uniform float radius;
 ${SPACE}
@@ -18,7 +19,7 @@ void main(){
  float turn=ign(gl_FragCoord.xy)*6.2831853,sum=0.;
  for(int i=0;i<SAMPLES;i++){
   float k=(float(i)+.5)/float(SAMPLES),a=turn+float(i)*2.3999632;
-  vec2 at=vUv+vec2(cos(a),sin(a))*radius*k*k/span;
+  vec2 at=vUv+vec2(cos(a),sin(a))*radius*k*k/(span*(persp>0.?-p.z:1.));
   vec3 v=viewAt(at)-p;
   float reach=dot(v,v),up=dot(v,n);
   float near=max(0.,1.-reach/(radius*radius));
@@ -32,6 +33,20 @@ const AO_BLUR = `varying vec2 vUv;uniform sampler2D tAo;uniform vec2 step1;unifo
 void main(){vec2 c=texture2D(tAo,vUv).rg;float sum=c.r,w=1.;
  for(int i=-3;i<=3;i++){if(i==0)continue;vec2 s=texture2D(tAo,vUv+step1*float(i)).rg;float k=exp(-abs(s.g-c.g)*depthRange*2.2)*(1.-abs(float(i))*.18);sum+=s.r*k;w+=k;}
  gl_FragColor=vec4(sum/w,c.g,0.,1.);}`;
+const LENS = `varying vec2 vUv;uniform sampler2D tColor,tAo;uniform vec2 texel;uniform float focus,blur,aoPower,reach;uniform vec3 shade;
+${SPACE}
+vec3 seen(vec2 uv){return min(texture2D(tColor,uv).rgb,vec3(8.))*mix(shade,vec3(1.),pow(texture2D(tAo,uv).r,aoPower));}
+float circle(float z){return clamp(abs(z-focus)/z*blur,0.,1.)*reach;}
+void main(){
+ float z=farAt(vUv),own=circle(z),turn=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2831853;vec3 sum=seen(vUv);float w=1.;
+ for(int i=1;i<TAPS;i++){
+  float k=sqrt(float(i)/float(TAPS)),a=turn+float(i)*2.3999632;float d=k*reach;
+  vec2 at=vUv+vec2(cos(a),sin(a))*d*texel;
+  float sz=farAt(at),sc=circle(sz);if(sz>z)sc=min(sc,own*1.2);
+  float m=smoothstep(d-1.5,d+1.5,sc);vec3 c=seen(at);float shine=1.+2.5*smoothstep(.9,2.2,max(c.r,max(c.g,c.b)));
+  sum+=c*m*shine;w+=m*shine;
+ }
+ gl_FragColor=vec4(sum/w,1.);}`;
 const BRIGHT = `varying vec2 vUv;uniform sampler2D tColor;uniform vec2 texel;uniform float threshold;
 void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.);c+=min(texture2D(tColor,vUv+o*texel).rgb,vec3(6.));}
  c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(threshold,threshold+.9,l),1.);}`;
@@ -105,7 +120,7 @@ export function createPost(renderer, { start = "alta", locked = false, onTier = 
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
   quad.frustumCulled = false;
   const stage = new THREE.Scene().add(quad);
-  const space = { tDepth: { value: null }, unproject: { value: new THREE.Matrix4() }, span: { value: new THREE.Vector2() }, depthRange: { value: 1 } };
+  const space = { tDepth: { value: null }, unproject: { value: new THREE.Matrix4() }, span: { value: new THREE.Vector2() }, depthRange: { value: 1 }, persp: { value: 0 } };
   const pass = (fragmentShader, uniforms, defines = {}) =>
     new THREE.ShaderMaterial({ vertexShader: QUAD, fragmentShader, uniforms, defines, depthTest: false, depthWrite: false, toneMapped: false });
   const texel = () => ({ value: new THREE.Vector2() });
@@ -117,6 +132,7 @@ export function createPost(renderer, { start = "alta", locked = false, onTier = 
     ...space, ...grade, ...look, tColor: { value: null }, tAo: { value: null }, tGlow: { value: null }, tCloud: { value: cloudTexture() },
     exposure: { value: 1 }, aoPower: { value: 1.25 }, vignette: { value: 0.16 },
   });
+  const lens = pass(LENS, { ...space, tColor: { value: null }, tAo: { value: null }, shade: look.shade, texel: texel(), focus: { value: 10 }, blur: { value: 1 }, reach: { value: 20 }, aoPower: { value: 1.25 } }, { TAPS: 96 });
   const plain = pass(PLAIN, { ...grade, tColor: { value: null } });
   const size = new THREE.Vector2();
   const origin = new THREE.Vector2();
@@ -157,15 +173,20 @@ export function createPost(renderer, { start = "alta", locked = false, onTier = 
     onTier(tier);
   };
 
-  const renderRich = (scene, cam) => {
+  const renderRich = (scene, cam, shot) => {
     if (!targets || targets.color.width !== size.x || targets.color.height !== size.y) build();
     const { color, aoA, aoB, glowA, glowB } = targets;
     renderer.setRenderTarget(color);
     renderer.render(scene, cam);
     space.tDepth.value = color.depthTexture;
-    space.span.value.set((cam.right - cam.left) / cam.zoom, (cam.top - cam.bottom) / cam.zoom);
+    const wide = cam.isPerspectiveCamera;
+    space.persp.value = wide ? cam.near : 0;
+    if (wide) {
+      const tall = 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
+      space.span.value.set(tall * cam.aspect, tall);
+    } else space.span.value.set((cam.right - cam.left) / cam.zoom, (cam.top - cam.bottom) / cam.zoom);
     space.depthRange.value = cam.far - cam.near;
-    space.unproject.value.copy(cam.matrixWorld).multiply(new THREE.Matrix4().makeTranslation(0, 0, -cam.near));
+    space.unproject.value.copy(cam.matrixWorld).multiply(new THREE.Matrix4().makeTranslation(0, 0, wide ? 0 : -cam.near));
     const shadows = renderer.shadowMap.autoUpdate;
     renderer.shadowMap.autoUpdate = false;
     ao.uniforms.texel.value.set(1 / aoA.width, 1 / aoA.height);
@@ -176,7 +197,19 @@ export function createPost(renderer, { start = "alta", locked = false, onTier = 
     blur.uniforms.tAo.value = aoB.texture;
     blur.uniforms.step1.value.set(0, 1 / aoA.height);
     draw(blur, aoA);
-    bright.uniforms.tColor.value = color.texture;
+    let picture = color.texture;
+    if (shot) {
+      targets.lens ??= flat(size.x, size.y, THREE.HalfFloatType);
+      lens.uniforms.tColor.value = color.texture;
+      lens.uniforms.tAo.value = aoA.texture;
+      lens.uniforms.texel.value.set(1 / size.x, 1 / size.y);
+      lens.uniforms.focus.value = shot.focus;
+      lens.uniforms.blur.value = shot.blur;
+      lens.uniforms.reach.value = size.y * 0.022;
+      draw(lens, targets.lens);
+      picture = targets.lens.texture;
+    }
+    bright.uniforms.tColor.value = picture;
     bright.uniforms.texel.value.set(1 / size.x, 1 / size.y);
     draw(bright, glowA);
     for (const reach of [1, 2.4]) {
@@ -187,11 +220,15 @@ export function createPost(renderer, { start = "alta", locked = false, onTier = 
       soften.uniforms.step1.value.set(0, reach / glowA.height);
       draw(soften, glowA);
     }
-    final.uniforms.tColor.value = color.texture;
+    final.uniforms.tColor.value = picture;
+    final.uniforms.aoPower.value = shot ? 0 : 1.25;
+    const drifting = look.clouds.value;
+    if (shot) look.clouds.value = 0;
     final.uniforms.tAo.value = aoA.texture;
     final.uniforms.tGlow.value = glowA.texture;
     final.uniforms.exposure.value = renderer.toneMappingExposure;
     draw(final, null);
+    look.clouds.value = drifting;
     renderer.shadowMap.autoUpdate = shadows;
   };
   const renderPlain = (scene, cam) => {
@@ -216,9 +253,9 @@ export function createPost(renderer, { start = "alta", locked = false, onTier = 
     get tier() {
       return tier;
     },
-    render(scene, cam) {
+    render(scene, cam, shot = null) {
       renderer.getDrawingBufferSize(size);
-      (TIERS[tier].samples ? renderRich : renderPlain)(scene, cam);
+      (TIERS[tier].samples ? renderRich : renderPlain)(scene, cam, shot);
     },
     pace(dt, live = true) {
       if (live) look.time.value += dt;
