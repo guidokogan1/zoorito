@@ -1775,6 +1775,31 @@ Object.assign(props, {
       m.block("#f2c230", 0, 2.25, 0.15, 0.1, 0.52, 0.52);
       for (const s of sides) m.oval("#f2c230", s * 0.13, 2.56, 0.15, 0.14, 0.08, 0.06, 0, 0, s * 0.5);
     }),
+  paraguas: () =>
+    cached("umbrella-stand", (base) => {
+      const m = scaled(base, 1.15);
+      const tones = ["#d8433b", "#f0b429", "#2f7fb8", "#3f9a5b", "#8a5bb0"];
+      const open = (x, y, z, r, tone, lean) => {
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          m.add(new THREE.SphereGeometry(1, 3, 5, a, Math.PI / 4, 0, 1.4), i % 2 ? tone : cream, x, y, z, r, r * 0.62, r, 0, 0, lean);
+        }
+        m.pole(metal, x, y + r * 0.66, z, 0.03, 0.16, 0.03);
+      };
+      m.block(timber, 0, 0.42, 0.25, 1.7, 0.84, 0.7);
+      m.block(cream, 0, 0.87, 0.25, 1.84, 0.08, 0.84);
+      for (let i = 0; i < 6; i++) m.block(i % 2 ? cream : "#2f7fb8", -0.71 + i * 0.284, 0.45, 0.61, 0.284, 0.6, 0.02);
+      m.pole(bark, 0, 1.15, -0.25, 0.05, 2.3, 0.05);
+      open(0, 1.95, -0.1, 1.35, "#2f7fb8", 0);
+      for (const s of sides) {
+        m.pole("#6b4a2f", s * 0.62, 1.08, 0.25, 0.15, 0.36, 0.15);
+        for (let i = 0; i < 4; i++) {
+          const a = i * 1.7 + s;
+          m.add(new THREE.ConeGeometry(1, 1, 7), tones[(i + (s > 0 ? 2 : 0)) % 5], s * 0.62 + Math.cos(a) * 0.08, 1.38, 0.25 + Math.sin(a) * 0.08, 0.06, 0.5, 0.06, Math.PI, 0, Math.cos(a) * 0.16);
+        }
+      }
+      open(0, 0.98, 0.42, 0.34, "#d8433b", 0.18);
+    }),
   mirador: () =>
     cached("lookout", (base) => {
       const m = scaled(base, 1.3);

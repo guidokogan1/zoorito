@@ -199,6 +199,7 @@ export const decoExtras = {
   mirador: { name: "Mirador", price: 250, from: 2, g: "servicios", b: 6, where: "out", face: true, crowd: 0.06, description: "La gente se queda más: trae 6% más visitantes, hasta dos." },
   juegos: { name: "Juegos para chicos", price: 300, from: 2, g: "servicios", b: 3, where: "out", crowd: 0.1, upkeep: 0.1, description: "Vienen más familias: 10% más visitantes, hasta dos." },
   tiendaRegalos: { name: "Tienda de regalos", price: 400, from: 3, g: "servicios", b: 3, where: "path", face: true, shop: true, upkeep: 0.3, description: "Vende recuerdos cuando la gente está contenta. Al lado de un camino." },
+  paraguas: { name: "Puesto de paraguas", price: 90, from: 2, g: "servicios", b: 2, where: "path", face: true, upkeep: 0.05, description: "Cuando llueve vende paraguas a $15 y se va menos gente. Al lado de un camino." },
   cafe: { name: "Café con mesas", price: 450, from: 3, g: "servicios", b: 3, where: "path", face: true, svc: "comida", also: "bebida", upkeep: 0.3, description: "Comida y bebida en un solo lugar. Al lado de un camino." },
   estacionCuidadores: { name: "Estación de cuidadores", price: 300, from: 3, g: "servicios", b: 1, where: "out", face: true, station: true, description: "El equipo trabaja 50% más rápido en los corrales a menos de 6 pasos." },
   estatua: { name: "Estatua del zoo", price: 120, from: 2, g: "deco", s: "gente", b: 10, where: "out", description: "La que más belleza suma." },

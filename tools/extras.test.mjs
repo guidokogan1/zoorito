@@ -8,7 +8,7 @@ const habitat = readFileSync(new URL("../look-test/habitat.js", import.meta.url)
 const all = { ...careExtras, ...decoExtras };
 
 test("every new object has a model, a transparent sprite, a price and a world", () => {
-  assert.equal(Object.keys(all).length, 32);
+  assert.equal(Object.keys(all).length, 33);
   for (const [id, item] of Object.entries(all)) {
     assert.match(habitat, new RegExp("^  " + id + ": \\(\\) =>", "m"), id);
     assert.ok(existsSync(new URL("../look-test/sprites/" + id + ".webp", import.meta.url)), id);

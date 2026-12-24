@@ -89,7 +89,7 @@ import * as habitat from './habitat.js';
 import * as GEN from './animals.js';
 import {fitBody} from './body-size.js';
 import {BODY} from './body-measures.js';
-import {companionsOf,clashIn,headcount} from './company.js';import {spreadOut,hasRoom,waitForRoom,noWay,goesThrough,calmestSpot,spots} from './spread-out.js';import {detour} from './detour.js';import {fitPoint,stayInside,overhang,cramped,reachable,canFace} from './pen-room.js';
+import {companionsOf,clashIn,headcount} from './company.js';import {spreadOut,hasRoom,waitForRoom,noWay,goesThrough,calmestSpot,spots} from './spread-out.js';import {detour} from './detour.js';import {createUmbrellas,UMBRELLA_PRICE,RAIN_CROWD,RAIN_CROWD_STAND} from './umbrellas.js';import {fitPoint,stayInside,overhang,cramped,reachable,canFace} from './pen-room.js';
 import {createSanta} from './santa.js';
 import {createPeople,createCrew} from './people.js';import {createFamilies} from './families.js';
 import {GUIDE,PREDATION} from './fieldguide.js';
@@ -169,7 +169,7 @@ let grid=null;
 const at=s=>{const rt=route;s=((s%rt.tot)+rt.tot)%rt.tot;for(let i=0;i<4;i++){if(s<=rt.len[i]){const a=rt.pts[i],b=rt.pts[(i+1)%4],t=s/rt.len[i];return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(b[0]-a[0],b[1]-a[1])];}s-=rt.len[i];}return [0,0,0];};
 const NV=88;
 const people=Array.from({length:NV},()=>({st:'off',kid:false,ph:R(0,6)}));
-const crowdBodies=createPeople(scene,NV);
+const crowdBodies=createPeople(scene,NV),umbrellas=createUmbrellas();
 const poseP=(i,x,z,r,vis,kid,act,dt)=>vis?crowdBodies.walk(i,x,z,r,kid,act,dt):crowdBodies.hide(i);
 const poseSeat=(i,x,z,r,kid)=>crowdBodies.sit(i,x,z,r,kid);
 let crowd=4,shown=4;
@@ -189,7 +189,8 @@ const stayFor=want=>Math.max(26,Math.min(140,want*4.4))*R(.7,1.3);
 const resetCrowd=()=>{crowdFlow.clear();people.forEach((p,i)=>poseP(i,0,0,0,false,p.kid));crowdBodies.flush();for(const b of bubbles)b.el.remove();bubbles.length=0;famAt=0;sinceEntry=0;};
 const scareOff=frac=>{for(const f of crowdFlow.families)if(f.state==='zoo'&&Math.random()<frac)crowdFlow.goHome(f);};
 const flowTick=dt=>{const staying=crowdFlow.count('in','zoo'),want=Math.min(CROWD_MAX,Math.max(1,Math.round(crowd)));famAt-=dt;sinceEntry+=dt;if((famAt<=0&&staying<want+2)||(sinceEntry>12&&(S.pend||0)>=1&&!crowdFlow.count('in'))){crowdFlow.spawn(4,stayFor(want),streetReach());famAt=R(...FAMILY_GAP);}if(staying>want+6){const f=crowdFlow.families.find(q=>q.state==='zoo');if(f)crowdFlow.goHome(f);}};
-const movePeople=dt=>{if(!route||!S)return;crowdBodies.rain(evOn('lluvia'),dt);flowTick(dt);crowdFlow.step(dt,{rush:rushOf,reach:streetReach,onEnter:payEntry,passers:keepers.map(k=>[k.g.position.x,k.g.position.z,.26])});people.forEach((p,i)=>{if(p.st==='off')poseP(i,0,0,0,false,p.kid);else if(p.sitting)poseSeat(i,p.lx,p.lz,p.seatTurn,p.kid);else poseP(i,p.lx,p.lz,p.turn,true,p.kid,p.act,dt);});crowdBodies.flush();};
+const rainTrade=dt=>{const raining=evOn('lluvia'),sold=allowed('d:paraguas');const sale=umbrellas.tick(dt,{raining,sold,stands:(S.deco||[]).filter(d=>d.t==='paraguas').map(d=>{const [x,z]=tw(d.c,d.r);return {x,z};}),visitors:people.flatMap((p,i)=>p.st==='zoo'?[{i,x:p.lx||0,z:p.lz||0}]:[])});if(sale){S.money+=UMBRELLA_PRICE;S.earned+=UMBRELLA_PRICE;moneyFlow+=UMBRELLA_PRICE;floatText(sale.stand.x,2.8,sale.stand.z,'+$'+UMBRELLA_PRICE);}crowdBodies.rain(raining,dt,i=>umbrellas.has(i,sold));};
+const movePeople=dt=>{if(!route||!S)return;rainTrade(dt);flowTick(dt);crowdFlow.step(dt,{rush:rushOf,reach:streetReach,onEnter:payEntry,passers:keepers.map(k=>[k.g.position.x,k.g.position.z,.26])});people.forEach((p,i)=>{if(p.st==='off')poseP(i,0,0,0,false,p.kid);else if(p.sitting)poseSeat(i,p.lx,p.lz,p.seatTurn,p.kid);else poseP(i,p.lx,p.lz,p.turn,true,p.kid,p.act,dt);});crowdBodies.flush();};
 
 const TER={tierra:{c:'#b58a4e',y:.2,n:'Tierra'},pasto:{c:'#5e9e38',y:.24,n:'Pasto'},arena:{c:'#ead59a',y:.22,n:'Arena'},agua:{c:'#3f9fc9',y:.1,n:'Agua'},roca:{c:'#9a968a',y:.34,n:'Roca'}};
 const LAND_MAX={w:36*AUTHORED_SCALE,h:26*AUTHORED_SCALE},MAXT=LAND_MAX.w*LAND_MAX.h,RING_MAX=2*(LAND_MAX.w+LAND_MAX.h)+8;
@@ -229,7 +230,7 @@ const hidePenEdge=()=>{penEdge.count=0;hover.material.opacity=.35;};
 
 const lm=c=>snowy(new THREE.MeshLambertMaterial({color:c,flatShading:true}));
 const pm={wood:lm('#8a5a30'),hay:lm('#e3c25a'),apple:lm('#e0533a'),white:lm('#fff4e6'),trunk:lm('#6b4a2e'),pineM:lm('#2f6e3a'),metal:lm('#3a3f44'),bulb:new THREE.MeshLambertMaterial({color:'#fff2c2',emissive:'#ffcf6a',emissiveIntensity:.15}),blueA:lm('#3f86c9'),cream:lm('#f3ead6'),redA:lm('#e2603f'),wall:lm('#e9e2cf'),roofT:lm('#7a8f9a'),door:lm('#5a4630')};
-const ITEM={...habitat.props};for(const k of ['tiendaRegalos','cafe','juegos','estacionCuidadores'])ITEM[k]=()=>{const g=new THREE.Group(),m=habitat.props[k]();m.scale.setScalar(k==='juegos'?.8:.6);g.add(m);return g;};
+const ITEM={...habitat.props};for(const k of ['tiendaRegalos','paraguas','cafe','juegos','estacionCuidadores'])ITEM[k]=()=>{const g=new THREE.Group(),m=habitat.props[k]();m.scale.setScalar(k==='juegos'?.8:.6);g.add(m);return g;};
 const mk=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;return o;};
 const stripes=(g,a,b,y,w,d,tilt)=>{for(let i=0;i<6;i++){const m=mk(new THREE.BoxGeometry(w/6,.1,d),i%2?b:a,-w/2+w/12+i*w/6,y,.12);m.rotation.x=tilt;g.add(m);}};
 Object.assign(pm,{grassCard:lm('#8ab76b'),awn1:lm('#e2603f'),awn2:lm('#3f86c9'),xred:lm('#c8302c'),xgold:lm('#f2b632'),xblue:lm('#3f86c9'),xsnow:lm('#f7f5ef'),xcoal:lm('#23301f'),xcarrot:lm('#ee8a2f'),xgreen:lm('#2f6e3a'),xpink:lm('#e9789f')});
@@ -1045,6 +1046,7 @@ const SV={comida:['Tengo hambre y no hay dónde comer','Poné un puesto de comid
 svcMissing().forEach(k=>add(SV[k][0],12,1,SV[k][1],'k:'+SVCT[k]));if(S.lv==='free'){const ld=FP.serviceLoad(S.deco,crowdAll),QN={comida:['Hay muchísima fila para comer','Con tanta gente, un puesto no alcanza: sumá otro o uno más grande.'],bebida:['Hay mucha fila para comprar algo de tomar','Sumá otro puesto de bebidas o uno más grande.'],bano:['Hay una fila larguísima en el baño','Hacen falta más baños o unos más grandes.']};for(const [k,o] of Object.entries(ld)){if(o.queue>.15)add(QN[k][0],Math.min(16,4+o.queue*8),1,QN[k][1],'k:'+SVCT[k]);o.joys.forEach(j=>add(j,5,0));}}
 const by={};(S.deco||[]).forEach(x=>by[x.t]=(by[x.t]||0)+1);
 const trashOn=crowdAll>20&&allowed('d:tacho')&&!by.tacho;if(trashOn)add('Hay papeles tirados',8,1,'Poné tachos de basura sobre los caminos.','k:d:tacho');else if(by.tacho&&crowdAll>20)add('Qué limpio está todo',4,0);
+if(evOn('lluvia')&&na){if(by.paraguas)add(STR.visitors.dry,8,0);else if(allowed('d:paraguas'))add(STR.visitors.wet,14,1,STR.visitors.wetHint,'k:d:paraguas');}
 if(by.mirador)add('Qué vista desde el mirador',5,0);if(by.juegos)add('A los chicos les encantan los juegos',5,0);if(by.cafe)add('Qué rico el café',4,0);if(by.tiendaRegalos&&satCache>=55)add('Me llevo un recuerdo de la tienda',4,0);if(S.objs.some(o=>o.t==='cartel'))add('Aprendí un montón con los carteles',4,0);
 if(by.banco)add('Qué bueno sentarse a mirar',4,0);else if(crowdAll>12&&levelAsks('beauty')&&allowed('d:banco'))add('No hay dónde sentarse',8,1,'Poné bancos mirando a los corrales.','k:d:banco');
 if(S.encs.length&&Object.keys(S.paths||{}).length&&reachEnc(S)<S.encs.length)add('No se llega a algunos corrales',10,1,'Llevá un camino hasta el borde de cada corral.','tab:caminos');
@@ -1521,7 +1523,7 @@ const foodMul=()=>evOn('hambre')?2:1;
 const scandalIn=()=>S&&S.scan>0?.5:1;
 const scandalOut=()=>S&&S.flee>0?.5:1;
 const evMul=()=>scandalIn()*(evOn('escuela')?1.5:evOn('viral')?2:evOn('escape')?.6:evOn('lluvia')?.8:evOn('apagon')&&(S.deco||[]).filter(d=>d.t==='farol').length<3?.6:1);
-const evCrowd=()=>scandalOut()*(evOn('lluvia')?.5:evOn('escape')?Math.max(.25,1-.75*(1-S.ev.left/CARDS.escape.dur)):evOn('apagon')&&(S.deco||[]).filter(d=>d.t==='farol').length<3?.6:1);
+const evCrowd=()=>scandalOut()*(evOn('lluvia')?(decoN('paraguas')?RAIN_CROWD_STAND:RAIN_CROWD):evOn('escape')?Math.max(.25,1-.75*(1-S.ev.left/CARDS.escape.dur)):evOn('apagon')&&(S.deco||[]).filter(d=>d.t==='farol').length<3?.6:1);
 const baseLight=()=>evOn('apagon')?'noche':evOn('lluvia')?'lluvia':'dia';
 const AUTO_LV=5;
 const gapNext=()=>{const g=L&&L.eventGap,k=1+.4*((S&&S.ease)||0);return (g?R(g*.8,g*1.2):R(55,80))*k;};
@@ -1547,7 +1549,7 @@ C.ready=false;C.last=k;C.n++;showCard(k);};
 const fillBag=()=>Object.keys(CARDS).filter(k=>!LEGENDS.includes(k)&&!(COUNTER[k]&&!L.tools.includes(COUNTER[k][0]))).flatMap(k=>Array(Math.max(1,Math.round(CARDS[k].w(S)*2))).fill(k));
 const autoPick=C=>{C.bag=C.bag||[];if(!C.bag.length)C.bag=fillBag();let pool=C.bag.map((k,i)=>[k,i]).filter(([k])=>cardFits(k)&&!(C.lastBad&&CARDS[k].ty==='malo'));if(!pool.length){C.bag=fillBag();pool=C.bag.map((k,i)=>[k,i]).filter(([k])=>cardFits(k)&&!(C.lastBad&&CARDS[k].ty==='malo'));}if(!pool.length)return null;const [k,i]=pick(pool);C.bag.splice(i,1);C.lastBad=CARDS[k].ty==='malo';return k;};
 const autoDraw=C=>{C.t=C.T=gapNext();const k=autoPick(C);if(!k)return;C.n++;showCard(k,true);};
-const showCard=(k,auto)=>{const K=CARDS[k];drawn={k};lastCardAt=performance.now();let t=K.t,d=K.d;if(k==='escape'){const cand=escapable();const b=pick(cand.length?cand:beasts.filter(q=>q.enc));drawn.id=b.id;drawn.n=SP[b.sp].name.toLowerCase();drawn.art=SP[b.sp].art;t=STR.escape.title(drawn.art,drawn.n);}if(k==='viral'){const a=pick(S.anims);drawn.n=SP[a.sp].pl;t='¡Los '+drawn.n+' son virales!';}
+const showCard=(k,auto)=>{const K=CARDS[k];drawn={k};lastCardAt=performance.now();let t=K.t,d=K.d;if(k==='escape'){const cand=escapable();const b=pick(cand.length?cand:beasts.filter(q=>q.enc));drawn.id=b.id;drawn.n=SP[b.sp].name.toLowerCase();drawn.art=SP[b.sp].art;t=STR.escape.title(drawn.art,drawn.n);}if(k==='lluvia'&&S&&allowed('d:paraguas'))d=decoN('paraguas')?STR.visitors.rainWithStand:STR.visitors.rainNoStand;if(k==='viral'){const a=pick(S.anims);drawn.n=SP[a.sp].pl;t='¡Los '+drawn.n+' son virales!';}
 const warn=auto&&COUNTER[k];d=eventMessage(d,warn);const tix=!auto?(K.ty==='malo'?5:3):TIX()&&K.ty!=='malo'?3:0;if(tix)addTix(tix);tone(392,.08,'triangle',.06);
 showModal(UI.EventCard({type:K.ty,heading:K.h,icon:K.i,title:t,detail:d,tickets:tix,action:K.go||'Ok'}));
 setTimeout(()=>tone(660,.1,'triangle',.05),90);const dr=drawn;$('cGo').onclick=()=>{sClick();hideModal();if(warn){cdOf().warn={dr,left:WARN_S};renderDeck(true);}else startEv(dr);};renderDeck(true);};

@@ -169,7 +169,7 @@ export function createPeople(scene, count) {
     scene.add(m);
     meshes[name] = m;
   }
-  const people = Array.from({ length: count }, (_, i) => ({ ...looks(i), phase: i * 1.7, x: null, z: 0 }));
+  const people = Array.from({ length: count }, (_, i) => ({ ...looks(i), phase: i * 1.7, cover: 0, x: null, z: 0 }));
   people.forEach((p, i) => {
     p.tone = {};
     const set = (name, hex) => (p.tone[name] = new THREE.Color(hex));
@@ -191,9 +191,8 @@ export function createPeople(scene, count) {
     set("canopy", UMBRELLAS[(i * 5 + 2) % UMBRELLAS.length]);
     set("shaft", "#4a3a34");
   });
-  let wet = 0;
   const coverOf = (i) => {
-    const t = Math.min(1, Math.max(0, wet * 1.8 - ((i * 0.37) % 1) * 0.8));
+    const t = Math.max(0, people[i].cover);
     return t * t * (3 - 2 * t);
   };
   let festive = false;
@@ -250,7 +249,13 @@ export function createPeople(scene, count) {
   return {
     meshes,
     festive: (on) => (festive = on),
-    rain: (on, dt) => (wet = Math.min(1, Math.max(0, wet + (on ? dt : -dt) * 0.7))),
+    rain(on, dt, has = () => true) {
+      people.forEach((p, i) => {
+        const late = -((i * 0.37) % 1) * 0.9;
+        if (on && has(i)) p.cover = Math.min(1, (p.cover ?? late) + dt * 1.2);
+        else p.cover = p.cover > 0 ? p.cover - dt * 1.2 : late;
+      });
+    },
     hide(i) {
       people[i].x = null;
     },

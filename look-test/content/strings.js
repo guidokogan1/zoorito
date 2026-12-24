@@ -102,6 +102,11 @@ export const strings = {
   },
   visitors: {
     where: (name, fem) => (fem ? "¿Y las " : "¿Y los ") + name + "?",
+    wet: "¡Me estoy mojando!",
+    wetHint: "Un puesto de paraguas vende uno a cada persona que no trajo.",
+    rainWithStand: "Durante 45 segundos viene menos gente, y tu puesto vende paraguas.",
+    rainNoStand: "Durante 45 segundos viene la mitad de la gente. Un puesto de paraguas vende y ayuda a que vengan.",
+    dry: "¡Justo necesitaba un paraguas!",
     whereHint: (count, name) => "Este nivel es de " + name + ": traé " + count + ".",
     wantDecor: "Falta decoración",
     wantDecorHint: "Decorá al lado de los caminos: flores, árboles y una fuente.",

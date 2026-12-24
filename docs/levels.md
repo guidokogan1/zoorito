@@ -184,13 +184,14 @@ Se jugaron los 30 niveles dentro del juego con el armado más barato: corrales d
 
 ## Objetos nuevos del catálogo (22/12)
 
-Son 32 objetos con modelo propio. Los datos (precio, desde qué mundo, qué hacen) viven en `look-test/content/extras.js`.
+Son 33 objetos con modelo propio. Los datos (precio, desde qué mundo, qué hacen) viven en `look-test/content/extras.js`.
 
 - **Dónde aparecen.** En modo libre, todos. En los niveles, cada uno desde su mundo: desierto (nivel 11) los primeros, sabana (16) la cueva, la madriguera, la comida en altura, más juguetes, la tienda, el café y la estación, y río (21) el barro, la pileta y el agua fría. Sólo aparecen si el nivel ya tiene esa pestaña. Los que dan agua no aparecen en niveles que limitan bebederos o lagunas, y los que dan comida o sombra, sólo donde ya se puede poner comida o sombrilla. Los niveles 1 a 10 no cambian.
 - **Siempre suman, nunca piden.** Ninguna especie necesita un objeto nuevo para estar feliz: son otras formas de cubrir lo que ya pedían (comida, agua, sombra, escondite, árbol, juguete) o un extra de plata, gente o salud.
 - **Mejoras del corral.** Comida automática y bebedero grande cuentan doble y nunca se vacían. La puerta de servicio va pegada al cerco y el equipo trabaja el doble de rápido en ese corral. Refugio, cueva y madriguera son escondite para los tímidos. La sombra grande vale tres sombrillas. El aspersor baja a la mitad las chances de enfermarse; el rincón de cuarentena corta el contagio. La comida en altura vale como árbol para las jirafas. El barro refresca a cerdos, rinocerontes, hipopótamos y elefantes. La pileta da de beber como una laguna. El cartel educativo hace que el corral deje 10% más de plata.
 - **Juguetes.** Todos cuentan como juguete. Cada uno tiene especies favoritas: si están en su corral, ese grupo deja 15% más de plata.
 - **Para la gente.** El tacho evita los papeles cuando hay más de 20 visitantes (sin tachos, viene 8% menos gente). Mirador y juegos traen más visitantes. La tienda vende cuando la gente está contenta. El café cuenta como puesto de comida y de bebida. La estación de cuidadores acelera al equipo en los corrales cercanos. Tienda, café, juegos y estación se ven más chicos que en `objetos.html` para entrar en una baldosa.
+- **Puesto de paraguas (24/12).** Desde el desierto (11), $90, al lado de un camino. Cuando llueve, la mitad de la gente llega sin paraguas y compra uno a $15 (uno por persona); la venta se ve sobre el puesto. Con puesto, la lluvia se lleva un cuarto de la gente en vez de la mitad. Donde todavía no se vende, todos traen el suyo. Reglas en `look-test/umbrellas.js`.
 - **Quedaron afuera:** la loma, que espera al relieve de verdad, y el nido, porque todavía no hay crías.
 
 ## Relieve (22/12)
