@@ -1108,6 +1108,10 @@
 }
 
 @media (max-height: 500px) {
+  [data-device="compact"] .dock .zk-pen.open {
+    width: 46%;
+    max-height: calc(100dvh - var(--space-7));
+  }
   .zu-intro[data-step="1"] {
     display: grid;
     grid-template-columns: 1fr 1fr;

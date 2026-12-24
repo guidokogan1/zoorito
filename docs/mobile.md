@@ -31,7 +31,7 @@ Las estructuras automáticas se reservan para corrales de al menos 4 × 4. El es
 - Tocar una herramienta de la guía la selecciona sin gastar. En el primer nivel se desactiva al completar su paso. En el resto se puede colocar varias veces. El nombre de la herramienta abre el selector cuando hay alternativas. **Listo** cierra la herramienta.
 - Cada estado ofrece como máximo un **Deshacer**. Reservá el amarillo para la acción principal o la selección activa, y el rojo para acciones destructivas. Usá `confirmAction` para mostrar la consecuencia junto a **Cancelar** y el verbo concreto.
 - Los controles táctiles principales tienen un mínimo de 44 px. Respetá las áreas seguras y el alto dinámico. Las listas largas se desplazan dentro del panel. Conservá el cierre y la acción principal accesibles.
-- La ficha de un corral separa consulta y edición. Arrastrar el encabezado permite ampliar la ficha o cerrarla. **Editar** habilita controles de tamaño, movimiento y eliminación.
+- Al tocar un corral aparecen juntas la ficha, las flechas de tamaño y el ícono para moverlo; no hay modo de edición. Arrastrar el encabezado permite ampliar la ficha o cerrarla.
 - Los estilos del juego están en [mobile.css](../look-test/mobile.css). Al cambiar el criterio de pantalla, actualizá también `PHONE` en [index.html](../look-test/index.html). El laboratorio usa [lab.css](../look-test/lab.css).
 
 ## Verificación

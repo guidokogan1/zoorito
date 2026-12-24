@@ -77,8 +77,8 @@ export const kitPages = {
     title: "Ficha del corral",
     icon: "recinto",
     desc: "Lo que se abre al tocar un corral: cómo están, quiénes viven ahí y lo único que conviene arreglar.",
-    fields: { mood: { feliz: "Felices", regular: "Les falta algo", enojado: "Enojados" }, mixed: false, editing: false, phone: false },
-    guide: "PenSheet({ title, face, mood, status, income, body, footer, editLabel }) arma la cinta, la cara, el ánimo y la plata. PenAnimals() pone un retrato por especie con su cara; al tocarlo se abre la ficha de la especie, donde viven Mover y Vender. PenIssue() es una sola línea con lo más urgente y, si tiene arreglo, su botón. El lápiz entra al modo de edición, que cambia el cuerpo por PenFooter({ tools }).",
+    fields: { mood: { feliz: "Felices", regular: "Les falta algo", enojado: "Enojados" }, mixed: false, phone: false },
+    guide: "PenSheet({ title, face, mood, status, income, body, footer }) arma la cinta, la cara, el ánimo y la plata. PenAnimals() pone un retrato por especie con su cara; al tocarlo se abre la ficha de la especie, donde viven Mover y Vender. PenIssue() es una sola línea con lo más urgente y, si tiene arreglo, su botón. El lápiz entra al modo de edición, que cambia el cuerpo por PenFooter({ tools }).",
     check: "Nada de construir en la ficha salvo el arreglo del problema principal. Sin barras, porcentajes ni puntajes escritos. El equipo no aparece acá: vive en Resumen del zoo.",
   },
   "kit-boton": {
@@ -219,7 +219,6 @@ export const kitStories = {
     story("feliz", "Felices", "Cara verde, retratos y nada que arreglar."),
     story("falta", "Les falta algo", "Una sola línea con su botón.", { mood: "regular" }),
     story("mixto", "Mixto y enojado", "La especie peor va primero y nombra a quién le pasa.", { mood: "enojado", mixed: true }),
-    story("editar", "Editando", "Las herramientas reemplazan al cuerpo.", { editing: true }),
     story("celu", "Celular", "Ancho completo, tarjeta corta sin scroll.", { mood: "regular", phone: true }),
   ],
   "kit-boton": [
@@ -397,10 +396,10 @@ export function kitView({ id, stage, props, status, code }) {
       mood === "feliz"
         ? ""
         : PenIssue({ mood, text: props.mixed ? "Jirafa: les falta compañía. Traé 1 más de su especie." : "Tienen sed. Necesitan 2 bebederos.", action: props.mixed ? "" : Button({ label: "Bebedero", icon: "bebedero", size: "s", role: "secondary" }) });
-    const tools = [{ label: "Agrandar $90", icon: "agrandar" }, { label: "Achicar", icon: "achicar" }, { label: "Mover", icon: "move" }, { label: "Mover puerta", icon: "puerta" }, { label: "Eliminar", icon: "borrar", role: "danger" }];
-    const args = { title: props.mixed ? "Corral mixto" : "Corral de hipopótamos", face: faceSvg(mood), mood, status: { feliz: "Están felices", regular: "Les falta algo", enojado: "Están enojados" }[mood], income: "+20,9/s", body: props.editing ? "" : animals + issue, footer: props.editing ? PenFooter({ tools }) : "", editLabel: props.editing ? "" : "Editar el corral" };
+    const tools = [{ label: "Cuidado", icon: "cuidado" }, { label: "Animales", icon: "pata" }, { label: "Piso", icon: "piso" }, { label: "Puerta", icon: "puerta", detail: "$90" }, { label: "Eliminar", icon: "borrar", danger: true }];
+    const args = { title: props.mixed ? "Corral mixto" : "Corral de hipopótamos", face: faceSvg(mood), mood, status: { feliz: "Están felices", regular: "Les falta algo", enojado: "Están enojados" }[mood], income: "+20,9/s", body: animals + issue, footer: PenFooter({ tools }) };
     html = '<div class="kit-screen ' + (props.phone ? 'kit-phone" data-device="compact"' : 'kit-build"') + '><div class="zk-pen open" role="dialog" aria-label="' + args.title + '">' + PenSheet(args) + "</div></div>";
-    call = "PenSheet(" + JSON.stringify({ ...args, face: "faceSvg(…)", body: "PenAnimals(…) + PenIssue(…)", footer: props.editing ? "PenFooter(…)" : "" }) + ")";
+    call = "PenSheet(" + JSON.stringify({ ...args, face: "faceSvg(…)", body: "PenAnimals(…) + PenIssue(…)", footer: "PenFooter(…)" }) + ")";
   }
   frame.innerHTML = html;
   if (id === "pantalla-barra") fillTopBar(frame, props);

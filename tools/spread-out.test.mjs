@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { goesThrough, hasRoom, noWay, overlap, spreadOut, waitForRoom } from "../look-test/spread-out.js";
+import { calmestSpot, goesThrough, hasRoom, noWay, overlap, spreadOut, waitForRoom } from "../look-test/spread-out.js";
 import { SP } from "../look-test/animal-catalog.js";
 import { fitBody } from "../look-test/body-size.js";
 
@@ -100,4 +100,10 @@ test("el que encuentra el paso cerrado dos veces seguidas pasa igual, y después
   assert.equal(hasRoom(b, [b, wall], [0, 5], { reach }), true);
   run([b], 6);
   assert.equal(goesThrough(b), false);
+});
+
+test("al entrar a un corral elige el lugar donde menos pisa a los demás", () => {
+  const mate = beast(1, 0, 0);
+  const spot = calmestSpot(beast(1, 0, 0), [mate], [[0, 0, 0], [0.4, 0, 0], [1.5, 0, 0], [0, 0, 1]], { reach });
+  assert.deepEqual([spot.x, spot.z, spot.crowd], [1.5, 0, 0]);
 });

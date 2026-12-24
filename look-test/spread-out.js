@@ -28,6 +28,18 @@ const bodyAt = ([half, r, ahead = 0], x, z, y) => {
 
 export const spots = (b, reach) => bodyAt(reach(b), b.root.position.x, b.root.position.z, b.root.rotation.y);
 
+export function calmestSpot(b, mates, options, { reach }) {
+  const others = mates.map((o) => spots(o, reach));
+  let best = null;
+  for (const [x, z, turn] of options) {
+    const body = bodyAt(reach(b), x, z, turn);
+    const crowd = others.reduce((sum, o) => sum + (overlap(body, o)?.deep || 0), 0);
+    if (!best || crowd < best.crowd - 1e-6) best = { crowd, x, z, turn };
+    if (!crowd) break;
+  }
+  return best;
+}
+
 export function overlap(a, b) {
   let worst = null;
   for (const [ax, az, ar] of a)

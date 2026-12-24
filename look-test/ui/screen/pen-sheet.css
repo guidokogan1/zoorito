@@ -70,28 +70,6 @@
   font: var(--font-title-s);
   color: var(--text-good);
 }
-.zk-pen-edit {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--tap);
-  height: var(--tap);
-  margin: calc(-1 * var(--space-2)) 0;
-  padding: 0;
-  border: 0;
-  border-radius: var(--r-button);
-  background: transparent;
-  color: var(--toy-ink-2);
-  cursor: pointer;
-  transition: background-color var(--motion-fast) var(--ease-out);
-}
-@media (hover: hover) {
-  .zk-pen-edit:hover {
-    background: var(--toy-cream-2);
-    color: var(--surface-ink);
-  }
-}
-.zk-pen-edit:focus-visible,
 .zk-pen-animal:focus-visible {
   outline: var(--toy-3) solid var(--secondary-base);
   outline-offset: calc(-1 * var(--toy-3));
@@ -302,29 +280,27 @@ button.zk-pen-row:not(.zu-mat):active {
 }
 
 .zk-pen-foot {
+  display: flex;
   flex: none;
-  padding: var(--space-3) var(--pen-pad);
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  border-top: var(--mat-outline) solid var(--toy-cream-3);
 }
-.zk-pen-tools {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
+.zk-pen-tool {
+  flex: 1 1 0;
+  min-width: 0;
 }
-.zk-pen-tools > .zk-btn:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
-}
-.zk-pen-tools > .zk-btn,
-.zk-pen-foot > #pfEd[data-editing] {
-  width: 100%;
+.zk-pen-tool[data-tone="danger"],
+.zk-pen-tool[data-tone="danger"] > svg {
+  color: var(--text-bad);
 }
 
 :root:not([data-device="compact"])[data-input="pointer"] .dock .zk-pen {
   position: fixed;
-  top: var(--hud-top);
+  top: calc(var(--hud-top) + var(--space-5));
   right: max(var(--space-3), env(safe-area-inset-right));
   width: min(var(--sheet-width), calc(100vw - var(--space-5)));
-  max-height: min(var(--sheet-max), calc(100dvh - var(--hud-top) - var(--dock-clear)));
+  max-height: min(var(--sheet-max), calc(100dvh - var(--hud-top) - var(--space-5) - var(--dock-clear)));
 }
 
 [data-device="compact"] .zk-pen {
@@ -335,8 +311,7 @@ button.zk-pen-row:not(.zu-mat):active {
   max-height: 56dvh;
   margin-top: var(--space-4);
 }
-[data-device="compact"] .zk-pen.tall,
-[data-device="compact"] .zk-pen.editing {
+[data-device="compact"] .zk-pen.tall {
   max-height: calc(100dvh - var(--hud-top) - var(--space-4));
 }
 [data-device="compact"] .zk-pen-grab {
@@ -352,7 +327,4 @@ button.zk-pen-row:not(.zu-mat):active {
 }
 [data-device="compact"] .zk-pen-head {
   touch-action: none;
-}
-.zk-pen.open.editing {
-  display: none;
 }

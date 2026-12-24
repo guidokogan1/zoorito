@@ -220,7 +220,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          mobile: "Las ovejas están <b>apretadas</b>. Tocá el corral, el <b>lápiz</b>, y arrastrá una flecha hacia afuera.",
+          mobile: "Las ovejas están <b>apretadas</b>. Tocá el corral y arrastrá una <b>flecha</b> hacia afuera.",
           t: "Las ovejas están <b>apretadas</b>: tienen 4 cuadraditos y necesitan 7. Tocá el corral y arrastrá una de las <b>flechas</b> hacia afuera.",
           done: (S) => S.encs[0] && S.encs[0].w * S.encs[0].h >= 7,
         },

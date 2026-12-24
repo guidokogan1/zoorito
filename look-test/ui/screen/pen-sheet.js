@@ -5,7 +5,7 @@ import { esc, attrs } from "../kit/html.js";
 const MOODS = ["feliz", "regular", "enojado"];
 const safeMood = (mood) => (MOODS.includes(mood) ? mood : "regular");
 
-export function PenSheet({ title, face = "", mood = "", status = "", income = "", body = "", footer = "", editLabel = "" }) {
+export function PenSheet({ title, face = "", mood = "", status = "", income = "", body = "", footer = "" }) {
   if (!title) throw Error("PenSheet necesita un título");
   return (
     '<span class="zk-pen-grab" aria-hidden="true"></span>' +
@@ -21,7 +21,6 @@ export function PenSheet({ title, face = "", mood = "", status = "", income = ""
     esc(status) +
     "</p>" +
     (income ? '<span class="zk-pen-income">' + svgI("coin", 18) + '<b class="zu-num">' + esc(income) + "</b></span>" : "") +
-    (editLabel ? "<button" + attrs({ type: "button", class: "zk-pen-edit", id: "pfEd", "aria-label": editLabel }) + ">" + svgI("editar", 18) + "</button>" : "") +
     "</header>" +
     (body ? '<div class="zk-pen-body">' + body + "</div>" : "") +
     (footer ? '<footer class="zk-pen-foot">' + footer + "</footer>" : "")
@@ -84,11 +83,17 @@ export function PenRows(rows) {
   );
 }
 
-export function PenFooter({ tools = [], done = "Listo" }) {
-  return (
-    '<div class="zk-pen-tools">' +
-    tools.map((tool) => Button({ size: "s", role: "secondary", ...tool })).join("") +
-    "</div>" +
-    Button({ label: done, icon: "check", id: "pfEd", data: { editing: "true" } })
-  );
+export function PenFooter({ tools = [] }) {
+  return tools
+    .map(
+      ({ label, icon, detail = "", data = {}, danger = false }) =>
+        "<button" +
+        attrs({ type: "button", class: "zk-tool zk-pen-tool", "data-tone": danger ? "danger" : undefined, "aria-label": detail ? label + ", " + detail : undefined, ...dataOf(data) }) +
+        ">" +
+        svgI(icon, 24) +
+        '<span class="zk-tool-label">' +
+        esc(label) +
+        "</span></button>",
+    )
+    .join("");
 }

@@ -291,10 +291,10 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 ## Cómo se aplica (fase 4.3, ficha del corral y menú, 21/12)
 
 - **La ficha cuenta, no construye.** Guido, 21/12: *"el modal de corral debería contarte la información de este corral"*. Antes medía 620 de alto, con indicadores, barras, porcentajes del piso, tres botones por especie, dos botones de agregar, Editar y Eliminar. Ahora mide entre 183 y 255, y en el celu entra sin scroll.
-- **Arriba, el ánimo en palabras:** cara, "Están felices", "Les falta algo" o "Están enojados" en el color del ánimo, la plata por segundo y un lápiz chico para editar.
+- **Arriba, el ánimo en palabras:** cara, "Están felices", "Les falta algo" o "Están enojados" en el color del ánimo y la plata por segundo.
 - **Los animales como retratos** (`PenAnimals`): el sprite de cada especie en una caja crema, la cantidad arriba a la izquierda y su cara abajo a la derecha; el borde se pone naranja o rojo si están mal. La especie peor va primero. Sin "2/10" ni "enojada" escritos.
 - **Una sola línea con lo que urge** (`PenIssue`) y, si tiene arreglo, su botón. En un corral mixto nombra a quién le pasa ("Jirafa: …"). Si está todo bien y falta el juguete, lo sugiere; si no, no hay línea.
-- **Lo demás se fue a su lugar.** Mover y Vender viven en la ficha de la especie, que se abre al tocar el retrato y arriba dice cómo está en este corral y qué le falta para subir. El equipo se contrata en Resumen del zoo, ya no desde cada corral. Agrandar, achicar, mover, puertas y eliminar están detrás del lápiz, y eliminar es la última y en rojo.
+- **Lo demás se fue a su lugar.** Mover y Vender viven en la ficha de la especie, que se abre al tocar el retrato y arriba dice cómo está en este corral y qué le falta para subir. El equipo se contrata en Resumen del zoo, ya no desde cada corral. Al pie hay una fila de íconos con nombre (`PenFooter`): Piso, Cuidado, Animales, Puerta si el nivel la permite, y Eliminar, última y en rojo. Guido, 24/12: *"toco en el corral, y no hay nada para hacer, tengo que tocar editar"*: por eso no hay lápiz ni modo de edición.
 - **Menú contextual del kit** (`Menu`): panel crema, filas de 44, separadores entre grupos, precio con moneda y lo que devuelve plata con "+" en verde. Los textos ya no se cortan ("Poner co…").
 - **Textos:** "Necesitan compañía de su especie: 1/2" pasó a "Les falta compañía. Traé 1 más de su especie".
 - **Se borró:** los indicadores, las barras del piso, las filas de cuidado, los grupos con acciones y las reglas viejas `.sheet`, `.panel`, `.gauges`, `.grp`, `.terrbar`, `.legend`, `.counts`, `.quick`, `.ctx` (unas 220 líneas). La galería suma "Ficha del corral" en Pantallas, con felices, mixto, editando y celu.
@@ -447,7 +447,7 @@ Guido: *"¿Qué es 150 metros cuadrados? ¿No debería decir bloques tipo cuadra
 
 - **Construir con botones flotantes.** Con una herramienta elegida, abajo queda una pastilla con ícono, nombre, precio y una pista corta, y a su derecha botones redondos: deshacer, elegir otro (la grilla) y el ✓ grande para terminar. Mover y reubicar usan la X en lugar del ✓.
 - **Corrales.** Al tocar Corrales queda elegido el Clásico, y después de dibujar uno se sigue en modo corral para dibujar otro hasta tocar ✓.
-- **Editar un corral** es la ficha escondida y una barra flotante: deshacer, otra puerta si el nivel la permite, eliminar (rojo) y ✓. Se agranda y achica con las flechas de los lados y se mueve arrastrando el ícono del centro. La puerta se ubica sola. La ficha ya no muestra m².
+- **Editar un corral** es tocarlo: en la compu y en el celu aparecen las flechas de los lados (agrandar y achicar) y el ícono del centro (mover), junto con la ficha.
 - **Checks y cruces** son trazos redondeados, nunca un cuadrado con tilde: un tilde en un cuadrado se lee como checkbox.
 - **Avisos tiene su campana** arriba de los controles de vista, con el número encima. Más no lleva número.
 - **Filas de avisos sin borde de color a la izquierda.** Llevan la foto del animal con su carita, el nombre, el motivo en chico y un botón chico "Ver". Se separan con una línea fina, no con tarjetas.

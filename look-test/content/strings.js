@@ -111,8 +111,8 @@ export const strings = {
     hint: (art, name) => "Tocá " + (art === "una" ? "a la " : "al ") + name,
   },
   pen: {
-    edit: "Editar el corral",
-    done: "Listo",
+    gate: "Puerta",
+    drop: "Eliminar",
     grow: (cost) => "Agrandar (" + cost + ")",
     growFull: "Agrandar",
     noRoom: "No hay lugar de ningún lado: mové algo o comprá terreno.",

@@ -1,5 +1,7 @@
 const MARGIN = 0.14;
 const STUCK = 0.9;
+const STROLL = 1.2;
+const TURNABLE = 0.75;
 
 function spanOf(body, turn) {
   const s = Math.sin(turn);
@@ -17,6 +19,34 @@ const within = (value, low, high) => (low > high ? (low + high) / 2 : Math.min(h
 export function fitPoint([x0, z0, x1, z1], body, turn, x, z) {
   const [[left, right], [back, front]] = spanOf(body, turn);
   return [within(x, x0 + MARGIN - left, x1 - MARGIN - right), within(z, z0 + MARGIN - back, z1 - MARGIN - front)];
+}
+
+export function cramped([x0, z0, x1, z1], body) {
+  const length = body.front + body.rear;
+  const [short, long] = [x1 - x0, z1 - z0].sort((a, b) => a - b);
+  return long < length + STROLL || short < length * TURNABLE;
+}
+
+export function canFace([x0, z0, x1, z1], body, from, to) {
+  const swing = Math.atan2(Math.sin(to - from), Math.cos(to - from));
+  for (let i = 0; i <= 8; i++) {
+    const [[left, right], [back, front]] = spanOf(body, from + (swing * i) / 8);
+    if (right - left + 2 * MARGIN > x1 - x0 || front - back + 2 * MARGIN > z1 - z0) return false;
+  }
+  return true;
+}
+
+export function reachable(room, body, from, [x, z]) {
+  const headingTo = (to) => Math.atan2(to[0] - from.x, to[1] - from.z);
+  let to = [x, z];
+  for (let i = 0; i < 6; i++) {
+    const turn = headingTo(to);
+    const next = fitPoint(room, body, turn, x, z);
+    const change = headingTo(next) - turn;
+    if (Math.abs(Math.atan2(Math.sin(change), Math.cos(change))) < 0.2) return next;
+    to = next;
+  }
+  return null;
 }
 
 export function overhang([x0, z0, x1, z1], body, turn, x, z) {

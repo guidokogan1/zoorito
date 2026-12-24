@@ -206,12 +206,11 @@ test("Menu separa grupos, marca el peligro y sólo pone moneda a lo que se paga"
   assert.throws(() => Menu({}));
 });
 
-test("PenSheet arma la ficha corta: ánimo, plata y lápiz, sin pie salvo al editar", async () => {
+test("PenSheet arma la ficha corta: ánimo, plata y herramientas a la vista", async () => {
   const { PenSheet, PenAnimals, PenIssue, PenFooter } = await import("../look-test/ui/screen/pen-sheet.js");
-  const html = PenSheet({ title: "Corral mixto", mood: "enojado", status: "Están enojados", income: "+5,2/s", body: "<i>b</i>", editLabel: "Editar el corral" });
+  const html = PenSheet({ title: "Corral mixto", mood: "enojado", status: "Están enojados", income: "+5,2/s", body: "<i>b</i>" });
   assert.match(html, /zk-panel-tab zu-1line">Corral mixto/);
   assert.match(html, /zk-pen-status zu-1line" data-mood="enojado">Están enojados/);
-  assert.match(html, /id="pfEd" aria-label="Editar el corral"/);
   assert.doesNotMatch(html, /zk-pen-foot/);
   assert.throws(() => PenSheet({}));
   const animals = PenAnimals([{ id: "cebra", src: "sprites/cebra.webp", name: "Cebras", count: 3, mood: "raro", label: "3 cebras" }, { id: "jirafa", src: "sprites/jirafa.webp", name: "Jirafa", count: 1, mood: "enojado", label: "1 jirafa" }]);
@@ -220,9 +219,9 @@ test("PenSheet arma la ficha corta: ánimo, plata y lápiz, sin pie salvo al edi
   assert.equal(PenAnimals([]), "");
   assert.match(PenIssue({ text: "<b>sed</b>", action: "<i>a</i>", mood: "enojado" }), /data-mood="enojado"><p>&lt;b&gt;sed&lt;\/b&gt;<\/p><i>a<\/i>/);
   assert.equal(PenIssue({ text: "" }), "");
-  const foot = PenFooter({ tools: [{ label: "Eliminar", icon: "borrar", role: "danger", id: "rm" }] });
-  assert.match(foot, /id="rm" data-role="danger"/);
-  assert.match(foot, /id="pfEd"[^>]*data-editing="true"/);
+  const foot = PenFooter({ tools: [{ label: "Animales", icon: "pata", data: { pentab: "animales" } }, { label: "Eliminar", icon: "borrar", danger: true, data: { pentool: "remove" } }] });
+  assert.match(foot, /data-pentab="animales"[\s\S]*zk-tool-label">Animales</);
+  assert.match(foot, /data-tone="danger"[^>]*data-pentool="remove"/);
 });
 
 test("ItemCard cobra en tickets, cambia el precio por una nota y arma la silueta de arcilla", () => {
