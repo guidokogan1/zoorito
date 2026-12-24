@@ -3,6 +3,8 @@
 import { ICON, svgI } from "./icons.js";
 import { Dialog } from "./dialog.js";
 export { SavePanel, SaveChoice } from "./screen/save-panel.js";
+export { AccountInvite, AccountPanel, AccountConfirm, PlayingElsewhere } from "./screen/account.js";
+import { HaveGameLink } from "./screen/account.js";
 export { Dialog, DialogSection, DialogStat, DialogList } from "./dialog.js";
 export { Badge, Meter, Banner, Chip, paintMeters } from "./primitives.js";
 import { Banner } from "./primitives.js";
@@ -231,7 +233,7 @@ function goalRow({ label, done = false, progress = null }, i, { intro = false } 
   const starLabel = intro ? (i ? "Estrella extra" : "Objetivo del nivel") : done ? "Estrella ganada" : "Estrella pendiente";
   return `<li class="${state}"><span class="gi" data-i="${goalIcon(label)}">${svgI(goalIcon(label), 30)}</span><span class="gt">${big ? `<b>${text(big)}</b>` : ""}<small>${text(big ? small : label)}</small>${bar}</span><span class="gs" aria-label="${starLabel}">${starSvg(intro ? !i : done, 26)}</span></li>`;
 }
-export function LevelIntro({ free = false, title, level, hard, detail, goals = [], tools = [], cast = [] }) {
+export function LevelIntro({ free = false, title, level, hard, detail, goals = [], tools = [], cast = [], haveGame = false }) {
   if (free)
     return Dialog({
       kicker: "Modo libre",
@@ -263,7 +265,7 @@ export function LevelIntro({ free = false, title, level, hard, detail, goals = [
   return `<div class="zu-dialog zu-intro" data-tone="${hard ? "warn" : "calm"}" data-size="m" data-step="1">
 <div class="zu-intro-stage"><i class="cloud c1"></i><i class="cloud c2"></i><div class="zu-cast">${actors}</div><span class="zu-intro-badge">${hard ? svgI("corona", 20) : ""}Nivel ${text(level)}</span></div>
 <section class="zu-intro-step s1">${hard ? `<small class="zu-intro-kicker">${text(hardLabel(hard))}</small>` : ""}<h2>${text(title)}</h2><p>${text(detail)}</p>${unlocked}
-<footer>${pips(1)}${KitButton({ label: "Siguiente", icon: "flechaDer", size: "l", id: "mNext1" })}</footer></section>
+<footer>${pips(1)}${KitButton({ label: "Siguiente", icon: "flechaDer", size: "l", id: "mNext1" })}</footer>${haveGame ? HaveGameLink() : ""}</section>
 <section class="zu-intro-step s2"><div class="zk-ribbon" data-role="secondary"><h2 class="zk-ribbon-title zu-1line">Para ganar</h2></div><ul class="zu-intro-goals">${rows}</ul>
 <footer>${pips(2)}${KitIconButton({ kind: "back", id: "mBack1", size: "l", role: "surface" })}${KitButton({ label: "Jugar", icon: "jugar", size: "l", id: "mGo" })}</footer></section>
 </div>`;

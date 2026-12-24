@@ -2,6 +2,7 @@ import { strings } from "../../content/strings.js";
 import { Dialog } from "../dialog.js";
 import { svgI } from "../icons.js";
 import { attrs, esc } from "../kit/html.js";
+import { GoogleButton } from "./account.js";
 import { MenuRows } from "./zoo-menu.js";
 
 const text = strings.save;
@@ -18,7 +19,7 @@ const tally = ({ levels, stars, zoos }) =>
     .join("") +
   "</ul>";
 
-export function SavePanel({ summary, where, avatarSrc, undo = false }) {
+export function SavePanel({ summary, where, avatarSrc, undo = false, join = false, email = "" }) {
   const state = text.where[where];
   return Dialog({
     title: text.title,
@@ -32,14 +33,16 @@ export function SavePanel({ summary, where, avatarSrc, undo = false }) {
       "<p" +
       attrs({ class: "zk-save-state", "data-where": where }) +
       ">" +
-      svgI(where === "lost" ? "miss" : "check", 16) +
+      svgI(["lost", "expired", "waiting"].includes(where) ? "miss" : "check", 16) +
       "<span><b>" +
       esc(state.label) +
       "</b> " +
       esc(state.hint) +
       "</span></p>" +
+      (join ? GoogleButton() : "") +
       MenuRows(
         [
+          email && { id: "saveAccount", icon: "gente", tone: "good", label: strings.account.row, hint: email },
           { id: "saveOut", icon: "gift", tone: "good", label: text.out, hint: text.outHint },
           { id: "saveIn", icon: "back", tone: "reward", label: text.bring, hint: text.bringHint },
           undo && { id: "saveUndo", icon: "undo", label: text.undo, hint: text.undoHint },

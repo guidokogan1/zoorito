@@ -1,0 +1,71 @@
+import { strings } from "../../content/strings.js";
+import { Dialog } from "../dialog.js";
+import { Button } from "../kit/index.js";
+import { attrs, esc } from "../kit/html.js";
+import { MenuRows } from "./zoo-menu.js";
+
+const text = strings.account;
+
+export const GoogleButton = () =>
+  '<div class="zk-account-join">' +
+  Button({ label: text.google, media: '<img src="m/google.svg" alt="">', role: "surface", size: "l", id: "googleB", className: "zk-google" }) +
+  "<small>" +
+  esc(text.privacy) +
+  "</small></div>";
+
+export const HaveGameLink = () => '<p class="zk-account-have">' + Button({ label: text.have, role: "ghost", size: "s", id: "haveGame" }) + "</p>";
+
+export function AccountInvite({ title, lead, avatarSrc, later }) {
+  return Dialog({
+    title,
+    size: "s",
+    body:
+      '<div class="zk-save zk-account-invite"><img' +
+      attrs({ src: avatarSrc, alt: "" }) +
+      '><p class="lead">' +
+      esc(lead) +
+      "</p>" +
+      GoogleButton() +
+      Button({ label: later, role: "ghost", size: "m", id: "laterB" }) +
+      "</div>",
+  });
+}
+
+export function AccountPanel({ email }) {
+  return Dialog({
+    title: text.title,
+    size: "s",
+    body:
+      '<div class="zk-save"><p class="zk-account-mail zu-1line">' +
+      esc(email) +
+      "</p>" +
+      MenuRows([
+        { id: "accountOut", icon: "back", label: text.out, hint: text.outHint },
+        { id: "accountErase", icon: "tacho", tone: "bad", label: text.erase, hint: text.eraseHint },
+      ]) +
+      "</div>",
+  });
+}
+
+export function AccountConfirm({ title, detail, yes, danger = false }) {
+  return Dialog({
+    title,
+    size: "s",
+    body:
+      '<p class="lead">' +
+      esc(detail) +
+      '</p><div class="zk-account-answer">' +
+      Button({ label: strings.zoos.cancel, role: "surface", size: "m", id: "confirmNo" }) +
+      Button({ label: yes, role: danger ? "danger" : "primary", size: "m", id: "confirmYes" }) +
+      "</div>",
+  });
+}
+
+export function PlayingElsewhere() {
+  return Dialog({
+    title: text.elsewhere,
+    size: "s",
+    closable: false,
+    body: '<div class="zk-save"><p class="lead">' + esc(text.elsewhereHint) + "</p>" + Button({ label: text.takeOver, size: "l", id: "takeOver" }) + "</div>",
+  });
+}

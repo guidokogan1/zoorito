@@ -1,0 +1,105 @@
+import { firebaseConfig } from "./firebase-config.js";
+
+const HOME = "zoorito.vercel.app";
+const LOCAL = ["localhost", "127.0.0.1"];
+
+export const accountsHere = () => !window.claude && (location.hostname === HOME || LOCAL.includes(location.hostname));
+
+const emulated = () => (LOCAL.includes(location.hostname) ? new URLSearchParams(location.search).get("emu") : null);
+
+export function createAccount() {
+  let ready = null;
+  let kit = null;
+  let user = null;
+
+  const load = () =>
+    (ready ||= (async () => {
+      const sdk = await import("./lib/firebase.js");
+      const app = sdk.initializeApp(firebaseConfig);
+      const auth = sdk.initializeAuth(app, {
+        persistence: [sdk.indexedDBLocalPersistence, sdk.browserLocalPersistence],
+        popupRedirectResolver: emulated() ? undefined : sdk.browserPopupRedirectResolver,
+      });
+      const db = sdk.getFirestore(app);
+      if (emulated()) {
+        sdk.connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+        sdk.connectFirestoreEmulator(db, "127.0.0.1", 8080);
+      }
+      auth.languageCode = "es";
+      kit = { sdk, auth, db };
+      await new Promise((resolve) =>
+        sdk.onAuthStateChanged(auth, (next) => {
+          user = next;
+          resolve();
+        }),
+      );
+      return kit;
+    })().catch((error) => {
+      ready = null;
+      throw error;
+    }));
+
+  const saves = () => kit.sdk.collection(kit.db, "users", user.uid, "saves");
+  const provider = () => {
+    const google = new kit.sdk.GoogleAuthProvider();
+    google.setCustomParameters({ prompt: "select_account" });
+    return google;
+  };
+  const session = async () => {
+    await load();
+    if (!user) throw Object.assign(new Error("no session"), { code: "auth/no-session" });
+  };
+
+  return {
+    get user() {
+      return user && { uid: user.uid, email: user.email || "" };
+    },
+    warm: () => load().catch(() => null),
+    restore: () => load().then(() => user),
+    async signIn() {
+      await load();
+      const { sdk, auth } = kit;
+      const name = emulated();
+      const result = name
+        ? await sdk.signInWithCredential(auth, sdk.GoogleAuthProvider.credential(JSON.stringify({ sub: name, email: name + "@example.com", email_verified: true })))
+        : await sdk.signInWithPopup(auth, provider());
+      user = result.user;
+      return user;
+    },
+    async signOut() {
+      await load();
+      await kit.sdk.signOut(kit.auth);
+      user = null;
+    },
+    async erase() {
+      await session();
+      const { sdk } = kit;
+      if (!emulated()) await sdk.reauthenticateWithPopup(user, provider());
+      const docs = (await sdk.getDocs(saves())).docs;
+      for (let from = 0; from < docs.length; from += 400) {
+        const batch = sdk.writeBatch(kit.db);
+        docs.slice(from, from + 400).forEach((one) => batch.delete(one.ref));
+        await batch.commit();
+      }
+      await sdk.deleteUser(user);
+      user = null;
+    },
+    remote: {
+      async list() {
+        await session();
+        const found = await kit.sdk.getDocs(saves());
+        return found.docs.map((one) => ({ key: one.id, ...one.data() }));
+      },
+      async push(items) {
+        await session();
+        const batch = kit.sdk.writeBatch(kit.db);
+        for (const { key, ...data } of items) batch.set(kit.sdk.doc(saves(), key), data);
+        try {
+          await batch.commit();
+        } catch (error) {
+          throw Object.assign(error, { stale: error.code === "permission-denied" });
+        }
+      },
+    },
+  };
+}

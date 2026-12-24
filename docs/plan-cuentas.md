@@ -1,6 +1,6 @@
 # Plan: tu partida te sigue a todos lados
 
-Estado: fase 0 hecha el 24/12/2026. Guido eligió Firebase el 24/12/2026.
+Estado: fase 0 hecha el 24/12/2026. Guido eligió Firebase el 24/12/2026. Fases 1 y 2 programadas ese día; de la 3 quedan los conflictos y el uso sin internet, y falta el historial de versiones.
 
 ## Cómo se guarda hoy
 
@@ -54,14 +54,15 @@ Todo va en las cuentas personales de Guido. Nada en BenefitFlow.
 - Un registro por persona y por parte de la partida (progreso, cada nivel, cada zoo), con número de revisión y fecha.
 - Cada guardado dice sobre qué revisión se hizo. Si otra máquina guardó en el medio, la base lo rechaza y el juego junta las dos versiones.
 - **Estrellas y niveles se juntan solos**, siempre el mejor. Ya está hecho y probado.
-- **Un zoo editado en dos lados no se junta**: se muestra la comparación y se elige. La otra queda como copia.
-- Se conservan las últimas 10 versiones de cada zoo.
+- **Un zoo editado en dos lados no se junta**: quedan los dos en Mis zoológicos, el más nuevo con su nombre y el otro como "otra versión".
+- **Jugar a la vez en dos lados** frena el juego que quedó atrás y ofrece "Seguir acá".
+- Pendiente: conservar las últimas 10 versiones de cada zoo.
 - El juego guarda primero en el dispositivo y después en la nube. La nube nunca frena el juego.
 
 ## Seguridad y privacidad
 
 - Permisos por persona: cada persona sólo lee y escribe lo suyo. Con una prueba automática que intenta leer lo ajeno y tiene que fallar.
-- Tope de tamaño por guardado y de cantidad por minuto.
+- Tope de tamaño por guardado. Falta un tope de cantidad por minuto; el plan gratis corta solo y no cobra.
 - Se guarda sólo el mail y la partida. Ni nombre real, ni ubicación, ni publicidad.
 - Borrar mi cuenta borra todo, desde el juego.
 - Si lo van a jugar chicos hay que revisar las reglas de datos de menores antes de abrirlo al público.

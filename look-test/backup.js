@@ -1,7 +1,7 @@
 const MARK = "zoorito";
 const FORMAT = 1;
 const MAX_CHARS = 20_000_000;
-const KEY = /^(prog|last|avatar|own|use|tix|loss|rescued|farmCard|taughtEntry|mapOpened|mapPainted|mapStars|free-slots|free-active|s-(\d{1,3}|free(-[\w-]{1,40})?))$/;
+export const GAME_KEY = /^(prog|last|avatar|own|use|tix|loss|rescued|farmCard|taughtEntry|mapOpened|mapPainted|mapStars|free-slots|free-active|s-(\d{1,3}|free(-[\w-]{1,40})?))$/;
 
 const isPlain = (value) => !!value && typeof value === "object" && !Array.isArray(value);
 
@@ -37,7 +37,7 @@ export function mergeProgress(mine, theirs) {
 
 export function packGame(entries, savedAt = Date.now()) {
   const game = {};
-  for (const [key, value] of Object.entries(entries)) if (KEY.test(key) && value != null) game[key] = value;
+  for (const [key, value] of Object.entries(entries)) if (GAME_KEY.test(key) && value != null) game[key] = value;
   return JSON.stringify({ app: MARK, format: FORMAT, savedAt, game });
 }
 
@@ -53,7 +53,7 @@ export function readGame(text, { canLoad = () => true } = {}) {
   if (!(parsed.format <= FORMAT)) return { error: "newer" };
   const entries = {};
   for (const [key, value] of Object.entries(parsed.game)) {
-    if (!KEY.test(key) || value == null) continue;
+    if (!GAME_KEY.test(key) || value == null) continue;
     if (/^s-/.test(key) && !canLoad(value)) return { error: "newer" };
     entries[key] = value;
   }

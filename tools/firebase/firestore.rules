@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/saves/{key} {
+      function isOwner() {
+        return request.auth != null
+          && request.auth.uid == uid
+          && request.auth.token.firebase.sign_in_provider == 'google.com';
+      }
+      function isSave() {
+        let save = request.resource.data;
+        return key.matches('^[a-zA-Z0-9_-]{1,50}$')
+          && save.keys().hasOnly(['v', 'rev', 't'])
+          && save.keys().hasAll(['v', 'rev', 't'])
+          && save.v is string
+          && save.v.size() <= 900000
+          && save.rev is int
+          && save.t is int;
+      }
+      allow read, delete: if isOwner();
+      allow create: if isOwner() && isSave() && request.resource.data.rev == 1;
+      allow update: if isOwner() && isSave() && request.resource.data.rev == resource.data.rev + 1;
+    }
+  }
+}
