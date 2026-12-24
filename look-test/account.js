@@ -1,4 +1,5 @@
-import { firebaseConfig } from "./firebase-config.js";
+import { firebaseConfig, googleClientId, returnAllowed } from "./firebase-config.js";
+import { leaveForGoogle, returnFromGoogle } from "./google-visit.js";
 import { openGoogleWindow } from "./google-window.js";
 import { strings } from "./content/strings.js";
 
@@ -17,7 +18,12 @@ const within = (job, longest, code) => {
 
 const emulated = () => (LOCAL.includes(location.hostname) ? new URLSearchParams(location.search).get("emu") : null);
 
+const goesAndReturns = () =>
+  (returnAllowed || (LOCAL.includes(location.hostname) && new URLSearchParams(location.search).has("visita"))) &&
+  (matchMedia("(pointer: coarse)").matches || !!navigator.standalone);
+
 export function createAccount() {
+  const visit = returnFromGoogle({ clientId: googleClientId });
   let ready = null;
   let kit = null;
   let user = null;
@@ -83,6 +89,18 @@ export function createAccount() {
       throw error;
     }
   };
+  const enterWith = async ({ idToken, problem }) => {
+    if (problem) throw problem;
+    await load();
+    const result = await kit.sdk.signInWithCredential(kit.auth, kit.sdk.GoogleAuthProvider.credential(idToken));
+    user = result.user;
+    return user;
+  };
+  const proveAgain = async (proof) => {
+    await session();
+    if (!proof.problem && user.providerData[0]?.uid !== proof.sub) throw Object.assign(new Error("other account"), { code: "auth/user-mismatch" });
+    await enterWith(proof);
+  };
   const session = async () => {
     await load();
     if (!user) throw Object.assign(new Error("no session"), { code: "auth/no-session" });
@@ -92,9 +110,12 @@ export function createAccount() {
     get user() {
       return user && { uid: user.uid, email: user.email || "" };
     },
-    warm: () => prepareWindow().catch(() => null),
+    visit,
+    warm: () => (goesAndReturns() ? load() : prepareWindow()).catch(() => null),
     restore: () => load().then(() => user),
-    async signIn(opened = () => {}) {
+    async signIn(opened = () => {}, proof = null) {
+      if (proof) return enterWith(proof);
+      if (goesAndReturns()) return leaveForGoogle({ purpose: "join", clientId: googleClientId });
       const name = emulated();
       if (name) await load();
       const result = name
@@ -112,8 +133,10 @@ export function createAccount() {
       await kit.sdk.signOut(kit.auth);
       user = null;
     },
-    async erase() {
-      if (!emulated())
+    async erase(proof = null) {
+      if (proof) await proveAgain(proof);
+      else if (goesAndReturns()) await leaveForGoogle({ purpose: "erase", clientId: googleClientId });
+      else if (!emulated())
         await throughGoogle(async () => {
           await session();
           await kit.sdk.reauthenticateWithPopup(user, provider());

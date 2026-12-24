@@ -34,6 +34,13 @@ Creada el 24/12/2026. Todo en cuentas personales y en plan gratis.
 - Vive en `users/{uid}/versions/{zoo}_{0-9}`. Los lugares son fijos, así nunca crece.
 - Sólo existe con cuenta. En el juego: Mis zoológicos, Recuperar un zoo.
 
+## Dos formas de entrar con Google
+
+- **Compu:** una ventana aparte (`look-test/google-window.js`).
+- **Celular y tablet:** el juego va a Google y vuelve (`look-test/google-visit.js`). La ventana aparte no sirve ahí: el teléfono puede recargar el juego mientras está en segundo plano, y la respuesta de Google se pierde.
+- El ida y vuelta necesita `https://zoorito.vercel.app/` en los **Authorized redirect URIs** del cliente web de Google (Google Cloud, APIs & Services, Credentials). Mientras no esté, Google contesta `redirect_uri_mismatch`. Recién cuando esté se pone `returnAllowed` en `true` en `look-test/firebase-config.js`.
+- La respuesta se acepta una sola vez y sólo si trae el código que generó este dispositivo. En `127.0.0.1` se prueba con `?visita`.
+
 ## Si el botón de Google no hace nada
 
 1. La ventana se prepara al abrir el cartel (`prepareWindow` en `look-test/account.js`). Necesita `apis.google.com` y `zoorito-b0a57.firebaseapp.com`. Un bloqueador de publicidad puede frenarlos.

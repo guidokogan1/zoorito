@@ -173,6 +173,8 @@ export const strings = {
     inviteLead: "Entrá con Google y seguí jugando en el celular o en la compu, justo donde estabas.",
     later: "Ahora no",
     backToStart: "Empezar de cero",
+    entering: "Entrando a tu cuenta…",
+    erasing: "Borrando tu cuenta…",
     joined: "Listo, tu partida ya está en tu cuenta.",
     welcomeBack: "Listo, seguís donde estabas.",
     joinedLate: "Entraste. Tu partida sube apenas se pueda.",
@@ -197,7 +199,8 @@ export const strings = {
     spareZoo: (name) => (name.slice(0, 20) + " (otra versión)"),
     problems: {
       "auth/popup-blocked": "El navegador bloquea la ventana de Google. Permití las ventanas emergentes de esta página y tocá de nuevo.",
-      "auth/popup-closed-by-user": "La ventana de Google se cerró antes de terminar.",
+      "auth/popup-closed-by-user": "No terminaste de entrar con Google. Probá de nuevo.",
+      "auth/user-mismatch": "Esa es otra cuenta de Google. Elegí la misma con la que guardás tu partida.",
       "auth/slow": "Google no responde. Si usás un bloqueador de publicidad, pausalo en esta página y probá de nuevo.",
       "auth/network-request-failed": "No hay conexión. Probá de nuevo en un rato.",
       other: "No se pudo completar. Probá de nuevo.",

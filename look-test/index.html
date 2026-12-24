@@ -388,13 +388,13 @@ const pushGame=async force=>{if(!game.uid||parked||net==='expired'||(!force&&Dat
 const pullGame=async()=>{if(!game.uid||parked)return [];try{const user=await account.restore();if(user?.uid!==game.uid){net='expired';return [];}const got=await game.pull();settled();nextPush=0;return got;}catch(e){failed(e);return [];}};
 const wipe=()=>{for(const k of [...st.keys(),'tix0','_before'])if(GAME_KEY.test(k)||k==='tix0'||k==='_before'){delete mem[k];delete stamp[k];try{localStorage.removeItem(P+k);}catch(e){}}lsSet('_t',JSON.stringify(stamp));};
 if(game)Object.assign(st,{
-join:async(stash,landed,opened)=>{const user=await account.signIn(opened),swap=!!game.uid&&game.uid!==user.uid;if(swap){const old=stash();wipe();history.forget();mem._before=JSON.stringify(old);lsSet('_before',mem._before);}game.bind(user.uid);net='waiting';parked=false;const got=await pullGame();landed(got,swap);await pushGame(true);return net==='ok';},
+join:async(stash,landed,opened,proof)=>{const user=await account.signIn(opened,proof),swap=!!game.uid&&game.uid!==user.uid;if(swap){const old=stash();wipe();history.forget();mem._before=JSON.stringify(old);lsSet('_before',mem._before);}game.bind(user.uid);net='waiting';parked=false;const got=await pullGame();landed(got,swap);await pushGame(true);return net==='ok';},
 keepZoo:(id,ring=id)=>{const v=raw('s-free-'+id);return st.where!=='expired'&&game.uid&&lived(v)?history.keep({ring,name:nameOf(id),v}).catch(()=>{}):Promise.resolve();},
 dropZoo:id=>game.uid?history.drop(id).catch(()=>{}):Promise.resolve(),
 zooVersions:ring=>history.list(ring),
 takeOver:async()=>{parked=false;const got=await pullGame();if(got.length)st.onChange(got);},
 leave:async()=>{for(let i=0;i<3&&game.pending().length;i++)await pushGame(true);if(game.pending().length||net!=='ok')return false;await account.signOut();wipe();history.forget();game.release();return true;},
-erase:async()=>{parked=true;try{await account.erase();history.forget();game.release();net='waiting';}finally{parked=false;}},
+erase:async proof=>{parked=true;try{await account.erase(proof);history.forget();game.release();net='waiting';}finally{parked=false;}},
 wake:()=>{if(!backoff)return;backoff=0;nextPush=0;}});
 if(game?.uid)account.warm();
 lsSet('_ok','1');return st;};
@@ -1326,13 +1326,16 @@ const arrived=got=>{const key=savingKey();if(!got.includes(key)){if(got.includes
 const accountProblem=e=>STR.account.problems[e.code]||(/cancelled-popup/.test(e.code||'')?'':STR.account.problems.other);
 const accountTrouble=e=>{const why=accountProblem(e);if(why)say(why,3600,'error');};
 const busyWhile=async(btn,job)=>{btn.disabled=true;btn.setAttribute('aria-busy','true');try{return await job();}catch(e){accountTrouble(e);return null;}finally{btn.disabled=false;btn.removeAttribute('aria-busy');}};
-const bindJoin=done=>{const btn=$('googleB');if(!btn)return;store.account.warm();const face=UI.googleFace(btn);let turn=0;btn.addEventListener('click',async()=>{sClick();const mine=++turn;face.opening();try{saveS();let back=false;const saved=await store.join(()=>packGame(currentGame()),(got,swap)=>{back=swap||got.includes('prog')||got.includes(savingKey());if(back)resumeGame();},()=>{if(mine===turn)face.elsewhere();});if(!back)(done||showMyGame)();say(!saved?STR.account.joinedLate:back?STR.account.welcomeBack:STR.account.joined,3200);}catch(e){if(mine===turn)face.rest(accountProblem(e));}});};
+const joinGame=async(done,opened,proof)=>{saveS();let back=false;const saved=await store.join(()=>packGame(currentGame()),(got,swap)=>{back=swap||got.includes('prog')||got.includes(savingKey());if(back)resumeGame();},opened,proof);if(!back)done();say(!saved?STR.account.joinedLate:back?STR.account.welcomeBack:STR.account.joined,3200);};
+const eraseGame=async proof=>{await store.erase(proof);showMyGame();say(STR.account.erased,3800);};
+const finishVisit=async visit=>{say(visit.purpose==='erase'?STR.account.erasing:STR.account.entering,3200);try{await (visit.purpose==='erase'?eraseGame(visit):joinGame(showMyGame,()=>{},visit));}catch(e){accountTrouble(e);}};
+const bindJoin=done=>{const btn=$('googleB');if(!btn)return;store.account.warm();const face=UI.googleFace(btn);let turn=0;btn.addEventListener('click',async()=>{sClick();const mine=++turn;face.opening();try{await joinGame(done||showMyGame,()=>{if(mine===turn)face.elsewhere();});}catch(e){if(mine===turn)face.rest(accountProblem(e));}});};
 const canJoin=()=>!!store.join&&!store.signedIn;
 const showHaveGame=()=>{showModal(UI.AccountInvite({title:STR.account.haveTitle,lead:STR.account.haveLead,avatarSrc:avatarSrc(),later:STR.account.backToStart}));const back=()=>{sClick();showIntro();};box.querySelector('.dx').addEventListener('click',back);$('laterB').addEventListener('click',back);bindJoin();};
 const offerAccount=next=>{if(!canJoin()||S.lv==='free'||S.lv<2||store.get('askedAccount',false))return next();store.set('askedAccount',true);showModal(UI.AccountInvite({title:STR.account.inviteTitle,lead:STR.account.inviteLead,avatarSrc:avatarSrc(),later:STR.account.later}));const go=()=>{sClick();next();};box.querySelector('.dx').addEventListener('click',go);$('laterB').addEventListener('click',go);bindJoin(next);};
 const askAccount=({onYes,...ask})=>{showModal(UI.AccountConfirm(ask));bindDlg();$('confirmNo').addEventListener('click',()=>{sClick();showAccount();});$('confirmYes').addEventListener('click',ev=>{sClick();busyWhile(ev.currentTarget,onYes);});};
 const leaveAccount=()=>askAccount({title:STR.account.outAsk,detail:STR.account.outDetail,yes:STR.account.outYes,onYes:async()=>{saveS();if(!await store.leave()){say(STR.account.outWait,3800);return;}S=null;location.reload();}});
-const eraseAccount=()=>askAccount({title:STR.account.eraseAsk,detail:STR.account.eraseDetail,yes:STR.account.eraseYes,danger:true,onYes:async()=>{await store.erase();showMyGame();say(STR.account.erased,3800);}});
+const eraseAccount=()=>askAccount({title:STR.account.eraseAsk,detail:STR.account.eraseDetail,yes:STR.account.eraseYes,danger:true,onYes:()=>eraseGame()});
 const showAccount=()=>{showModal(UI.AccountPanel({email:store.account.user?.email||''}));bindDlg();const on={accountOut:leaveAccount,accountErase:eraseAccount};box.querySelectorAll('[data-mrow]').forEach(b=>b.addEventListener('click',()=>{sClick();on[b.dataset.mrow]();}));};
 const showParked=()=>{showModal(UI.PlayingElsewhere());$('takeOver').addEventListener('click',ev=>{sClick();busyWhile(ev.currentTarget,async()=>{await store.takeOver();hideModal();});});};
 const takeGame=entries=>{store.set('_before',packGame(currentGame()));swapGame(entries);};
@@ -1893,6 +1896,7 @@ resize();zooLoad.ready();
 applySkins();if(store.join){store.playing=savingKey;store.onChange=arrived;store.onParked=showParked;}const syncing=store.sync?.();syncing?.then(got=>{if(store.join&&store.booted&&got.length)arrived(got);});const cloudFirst=store.sync?Promise.race([syncing,new Promise(r=>setTimeout(()=>r([]),6000))]):Promise.resolve([]);if(store.sync){setInterval(()=>store.flush(),8000);let awaySince=0;const bye=ev=>{if(document.visibilityState==='hidden'||ev.type==='pagehide'){awaySince=awaySince||Date.now();saveS();store.flush(true);}else if(awaySince){const away=Date.now()-awaySince;awaySince=0;if(store.join&&store.booted&&away>6e4)store.sync().then(got=>{if(got.length)arrived(got);});}};if(store.wake)addEventListener('online',store.wake);addEventListener('visibilitychange',bye);addEventListener('pagehide',bye);}
 cloudFirst.then(()=>setTimeout(()=>zooLoad.done(),60));
 cloudFirst.then(()=>{if(store.sync)store.booted=true;zooLoad.to(.92);const p=healProg(prog());const last=store.get('last',null);if(demo){store.set('s-free',stampSave(upscaleState(demoZoo(freshState('free')))));startLevel('free',false);say('Prueba libre · Todo desbloqueado. Los cambios duran hasta recargar.',4200);}else if(freeTest){startLevel('free',false);say('Modo libre de prueba · Las partidas se guardan en este navegador.',3800);}else if(!p.seen){p.seen=true;store.set('prog',p);startLevel(0,true);}else{startLevel(last===null?0:last,false);showMenu();}
+if(store.join&&store.account.visit)finishVisit(store.account.visit);
 // Estas rutas existen únicamente en la demo con almacenamiento en memoria.
 if(demo&&new URLSearchParams(location.search).has('pantallas')){
  const routes={
