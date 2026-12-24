@@ -1,6 +1,11 @@
 const PUSH = 3.2;
 const PATIENCE = 1.4;
 const TURN = 0.9;
+const BRUSH = 0.05;
+const LEAP = 1.5;
+const BLOCKED = 0.25;
+const STRIDE = 0.6;
+const TANGLED = 0.5;
 
 function alongside(a, b, step) {
   const off = b.root.rotation.y - a.root.rotation.y;
@@ -13,14 +18,13 @@ function halt([x, z], [fx, fz], p) {
   return [(fx - x) * (x - p.x) < -1e-6 ? p.x : x, (fz - z) * (z - p.z) < -1e-6 ? p.z : z];
 }
 
-export const spots = (b, reach) => {
-  const [half, r, ahead = 0] = reach(b),
-    p = b.root.position,
-    y = b.root.rotation.y,
-    s = Math.sin(y),
+const bodyAt = ([half, r, ahead = 0], x, z, y) => {
+  const s = Math.sin(y),
     c = Math.cos(y);
-  return [-0.9, -0.45, 0, 0.45, 0.9].map((k) => [p.x + s * (ahead + half * k), p.z + c * (ahead + half * k), r]);
+  return [-0.9, -0.45, 0, 0.45, 0.9].map((k) => [x + s * (ahead + half * k), z + c * (ahead + half * k), r]);
 };
+
+export const spots = (b, reach) => bodyAt(reach(b), b.root.position.x, b.root.position.z, b.root.rotation.y);
 
 export function overlap(a, b) {
   let worst = null;
@@ -35,23 +39,128 @@ export function overlap(a, b) {
   return worst;
 }
 
-export function spreadOut(beasts, dt, { reach, free, ground, hold }) {
+const fighting = (a, b) => a.plan?.fight === b || b.plan?.fight === a;
+
+function touching(body, bodies, skip) {
+  let worst = null;
+  for (let i = 0; i < bodies.length; i++) {
+    if (skip(i)) continue;
+    const [ax, az] = body[2],
+      [bx, bz] = bodies[i][2];
+    if (Math.abs(ax - bx) > 9 || Math.abs(az - bz) > 9) continue;
+    const hit = overlap(body, bodies[i]);
+    if (hit && (!worst || hit.deep > worst.deep)) worst = hit;
+  }
+  return worst;
+}
+
+const poseOf = ({ root }) => [root.position.x, root.position.z, root.rotation.y];
+
+const stoodAt = (b) => {
+  const now = poseOf(b);
+  return b.stood && Math.hypot(b.stood[0] - now[0], b.stood[1] - now[1]) < LEAP ? b.stood : now;
+};
+
+function keepOut(herd, last, stones, { reach, free }) {
+  const sizes = herd.map(reach);
+  const bodies = [...herd.map((b, i) => bodyAt(sizes[i], ...last[i])), ...stones];
+  herd.forEach((b, i) => {
+    const [x0, z0, y0] = last[i],
+      [x1, z1, y1] = poseOf(b);
+    const skip = (j) => j === i || (j < herd.length && fighting(b, herd[j]));
+    const before = touching(bodies[i], bodies, skip)?.deep || 0;
+    if (before > sizes[i][1] * TANGLED) {
+      bodies[i] = bodyAt(sizes[i], x1, z1, y1);
+      return;
+    }
+    const allowed = Math.max(BRUSH, before) + 1e-4;
+    const hit = touching(bodyAt(sizes[i], x1, z1, y1), bodies, skip);
+    let pose = [x1, z1, y1];
+    if (hit && hit.deep > allowed) {
+      const [mx, mz] = [x1 - x0, z1 - z0],
+        into = Math.min(0, mx * hit.dx + mz * hit.dz),
+        slide = [x0 + mx - hit.dx * into, z0 + mz - hit.dz * into];
+      const tries = [[...slide, y1], [...slide, y0], [x1, z1, y0], [x0, z0, y1]];
+      pose = tries.find((t) => free(b, t[0], t[1]) && (touching(bodyAt(sizes[i], ...t), bodies, skip)?.deep || 0) <= allowed) || [x0, z0, y0];
+      b.root.position.x = pose[0];
+      b.root.position.z = pose[1];
+      b.root.rotation.y = pose[2];
+    }
+    bodies[i] = bodyAt(sizes[i], ...pose);
+  });
+}
+
+export function waitForRoom(b) {
+  b.waits = Math.min((b.waits || 0) + 1, 5);
+  b.rest = 0.4 * 2 ** (b.waits - 1) * (0.8 + ((b.id || 0) % 5) * 0.12);
+  b.stuck = 0;
+  b.v = 0;
+  b.plan = null;
+}
+
+export function hasRoom(b, others, [x, z], { reach }) {
+  const p = b.root.position;
+  const [dx, dz] = [x - p.x, z - p.z];
+  const far = Math.hypot(dx, dz);
+  if (far < 1e-3) return true;
+  const size = reach(b);
+  const step = Math.min(far, STRIDE) / far;
+  const heading = Math.atan2(dx, dz);
+  const bodies = others.filter((o) => o !== b && !fighting(b, o)).map((o) => spots(o, reach));
+  const now = touching(spots(b, reach), bodies, () => false)?.deep || 0;
+  if (now > size[1] * TANGLED) return true;
+  const then = touching(bodyAt(size, p.x + dx * step, p.z + dz * step, heading), bodies, () => false)?.deep || 0;
+  return then <= Math.max(BRUSH, now);
+}
+
+function giveUp(herd, last, dt) {
+  herd.forEach((b, i) => {
+    if (!(b.v > 0)) {
+      b.stuck = 0;
+      return;
+    }
+    const went = Math.hypot(b.root.position.x - last[i][0], b.root.position.z - last[i][1]);
+    const slow = went < b.v * dt * 0.35;
+    b.stuck = Math.max(0, (b.stuck || 0) + (slow ? dt : -dt * 2));
+    b.walked = slow ? b.walked || 0 : (b.walked || 0) + went;
+    if (b.walked > 1.5) b.waits = b.walked = 0;
+    if (b.stuck > BLOCKED) waitForRoom(b);
+  });
+}
+
+function stepAside(b, stones, dt, { reach, free, hold }) {
+  const p = b.root.position;
+  const hit = touching(spots(b, reach), stones, () => false);
+  if (!hit) return;
+  const far = Math.min(hit.deep, PUSH * dt),
+    goal = [p.x + hit.dx * far, p.z + hit.dz * far],
+    [x, z] = hold ? hold(b, ...goal) : goal;
+  if (free(b, x, z)) Object.assign(p, { x, z });
+}
+
+export function spreadOut(beasts, dt, { reach, free, ground, hold, stones = () => [] }) {
   const pens = new Map();
   for (const b of beasts) {
     if (!b.enc || b.esc) continue;
     if (!pens.has(b.enc)) pens.set(b.enc, []);
     pens.get(b.enc).push(b);
   }
-  for (const herd of pens.values()) {
+  for (const [pen, herd] of pens) {
+    const still = stones(pen);
+    const last = herd.map(stoodAt);
+    keepOut(herd, last, still, { reach, free });
+    giveUp(herd, last, dt);
+    const walked = herd.map(poseOf);
+    if (still.length) for (const b of herd) stepAside(b, still, dt, { reach, free, hold });
     const bodies = herd.map((b) => spots(b, reach));
     for (let i = 0; i < herd.length; i++) {
       let crowded = false;
       for (let j = 0; j < i; j++) {
         const a = herd[i],
           b = herd[j];
-        if (a.plan?.fight === b || b.plan?.fight === a) continue;
+        if (fighting(a, b)) continue;
         const hit = overlap(bodies[i], bodies[j]);
-        if (!hit) continue;
+        if (!hit || (hit.deep <= BRUSH && !a.v && !b.v)) continue;
         crowded = true;
         const total = a.scale + b.scale,
           far = Math.min(hit.deep, PUSH * dt * (0.4 + hit.deep));
@@ -64,7 +173,7 @@ export function spreadOut(beasts, dt, { reach, free, ground, hold }) {
           pz = hit.dz + gz / gap,
           nx = px - pz * turn,
           nz = pz + px * turn;
-        if (hold && hit.deep > 0.01) {
+        if (hold && hit.deep > reach(a)[1] * TANGLED) {
           if (!a.v) alongside(a, b, TURN * dt);
           if (!b.v) alongside(b, a, TURN * dt);
         }
@@ -94,5 +203,7 @@ export function spreadOut(beasts, dt, { reach, free, ground, hold }) {
         b.plan = null;
       }
     }
+    keepOut(herd, walked, still, { reach, free });
   }
+  for (const b of beasts) b.stood = [b.root.position.x, b.root.position.z, b.root.rotation.y];
 }

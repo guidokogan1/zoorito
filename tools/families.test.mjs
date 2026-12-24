@@ -67,3 +67,26 @@ test("without any path families still walk home", () => {
   assert.ok(seen.homes > 10);
   assert.ok(seen.jump < 5);
 });
+
+test("people do not walk through each other or through lamps", () => {
+  const people = Array.from({ length: 40 }, () => ({}));
+  const crowd = createFamilies(people, seeded(31));
+  const lamp = [0.7, 6, 0.12, "farol"];
+  crowd.clear();
+  crowd.rewire({ ...worldOf(ring, stops), things: () => [lamp] });
+  let [close, pairs, inLamp] = [0, 0, 0];
+  for (let i = 0; i < 180 * 30; i++) {
+    if (i % 180 === 0) crowd.spawn(4, 40, 30);
+    crowd.step(1 / 30);
+    const out = people.filter((p) => p.family && !p.sitting);
+    out.forEach((a, n) => {
+      if (Math.hypot(a.lx - lamp[0], a.lz - lamp[1]) < 0.2) inLamp++;
+      out.slice(0, n).forEach((b) => {
+        pairs++;
+        if (Math.hypot(a.lx - b.lx, a.lz - b.lz) < 0.3) close++;
+      });
+    });
+  }
+  assert.ok(close / pairs < 0.0005, `${close} of ${pairs}`);
+  assert.ok(inLamp < 30, `${inLamp} frames inside the lamp`);
+});

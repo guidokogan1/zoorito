@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { overlap, spreadOut } from "../look-test/spread-out.js";
+import { hasRoom, overlap, spreadOut, waitForRoom } from "../look-test/spread-out.js";
 import { SP } from "../look-test/animal-catalog.js";
 import { fitBody } from "../look-test/body-size.js";
 
@@ -45,4 +45,40 @@ test("cada especie tiene medidas de cuerpo", () => {
     const { k, size } = fitBody(id);
     assert.ok(k > 0.3 && size > 1 && size < 14, id + " " + size);
   }
+});
+
+test("un animal que camina no atraviesa a otro parado", () => {
+  const still = beast(1, 0, 0, Math.PI / 2);
+  const walker = beast(1, 0, -4, 0, { v: 1.2, plan: {} });
+  const herd = [still, walker];
+  spreadOut(herd, 1 / 60, { reach, free, ground: () => 0 });
+  let worst = 0;
+  for (let t = 0; t < 6; t += 1 / 60) {
+    walker.root.position.z += 1.2 / 60;
+    spreadOut(herd, 1 / 60, { reach, free, ground: () => 0 });
+    worst = Math.max(worst, deepest(herd));
+  }
+  assert.ok(worst < 0.12, String(worst));
+  assert.ok(walker.root.position.z < 0 || Math.abs(walker.root.position.x) > 0.9);
+});
+
+test("el cuidador que entra al corral no queda encima de un animal", () => {
+  const b = beast(1, 0.2, 0.2);
+  for (let t = 0; t < 3; t += 1 / 60) spreadOut([b], 1 / 60, { reach, free, ground: () => 0, stones: () => [Array(5).fill([0, 0, 0.45])] });
+  assert.ok(overlap(body(b), [[0, 0, 0.45]]) === null || overlap(body(b), [[0, 0, 0.45]]).deep < 0.05);
+});
+
+test("sin lugar espera quieto y cada vez más, con lugar arranca", () => {
+  const b = beast(1, 0, 0, 0, { plan: {}, v: 1 });
+  const wall = beast(1, 0, 2.1, Math.PI / 2);
+  assert.equal(hasRoom(b, [b, wall], [0, 5], { reach }), false);
+  assert.equal(hasRoom(b, [b, wall], [0, -5], { reach }), true);
+  waitForRoom(b);
+  const first = b.rest;
+  assert.equal(b.v, 0);
+  assert.equal(b.plan, null);
+  waitForRoom(b);
+  assert.ok(b.rest > first);
+  for (let i = 0; i < 20; i++) waitForRoom(b);
+  assert.ok(b.rest < 10);
 });

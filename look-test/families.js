@@ -9,6 +9,11 @@ const ODDS = [0.24, 0.24, 0.22, 0.2, 0.1];
 const ELBOW = 0.66;
 const SIDESTEP = 0.6;
 const COMPANY = 2.2;
+const BODY = 0.28;
+const KID_BODY = 0.22;
+const YIELD = 3;
+const BRISK = 4.6;
+const PASSES = 3;
 const ACTS = ["look", "point", "photo", "wave", "look", "chat"];
 const cellKey = (c, r) => c + "," + r;
 
@@ -272,6 +277,54 @@ export function createFamilies(people, random = Math.random) {
     return [px * cap, pz * cap];
   }
 
+  function nudge(p, nx, nz, far) {
+    const [rx, rz] = [-Math.cos(p.turn), Math.sin(p.turn)];
+    const ahead = p.family.wait > 0 ? 0 : Math.max(0, -(nx * Math.sin(p.turn) + nz * Math.cos(p.turn)));
+    p.lx += (nx + rx * ahead * 0.8) * far;
+    p.lz += (nz + rz * ahead * 0.8) * far;
+  }
+
+  function keepApart(dt, passers) {
+    const out = people.filter((p) => p.family);
+    const wide = (p) => (p.kid ? KID_BODY : BODY);
+    const most = (YIELD * dt) / PASSES;
+    const limit = (p) => {
+      const [dx, dz] = [p.lx - p.fromX, p.lz - p.fromZ];
+      const over = Math.hypot(dx, dz) / Math.max(BRISK * dt, p.stride);
+      if (over > 1) [p.lx, p.lz] = [p.fromX + dx / over, p.fromZ + dz / over];
+    };
+    const things = [...(net.things?.() || []), ...passers];
+    for (let pass = 0; pass < PASSES; pass++) {
+      for (let i = 0; i < out.length; i++) {
+        const a = out[i];
+        for (let j = 0; j < i; j++) {
+          const b = out[j];
+          const [dx, dz] = [a.lx - b.lx, a.lz - b.lz];
+          const need = wide(a) + wide(b);
+          if (Math.abs(dx) > need || Math.abs(dz) > need || (a.sitting && b.sitting)) continue;
+          const d = Math.hypot(dx, dz);
+          if (d >= need) continue;
+          const [nx, nz] = d > 0.02 ? [dx / d, dz / d] : [Math.cos(a.turn), -Math.sin(a.turn)];
+          const [ka, kb] = [a, b].map((p) => (p.sitting ? 0 : p.family.wait > 0 ? 0.4 : 1));
+          const far = need - d;
+          if (ka) nudge(a, nx, nz, Math.min(most, (far * ka) / (ka + kb)));
+          if (kb) nudge(b, -nx, -nz, Math.min(most, (far * kb) / (ka + kb)));
+        }
+        if (a.sitting) continue;
+        for (const [x, z, r, id] of things) {
+          if (id && a.family.stop?.id === id) continue;
+          const [dx, dz] = [a.lx - x, a.lz - z];
+          const d = Math.hypot(dx, dz);
+          const need = r + wide(a);
+          if (d >= need) continue;
+          const [nx, nz] = d > 0.02 ? [dx / d, dz / d] : [Math.cos(a.turn), -Math.sin(a.turn)];
+          nudge(a, nx, nz, Math.min(most, need - d));
+        }
+      }
+    }
+    out.forEach(limit);
+  }
+
   function gesture(p, family, slot, dt) {
     if (!(family.wait > 0)) {
       p.act = null;
@@ -301,13 +354,15 @@ export function createFamilies(people, random = Math.random) {
       z += p.oz;
       const [dx, dz] = [x - p.lx, z - p.lz];
       const far = Math.hypot(dx, dz);
+      [p.fromX, p.fromZ] = [p.lx, p.lz];
       const step = Math.min(far, family.pace * 1.7 * rush * dt * (family.state === "in" ? family.hurry : 1));
       if (far > 1e-6) {
         p.lx += (dx / far) * step;
         p.lz += (dz / far) * step;
       }
-      const goal = far > 0.12 ? Math.atan2(dx, dz) : turn;
+      const goal = far > 0.45 ? Math.atan2(dx, dz) : turn;
       const off = Math.atan2(Math.sin(goal - p.turn), Math.cos(goal - p.turn));
+      p.stride = step;
       p.turn += off * Math.min(1, dt * 6);
       p.sitting = !!seat && far - step < 0.05;
       p.seatTurn = turn;
@@ -346,13 +401,14 @@ export function createFamilies(people, random = Math.random) {
       families.length = 0;
       for (const p of people) Object.assign(p, { family: null, st: "off", sitting: false });
     },
-    step(dt, { rush = () => 1, ...events } = {}) {
+    step(dt, { rush = () => 1, passers = [], ...events } = {}) {
       for (const family of families) {
         const hurry = rush(family);
         if (family.state === "zoo" && (family.stay -= dt) <= 0) goHome(family);
         lead(family, dt, hurry, events);
         settle(family, dt, hurry);
       }
+      if (net) keepApart(dt, passers);
       for (let i = families.length - 1; i >= 0; i--) {
         if (families[i].state !== "off") continue;
         for (const index of families[i].members) Object.assign(people[index], { family: null, st: "off", sitting: false });
