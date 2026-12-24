@@ -1,4 +1,6 @@
 import { firebaseConfig } from "./firebase-config.js";
+import { openGoogleWindow } from "./google-window.js";
+import { strings } from "./content/strings.js";
 
 const HOME = "zoorito.vercel.app";
 const LOCAL = ["localhost", "127.0.0.1"];
@@ -71,6 +73,16 @@ export function createAccount() {
     google.setCustomParameters({ prompt: "select_account" });
     return google;
   };
+  const throughGoogle = async (enter) => {
+    const google = openGoogleWindow(strings.account.opening);
+    try {
+      await within(prepareWindow(), WINDOW_READY_MAX, "auth/slow");
+      return await google.use(enter);
+    } catch (error) {
+      google.close();
+      throw error;
+    }
+  };
   const session = async () => {
     await load();
     if (!user) throw Object.assign(new Error("no session"), { code: "auth/no-session" });
@@ -83,14 +95,15 @@ export function createAccount() {
     warm: () => prepareWindow().catch(() => null),
     restore: () => load().then(() => user),
     async signIn(opened = () => {}) {
-      await within(prepareWindow(), WINDOW_READY_MAX, "auth/slow");
-      const { sdk, auth } = kit;
       const name = emulated();
-      const entering = name
-        ? sdk.signInWithCredential(auth, sdk.GoogleAuthProvider.credential(JSON.stringify({ sub: name, email: name + "@example.com", email_verified: true })))
-        : sdk.signInWithPopup(auth, provider());
-      opened();
-      const result = await entering;
+      if (name) await load();
+      const result = name
+        ? await kit.sdk.signInWithCredential(kit.auth, kit.sdk.GoogleAuthProvider.credential(JSON.stringify({ sub: name, email: name + "@example.com", email_verified: true })))
+        : await throughGoogle(() => {
+            const entering = kit.sdk.signInWithPopup(kit.auth, provider());
+            opened();
+            return entering;
+          });
       user = result.user;
       return user;
     },
@@ -100,9 +113,13 @@ export function createAccount() {
       user = null;
     },
     async erase() {
+      if (!emulated())
+        await throughGoogle(async () => {
+          await session();
+          await kit.sdk.reauthenticateWithPopup(user, provider());
+        });
       await session();
       const { sdk } = kit;
-      if (!emulated()) await sdk.reauthenticateWithPopup(user, provider());
       for (const shelf of [versions(), saves()]) await eraseAll((await sdk.getDocs(shelf)).docs.map((one) => one.ref));
       await sdk.deleteUser(user);
       user = null;

@@ -37,8 +37,9 @@ Creada el 24/12/2026. Todo en cuentas personales y en plan gratis.
 ## Si el botón de Google no hace nada
 
 1. La ventana se prepara al abrir el cartel (`prepareWindow` en `look-test/account.js`). Necesita `apis.google.com` y `zoorito-b0a57.firebaseapp.com`. Un bloqueador de publicidad puede frenarlos.
-2. Si no están listos en 12 segundos, el cartel lo dice arriba del botón.
-3. Los avisos comunes no se ven con un cartel abierto. Los de error, sí.
+2. La ventana se abre en el mismo toque y recién después carga Google (`look-test/google-window.js`). Si se abre más tarde, el navegador la frena.
+3. Si no están listos en 12 segundos, el cartel lo dice arriba del botón.
+4. Los avisos comunes no se ven con un cartel abierto. Los de error, sí.
 
 ## Velocidad
 

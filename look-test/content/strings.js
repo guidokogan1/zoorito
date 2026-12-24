@@ -189,7 +189,7 @@ export const strings = {
     takeOver: "Seguir acá",
     spareZoo: (name) => (name.slice(0, 20) + " (otra versión)"),
     problems: {
-      "auth/popup-blocked": "El navegador frenó la ventana de Google. Tocá el botón de nuevo.",
+      "auth/popup-blocked": "El navegador bloquea la ventana de Google. Permití las ventanas emergentes de esta página y tocá de nuevo.",
       "auth/popup-closed-by-user": "La ventana de Google se cerró antes de terminar.",
       "auth/slow": "Google no responde. Si usás un bloqueador de publicidad, pausalo en esta página y probá de nuevo.",
       "auth/network-request-failed": "No hay conexión. Probá de nuevo en un rato.",
