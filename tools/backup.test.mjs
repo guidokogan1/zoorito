@@ -46,3 +46,23 @@ test("juntar dos progresos nunca pierde una estrella", () => {
   assert.deepEqual(mergeProgress(null, phone).stars, phone.stars);
   assert.deepEqual(mergeProgress({ stars: {} }, phone).stars, phone.stars);
 });
+
+test("una copia manipulada no puede meter código en la página", () => {
+  const evil = '"><img src=x onerror=alert(1)>';
+  const { entries } = readGame(
+    JSON.stringify({
+      app: "zoorito",
+      format: 1,
+      game: {
+        ...game,
+        avatar: evil,
+        "s-0": { lv: 0, anims: [{ kind: evil }], [evil]: 1 },
+        "free-slots": [{ id: evil, name: "malo" }, { id: "zoo-1", name: "Zoo de D'Artagnan & Cía" + evil }, null, { id: "zoo-2" }],
+      },
+    }),
+  );
+  assert.doesNotMatch(JSON.stringify([entries.avatar, entries["s-0"].anims[0].kind, ...Object.keys(entries["s-0"])]), /[<>`]|\\"/);
+  assert.deepEqual(entries["free-slots"].map(({ id }) => id), ["zoo-1", "zoo-2"]);
+  assert.ok(entries["free-slots"][0].name.startsWith("Zoo de D'Artagnan & Cía"));
+  assert.equal(entries["free-slots"][1].name, "Mi zoo");
+});

@@ -19,6 +19,7 @@
 |---|---|
 | A color, font, size, radius | `look-test/ui/tokens.js` (source), then `node tools/tokens.mjs`. Never edit `tokens.css` |
 | A space, radius, font size, duration, easing, z-index or lip shadow | Same file, groups `space`, `radius`, `font-size`, `duration`, `easing`, `z-index`, `box-shadow` (`lip-s/m/l`, `float`). Use `var(--space-3)`, `var(--radius-m)`, `var(--text-s)`, `var(--layer-modal)` |
+| Accounts, cloud saves, versions of a zoo | `look-test/account.js` (Firebase), `cloud-save.js` (sync), `versions.js` (history), `tools/firebase/firestore.rules`. How it works, security and how to test it: `docs/infraestructura.md` |
 | Which device is running | `look-test/ui/device.js`: `<html data-device="compact|medium|expanded" data-input="touch|pointer">`. New CSS keys off these attributes, not raw `@media` widths |
 | A button, icon button, price, speed control, placement bar | `look-test/ui/components.js` (`Button`, `IconButton`, `Price`, `ButtonGroup`, `SpeedControl`, `PlacementBar`) and `components.css` |
 | A modal, confirm, result or sheet | `look-test/ui/dialog.js` (`Dialog`) and `dialog.css`. Playbook: `docs/system/playbooks.md` 3b. No new `.dlg`, `.rib` or `.df` markup |

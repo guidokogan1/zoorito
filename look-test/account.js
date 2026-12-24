@@ -40,6 +40,14 @@ export function createAccount() {
     }));
 
   const saves = () => kit.sdk.collection(kit.db, "users", user.uid, "saves");
+  const versions = () => kit.sdk.collection(kit.db, "users", user.uid, "versions");
+  const eraseAll = async (refs) => {
+    for (let from = 0; from < refs.length; from += 400) {
+      const batch = kit.sdk.writeBatch(kit.db);
+      refs.slice(from, from + 400).forEach((ref) => batch.delete(ref));
+      await batch.commit();
+    }
+  };
   const provider = () => {
     const google = new kit.sdk.GoogleAuthProvider();
     google.setCustomParameters({ prompt: "select_account" });
@@ -75,14 +83,24 @@ export function createAccount() {
       await session();
       const { sdk } = kit;
       if (!emulated()) await sdk.reauthenticateWithPopup(user, provider());
-      const docs = (await sdk.getDocs(saves())).docs;
-      for (let from = 0; from < docs.length; from += 400) {
-        const batch = sdk.writeBatch(kit.db);
-        docs.slice(from, from + 400).forEach((one) => batch.delete(one.ref));
-        await batch.commit();
-      }
+      for (const shelf of [versions(), saves()]) await eraseAll((await sdk.getDocs(shelf)).docs.map((one) => one.ref));
       await sdk.deleteUser(user);
       user = null;
+    },
+    versions: {
+      async list(ring) {
+        await session();
+        const { getDocs, query, where } = kit.sdk;
+        return (await getDocs(query(versions(), where("ring", "==", ring)))).docs.map((one) => one.data());
+      },
+      async put(entry) {
+        await session();
+        await kit.sdk.setDoc(kit.sdk.doc(versions(), entry.ring + "_" + entry.slot), entry);
+      },
+      async drop(shelf) {
+        await session();
+        await eraseAll(shelf.map(({ ring, slot }) => kit.sdk.doc(versions(), ring + "_" + slot)));
+      },
     },
     remote: {
       async list() {

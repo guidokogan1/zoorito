@@ -125,3 +125,7 @@
 .zk-devices[data-state="alone"] .zk-device:last-child::after {
   background: var(--toy-cream-lip);
 }
+
+.zk-account-join a {
+  color: var(--text-good);
+}

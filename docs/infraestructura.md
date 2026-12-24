@@ -24,8 +24,34 @@ Creada el 24/12/2026. Todo en cuentas personales y en plan gratis.
 - `look-test/account.js`: entrar, salir y borrar la cuenta. Descarga el SDK sólo cuando hace falta. Sólo se activa en `zoorito.vercel.app` y en la compu local.
 - `look-test/cloud-save.js`: qué sube, qué baja y qué pasa si las dos partes cambiaron. No conoce Firebase, así se prueba solo (`tools/cloud-save.test.mjs`).
 - Cada parte de la partida es un documento en `users/{uid}/saves/{clave}` con el valor, la revisión y la hora. Las reglas rechazan una escritura que no parte de la última revisión.
-- El juego guarda siempre primero en el dispositivo. Sube cada 45 segundos si hubo cambios, a los pocos segundos al ganar estrellas o comprar, y al salir de la pestaña.
+- El juego guarda siempre primero en el dispositivo. Sube cada 90 segundos si hubo cambios, a los pocos segundos al ganar estrellas o comprar, y al salir de la pestaña.
 - `look-test/lib/firebase.js` se arma con `esbuild tools/firebase/sdk-entry.js --bundle --format=esm --minify` y el paquete `firebase` 12.
+
+## Historial de versiones
+
+- `look-test/versions.js`: guarda una versión de cada zoo cada 10 minutos de juego, y una más antes de reiniciarlo o de volver atrás. Quedan las últimas 10 por zoo.
+- Un zoo eliminado pasa a `borrados`, que también guarda los últimos 10. Si no hay internet, espera en el dispositivo y sube al volver.
+- Vive en `users/{uid}/versions/{zoo}_{0-9}`. Los lugares son fijos, así nunca crece.
+- Sólo existe con cuenta. En el juego: Mis zoológicos, Recuperar un zoo.
+
+## Seguridad
+
+Revisión del 24/12/2026, antes de compartir el juego con más gente.
+
+| Tema | Cómo está |
+|---|---|
+| Datos de otra persona | Las reglas sólo dejan leer y escribir lo propio. 37 pruebas contra el emulador |
+| Claves en el repo | No hay. La de `firebase-config.js` es pública por diseño |
+| Archivo de copia manipulado | Se limpia al traerlo (`look-test/backup.js`), y la página no ejecuta código metido en el HTML |
+| Protecciones del navegador | `look-test/vercel.json`. Nadie puede meter el juego dentro de otra página |
+| Llenar la base | Sólo claves del juego, con tope de tamaño. Una cuenta puede crear muchos zoos: no hay tope total |
+| Factura sorpresa | No hay tarjeta cargada. Si se pasa el tope gratis, el guardado en la nube frena hasta el otro día y el juego sigue en el dispositivo |
+
+Queda pendiente:
+
+- Limitar la clave web a los dominios del juego, en Google Cloud.
+- App Check, si alguien abusa de la base o el juego se difunde mucho.
+- Cerrar también desde qué sitios se carga código y a cuáles se conecta el juego. Hay que probarlo con la ventana real de Google.
 
 ## Cambiar las reglas
 

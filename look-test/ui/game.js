@@ -2,6 +2,7 @@
 // Los argumentos terminados en Html pertenecen al compositor, nunca a campos editables.
 import { ICON, svgI } from "./icons.js";
 import { Dialog } from "./dialog.js";
+export { VersionsLink, VersionsHome, VersionsList } from "./screen/versions.js";
 export { SavePanel, SaveChoice, SaveFile } from "./screen/save-panel.js";
 export { AccountInvite, AccountPanel, AccountConfirm, PlayingElsewhere } from "./screen/account.js";
 import { HaveGameLink } from "./screen/account.js";

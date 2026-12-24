@@ -1,25 +1,45 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{uid}/saves/{key} {
+    match /users/{uid} {
       function isOwner() {
         return request.auth != null
           && request.auth.uid == uid
           && request.auth.token.firebase.sign_in_provider == 'google.com';
       }
-      function isSave() {
-        let save = request.resource.data;
-        return key.matches('^[a-zA-Z0-9_-]{1,50}$')
-          && save.keys().hasOnly(['v', 'rev', 't'])
-          && save.keys().hasAll(['v', 'rev', 't'])
-          && save.v is string
-          && save.v.size() <= 900000
-          && save.rev is int
-          && save.t is int;
+      match /saves/{key} {
+        function isSave() {
+          let save = request.resource.data;
+          return key.matches('^(prog|last|avatar|own|use|tix|loss|rescued|farmCard|taughtEntry|mapOpened|mapPainted|mapStars|free-slots|free-active|s-([0-9]{1,3}|free(-[a-zA-Z0-9_-]{1,40})?))$')
+            && save.keys().hasOnly(['v', 'rev', 't'])
+            && save.keys().hasAll(['v', 'rev', 't'])
+            && save.v is string
+            && save.v.size() <= (key.matches('^s-.*') ? 900000 : 50000)
+            && save.rev is int
+            && save.t is int;
+        }
+        allow read, delete: if isOwner();
+        allow create: if isOwner() && isSave() && request.resource.data.rev == 1;
+        allow update: if isOwner() && isSave() && request.resource.data.rev == resource.data.rev + 1;
       }
-      allow read, delete: if isOwner();
-      allow create: if isOwner() && isSave() && request.resource.data.rev == 1;
-      allow update: if isOwner() && isSave() && request.resource.data.rev == resource.data.rev + 1;
+      match /versions/{id} {
+        function isVersion() {
+          let version = request.resource.data;
+          return id.matches('^[a-zA-Z0-9_-]{1,40}_[0-9]$')
+            && version.keys().hasOnly(['ring', 'slot', 'name', 'v', 't'])
+            && version.keys().hasAll(['ring', 'slot', 'name', 'v', 't'])
+            && version.slot is int
+            && version.ring is string
+            && id == version.ring + '_' + string(version.slot)
+            && version.name is string
+            && version.name.size() <= 40
+            && version.v is string
+            && version.v.size() <= 900000
+            && version.t is int;
+        }
+        allow read, delete: if isOwner();
+        allow create, update: if isOwner() && isVersion();
+      }
     }
   }
 }

@@ -1,6 +1,6 @@
 # Plan: tu partida te sigue a todos lados
 
-Estado: fase 0 hecha el 24/12/2026. Guido eligió Firebase el 24/12/2026. Fases 1 y 2 programadas ese día; de la 3 quedan los conflictos y el uso sin internet, y falta el historial de versiones.
+Estado: fase 0 hecha el 24/12/2026. Guido eligió Firebase el 24/12/2026. Fases 1 y 2 programadas ese día; la 3 también, con historial de versiones. De la 4 están la revisión de seguridad, borrar la cuenta y la página de privacidad.
 
 ## Cómo se guarda hoy
 
@@ -33,7 +33,7 @@ El link actual es un artifact de Claude. No puede tener login propio: sus cuenta
 
 **La página:** Vercel personal, archivos estáticos. Ya existe la cuenta y el juego no necesita servidor.
 
-**Las cuentas y la base:** acá hay una decisión, porque los dos proyectos gratis de Supabase ya están usados (WebApp Viajes y economia-familiar-prod).
+**Las cuentas y la base:** acá hay una decisión, porque los dos proyectos gratis de Supabase ya están usados.
 
 | Opción | Costo | A favor | En contra |
 |---|---|---|---|
@@ -45,9 +45,9 @@ Lo de Supabase está verificado en su documentación el 24/12/2026. Los topes de
 
 **El mail queda para más adelante.** El plan gratis de Firebase manda sólo 5 mails de ingreso por día. Para ofrecerlo hay que cargar una tarjeta. Se arranca sólo con Google.
 
-No conviene meter Zoorito dentro de uno de los proyectos existentes: mezclaría usuarios de un juego público con datos de la familia.
+No conviene meter Zoorito dentro de uno de los proyectos existentes: mezclaría usuarios de un juego público con datos de otra cosa.
 
-Todo va en las cuentas personales de Guido. Nada en BenefitFlow.
+Todo va en cuentas personales.
 
 ## Cómo se guarda en la nube
 
@@ -56,17 +56,17 @@ Todo va en las cuentas personales de Guido. Nada en BenefitFlow.
 - **Estrellas y niveles se juntan solos**, siempre el mejor. Ya está hecho y probado.
 - **Un zoo editado en dos lados no se junta**: quedan los dos en Mis zoológicos, el más nuevo con su nombre y el otro como "otra versión".
 - **Jugar a la vez en dos lados** frena el juego que quedó atrás y ofrece "Seguir acá".
-- Pendiente: conservar las últimas 10 versiones de cada zoo.
+- Se conservan las últimas 10 versiones de cada zoo y los últimos 10 zoos eliminados.
 - El juego guarda primero en el dispositivo y después en la nube. La nube nunca frena el juego.
 
 ## Seguridad y privacidad
 
 - Permisos por persona: cada persona sólo lee y escribe lo suyo. Con una prueba automática que intenta leer lo ajeno y tiene que fallar.
 - Tope de tamaño por guardado. Falta un tope de cantidad por minuto; el plan gratis corta solo y no cobra.
-- Se guarda sólo el mail y la partida. Ni nombre real, ni ubicación, ni publicidad.
+- El juego usa sólo el mail y la partida. Google también deja nombre y foto en el registro de la cuenta; está dicho en `look-test/privacidad.html`. Sin ubicación ni publicidad.
 - Borrar mi cuenta borra todo, desde el juego.
 - Si lo van a jugar chicos hay que revisar las reglas de datos de menores antes de abrirlo al público.
-- Antes de abrirlo, pasada completa del skill `vibe-security-review`.
+- Revisión de seguridad hecha el 24/12/2026: ver `docs/infraestructura.md`.
 
 ## Fases
 

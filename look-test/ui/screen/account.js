@@ -11,7 +11,9 @@ export const GoogleButton = () =>
   Button({ label: text.google, media: '<img src="m/google.svg" alt="">', role: "surface", size: "l", id: "googleB", className: "zk-google" }) +
   "<small>" +
   esc(text.privacy) +
-  "</small></div>";
+  ' <a href="privacidad.html" target="_blank" rel="noopener">' +
+  esc(text.privacyMore) +
+  "</a></small></div>";
 
 const screen = (kind, avatarSrc) =>
   "<span" + attrs({ class: "zk-device", "data-kind": kind }) + ">" + (avatarSrc ? "<img" + attrs({ src: avatarSrc, alt: "" }) + ">" : "") + "</span>";
