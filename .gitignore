@@ -3,3 +3,4 @@ node_modules/
 work/
 __pycache__/
 .venv/
+tools/postcards/out/
