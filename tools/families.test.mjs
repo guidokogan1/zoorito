@@ -1,0 +1,69 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createFamilies } from "../look-test/families.js";
+
+const T = 2;
+const seeded = (n) => () => (n = (n * 16807) % 2147483647) / 2147483647;
+const worldOf = (paths, stops = []) => {
+  const open = new Set(paths.map(String));
+  const at = (c, r) => [c * T, r * T];
+  return { cells: paths, has: (c, r) => open.has(c + "," + r), at, stops: () => stops, gate: [8, 20], door: [4, 9] };
+};
+const ring = [];
+for (let c = 0; c < 10; c++) for (let r = 0; r < 10; r++) if (c === 0 || r === 0 || c === 9 || r === 9 || c === 4) ring.push([c, r]);
+const stops = [
+  { id: "a", about: "a", c: 0, r: 4, face: [4, 8] },
+  { id: "b", about: "b", c: 9, r: 2, face: [14, 4] },
+  { id: "banco", about: "banco", c: 4, r: 4, face: [10, 8], seats: [[10, 7.6, 1], [10, 8.4, 1]] },
+];
+
+function stroll({ seconds = 240, change } = {}) {
+  const people = Array.from({ length: 40 }, () => ({}));
+  const crowd = createFamilies(people, seeded(77));
+  crowd.clear();
+  crowd.rewire(worldOf(ring, stops));
+  const seen = { jump: 0, lonely: 0, entries: 0, sat: 0, homes: 0 };
+  const dt = 1 / 30;
+  for (let t = 0; t < seconds; t += dt) {
+    if (Math.floor(t / 6) !== Math.floor((t - dt) / 6)) crowd.spawn(4, 40, 30);
+    change?.(crowd, t, dt);
+    const before = people.map((p) => (p.family ? [p.family, p.lx, p.lz] : null));
+    crowd.step(dt, { onEnter: () => seen.entries++ });
+    people.forEach((p, i) => {
+      if (before[i] && !p.family) seen.homes++;
+      if (!p.family || before[i]?.[0] !== p.family) return;
+      seen.jump = Math.max(seen.jump, Math.hypot(p.lx - before[i][1], p.lz - before[i][2]) / dt);
+      if (p.sitting) seen.sat++;
+      if (!p.kid) return;
+      const adults = p.family.members.map((m) => people[m]).filter((m) => !m.kid);
+      seen.lonely = Math.max(seen.lonely, Math.min(...adults.map((a) => Math.hypot(a.lx - p.lx, a.lz - p.lz))));
+    });
+  }
+  return seen;
+}
+
+test("nobody jumps, children stay with an adult, families go home", () => {
+  const seen = stroll();
+  assert.ok(seen.jump < 5, `fastest step ${seen.jump}`);
+  assert.ok(seen.lonely < 2.4, `child ${seen.lonely} away from an adult`);
+  assert.ok(seen.entries > 20);
+  assert.ok(seen.sat > 0);
+  assert.ok(seen.homes > 20);
+});
+
+test("removing and adding paths under the crowd never teleports anyone", () => {
+  const cut = ring.filter(([c, r]) => c !== 4 && !(c === 0 && r > 2 && r < 6));
+  const seen = stroll({ change: (crowd, t, dt) => {
+    if (Math.floor(t / 9) !== Math.floor((t - dt) / 9)) crowd.rewire(worldOf(Math.floor(t / 9) % 2 ? cut : ring, stops));
+  } });
+  assert.ok(seen.jump < 5, `fastest step ${seen.jump}`);
+  assert.ok(seen.lonely < 2.4, `child ${seen.lonely} away from an adult`);
+});
+
+test("without any path families still walk home", () => {
+  const seen = stroll({ change: (crowd, t, dt) => {
+    if (t > 60 && t - dt <= 60) crowd.rewire({ ...worldOf([]), door: null });
+  } });
+  assert.ok(seen.homes > 10);
+  assert.ok(seen.jump < 5);
+});

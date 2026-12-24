@@ -9,7 +9,31 @@ const PRINT = { elefante: "hide", rinoceronte: "hide", hipopotamo: "hide", cocod
 const SMOOTH = new Set(["elefante", "rinoceronte", "hipopotamo", "cocodrilo", "komodo", "tortuga", "avestruz", "flamenco", "pinguino", "nessie"]);
 const casts = new Map();
 
+const COAT = {
+  oso: [0.6, 0.8], osopolar: [0.5, 0.6], panda: [0.5, 0.6], bisonte: [0.45, 1], camello: [0.4, 0.85], cabra: [0.8, 0.7], llama: [1, 0.8], alpaca: [0.9, 0.8], carpincho: [0.6, 0.45],
+  gorila: [0.8, 0.8], mono: [0.45, 1], lobo: [0.6, 0.95], zorro: [0.45, 0.9], real: [0.1, 1], reno: [0.45, 1], ciervopantano: [0.15, 0.5], mapache: [0.8, 0.7], lemur: [0.6, 0.5], burro: [0.35, 0.4],
+  tigre: [0.12, 0.35], leon: [0.1, 0.1], nu: [0.12, 0.55], canguro: [0.25, 0.25],
+};
 const GRAIN = 1.6;
+const ease = (a, b, x) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+function comb(geometry, b, [body, neck]) {
+  const { array: at } = geometry.attributes.position;
+  const { array: out } = geometry.attributes.shag;
+  const [cos, sin] = [Math.cos(b.pitch), Math.sin(b.pitch)];
+  const from = b.neckBase[0];
+  const belly = Math.min(...b.sections.map(([, , low]) => low));
+  for (let i = 0; i < out.length; i++) {
+    if (b.pelt[i * 2] <= 0 || b.pelt[i * 2 + 1] > 0.1) continue;
+    const [x, y] = [at[i * 3], at[i * 3 + 1]];
+    const ahead = ((x - b.hx) * cos + (y - b.hy) * sin) / b.hs;
+    const throat = ease(from - 0.22, from - 0.02, x);
+    out[i] = (body + (neck - body) * throat) * ease(0.06, -0.05, ahead) * (0.15 + 0.85 * ease(belly * 0.55, belly * 1.02, y));
+  }
+}
 const BABY_HEAD = { four: 1.3, splay: 1.25, bird: 1.35, waddle: 1.12, hop: 1.25, fin: 1.3 };
 
 function cast(sp, baby, male, fine) {
@@ -24,7 +48,9 @@ function cast(sp, baby, male, fine) {
     for (let i = 0, j = 0; i < P.length; i += 3, j += 2)
       if (F[j] > 0) F[j] *= b.maskOf([P[i], P[i + 1], P[i + 2]], [N[i], N[i + 1], N[i + 2]]);
   }
-  const made = { ...b.bake(), beast: { legs: b.legs, sections: b.sections, pitch: b.pitch, hx: b.hx, hy: b.hy, H: b.H, bones: b.bones, byName: b.byName } };
+  const baked = b.bake();
+  if (COAT[sp]) comb(baked.geometry, b, COAT[sp]);
+  const made = { ...baked, beast: { legs: b.legs, sections: b.sections, pitch: b.pitch, hx: b.hx, hy: b.hy, H: b.H, bones: b.bones, byName: b.byName } };
   casts.set(key, made);
   return made;
 }

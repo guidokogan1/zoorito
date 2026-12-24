@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { rng } from "./rng.js";
 import { AUTHORED_SCALE } from "./scale.js";
 import { boulder, breeze, foliage, grassTuft, skirt } from "./nature.js";
+import { snowy } from "./snow.js";
 
 const tau = Math.PI * 2;
 const r = rng(915);
@@ -142,7 +143,7 @@ export function pond(capacity, tile) {
 
 // Bake props into a single vertex-colored mesh. Identical placements reuse
 // geometry, so adding a flower bed costs one draw, even with all the petals.
-const propMaterial = breeze(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 }));
+const propMaterial = snowy(breeze(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 })), 0.8);
 const primitives = new Map();
 class Model {
   p = [];
@@ -653,7 +654,7 @@ export function worldUV(mat, size) {
   mat.customProgramCacheKey = () => "worlduv" + size;
   return mat;
 }
-const pathMat = worldUV(new THREE.MeshLambertMaterial({ color: "#e8dfd0", map: surface("path") }), 2);
+const pathMat = snowy(worldUV(new THREE.MeshLambertMaterial({ color: "#e8dfd0", map: surface("path") }), 2), 0.4);
 
 // A single, shared plane grounds animals even when sun shadows are off.
 const shadowShape = new THREE.PlaneGeometry(1, 1);
@@ -808,7 +809,7 @@ const habitatBiome = {
   sabana: "savanna",
   mono: "savanna",
   rio: "swamp",
-  polar: "mountain",
+  polar: "arctic",
   gorila: "jungle",
   lemur: "forest",
   mapache: "forest",
@@ -1243,8 +1244,7 @@ const biomes = {
     },
   },
   arctic: {
-    ground: { pasto: "#eef3f7", tierra: "#c5d0da", roca: "#8fa3b3", arena: "#bfe3f0" },
-    ownGrass: true,
+    ground: { pasto: "#a9c493", tierra: "#a3998e", roca: "#8fa3b3", arena: "#d9dccb" },
     water: [0.015, 0.045, 0.08, 0.8],
     landmarks: [
       { make: () => cached("ice-spire", iceSpire), per: 14, scale: 1 },

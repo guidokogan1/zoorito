@@ -110,10 +110,10 @@ function camelid(b, { base, face, patch = null, tall = false }) {
     b.groove([[0.196, -0.024, 0], [0.19, -0.034, 0], [0.175, -0.038, 0.025], [0.13, -0.035, 0.04]], 0.0045, "#3f2a22");
     b.eyes([0.075, 0.018, 0.062], 0.025, { iris: "#2a1710", lid: "#c39f70" });
     b.ear({ at: [-0.03, 0.08, 0.06], up: [-0.05, 1, 0.3], face: [0.8, 0, 0.6], len: tall ? 0.19 : 0.15, wide: 0.036, curl: tall ? 0.35 : 0, cup: 0.7, tip: 0.3, inner: "#e8c8a6", outer: base });
-    const wool = fluff(tall ? 0.03 : 0.042, 38, (x, y, z) => step(0.36, 0.48, y) * step(0.1, 0.16, Math.hypot(x - b.hx - 0.13, y - b.hy + 0.03)));
+    const wool = fluff(tall ? 0.012 : 0.018, 38, (x, y, z) => step(0.36, 0.48, y) * step(0.1, 0.16, Math.hypot(x - b.hx - 0.13, y - b.hy + 0.03)));
     b.relief = wool;
     b.reliefStep = 0.01;
-    b.tailRope([tall ? -0.55 : -0.5, 0.94 + up], 0.15, 0.06, { n: 1, plush: (u) => 0.07 - 0.02 * u });
+    b.tailRope([tall ? -0.55 : -0.5, 0.86 + up], 0.13, 0.05, { n: 1, plush: (u) => 0.05 - 0.02 * u });
     b.paint = (p, n, c, i) => {
       if (i.fur < 0.45) return c;
       let o = blend(c, tone(patch ? "#cdb68f" : "#b28e5e"), 0.5 * step(0.1, -0.9, n[1]));
@@ -141,11 +141,11 @@ function canid(b, { base, cream, sock, dark, tail, ruff, ears, wolf, iris }) {
   b.lump([0.15, -0.062, 0], [0.075, 0.018, 0.03], { k: 0.012, color: cream }).lump([0.252, -0.022, 0], [0.018, 0.018, 0.021], { k: 0.008, color: "#17110f", fur: 0, gloss: 0.7 });
   b.groove([[0.262, -0.04, 0], [0.24, -0.052, 0.018], [0.15, -0.052, 0.038], [0.1, -0.045, 0.055]], 0.0048, "#1b100d");
   b.eyes([0.092, 0.026, 0.055], 0.0195, { iris, look: [1, 0.05, 0.62], lid: wolf ? "#57514d" : "#8c4318", ring: "#120c0b" });
-  b.ear({ at: [-0.03, 0.068, 0.062], up: [-0.1, 1, 0.32], face: [0.95, 0, 0.35], len: ears, wide: 0.06, cup: 0.55, point: true, inner: wolf ? "#b7a99a" : "#f1ddc6", outer: dark });
+  b.ear({ at: [-0.03, 0.068, 0.062], up: [-0.1, 1, 0.32], face: [0.95, 0, 0.35], len: ears, wide: 0.07, cup: 0.5, point: true, inner: wolf ? "#cbbdab" : "#f1ddc6", outer: wolf ? "#6f6761" : dark });
   b.lump([-0.02, -0.045, 0.085], [0.07, 0.055, 0.045], { color: cream, k: 0.04 });
   for (let i = 0; i < 9; i++) b.tress("neck", [0.43 - (i % 3) * 0.02, 0.7 - Math.floor(i / 3) * 0.045, (i % 3) * 0.035], [-0.1, -1, 0], 0.11, 0.024, cream, { lift: 0.12 });
   b.tailRope([-0.46, 0.74], tail.len, 0.05, { n: 6, plush: (u) => tail.r * Math.max(0.35, Math.sin(Math.PI * Math.min(0.97, 0.12 + u * 0.86)) ** 0.7), color: (u) => (u > 0.7 ? tail.tip : base), up: (u) => [-0.46 - tail.len * (0.9 * u), 0.74 - tail.len * tail.drop * Math.sin(u * 2.4)] });
-  b.relief = fluff(0.022, 46, (x, y) => step(0.2, 0.32, x) * step(0.5, 0.6, y) * step(0.12, 0.19, Math.hypot(x - b.hx - 0.07, y - b.hy + 0.02)));
+  b.relief = fluff(0.009, 46, (x, y) => step(0.2, 0.32, x) * step(0.5, 0.6, y) * step(0.12, 0.19, Math.hypot(x - b.hx - 0.07, y - b.hy + 0.02)));
   b.paint = (p, n, c, i) => {
     if (i.fur < 0.45) return c;
     const q = p[0] - b.hx;
@@ -159,12 +159,12 @@ function canid(b, { base, cream, sock, dark, tail, ruff, ears, wolf, iris }) {
 }
 
 export const FAUNA3 = {
-  caballo: (b) => equine(b, { base: "#a85f30", mane: "#2b1710", muzzle: "#4a2c20", sock: "#2e1a12", belly: "#c98a56", blaze: "#f6ead8" }),
+  caballo: (b) => equine(b, { base: "#8e5531", mane: "#2b1710", muzzle: "#4a2c20", sock: "#2e1a12", belly: "#c98a56", blaze: "#f6ead8" }),
   pony: (b) => {
     const made = equine(b, { base: "#e9d6b4", mane: "#7a4526", muzzle: "#c79a86", sock: "#f6ecd8", belly: "#f7ecd6", hoof: "#6a5444", ear: 0.13, stout: 1.22, short: true, iris: "#33526b" });
     return made;
   },
-  llama: (b) => camelid(b, { base: "#f3e7d0", patch: "#9a5a32", face: "#f6ecda", tall: true }),
+  llama: (b) => camelid(b, { base: "#f3e7d0", patch: "#7f5137", face: "#f6ecda", tall: true }),
   burro: (b) => {
     b.ass = true;
     return equine(b, { base: "#8d8884", mane: "#37302e", muzzle: "#ece4d8", belly: "#ddd5c8", ear: 0.3, stout: 1.06, upright: "#3b3331", tail: "burro" });
@@ -179,9 +179,9 @@ export const FAUNA3 = {
     return equine(b, { base: "#f5f0e4", mane: "#1a1718", muzzle: "#262021", upright: "#f0ead9", stout: 1.04, tail: "cebra", ear: 0.17 });
   },
   alpaca: (b) => camelid(b, { base: "#d9b98c", face: "#f0dec0" }),
-  ciervo: (b, o) => cervid(b, { ...o, base: "#b86a32", dark: "#7f441d", cream: "#fbeedb", rump: true, spots: 0.95, earLen: 0.19, hs: 1.04 }),
-  real: (b, o) => cervid(b, { ...o, base: "#94562c", dark: "#5e341a", cream: "#e8cfa6", chest: "#5c3318", ruff: 0.035, rump: true, stout: 1.14, rack: { size: 1.05, tines: 5 } }),
-  ciervopantano: (b, o) => cervid(b, { ...o, base: "#c0592a", dark: "#8c3b1b", cream: "#f6dfc2", sock: "#1f1512", earLen: 0.24, earIn: "#fff2e0", nose: "#0f0a0a", stout: 1.04, top: 0.88, rack: { size: 0.82, spread: 0.9, tines: 3, color: "#8a6b48" }, muzzleColor: "#8a4524" }),
+  ciervo: (b, o) => cervid(b, { ...o, base: "#a3683f", dark: "#74492c", cream: "#fbeedb", rump: true, spots: 0.95, earLen: 0.19, hs: 1.04 }),
+  real: (b, o) => cervid(b, { ...o, base: "#80543a", dark: "#5e341a", cream: "#e8cfa6", chest: "#5c3318", ruff: 0.035, rump: true, stout: 1.14, rack: { size: 1.05, tines: 5 } }),
+  ciervopantano: (b, o) => cervid(b, { ...o, base: "#94593c", dark: "#7a3c22", cream: "#f6dfc2", sock: "#1f1512", earLen: 0.24, earIn: "#fff2e0", nose: "#0f0a0a", stout: 1.04, top: 0.88, rack: { size: 0.82, spread: 0.9, tines: 3, color: "#8a6b48" }, muzzleColor: "#8a4524" }),
   reno: (b, o) => cervid(b, { ...o, base: "#8b7565", dark: "#5d4b40", cream: "#f1e8da", chest: "#f7f0e2", sock: "#4a3b33", ruff: 0.045, stout: 1.24, earLen: 0.12, rump: true, top: 0.72, hs: 1.08, rack: { size: 1.12, spread: 0.85, tines: 5, color: "#a58d72", tip: "#efe2c8", flat: 0.012, back: 0.75 }, nose: "#5b4640" }),
   zorro: (b) => canid(b, { base: "#e2702a", cream: "#fff3e2", sock: "#241816", dark: "#2a1a17", ruff: 0.12, ears: 0.155, iris: "#c98222", tail: { len: 0.72, r: 0.105, drop: 0.28, tip: "#fff3e2" } }),
   lobo: (b) => canid(b, { base: "#a39a90", cream: "#efe7da", sock: "#cfc4b4", dark: "#4b474a", ruff: 0.3, ears: 0.12, wolf: true, iris: "#e0b03c", tail: { len: 0.55, r: 0.078, drop: 0.42, tip: "#3b383b" } }),

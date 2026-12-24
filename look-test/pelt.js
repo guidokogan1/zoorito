@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { lockMap } from "./locks.js";
 
 const NOISE = `
 float ph31(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
@@ -85,6 +86,10 @@ const PRINTS = {
   c*=mix(1.,mix(.76,1.09,smoothstep(.62,.3,arc)),mask);`,
 };
 
+const TUFTS = `
+uniform sampler2D locks;
+vec2 lay(vec3 p){float s=abs(p.z)*.9-p.y;return vec2(p.x*.93+abs(p.z)*.3+s*.34,s*.94-p.x*.4)*1.15;}
+`;
 let strands;
 function strand() {
   if (strands) return strands;
@@ -126,11 +131,13 @@ export function pelt(print = "", variant = 0, fur = 1) {
   m.customProgramCacheKey = () => "pelt" + print + fur;
   m.onBeforeCompile = (s) => {
     s.uniforms.strands = { value: strand() };
+    s.uniforms.locks = { value: lockMap() };
     s.uniforms.seed = { value: variant * 1.73 + 0.4 };
-    s.vertexShader = "attribute vec2 pelt;varying vec2 vPelt;varying vec3 vRest,vRestN;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvRest=position;vRestN=normal;vPelt=pelt;");
+    s.vertexShader = "attribute vec2 pelt;attribute float shag;varying float vShag;varying vec2 vPelt;varying vec3 vRest,vRestN;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvRest=position;vRestN=normal;vPelt=pelt;vShag=shag;");
     s.fragmentShader =
-      "varying vec2 vPelt;varying vec3 vRest,vRestN;uniform sampler2D strands;uniform float seed;\n" +
+      "varying float vShag;varying vec2 vPelt;varying vec3 vRest,vRestN;uniform sampler2D strands;uniform float seed;\n" +
       NOISE +
+      TUFTS +
       s.fragmentShader
         .replace(
           "#include <color_fragment>",
@@ -141,7 +148,16 @@ export function pelt(print = "", variant = 0, fur = 1) {
           float f=texture2D(strands,p.xy*vec2(1.7,1.9)).r*a.z+texture2D(strands,p.xz*vec2(1.7,1.9)).r*a.y+texture2D(strands,p.yz*vec2(1.7,1.9)).r*a.x-.5;
           float cloud=pn(p*4.3+seed)-.5;
           c*=1.+f*mask*${(fur * 0.62).toFixed(2)}+cloud*.2*mask;
+          if(vShag>.01){float h=texture2D(locks,lay(p)).b;c*=mix(1.,.62+.95*h,vShag);}
           diffuseColor.rgb=c;}`,
+        )
+        .replace(
+          "#include <normal_fragment_maps>",
+          `#include <normal_fragment_maps>
+          if(vShag>.01){vec2 st=lay(vRest),d=(texture2D(locks,st).rg-.5)*2.*vShag*1.5;
+          vec3 e0=dFdx(-vViewPosition),e1=dFdy(-vViewPosition);vec2 s0=dFdx(st),s1=dFdy(st);
+          vec3 q0=cross(e1,normal),q1=cross(normal,e0),tu=q0*s0.x+q1*s1.x,tv=q0*s0.y+q1*s1.y;
+          float m=max(dot(tu,tu),dot(tv,tv));if(m>0.){tu*=inversesqrt(m);tv*=inversesqrt(m);normal=normalize(normal+tu*d.x+tv*d.y);}}`,
         )
         .replace("#include <roughnessmap_fragment>", "float roughnessFactor=mix(roughness,.16,vPelt.y);")
         .replace(

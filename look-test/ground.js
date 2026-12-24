@@ -1,12 +1,12 @@
 import * as THREE from "three";
 
-const NOISE = `
+export const NOISE = `
 float cellNoise(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float softNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(cellNoise(i),cellNoise(i+vec2(1.,0.)),f.x),mix(cellNoise(i+vec2(0.,1.)),cellNoise(i+vec2(1.,1.)),f.x),f.y);}
 float groundNoise(vec2 p){return softNoise(p)*.62+softNoise(p*2.7+7.3)*.38;}
 `;
 
-function patch(material, key, edit) {
+export function patch(material, key, edit) {
   const before = material.onBeforeCompile;
   const earlier = material.customProgramCacheKey.call(material);
   material.onBeforeCompile = (shader, renderer) => {
@@ -16,7 +16,7 @@ function patch(material, key, edit) {
   material.customProgramCacheKey = () => earlier + key;
   return material;
 }
-const spot = (shader, name) => {
+export const spot = (shader, name) => {
   shader.vertexShader = `varying vec3 ${name};\n` + shader.vertexShader.replace(
     "#include <project_vertex>",
     `vec4 at${name}=vec4(transformed,1.);

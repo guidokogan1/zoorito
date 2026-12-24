@@ -1,4 +1,5 @@
 import { tone, blend, step } from "./anatomy.js";
+import { shag } from "./shag.js";
 
 export const shaded = (belly, { at = -0.2, to = -0.85, back = null, amount = 1, only = null } = {}) => {
   const under = belly && tone(belly),
@@ -38,49 +39,63 @@ export const FAUNA = {
     b.paint = (p, n, c, i) => {
       if (i.fur < 0.5) return c;
       const spine = step(0.045, 0.012, Math.abs(p[2])) * step(0.4, 0.9, n[1]) * step(0.45, 0.35, p[0]);
-      return blend(blend(c, tone("#fff8ea"), 0.5 * step(-0.1, -0.8, n[1])), tone(grey), 0.55 * spine);
+      const saddle = step(-0.35, 0.35, n[1] + 0.25 * Math.sin(p[0] * 9 + 1) * Math.cos(p[1] * 7)) * step(0.62, 0.5, p[0]);
+      return blend(blend(blend(c, tone("#fff8ea"), 0.5 * step(-0.1, -0.8, n[1])), tone("#a87a4c"), 0.72 * saddle), tone("#5d4128"), 0.6 * spine);
     };
     return b.ball(...b.H([0.12, -0.02, 0.0]), 0.27, 0.017).below(0.52, -0.62, 0.6, 0.24, 0.024).done(base);
   },
   leon(b, { male, baby }) {
-    const base = "#d9a558", cream = "#f0d9ae", mane = "#8a4a1c", deep = "#4a2211";
-    b.spine([[-0.68, 0.9, 0.62, 0.12], [-0.55, 0.95, 0.52, 0.185], [-0.3, 0.92, 0.52, 0.175], [-0.02, 0.9, 0.47, 0.18], [0.28, 0.95, 0.42, 0.21], [0.5, 0.98, 0.47, 0.19], [0.62, 0.93, 0.6, 0.13]]);
-    const leg = { z: 0.145, top: 0.7, th: 0.092, kind: "paw", hoof: null, toe: "#e8c78d", foot: 1.12 };
-    b.limb(true, { x: 0.45, ...leg, bulk: 1.12 }).limb(false, { x: -0.5, ...leg, bulk: 1.08 });
-    b.collar([[0.5, 0.8, 0.19, 0.16], [0.66, 0.95, 0.175, 0.15], [0.76, 1.05, 0.16, 0.145]]);
-    b.skull(0.8, 1.1, 1.25, -0.1);
-    bigCat(b, { base, cream, nose: "#8a4a3e", iris: "#d08a2c", rounder: false });
-    b.ear({ at: [-0.01, 0.115, 0.105], up: [-0.15, 1, 0.62], face: [0.85, 0.1, 0.5], len: 0.085, wide: 0.052, round: true, cup: 0.6, inner: "#e9c49a", outer: "#b87f3c" });
-    if (male && !baby) {
-      b.blob("nape", [0.63, 0.95, 0], [0.22, 0.27, 0.225], { k: 0.09, color: mane });
-      b.blob("neck", [0.56, 0.78, 0], [0.17, 0.24, 0.165], { k: 0.1, color: deep });
-      b.blob("head", [0.77, 1.1, 0], [0.13, 0.235, 0.225], { k: 0.05, color: mane });
+    const base = "#d9a75e", cream = "#f5e4c2", gold = "#d08a3c", mane = "#8e4b20", deep = "#54290f", grown = male && !baby;
+    b.spine([[-0.6, 0.9, 0.68, 0.11], [-0.48, 0.96, 0.58, 0.165], [-0.24, 0.985, 0.56, 0.165], [0.02, 0.995, 0.51, 0.175], [0.28, 1.02, 0.44, 0.205], [0.46, 1.03, 0.47, 0.19], [0.58, 0.98, 0.6, 0.14]]);
+    b.blob("body", [0.36, 0.95, 0.075], [0.13, 0.13, 0.08], { k: 0.09 });
+    const leg = { z: 0.14, top: 0.77, th: 0.096, kind: "paw", hoof: null, toe: "#efd8ae", foot: 1.12 };
+    b.limb(true, { x: 0.4, ...leg, bulk: 1.12 }).limb(false, { x: -0.43, ...leg, bulk: 0.92 });
+    b.collar([[0.44, 0.84, 0.19, 0.16], [0.6, 1.02, 0.18, 0.15], [0.7, 1.13, 0.16, 0.14]]);
+    b.skull(0.74, 1.19, 1.46, -0.14);
+    b.lump([0.01, 0.005, 0], [0.135, 0.115, 0.125]).lump([0.075, -0.035, 0.064], [0.08, 0.07, 0.058], { k: 0.05 });
+    b.lump([0.13, 0.02, 0], [0.12, 0.055, 0.056], { k: 0.045 }).lump([0.1, 0.058, 0.05], [0.055, 0.03, 0.036], { k: 0.035 });
+    b.lump([0.2, -0.042, 0.036], [0.062, 0.046, 0.047], { k: 0.022, color: cream }).lump([0.172, -0.096, 0], [0.072, 0.036, 0.052], { k: 0.022, color: cream });
+    b.lump([0.252, 0.004, 0], [0.02, 0.017, 0.033], { k: 0.016, color: "#6b3a33", fur: 0, gloss: 0.45 });
+    b.groove([[0.262, -0.018, 0], [0.254, -0.052, 0], [0.242, -0.068, 0.024], [0.206, -0.075, 0.058], [0.165, -0.065, 0.08]], 0.0055, "#2b1512");
+    b.eyes([0.135, 0.044, 0.068], 0.023, { iris: "#d79a35", look: [1.1, 0.0, 0.62], lid: "#8a5a2c", droop: 0.4, cruel: 0.15 });
+    b.later(() => {
+      for (const [x, y, z] of [[0.225, -0.032, 0.064], [0.205, -0.046, 0.075], [0.23, -0.05, 0.058]]) b.orb("head", b.H([x, y, z]), [0.005, 0.005, 0.005], "#4a2a20", { rows: 3, sides: 5 });
+    });
+    b.ear({ at: [0.0, 0.11, 0.1], up: [-0.1, 1, 0.55], face: [0.75, 0.05, 0.6], len: 0.095, wide: 0.062, round: true, cup: 0.6, inner: "#ecc9a0", outer: "#a8733a" });
+    if (grown) {
+      const [hx, hy] = b.H([-0.03, -0.005]);
+      const masses = [[[hx, hy], [0.15, 0.27, 0.285]], [[0.58, 1.04], [0.25, 0.28, 0.25]], [[0.5, 0.84], [0.22, 0.29, 0.22]], [[0.66, 0.88], [0.17, 0.25, 0.185]]];
+      const [cos, sin] = [Math.cos(-0.14), Math.sin(-0.14)];
+      const ahead = (x, y) => (x - b.hx) * cos + (y - b.hy) * sin;
+      const fur = shag({ masses, axis: [[hx + 0.12, hy + 0.06], [0.42, 0.86]], strands: 26, tiers: 4.2, height: 0.062, edge: (x, y, z) => Math.max(step(0.075, 0.0, ahead(x, y) - 0.05 * step(0.1, -0.25, y - b.hy)), step(b.hy - 0.17, b.hy - 0.25, y)) });
+      masses.forEach(([at, size], i) => b.blob(["head", "nape", "neck", "nape"][i], [...at, 0], size, { k: i ? 0.09 : 0.04, color: mane }));
+      b.relief = fur.relief;
+      b.reliefStep = 0.01;
+      b.maneTone = (p, c) => {
+        const keep = fur.cover(...p);
+        if (keep < 0.02) return c;
+        const lift = fur.tuft(...p), low = step(1.12, 0.72, p[1] + 0.25 * (p[0] - 0.6)), back = step(0.72, 0.4, p[0]);
+        const hue = blend(blend(tone(gold), tone(mane), 0.25 + 0.75 * back), tone(deep), 0.85 * low);
+        return blend(c, blend(blend(hue, tone(deep), 0.75 * (1 - lift) ** 1.3), tone(gold), 0.28 * lift ** 3 * (1 - low)), step(0.02, 0.35, keep));
+      };
       b.later(() => {
-        const cx = 0.8, cy = 1.09;
-        for (let ring = 0; ring < 4; ring++) {
-          const count = [15, 17, 17, 14][ring];
-          for (let i = 0; i < count; i++) {
-            const a = ((i + (ring % 2) * 0.5) / (count - (ring % 2 ? 0 : 1))) * Math.PI;
-            if (a > Math.PI + 0.01) continue;
-            const r = [0.165, 0.2, 0.2, 0.19][ring],
-              x = cx + [0.04, -0.03, -0.13, -0.23][ring];
-            const y = cy - ring * 0.035 + Math.cos(a) * r,
-              z = Math.sin(a) * r;
-            const p = b.settle(x, y, Math.max(0.004, z)), n = b.slope(...p);
-            const low = step(0.1, -0.9, Math.cos(a));
-            const color = blend(blend(tone("#c4752c"), tone(mane), ring / 2.2), tone(deep), low * 0.65 + b.R() * 0.18);
-            b.lock(ring < 2 ? "head" : "nape", p, n, [-0.8 + ring * 0.05, Math.cos(a) * 0.55 - 0.5, Math.sin(a) * 0.5], [0.17, 0.2, 0.21, 0.2][ring] * (1 + low * 0.35 + b.R() * 0.15), 0.033 + b.R() * 0.009, (u) => blend(blend(color, tone(deep), 0.25 * (1 - u)), tone("#d98a3a"), 0.4 * u * (1 - low)), { both: Math.sin(a) > 0.08, lift: 0.26 + b.R() * 0.12, thick: 0.55, curl: 0.3 });
-          }
-        }
+        const wisp = (bone, x, y, z, lean, length, width) => {
+          const p = b.settle(x, y, Math.max(0.004, z)), low = step(1.12, 0.72, p[1] + 0.25 * (p[0] - 0.6));
+          const hue = blend(blend(tone(gold), tone(mane), 0.45 + 0.4 * b.R()), tone(deep), 0.8 * low);
+          b.lock(bone, p, b.slope(...p), lean, length * (0.85 + 0.4 * b.R()), width * (0.85 + 0.35 * b.R()), (u) => blend(hue, tone(gold), 0.2 * u * (1 - low)), { both: z > 0.006, thick: 0.34, lift: 0.05, sink: 0.3, curl: 0.06 });
+        };
+        for (let i = 0; i < 16; i++) wisp("neck", 0.55 + (i % 8) * 0.035, 0.66 + 0.012 * (i % 8), i < 8 ? 0.02 : 0.1, [-0.35, -1, 0.1], 0.13, 0.034);
       });
     }
-    catTail(b, [-0.68, 0.86], 0.78, 0.034, { tuft: 0.13, tuftColor: deep });
-    b.paint = shaded(cream, { at: -0.05, to: -0.75, back: "#c08a42" });
-    return b.ball(0.92, 1.08, 0, 0.27, 0.018).below(0.5, -0.8, 0.75, 0.3, 0.027).done(base);
+    catTail(b, [-0.6, 0.88], 0.78, 0.033, { tuft: 0.15, tuftColor: deep });
+    const coat = shaded(cream, { at: -0.05, to: -0.75, back: "#c08c46" });
+    b.paint = (p, n, c, i) => (b.maneTone && i.fur > 0.5 ? b.maneTone(p, coat(p, n, c, i)) : coat(p, n, c, i));
+    if (grown) b.cell = 0.024;
+    return b.ball(0.76, 1.12, 0, grown ? 0.42 : 0.3, 0.0165).below(0.5, -0.8, 0.75, 0.3, 0.027).done(base);
   },
   tigre(b, { baby }) {
     const base = "#e8812a", cream = "#fbf1e0";
-    b.spine([[-0.74, 0.88, 0.62, 0.12], [-0.6, 0.95, 0.5, 0.195], [-0.32, 0.92, 0.48, 0.19], [0, 0.89, 0.44, 0.195], [0.3, 0.94, 0.41, 0.215], [0.53, 0.97, 0.45, 0.2], [0.66, 0.92, 0.58, 0.14]]);
+    b.spine([[-0.74, 0.88, 0.62, 0.12], [-0.6, 0.95, 0.5, 0.195], [-0.32, 0.945, 0.48, 0.19], [0, 0.935, 0.44, 0.195], [0.3, 0.955, 0.41, 0.215], [0.53, 0.97, 0.45, 0.2], [0.66, 0.92, 0.58, 0.14]]);
     const leg = { z: 0.15, top: 0.7, th: 0.098, kind: "paw", toe: cream, foot: 1.14 };
     b.limb(true, { x: 0.48, ...leg, bulk: 1.15 }).limb(false, { x: -0.54, ...leg, bulk: 1.08 });
     b.collar([[0.54, 0.8, 0.2, 0.175], [0.69, 0.93, 0.185, 0.165], [0.79, 1.02, 0.17, 0.155]]);
@@ -95,7 +110,7 @@ export const FAUNA = {
   },
   jaguar(b) {
     const base = "#e0a040", cream = "#fbf0dc";
-    b.spine([[-0.68, 0.84, 0.58, 0.13], [-0.55, 0.91, 0.46, 0.21], [-0.28, 0.89, 0.43, 0.205], [0, 0.87, 0.4, 0.21], [0.28, 0.92, 0.38, 0.235], [0.5, 0.94, 0.43, 0.215], [0.62, 0.88, 0.56, 0.15]]);
+    b.spine([[-0.68, 0.84, 0.58, 0.13], [-0.55, 0.91, 0.46, 0.21], [-0.28, 0.91, 0.43, 0.205], [0, 0.905, 0.4, 0.21], [0.28, 0.93, 0.38, 0.235], [0.5, 0.94, 0.43, 0.215], [0.62, 0.88, 0.56, 0.15]]);
     const leg = { z: 0.155, top: 0.63, th: 0.1, kind: "paw", toe: cream, foot: 1.16 };
     b.limb(true, { x: 0.46, ...leg, bulk: 1.2 }).limb(false, { x: -0.5, ...leg, bulk: 1.15 });
     b.collar([[0.5, 0.78, 0.2, 0.185], [0.64, 0.89, 0.19, 0.175], [0.74, 0.98, 0.175, 0.165]]);
@@ -103,13 +118,14 @@ export const FAUNA = {
     bigCat(b, { base, cream, nose: "#a55b4c", iris: "#c9a52e", jaw: 1.12 });
     b.ear({ at: [-0.01, 0.112, 0.1], up: [-0.12, 1, 0.6], face: [0.85, 0.1, 0.5], len: 0.076, wide: 0.052, round: true, cup: 0.6, inner: "#f3d2ae", outer: "#2b1c14" });
     catTail(b, [-0.68, 0.8], 0.66, 0.04, { rings: ["#271911", base], tuftColor: "#271911" });
+    b.marks([[0.009, [0.1, 0.112, 0.0], [0.088, 0.112, 0.0], [0.08, 0.11, 0.0]], [0.01, [0.075, 0.12, 0.032], [0.063, 0.12, 0.032], [0.055, 0.118, 0.032]], [0.011, [0.045, 0.125, 0.0], [0.033, 0.125, 0.0], [0.025, 0.123, 0.0]], [0.011, [0.03, 0.12, 0.045], [0.018, 0.12, 0.045], [0.01, 0.118, 0.045]], [0.01, [0.05, 0.1, 0.07], [0.038, 0.1, 0.07], [0.03, 0.098, 0.07]], [0.011, [0.01, 0.095, 0.09], [-0.002, 0.095, 0.09], [-0.01, 0.093, 0.09]], [0.011, [0.04, 0.055, 0.12], [0.028, 0.055, 0.12], [0.02, 0.053, 0.12]], [0.012, [0.0, 0.04, 0.14], [-0.012, 0.04, 0.14], [-0.02, 0.038, 0.14]], [0.01, [0.055, 0.01, 0.13], [0.043, 0.01, 0.13], [0.035, 0.008, 0.13]], [0.012, [0.015, -0.01, 0.145], [0.003, -0.01, 0.145], [-0.005, -0.012, 0.145]], [0.009, [0.075, -0.025, 0.125], [0.063, -0.025, 0.125], [0.055, -0.027, 0.125]], [0.011, [0.035, -0.05, 0.135], [0.023, -0.05, 0.135], [0.015, -0.052, 0.135]], [0.012, [-0.01, -0.06, 0.14], [-0.022, -0.06, 0.14], [-0.03, -0.062, 0.14]], [0.01, [0.015, 0.13, 0.02], [0.003, 0.13, 0.02], [-0.005, 0.128, 0.02]]], "#21150f");
     b.paint = shaded(cream, { at: 0, to: -0.6, back: "#c98528" });
     b.maskOf = (p) => step(0.92, 0.86, p[0]);
     return b.ball(0.91, 1.0, 0, 0.27, 0.018).below(0.46, -0.8, 0.76, 0.3, 0.027).done(base);
   },
   guepardo(b) {
     const base = "#e2b064", cream = "#fbf2dd";
-    b.spine([[-0.62, 0.95, 0.74, 0.09], [-0.5, 1.0, 0.65, 0.145], [-0.26, 0.98, 0.68, 0.13], [0, 0.95, 0.62, 0.135], [0.25, 0.98, 0.53, 0.165], [0.46, 1.01, 0.57, 0.15], [0.57, 0.97, 0.7, 0.1]]);
+    b.spine([[-0.62, 0.95, 0.74, 0.09], [-0.5, 1.0, 0.65, 0.145], [-0.26, 1.0, 0.68, 0.13], [0, 0.985, 0.62, 0.135], [0.25, 0.995, 0.53, 0.165], [0.46, 1.01, 0.57, 0.15], [0.57, 0.97, 0.7, 0.1]]);
     const leg = { z: 0.115, top: 0.78, th: 0.066, kind: "paw", toe: cream, foot: 1.1 };
     b.limb(true, { x: 0.41, ...leg, bulk: 1.05 }).limb(false, { x: -0.44, ...leg, bulk: 1.2 });
     b.collar([[0.47, 0.86, 0.145, 0.115], [0.6, 1.0, 0.12, 0.1], [0.68, 1.1, 0.108, 0.095]]);
@@ -267,8 +283,8 @@ export const FAUNA = {
       b.bone("ear", "head", ex, ey, 0.29, true);
       b.surface("ear", 16, 26, (u, v) => {
         const a = v * Math.PI * 2, front = Math.sin(a);
-        const reach = 0.74 * Math.sin(Math.PI * Math.min(1, 0.06 + u * 0.9)) ** 0.55 * (1 - 0.42 * u * u);
-        const across = (Math.cos(a) + 1) / 2, y = 0.36 - u * 1.0 + 0.05 * across;
+        const reach = 0.98 * Math.sin(Math.PI * Math.min(1, 0.06 + u * 0.9)) ** 0.55 * (1 - 0.42 * u * u);
+        const across = (Math.cos(a) + 1) / 2, y = 0.42 - u * 1.14 + 0.05 * across;
         const fold = 0.035 * Math.sin(u * 9 + across * 2) * across, thick = 0.016 * front;
         const out = across * reach;
         return [ex + 0.05 - out * 0.66 + thick * 0.8, ey + y - across * 0.06, 0.275 + out * 0.74 + fold + thick + (u < 0.12 ? 0 : 0) - 0.12 * across * across];

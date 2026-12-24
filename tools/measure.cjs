@@ -30,11 +30,11 @@ const fs = require("node:fs"),
         side = Math.max((feet.max.z - feet.min.z) * 0.3, 0.06);
       let top = 0;
       for (const p of pts) if (Math.abs(p.x - mid) < half && Math.abs(p.z) < side) top = Math.max(top, p.y);
-      out[id] = { back: round(top - box.min.y), length: round(Math.max(size.x, size.y, size.z)), wide: round(size.z) };
+      out[id] = { back: round(top - box.min.y), length: round(Math.max(size.x, size.y, size.z)), wide: round(size.z), front: round(box.max.x), rear: round(-box.min.x) };
     }
     return out;
   });
-  const lines = Object.entries(body).map(([id, b]) => `  ${id}: { back: ${b.back}, length: ${b.length}, wide: ${b.wide} },`);
+  const lines = Object.entries(body).map(([id, b]) => `  ${id}: { back: ${b.back}, length: ${b.length}, wide: ${b.wide}, front: ${b.front}, rear: ${b.rear} },`);
   fs.writeFileSync(path.join(__dirname, "../look-test/body-measures.js"), `export const BODY = {\n${lines.join("\n")}\n};\n`);
   console.log(lines.join("\n"));
   await browser.close();

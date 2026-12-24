@@ -58,7 +58,7 @@ export class Clay {
         bone, k, color: color && tone(color), fur, gloss, ring, tube: true, ax, ay, az, dx, dy, dz, ah, aw, dh: bh - ah, dw: bw - aw,
         inv: 1 / Math.max(1e-9, dx * dx + dy * dy + dz * dz),
         cx: ax + dx / 2, cy: ay + dy / 2, cz: az + dz / 2,
-        reach: Math.hypot(dx, dy, dz) / 2 + Math.max(ah, aw, bh, bw),
+        reach: Math.hypot(dx, dy, dz) / 2 + Math.max(ah, aw, bh, bw), least: Math.min(ah, aw, bh, bw),
       });
     }
     return this;
@@ -100,7 +100,7 @@ export class Clay {
       const ex = x - m.cx,
         ey = y - m.cy,
         ez = z - m.cz;
-      const span = m.reach + m.k + Math.max(0, Math.min(d, 0.3)),
+      const span = Math.max(m.reach + m.k + Math.max(0, Math.min(d, 0.3)), m.reach * (1 + (m.k + Math.max(0, Math.min(d, 0.04))) / m.least)),
         square = ex * ex + ey * ey + ez * ez;
       if (square > span * span) {
         if (d > 0.3) off = Math.min(off, square - m.reach * m.reach);
@@ -442,7 +442,7 @@ export class Clay {
       paint, rest,
     );
   }
-  lock(bone, root, normal, lean, length, width, paint, { both = true, thick = 0.42, gloss = 0, lift = 0.22, sink = 0.2, curl = 0.18 } = {}) {
+  lock(bone, root, normal, lean, length, width, paint, { both = true, thick = 0.42, gloss = 0, lift = 0.22, sink = 0.2, curl = 0.18, sides = 6 } = {}) {
     const n = new THREE.Vector3(...normal.slice(0, 3)).normalize(),
       d = new THREE.Vector3(...lean).normalize();
     const flow = d.clone().addScaledVector(n, -d.dot(n)).normalize(),
@@ -453,7 +453,7 @@ export class Clay {
     };
     const dye = typeof paint === "function" ? paint : (u) => blend(blend(tone(paint), [0.02, 0.012, 0.008], 0.28 * (1 - u)), [1, 0.85, 0.65], 0.07 * u);
     return this.surface(
-      bone, 5, 6,
+      bone, 5, sides,
       (u, v) => {
         const c = at(u),
           w = width * (u < 0.35 ? 0.72 + 0.8 * u : 1 - ((u - 0.35) / 0.65) ** 1.7 * 0.96),
@@ -471,6 +471,7 @@ export class Clay {
     g.setAttribute("normal", new THREE.Float32BufferAttribute(this.normal, 3));
     g.setAttribute("color", new THREE.Float32BufferAttribute(this.color, 3));
     g.setAttribute("pelt", new THREE.Float32BufferAttribute(this.pelt, 2));
+    g.setAttribute("shag", new THREE.Float32BufferAttribute(new Float32Array(this.position.length / 3), 1));
     g.setAttribute("skinIndex", new THREE.Uint8BufferAttribute(this.skinIndex, 4));
     g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(this.skinWeight, 4));
     g.setIndex(this.index);

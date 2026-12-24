@@ -227,11 +227,12 @@ export class Beast extends Clay {
       for (const [r, ...pts] of list) this.stroke("head", pts.map((p, i) => [...this.H(p), r * this.hs * (i === pts.length - 1 ? 0.25 : i ? 1 : 0.7)]), color, 0.4);
     });
   }
-  ear({ at, up, face, len, wide, cup = 0.5, tip = 0.6, round = false, point = false, outer = null, inner = "#c98a78", curl = 0, thick = 0.12 }) {
+  ear({ at, up, face, len, wide, cup = 0.5, tip = 0.6, round = false, point = false, outer = null, inner = "#c98a78", curl = 0, thick = 0.24 }) {
     return this.later(() => {
       const p = this.settle(...this.H(at)),
         u3 = norm(this.D(up)),
-        f0 = norm(this.D(face));
+        f0 = norm(this.D([face[0], face[1], (face[2] || 0) + 0.4]));
+      cup *= 0.8;
       const dot = u3[0] * f0[0] + u3[1] * f0[1] + u3[2] * f0[2];
       const f3 = norm(f0.map((v, i) => v - u3[i] * dot)),
         s3 = cross(u3, f3);
