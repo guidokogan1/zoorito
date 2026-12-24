@@ -203,7 +203,7 @@ const gateCell=g=>{let best=null,bd=Infinity;for(const k of outerWalk){const [c,
 const walkHas=(c,r)=>!!S?.paths?.[key(c,r)]||outerWalk.has(key(c,r));
 const wayTo=(from,goal)=>{const start=key(from[0],from[1]),end=key(goal[0],goal[1]);const prev=new Map([[start,null]]);const queue=[from];while(queue.length){const [c,r]=queue.shift();if(key(c,r)===end){const way=[];for(let k=end;k&&k!==start;k=prev.get(k))way.unshift(k.split(',').map(Number));return way;}for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const n=key(c+a,r+b);if(!prev.has(n)&&walkHas(c+a,r+b)){prev.set(n,key(c,r));queue.push([c+a,r+b]);}}}return null;};
 const stayFor=want=>Math.max(12,Math.min(90,want*2.6))*R(.7,1.3);
-const resetCrowd=()=>{people.forEach(p=>{p.st='off';p.seat=null;p.way=null;});famAt=0;famN=0;sinceEntry=0;};
+const resetCrowd=()=>{people.forEach((p,i)=>{p.st='off';p.seat=null;p.way=null;poseP(i,0,0,0,0,false,p.kid);});for(const m of [pTorso,pLeg,pArm,pHead,pHair,pHat,pPom,shoes,faces,packs,hands])m.instanceMatrix.needsUpdate=true;for(const b of bubbles)b.el.remove();bubbles.length=0;famAt=0;famN=0;sinceEntry=0;};
 const scareOff=frac=>people.forEach(p=>{if(p.st==='zoo'&&Math.random()<frac)p.stay=0;});
 const spawnFamily=(g,want,near)=>{const free=people.filter(p=>!p.st||p.st==='off');if(!free.length)return;const size=Math.min(free.length,1+Math.floor(Math.random()*3)+(Math.random()<.3?1:0));const fam={paid:false},z0=g[1]+(near?R(3,6):R(...STREET_IN)),pace=R(1.3,1.7),stay=stayFor(want);for(let k=0;k<size;k++){const p=free.splice(Math.floor(Math.random()*free.length),1)[0];Object.assign(p,{st:'in',fam,tz:z0+k*.9,tx:g[0]-LANE+R(-.15,.15),pace,stay:stay*R(.85,1.15),seat:null,way:null});}};
 const enterZoo=(p,g)=>{p.st='zoo';if(!p.fam.paid){p.fam.paid=true;payEntry(g[0],g[1]);}p.s=gateS(g)+R(-.6,.6);p.v=Math.abs(p.v)*(Math.random()<.5?1:-1);if(p.walker){const c=gateCell(g);if(c){p.c=c[0];p.r=c[1];p.tc=c[0];p.tr=c[1];p.k=1;p.pc=null;p.pr=null;}else p.c=null;}};
@@ -975,7 +975,7 @@ const incomeRate=()=>((groupsCache.reduce((t,g)=>t+groupRate(g),0)+standRate())*
 let crowdAll=4,shownAll=4,peepCache=[],satCache=50,accP=0,accB=0;const bubbles=[];
 const TIX=()=>!!(L&&L.tix);
 const entryFee=()=>Math.max(1,TIX()?priceOf():fairPrice());
-const payEntry=(x,z)=>{const amount=Math.floor(S.pend||0);sinceEntry=0;if(amount<1)return;S.pend-=amount;S.money+=amount;moneyFlow+=amount;S.earned+=amount;floatText(x,2.4,z,'+$'+fmt(amount));};
+const payEntry=(x,z)=>{const amount=Math.floor(S.pend||0);sinceEntry=0;if(amount<1)return;S.pend-=amount;S.money+=amount;moneyFlow+=amount;S.earned+=amount;floatText(x,2.4,z,'+$'+fmt(amount));if(!store.get('taughtEntry',false)){store.set('taughtEntry',true);say(STR.dialogs.firstEntry,6000);}};
 const nSpecies=()=>new Set(S.anims.map(a=>a.sp)).size;
 const fairPrice=()=>Math.round(6+nSpecies()*2+belCache/10+(S.fame||0)*2);
 const priceOf=()=>S.price==null?fairPrice():S.price;
@@ -1121,11 +1121,12 @@ if(Object.keys(by).length&&Object.keys(by).length<5)idea('La variedad suma más 
 return ideas;};
 const ideaList=L0=>UI.DialogList(L0.map(([t,a])=>({html:t,actionHtml:goBtn(a,actName(a))})));
 const showMoney=()=>{const an=groupsCache.reduce((t,g)=>t+groupRate(g),0),stn=standRate(),tx=TIX()?tixRate():0,zb=zooBonus(),em=evMul(),tot=incomeRate();
-const parts=[['Animales',an,'var(--good)'],['Puestos',stn,'var(--acc)'],['Entradas',tx,'var(--sky)']].filter(p=>p[1]>0||p[0]==='Animales');
+const parts=[['Entradas por tus animales',an,'var(--good)'],['Puestos',stn,'var(--acc)'],['Precio de entrada',tx,'var(--sky)']].filter((p,i)=>p[1]>0||i===0);
 const pct=v=>(v>=1?'+':'−')+Math.abs(Math.round((v-1)*100))+'%';
 const net=(netRate()<0?'−':'+')+'$'+fmt1(Math.abs(netRate()));
 showModal(UI.Dialog({title:STR.dialogs.money,size:'s',body:UI.DialogStat({value:net,label:STR.dialogs.moneyNet,trailing:sparkHtml()}),sections:[
  {title:STR.dialogs.moneyFrom,body:'<div class="stack" role="img" aria-label="'+STR.dialogs.moneyFrom+'">'+parts.map(p=>'<i style="flex:'+Math.max(.001,p[1])+';background:'+p[2]+'"></i>').join('')+'</div><ul class="leg">'+parts.map(p=>'<li><i style="background:'+p[2]+'"></i><span>'+p[0]+'</span><b>$'+fmt1(p[1])+'/s</b></li>').join('')+'<li class="mul"><i></i><span>Belleza y servicios</span><b class="'+(zb>=1?'up':'dn')+'">'+pct(zb)+'</b></li>'+(em!==1?'<li class="mul"><i></i><span>Carta en juego</span><b class="'+(em>=1?'up':'dn')+'">'+pct(em)+'</b></li>':'')+'</ul>'},
+ {title:STR.dialogs.moneyHow,body:'<ul class="zu-money-how">'+STR.dialogs.moneyHowRows(people.filter(p=>p.st==='zoo').length).map(t=>'<li>'+t+'</li>').join('')+'</ul>'},
  costsSection(),
  {body:'<div class="zu-figures"><div><span>Recaudado</span><b>$'+fmt(S.earned)+'</b></div><div><span>En compras</span><b>$'+fmt(Math.max(0,S.spent))+'</b></div><div><span>En gastos</span><b>$'+fmt(S.run||0)+'</b></div></div>'}],
  actions:careOn()?[{id:'staffOpen',label:STR.dialogs.seeStaff,icon:'gente'}]:[]}));
