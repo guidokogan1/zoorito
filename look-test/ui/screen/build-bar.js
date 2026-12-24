@@ -25,7 +25,7 @@ export function BuildBar({ tabs = [], active = null, pulse = null, canErase = fa
   const categories = tabs
     .map(([kind, label, icon]) => Tool({ kind, label, icon, pressed: kind === active, pulse: kind === pulse }))
     .join("");
-  const erase = canErase ? SEPARATOR + Tool({ id: "eraseB", label: "Quitar", icon: "borrar" }) : "";
+  const erase = canErase ? SEPARATOR + Tool({ id: "eraseB", label: "Quitar", icon: "borrar", pressed: active === "borrar" }) : "";
   const count = tabs.filter(([kind]) => kind !== "animales").length + (canErase ? 1 : 0);
   const columns = count < 5 ? Math.max(count, 1) : Math.ceil(count / 2);
   const head =

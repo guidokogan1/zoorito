@@ -161,5 +161,8 @@
     .dock:has(.placing,.zk-place) .coach:not(:has(#guideAction)) { display: none!important; }
 
     .modal { place-items: center; }
+    .zk-cat[data-placing] { padding-top: var(--space-2); }
+    .zk-cat[data-placing] .zk-card { padding: var(--space-1); }
+    .zk-cat[data-placing] .zk-card-art { display: none; }
   }
 }

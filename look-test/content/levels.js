@@ -538,12 +538,12 @@ export function createLevels(ALL, game) {
       H: 9,
       money: 2000,
       wx: "calor",
-      tools: ["recinto", "camino", "p:arena", "p:roca", "o:agua", "o:comida", "o:sombra", "a:camello", "d:arbusto", "d:piedra", "borrar"],
+      tools: ["recinto", "camino", "p:arena", "p:roca", "o:agua", "o:comida", "a:camello", "d:arbusto", "d:piedra", "borrar"],
       edit: true,
       limits: { agua: 1, laguna: 0 },
       events: ["hambre", "donacion"],
       eventGap: 75,
-      news: "En el desierto el pozo da para un solo bebedero. Al camello le alcanza.",
+      news: "El pozo da para un solo bebedero. Al camello le alcanza, y el sol no le molesta.",
       start: (S) => {
         road(S, 0, 4, 11, 4);
         road(S, 6, 5, 6, 8);
@@ -629,7 +629,7 @@ export function createLevels(ALL, game) {
       limits: { agua: 2, laguna: 0 },
       events: ["hambre", "donacion", "escuela"],
       eventGap: 70,
-      news: "Dos bebederos para todo el zoo y ocho animales: elegí a los que toman poco.",
+      news: "Dos bebederos para ocho animales. Los que menos toman: el camello, y después la cabra y el zorro.",
       start: (S) => {
         road(S, 0, 5, 13, 5);
         road(S, 7, 6, 7, 9);

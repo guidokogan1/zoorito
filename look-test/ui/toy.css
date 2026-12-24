@@ -1106,3 +1106,24 @@
 .zu-dialog-actions > button {
   font: var(--font-title-m);
 }
+
+@media (max-height: 500px) {
+  .zu-intro[data-step="1"] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+  .zu-intro[data-step="1"] .zu-intro-stage {
+    align-self: stretch;
+    height: auto;
+    border-radius: var(--r-window) 0 0 0;
+  }
+  .zu-intro-goals {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .zu-intro .s2 {
+    max-height: calc(100dvh - var(--space-7));
+    overflow-y: auto;
+  }
+}

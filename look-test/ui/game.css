@@ -604,3 +604,12 @@ body.modal-on #needs,body.photoing #needs,body.loading #needs{display:none}
 .zu-wait-head{display:flex;align-items:center;gap:var(--toy-5);color:var(--toy-gold-ink)}
 .zu-wait-head b{font:var(--font-title-s);color:var(--toy-ink)}
 .zu-wait small{font:var(--font-body-s);color:var(--toy-ink-2)}
+
+.dest {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+.moving .tag {
+  display: none;
+}

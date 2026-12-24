@@ -6,6 +6,8 @@ const LEAP = 1.5;
 const BLOCKED = 0.25;
 const STRIDE = 0.6;
 const TANGLED = 0.5;
+const PACKED = 0.34;
+const SQUEEZE = 5;
 
 function alongside(a, b, step) {
   const off = b.root.rotation.y - a.root.rotation.y;
@@ -41,6 +43,28 @@ export function overlap(a, b) {
 
 const fighting = (a, b) => a.plan?.fight === b || b.plan?.fight === a;
 
+const passing = (a, b) => a.through > 0 || b.through > 0 || fighting(a, b);
+
+export function packed(herd, area, reach) {
+  const taken = herd.reduce((sum, b) => {
+    const [half, r] = reach(b);
+    return sum + 3.6 * half * r + Math.PI * r * r;
+  }, 0);
+  return taken > area * PACKED;
+}
+
+export const goesThrough = (b) => b.through > 0;
+
+export function noWay(b) {
+  if (!(b.waits > 0)) {
+    waitForRoom(b);
+    return false;
+  }
+  b.through = SQUEEZE;
+  b.stuck = 0;
+  return true;
+}
+
 function touching(body, bodies, skip) {
   let worst = null;
   for (let i = 0; i < bodies.length; i++) {
@@ -67,7 +91,7 @@ function keepOut(herd, last, stones, { reach, free }) {
   herd.forEach((b, i) => {
     const [x0, z0, y0] = last[i],
       [x1, z1, y1] = poseOf(b);
-    const skip = (j) => j === i || (j < herd.length && fighting(b, herd[j]));
+    const skip = (j) => j === i || (j < herd.length && passing(b, herd[j]));
     const before = touching(bodies[i], bodies, skip)?.deep || 0;
     if (before > sizes[i][1] * TANGLED) {
       bodies[i] = bodyAt(sizes[i], x1, z1, y1);
@@ -106,7 +130,7 @@ export function hasRoom(b, others, [x, z], { reach }) {
   const size = reach(b);
   const step = Math.min(far, STRIDE) / far;
   const heading = Math.atan2(dx, dz);
-  const bodies = others.filter((o) => o !== b && !fighting(b, o)).map((o) => spots(o, reach));
+  const bodies = others.filter((o) => o !== b && !passing(b, o)).map((o) => spots(o, reach));
   const now = touching(spots(b, reach), bodies, () => false)?.deep || 0;
   if (now > size[1] * TANGLED) return true;
   const then = touching(bodyAt(size, p.x + dx * step, p.z + dz * step, heading), bodies, () => false)?.deep || 0;
@@ -124,7 +148,7 @@ function giveUp(herd, last, dt) {
     b.stuck = Math.max(0, (b.stuck || 0) + (slow ? dt : -dt * 2));
     b.walked = slow ? b.walked || 0 : (b.walked || 0) + went;
     if (b.walked > 1.5) b.waits = b.walked = 0;
-    if (b.stuck > BLOCKED) waitForRoom(b);
+    if (b.stuck > BLOCKED) noWay(b);
   });
 }
 
@@ -138,7 +162,7 @@ function stepAside(b, stones, dt, { reach, free, hold }) {
   if (free(b, x, z)) Object.assign(p, { x, z });
 }
 
-export function spreadOut(beasts, dt, { reach, free, ground, hold, stones = () => [] }) {
+export function spreadOut(beasts, dt, { reach, free, ground, hold, stones = () => [], area = () => Infinity }) {
   const pens = new Map();
   for (const b of beasts) {
     if (!b.enc || b.esc) continue;
@@ -147,6 +171,8 @@ export function spreadOut(beasts, dt, { reach, free, ground, hold, stones = () =
   }
   for (const [pen, herd] of pens) {
     const still = stones(pen);
+    const full = packed(herd, area(pen), reach);
+    for (const b of herd) b.through = full ? SQUEEZE : Math.max(0, (b.through || 0) - dt);
     const last = herd.map(stoodAt);
     keepOut(herd, last, still, { reach, free });
     giveUp(herd, last, dt);
@@ -158,7 +184,7 @@ export function spreadOut(beasts, dt, { reach, free, ground, hold, stones = () =
       for (let j = 0; j < i; j++) {
         const a = herd[i],
           b = herd[j];
-        if (fighting(a, b)) continue;
+        if (passing(a, b)) continue;
         const hit = overlap(bodies[i], bodies[j]);
         if (!hit || (hit.deep <= BRUSH && !a.v && !b.v)) continue;
         crowded = true;

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { hasRoom, overlap, spreadOut, waitForRoom } from "../look-test/spread-out.js";
+import { goesThrough, hasRoom, noWay, overlap, spreadOut, waitForRoom } from "../look-test/spread-out.js";
 import { SP } from "../look-test/animal-catalog.js";
 import { fitBody } from "../look-test/body-size.js";
 
@@ -81,4 +81,23 @@ test("sin lugar espera quieto y cada vez más, con lugar arranca", () => {
   assert.ok(b.rest > first);
   for (let i = 0; i < 20; i++) waitForRoom(b);
   assert.ok(b.rest < 10);
+});
+
+test("en un corral lleno nadie empuja a nadie: se quedan quietos aunque se pisen", () => {
+  const herd = Array.from({ length: 10 }, (_, i) => beast(1, (i % 3) * 0.5, i * 0.3, i));
+  const before = herd.map((b) => [b.root.position.x, b.root.position.z]);
+  for (let t = 0; t < 3; t += 1 / 60) spreadOut(herd, 1 / 60, { reach, free, ground: () => 0, area: () => 16 });
+  assert.deepEqual(herd.map((b) => [b.root.position.x, b.root.position.z]), before);
+});
+
+test("el que encuentra el paso cerrado dos veces seguidas pasa igual, y después vuelve a esquivar", () => {
+  const b = beast(1, 0, 0, 0, { plan: {}, v: 1 });
+  const wall = beast(1, 0, 2.1, Math.PI / 2);
+  assert.equal(noWay(b), false);
+  assert.equal(goesThrough(b), false);
+  assert.equal(noWay(b), true);
+  assert.equal(goesThrough(b), true);
+  assert.equal(hasRoom(b, [b, wall], [0, 5], { reach }), true);
+  run([b], 6);
+  assert.equal(goesThrough(b), false);
 });

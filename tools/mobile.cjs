@@ -62,7 +62,8 @@ async function main() {
     await tap("[data-mn=anim]");
     await checkDock(230);
     await tap('[data-k="a:caballo"]');
-    await checkDock(100);
+    await checkDock(230);
+    assert.equal(await page.locator('.zk-cat [data-k="a:caballo"][data-state="selected"]').count(), 1);
     await page.touchscreen.tap(214, 298);
     await visible("#guideUndo");
     await checkDock(150);

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { SP } from "../look-test/animal-catalog.js";
 import { createLevels } from "../look-test/content/levels.js";
 
 const zero = () => 0;
@@ -22,4 +23,12 @@ test("la ayuda silenciosa baja la meta de recaudación sin cambiar el texto", ()
   assert.equal(goal.ok({ ...short, ease: 0 }), false);
   assert.equal(goal.ok({ ...short, ease: 1 }), true);
   assert.equal(goal.prog({ earned: Math.round(amount * 0.85), ease: 1 }).split("/")[1], goal.t.match(/\$([\d.]+)/)[1]);
+});
+
+test("un nivel de calor sólo ofrece sombrillas si algún animal suyo las necesita", () => {
+  for (const level of levels.filter((l) => l.wx === "calor" && l.tools.includes("o:sombra"))) {
+    const wild = level.tools.concat((level.cast || []).map((sp) => "a:" + sp));
+    const animals = wild.filter((tool) => tool.startsWith("a:")).map((tool) => tool.slice(2));
+    assert.ok(animals.some((sp) => SP[sp]?.heat), level.name + " ofrece sombrillas que nadie necesita");
+  }
 });
