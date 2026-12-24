@@ -2,7 +2,8 @@ import { strings } from "../../content/strings.js";
 import { Dialog } from "../dialog.js";
 import { svgI } from "../icons.js";
 import { attrs, esc } from "../kit/html.js";
-import { GoogleButton } from "./account.js";
+import { Button } from "../kit/index.js";
+import { Devices, GoogleButton } from "./account.js";
 import { MenuRows } from "./zoo-menu.js";
 
 const text = strings.save;
@@ -19,36 +20,63 @@ const tally = ({ levels, stars, zoos }) =>
     .join("") +
   "</ul>";
 
+const fileRows = (undo) =>
+  MenuRows(
+    [
+      { id: "saveOut", icon: "gift", tone: "good", label: text.out, hint: text.outHint },
+      { id: "saveIn", icon: "back", tone: "reward", label: text.bring, hint: text.bringHint },
+      undo && { id: "saveUndo", icon: "undo", label: text.undo, hint: text.undoHint },
+    ].filter(Boolean),
+  );
+
+const LINKED = { google: "linked", account: "linked", waiting: "waiting" };
+const TROUBLE = ["lost", "expired", "waiting"];
+
+const status = (where) =>
+  "<p" +
+  attrs({ class: "zk-save-state", "data-where": where }) +
+  ">" +
+  svgI(TROUBLE.includes(where) ? "miss" : "check", 16) +
+  "<span><b>" +
+  esc(text.where[where].label) +
+  "</b> " +
+  esc(text.where[where].hint) +
+  "</span></p>";
+
+const joinTitle = { device: text.keep, expired: text.again };
+
 export function SavePanel({ summary, where, avatarSrc, undo = false, join = false, email = "" }) {
-  const state = text.where[where];
+  const askToJoin = join && joinTitle[where];
+  const onlyFiles = !join && !LINKED[where];
   return Dialog({
-    title: text.title,
+    title: askToJoin || text.title,
     size: "s",
     body:
       '<div class="zk-save">' +
-      "<img" +
-      attrs({ src: avatarSrc, alt: "" }) +
-      ">" +
+      Devices({ avatarSrc, state: LINKED[where] || "alone" }) +
       tally(summary) +
-      "<p" +
-      attrs({ class: "zk-save-state", "data-where": where }) +
-      ">" +
-      svgI(["lost", "expired", "waiting"].includes(where) ? "miss" : "check", 16) +
-      "<span><b>" +
-      esc(state.label) +
-      "</b> " +
-      esc(state.hint) +
-      "</span></p>" +
+      (askToJoin && where === "device"
+        ? '<p class="lead zk-save-lead">' + esc(text.keepLead) + "</p>"
+        : status(where)) +
       (join ? GoogleButton() : "") +
-      MenuRows(
-        [
-          email && { id: "saveAccount", icon: "gente", tone: "good", label: strings.account.row, hint: email },
-          { id: "saveOut", icon: "gift", tone: "good", label: text.out, hint: text.outHint },
-          { id: "saveIn", icon: "back", tone: "reward", label: text.bring, hint: text.bringHint },
-          undo && { id: "saveUndo", icon: "undo", label: text.undo, hint: text.undoHint },
-        ].filter(Boolean),
-      ) +
+      (email ? MenuRows([{ id: "saveAccount", icon: "gente", tone: "good", label: strings.account.row, hint: email }]) : "") +
+      (onlyFiles ? fileRows(undo) : '<p class="zk-account-have">' + Button({ label: text.file, role: "ghost", size: "s", id: "saveFile" }) + "</p>") +
       "</div>",
+  });
+}
+
+export function SaveFile({ undo = false }) {
+  return Dialog({
+    title: text.file,
+    size: "s",
+    body:
+      '<div class="zk-save"><p class="lead">' +
+      esc(text.fileLead) +
+      "</p>" +
+      fileRows(undo) +
+      '<p class="zk-account-have">' +
+      Button({ label: text.fileBack, role: "ghost", size: "s", id: "saveBack" }) +
+      "</p></div>",
   });
 }
 

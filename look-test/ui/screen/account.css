@@ -24,6 +24,7 @@
 }
 
 .zk-account-invite > .lead {
+  text-wrap: balance;
   text-align: center;
 }
 
@@ -48,4 +49,79 @@
   grid-template-columns: 1fr 1fr;
   gap: var(--space-3);
   margin-top: var(--space-4);
+}
+
+.zk-devices {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.zk-device {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: var(--toy-3) solid var(--toy-ink);
+  background: var(--toy-cream-3);
+}
+
+.zk-device[data-kind="laptop"] {
+  width: var(--toy-128);
+  height: calc(var(--toy-128) * 0.66);
+  margin-bottom: var(--toy-10);
+  border-radius: var(--r-button);
+}
+
+.zk-device[data-kind="laptop"]::after {
+  content: "";
+  position: absolute;
+  inset: calc(100% + var(--toy-3)) calc(-1 * var(--toy-14)) auto;
+  height: var(--toy-10);
+  border-radius: var(--r-chip);
+  background: var(--toy-ink);
+}
+
+.zk-device[data-kind="phone"] {
+  width: var(--toy-54);
+  height: calc(var(--toy-54) * 1.75);
+  border-radius: var(--r-button);
+}
+
+.zk-device img {
+  width: var(--toy-38);
+  height: var(--toy-38);
+  border-radius: var(--r-pill);
+  background: var(--toy-cream);
+  object-fit: cover;
+}
+
+.zk-device[data-kind="laptop"] img {
+  width: calc(var(--toy-128) / 2);
+  height: calc(var(--toy-128) / 2);
+}
+
+.zk-devices-link {
+  align-self: center;
+  width: var(--toy-38);
+  border-top: var(--toy-5) dotted var(--toy-green);
+}
+
+.zk-devices[data-state="alone"] .zk-devices-link {
+  border-color: var(--toy-cream-lip);
+}
+
+.zk-devices[data-state="waiting"] .zk-devices-link {
+  border-color: var(--toy-orange);
+}
+
+.zk-devices[data-state="alone"] .zk-device:last-child {
+  border-style: dashed;
+  border-color: var(--toy-cream-lip);
+  background: none;
+}
+
+.zk-devices[data-state="alone"] .zk-device:last-child::after {
+  background: var(--toy-cream-lip);
 }

@@ -13,6 +13,20 @@ export const GoogleButton = () =>
   esc(text.privacy) +
   "</small></div>";
 
+const screen = (kind, avatarSrc) =>
+  "<span" + attrs({ class: "zk-device", "data-kind": kind }) + ">" + (avatarSrc ? "<img" + attrs({ src: avatarSrc, alt: "" }) + ">" : "") + "</span>";
+
+const onPhone = () => globalThis.document?.documentElement.dataset.device === "compact";
+
+export const Devices = ({ avatarSrc, state = "alone", phone = onPhone() }) =>
+  "<div" +
+  attrs({ class: "zk-devices", "data-state": state, "aria-hidden": "true" }) +
+  ">" +
+  screen(phone ? "phone" : "laptop", avatarSrc) +
+  '<i class="zk-devices-link"></i>' +
+  screen(phone ? "laptop" : "phone", state === "linked" ? avatarSrc : "") +
+  "</div>";
+
 export const HaveGameLink = () => '<p class="zk-account-have">' + Button({ label: text.have, role: "ghost", size: "s", id: "haveGame" }) + "</p>";
 
 export function AccountInvite({ title, lead, avatarSrc, later }) {
@@ -20,9 +34,9 @@ export function AccountInvite({ title, lead, avatarSrc, later }) {
     title,
     size: "s",
     body:
-      '<div class="zk-save zk-account-invite"><img' +
-      attrs({ src: avatarSrc, alt: "" }) +
-      '><p class="lead">' +
+      '<div class="zk-save zk-account-invite">' +
+      Devices({ avatarSrc, state: "linked" }) +
+      '<p class="lead">' +
       esc(lead) +
       "</p>" +
       GoogleButton() +

@@ -3,13 +3,6 @@
   gap: var(--space-3);
 }
 
-.zk-save > img {
-  justify-self: center;
-  width: calc(var(--space-7) * 2);
-  aspect-ratio: 1;
-  object-fit: contain;
-}
-
 .zk-save-tally {
   display: flex;
   justify-content: center;
@@ -45,6 +38,26 @@
 
 .zk-save-state svg {
   flex: none;
+  color: var(--text-good);
+}
+
+.zk-save-state:is([data-where="lost"], [data-where="expired"], [data-where="waiting"]) svg {
+  color: var(--text-warn);
+}
+
+.zk-save-lead {
+  text-wrap: balance;
+  margin: 0;
+  text-align: center;
+}
+
+.zk-save > .zk-save-tally {
+  gap: var(--space-4);
+}
+
+.zk-save > .zk-save-tally li {
+  display: flex;
+  align-items: center;
 }
 
 .zk-save-duel {
