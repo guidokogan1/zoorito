@@ -18,9 +18,9 @@ const within = (job, longest, code) => {
 
 const emulated = () => (LOCAL.includes(location.hostname) ? new URLSearchParams(location.search).get("emu") : null);
 
-const goesAndReturns = () =>
-  (returnAllowed || (LOCAL.includes(location.hostname) && new URLSearchParams(location.search).has("visita"))) &&
-  (matchMedia("(pointer: coarse)").matches || !!navigator.standalone);
+const canReturn = () => (LOCAL.includes(location.hostname) ? new URLSearchParams(location.search).has("visita") : returnAllowed);
+
+const goesAndReturns = () => canReturn() && (matchMedia("(pointer: coarse)").matches || !!navigator.standalone);
 
 export function createAccount() {
   const visit = returnFromGoogle({ clientId: googleClientId });
@@ -79,7 +79,8 @@ export function createAccount() {
     google.setCustomParameters({ prompt: "select_account" });
     return google;
   };
-  const throughGoogle = async (enter) => {
+  const visitGoogle = (purpose) => leaveForGoogle({ purpose, clientId: googleClientId });
+  const throughWindow = async (enter) => {
     const google = openGoogleWindow(strings.account.opening);
     try {
       await within(prepareWindow(), WINDOW_READY_MAX, "auth/slow");
@@ -89,6 +90,11 @@ export function createAccount() {
       throw error;
     }
   };
+  const throughGoogle = (purpose, enter) =>
+    throughWindow(enter).catch((error) => {
+      if (error.code === "auth/popup-blocked" && canReturn()) return visitGoogle(purpose);
+      throw error;
+    });
   const enterWith = async ({ idToken, problem }) => {
     if (problem) throw problem;
     await load();
@@ -115,12 +121,12 @@ export function createAccount() {
     restore: () => load().then(() => user),
     async signIn(opened = () => {}, proof = null) {
       if (proof) return enterWith(proof);
-      if (goesAndReturns()) return leaveForGoogle({ purpose: "join", clientId: googleClientId });
+      if (goesAndReturns()) return visitGoogle("join");
       const name = emulated();
       if (name) await load();
       const result = name
         ? await kit.sdk.signInWithCredential(kit.auth, kit.sdk.GoogleAuthProvider.credential(JSON.stringify({ sub: name, email: name + "@example.com", email_verified: true })))
-        : await throughGoogle(() => {
+        : await throughGoogle("join", () => {
             const entering = kit.sdk.signInWithPopup(kit.auth, provider());
             opened();
             return entering;
@@ -135,9 +141,9 @@ export function createAccount() {
     },
     async erase(proof = null) {
       if (proof) await proveAgain(proof);
-      else if (goesAndReturns()) await leaveForGoogle({ purpose: "erase", clientId: googleClientId });
+      else if (goesAndReturns()) await visitGoogle("erase");
       else if (!emulated())
-        await throughGoogle(async () => {
+        await throughGoogle("erase", async () => {
           await session();
           await kit.sdk.reauthenticateWithPopup(user, provider());
         });

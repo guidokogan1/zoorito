@@ -8,4 +8,4 @@ export const firebaseConfig = {
 };
 
 export const googleClientId = "303046333660-k6vm0i6npcsocco2oe47f9fq5ha4s8pd.apps.googleusercontent.com";
-export const returnAllowed = false;
+export const returnAllowed = true;
