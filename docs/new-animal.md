@@ -61,6 +61,7 @@ arriba, y mirá caminar, comer y descansar:
 
 ```sh
 node tools/sprites.cjs http://127.0.0.1:3000/
+node tools/avatars.cjs http://127.0.0.1:3000/
 sh .githooks/pre-commit
 node tools/smoke.cjs http://127.0.0.1:3000/
 ```
