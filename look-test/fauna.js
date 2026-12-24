@@ -58,7 +58,7 @@ export const FAUNA = {
       b.later(() => {
         const cx = 0.8, cy = 1.09;
         for (let ring = 0; ring < 4; ring++) {
-          const count = [8, 9, 9, 7][ring];
+          const count = [15, 17, 17, 14][ring];
           for (let i = 0; i < count; i++) {
             const a = ((i + (ring % 2) * 0.5) / (count - (ring % 2 ? 0 : 1))) * Math.PI;
             if (a > Math.PI + 0.01) continue;
@@ -69,7 +69,7 @@ export const FAUNA = {
             const p = b.settle(x, y, Math.max(0.004, z)), n = b.slope(...p);
             const low = step(0.1, -0.9, Math.cos(a));
             const color = blend(blend(tone("#c4752c"), tone(mane), ring / 2.2), tone(deep), low * 0.65 + b.R() * 0.18);
-            b.lock(ring < 2 ? "head" : "nape", p, n, [-0.8 + ring * 0.05, Math.cos(a) * 0.55 - 0.5, Math.sin(a) * 0.5], [0.17, 0.2, 0.21, 0.2][ring] * (1 + low * 0.35 + b.R() * 0.15), 0.052, (u) => blend(color, tone("#d98a3a"), 0.4 * u * (1 - low)), { both: Math.sin(a) > 0.08, lift: 0.3 });
+            b.lock(ring < 2 ? "head" : "nape", p, n, [-0.8 + ring * 0.05, Math.cos(a) * 0.55 - 0.5, Math.sin(a) * 0.5], [0.17, 0.2, 0.21, 0.2][ring] * (1 + low * 0.35 + b.R() * 0.15), 0.033 + b.R() * 0.009, (u) => blend(blend(color, tone(deep), 0.25 * (1 - u)), tone("#d98a3a"), 0.4 * u * (1 - low)), { both: Math.sin(a) > 0.08, lift: 0.26 + b.R() * 0.12, thick: 0.55, curl: 0.3 });
           }
         }
       });
@@ -139,7 +139,7 @@ export const FAUNA = {
     b.nostrils([0.425, 0.0, 0.052], 0.021, "#5b2c2a").groove([[0.42, -0.062, 0], [0.39, -0.068, 0.055], [0.31, -0.062, 0.078]], 0.007, "#7d413a");
     b.eyes([0.115, 0.03, 0.11], 0.031, { iris: "#4a2a18", lid: "#e9dccb" });
     b.ear({ at: [0.0, 0.035, 0.1], up: [-0.18, 0.02, 1], face: [0.75, -0.4, 0.1], len: 0.21, wide: 0.066, cup: 0.65, tip: 0.55, outer: "#2c262b", inner: "#e0a394" });
-    if (!baby) b.horn([[0.0, 0.085, 0.062, 0.034], [-0.01, 0.13, 0.13, 0.029], [0.01, 0.185, 0.175, 0.02], [0.05, 0.235, 0.18, 0.006]], (u) => blend(tone("#f1e0b8"), tone("#5a4532"), step(0.55, 1, u)));
+    if (!baby) b.horn([[0.0, 0.085, 0.062, 0.034], [-0.01, 0.13, 0.13, 0.029], [0.01, 0.185, 0.175, 0.02], [0.05, 0.235, 0.18, 0.011], [0.06, 0.243, 0.18, 0.001]], (u) => blend(tone("#f1e0b8"), tone("#8a7050"), step(0.7, 1, u)));
     b.lump([0.03, 0.1, 0], [0.06, 0.035, 0.05], { k: 0.03 });
     b.tailRope([-0.79, 1.13], 0.72, 0.028, { n: 4, tuft: 0.17, tuftColor: "#2c262b", lift: 0.09 });
     b.maskOf = (p, n) => step(0.42, 0.52, p[1]) * step(1.12, 1.06, p[0]) * (p[0] > 0.84 && p[1] > 1.0 ? step(0.045, 0.06, Math.abs(p[2])) : 1);
@@ -149,7 +149,8 @@ export const FAUNA = {
     const wool = "#f3ead6", face = "#3b302b";
     b.spine([[-0.42, 0.84, 0.56, 0.2], [-0.26, 0.93, 0.43, 0.3], [0, 0.96, 0.39, 0.33], [0.24, 0.95, 0.42, 0.3], [0.4, 0.92, 0.54, 0.21]], { k: 0.09 });
     b.blob("neck", [0.45, 0.88, 0], [0.17, 0.2, 0.17], { k: 0.09 });
-    const leg = { z: 0.14, top: 0.5, th: 0.058, kind: "hoof", hoof: "#211b18", cloven: true, color: face };
+    const leg = { z: 0.14, top: 0.5, th: 0.058, kind: "hoof", hoof: "#211b18", cloven: true, sock: face };
+    b.sockAt = 0.82;
     b.limb(true, { x: 0.27, ...leg }).limb(false, { x: -0.3, ...leg });
     b.neckBase = [0.38, 0.8];
     b.bone("neck", "body", 0.38, 0.8).bone("nape", "neck", 0.47, 0.9);
@@ -176,7 +177,7 @@ export const FAUNA = {
     };
     const [fx, fy] = b.H([0.17, -0.03]);
     b.relief = (x, y, z) => {
-      const keep = step(0.42, 0.52, y) * step(0.17, 0.23, Math.hypot(x - fx, y - fy));
+      const keep = step(0.47, 0.56, y) * step(0.17, 0.23, Math.hypot(x - fx, y - fy));
       return keep ? -keep * 0.055 * Math.max(0, 1 - curl(x, y, z) * 1.3) : 0;
     };
     b.reliefStep = 0.012;
@@ -260,7 +261,7 @@ export const FAUNA = {
       const t = step(1.62, 1.5, y) * step(1.38, 1.46, x) * step(0.24, 0.18, Math.abs(z));
       return t ? t * 0.0045 * wrinkle(y) : 0;
     };
-    b.eyes([0.31, 0.0, 0.24], 0.036, { iris: "#6b4422", lid: "#7d7674", droop: 0.42, look: [0.45, -0.05, 1] });
+    b.eyes([0.31, 0.0, 0.24], 0.047, { iris: "#7a4a22", lid: "#7d7674", droop: 0.34, look: [0.45, -0.05, 1] });
     b.later(() => {
       const [ex, ey] = b.H([0.02, 0.1]);
       b.bone("ear", "head", ex, ey, 0.29, true);
@@ -290,7 +291,7 @@ export function bigCat(b, { base, cream, nose, iris, ruff, jaw = 1, tears }) {
   b.lump([0.115, 0.075, 0.055], [0.035, 0.02, 0.03], { k: 0.03, color: blend(tone(base), tone(cream), ruff ? 0.8 : 0.35) });
   b.lump([0.238, -0.014, 0.0], [0.02, 0.02, 0.032], { k: 0.012, color: nose, fur: 0, gloss: 0.5 });
   b.groove([[0.246, -0.036, 0], [0.236, -0.066, 0], [0.226, -0.078, 0.022], [0.19, -0.082, 0.058], [0.15, -0.07, 0.08]], 0.0065, "#2b1512");
-  b.eyes([0.14, 0.035, 0.074], 0.024, { iris, look: [1.1, 0.0, 0.62], lid: blend(tone(base), tone("#3a1d10"), 0.35), droop: 0.35 });
+  b.eyes([0.14, 0.035, 0.074], 0.024, { iris, look: [1.1, 0.0, 0.62], lid: blend(tone(base), tone("#3a1d10"), 0.35), droop: 0.4, cruel: 0.2 });
   b.later(() => {
     for (const [x, y, z] of [[0.215, -0.045, 0.062], [0.2, -0.06, 0.07], [0.225, -0.062, 0.055]]) b.orb("head", b.H([x, y, z]), [0.005, 0.005, 0.005], "#4a2a20", { rows: 3, sides: 5 });
     if (tears) b.cane("head", [[0.155, 0.02, 0.062], [0.185, -0.01, 0.05], [0.2, -0.05, 0.068], [0.18, -0.085, 0.07]].map((p) => [...b.settle(...b.H(p)), 0.008 * b.hs]), "#1d120e", { sides: 5, squash: 0.5 });

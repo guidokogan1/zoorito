@@ -103,7 +103,17 @@ export class Beast extends Clay {
       this.tube(bones[i], [at(a[0], a[1]).concat(a[2]), at(b[0], b[1]).concat(b[2])], { k: th * 0.42, color: low ? sock : color });
     }
   }
-  collar(pts, { split = 0.55, k = 0.07, color = null, fur = 1 } = {}) {
+  collar(pts, { split = 0.55, k = 0.07, color = null, fur = 1, fine = 0 } = {}) {
+    if (fine) {
+      const curve = new THREE.CatmullRomCurve3(pts.map(([x, y]) => new THREE.Vector3(x, y, 0))),
+        n = (pts.length - 1) * fine;
+      pts = Array.from({ length: n + 1 }, (_, i) => {
+        const p = curve.getPoint(i / n),
+          f = i / fine,
+          j = Math.min(pts.length - 2, Math.floor(f));
+        return [p.x, p.y, ...[2, 3].map((q) => pts[j][q] + (pts[j + 1][q] - pts[j][q]) * (f - j))];
+      });
+    }
     const [a] = pts,
       mid = pts[Math.min(pts.length - 1, Math.max(1, Math.round((pts.length - 1) * split)))];
     this.neckBase = a;
@@ -137,7 +147,7 @@ export class Beast extends Clay {
     this.after.push(f);
     return this;
   }
-  eyes(at, r, { iris = "#5a3418", look = [0.35, 0.05, 1], lid = null, slit = 0, droop = 0.36, ring = "#1a1114" } = {}) {
+  eyes(at, r, { iris = "#5a3418", look = [0.35, 0.05, 1], lid = null, slit = 0, droop = 0.31, cruel = 0, ring = "#1a1114" } = {}) {
     return this.later(() => {
       const p = this.settle(...this.H(at)),
         n = this.slope(...p);
@@ -165,15 +175,17 @@ export class Beast extends Clay {
       const shine = [0, 1, 2].map((i) => c[i] + (gaze[i] * 0.86 + up[i] * 0.42 + side[i] * 0.2) * r * 1.0);
       this.orb("eye", shine, [r * 0.2, r * 0.2, r * 0.2], "#ffffff", { rows: 4, sides: 6, gloss: 1 });
       const skin = tone(lid || this.base);
-      const lean = [0, 1, 2].map((i) => up[i] * Math.cos(0.5) - gaze[i] * Math.sin(0.5));
-      const fwd = cross(side, lean);
+      const lean = [0, 1, 2].map((i) => up[i] * 0.86 - gaze[i] * 0.42 - side[i] * (0.16 - cruel));
+      for (const v of [norm(lean)]) lean.splice(0, 3, ...v);
+      const across = norm(cross(lean, gaze)),
+        fwd = cross(across, lean);
       this.surface(
         "eye", 5, 12,
         (u, v) => {
           const a = u * Math.PI * droop,
             t = v * Math.PI * 2,
-            w = Math.sin(a) * r * 1.13;
-          return [0, 1, 2].map((i) => c[i] + lean[i] * Math.cos(a) * r * 1.13 + side[i] * Math.cos(t) * w + fwd[i] * Math.sin(t) * w);
+            w = Math.sin(a) * r * 1.09;
+          return [0, 1, 2].map((i) => c[i] + lean[i] * Math.cos(a) * r * 1.09 + across[i] * Math.cos(t) * w + fwd[i] * Math.sin(t) * w);
         },
         (u) => blend(skin, tone(ring), u > 0.9 ? 0.75 : 0.18),
       );
@@ -215,7 +227,7 @@ export class Beast extends Clay {
       for (const [r, ...pts] of list) this.stroke("head", pts.map((p, i) => [...this.H(p), r * this.hs * (i === pts.length - 1 ? 0.25 : i ? 1 : 0.7)]), color, 0.4);
     });
   }
-  ear({ at, up, face, len, wide, cup = 0.5, tip = 0.6, round = false, outer = null, inner = "#c98a78", curl = 0, thick = 0.12 }) {
+  ear({ at, up, face, len, wide, cup = 0.5, tip = 0.6, round = false, point = false, outer = null, inner = "#c98a78", curl = 0, thick = 0.12 }) {
     return this.later(() => {
       const p = this.settle(...this.H(at)),
         u3 = norm(this.D(up)),
@@ -226,7 +238,7 @@ export class Beast extends Clay {
       const L = len * this.hs,
         W = wide * this.hs;
       this.bone("ear", "head", ...p, true);
-      const width = (u) => (round ? Math.sqrt(Math.max(0, 1 - (u * 1.55 - 0.55) ** 2)) : Math.sin(Math.PI * Math.min(1, 0.16 + u * 0.84) ** (1 / Math.max(0.3, tip + 0.45))) ** 0.8) * W + 0.001;
+      const width = (u) => (point ? (0.8 + 0.75 * u) * (1 - u ** 1.7) : round ? Math.sqrt(Math.max(0, 1 - (u * 1.55 - 0.55) ** 2)) : Math.sin(Math.PI * Math.min(1, 0.16 + u * 0.84) ** (1 / Math.max(0.3, tip + 0.45))) ** 0.8) * W + 0.001;
       const back = tone(outer || this.base),
         front = tone(inner);
       this.surface(
@@ -282,7 +294,24 @@ export class Beast extends Clay {
     this.tailBones = n;
     const wide = (u) => r * (1 - (1 - end) * u);
     if (plush) {
-      for (let i = 0; i < n; i++) this.tube("tail" + i, [[...pts[i], 0, plush(i / n)], [...pts[i + 1], 0, plush((i + 1) / n)]], { k: r * 0.8, color: typeof color === "function" ? color(i / n) : color });
+      const cuts = 3;
+      if (typeof color === "function") {
+        const spots = Array.from({ length: 121 }, (_, i) => point(i / 120));
+        this.rings = (p) => {
+          let best = 0,
+            d = 9;
+          spots.forEach(([x, y], i) => {
+            const e = (x - p[0]) ** 2 + (y - p[1]) ** 2;
+            if (e < d) (d = e), (best = i);
+          });
+          return tone(color(Math.min(0.999, best / 120)));
+        };
+      }
+      for (let i = 0; i < n * cuts; i++) {
+        const u = i / (n * cuts),
+          w = (i + 1) / (n * cuts);
+        this.tube("tail" + Math.floor(i / cuts), [[...point(u), 0, plush(u)], [...point(w), 0, plush(w)]], { k: r * 0.8, color: typeof color === "function" ? color((u + w) / 2) : color, ring: typeof color === "function" });
+      }
       return this;
     }
     this.blob("body", [pts[0][0] + r, pts[0][1], 0], [r * 1.8, r * 1.5, r * 1.4], { k: r * 1.6, color: typeof color === "function" ? color(0) : color });
@@ -302,7 +331,7 @@ export class Beast extends Clay {
           const u = spot(Math.round(f * rows)),
             p = where(u),
             q = where(u + 0.01),
-            o = where(u - 0.01),
+            o = where(Math.max(0, u - 0.01)),
             m = Math.hypot(q[0] - o[0], q[1] - o[1]) || 1;
           const nx = -(q[1] - o[1]) / m,
             ny = (q[0] - o[0]) / m,
@@ -367,8 +396,54 @@ export class Beast extends Clay {
       );
     });
   }
+  splay(front, { x, y, z, out, th, reach = 0.1, toe = null, claw = "#2a251f", foot = 1, color = null, knee = 0.3 }) {
+    const n = front ? "F" : "B";
+    const kz = z + out * 0.75,
+      ky = y + th * knee,
+      kx = x + (front ? -0.35 : 0.5) * out,
+      fx = kx + (front ? 0.35 : -0.15) * out + reach * 0.2,
+      fz = z + out;
+    this.bone("hip" + n, "body", x, y, z * 0.8, true).bone("knee" + n, "hip" + n, kx, ky, kz, true).bone("foot" + n, "knee" + n, fx, th * 0.5, fz, true);
+    this.legs.push({ front, n, splay: true, top: y });
+    this.tube("hip" + n, [[x, y, z * 0.55, th * 1.35, th * 1.35], [kx, ky, kz, th * 0.95, th * 0.95]], { k: th * 1.1, color });
+    this.tube("knee" + n, [[kx, ky, kz, th * 0.92, th * 0.92], [fx, th * 0.55, fz, th * 0.62, th * 0.62]], { k: th * 0.5, color });
+    this.blob("foot" + n, [fx + th * 0.35, th * 0.34, fz + th * 0.05], [th * 0.95 * foot, th * 0.36, th * 0.72 * foot], { k: th * 0.4, color: toe || color });
+    for (const a of [-0.75, -0.25, 0.25, 0.75]) {
+      const l = th * 1.75 * foot,
+        ca = Math.cos(a + 0.12),
+        sa = Math.sin(a + 0.12);
+      this.tube("foot" + n, [[fx + th * 0.3, th * 0.3, fz, th * 0.24, th * 0.24], [fx + ca * l, th * 0.19, fz + sa * l, th * 0.16, th * 0.17]], { k: th * 0.14, color: toe || color });
+      if (claw) this.after.push(() => this.cane("foot" + n, [[fx + ca * l * 0.95, th * 0.24, fz + sa * l * 0.95, th * 0.12], [fx + ca * l * 1.16, th * 0.2, fz + sa * l * 1.16, th * 0.08], [fx + ca * l * 1.32, th * 0.05, fz + sa * l * 1.32, th * 0.015]], claw, { sides: 5, steps: 2, gloss: 0.5 }));
+    }
+    return this;
+  }
+  stilt({ x, z, top, th, color, thigh = null, thighColor = null, foot = "bird", footColor = null, bend = 0.12, size = 1 }) {
+    const kx = -bend * top,
+      ky = -top * 0.5,
+      dx = -kx,
+      len = top + ky;
+    this.bone("hipB", "body", x, top, z, true).bone("kneeB", "hipB", x + kx, top + ky, z, true).bone("footB", "kneeB", x + kx + dx, 0, z, true);
+    this.legs.push({ front: false, bird: true, top, kneeX: kx, kneeY: ky, dx, len, n: "B" });
+    if (thigh) this.tube("hipB", [[x + 0.02 * top, top * 1.12, z * 0.85, thigh * 1.25, thigh], [x + kx * 0.6, top * 0.72, z, th * 1.5, th * 1.4]], { k: thigh * 0.8, color: thighColor });
+    this.tube("hipB", [[x, top, z, th * 1.35], [x + kx, top + ky, z, th * 0.95]], { k: th * 0.5, color });
+    this.blob("kneeB", [x + kx, top + ky, z], [th * 1.25, th * 1.35, th * 1.2], { k: th * 0.6, color });
+    this.tube("kneeB", [[x + kx, top + ky, z, th * 0.92], [x, th * 0.9, z, th * 0.85]], { k: th * 0.4, color });
+    const skin = footColor || color;
+    for (const a of foot === "ostrich" ? [-0.1, 0.5] : [-0.55, 0, 0.55]) {
+      const l = th * (foot === "ostrich" ? 4.2 : 5) * size * (foot === "ostrich" && a > 0 ? 0.65 : 1);
+      this.tube("footB", [[x, th * 0.75, z, th * 0.8], [x + Math.cos(a) * l, th * 0.42, z + Math.sin(a) * l, th * 0.45, th * 0.5]], { k: th * 0.5, color: skin });
+    }
+    if (foot === "web") for (const a of [-0.28, 0.28]) this.blob("footB", [x + Math.cos(a) * th * 3 * size, th * 0.3, z + Math.sin(a) * th * 3 * size], [th * 1.9 * size, th * 0.2, th * 0.95 * size], { k: th * 0.4, color: skin, yaw: -a });
+    if (foot !== "web") this.tube("footB", [[x, th * 0.7, z, th * 0.6], [x - th * 2 * size, th * 0.35, z, th * 0.3]], { k: th * 0.4, color: skin });
+    return this;
+  }
+  wing({ at, tip, thick, tall, color, k = 0.03, mid = null }) {
+    const m = mid || [0, 1, 2].map((i) => (at[i] + tip[i]) / 2);
+    this.bone("wing", "body", ...at, true);
+    return this.tube("wing", [[...at, tall * 0.8, thick], [...m, tall, thick * 0.9], [...tip, tall * 0.35, thick * 0.5]], { k, color });
+  }
   done(base) {
-    if (!this.crispAt && this.hs) this.crispAt = (x, y) => (Math.hypot(x - this.hx, y - this.hy) < 0.4 * this.hs ? 0.0055 : 0.02);
+    if (!this.crispAt && this.hs) this.crispAt = (x, y) => 0.0055 + ((this.bleed ?? 0.02) - 0.0055) * step(0.32 * this.hs, 0.55 * this.hs, Math.hypot(x - this.hx, y - this.hy));
     this.model(base);
     for (const f of this.after) f();
     return this;

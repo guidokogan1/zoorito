@@ -58,16 +58,30 @@ const PRINTS = {
   nu: `
   float v=sin(p.x*41.+(fbm3(p*4.)-.5)*5.);
   c=mix(c,c*.42,ink(.35,v)*mask);`,
+  ciervo: `
+  vec2 q=vec2(p.x,abs(p.z)*.9-p.y)*vec2(9.5,10.5);
+  vec3 k=cells2(q+seed*3.);
+  c=mix(c,vec3(.93,.84,.7),ink(-.27,-k.x)*mask);`,
   hide: `
   vec3 k=cells(p*13.);
   float crack=smoothstep(0.,.2,k.y-k.x);
-  c*=mix(.92,1.015,crack);c*=.88+.24*fbm3(p*3.);`,
+  c*=mix(.955,1.01,crack);c*=.88+.24*fbm3(p*3.);`,
+  pinto: `
+  float v=fbm3(p*vec3(2.1,2.3,2.4)+seed*2.9+vec3(4.3,1.4,.6));
+  c=mix(c,vec3(.33,.13,.055),ink(.53,v)*mask);`,
+  nessie: `
+  vec3 k=cells(p*vec3(15.,17.,17.));
+  c*=mix(.78,1.05,smoothstep(0.,.28,k.y-k.x))*(.88+.24*k.z);
+  vec3 z=cells2(vec2(p.x,abs(p.z)*.8-p.y)*4.6+seed);
+  float dot_=ink(-.17-.17*z.z,-z.x);
+  c=mix(c,vec3(.3,.78,.6),dot_*mask*.8);
+  c=mix(c,vec3(.02,.13,.15),dot_*ink(.0,z.x-.08-.1*z.z)*0.);`,
   scales: `
   vec3 k=cells(p*vec3(24.,28.,28.));
-  c*=mix(.62,1.08,smoothstep(0.,.3,k.y-k.x));c*=.82+.36*k.z;c*=.86+.3*pn(p*6.);`,
+  vec3 s=c*mix(.62,1.08,smoothstep(0.,.3,k.y-k.x));s*=.82+.36*k.z;s*=.86+.3*pn(p*6.);c=mix(c,s,mask);`,
   feathers: `
-  vec3 q=p*vec3(15.,24.,17.);q.x+=floor(q.y)*.5;vec2 f=fract(q.xy);
-  float arc=length(vec2(f.x-.5,f.y*.8));
+  vec3 q=p*vec3(15.,24.,17.);q.x+=floor(q.y)*.5;vec2 w=fract(q.xy);
+  float arc=length(vec2(w.x-.5,w.y*.8));
   c*=mix(1.,mix(.76,1.09,smoothstep(.62,.3,arc)),mask);`,
 };
 

@@ -38,6 +38,12 @@ export const activities = {
   avestruz: ['pista', 'Gallop', 'Corre a toda velocidad por la arena.'],
   flamenco: ['agua', 'Eating', 'Filtra comida en la laguna con la cabeza abajo.'],
   pinguino: ['agua', 'Walk', 'Se zambulle en la pileta y nada.'],
+  pony: ['pasto', 'Eating', 'Busca el mejor pasto y se queda a pastar.'],
+  llama: ['roca', 'Idle', 'Sube a la loma y mira todo desde arriba.'],
+  canguro: ['pista', 'Gallop', 'Cruza la pista a los saltos.'],
+  lemur: ['árbol', 'Low', 'Se sienta al sol con los brazos abiertos.'],
+  mapache: ['árbol', 'Eating', 'Revisa el suelo bajo los árboles con las manos.'],
+  nessie: ['agua', 'Walk', 'Se hunde, desaparece y vuelve a asomar en otro lado.'],
   gorila: ['árbol', 'Low', 'Se sienta entre los árboles a mirar a la gente.'],
 };
 

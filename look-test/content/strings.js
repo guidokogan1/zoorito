@@ -5,6 +5,19 @@ const tileCount = (n) => (n === 1 ? "1\u00a0cuadradito" : Math.round(n).toLocale
 export const wasteCount = (n) => (n === 1 ? "1 residuo" : n + " residuos");
 
 export const strings = {
+  legend: {
+    lake: "Nessie necesita una laguna honda: pintá agua de 4×4 cuadraditos o más dentro de un corral.",
+    arrived: {
+      real: "¡Llegó el ciervo real! Tocá el corral para ver qué le falta.",
+      nessie: "¡Nessie se mudó a tu laguna! Se esconde y vuelve a asomar.",
+    },
+    waiting: { real: "Esperando corral", nessie: "Espera una laguna de 4×4" },
+    place: {
+      real: "Tocá un corral para dejarlo. Mejor uno vacío.",
+      nessie: "Armá un corral con agua de 4×4 y después tocá Ubicar. No hay apuro.",
+    },
+    back: { real: "Lo devolviste al comité.", nessie: "Nessie volvió a su lago." },
+  },
   limits: {
     water: (n) =>
       n === 0

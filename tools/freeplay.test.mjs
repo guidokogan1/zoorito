@@ -32,7 +32,7 @@ test("doce categorías en orden y cada animal llega en una sola", () => {
   const all = FP.CATS.flatMap((c) => c.sp);
   assert.equal(new Set(all).size, all.length);
   Object.keys(SP).filter((k) => SP[k].price).forEach((k) => assert.ok(all.includes(k) !== k in FP.TRADE, k));
-  FP.CATS.slice(1).forEach((c) => assert.ok(c.sp.length <= 2));
+  FP.CATS.slice(1).forEach((c) => assert.ok(c.sp.length <= 3));
 });
 
 test("la fama es larga: nadie llega arriba en un mes y quien no cambia sus animales se traba", () => {

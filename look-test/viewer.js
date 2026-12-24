@@ -2,27 +2,10 @@ import {SpeciesChip} from "./ui/assets.js";
 import * as THREE from "three";
 import { speciesCard } from "./species-card.js";
 import { SP } from "./animal-catalog.js";
-import { loadCoats } from "./coats.js";
-import { rigs, preload, rigged } from "./imported.js?v=lab-activity-1";
 import { activities } from "./activities.js";
 import { habitatGesture } from "./activity-gestures.js";
 import { labHabitat, sampleActivity } from "./lab-habitat.js";
-import { SPEC as generated, ORDER as order, animate, buildAnimal, release } from "./animals.js";
-const SPEC = { ...generated };
-for (const [id, [, n, hab]] of Object.entries(rigs)) SPEC[id] = { n, hab };
-const ORDER = [...new Set([...order, ...Object.keys(rigs)])],
-  assets = {};
-const create = (sp, seed, baby = false, detail = false) =>
-  rigs[sp] ? rigged(assets[sp], seed, baby, undefined, sp) : buildAnimal(sp, seed, baby, detail);
-function dispose(model) {
-  if (!model.userData.update) return release(model);
-  model.traverse((o) => {
-    if (o.isMesh) {
-      o.skeleton?.dispose();
-      o.material.dispose();
-    }
-  });
-}
+import { SPEC, ORDER, animate, buildAnimal, release } from "./animals.js";
 const $ = (id) => document.getElementById(id);
 const host = $("stage"),
   scene = new THREE.Scene(),
@@ -82,6 +65,8 @@ const habitats = {
   rio: "Río",
   montana: "Montaña",
   bambu: "Bosque de bambú",
+  pantano: "Pantano",
+  polar: "Polo",
 };
 let id = ORDER.includes(location.hash.slice(1)) ? location.hash.slice(1) : "leon",
   seed = 1,
@@ -124,26 +109,15 @@ new ResizeObserver(fit).observe(host);
 let selection = 0;
 async function display() {
   const seq = ++selection;
-  if (rigs[id]) {
-    $("loading").textContent = "Preparando el laboratorio…";
-    $("loading").hidden = false;
-    try {
-      assets[id] = await preload(id);
-    } catch (e) {
-      if (seq === selection) $("loading").textContent = "No se pudo cargar el animal.";
-      return;
-    }
-    if (seq !== selection) return;
-  }
   $("loading").hidden = true;
-  for (const item of pivot.children) dispose(item);
+  for (const item of models) release(item);
   pivot.clear();
   models = [];
   host.parentElement.classList.toggle(
     "meadow",
     ["granja", "montana", "bambu", "bosque", "selva"].includes(SPEC[id].hab),
   );
-  const adult = create(id, seed, false, true);
+  const adult = buildAnimal(id, seed, false, true);
   const box = new THREE.Box3().setFromObject(adult, true);
   const mid = box.getCenter(new THREE.Vector3()),
     size = box.getSize(new THREE.Vector3());
@@ -164,7 +138,7 @@ async function display() {
     pivot.add(shadow);
   }
   add(adult, baby ? -size.x * 0.236 : 0, baby ? -0.1 : 0, 1);
-  if (baby) add(create(id, seed + 17, true, true), size.x * 0.42, size.z * 0.68, 0.57);
+  if (baby) add(buildAnimal(id, seed + 17, true, true), size.x * 0.42, size.z * 0.68, 1);
   $("animal").textContent = SPEC[id].n;
   $("habitat").textContent = habitats[SPEC[id].hab];
   for (const el of $("strip").children) el.setAttribute("aria-pressed", el.dataset.id === id);
@@ -301,22 +275,15 @@ function render() {
   const grazing = eat || action==='Eating' || action==='Low';
   for (const model of models) {
     const rig = model.userData;
-    if (rig.update) rig.update(dt,stride,grazing,action);
-    else {
-      animate(model,dt,stride,Number(grazing),generated[rig.sp].walk);
-      if (frame?.interacting) {
-        habitatGesture(rig,displayedSpecies,previewTime);
-        if (frame.push) {
-          rig.nb.rotation.z -= .45*frame.push;
-          rig.flex?.(rig.nb.rotation.z);
-        }
-      }
+    animate(model, dt, stride, Number(grazing), 1, { low: Number(action === 'Low') });
+    if (frame?.interacting) {
+      habitatGesture(rig, displayedSpecies, previewTime);
+      if (frame.push) rig.nb.rotation.z -= 0.45 * frame.push;
     }
   }
   renderer.render(scene, cam);
   requestAnimationFrame(render);
 }
-await loadCoats();
 for (const sp of ORDER) {
   const b=SpeciesChip({id:sp,name:SPEC[sp].n,compact:true});
   b.onclick = () => select(sp);

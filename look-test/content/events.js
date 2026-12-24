@@ -8,6 +8,14 @@ export const eventCards = {
     d: "La Sociedad Protectora del Ciervo Real te confía uno, rarísimo. Va a ser la estrella del zoo y recauda como seis, pero es exigente: corral propio, pasto, un juguete y un zoo lindo.",
     go: "Ubicarlo",
   },
+  nessie: {
+    ty: "reto",
+    i: "nessie",
+    h: "Leyenda",
+    t: "¡Vieron algo en el lago!",
+    d: "Nessie busca un lugar tranquilo. Necesita una laguna de 4×4 o más para ella sola, y árboles cerca. Va a ser la estrella del zoo.",
+    go: "Darle un lago",
+  },
   escape: {
     ty: "malo",
     i: "run",

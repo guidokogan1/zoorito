@@ -25,8 +25,7 @@ async function main() {
     const files = await p.evaluate(async () => {
       const T = await import("three"),
         { props } = await import("./habitat.js");
-      const { ORDER, buildAnimal, animate } = await import("./animals.js"),
-        { rigs, preload, rigged } = await import("./imported.js");
+      const { ORDER, buildAnimal, animate } = await import("./animals.js");
       const scene = new T.Scene(),
         cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 50);
       const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -42,19 +41,9 @@ async function main() {
         scene.add(sun);
       }
       const out = {};
-      const { variants, makeTex } = await import("./coats.js");
-      const { SPEC } = await import("./species.js");
-      for (const [id, seed] of variants) {
-        const texture = makeTex(id, SPEC[id], seed).map;
-        out["coats/" + id + seed + ".png"] = texture.image.toDataURL().split(",")[1];
-      }
-      for (const id of new Set([...ORDER, ...Object.keys(rigs), ...Object.keys(props)])) {
-        const o = props[id]
-          ? props[id]()
-          : rigs[id]
-            ? rigged(await preload(id), 1, false, undefined, id)
-            : buildAnimal(id, 1, false, true);
-        if (ORDER.includes(id) && !rigs[id]) animate(o, 0.016);
+      for (const id of new Set([...ORDER, ...Object.keys(props)])) {
+        const o = props[id] ? props[id]() : buildAnimal(id, id === "leon" ? 8 : 1, false, true);
+        if (ORDER.includes(id)) animate(o, 0.016);
         o.rotation.y = props[id] ? -0.53 : -0.628;
         scene.add(o);
         const box = new T.Box3().setFromObject(o, true),
@@ -72,10 +61,10 @@ async function main() {
       return out;
     });
     const folder = path.join(__dirname, "../look-test");
-    for (const dir of ["sprites", "coats"]) await fs.mkdir(path.join(folder, dir), { recursive: true });
+    for (const dir of ["sprites"]) await fs.mkdir(path.join(folder, dir), { recursive: true });
 
     for (const [id, b] of Object.entries(files)) {
-      if (!/^(sprites\/[a-zA-Z]+\.webp|coats\/[a-z]+[0-2]\.png)$/.test(id)) throw Error("Invalid sprite name");
+      if (!/^sprites\/[a-zA-Z]+\.webp$/.test(id)) throw Error("Invalid sprite name");
       await fs.writeFile(path.join(folder, id), Buffer.from(b, "base64"));
     }
     console.log(Object.keys(files).length, "sprites y pelajes");

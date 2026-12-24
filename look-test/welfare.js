@@ -43,7 +43,13 @@ const HABITAT={
  komodo:['tierra','suelo continuo para cavar','trees',2],
  avestruz:['run','recorrido largo para correr','arena'],
  flamenco:['agua','laguna baja continua','shore'],
- pinguino:['pool','pileta continua','roca']
+ pinguino:['pool','pileta continua','roca'],
+ pony:['pasto','pradera continua','trees',1],
+ llama:['roca','loma rocosa continua','pasto'],
+ canguro:['run','pista larga para saltar','arena'],
+ lemur:['trees','árboles dentro del corral','toys',2],
+ mapache:['trees','árboles para trepar','shore'],
+ nessie:['agua','laguna honda y continua','trees',3]
 };
 const tilesUp=m2=>Math.ceil(m2/TILE_M2-1e-9)*TILE_M2;
 const metersUp=m=>Math.ceil(m/TILE_M-1e-9)*TILE_M;

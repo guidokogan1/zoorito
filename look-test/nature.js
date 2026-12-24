@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { rng } from "./coats.js";
+import { rng } from "./rng.js";
 
 const tau = Math.PI * 2;
 const seed = rng(417);

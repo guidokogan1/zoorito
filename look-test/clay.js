@@ -15,7 +15,8 @@ const PAIRED = ["+", "-"];
 const FAR = 1e9;
 
 export class Clay {
-  constructor({ cell = 0.036, ao = 0.09, skinReach = 0.09 } = {}) {
+  constructor({ grain = 1, cell = 0.036, ao = 0.09, skinReach = 0.09 } = {}) {
+    this.grain = grain;
     this.cell = cell;
     this.ao = ao;
     this.skinReach = skinReach;
@@ -46,7 +47,7 @@ export class Clay {
   boneIndex(name, z) {
     return this.byName.get(name) ?? this.byName.get(name + (z < 0 ? "-" : "+"));
   }
-  tube(bone, points, { k = 0.05, color = null, fur = 1, gloss = 0 } = {}) {
+  tube(bone, points, { k = 0.05, color = null, fur = 1, gloss = 0, ring = false } = {}) {
     for (let i = 0; i < points.length - 1; i++) {
       const [ax, ay, az, ah, aw = ah] = points[i],
         [bx, by, bz, bh, bw = bh] = points[i + 1];
@@ -54,7 +55,7 @@ export class Clay {
         dy = by - ay,
         dz = bz - az;
       this.masses.push({
-        bone, k, color: color && tone(color), fur, gloss, tube: true, ax, ay, az, dx, dy, dz, ah, aw, dh: bh - ah, dw: bw - aw,
+        bone, k, color: color && tone(color), fur, gloss, ring, tube: true, ax, ay, az, dx, dy, dz, ah, aw, dh: bh - ah, dw: bw - aw,
         inv: 1 / Math.max(1e-9, dx * dx + dy * dy + dz * dz),
         cx: ax + dx / 2, cy: ay + dy / 2, cz: az + dz / 2,
         reach: Math.hypot(dx, dy, dz) / 2 + Math.max(ah, aw, bh, bw),
@@ -115,7 +116,7 @@ export class Clay {
       d = Math.min(d, e) - h * h * m.k * 0.25;
     }
     if (d === FAR) return Math.max(0.3, Math.sqrt(Math.max(0, off)) * 0.5);
-    return this.relief && d < 0.12 ? d + this.relief(x, y, z) : d;
+    return this.relief && d < 0.06 ? d + this.relief(x, y, z) * (d > 0 ? 1 - d / 0.06 : 1) : d;
   }
   slope(x, y, z, e = 0.004) {
     const nx = this.field(x + e, y, z) - this.field(x - e, y, z),
@@ -166,7 +167,8 @@ export class Clay {
       mixTone = [0, 0, 0];
     let total = 0,
       fur = 0,
-      gloss = 0;
+      gloss = 0,
+      ring = 0;
     for (let i = 0; i < near.length; i += 2) {
       const gap = near[i] - least,
         m = near[i + 1];
@@ -183,6 +185,7 @@ export class Clay {
         mixTone[2] += c[2] * share;
         fur += m.fur * share;
         gloss += m.gloss * share;
+        if (m.ring) ring += share;
         total += share;
       }
     }
@@ -194,6 +197,7 @@ export class Clay {
       color: mixTone.map((v) => v / total),
       fur: fur / total,
       gloss: gloss / total,
+      ring: ring / total,
     };
   }
   vertex(p, n, color, fur, gloss, ids, weights) {
@@ -230,7 +234,8 @@ export class Clay {
     this.zones.push({ cell, box: [x0, -0.05, x1, y, deep], inside: (a, b, c, gap) => b < y + gap && a > x0 - gap && a < x1 + gap });
     return this;
   }
-  net({ cell: h, box, inside }, keep) {
+  net({ cell, box, inside }, keep) {
+    const h = cell * this.grain;
     const pad = h * 2,
       x0 = box[0] - pad,
       y0 = box[1] - pad;
@@ -304,6 +309,7 @@ export class Clay {
       const b = this.bindings(...p);
       const shade = this.ao ? Math.min(1, 0.5 + (0.5 * Math.max(0, this.field(p[0] + n[0] * this.ao, p[1] + n[1] * this.ao, p[2] + n[2] * this.ao))) / (this.ao * 0.8)) : 1;
       let c = this.paint ? this.paint(p, n, b.color, b) || b.color : b.color;
+      if (this.rings && b.ring > 0.02) c = blend(c, this.rings(p), Math.min(1, b.ring * 1.6));
       c = c.map((v, i) => v * (shade + (1 - shade) * [0.22, 0.12, 0.1][i]));
       const right = this.vertex(p, n, c, b.fur, b.gloss, b.ids, b.weights);
       let left = right;
@@ -345,19 +351,27 @@ export class Clay {
             b = first + i * count + ((j + 1) % count);
           this.index.push(a, b, a + count, b, b + count, a + count);
         }
-      if (flip ?? this.volume(start) < 0)
+      if (flip ?? this.inward(start, rows, sides, first, count))
         for (let t = start; t < this.index.length; t += 3) [this.index[t], this.index[t + 1]] = [this.index[t + 1], this.index[t]];
       this.smooth(start, first);
     }
     return this;
   }
-  volume(start) {
-    const P = this.position,
-      o = [0, 0, 0];
-    for (let t = start; t < this.index.length; t++) for (let i = 0; i < 3; i++) o[i] += P[this.index[t] * 3 + i] / (this.index.length - start);
+  inward(start, rows, sides, first, count) {
+    const P = this.position;
+    let v = 0;
+    for (let i = 0; i < rows; i++) {
+      const o = [0, 0, 0];
+      for (let j = 0; j < count; j++) for (let a = 0; a < 3; a++) o[a] += (P[(first + i * count + j) * 3 + a] + P[(first + (i + 1) * count + j) * 3 + a]) / (2 * count);
+      v += this.volume(start + i * sides * 6, start + (i + 1) * sides * 6, o);
+    }
+    return v < 0;
+  }
+  volume(start, end, o) {
+    const P = this.position;
     const at = (id, i) => P[id * 3 + i] - o[i];
     let v = 0;
-    for (let t = start; t < this.index.length; t += 3) {
+    for (let t = start; t < end; t += 3) {
       const [a, b, c] = [this.index[t], this.index[t + 1], this.index[t + 2]];
       v += at(a, 0) * (at(b, 1) * at(c, 2) - at(b, 2) * at(c, 1)) + at(a, 1) * (at(b, 2) * at(c, 0) - at(b, 0) * at(c, 2)) + at(a, 2) * (at(b, 0) * at(c, 1) - at(b, 1) * at(c, 0));
     }
@@ -410,6 +424,7 @@ export class Clay {
       const u = i / rows;
       curve.getPoint(u, p);
       curve.getTangent(u, t);
+      if (!i) guide.set(Math.abs(t.z) < 0.7 ? 0 : 1, 0, Math.abs(t.z) < 0.7 ? 1 : 0);
       side.copy(guide).addScaledVector(t, -guide.dot(t)).normalize();
       up.crossVectors(t, side);
       guide = side.clone();

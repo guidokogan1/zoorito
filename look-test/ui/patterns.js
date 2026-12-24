@@ -1,13 +1,9 @@
 import { createLevels } from "../content/levels.js";
 import { eventCards } from "../content/events.js";
 // Cada patrón registra su contrato, guía y ejemplos junto al componente que ejercita.
-import { SPEC, ORDER } from "../species.js";
-import { rigs } from "../content/rigs.js";
+import { SPEC, ORDER } from "../animals.js";
 import { objects } from "../content/objects.js";
-export const species = Object.fromEntries([
-  ...Object.entries(rigs).map(([k, v]) => [k, v[1]]),
-  ...ORDER.map((k) => [k, SPEC[k].n]),
-]);
+export const species = Object.fromEntries(ORDER.map((k) => [k, SPEC[k].n]));
 export { objects };
 export const patternPages = {},
   patternStories = {};

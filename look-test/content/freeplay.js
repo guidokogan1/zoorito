@@ -2,12 +2,12 @@ export const HOUR = 15;
 export const DAY = HOUR * 24;
 
 export const CATS = [
-  { n: "Granjita", at: 0, sp: ["vaca", "oveja", "cerdo", "cabra", "caballo", "burro"] },
-  { n: "Granja escuela", at: 60, sp: ["alpaca", "ciervo"], staff: 1 },
-  { n: "Zoo de barrio", at: 220, sp: ["zorro", "lobo"] },
+  { n: "Granjita", at: 0, sp: ["vaca", "oveja", "cerdo", "cabra", "caballo", "burro", "pony"] },
+  { n: "Granja escuela", at: 60, sp: ["alpaca", "llama", "ciervo"], staff: 1 },
+  { n: "Zoo de barrio", at: 220, sp: ["zorro", "mapache", "lobo"] },
   { n: "Zoo del pueblo", at: 520, sp: ["camello", "cebra"], staff: 1 },
-  { n: "Zoo municipal", at: 1000, sp: ["gacela", "nu"] },
-  { n: "Parque de fauna", at: 1700, sp: ["mono", "bisonte"], staff: 1 },
+  { n: "Zoo municipal", at: 1000, sp: ["gacela", "nu", "canguro"] },
+  { n: "Parque de fauna", at: 1700, sp: ["mono", "bisonte", "lemur"], staff: 1 },
   { n: "Zoo regional", at: 2700, sp: ["oso", "guepardo"] },
   { n: "Reserva", at: 4000, sp: ["jirafa", "hipopotamo"], staff: 1 },
   { n: "Gran zoo", at: 5700, sp: ["rinoceronte", "gorila"] },

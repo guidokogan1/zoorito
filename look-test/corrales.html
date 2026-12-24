@@ -29,7 +29,6 @@
     <script type="module">
       import {SpeciesChip} from "./ui/assets.js";
       import * as THREE from "three";
-      import { loadCoats } from "./coats.js";
       import { SPEC, buildAnimal, ORDER, animate, release } from "./animals.js";
       const rng = (seed) => {
         let a = seed >>> 0;
@@ -79,48 +78,6 @@
         par.add(g);
         return g;
       };
-      const LEG = { nessie: { n: "Monstruo del lago", hab: "lago", legend: 1 } };
-      const buildNessie = (seed) => {
-        const r = rng(seed);
-        const root = new THREE.Group();
-        const m = mat(tone("#4c6a55", r, 0.05)),
-          belly = mat("#7f9a7c");
-        const humps = [];
-        for (let i = 0; i < 3; i++) {
-          const h = mesh(
-            blob(1.1 - i * 0.2, 0.9 - i * 0.15, 0.8 - i * 0.1, 0.85, 3),
-            m,
-            -i * 1.05 - 0.6,
-            -0.05,
-            0,
-            root,
-          );
-          humps.push(h);
-        }
-        let par = piv(0.3, -0.1, 0, root);
-        par.rotation.z = -0.35;
-        const neck = [];
-        for (let i = 0; i < 6; i++) {
-          const w = 0.42 - i * 0.035;
-          mesh(blob(w, 0.5, w * 0.9, 0.6, 2), i % 2 ? m : m, 0, 0.25, 0, par);
-          const nx = piv(0, 0.45, 0, par);
-          nx.rotation.z = i < 3 ? 0.12 : 0.2;
-          neck.push(nx);
-          par = nx;
-        }
-        const hd = piv(0, 0, 0, par);
-        hd.rotation.z = -1.1 + 0.2;
-        mesh(blob(0.55, 0.3, 0.3, 0.6, 2), m, 0.18, 0, 0, hd);
-        for (const s of [1, -1])
-          mesh(new THREE.IcosahedronGeometry(0.045, 0), mat("#1a1612"), 0.3, 0.08, s * 0.14, hd);
-        for (const s of [1, -1]) {
-          const f = mesh(blob(0.5, 0.08, 0.35, 0.6, 1), belly, -0.4, -0.25, s * 0.55, root);
-          f.rotation.y = s * 0.4;
-        }
-        root.userData = { legend: 1, humps, neck, t: r() * 10 };
-        return root;
-      };
-
       const TREE = [
         ["acacia", "Acacia"],
         ["palmera", "Palmera"],
@@ -274,7 +231,7 @@
         GAP = 1.2,
         COLS = 4;
       const pens = [];
-      const ids = [...ORDER, "nessie", "arboles"];
+      const ids = [...ORDER, "arboles"];
       ids.forEach((id, i) => {
         const cx = (i % COLS) * (PEN + GAP),
           cz = Math.floor(i / COLS) * (PEN + GAP);
@@ -298,7 +255,7 @@
       const penGroup = new THREE.Group();
       scene.add(penGroup);
       pens.forEach((p) => {
-        const hab = p.id === "nessie" ? "lago" : p.id === "arboles" ? "arboles" : SPEC[p.id].hab;
+        const hab = p.id === "arboles" ? "arboles" : SPEC[p.id].hab;
         const pl = new THREE.Mesh(new THREE.BoxGeometry(PEN, 0.12, PEN), mat(HABS[hab]));
         pl.position.set(p.cx, -0.02, p.cz);
         pl.receiveShadow = true;
@@ -391,13 +348,6 @@
             });
             return;
           }
-          if (p.id === "nessie") {
-            const n = buildNessie(++s);
-            n.position.set(p.cx, 0, p.cz);
-            live.add(n);
-            animals.push({ o: n, p });
-            return;
-          }
           const hab = SPEC[p.id].hab;
           const tk = decoFor[hab];
           if (tk) {
@@ -417,16 +367,6 @@
       const tick = (A, dt) => {
         const o = A.o,
           U = o.userData;
-        if (U.legend) {
-          U.t += dt;
-          U.humps.forEach((h, i) => (h.position.y = -0.15 + Math.sin(U.t * 1.4 + i * 0.9) * 0.12));
-          U.neck.forEach((n, i) => (n.rotation.x = Math.sin(U.t * 0.9 + i * 0.5) * 0.06));
-          const a = U.t * 0.18;
-          o.position.x = A.p.cx + Math.cos(a) * 1.6;
-          o.position.z = A.p.cz + Math.sin(a) * 1.4;
-          o.rotation.y = -a - Math.PI / 2;
-          return;
-        }
         U.timer -= dt;
         if (U.timer <= 0) {
           if (U.state === "walk") {
@@ -572,9 +512,9 @@
         chips[id].scrollIntoView({ block: "nearest", inline: "nearest" });
       };
       ids.forEach((id) => {
-        const obj = id === "nessie" ? buildNessie(3) : id === "arboles" ? buildTree("acacia", 5) : null;
-        const name = id === "nessie" ? LEG.nessie.n : id === "arboles" ? "Árboles" : SPEC[id].n;
-        const b=SpeciesChip({id,name,src:obj?icon(obj):undefined,legend:id==="nessie"});
+        const obj = id === "arboles" ? buildTree("acacia", 5) : null;
+        const name = id === "arboles" ? "Árboles" : SPEC[id].n;
+        const b=SpeciesChip({id,name,src:obj?icon(obj):undefined});
         b.onclick = () => focus(id);
         strip.appendChild(b);
         chips[id] = b;
@@ -585,9 +525,7 @@
         const d = document.createElement("div");
         d.className = "lb";
         d.innerHTML =
-          p.id === "nessie"
-            ? LEG.nessie.n + " <i>· carta rara</i>"
-            : p.id === "arboles"
+          p.id === "arboles"
               ? "Árboles"
               : SPEC[p.id].n;
         lbl.appendChild(d);
@@ -603,7 +541,6 @@
         bb.setAttribute("aria-pressed", withBaby);
         populate();
       };
-      await loadCoats();
       populate();
       resize();
       let last = performance.now();

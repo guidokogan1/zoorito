@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { rng } from "./coats.js";
+import { rng } from "./rng.js";
 import { AUTHORED_SCALE } from "./scale.js";
 import { boulder, breeze, foliage, grassTuft, skirt } from "./nature.js";
 
@@ -810,6 +810,8 @@ const habitatBiome = {
   rio: "swamp",
   polar: "mountain",
   gorila: "jungle",
+  lemur: "forest",
+  mapache: "forest",
   pantano: "swamp",
 };
 export function biomeOf(habitats) {
