@@ -37,6 +37,7 @@ function earnGoal(amount, game) {
     ok: (S) => S.earned >= amount * easeShare(S),
     frac: (S) => S.earned / (amount * easeShare(S)),
     left: (S) => Math.max(0, amount * easeShare(S) - S.earned),
+    need: (S) => amount * easeShare(S),
     prog: (S) => game.fmt(Math.min(amount, Math.round(S.earned / easeShare(S)))) + "/" + total,
   };
 }

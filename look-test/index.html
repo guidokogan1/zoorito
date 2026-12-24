@@ -38,7 +38,7 @@ import {TopBar,moodFor} from './ui/screen/top-bar.js';
 import {BuildBar,BottomNav} from './ui/screen/build-bar.js';
 import {PlaceBar} from './ui/screen/place-bar.js';
 import {MenuRows,AlertRows} from './ui/screen/zoo-menu.js';
-import {IconButton as KitIconButton,installTooltip,refreshTooltip,trackTooltip,SpeedControl,Stars,ItemCard,Chip,Menu,LevelNode,Tabs,wireTabs,createCounter,flyTo,bump,soundKindOf,SOUNDS,spread,Button as KitButton} from './ui/kit/index.js';
+import {Progress,IconButton as KitIconButton,installTooltip,refreshTooltip,trackTooltip,SpeedControl,Stars,ItemCard,Chip,Menu,LevelNode,Tabs,wireTabs,createCounter,flyTo,bump,soundKindOf,SOUNDS,spread,Button as KitButton} from './ui/kit/index.js';
 import {PenSheet,PenAnimals,PenIssue,PenRows} from './ui/screen/pen-sheet.js';
 import {BuildCatalog,wireCatalogStrip} from './ui/screen/build-catalog.js';
 const {starSvg,faceSvg}=UI;
@@ -196,7 +196,7 @@ const [x0,z0]=tw(w.c,w.r),[x1,z1]=tw(w.tc,w.tr);return [x0+(x1-x0)*w.k+w.off*.4,
 const loose=()=>evOn('escape')&&beasts.find(q=>q.esc);
 const panicOf=p=>{const b=S&&loose();if(!b||p.lx===undefined)return 1;const d=Math.hypot(p.lx-b.root.position.x,p.lz-b.root.position.z);return d<7?2.6:1.5;};
 const FAMILY_GAP=[4,8],STREET_IN=[10,15],STREET_OUT=16,LANE=.5;
-let famAt=0,famN=0,sinceEntry=0;
+let famAt=0,famN=0,sinceEntry=0,lastEntry=0;
 const gatePoint=()=>{if(!route)return null;const c=entranceCells(W,H)[0];return [c?tw(c[0],c[1])[0]:0,route.pts[2][1]];};
 const gateS=g=>route.len[0]+route.len[1]+(route.pts[2][0]-g[0]);
 const gateCell=g=>{let best=null,bd=Infinity;for(const k of outerWalk){const [c,r]=k.split(',').map(Number);const [x,z]=tw(c,r);const d=Math.hypot(x-g[0],z-g[1]);if(d<bd){bd=d;best=[c,r];}}return best;};
@@ -975,7 +975,7 @@ const incomeRate=()=>((groupsCache.reduce((t,g)=>t+groupRate(g),0)+standRate())*
 let crowdAll=4,shownAll=4,peepCache=[],satCache=50,accP=0,accB=0;const bubbles=[];
 const TIX=()=>!!(L&&L.tix);
 const entryFee=()=>Math.max(1,TIX()?priceOf():fairPrice());
-const payEntry=(x,z)=>{const amount=Math.floor(S.pend||0);sinceEntry=0;if(amount<1)return;S.pend-=amount;S.money+=amount;moneyFlow+=amount;S.earned+=amount;floatText(x,2.4,z,'+$'+fmt(amount));if(!store.get('taughtEntry',false)){store.set('taughtEntry',true);say(STR.dialogs.firstEntry,6000);}};
+const payEntry=(x,z)=>{const amount=Math.floor(S.pend||0);sinceEntry=0;if(amount<1)return;S.pend-=amount;lastEntry=amount;S.money+=amount;moneyFlow+=amount;S.earned+=amount;floatText(x,2.4,z,'+$'+fmt(amount));if(!store.get('taughtEntry',false)){store.set('taughtEntry',true);say(STR.dialogs.firstEntry,6000);}};
 const nSpecies=()=>new Set(S.anims.map(a=>a.sp)).size;
 const fairPrice=()=>Math.round(6+nSpecies()*2+belCache/10+(S.fame||0)*2);
 const priceOf=()=>S.price==null?fairPrice():S.price;
@@ -1120,17 +1120,17 @@ if(!by.fuente&&bel>40&&allowed('d:fuente'))idea('Una fuente es lo que más suma'
 if(Object.keys(by).length&&Object.keys(by).length<5)idea('La variedad suma más que repetir','tab:deco');
 return ideas;};
 const ideaList=L0=>UI.DialogList(L0.map(([t,a])=>({html:t,actionHtml:goBtn(a,actName(a))})));
-const showMoney=()=>{const an=groupsCache.reduce((t,g)=>t+groupRate(g),0),stn=standRate(),tx=TIX()?tixRate():0,zb=zooBonus(),em=evMul(),tot=incomeRate();
-const parts=[['Entradas por tus animales',an,'var(--good)'],['Puestos',stn,'var(--acc)'],['Precio de entrada',tx,'var(--sky)']].filter((p,i)=>p[1]>0||i===0);
-const pct=v=>(v>=1?'+':'−')+Math.abs(Math.round((v-1)*100))+'%';
+const showMoney=()=>{const stn=standRate(),zb=zooBonus(),em=evMul();
 const net=(netRate()<0?'−':'+')+'$'+fmt1(Math.abs(netRate()));
 showModal(UI.Dialog({title:STR.dialogs.money,size:'s',body:UI.DialogStat({value:net,label:STR.dialogs.moneyNet,trailing:sparkHtml()}),sections:[
- {title:STR.dialogs.moneyFrom,body:'<div class="stack" role="img" aria-label="'+STR.dialogs.moneyFrom+'">'+parts.map(p=>'<i style="flex:'+Math.max(.001,p[1])+';background:'+p[2]+'"></i>').join('')+'</div><ul class="leg">'+parts.map(p=>'<li><i style="background:'+p[2]+'"></i><span>'+p[0]+'</span><b>$'+fmt1(p[1])+'/s</b></li>').join('')+'<li class="mul"><i></i><span>Belleza y servicios</span><b class="'+(zb>=1?'up':'dn')+'">'+pct(zb)+'</b></li>'+(em!==1?'<li class="mul"><i></i><span>Carta en juego</span><b class="'+(em>=1?'up':'dn')+'">'+pct(em)+'</b></li>':'')+'</ul>'},
- {title:STR.dialogs.moneyHow,body:'<ul class="zu-money-how">'+STR.dialogs.moneyHowRows(people.filter(p=>p.st==='zoo').length).map(t=>'<li>'+t+'</li>').join('')+'</ul>'},
+ {title:STR.dialogs.moneyHow,body:moneyFlowHtml(zb,em,stn)},
  costsSection(),
  {body:'<div class="zu-figures"><div><span>Recaudado</span><b>$'+fmt(S.earned)+'</b></div><div><span>En compras</span><b>$'+fmt(Math.max(0,S.spent))+'</b></div><div><span>En gastos</span><b>$'+fmt(S.run||0)+'</b></div></div>'}],
  actions:careOn()?[{id:'staffOpen',label:STR.dialogs.seeStaff,icon:'gente'}]:[]}));
 bindDlg();bindCosts();};
+const flowStep=(icon,tone,value,label)=>'<li class="zu-flow-step" data-tone="'+tone+'"><span class="zu-flow-icon">'+svgI(icon,28)+'</span><b class="zu-num">'+value+'</b><small>'+label+'</small></li>';
+const flowChip=(icon,label,value,up)=>'<li class="zu-flow-chip" data-up="'+(up?1:0)+'">'+svgI(icon,16)+'<span>'+label+'</span><b class="zu-num">'+value+'</b></li>';
+const moneyFlowHtml=(zb,em,stn)=>{const pct=v=>(v>=1?'+':'−')+Math.abs(Math.round((v-1)*100))+'%';const happyN=groupsCache.filter(g=>g.mood==='feliz').reduce((t,g)=>t+g.cnt,0),visitors=people.filter(p=>p.st==='zoo').length,arrow='<li class="zu-flow-arrow" aria-hidden="true">'+svgI('caret',18)+'</li>';const chips=[flowChip('flores',STR.dialogs.flowBeauty,pct(zb),zb>=1)];if(stn>0)chips.push(flowChip('puesto',STR.dialogs.flowStands,'+$'+fmt1(stn)+'/s',true));if(em!==1)chips.push(flowChip('note',STR.dialogs.flowCard,pct(em),em>=1));return '<ol class="zu-flow">'+flowStep('feliz','good',happyN,STR.dialogs.flowHappy(happyN))+arrow+flowStep('gente','sky',visitors,STR.dialogs.flowPeople(visitors))+arrow+flowStep('ticket','gold',lastEntry?'$'+fmt(lastEntry):'—',STR.dialogs.flowTicket)+'</ol><ul class="zu-flow-chips">'+chips.join('')+'</ul>';};
 const costsSection=()=>{if(!costRate())return null;const rows=['<li><span>Alimento</span><b>−$'+fmt1(foodRate())+'/s</b></li>'];if(careOn())rows.push('<li><span>Equipo</span><b>'+((keeperN()+cleanerN())?'−$'+fmt1(wageRate()):'$0')+'/s</b></li>');if(standsN()+banosN())rows.push('<li><span>Puestos y baños</span><b>−$'+fmt1(upkeepRate())+'/s</b></li>');return {title:STR.dialogs.costs,body:'<ul class="leg costs">'+rows.join('')+'</ul>'+(careOn()?UI.Banner({text:STR.dialogs.staffCovers,icon:'gente'}):'')};};
 const bindCosts=()=>{$('staffOpen')?.addEventListener('click',()=>{sClick();showStaff();});};
 const showBetter=()=>{const bel=beauty();const ideas=zooIdeas().slice(0,4);
@@ -1765,8 +1765,8 @@ if(!hubOpen){habitat.revealAnimals(dressG,beasts,az,careSlots.count>0);placeTags
 let lastCoach='';
 const waitTime=sec=>sec<60?STR.wait.seconds(Math.max(5,Math.round(sec/5)*5)):STR.wait.minutes(Math.round(sec/60));
 const waitTips=()=>{const tips=[];const sad=groupsCache.find(g=>g.mood!=='feliz');if(sad)tips.push(STR.wait.happy(SP[sad.k].pl));if(canAddSpecies())tips.push(STR.wait.species);if(canDecorate())tips.push(STR.wait.decor);if(TIX())tips.push(STR.wait.price);tips.push(STR.wait.photo);return tips;};
-const waitLine=G=>{if(!G?.left)return'';const left=Math.ceil(G.left(S));if(left<=0)return'';const rate=incomeRate(),sec=rate>0?left/rate:0,tips=waitTips();return ' '+STR.wait.eta(fmt(left),sec?waitTime(sec):'',sec?waitTime(sec/3):'')+' '+tips[Math.floor(performance.now()/9000)%tips.length];};
-const goalCoach=()=>{const i=nextGoal();if(i<0)return STR.coach.allStars;const G=L.goals[i];if(G.budget)return 'Nivel superado. Volvé a jugar para ganar la estrella de presupuesto.';const wait=waitLine(G);return (S.won?'Estrella extra: <b>':'Para ganar, <b>')+G.t.toLowerCase()+'</b>'+(!wait&&G.prog?' ('+G.prog(S)+')':'')+'.'+(wait||' Con <b>3×</b>, arriba a la derecha, va más rápido.');};
+const waitBox=G=>{if(!G?.left||!G.need)return'';const left=Math.ceil(G.left(S));if(left<=0)return'';const need=G.need(S),rate=incomeRate(),sec=rate>0?left/rate:0,tips=waitTips();return '<span class="zu-wait"><span class="zu-wait-head">'+svgI('star',18)+'<b>'+(S.won?STR.wait.extra:STR.wait.toWin)+'</b></span>'+Progress({value:need-left,max:need,label:STR.wait.bar,text:'$'+fmt(need-left)+' / $'+fmt(need),role:'reward'})+'<small class="zu-num">'+(sec?STR.wait.eta(waitTime(sec),waitTime(sec/3)):'')+'</small><small>'+tips[Math.floor(performance.now()/9000)%tips.length]+'</small></span>';};
+const goalCoach=()=>{const i=nextGoal();if(i<0)return STR.coach.allStars;const G=L.goals[i];if(G.budget)return 'Nivel superado. Volvé a jugar para ganar la estrella de presupuesto.';const box=waitBox(G);if(box)return box;return (S.won?'Estrella extra: <b>':'Para ganar, <b>')+G.t.toLowerCase()+'</b>'+(G.prog?' ('+G.prog(S)+')':'')+'. Con <b>3×</b>, arriba a la derecha, va más rápido.';};
 const renderCoachLite=()=>{const h=goalCoach();if(h!==lastCoach){lastCoach=h;coachEl.innerHTML=h;coachEl.style.display='block';coachNext();}markCoach();};
 if(store.get('big',false))document.documentElement.classList.add('bigtext');
 addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.style.display==='grid'){const x=box.querySelector('.x,.dx');if(x){x.click();return;}}if(hubOpen){if(e.key==='Escape'&&S&&modal.style.display!=='grid')hideHub();else if(modal.style.display!=='grid'&&hub.classList.contains('isles')&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))moveWorld(e.key==='ArrowLeft'?-1:1);return;}if(!document.body.classList.contains('photoing')&&modal.style.display!=='grid'&&!e.metaKey&&!e.ctrlKey&&(e.key==='q'||e.key==='Q'||e.key==='e'||e.key==='E')){azGoal+=(e.key==='q'||e.key==='Q'?1:-1)*Math.PI/2;return;}if(!document.body.classList.contains('photoing')&&modal.style.display!=='grid'&&!e.metaKey&&!e.ctrlKey){if(e.key==='b'||e.key==='B'){openGroup==='cat'?closeCat():openCat();return;}if(e.key==='f'||e.key==='F'){enterPhoto();return;}}if(e.key==='Escape'&&document.body.classList.contains('photoing')){exitPhoto();return;}if(e.key==='Escape'){if(pend){hidePend();hover.visible=false;return;}if(tool==='recinto'&&openGroup==='cat')closeCat();else if(tool&&openGroup==='cat'){setTool(null);renderTray();}else if(tool||openGroup){setTool(null);openGroup=null;catEnc=null;renderTray();}else if(openEnc)closeSheet();}});
