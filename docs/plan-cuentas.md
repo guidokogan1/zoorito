@@ -1,6 +1,6 @@
 # Plan: tu partida te sigue a todos lados
 
-Estado: fase 0 hecha el 24/12/2026. Las fases 1 a 4 esperan el OK de Guido.
+Estado: fase 0 hecha el 24/12/2026. Guido eligió Firebase el 24/12/2026.
 
 ## Cómo se guarda hoy
 
@@ -22,7 +22,7 @@ Se guardan los niveles y estrellas, la partida de cada nivel, los zoos libres, l
 
 1. Entrás y jugás. Nunca un login antes del primer nivel.
 2. Al ganar el nivel 3 aparece una invitación chica: "Guardá tu zoo para seguir en cualquier lado". Se puede saltear y no insiste.
-3. Un toque en "Seguir con Google", o tu mail y un código de 6 números. Sin contraseñas.
+3. Un toque en "Seguir con Google". Sin contraseñas.
 4. Lo que ya jugaste pasa solo a tu cuenta.
 5. Abrís en otro dispositivo, entrás, y estás en el nivel 30, sin tutorial.
 6. Sin internet seguís jugando. Al volver se sincroniza.
@@ -37,11 +37,13 @@ El link actual es un artifact de Claude. No puede tener login propio: sus cuenta
 
 | Opción | Costo | A favor | En contra |
 |---|---|---|---|
-| **Firebase** (recomendada) | Plan gratis, a confirmar los topes | Google y mail incluidos, guarda sin internet de fábrica, no pausa por falta de uso | Herramienta nueva para Guido. El proyecto lo crea él |
+| **Firebase** (elegida) | Plan gratis: por día, 50.000 lecturas y 20.000 escrituras; 1 GB guardado | Google incluido, guarda sin internet de fábrica, no pausa por falta de uso | Herramienta nueva para Guido. El proyecto lo crea él |
 | Supabase, pausando uno de los dos | Gratis | Claude lo arma entero desde acá | Hay que apagar un proyecto en uso. Se pausa tras una semana con poca actividad. Pide un servicio de mails aparte |
 | Supabase Pro | Unos 45 dólares por mes con tres proyectos | Sin pausas y con copias de seguridad para los tres | Mucho para un juego que recién arranca |
 
-Lo de Supabase está verificado en su documentación el 24/12/2026. Lo de Firebase no se pudo verificar desde esta sesión y se confirma antes de empezar.
+Lo de Supabase está verificado en su documentación el 24/12/2026. Los topes de Firebase salen de una búsqueda en su documentación del mismo día; la página de precios no se pudo abrir desde esta sesión.
+
+**El mail queda para más adelante.** El plan gratis de Firebase manda sólo 5 mails de ingreso por día. Para ofrecerlo hay que cargar una tarjeta. Se arranca sólo con Google.
 
 No conviene meter Zoorito dentro de uno de los proyectos existentes: mezclaría usuarios de un juego público con datos de la familia.
 
@@ -60,7 +62,6 @@ Todo va en las cuentas personales de Guido. Nada en BenefitFlow.
 
 - Permisos por persona: cada persona sólo lee y escribe lo suyo. Con una prueba automática que intenta leer lo ajeno y tiene que fallar.
 - Tope de tamaño por guardado y de cantidad por minuto.
-- Protección contra bots en el pedido de códigos.
 - Se guarda sólo el mail y la partida. Ni nombre real, ni ubicación, ni publicidad.
 - Borrar mi cuenta borra todo, desde el juego.
 - Si lo van a jugar chicos hay que revisar las reglas de datos de menores antes de abrirlo al público.
@@ -73,7 +74,7 @@ Todo va en las cuentas personales de Guido. Nada en BenefitFlow.
 | 0. Red de contención | Copias, estado de guardado, errores corregidos | Nada, está |
 | 1. Casa propia | El juego en su dirección, igual que hoy, con copia para traer la partida del artifact | OK para el deploy y elegir el nombre |
 | 2. Entrar con Google | Cuenta, partida en la nube, pasar lo jugado | Elegir la opción de base y crear el proyecto |
-| 3. Dos dispositivos bien | Conflictos, historial de versiones, sin internet, código por mail | Nada con Firebase. Con Supabase, una cuenta en un servicio de mails |
+| 3. Dos dispositivos bien | Conflictos, historial de versiones, sin internet | Nada |
 | 4. Abrirlo a la gente | Revisión de seguridad, borrar cuenta, texto de privacidad, avisos de costo | Probarlo en su celu con dos cuentas |
 
 Cada fase se prueba y se puede usar sola. Si la 2 no convence, la 1 ya sirve.
