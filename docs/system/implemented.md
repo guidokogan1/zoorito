@@ -56,7 +56,7 @@ Las rutas de esta tabla son relativas a `look-test/`. La página de prueba carga
 | Compra, ánimo, necesidades y ficha del corral | `ui/game.js` | Cada control recibe valores ya calculados por la simulación |
 | Reputación, entrada, eventos, tickets y mapa | `ui/game.js` | La escena mantiene los contratos de interacción y el progreso |
 | Partida | `content/levels.js`, `content/events.js`, `ui/game.js` | Inicio, objetivos, victoria, derrota y cartas |
-| Visores y recursos | `ui/assets.js`, `content/objects.js`, `content/rigs.js`, `species.js` | Tarjetas, recursos, identificadores y nombres |
+| Visores y recursos | `ui/assets.js`, `content/objects.js`, `menagerie.js` | Tarjetas, recursos, identificadores y nombres |
 | Pantallas y recorridos | `ui/screens.js`, `index.html`, `screens/` | Cada entrada tiene una ruta de demo, una comprobación visible y una captura generada |
 
 ### Cambiar el tamaño de los botones compactos

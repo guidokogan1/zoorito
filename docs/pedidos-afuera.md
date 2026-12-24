@@ -87,14 +87,12 @@ Sin texturas: colores por material. Exportá un GLB a look-test/m/<especie>.glb 
 
 ## Qué llegó (23/12/2026)
 
-Todo está en `look-test/m/`. Conectado al juego: la tapa (pantalla de carga), las diez postales (al abrirse cada mundo; la de la granja, la primera vez que se abre el mapa), los cinco efectos y la música (ver abajo). El pelaje del jaguar se usa como estampado: el juego lee dónde va la mancha y la pinta con los colores del jaguar, en un tamaño más chico para que desde arriba no parezcan rayas. Quedan sin usar, a propósito: `cebra-coat.webp` (la cebra ya tiene su textura hecha a medida), `tapir-coat.webp` (es un gris liso) y `carpincho.glb` (no tiene esqueleto, así que en el juego no podría caminar). Del modelo se tomaron el color más cálido y las patas más gruesas para el carpincho del juego.
+Todo está en `look-test/m/`. Conectado al juego: la tapa (pantalla de carga), las diez postales (al abrirse cada mundo; la de la granja, la primera vez que se abre el mapa), los cinco efectos y la música (ver abajo). Los pelajes y `carpincho.glb` se retiraron el 24/12/2026: desde ese día todos los animales se esculpen con código (ver `new-animal.md`).
 
 | Archivo | Qué es |
 |---|---|
 | `postales/pantano.webp`, `polo.webp`, `selva.webp`, `gran-zoo.webp` | Postales de 1024x1024 |
 | `portada.webp` | Tapa de 1920x1080, sin texto, tercio de arriba libre |
-| `jaguar-coat.webp`, `cebra-coat.webp`, `tapir-coat.webp` | Pelajes que se repiten. En el jaguar las manchas cambian de tamaño al repetir en vertical |
-| `carpincho.glb` | 2.918 triángulos, 1 m de alto, mira a +X, un material por color, sin esqueleto ni animaciones. Se genera con `tools/blender/carpincho.py` |
 | `sfx/moneda.mp3`, `porton.mp3`, `pasto.mp3`, `logro.mp3`, `aplausos.mp3` | Efectos recortados y nivelados. Falta que alguien los escuche |
 
 - `cebra-coat.webp` no reemplaza a `zebra-coat.webp`: esa está hecha para las UV del modelo de la cebra.

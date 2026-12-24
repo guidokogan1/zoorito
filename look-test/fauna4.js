@@ -301,7 +301,7 @@ export const FAUNA4 = {
     const [ox, oy, oz] = b.H([0.075, 0.022, 0.066]);
     b.eyes([0.078, 0.022, 0.064], 0.0265, { iris: "#f0952a", look: [1, 0, 0.72], lid: ink, ring: "#0e0c10" });
     b.ear({ at: [-0.03, 0.075, 0.075], up: [-0.15, 1, 0.75], face: [0.9, 0, 0.45], len: 0.095, wide: 0.05, point: true, cup: 0.6, inner: "#e9dcd2", outer: white });
-    for (let i = 0; i < 5; i++) b.tress("head", b.H([-0.02 + (i % 2) * 0.02, 0.06 - i * 0.022, 0.095]), b.D([-0.4, 0.5 - i * 0.3, 1]), 0.055, 0.014, white, { lift: 0.1 });
+    b.lump([0.0, -0.02, 0.07], [0.055, 0.062, 0.04], { color: white, k: 0.035 });
     b.tailRope([-0.32, 0.58], 0.98, 0.04, { n: 8, plush: (u) => 0.042 + 0.028 * Math.sin(Math.PI * Math.min(1, 0.1 + u * 0.8)), color: (u) => (Math.floor(u * 12) % 2 ? ink : white), up: (u) => [-0.32 - 0.3 * Math.sin(u * 2.1) + 0.05 * u * u, 0.58 + 0.86 * u ** 1.15 - 0.1 * Math.sin(u * 3.1) - 0.3 * Math.max(0, u - 0.72) ** 1.1] });
     b.tailInk = [ink, white];
     b.paint = (p, n, c, i) => {

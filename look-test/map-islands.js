@@ -153,6 +153,7 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
   let clock = 0;
   const stillMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const bounces = [];
+  const arrivals = [];
   const islands = worlds.map((world, w) => buildIsland(world, w));
   const focus = new THREE.Vector3(islands[0].center.x, 0, 0);
   const focusGoal = focus.clone();
@@ -201,13 +202,7 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
       for (const height of [0.42, 0.78]) fenceParts.push([new THREE.TorusGeometry(PEN_RADIUS, 0.055, 5, 56), placed(0, height, 0, Math.PI / 2)]);
       const fence = new THREE.Mesh(mergeParts(fenceParts), wood);
       const body = new THREE.Group();
-      const animal = modelOf(level.animal);
-      if (animal) {
-        fitLength(animal.object, PEN_RADIUS * 1.25);
-        body.add(animal.object);
-        body.rotation.y = (i % 2 ? -0.55 : 0.55) + Math.PI * 0.08;
-        if (animal.mixer) mixers.push({ mixer: animal.mixer, world: w });
-      }
+      body.rotation.y = (i % 2 ? -0.55 : 0.55) + Math.PI * 0.08;
       const hit = new THREE.Mesh(new THREE.CylinderGeometry(PEN_RADIUS + 0.4, PEN_RADIUS + 0.4, 3.6, 16), hitMaterial);
       hit.position.y = 1.8;
       hit.userData.level = level.index;
@@ -217,7 +212,9 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
       pad.castShadow = false;
       pen.add(art, hit);
       group.add(pen);
-      return { level: level.index, pen, art, hit, painted: true, local: new THREE.Vector3(x, 0.55, z) };
+      const spot = { level: level.index, pen, art, hit, painted: true, local: new THREE.Vector3(x, 0.55, z) };
+      arrivals.push({ world: w, spot, body, animal: level.animal });
+      return spot;
     });
     const tiles = [];
     PEN_SPOTS.slice(0, worldInfo.levels.length).forEach(([x, z], i, list) => {
@@ -325,8 +322,25 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
     if (pen) pen.pen.getWorldPosition(ringMesh.position).setY(0.66);
   }
 
+  function settle() {
+    if (!arrivals.length) return;
+    let next = 0;
+    arrivals.forEach((a, i) => {
+      if (Math.abs(a.world - world) < Math.abs(arrivals[next].world - world)) next = i;
+    });
+    const [{ world: home, spot, body, animal }] = arrivals.splice(next, 1),
+      model = modelOf(animal);
+    if (!model) return;
+    fitLength(model.object, PEN_RADIUS * 1.25);
+    remember(model.object);
+    if (!spot.painted) setClay(model.object, true, clay);
+    body.add(model.object);
+    if (model.mixer) mixers.push({ mixer: model.mixer, world: home });
+  }
+
   function frame(dt, view) {
     time += dt;
+    settle();
     const width = renderer.domElement.clientWidth || innerWidth;
     const height = renderer.domElement.clientHeight || innerHeight;
     camera.aspect = width / height;

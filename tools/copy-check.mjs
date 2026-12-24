@@ -6,7 +6,7 @@ const forbidden = [
   { pattern: /\bbostas?\b/i, reason: "jerga" },
   { pattern: /\bTraer animales\b/, reason: "verbo equivocado: usar Agregar animales" },
 ];
-const skipped = new Set(["lib", "m", "coats", "sprites", "screens"]);
+const skipped = new Set(["lib", "m", "sprites", "screens"]);
 
 async function walk(dir, found = []) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {

@@ -1,9 +1,9 @@
 import { createLevels } from "../content/levels.js";
 import { eventCards } from "../content/events.js";
 // Cada patrón registra su contrato, guía y ejemplos junto al componente que ejercita.
-import { SPEC, ORDER } from "../animals.js";
+import { SP } from "../animal-catalog.js";
 import { objects } from "../content/objects.js";
-export const species = Object.fromEntries(ORDER.map((k) => [k, SPEC[k].n]));
+export const species = Object.fromEntries(Object.entries(SP).map(([k, s]) => [k, s.name]));
 export { objects };
 export const patternPages = {},
   patternStories = {};
@@ -473,7 +473,7 @@ define(
   "corrales",
   "Corrales en 3D",
   "recinto",
-  { species: Object.fromEntries(ORDER.map((k) => [k, SPEC[k].n])) },
+  { species: Object.fromEntries(Object.entries(SP).map(([k, s]) => [k, s.name])) },
   "Abrí el conjunto de corrales con la cámara centrada en la especie.",
   [
     ["jirafa", "Sabana", "El visor permite cambiar de corral después de abrirlo."],

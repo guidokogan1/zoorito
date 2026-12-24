@@ -142,7 +142,7 @@ function canid(b, { base, cream, sock, dark, tail, ruff, ears, wolf, iris }) {
   b.groove([[0.262, -0.04, 0], [0.24, -0.052, 0.018], [0.15, -0.052, 0.038], [0.1, -0.045, 0.055]], 0.0048, "#1b100d");
   b.eyes([0.092, 0.026, 0.055], 0.0195, { iris, look: [1, 0.05, 0.62], lid: wolf ? "#57514d" : "#8c4318", ring: "#120c0b" });
   b.ear({ at: [-0.03, 0.068, 0.062], up: [-0.1, 1, 0.32], face: [0.95, 0, 0.35], len: ears, wide: 0.06, cup: 0.55, point: true, inner: wolf ? "#b7a99a" : "#f1ddc6", outer: dark });
-  for (let i = 0; i < 6; i++) b.tress("head", b.H([-0.03 + (i % 2) * 0.03, -0.02 - i * 0.012, 0.1]), b.D([-0.8, -0.5, 0.6]), 0.075, 0.02, cream, { lift: 0.1 });
+  b.lump([-0.02, -0.045, 0.085], [0.07, 0.055, 0.045], { color: cream, k: 0.04 });
   for (let i = 0; i < 9; i++) b.tress("neck", [0.43 - (i % 3) * 0.02, 0.7 - Math.floor(i / 3) * 0.045, (i % 3) * 0.035], [-0.1, -1, 0], 0.11, 0.024, cream, { lift: 0.12 });
   b.tailRope([-0.46, 0.74], tail.len, 0.05, { n: 6, plush: (u) => tail.r * Math.max(0.35, Math.sin(Math.PI * Math.min(0.97, 0.12 + u * 0.86)) ** 0.7), color: (u) => (u > 0.7 ? tail.tip : base), up: (u) => [-0.46 - tail.len * (0.9 * u), 0.74 - tail.len * tail.drop * Math.sin(u * 2.4)] });
   b.relief = fluff(0.022, 46, (x, y) => step(0.2, 0.32, x) * step(0.5, 0.6, y) * step(0.12, 0.19, Math.hypot(x - b.hx - 0.07, y - b.hy + 0.02)));

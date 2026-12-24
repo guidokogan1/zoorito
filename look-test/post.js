@@ -220,8 +220,8 @@ export function createPost(renderer, { start = "alta", locked = false, onTier = 
       renderer.getDrawingBufferSize(size);
       (TIERS[tier].samples ? renderRich : renderPlain)(scene, cam);
     },
-    pace(dt) {
-      look.time.value += dt;
+    pace(dt, live = true) {
+      if (live) look.time.value += dt;
       if (locked || document.visibilityState !== "visible") return;
       clock += dt;
       if (++frames < WINDOW) return;

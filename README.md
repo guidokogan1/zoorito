@@ -40,14 +40,14 @@ Actualizá `main` con `git pull --ff-only` y creá una rama por cambio con `git 
 
 ### Dónde ajustar el aspecto
 
-- `look-test/species.js` define proporciones, colores y rasgos. `sculpt.js` arma las mallas y `animals.js` articula y anima los modelos.
-- `imported.js` carga los siete modelos GLB del laboratorio. `finish.js` unifica el sombreado de los animales del juego y del laboratorio.
+- `look-test/fauna.js` a `fauna4.js` esculpen cada especie. `anatomy.js` y `clay.js` arman la malla, `pelt.js` pinta el pelaje y `gait.js` la mueve.
+- `people.js` y `santa.js` hacen a los visitantes, al personal y a Papá Noel. `post.js` controla la luz final y los niveles de calidad.
 - `habitat.js` genera vegetación, agua y objetos. `demo.js` define el parque de muestra.
 - `viewer.js` y `lab.css` controlan la cámara y la interfaz del laboratorio.
 
 ### Animales nuevos
 
-Para crear un animal o rehacer uno con un modelo 3D, seguí [docs/new-animal.md](docs/new-animal.md). Los agentes de código arrancan por [AGENTS.md](AGENTS.md).
+Para crear un animal o rehacer uno, seguí [docs/new-animal.md](docs/new-animal.md). Los agentes de código arrancan por [AGENTS.md](AGENTS.md).
 
 ### Pruebas y recursos generados
 
@@ -69,13 +69,12 @@ node --test tools/welfare.test.mjs
 node tools/welfare-browser.cjs
 ```
 
-El primer script renderiza miniaturas transparentes desde los modelos 3D y genera las variantes de pelaje definidas en `coats.js`. Si modificás los modelos, los materiales o las texturas, incluí también los cambios de `look-test/sprites/` y `look-test/coats/`. El segundo script prueba el laboratorio, los corrales, el primer nivel y el aislamiento del guardado en la demo con un perfil temporal de Chromium. El tercero reproduce los gestos del tutorial y verifica la navegación al cambiar de tamaño. El cuarto comprueba la distribución de los ocho biomas y la visibilidad de los animales. Los dos últimos verifican la escala de felicidad y sus efectos en una partida aislada. Las mediciones y los criterios para sumar controles están en la [auditoría móvil](docs/mobile.md).
+El primer script renderiza miniaturas transparentes desde los modelos 3D. Si modificás los modelos, los materiales o las texturas, incluí también los cambios de `look-test/sprites/`. El segundo script prueba el laboratorio, los corrales, el primer nivel y el aislamiento del guardado en la demo con un perfil temporal de Chromium. El tercero reproduce los gestos del tutorial y verifica la navegación al cambiar de tamaño. El cuarto comprueba la distribución de los ocho biomas y la visibilidad de los animales. Los dos últimos verifican la escala de felicidad y sus efectos en una partida aislada. Las mediciones y los criterios para sumar controles están en la [auditoría móvil](docs/mobile.md).
 
 ## Recursos y créditos
 
 - Los fondos del laboratorio, `sabana.png` y `pradera.png`, se generaron para Zoorito con la herramienta de imágenes de OpenAI.
-- [Three.js 0.160.0](https://github.com/mrdoob/three.js/tree/r160), [MIT](look-test/lib/LICENSE). La carpeta `lib` incluye el módulo y una compilación de GLTFLoader y SkeletonUtils con esbuild, con `three` como dependencia externa.
+- [Three.js 0.160.0](https://github.com/mrdoob/three.js/tree/r160), [MIT](look-test/lib/LICENSE).
 - [Archivo](https://github.com/Omnibus-Type/Archivo), [SIL Open Font License](look-test/lib/Archivo-OFL.txt).
-- Modelos animados de [Quaternius, Ultimate Animated Animals](https://quaternius.com/packs/ultimateanimatedanimals.html), CC0, optimizados en GLB.
-- Caballo (`HorseH.glb`) y cebra (`Zebra.glb`): mallas generadas con [Tencent Hunyuan3D 2.0](https://github.com/Tencent-Hunyuan/Hunyuan3D-2) (Hunyuan3D-2mv) a partir de hojas de vistas hechas con la herramienta de imágenes de OpenAI, montadas sobre el esqueleto de Quaternius con `tools/blender`. Licencia Tencent Hunyuan 3D 2.0 Community License, que no aplica en la Unión Europea, el Reino Unido ni Corea del Sur.
+- Los animales, la gente y los objetos se modelan con código en este repo.
 - Iconos de Lorc, Delapouite y otros autores de [Game-icons.net](https://game-icons.net/), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Se adaptaron el tamaño y el color.

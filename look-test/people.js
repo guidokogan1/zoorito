@@ -1,0 +1,341 @@
+import * as THREE from "three";
+
+const TAU = Math.PI * 2;
+function shape(rings, sides = 12) {
+  const at = [],
+    index = [];
+  const all = [{ ...rings[0], x: 0.001, d: 0.001 }, ...rings, { ...rings[rings.length - 1], x: 0.001, d: 0.001 }];
+  for (const { y, x, d = x, z = 0, dx = 0 } of all) for (let j = 0; j < sides; j++) at.push(dx + Math.cos((j / sides) * TAU) * x, y, z + Math.sin((j / sides) * TAU) * d);
+  for (let i = 0; i < all.length - 1; i++)
+    for (let j = 0; j < sides; j++) {
+      const a = i * sides + j,
+        b = i * sides + ((j + 1) % sides);
+      index.push(a, a + sides, b, b, a + sides, b + sides);
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
+  g.setIndex(index);
+  g.computeVertexNormals();
+  return g;
+}
+const ball = (x, y, z, a, b = a, c = a, w = 8, h = 6) => new THREE.SphereGeometry(1, w, h).scale(a, b, c).translate(x, y, z);
+function join(...parts) {
+  const at = [],
+    normal = [],
+    index = [];
+  let base = 0;
+  for (const g of parts) {
+    at.push(...g.attributes.position.array);
+    normal.push(...g.attributes.normal.array);
+    for (const i of g.index.array) index.push(i + base);
+    base += g.attributes.position.count;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute(normal, 3));
+  g.setIndex(index);
+  return g;
+}
+const both = (make) => [make(1), make(-1)];
+const cap = (r, from, tilt, x = 1) => {
+  const g = new THREE.SphereGeometry(r, 12, 6, 0, TAU, 0, Math.PI * from).scale(x, 1, 1);
+  return g.rotateX(tilt);
+};
+
+export const HIP = 1.05;
+const THIGH = 0.5,
+  SHIN = 0.47,
+  UPPER = 0.4;
+const FORMS = {
+  torso: shape([
+    { y: -0.55, x: 0.27, d: 0.215 }, { y: -0.4, x: 0.305, d: 0.24 }, { y: -0.16, x: 0.285, d: 0.225, z: 0.01 }, { y: 0.12, x: 0.325, d: 0.235, z: 0.01 },
+    { y: 0.33, x: 0.35, d: 0.215 }, { y: 0.44, x: 0.27, d: 0.17 }, { y: 0.49, x: 0.13, d: 0.12 },
+  ], 14),
+  skirt: shape([{ y: -0.52, x: 0.45, d: 0.4 }, { y: -0.49, x: 0.455, d: 0.405 }, { y: -0.2, x: 0.345, d: 0.29 }, { y: 0.02, x: 0.292, d: 0.232 }], 16),
+  thigh: shape([{ y: -THIGH - 0.03, x: 0.098 }, { y: -0.3, x: 0.12, d: 0.125 }, { y: -0.08, x: 0.145, d: 0.155 }, { y: 0.06, x: 0.12, d: 0.13 }], 9),
+  shin: shape([{ y: -SHIN + 0.02, x: 0.075 }, { y: -0.3, x: 0.088, z: -0.01 }, { y: -0.14, x: 0.106, d: 0.112, z: -0.012 }, { y: 0.03, x: 0.098 }], 9),
+  upper: shape([{ y: -UPPER - 0.02, x: 0.078 }, { y: -0.2, x: 0.088 }, { y: -0.02, x: 0.105 }, { y: 0.07, x: 0.07 }], 9),
+  fore: shape([{ y: -0.36, x: 0.056 }, { y: -0.18, x: 0.07 }, { y: 0.03, x: 0.066 }], 8),
+  hand: join(ball(0, -0.43, 0.01, 0.062, 0.088, 0.08, 8, 6), ball(0, -0.4, 0.085, 0.032, 0.055, 0.03, 6, 5)),
+  shoe: join(ball(0, -0.03, 0.055, 0.105, 0.085, 0.2), ball(0, 0.0, -0.05, 0.095, 0.1, 0.11)),
+  head: join(
+    ball(0, 0.02, 0, 0.3, 0.315, 0.3, 12, 9), ball(0, -0.13, 0.05, 0.215, 0.175, 0.2, 10, 6), ball(0, -0.03, 0.305, 0.04, 0.043, 0.05, 7, 6),
+    ...both((s) => ball(s * 0.298, -0.02, -0.01, 0.045, 0.075, 0.055, 7, 6)), shape([{ y: -0.46, x: 0.125 }, { y: -0.2, x: 0.112 }], 9),
+  ),
+  eyes: join(...both((s) => ball(s * 0.112, 0.03, 0.281, 0.034, 0.046, 0.022, 8, 6)), ...both((s) => ball(s * 0.115, 0.118, 0.277, 0.052, 0.013, 0.02, 7, 5))),
+  smile: new THREE.TorusGeometry(0.075, 0.013, 5, 9, Math.PI * 0.72).rotateZ(Math.PI * 1.14).translate(0, -0.075, 0.262),
+  short: join(cap(0.335, 0.47, -0.36), ball(-0.05, 0.215, 0.215, 0.18, 0.09, 0.1), ball(0.13, 0.225, 0.19, 0.12, 0.08, 0.1)),
+  long: join(
+    cap(0.34, 0.5, -0.42), ball(0, -0.12, -0.17, 0.3, 0.38, 0.19, 12, 9), ...both((s) => ball(s * 0.255, -0.1, -0.03, 0.09, 0.28, 0.13)),
+    ball(-0.12, 0.21, 0.2, 0.16, 0.085, 0.1), ball(0.13, 0.215, 0.195, 0.14, 0.08, 0.1),
+  ),
+  bun: join(cap(0.335, 0.5, -0.5), ball(0, 0.27, -0.22, 0.14), ball(0, 0.235, 0.18, 0.2, 0.075, 0.1)),
+  tuck: join(cap(0.322, 0.46, -0.95), ball(0, -0.14, -0.13, 0.27, 0.2, 0.17, 12, 8)),
+  sunhat: join(shape([{ y: 0.12, x: 0.5, d: 0.52 }, { y: 0.145, x: 0.5, d: 0.52 }, { y: 0.17, x: 0.34 }, { y: 0.33, x: 0.29 }, { y: 0.4, x: 0.2 }], 18)),
+  visor: join(cap(0.345, 0.42, -0.1), shape([{ y: 0.12, x: 0.22, d: 0.2, z: 0.31 }, { y: 0.15, x: 0.21, d: 0.19, z: 0.3 }], 12)),
+  pack: join(ball(0, 0, 0, 0.235, 0.3, 0.13, 10, 8), ball(0, -0.09, -0.1, 0.16, 0.14, 0.07, 8, 6), ...both((s) => shape([{ y: -0.2, x: 0.028, dx: s * 0.2, z: 0.3 }, { y: 0.17, x: 0.03, dx: s * 0.2, z: 0.33 }, { y: 0.3, x: 0.03, dx: s * 0.17, z: 0.14 }], 5))),
+  party: new THREE.ConeGeometry(0.24, 0.55, 12),
+  pom: ball(0, 0, 0, 0.1),
+};
+
+const SHIRTS = ["#d96c4a", "#4f86a8", "#e3b347", "#6aa35a", "#efe8da", "#b8608f", "#5b5a9a", "#e89a5c", "#3f8f86", "#c94f5f"],
+  PANTS = ["#33435c", "#4a3d33", "#6b6f78", "#2f3a2f", "#7a5a3a", "#3b3b46"],
+  SKINS = ["#f1c8a5", "#d9a27a", "#a86b45", "#6e4429", "#f6d9bf", "#c58c62"],
+  HAIRS = ["#2b1d14", "#5a3a1e", "#a8742e", "#e1c27a", "#1a1a1a", "#8a3a1e", "#d8d2c8"],
+  PACKS = ["#d38235", "#298583", "#8d4435"];
+
+const looks = (i) => {
+  const style = ["short", "long", "short", "bun", "long"][i % 5];
+  return {
+    shirt: SHIRTS[(i * 3) % SHIRTS.length], pants: PANTS[(i * 5) % PANTS.length], skin: SKINS[(i * 7) % SKINS.length], hair: HAIRS[(i * 11) % HAIRS.length],
+    style, skirt: style !== "short" && i % 2 === 0, shorts: i % 4 === 1, sleeves: i % 3 === 0,
+    hat: i % 7 === 2 ? "sunhat" : i % 6 === 4 ? "visor" : null, tint: SHIRTS[(i * 3 + 4) % SHIRTS.length], pack: PACKS[i % 3], shoe: i % 2 ? "#402e2a" : "#ecdec5",
+  };
+};
+
+const STYLES = ["short", "long", "bun", "tuck"];
+const euler = new THREE.Euler();
+const at = (m, x, y, z, rx = 0, ry = 0, rz = 0) => m.makeRotationFromEuler(euler.set(rx, ry, rz)).setPosition(x, y, z);
+const down = (x, y, z, len, rx, rz = 0) => {
+  const c = Math.cos(rx) * len;
+  return [x + Math.sin(rz) * c, y - Math.cos(rz) * c, z - Math.sin(rx) * len];
+};
+
+export function stance(p, swing = 1) {
+  const leg = (q) => {
+    const hip = 0.44 * Math.sin(q) * swing,
+      knee = (0.08 + 0.95 * Math.max(0, -Math.cos(q)) ** 1.4) * swing;
+    return { hip: hip - knee * 0.32, knee, foot: hip * 0.35 + knee * 0.35 };
+  };
+  const legs = [leg(p), leg(p + Math.PI)];
+  const reach = Math.max(...legs.map((l) => THIGH * Math.cos(l.hip) + SHIN * Math.cos(l.hip + l.knee)));
+  return { legs, drop: THIGH + SHIN - reach, arm: 0.5 * Math.sin(p) * swing, turn: 0.09 * Math.sin(p) * swing, lean: 0.045 * swing };
+}
+
+export const STRIDE = TAU / (4 * (THIGH + SHIN) * Math.sin(0.42));
+
+export function createPeople(scene, count) {
+  const meshes = {};
+  const pairs = new Set(["thigh", "shin", "shoe", "upper", "fore", "hand"]),
+    flat = new Set(["eyes", "smile", "hand", "pom", "fore", "shoe"]);
+  for (const [name, g] of Object.entries(FORMS)) {
+    const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: name === "eyes" ? 0.3 : 0.86 }), count * (pairs.has(name) ? 2 : 1));
+    m.castShadow = !flat.has(name);
+    m.frustumCulled = false;
+    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    scene.add(m);
+    meshes[name] = m;
+  }
+  const people = Array.from({ length: count }, (_, i) => ({ ...looks(i), phase: i * 1.7, x: null, z: 0 }));
+  people.forEach((p) => {
+    p.tone = {};
+    const set = (name, hex) => (p.tone[name] = new THREE.Color(hex));
+    for (const n of ["torso", "upper"]) set(n, p.shirt);
+    set("skirt", p.skirt ? p.shirt : p.pants);
+    set("fore", p.sleeves ? p.shirt : p.skin);
+    set("thigh", p.skirt ? p.skin : p.pants);
+    set("shin", p.skirt || p.shorts ? p.skin : p.pants);
+    for (const n of ["head", "hand"]) set(n, p.skin);
+    for (const n of STYLES) set(n, p.hair);
+    set("sunhat", "#e8cf94");
+    set("visor", p.tint);
+    set("pack", p.pack);
+    set("shoe", p.shoe);
+    set("eyes", "#2a1a18");
+    set("smile", "#9c4a3c");
+    set("party", "#c8302c");
+    set("pom", "#f7f3ea");
+  });
+  let festive = false;
+  const base = new THREE.Matrix4(),
+    local = new THREE.Matrix4(),
+    world = new THREE.Matrix4(),
+    turn = new THREE.Quaternion(),
+    up = new THREE.Vector3(0, 1, 0),
+    spot = new THREE.Vector3(),
+    size = new THREE.Vector3();
+  const used = {};
+  const put = (name, p, ...where) => {
+    const n = used[name] || 0;
+    used[name] = n + 1;
+    meshes[name].setMatrixAt(n, world.multiplyMatrices(base, at(local, ...where)));
+    meshes[name].setColorAt(n, p.tone[name]);
+  };
+  const place = (x, y, z, r, k) => base.compose(spot.set(x, y, z), turn.setFromAxisAngle(up, r), size.set(k, k, k));
+  const upper = (p, i, y, z, lean, twist, nod) => {
+    put("torso", p, 0, y + 0.5, z, lean, twist);
+    const [, , hz] = down(0, 0, 0, -1.28, lean),
+      hy = y + 1.28;
+    put("head", p, 0, hy, z - hz, nod[0], nod[1], nod[2]);
+    for (const n of ["eyes", "smile"]) put(n, p, 0, hy, z - hz, nod[0], nod[1], nod[2]);
+    const cut = !festive && p.hat ? "tuck" : p.style;
+    for (const n of STYLES) if (n === cut) put(n, p, 0, hy + 0.03, z - hz, nod[0], nod[1], nod[2]);
+    for (const n of ["sunhat", "visor"]) if (!festive && n === p.hat) put(n, p, 0, hy + 0.03, z - hz, nod[0], nod[1], nod[2]);
+    if (festive) {
+      put("party", p, 0, hy + 0.41, z - hz - 0.04, -0.25);
+      put("pom", p, 0, hy + 0.65, z - hz - 0.12);
+    }
+    if (i % 3 !== 1) put("pack", p, 0, y + 0.55, z - 0.31, lean, twist);
+  };
+  const limb = (p, side, y, z, swing, bend, out) => {
+    const from = [side * 0.355, y + 0.87, z];
+    put("upper", p, ...from, swing, 0, side * out);
+    const elbow = down(...from, UPPER, swing, side * out);
+    put("fore", p, ...elbow, swing - bend, 0, side * out * 0.2);
+    put("hand", p, ...elbow, swing - bend, 0, side * out * 0.2);
+  };
+  return {
+    meshes,
+    festive: (on) => (festive = on),
+    hide(i) {
+      people[i].x = null;
+    },
+    walk(i, x, z, r, kid) {
+      const p = people[i],
+        k = kid ? 0.66 : 1;
+      const far = p.x === null ? 0 : Math.hypot(x - p.x, z - p.z);
+      p.x = x;
+      p.z = z;
+      p.pace = (p.pace ?? 1) + ((far > 0.0005 ? 1 : 0) - (p.pace ?? 1)) * 0.15;
+      if (far < 1) p.phase += (far / k) * STRIDE;
+      const s = stance(p.phase, p.pace);
+      place(x, 0.055, z, r, k);
+      const y = HIP - s.drop;
+      s.legs.forEach((l, n) => {
+        const side = n ? 1 : -1,
+          hip = [side * 0.135, y, 0];
+        put("thigh", p, ...hip, l.hip);
+        const knee = down(...hip, THIGH, l.hip);
+        put("shin", p, ...knee, l.hip + l.knee);
+        put("shoe", p, ...down(...knee, SHIN, l.hip + l.knee), l.foot);
+      });
+      if (p.skirt) put("skirt", p, 0, y, 0, s.turn * 0.5, s.turn);
+      const look = Math.sin(p.phase * 0.21 + i) * 0.35;
+      upper(p, i, y, 0, s.lean, -s.turn, [0.02, look, Math.sin(p.phase) * 0.02]);
+      limb(p, -1, y, 0.02, -s.arm, 0.28 + Math.max(0, s.arm) * 0.7, 0.13);
+      limb(p, 1, y, 0.02, s.arm, 0.28 + Math.max(0, -s.arm) * 0.7, 0.13);
+    },
+    sit(i, x, z, r, kid) {
+      const p = people[i],
+        k = kid ? 0.66 : 1;
+      p.x = null;
+      p.phase += 0.012;
+      place(x, 0.75 - 0.74 * k, z, r, k);
+      const y = 0.84;
+      for (const side of [-1, 1]) {
+        const hip = [side * 0.135, y, 0.02],
+          swing = kid ? 0.18 * Math.sin(p.phase * 5 + side) : 0;
+        put("thigh", p, ...hip, -1.42);
+        const knee = down(...hip, THIGH, -1.42);
+        put("shin", p, ...knee, -0.08 + swing);
+        put("shoe", p, ...down(...knee, SHIN, -0.08 + swing), swing);
+        limb(p, side, y, 0, -0.42, 0.75, 0.12);
+      }
+      if (p.skirt) put("skirt", p, 0, y + 0.03, 0.0, -1.22);
+      upper(p, i, y, 0, -0.05, 0, [0.05, 0.5 * Math.sin(p.phase * 0.7 + i), 0]);
+    },
+    flush() {
+      for (const [name, m] of Object.entries(meshes)) {
+        m.count = used[name] || 0;
+        m.visible = m.count > 0;
+        used[name] = 0;
+        if (!m.visible) continue;
+        m.instanceMatrix.needsUpdate = true;
+        m.instanceColor.needsUpdate = true;
+      }
+    },
+  };
+}
+
+const ROLE = {
+  keeper: { shirt: "#2f7d3a", trim: "#25632e", pants: "#6b5a3c", bag: "#e3b347" },
+  cleaner: { shirt: "#3a6ea5", trim: "#2c5680", pants: "#33435c", bag: "#8a949c" },
+  vet: { shirt: "#f3f5f2", trim: "#d8543f", pants: "#4b7f87", bag: "#d8543f" },
+};
+let hires = 0;
+export function createCrew(role) {
+  const look = ROLE[role] || ROLE.keeper,
+    n = hires++,
+    skin = SKINS[(n * 5 + 1) % SKINS.length],
+    hair = HAIRS[(n * 3) % HAIRS.length];
+  const paint = (hex, roughness = 0.86) => new THREE.MeshStandardMaterial({ color: hex, roughness });
+  const cloth = paint(look.shirt),
+    legs = paint(look.pants),
+    flesh = paint(skin),
+    trim = paint(look.trim),
+    boot = paint("#3a2a22", 0.6);
+  const root = new THREE.Group(),
+    body = new THREE.Group();
+  root.add(body);
+  const add = (form, mat, parent, x = 0, y = 0, z = 0) => {
+    const m = new THREE.Mesh(form, mat);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    parent.add(m);
+    return m;
+  };
+  const joint = (parent, x, y, z) => {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    parent.add(g);
+    return g;
+  };
+  add(FORMS.torso, cloth, body, 0, 0.5, 0);
+  const head = joint(body, 0, 1.28, 0);
+  add(FORMS.head, flesh, head);
+  add(FORMS.eyes, paint("#2a1a18", 0.3), head);
+  add(FORMS.smile, paint("#9c4a3c"), head);
+  add(FORMS[role !== "vet" ? "tuck" : n % 2 ? "long" : "short"], paint(hair), head, 0, 0.02, 0);
+  if (role !== "vet") add(FORMS.visor, trim, head, 0, 0.05, 0).scale.setScalar(1.03);
+  add(shape([{ y: 0, x: 0.292, d: 0.236 }, { y: 0.075, x: 0.302, d: 0.243 }], 14), boot, body, 0, -0.02, 0);
+  if (role === "vet") {
+    add(FORMS.skirt, cloth, body, 0, 0.02, 0).scale.set(0.86, 0.8, 0.86);
+    add(new THREE.TorusGeometry(0.13, 0.016, 5, 14).rotateX(1.25), boot, body, 0, 0.86, 0.09);
+  }
+  const limbs = [-1, 1].map((side) => {
+    const hip = joint(body, side * 0.135, 0, 0),
+      knee = joint(hip, 0, -THIGH, 0),
+      foot = joint(knee, 0, -SHIN, 0);
+    add(FORMS.thigh, legs, hip);
+    add(FORMS.shin, role === "vet" ? legs : boot, knee).scale.set(1.12, 1, 1.12);
+    add(FORMS.shoe, boot, foot);
+    const arm = joint(body, side * 0.355, 0.87, 0.02),
+      elbow = joint(arm, 0, -UPPER, 0);
+    arm.rotation.z = side * 0.13;
+    add(FORMS.upper, cloth, arm);
+    add(FORMS.fore, role === "vet" ? cloth : flesh, elbow);
+    add(FORMS.hand, flesh, elbow);
+    return { hip, knee, foot, arm, elbow };
+  });
+  const grip = joint(limbs[1].elbow, 0, -0.5, 0.02),
+    bag = paint(look.bag, 0.55);
+  if (role === "vet") {
+    add(new THREE.BoxGeometry(0.16, 0.24, 0.36), bag, grip, 0, -0.14, 0);
+    for (const w of [[0.17, 0.05, 0.15], [0.17, 0.15, 0.05]]) add(new THREE.BoxGeometry(...w), cloth, grip, 0.004, -0.14, 0);
+  } else add(shape([{ y: -0.32, x: 0.125 }, { y: -0.05, x: 0.17 }, { y: -0.03, x: 0.18 }], 12), bag, grip);
+  add(new THREE.TorusGeometry(0.12, 0.012, 5, 12, Math.PI).rotateY(role === "vet" ? Math.PI / 2 : 0), boot, grip, 0, -0.04, 0);
+  root.scale.setScalar(1.08);
+  root.userData.step = (dt, moved) => {
+    const u = root.userData;
+    u.pace = (u.pace || 0) + ((moved > 0.0005 ? 1 : 0) - (u.pace || 0)) * Math.min(1, dt * 9);
+    if (moved < 1) u.phase = (u.phase || 0) + (moved / 1.08) * STRIDE;
+    u.t = (u.t || 0) + dt;
+    const s = stance(u.phase || 0, u.pace),
+      busy = 1 - u.pace;
+    body.position.y = HIP - s.drop;
+    body.rotation.x = s.lean + busy * 0.12 * Math.max(0, Math.sin(u.t * 2.3));
+    limbs.forEach((l, i) => {
+      const leg = s.legs[i],
+        swing = (i ? 1 : -1) * s.arm;
+      l.hip.rotation.x = leg.hip - body.rotation.x;
+      l.knee.rotation.x = leg.knee;
+      l.foot.rotation.x = leg.foot - leg.hip - leg.knee;
+      l.arm.rotation.x = i ? swing * 0.4 : swing - busy * (0.5 + 0.3 * Math.sin(u.t * 2.3));
+      l.elbow.rotation.x = -0.25 - (i ? 0.1 : busy * 0.7);
+    });
+    grip.rotation.x = -(limbs[1].arm.rotation.x + limbs[1].elbow.rotation.x + body.rotation.x);
+    head.rotation.set(0.03, 0.35 * Math.sin(u.t * 0.6), 0);
+  };
+  root.userData.step(0.01, 0);
+  return root;
+}

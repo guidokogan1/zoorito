@@ -9,7 +9,7 @@ const PRINT = { elefante: "hide", rinoceronte: "hide", hipopotamo: "hide", cocod
 const SMOOTH = new Set(["elefante", "rinoceronte", "hipopotamo", "cocodrilo", "komodo", "tortuga", "avestruz", "flamenco", "pinguino", "nessie"]);
 const casts = new Map();
 
-const GRAIN = 1.32;
+const GRAIN = 1.6;
 const BABY_HEAD = { four: 1.3, splay: 1.25, bird: 1.35, waddle: 1.12, hop: 1.25, fin: 1.3 };
 
 function cast(sp, baby, male, fine) {

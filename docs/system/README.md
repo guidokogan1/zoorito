@@ -50,7 +50,7 @@ look-test/
   game/         state, commands, systems, queries, time, random, migrations
   world/        scene, camera, materials, actors, props, effects, audio
   platform/     input, storage, lifecycle, capabilities
-  assets/       manifiestos que apuntan a lib, m, sprites, coats y fondos existentes
+  assets/       manifiestos que apuntan a lib, m, sprites y fondos existentes
 tools/          validación, generación, catálogo, editor, pruebas y perfiles
 docs/system/    decisiones, inventario, contratos, playbooks y registro de retiros
 ```

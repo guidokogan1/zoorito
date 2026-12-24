@@ -103,7 +103,7 @@ async function main() {
     await page.waitForSelector("#mNext1");
     await click("#mNext1");
     await click("#mGo");
-    const saves = () => page.evaluate(() => ({ ...localStorage }));
+    const saves = () => page.evaluate(() => Object.fromEntries(Object.entries({ ...localStorage }).filter(([key]) => key !== "zoorito-gfx")));
     await go("?demo");
     await page.waitForSelector(".tag.ok");
     const before = await saves();

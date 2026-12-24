@@ -6,7 +6,7 @@ for(const sc of SCENES){if(only&&sc.id!==only)continue;
 const vw=sc.cover?Math.round(size*16/9):size,vh=size;
 const ctx=await b.newContext({viewport:{width:Math.round(vw/dsf),height:Math.round(vh/dsf)},deviceScaleFactor:dsf});const p=await ctx.newPage();
 p.on('pageerror',e=>console.log('ERR',sc.id,e.message));
-await p.goto(BASE+'index.html?dev');await p.waitForTimeout(6000);
+await p.goto(BASE+'index.html?dev&calidad=alta');await p.waitForTimeout(6000);
 await p.evaluate(lv=>window.__zoo.goLevel(lv,true),sc.level);await p.waitForTimeout(2500);
 const r=await p.evaluate(sc=>{const z=window.__zoo,S=z.S(),L=z.level();document.getElementById('mGo')?.click();S.money=1e8;
 let seed=sc.seed||7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
