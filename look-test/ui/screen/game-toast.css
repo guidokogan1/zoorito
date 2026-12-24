@@ -32,7 +32,7 @@
 #toast[data-rich="true"] .zk-toast-title + span {
   color: var(--toy-ink-2);
 }
-body.modal-on #toast.zk-toast,
+body.modal-on #toast.zk-toast:not([data-status="error"]),
 body.photoing #toast.zk-toast {
   opacity: 0;
 }

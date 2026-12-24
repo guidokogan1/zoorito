@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { whenCompiled } from "./warm.js";
 import { landmarkFor, hasLandmark } from "./landmarks.js";
 import { ISLAND_RADIUS, ISLAND_DEPTH, PEN_RADIUS, PEN_SPOTS, decorSpots, seeded } from "./island-layout.js";
 
@@ -322,8 +323,9 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
     if (pen) pen.pen.getWorldPosition(ringMesh.position).setY(0.66);
   }
 
+  let settling = false;
   function settle() {
-    if (!arrivals.length) return;
+    if (!arrivals.length || settling) return;
     let next = 0;
     arrivals.forEach((a, i) => {
       if (Math.abs(a.world - world) < Math.abs(arrivals[next].world - world)) next = i;
@@ -334,7 +336,12 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
     fitLength(model.object, PEN_RADIUS * 1.25);
     remember(model.object);
     if (!spot.painted) setClay(model.object, true, clay);
-    body.add(model.object);
+    renderer.compile(model.object, camera, scene);
+    settling = true;
+    whenCompiled(renderer).then(() => {
+      settling = false;
+      body.add(model.object);
+    });
     if (model.mixer) mixers.push({ mixer: model.mixer, world: home });
   }
 

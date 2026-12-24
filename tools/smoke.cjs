@@ -241,11 +241,22 @@ async function main() {
       const goals = [...box.querySelectorAll(".zu-goals li")].map((li) => li.className + ":" + (li.querySelector("b")?.textContent || "") + ":" + !!li.querySelector("progress"));
       box.innerHTML = LevelFail({ title: "Uno", level: 5, out: "$3", income: "$1", tip: "Juntá animales felices." });
       const fail = [...box.querySelectorAll(".zu-fail-flow b")].map((b) => b.textContent).concat([...box.querySelectorAll(".zu-dialog-actions button")].map((b) => b.id));
-      return { goals, fail };
+      const parts = [{ sp: "carpincho", name: "Carpincho", need: 4, have: 4 }, { sp: "hipopotamo", name: "Hipopótamo", need: 2, have: 1 }];
+      box.innerHTML = LevelGoals({
+        title: "El gran estero",
+        level: 35,
+        goals: [
+          { label: "4 carpinchos y 2 hipopótamos felices", parts },
+          { label: "10 animales o más, todos felices 5 h seguidas" },
+        ],
+      });
+      const species = { text: box.innerHTML.includes("Hipopótamo: 1 de 2"), held: [...box.querySelectorAll("b")].some((b) => b.textContent === "5 h"), icons: [...box.querySelectorAll(".gi")].every((icon) => icon.childElementCount > 0) };
+      return { goals, fail, species };
     });
     assert.deepEqual(others, {
       goals: ["done:3:false", "lost:900:false", "open:600:true"],
       fail: ["$3", "$1", "fMap", "fRe"],
+      species: { text: true, held: true, icons: true },
     });
     console.log("OK — metas con avance y derrota con lo que entraba y salía");
     await go("index.html?dev");

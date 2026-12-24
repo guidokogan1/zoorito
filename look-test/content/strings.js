@@ -151,9 +151,12 @@ export const strings = {
     happyTip: (happy, total) => happy + " de " + total + " animales felices",
     happyTipHint: "Tocá para ver a quién le falta algo.",
   },
+  turn: { key: "Con el mouse encima, la tecla R lo gira." },
   photo: { near: "De cerca", above: "Arriba", hint: "Arrastrá para girar alrededor." },
   account: {
     google: "Continuar con Google",
+    opening: "Abriendo Google…",
+    elsewhereWindow: "Terminá en Google",
     privacy: "Usamos tu cuenta sólo para guardar tu partida.",
     privacyMore: "Privacidad",
     have: "Ya tengo una partida",
@@ -187,6 +190,8 @@ export const strings = {
     spareZoo: (name) => (name.slice(0, 20) + " (otra versión)"),
     problems: {
       "auth/popup-blocked": "El navegador frenó la ventana de Google. Tocá el botón de nuevo.",
+      "auth/popup-closed-by-user": "La ventana de Google se cerró antes de terminar.",
+      "auth/slow": "Google no responde. Si usás un bloqueador de publicidad, pausalo en esta página y probá de nuevo.",
       "auth/network-request-failed": "No hay conexión. Probá de nuevo en un rato.",
       other: "No se pudo completar. Probá de nuevo.",
     },
@@ -295,6 +300,7 @@ export const strings = {
     allStars: "¡Tres estrellas! Este nivel ya está completo.",
     nextLevel: (n) => "Ir al nivel " + n,
     openMap: "Ver el mapa",
+    missing: (left) => ". Falta que estén felices: " + left.join(", "),
   },
   hint: {
     label: "Pista:",
@@ -434,6 +440,7 @@ export const strings = {
     summary: (count, total) => (count >= 2 ? "Nivel superado · " : "Con 2 estrellas pasás · ") + count + " de " + total,
     restart: "Reiniciar",
     progress: (value, max) => value + " de " + max,
+    part: (name, have, need) => name + ": " + have + " de " + need,
     spent: (spent) => "Llevás gastado $" + spent,
     over: (spent) => "Te pasaste: llevás $" + spent,
     overBudget: "Te pasaste del presupuesto: esa estrella ya no sale. Con las otras dos igual pasás el nivel.",

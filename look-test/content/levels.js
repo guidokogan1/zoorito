@@ -48,6 +48,7 @@ function happyGoal(t, wants, game) {
     t,
     ok: (S) => Object.entries(wants).every(([sp, n]) => game.happy(S, sp) >= n),
     prog: (S) => Object.entries(wants).reduce((a, [sp, n]) => a + Math.min(n, game.happy(S, sp)), 0) + "/" + total,
+    parts: Object.keys(wants).length > 1 ? (S) => Object.entries(wants).map(([sp, need]) => ({ sp, need, have: Math.min(need, game.happy(S, sp)) })) : null,
   };
 }
 
@@ -73,7 +74,7 @@ function holdGoal(hours, min, game) {
   const key = "h" + hours;
   const since = (S) => (S.hold && S.hold[key] != null ? S.gt - S.hold[key] : 0);
   return {
-    t: "Todos felices " + hours + " h seguidas",
+    t: min + " animales o más, todos felices " + hours + " h seguidas",
     ok: (S) => {
       S.hold = S.hold || {};
       if (!(game.allHappy() && game.happyAll() >= min)) {
@@ -685,7 +686,7 @@ export function createLevels(ALL, game) {
         road(S, 7, 6, 7, 9);
       },
       goals: [
-        happyGoal("Camellos, cabras y zorros felices", { camello: 2, cabra: 3, zorro: 2 }, game),
+        happyGoal("2 camellos, 3 cabras y 2 zorros felices", { camello: 2, cabra: 3, zorro: 2 }, game),
         beautyGoal(40, game),
         earnGoal(3500, game),
       ],
@@ -1155,7 +1156,7 @@ export function createLevels(ALL, game) {
         road(S, 9, 6, 9, 11);
       },
       goals: [
-        happyGoal("Hipopótamos, oso, tigre y elefantes felices", { hipopotamo: 2, oso: 1, tigre: 1, elefante: 2 }, game),
+        happyGoal("2 hipopótamos, un oso, un tigre y 2 elefantes felices", { hipopotamo: 2, oso: 1, tigre: 1, elefante: 2 }, game),
         holdGoal(8, 6, game),
         earnGoal(12500, game),
       ],
@@ -1475,7 +1476,7 @@ export function createLevels(ALL, game) {
         road(S, 8, 0, 8, 10);
       },
       goals: [
-        happyGoal("Carpinchos, ciervos, tapir e hipopótamos felices", { carpincho: 4, ciervopantano: 3, tapir: 1, hipopotamo: 2 }, game),
+        happyGoal("4 carpinchos, 3 ciervos, un tapir y 2 hipopótamos felices", { carpincho: 4, ciervopantano: 3, tapir: 1, hipopotamo: 2 }, game),
         holdGoal(5, 10, game),
         earnGoal(12000, game),
       ],
@@ -1585,7 +1586,7 @@ export function createLevels(ALL, game) {
         herd(S, "osopolar", 1, 2);
       },
       goals: [
-        happyGoal("Renos y oso polar felices con calor", { reno: 4, osopolar: 1 }, game),
+        happyGoal("4 renos y un oso polar felices con calor", { reno: 4, osopolar: 1 }, game),
         holdGoal(6, 5, game),
         budgetGoal(700),
       ],
@@ -1614,7 +1615,7 @@ export function createLevels(ALL, game) {
         road(S, 8, 0, 8, 10);
       },
       goals: [
-        happyGoal("Oso polar, renos, lobos y bisontes felices", { osopolar: 1, reno: 4, lobo: 2, bisonte: 3 }, game),
+        happyGoal("Un oso polar, 4 renos, 2 lobos y 3 bisontes felices", { osopolar: 1, reno: 4, lobo: 2, bisonte: 3 }, game),
         { t: "15 animales felices", ok: () => game.happyAll() >= 15, prog: () => Math.min(15, game.happyAll()) + "/15" },
         earnGoal(15000, game),
       ],
@@ -1746,7 +1747,7 @@ export function createLevels(ALL, game) {
         road(S, 8, 0, 8, 10);
       },
       goals: [
-        happyGoal("Jaguar, tigre, gorilas, tapir y babuinos felices", { jaguar: 1, tigre: 1, gorila: 3, tapir: 1, mono: 4 }, game),
+        happyGoal("Un jaguar, un tigre, 3 gorilas, un tapir y 4 babuinos felices", { jaguar: 1, tigre: 1, gorila: 3, tapir: 1, mono: 4 }, game),
         holdGoal(6, 10, game),
         earnGoal(18000, game),
       ],
@@ -2026,7 +2027,7 @@ export function createLevels(ALL, game) {
         road(S, 8, 0, 8, 10);
       },
       goals: [
-        happyGoal("Tortugas, flamencos, avestruces, pingüinos, cocodrilo y Komodo felices", { tortuga: 3, flamenco: 6, avestruz: 2, pinguino: 4, cocodrilo: 1, komodo: 1 }, game),
+        happyGoal("3 tortugas, 6 flamencos, 2 avestruces, 4 pingüinos, un cocodrilo y un Komodo felices", { tortuga: 3, flamenco: 6, avestruz: 2, pinguino: 4, cocodrilo: 1, komodo: 1 }, game),
         holdGoal(6, 12, game),
         earnGoal(22000, game),
       ],

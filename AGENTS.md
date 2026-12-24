@@ -37,6 +37,9 @@
 | Mesh, colors and traits of a species | `look-test/fauna*.js` (one function per species), `anatomy.js`, `clay.js`, `pelt.js`, `gait.js`, `menagerie.js`; people and crew in `people.js`; keeping bodies apart in `spread-out.js`; new animal: `docs/new-animal.md` |
 | World generation (vegetation, water, fences) | `look-test/habitat.js` |
 | Game loop, input, save | `look-test/index.html` (large; search by function name) |
+| Money back when removing, all of it within 5 s | `look-test/grace.js` (`createGrace`), used by `decoBack`, `objBack`, `animalBack` and `penBack` in `index.html` |
+| Where a bench sits, turning things (R, long press, placement bar) | `look-test/bench.js`; `turned` and `turnThing` in `index.html`, `careAngle` in `care-view.js` |
+| Speed: quality steps, programs compiled before a level shows | `look-test/post.js` (`TIERS`, `pace`), `look-test/warm.js` (`whenCompiled`) |
 | Phone layout | `look-test/mobile.css` and `docs/mobile.md` |
 
 ## Rules for UI code

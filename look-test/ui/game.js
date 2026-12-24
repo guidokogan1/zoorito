@@ -4,7 +4,7 @@ import { ICON, svgI } from "./icons.js";
 import { Dialog } from "./dialog.js";
 export { VersionsLink, VersionsHome, VersionsList } from "./screen/versions.js";
 export { SavePanel, SaveChoice, SaveFile } from "./screen/save-panel.js";
-export { AccountInvite, AccountPanel, AccountConfirm, PlayingElsewhere } from "./screen/account.js";
+export { googleFace, AccountInvite, AccountPanel, AccountConfirm, PlayingElsewhere } from "./screen/account.js";
 import { HaveGameLink } from "./screen/account.js";
 export { Dialog, DialogSection, DialogStat, DialogList } from "./dialog.js";
 export { Badge, Meter, Banner, Chip, paintMeters } from "./primitives.js";
@@ -214,6 +214,8 @@ const GOAL_ICON = [
 ];
 const goalIcon = (label) => (GOAL_ICON.find(([re]) => re.test(label)) || [null, "star"])[1];
 const goalSplit = (label) => {
+  const held = String(label).match(/^(\d+ animales o más), todos felices (\d+ h) seguidas$/);
+  if (held) return { big: held[2], small: "seguidas con todos felices, y " + held[1] };
   const titled = String(label).match(/^([^:]{3,40}):\s+(.+)$/);
   if (titled) return { big: titled[1], small: titled[2] };
   const match = String(label).match(/^(\D*?)(\$?\d[\d.,]*\s?h?)(?:\s+(.*))?$/);
@@ -227,12 +229,22 @@ const goalSplit = (label) => {
   if (!rest) return { big, small: "de " + lead.toLowerCase() };
   return { big: "", small: label };
 };
-function goalRow({ label, done = false, progress = null }, i, { intro = false } = {}) {
-  const { big, small } = goalSplit(label);
+const goalParts = (parts, intro) =>
+  '<span class="zu-goal-parts">' +
+  parts
+    .map(({ sp, name, have, need }) => {
+      const words = strings.goals.part(name, have, need);
+      return `<span data-done="${!intro && have >= need}" role="img" aria-label="${text(intro ? need + " " + name : words)}"><img src="sprites/${text(sp)}.webp" alt=""><b class="zu-num">${intro ? need : have + "/" + need}</b></span>`;
+    })
+    .join("") +
+  "</span>";
+const partsSplit = (label, parts) => ({ big: String(parts.reduce((sum, { need }) => sum + need, 0)), small: "animales felices" + (label.split(/\sfelices/)[1] || "") });
+function goalRow({ label, done = false, progress = null, parts = null }, i, { intro = false } = {}) {
+  const { big, small } = parts ? partsSplit(label, parts) : goalSplit(label);
   const state = intro ? (i ? "extra" : "main") : done ? "done" : progress?.lost ? "lost" : "open";
   const bar = intro || done || !progress ? "" : progress.budget ? `<span class="zu-goal-note zu-num">${text(progress.text)}</span>` : Progress({ value: progress.value, max: progress.max, label, text: progress.text });
   const starLabel = intro ? (i ? "Estrella extra" : "Objetivo del nivel") : done ? "Estrella ganada" : "Estrella pendiente";
-  return `<li class="${state}"><span class="gi" data-i="${goalIcon(label)}">${svgI(goalIcon(label), 30)}</span><span class="gt">${big ? `<b>${text(big)}</b>` : ""}<small>${text(big ? small : label)}</small>${bar}</span><span class="gs" aria-label="${starLabel}">${starSvg(intro ? !i : done, 26)}</span></li>`;
+  return `<li class="${state}"><span class="gi" data-i="${goalIcon(label)}">${svgI(goalIcon(label), 30)}</span><span class="gt">${big ? `<b>${text(big)}</b>` : ""}<small>${text(big ? small : label)}</small>${parts && !done ? goalParts(parts, intro) : ""}${bar}</span><span class="gs" aria-label="${starLabel}">${starSvg(intro ? !i : done, 26)}</span></li>`;
 }
 export function LevelIntro({ free = false, title, level, hard, detail, goals = [], tools = [], cast = [], haveGame = false }) {
   if (free)

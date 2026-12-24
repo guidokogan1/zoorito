@@ -7,13 +7,30 @@ import { MenuRows } from "./zoo-menu.js";
 const text = strings.account;
 
 export const GoogleButton = () =>
-  '<div class="zk-account-join">' +
+  '<div class="zk-account-join"><p class="zk-account-problem" id="googleWhy" role="alert" hidden></p>' +
   Button({ label: text.google, media: '<img src="m/google.svg" alt="">', role: "surface", size: "l", id: "googleB", className: "zk-google" }) +
   "<small>" +
   esc(text.privacy) +
   ' <a href="privacidad.html" target="_blank" rel="noopener">' +
   esc(text.privacyMore) +
   "</a></small></div>";
+
+export function googleFace(button) {
+  const label = button.querySelector(".zu-1line");
+  const why = button.parentElement.querySelector(".zk-account-problem");
+  const show = (words, busy, problem = "") => {
+    label.textContent = words;
+    button.disabled = busy;
+    button.toggleAttribute("aria-busy", busy);
+    why.textContent = problem;
+    why.hidden = !problem;
+  };
+  return {
+    opening: () => show(text.opening, true),
+    elsewhere: () => show(text.elsewhereWindow, false),
+    rest: (problem) => show(text.google, false, problem),
+  };
+}
 
 const screen = (kind, avatarSrc) =>
   "<span" + attrs({ class: "zk-device", "data-kind": kind }) + ">" + (avatarSrc ? "<img" + attrs({ src: avatarSrc, alt: "" }) + ">" : "") + "</span>";

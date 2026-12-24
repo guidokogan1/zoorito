@@ -34,6 +34,18 @@ Creada el 24/12/2026. Todo en cuentas personales y en plan gratis.
 - Vive en `users/{uid}/versions/{zoo}_{0-9}`. Los lugares son fijos, así nunca crece.
 - Sólo existe con cuenta. En el juego: Mis zoológicos, Recuperar un zoo.
 
+## Si el botón de Google no hace nada
+
+1. La ventana se prepara al abrir el cartel (`prepareWindow` en `look-test/account.js`). Necesita `apis.google.com` y `zoorito-b0a57.firebaseapp.com`. Un bloqueador de publicidad puede frenarlos.
+2. Si no están listos en 12 segundos, el cartel lo dice arriba del botón.
+3. Los avisos comunes no se ven con un cartel abierto. Los de error, sí.
+
+## Velocidad
+
+- Los programas de la placa de video se preparan en segundo plano al entrar a un nivel (`look-test/warm.js`). No usar `renderer.compile` sin esperar `whenCompiled`: traba el juego.
+- `look-test/post.js` tiene cuatro calidades. Cada una limita los píxeles y cada cuántos cuadros se rehacen las sombras. Si el juego va lento, baja sola en unos 3 segundos.
+- Con un cartel abierto, el zoo se dibuja uno de cada cuatro cuadros.
+
 ## Seguridad
 
 Revisión del 24/12/2026, antes de compartir el juego con más gente.

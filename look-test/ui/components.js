@@ -33,12 +33,13 @@ export function Button({
 /** @param {ButtonProps & {icon:string}} props */
 export const IconButton = (props) => Button({ ...props, iconOnly: true });
 /** @param {{onCancel:()=>void, onConfirm:()=>void}} callbacks */
-export function PlacementBar({ onCancel, onConfirm }) {
+export function PlacementBar({ onCancel, onConfirm, onTurn }) {
   const element = document.createElement("div");
   element.className = "zu-placement";
   const summary = document.createElement("span");
   summary.setAttribute("role", "status");
   const cancel = IconButton({ label: "Cancelar", icon: "x", onClick: onCancel });
+  const turn = IconButton({ label: "Girar", icon: "rotr", onClick: onTurn });
   const confirm = Button({
     label: "Confirmar",
     icon: "okw",
@@ -46,16 +47,17 @@ export function PlacementBar({ onCancel, onConfirm }) {
     tone: "primary",
     onClick: onConfirm,
   });
-  element.append(summary, cancel, confirm);
-  /** @param {{label:string,valid?:boolean,remove?:boolean}} selection */
-  function update({ label, valid = true, remove = false }) {
+  element.append(summary, cancel, turn, confirm);
+  /** @param {{label:string,valid?:boolean,remove?:boolean,turnable?:boolean}} selection */
+  function update({ label, valid = true, remove = false, turnable = false }) {
+    turn.hidden = !turnable || !valid;
     summary.textContent = valid ? label : "Elegí otro lugar";
     confirm.disabled = !valid;
     confirm.dataset.label = remove ? "Quitar" : "Confirmar";
     confirm.dataset.tone = remove ? "danger" : "primary";
     confirm.setAttribute("aria-label", confirm.dataset.label);
   }
-  return { element, summary, cancel, confirm, update };
+  return { element, summary, cancel, turn, confirm, update };
 }
 function chart(values, label, kind) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");

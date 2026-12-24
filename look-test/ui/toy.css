@@ -316,6 +316,28 @@
   color: var(--toy-ink-3);
 }
 
+.zu-goal-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin-top: var(--space-1);
+}
+.zu-goal-parts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.zu-goal-parts img {
+  width: var(--space-6);
+  height: var(--space-6);
+  object-fit: contain;
+}
+.zu-intro-goals .gt .zu-goal-parts b {
+  font: var(--font-title-s);
+}
+.zu-goal-parts [data-done="true"] b {
+  color: var(--primary-lip);
+}
 .zu-intro-goals .gs {
   margin-left: auto;
   flex: none;

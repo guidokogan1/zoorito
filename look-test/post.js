@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { whenCompiled } from "./warm.js";
 
 const QUAD = "varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}";
 const GRADE = `uniform float sat,contrast;uniform vec3 tint,lift;
@@ -108,10 +109,19 @@ function cloudTexture() {
   return texture;
 }
 
-const TIERS = { alta: { samples: 14, ratio: 2 }, media: { samples: 8, ratio: 1.5 }, simple: { samples: 0, ratio: 1.5 }, minima: { samples: 0, ratio: 1 } };
+const TIERS = {
+  alta: { samples: 14, ratio: 2, pixels: 4.6e6, shadowEvery: 2 },
+  media: { samples: 8, ratio: 1.5, pixels: 2.8e6, shadowEvery: 2 },
+  simple: { samples: 0, ratio: 1.5, pixels: 2.2e6, shadowEvery: 3 },
+  minima: { samples: 0, ratio: 1, pixels: 1.1e6, shadowEvery: 4 },
+};
+export const pixelRatioFor = (tier, width, height, device) => Math.min(device, TIERS[tier].ratio, Math.sqrt(TIERS[tier].pixels / (width * height)));
 const ORDER = Object.keys(TIERS);
-const SLOW_FRAME = 1 / 34;
+const SLOW_FRAME = 1 / 40;
+const CRAWLING = 1 / 20;
+const HICCUP = 0.4;
 const WINDOW = 80;
+const WINDOW_SECONDS = 2.5;
 
 export function createPost(renderer, { start = "alta", locked = false, onTier = () => {} } = {}) {
   const grade = { sat: { value: 1 }, contrast: { value: 1 }, tint: { value: new THREE.Color(1, 1, 1) }, lift: { value: new THREE.Color(0, 0, 0) } };
@@ -141,6 +151,9 @@ export function createPost(renderer, { start = "alta", locked = false, onTier = 
   let copy = null;
   let clock = 0;
   let frames = 0;
+  let last = null;
+  let switching = false;
+  let drawn = 0;
 
   const gl = renderer.getContext();
   const canHdr = !!(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"));
@@ -164,8 +177,12 @@ export function createPost(renderer, { start = "alta", locked = false, onTier = 
     color.depthTexture = new THREE.DepthTexture(size.x, size.y, THREE.UnsignedIntType);
     targets = { color, aoA: flat(...half, THREE.HalfFloatType), aoB: flat(...half, THREE.HalfFloatType), glowA: flat(...quarter, THREE.HalfFloatType), glowB: flat(...quarter, THREE.HalfFloatType) };
   };
+  const fit = () => {
+    const ratio = pixelRatioFor(tier, innerWidth, innerHeight, devicePixelRatio);
+    if (Math.abs(ratio - renderer.getPixelRatio()) > 0.001) renderer.setPixelRatio(ratio);
+  };
   const applyTier = () => {
-    renderer.setPixelRatio(Math.min(devicePixelRatio, TIERS[tier].ratio));
+    fit();
     if (TIERS[tier].samples) {
       ao.defines.SAMPLES = TIERS[tier].samples;
       ao.needsUpdate = true;
@@ -246,27 +263,74 @@ export function createPost(renderer, { start = "alta", locked = false, onTier = 
     renderer.autoClear = clear;
   };
 
+  const passes = () => (TIERS[tier].samples ? [ao, blur, bright, soften, final] : [plain]);
+  const compile = (wanted, scene, cam) => {
+    const rich = !!TIERS[wanted].samples;
+    const before = renderer.getRenderTarget();
+    if (rich && !targets) {
+      renderer.getDrawingBufferSize(size);
+      build();
+    }
+    renderer.setRenderTarget(rich ? targets.color : null);
+    renderer.compile(scene, cam);
+    renderer.setRenderTarget(before);
+  };
+  const compilePasses = () => {
+    const before = renderer.getRenderTarget();
+    for (const material of passes()) {
+      quad.material = material;
+      renderer.setRenderTarget(material === final || material === plain ? null : targets.aoA);
+      renderer.compile(stage, camera);
+    }
+    renderer.setRenderTarget(before);
+  };
+  const stepDown = async (scene, cam, slowness) => {
+    switching = true;
+    const at = ORDER.indexOf(tier);
+    const next = ORDER[Math.min(ORDER.length - 1, at + (slowness > CRAWLING ? 2 : 1))];
+    if (!!TIERS[next].samples !== !!TIERS[tier].samples) {
+      compile(next, scene, cam);
+      await whenCompiled(renderer);
+    }
+    tier = next;
+    applyTier();
+    clock = frames = 0;
+    switching = false;
+  };
+
   applyTier();
   return {
+    prepare(scene, cam) {
+      compile(tier, scene, cam);
+      compilePasses();
+      return whenCompiled(renderer);
+    },
     grade,
     look,
+    fit,
     get tier() {
       return tier;
     },
     render(scene, cam, shot = null) {
       renderer.getDrawingBufferSize(size);
+      renderer.shadowMap.autoUpdate = !!shot || drawn++ % TIERS[tier].shadowEvery === 0;
       (TIERS[tier].samples ? renderRich : renderPlain)(scene, cam, shot);
+      renderer.shadowMap.autoUpdate = true;
     },
-    pace(dt, live = true) {
+    rest() {
+      last = null;
+    },
+    pace(dt, live, scene, cam) {
       if (live) look.time.value += dt;
-      if (locked || document.visibilityState !== "visible") return;
-      clock += dt;
-      if (++frames < WINDOW) return;
-      const slow = clock / frames > SLOW_FRAME;
+      const now = performance.now() / 1000;
+      const took = last === null ? 0 : Math.min(HICCUP, now - last);
+      last = now;
+      if (!took || locked || switching || document.visibilityState !== "visible") return;
+      clock += took;
+      if (++frames < WINDOW && clock < WINDOW_SECONDS) return;
+      const slowness = clock / frames;
       clock = frames = 0;
-      if (!slow || tier === ORDER.at(-1)) return;
-      tier = ORDER[ORDER.indexOf(tier) + 1];
-      applyTier();
+      if (slowness > SLOW_FRAME && tier !== ORDER.at(-1)) stepDown(scene, cam, slowness);
     },
   };
 }

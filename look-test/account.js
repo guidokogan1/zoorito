@@ -5,12 +5,21 @@ const LOCAL = ["localhost", "127.0.0.1"];
 
 export const accountsHere = () => !window.claude && (location.hostname === HOME || LOCAL.includes(location.hostname));
 
+const WINDOW_READY_MAX = 12000;
+
+const within = (job, longest, code) => {
+  let timer;
+  const late = new Promise((_, fail) => (timer = setTimeout(() => fail(Object.assign(new Error(code), { code })), longest)));
+  return Promise.race([job, late]).finally(() => clearTimeout(timer));
+};
+
 const emulated = () => (LOCAL.includes(location.hostname) ? new URLSearchParams(location.search).get("emu") : null);
 
 export function createAccount() {
   let ready = null;
   let kit = null;
   let user = null;
+  let googleWindow = null;
 
   const load = () =>
     (ready ||= (async () => {
@@ -39,6 +48,15 @@ export function createAccount() {
       throw error;
     }));
 
+  const prepareWindow = () =>
+    (googleWindow ||= (async () => {
+      const { auth } = await load();
+      await auth._popupRedirectResolver?._initialize(auth);
+    })().catch((error) => {
+      googleWindow = null;
+      throw error;
+    }));
+
   const saves = () => kit.sdk.collection(kit.db, "users", user.uid, "saves");
   const versions = () => kit.sdk.collection(kit.db, "users", user.uid, "versions");
   const eraseAll = async (refs) => {
@@ -62,15 +80,17 @@ export function createAccount() {
     get user() {
       return user && { uid: user.uid, email: user.email || "" };
     },
-    warm: () => load().catch(() => null),
+    warm: () => prepareWindow().catch(() => null),
     restore: () => load().then(() => user),
-    async signIn() {
-      await load();
+    async signIn(opened = () => {}) {
+      await within(prepareWindow(), WINDOW_READY_MAX, "auth/slow");
       const { sdk, auth } = kit;
       const name = emulated();
-      const result = name
-        ? await sdk.signInWithCredential(auth, sdk.GoogleAuthProvider.credential(JSON.stringify({ sub: name, email: name + "@example.com", email_verified: true })))
-        : await sdk.signInWithPopup(auth, provider());
+      const entering = name
+        ? sdk.signInWithCredential(auth, sdk.GoogleAuthProvider.credential(JSON.stringify({ sub: name, email: name + "@example.com", email_verified: true })))
+        : sdk.signInWithPopup(auth, provider());
+      opened();
+      const result = await entering;
       user = result.user;
       return user;
     },

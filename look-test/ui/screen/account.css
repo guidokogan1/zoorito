@@ -10,6 +10,14 @@
   text-align: center;
 }
 
+.zk-account-problem {
+  margin: 0;
+  color: var(--toy-ink);
+  font: var(--font-body-m);
+  text-align: center;
+  text-wrap: balance;
+}
+
 .zk-google {
   width: 100%;
 }
