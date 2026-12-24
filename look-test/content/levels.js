@@ -628,14 +628,14 @@ export function createLevels(ALL, game) {
       limits: { agua: 2, laguna: 0 },
       events: ["hambre", "donacion", "escuela"],
       eventGap: 70,
-      news: "Dos bebederos para todo el zoo y diez animales: elegí a los que toman poco.",
+      news: "Dos bebederos para todo el zoo y ocho animales: elegí a los que toman poco.",
       start: (S) => {
         road(S, 0, 5, 13, 5);
         road(S, 7, 6, 7, 9);
       },
       goals: [
-        { t: "10 animales felices", ok: () => game.happyAll() >= 10, prog: () => Math.min(10, game.happyAll()) + "/10" },
-        budgetGoal(2600),
+        { t: "8 animales felices", ok: () => game.happyAll() >= 8, prog: () => Math.min(8, game.happyAll()) + "/8" },
+        budgetGoal(2800),
         earnGoal(2500, game),
       ],
       steps: [
@@ -647,7 +647,7 @@ export function createLevels(ALL, game) {
           t: "Los <b>zorros del desierto</b> son chiquitos y viven aparte: 2 cuadraditos les alcanzan.",
           done: (S) => game.count(S, "zorro") >= 2,
         },
-        { t: "Llegá a diez animales felices.", done: () => false },
+        { t: "Llegá a ocho animales felices.", done: () => false },
       ],
     },
     {
@@ -710,7 +710,7 @@ export function createLevels(ALL, game) {
       hard: true,
       W: 16,
       H: 11,
-      money: 3500,
+      money: 3800,
       wx: "calor",
       tools: [
         "recinto",
@@ -738,8 +738,8 @@ export function createLevels(ALL, game) {
       edit: true,
       limits: { agua: 2, laguna: 2 },
       events: ["hambre", "escape", "inspector", "viral"],
-      eventGap: 45,
-      news: "Catorce animales, dos bebederos, dos charcos y un desierto que no perdona.",
+      eventGap: 60,
+      news: "Doce animales, dos bebederos, dos charcos y un desierto que no perdona.",
       start: (S) => {
         pen(S, 1, 1, 1, 4, 4, sided("arena", "roca", 0.75));
         care(S, 1, 1, 4, 4, ["agua", "comida"]);
@@ -748,16 +748,16 @@ export function createLevels(ALL, game) {
         road(S, 8, 6, 8, 10);
       },
       goals: [
-        { t: "14 animales felices", ok: () => game.happyAll() >= 14, prog: () => Math.min(14, game.happyAll()) + "/14" },
-        holdGoal(6, 14, game),
-        earnGoal(7000, game),
+        { t: "12 animales felices", ok: () => game.happyAll() >= 12, prog: () => Math.min(12, game.happyAll()) + "/12" },
+        holdGoal(5, 12, game),
+        earnGoal(6000, game),
       ],
       steps: [
         {
           t: "Jefe del desierto. Los camellos ya usan un bebedero: te queda <b>uno</b> y <b>dos charcos</b> para todos los demás.",
           done: (S) => S.encs.length > 1,
         },
-        { t: "Llegá a catorce animales felices. El hambre y las fugas no avisan.", done: () => game.happyAll() >= 14 },
+        { t: "Llegá a doce animales felices. El hambre y las fugas no avisan.", done: () => game.happyAll() >= 12 },
         { t: "Aguantá seis horas con todos felices.", done: () => false },
       ],
     },

@@ -519,7 +519,8 @@ export const props = {
     }),
 };
 
-const signTexture = paint(512, (ctx, w) => {
+const drawSign = (ctx, w, words) => {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = "#16483f";
   ctx.fillRect(0, 0, w, w);
   ctx.strokeStyle = "#ffc854";
@@ -530,8 +531,17 @@ const signTexture = paint(512, (ctx, w) => {
   ctx.textBaseline = "middle";
   ctx.scale(1, 4.06);
   ctx.font = "900 96px system-ui";
-  ctx.fillText("ZOORITO", 256, 63, 426);
-});
+  ctx.font = "900 " + Math.min(96, Math.floor((96 * 640) / ctx.measureText(words).width)) + "px system-ui";
+  ctx.fillText(words, 256, 63, 426);
+};
+const signTexture = paint(512, (ctx, w) => drawSign(ctx, w, "ZOORITO"));
+let signWords = "ZOORITO";
+export function setSignText(words) {
+  if (words === signWords) return;
+  signWords = words;
+  drawSign(signTexture.image.getContext("2d"), 512, words);
+  signTexture.needsUpdate = true;
+}
 const signMat = new THREE.MeshLambertMaterial({ map: signTexture });
 export function entrance() {
   const g = new THREE.Group();

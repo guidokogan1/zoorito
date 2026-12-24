@@ -580,6 +580,7 @@ body.modal-on #needs,body.photoing #needs,body.loading #needs{display:none}
  @media(max-width:960px){.pen-bar .pen-hint{display:none}}
  @media(max-width:600px){.pen-bar{gap:5px;padding:4px 5px}.pen-bar button{padding:4px 7px}}
 .zoo-list{display:grid;gap:7px;margin:12px 0}
+.zslot-row{display:flex;align-items:center;gap:var(--space-2)}.zslot-row .zslot{flex:1;min-width:0}.zslot-row .zslot span{min-width:0}
 .zslot{display:flex;justify-content:space-between;text-align:left;align-items:center;width:100%;padding:12px 14px;background:var(--bg2);border:1px solid var(--ln2);color:var(--tx)}
 .zslot span{display:grid;gap:3px}.zslot small{color:var(--tx2)}.zslot em{font-style:normal;color:var(--acc)}
 .znew{display:grid;gap:6px;font-size:.9em;font-weight:700}.znew input{width:100%;padding:11px;border:1px solid var(--ln2);border-radius:8px;background:var(--bg2);color:var(--tx);font:inherit}

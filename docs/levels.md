@@ -48,9 +48,9 @@ Arena por todos lados, calor siempre. **El pozo da para pocos bebederos** y no s
 |---|---|---|---|---|
 | 11 | El pozo | corto | El agua tiene límite: el pozo da un solo bebedero, y al camello le sobra. | 3 camellos felices · gastá hasta 1.750 · juntá 1.000 |
 | 12 | Cabras al sol | medio | Calor sin pausa: las cabras necesitan sombra y el pozo sigue siendo chico. | 4 cabras y 3 camellos felices · gastá hasta 1.150 · belleza 30 |
-| 13 | Sed | medio | Elegir quién vive en el desierto: con dos bebederos no entran animales sedientos. | 10 animales felices · gastá hasta 2.600 · juntá 1.800 |
+| 13 | Sed | medio | Elegir quién vive en el desierto: con dos bebederos no entran animales sedientos. | 8 animales felices · gastá hasta 2.800 · juntá 2.500 |
 | 14 | El oasis | largo | Sin bebederos: tres charcos de agua tienen que regar tres corrales. | camellos, cabras y zorros felices · belleza 40 · juntá 2.500 |
-| 15 | **Jefe: La gran sequía** | largo | Todo el desierto a la vez: dos bebederos, dos charcos, hambre y fugas. | 14 animales felices · todos felices 6 h · juntá 7.000 |
+| 15 | **Jefe: La gran sequía** | largo | Todo el desierto a la vez: dos bebederos, dos charcos, hambre y fugas. | 12 animales felices · todos felices 5 h · juntá 6.000 |
 
 ## Mundo 4 · La sabana (16–20) · espacio y cazadores
 

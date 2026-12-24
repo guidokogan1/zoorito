@@ -18,11 +18,13 @@ export const ICON_ONLY = {
   move: { icon: "move", label: "Mover" },
   gate: { icon: "puertaMas", label: "Otra puerta" },
   fewer: { icon: "menos", label: "Uno menos" },
+  discard: { icon: "tacho", label: "Eliminar" },
+  rename: { icon: "editar", label: "Cambiar nombre" },
   oneMore: { icon: "mas", label: "Uno más" },
 };
 
 export function IconButton({ kind, label, role = "neutral", size = "m", id, disabled = false }) {
-  if (!Object.hasOwn(ICON_ONLY, kind)) throw Error("Sólo pausa, seguir, cerrar, ajustes, volver, deshacer, más, anterior, siguiente, cambiar, listo, eliminar, mover, puerta, menos y más van sin texto: " + kind);
+  if (!Object.hasOwn(ICON_ONLY, kind)) throw Error("Sólo pausa, seguir, cerrar, ajustes, volver, deshacer, más, anterior, siguiente, cambiar, listo, eliminar, descartar, mover, puerta, menos, cambiar nombre y más van sin texto: " + kind);
   const spec = ICON_ONLY[kind];
   const name = label || spec.label;
   return (
