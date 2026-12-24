@@ -1,5 +1,6 @@
 import { svgI } from "../icons.js";
 import { attrs, esc } from "../kit/html.js";
+import { IconButton } from "../kit/icon-button.js";
 
 const Tool = ({ id, kind, label, icon, pressed, pulse, disabled }) =>
   "<button" +
@@ -25,7 +26,15 @@ export function BuildBar({ tabs = [], active = null, pulse = null, canErase = fa
     .map(([kind, label, icon]) => Tool({ kind, label, icon, pressed: kind === active, pulse: kind === pulse }))
     .join("");
   const erase = canErase ? SEPARATOR + Tool({ id: "eraseB", label: "Quitar", icon: "borrar" }) : "";
-  return '<div class="zk-build" role="toolbar" aria-label="Construir">' + categories + erase + "</div>";
+  const count = tabs.filter(([kind]) => kind !== "animales").length + (canErase ? 1 : 0);
+  const columns = count < 5 ? Math.max(count, 1) : Math.ceil(count / 2);
+  const head =
+    '<div class="zk-build-head"><b>Construir</b>' +
+    IconButton({ kind: "close", role: "danger", id: "buildX" }) +
+    "</div>";
+  return (
+    '<div class="zk-build" role="toolbar" aria-label="Construir" data-columns="' + columns + '">' + head + categories + erase + "</div>"
+  );
 }
 
 export const NAV_TABS = [

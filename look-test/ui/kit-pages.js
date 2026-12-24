@@ -60,7 +60,7 @@ export const kitPages = {
     icon: "recinto",
     desc: "Las categorías para construir y, en el celu, las cuatro pestañas de abajo.",
     fields: { active: buildTabs, canUndo: true, erase: true, pulse: false, phone: false },
-    guide: "BuildBar({ tabs, active, pulse, canUndo, canErase }) arma la fila de botones de 64 con ícono y nombre. En el celu la misma barra pasa a grilla de cuatro y se abre con Construir, la pestaña verde de BottomNav(). El juego escucha data-t, #undo y #eraseB.",
+    guide: "BuildBar({ tabs, active, pulse, canUndo, canErase }) arma la fila de botones de 64 con ícono y nombre. En el celu la misma barra es un panel con título y cerrar que toma el lugar de BottomNav() al tocar Construir. El juego escucha data-t, #undo y #eraseB.",
     check: "Ningún botón de sólo ícono. Ningún nombre cortado a 1024 ni en la grilla de 390. Lo elegido va en dorado, como la velocidad.",
   },
   "pantalla-catalogo": {
@@ -207,7 +207,7 @@ export const kitStories = {
     story("abierto", "Categoría abierta", "Corrales en dorado mientras el catálogo está abierto.", { active: "corral" }),
     story("pista", "Con pista", "El botón que pide la guía lleva un aro dorado que late, sin moverse.", { pulse: true }),
     story("inicio", "Sin nada para deshacer", "Deshacer queda apagado.", { canUndo: false }),
-    story("celu", "Celular", "Grilla de cuatro sobre las pestañas; Construir abierta.", { phone: true }),
+    story("celu", "Celular", "Un solo panel en lugar de las pestañas; la X vuelve.", { phone: true }),
   ],
   "pantalla-catalogo": [
     story("todos", "Todos", "Filtros arriba, tira de animales, la última tarjeta asoma."),
@@ -376,7 +376,7 @@ export function kitView({ id, stage, props, status, code }) {
     const args = { tabs: BUILD_TABS, active: props.active === "none" ? null : props.active, pulse: props.pulse ? "corral" : null, canUndo: Boolean(props.canUndo), canErase: Boolean(props.erase) };
     const bar = BuildBar(args);
     html = props.phone
-      ? '<div class="kit-screen kit-phone" data-device="compact">' + bar + '<nav class="zk-nav" aria-label="Menú">' + BottomNav({ active: "build" }) + "</nav></div>"
+      ? '<div class="kit-screen kit-phone" data-device="compact">' + bar + "</div>"
       : '<div class="kit-screen kit-build">' + bar + "</div>";
     call = "BuildBar(" + JSON.stringify({ ...args, tabs: "dockTabs()" }) + ")";
   } else if (id === "pantalla-catalogo") {
