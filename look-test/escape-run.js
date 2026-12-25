@@ -13,6 +13,30 @@ export function hopApex(fenceHeight, size) {
   return Math.max(fenceHeight + 0.45, 0.35 * size);
 }
 
+export function escapeSeconds(route, { move, runSpeed, tile }) {
+  const pace = (BURST_SPEED * move.burst + REST_SPEED * move.rest) / (move.burst + move.rest);
+  const crossings = route.reduce((t, step) => t + (step.kind === "hop" ? HOP_TIME : step.kind === "climb" ? CLIMB_UP + CLIMB_TOP + CLIMB_DOWN : 0), 0);
+  return ((route.length - 1) * tile) / (runSpeed * move.speed * pace) + crossings;
+}
+
+export function longWayOut({ start, goals, spots, find, seconds, least, random = Math.random }) {
+  const straight = find(start, goals);
+  if (!straight) return null;
+  let route = straight;
+  let lap = [straight[0]];
+  let at = start;
+  for (let tries = 0; tries < 8 && spots.length && seconds(route) < least; tries++) {
+    const spot = [1, 2, 3].map(() => spots[Math.floor(random() * spots.length)]).reduce((a, b) => (Math.hypot(b[0] - at[0], b[1] - at[1]) > Math.hypot(a[0] - at[0], a[1] - at[1]) ? b : a));
+    const leg = find(at, [spot]);
+    const rest = leg && find(spot, goals);
+    if (!rest || leg.length < 2) continue;
+    lap = [...lap, ...leg.slice(1)];
+    at = spot;
+    route = [...lap, ...rest.slice(1)];
+  }
+  return route;
+}
+
 export function createEscapeRun({ route, toWorld, move, runSpeed, size, tile }) {
   const cells = route.map((step) => ({ ...step, point: toWorld(step.c, step.r) }));
   const state = {

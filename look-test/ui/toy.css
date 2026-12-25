@@ -704,7 +704,15 @@
 }
 
 #hub .isle-pin .zk-node-button {
+  position: relative;
   margin-bottom: var(--toy-3);
+}
+
+#hub .isle-pin .zk-node-button::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--space-2));
+  border-radius: var(--r-pill);
 }
 
 #hub .isle-pin .zk-node-name {
@@ -1107,7 +1115,79 @@
   font: var(--font-title-m);
 }
 
+.deck > .ev {
+  pointer-events: none;
+}
+
+.deck > .ev button {
+  pointer-events: auto;
+}
+
+[data-device="compact"] .deck {
+  top: calc(var(--hud-top) + var(--space-7));
+  transform: none;
+}
+
+.snap {
+  width: auto;
+  max-width: 100%;
+  max-height: 46dvh;
+  margin-inline: auto;
+}
+
+.tixrow {
+  flex-wrap: wrap;
+  row-gap: var(--space-2);
+}
+
+.tixrow h3 {
+  flex: 1 0 auto;
+}
+
+.deckB small {
+  font: var(--font-body-s);
+  font-weight: 800;
+}
+
 @media (max-height: 500px) {
+  #hub .isle-world {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    z-index: 4;
+    padding: 0 0 var(--space-2);
+    transform: translateX(-50%);
+  }
+  #hub .hplay {
+    right: var(--space-3);
+    bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+    left: auto;
+    width: 38%;
+    transform: none;
+  }
+  #hub .zk-hub-nav {
+    width: calc(62% - 3 * var(--space-3));
+    margin-left: var(--space-3);
+  }
+  [data-device="compact"] .modal .box:has(.zu-dialog:not(.zu-intro)) {
+    width: min(100%, 600px);
+  }
+  [data-device="compact"] .zu-dialog-actions {
+    flex-direction: row;
+  }
+  [data-device="compact"] .zu-dialog-actions > button {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  [data-device="compact"] .zu-dialog-actions > button[aria-label] {
+    flex: none;
+    width: var(--btn-height-l);
+  }
+  .zu-dialog-head > .zk-close {
+    top: var(--space-2);
+    right: var(--space-2);
+    transform: none;
+  }
   [data-device="compact"] .dock .zk-pen.open {
     width: 46%;
     max-height: calc(100dvh - var(--space-7));
@@ -1122,7 +1202,7 @@
     height: auto;
     border-radius: var(--r-window) 0 0 0;
   }
-  .zu-intro-goals {
+  .zu-intro .zu-intro-goals {
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
   }

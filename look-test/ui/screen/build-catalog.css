@@ -170,6 +170,9 @@
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
 }
+[data-device="compact"] .zk-cat:not(:has(.zk-cat-chips)) > .zk-cat-head {
+  padding-right: 0;
+}
 [data-device="compact"] .zk-cat > .zk-close {
   right: calc(-1 * var(--space-1));
 }

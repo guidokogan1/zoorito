@@ -66,16 +66,22 @@ export function lotPrice(m2, boughtM2 = 0) {
   return Math.max(5, Math.round(price / 5) * 5);
 }
 
-const lotStart = (v, side) => Math.floor(v / side) * side;
+export const LOT_MIN_SIDE = 2;
+const gridStart = (v, side) => Math.floor(v / side) * side;
+
+function lotSpan(v, min, max, side) {
+  const start = gridStart(v, side), last = gridStart(max, side);
+  const joined = last > gridStart(min, side) && max - last + 1 < LOT_MIN_SIDE;
+  if (joined && start >= last - side) return { id: last - side, from: Math.max(min, last - side), to: max };
+  return { id: start, from: Math.max(min, start), to: Math.min(max, start + side - 1) };
+}
 
 export function lotAt(w, h, land, c, r, side = LOT_SIDE) {
   if (!land) return null;
   const b = limits(w, h, land);
   if (c < b.minC || c > b.maxC || r < b.minR || r > b.maxR) return null;
-  const sc = lotStart(c, side), sr = lotStart(r, side);
-  const c0 = Math.max(b.minC, sc), r0 = Math.max(b.minR, sr);
-  const c1 = Math.min(b.maxC, sc + side - 1), r1 = Math.min(b.maxR, sr + side - 1);
-  return { id: key(sc, sr), c0, r0, w: c1 - c0 + 1, h: r1 - r0 + 1 };
+  const col = lotSpan(c, b.minC, b.maxC, side), row = lotSpan(r, b.minR, b.maxR, side);
+  return { id: key(col.id, row.id), c0: col.from, r0: row.from, w: col.to - col.from + 1, h: row.to - row.from + 1 };
 }
 
 export function lotState(w, h, land, cells, lot) {
@@ -94,9 +100,9 @@ export function lots(w, h, land, cells, side = LOT_SIDE) {
   if (!land) return [];
   const b = limits(w, h, land);
   const out = [];
-  for (let c = lotStart(b.minC, side); c <= b.maxC; c += side)
-    for (let r = lotStart(b.minR, side); r <= b.maxR; r += side) {
-      const lot = lotAt(w, h, land, Math.max(c, b.minC), Math.max(r, b.minR), side);
+  for (let c = b.minC; c <= b.maxC; c = lotSpan(c, b.minC, b.maxC, side).to + 1)
+    for (let r = b.minR; r <= b.maxR; r = lotSpan(r, b.minR, b.maxR, side).to + 1) {
+      const lot = lotAt(w, h, land, c, r, side);
       const status = lotState(w, h, land, cells, lot);
       if (status.state !== "owned") out.push({ ...lot, ...status });
     }

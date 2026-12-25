@@ -252,7 +252,7 @@ export function LevelIntro({ free = false, title, level, hard, detail, goals = [
       kicker: "Modo libre",
       title: "Mi zoo",
       closable: false,
-      body: '<p class="lead">Terreno grande, todo desbloqueado y sin objetivo.</p>' + Banner({ text: "Se guarda solo. En Mis zoológicos podés crear otra partida.", icon: "check" }),
+      body: '<p class="lead">Tu zoo, a tu ritmo. Arrancás con animales de granja y cada vez que sube tu fama llegan especies nuevas.</p>' + Banner({ text: "Se guarda solo. En Mis zoológicos podés crear otra partida.", icon: "check" }),
       actions: [{ id: "mGo", label: "Empezar", tone: "primary" }],
     });
   const pips = (step) => `<span class="zu-pips" aria-hidden="true"><i${step === 1 ? ' class="on"' : ""}></i><i${step === 2 ? ' class="on"' : ""}></i></span>`;

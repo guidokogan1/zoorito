@@ -1068,7 +1068,7 @@ export function createLevels(ALL, game) {
       goals: [
         happyGoal("Un oso feliz", { oso: 1 }, game),
         budgetGoal(1400),
-        earnGoal(3500, game),
+        earnGoal(1800, game),
       ],
       steps: [
         {
@@ -1099,7 +1099,7 @@ export function createLevels(ALL, game) {
       goals: [
         happyGoal("Un tigre feliz", { tigre: 1 }, game),
         budgetGoal(1350),
-        earnGoal(4000, game),
+        earnGoal(2200, game),
       ],
       steps: [
         {
@@ -1224,7 +1224,7 @@ export function createLevels(ALL, game) {
       goals: [
         happyGoal("Un rinoceronte feliz", { rinoceronte: 1 }, game),
         budgetGoal(1350),
-        earnGoal(4000, game),
+        earnGoal(2000, game),
       ],
       steps: [
         {
@@ -1801,7 +1801,7 @@ export function createLevels(ALL, game) {
         care(S, 1, 1, 4, 4, ["comida", "comida"]);
         herd(S, "carpincho", 4, 1);
         pen(S, 2, 6, 1, 4, 4, sided("pasto", "roca", 0.6));
-        care(S, 6, 1, 4, 4, ["agua", "comida", "comida"]);
+        care(S, 6, 1, 4, 4, ["agua", "agua", "comida", "comida"]);
         herd(S, "reno", 4, 2);
         pen(S, 3, 11, 1, 4, 4, grass);
         care(S, 11, 1, 4, 4, ["agua", "comida"]);

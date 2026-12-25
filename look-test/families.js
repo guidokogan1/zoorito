@@ -14,6 +14,7 @@ const KID_BODY = 0.22;
 const YIELD = 3;
 const BRISK = 4.6;
 const PASSES = 3;
+const PATIENCE = 45;
 const ACTS = ["look", "point", "photo", "wave", "look", "chat"];
 const cellKey = (c, r) => c + "," + r;
 
@@ -86,6 +87,11 @@ export function createFamilies(people, random = Math.random) {
     return nearestCell(family.x, family.z);
   }
 
+  function farAhead(cells, here) {
+    const far = ([c, r]) => Math.abs(c - here[0]) + Math.abs(r - here[1]);
+    return [1, 2, 3].map(() => cells[Math.floor(random() * cells.length)]).reduce((a, b) => (far(b) > far(a) ? b : a));
+  }
+
   function choose(family) {
     const here = standing(family);
     family.stop = null;
@@ -100,12 +106,14 @@ export function createFamilies(people, random = Math.random) {
     const quiet = open.filter(apart);
     const close = (quiet.length ? quiet : open).sort((a, b) => near(a) - near(b)).slice(0, random() < 0.7 ? 6 : open.length);
     const stop = close.length ? close[Math.floor(random() * close.length)] : null;
-    const goal = stop ? [stop.c, stop.r] : cells[Math.floor(random() * cells.length)];
+    const goal = stop ? [stop.c, stop.r] : farAhead(cells, here);
     follow(family, wayBack(from, goal));
     if (!stop) return;
     family.stop = stop;
     family.seen = [...family.seen, stop.about].slice(-4);
   }
+
+  const seenEnough = (family) => family.looked ? !(family.wait > 0) : !family.stop || family.stay < -PATIENCE;
 
   function goHome(family) {
     if (family.state === "leave" || family.state === "exit") return;
@@ -253,6 +261,7 @@ export function createFamilies(people, random = Math.random) {
     if (family.state === "zoo" && !family.route.length) {
       if (family.stop && !family.stop.done) {
         family.stop = { ...family.stop, done: true };
+        family.looked = true;
         family.wait = between(...(family.stop.seats ? [8, 15] : [5.5, 11]));
       } else choose(family);
     }
@@ -404,7 +413,7 @@ export function createFamilies(people, random = Math.random) {
     step(dt, { rush = () => 1, passers = [], ...events } = {}) {
       for (const family of families) {
         const hurry = rush(family);
-        if (family.state === "zoo" && (family.stay -= dt) <= 0) goHome(family);
+        if (family.state === "zoo" && (family.stay -= dt) <= 0 && seenEnough(family)) goHome(family);
         lead(family, dt, hurry, events);
         settle(family, dt, hurry);
       }

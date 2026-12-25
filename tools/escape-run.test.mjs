@@ -120,3 +120,25 @@ test("la fuga es atrapable: cualquier especie tarda entre 6 y 60 segundos en rec
     assert.ok(seconds > 6 && seconds < 60, id + " tarda " + seconds.toFixed(1) + " s");
   }
 });
+
+test("un animal que se escapa da vueltas y deja tiempo para atraparlo", async () => {
+  const { escapeSeconds, longWayOut } = await import("../look-test/escape-run.js");
+  const find = ([c, r], [[gc, gr]]) => {
+    const way = [{ c, r, kind: null, height: 0 }];
+    while (c !== gc || r !== gr) {
+      if (c !== gc) c += Math.sign(gc - c);
+      else r += Math.sign(gr - r);
+      way.push({ c, r, kind: null, height: 0 });
+    }
+    return way;
+  };
+  const spots = [[0, 0], [9, 0], [0, 9], [9, 9]];
+  for (const id of ["cabra", "jirafa", "gacela", "tortuga"]) {
+    const seconds = (route) => escapeSeconds(route, { move: MOVE[id], runSpeed: SP[id].run, tile: TILE });
+    const route = longWayOut({ start: [4, 8], goals: [[4, 10]], spots, find, seconds, least: 26 });
+    assert.deepEqual([route[0].c, route[0].r, route.at(-1).c, route.at(-1).r], [4, 8, 4, 10]);
+    const took = simulate(runOf(id, route)).length / 60;
+    assert.ok(took > 18, id + " se va en " + took);
+    route.slice(1).forEach((step, i) => assert.equal(Math.abs(step.c - route[i].c) + Math.abs(step.r - route[i].r), 1));
+  }
+});

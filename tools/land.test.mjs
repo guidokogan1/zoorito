@@ -53,3 +53,11 @@ test("el precio es por m² y sube con lo comprado, como antes por casillero", ()
   }
   assert.ok(Math.abs(now - old) / old < 0.01);
 });
+
+test("una tira de un solo casillero no se vende aparte: se suma al lote de al lado", () => {
+  const elephants = { mw: 20, mh: 13 };
+  const list = lots(12, 9, elephants, {});
+  assert.ok(list.every((l) => l.w >= 2 && l.h >= 2));
+  assert.deepEqual(list.filter((l) => l.c0 === -4).map((l) => [l.r0, l.h]), [[-4, 4], [0, 4], [4, 5]]);
+  assert.equal(lotAt(12, 9, elephants, -4, 8).id, lotAt(12, 9, elephants, -4, 4).id);
+});

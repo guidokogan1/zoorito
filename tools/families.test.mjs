@@ -90,3 +90,19 @@ test("people do not walk through each other or through lamps", () => {
   assert.ok(close / pairs < 0.0005, `${close} of ${pairs}`);
   assert.ok(inLamp < 30, `${inLamp} frames inside the lamp`);
 });
+
+test("a family with little time still sees one pen before going home", () => {
+  const road = Array.from({ length: 24 }, (_, c) => [c, 9]);
+  const pen = { id: "lejos", about: "lejos", c: 23, r: 9, face: [46, 12] };
+  const crowd = createFamilies(Array.from({ length: 8 }, () => ({})), seeded(5));
+  crowd.clear();
+  crowd.rewire(worldOf(road, [pen]));
+  const family = crowd.spawn(4, 8, 10);
+  let left = null;
+  for (let t = 0; t < 120 && family.state !== "off"; t += 1 / 30) {
+    crowd.step(1 / 30);
+    if (left === null && family.state === "leave") left = family.looked === true;
+  }
+  assert.equal(left, true);
+  assert.equal(family.state, "off");
+});

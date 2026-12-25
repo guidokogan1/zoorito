@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createLevels } from "../look-test/content/levels.js";
 import { penCost, growCost, FLOOR_TILE_PRICE } from "../look-test/content/economy.js";
 import { care, waterNeed } from "../look-test/content/care.js";
-import { SP, needM2, goodAreaM2, bestAreaM2, minAreaM2 } from "../look-test/animal-catalog.js";
+import { SP, GROUP_MIN, needM2, goodAreaM2, bestAreaM2, minAreaM2 } from "../look-test/animal-catalog.js";
 import { lotPrice, LOT_SIDE } from "../look-test/land.js";
 import { TILE_M2, tilesFor, PEN_MIN_SIDE, PEN_MAX_TILES } from "../look-test/scale.js";
 
@@ -333,4 +333,31 @@ test("una meta de animales cómodos nombra lo que pide además del espacio", () 
       const floors = Object.keys(comfortFloor(build.animals));
       assert.ok(floors.every((kind) => goal.t.includes(kind)), level.key + ": la meta no nombra el piso " + floors.join(", "));
     }
+});
+
+test("ninguna meta pide menos animales de los que la especie necesita para no estar sola", () => {
+  const lonely = [];
+  for (const level of levels) {
+    for (const goal of level.goals)
+      for (const [sp, n] of Object.entries(goal.wants || {})) if (n < (GROUP_MIN[sp] || 1)) lonely.push(level.key + " pide " + n + " " + sp);
+    for (const pen of builds[level.key].pens || [])
+      for (const [sp, n] of Object.entries(pen.animals)) if (!pen.use && n < (GROUP_MIN[sp] || 1)) lonely.push(level.key + " se gana con " + n + " " + sp);
+  }
+  assert.deepEqual(lonely, []);
+});
+
+test("si el nivel no vende bebederos ni comida, los corrales arrancan con lo que hace falta", () => {
+  const short = [];
+  for (const level of levels) {
+    const state = initial(level);
+    for (const e of state.encs) {
+      const counts = countIn(state, e);
+      const have = (t) => state.objs.filter((o) => o.t === t && inPen(e, o)).length;
+      const lake = Object.entries(state.terr).some(([k, t]) => t === "agua" && inPen(e, { c: +k.split(",")[0], r: +k.split(",")[1] }));
+      const food = Object.entries(counts).reduce((t, [sp, n]) => t + Math.ceil(n / SP[sp].food), 0);
+      if (!lake && have("agua") < waterNeed(counts) && !level.tools.includes("o:agua")) short.push(level.key + " agua");
+      if (have("comida") < food && !level.tools.includes("o:comida")) short.push(level.key + " comida");
+    }
+  }
+  assert.deepEqual(short, []);
 });

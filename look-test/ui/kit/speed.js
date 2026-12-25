@@ -46,5 +46,9 @@ export function SpeedControl({ speed, resumeSpeed = 1, onChange }) {
     root.append(button);
   }
   paint();
+  root.show = (value) => {
+    speed = value;
+    paint();
+  };
   return root;
 }

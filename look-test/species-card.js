@@ -33,7 +33,7 @@ function spaceRow(id) {
 
 function companionship(id) {
   if (SOLO.has(id)) return 'Debe vivir solo en su corral.';
-  if (GROUP_MIN[id]) return `Necesita al menos ${GROUP_MIN[id]} de su especie.`;
+  if (GROUP_MIN[id] > 1) return `Necesita al menos ${GROUP_MIN[id]} de su especie.`;
   return 'Puede vivir solo o con compañía compatible.';
 }
 
@@ -62,7 +62,7 @@ export function speciesCard(id, { score = null } = {}) {
   const alerts = [hunters.length && 'No lo mezcles con ' + listEs(hunters) + ': pueden cazarlo.', PREDATION[id]?.length && 'Si comparte corral con una presa, se la come.'].filter(Boolean);
   const tags = [
     [ 'map', listEs(facts.zones.map((zone) => ZONE_NAMES[zone])) ],
-    [ 'gente', SOLO.has(id) ? 'Vive solo' : GROUP_MIN[id] ? 'En grupo de ' + GROUP_MIN[id] + ' o más' : 'Solo o acompañado' ],
+    [ 'gente', SOLO.has(id) ? 'Vive solo' : GROUP_MIN[id] > 1 ? 'En grupo de ' + GROUP_MIN[id] + ' o más' : 'Solo o acompañado' ],
     [ 'comida', facts.food.replace(/\.$/, '') ],
   ];
   return `<div class="sp" data-hab="${HAB_TONE[animal.hab] || 'green'}">

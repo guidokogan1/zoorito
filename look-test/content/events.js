@@ -22,7 +22,7 @@ export const eventCards = {
     h: "Mala suerte",
     t: "¡Se escapó un animal!",
     d: "Saltó el cerco y anda suelto por el zoo. La gente se asusta y corre, y mientras más tardás más visitantes se van. Tocalo rápido o te cobran multa.",
-    go: "¡A buscarlo!",
+    go: "¡Vamos!",
   },
   hambre: {
     ty: "malo",
