@@ -206,6 +206,8 @@ function goalList(goals, intro = false, past = false) {
 }
 const GOAL_ICON = [
   [/iluminado/i, "farol"],
+  [/^foto/i, "foto"],
+  [/visitantes/i, "gente"],
   [/hora|\d\s?h\b|seguid/i, "clock"],
   [/feli|animal|cómod|10\/10/i, "pata"],
   [/recaud|juntá|ganá|plata/i, "coin"],
@@ -215,8 +217,6 @@ const GOAL_ICON = [
 ];
 const goalIcon = (label) => (GOAL_ICON.find(([re]) => re.test(label)) || [null, "star"])[1];
 const goalSplit = (label) => {
-  const held = String(label).match(/^(\d+ animales o más), todos felices (\d+ h) seguidas$/);
-  if (held) return { big: held[2], small: "seguidas con todos felices, y " + held[1] };
   const titled = String(label).match(/^([^:]{3,40}):\s+(.+)$/);
   if (titled) return { big: titled[1], small: titled[2] };
   const share = String(label).match(/^(\d+%)\s+(.+)$/);
@@ -314,8 +314,8 @@ function winActions({ next, gated, missing }) {
 function winTally(tally) {
   if (!tally) return "";
   const cell = (kind, icon, label, value, note) =>
-    `<div data-kind="${kind}"><small>${text(label)}</small><b class="zu-num" id="${kind === "money" ? "winEarned" : "winPeak"}">${svgI(icon, 26)}<span>${text(value)}</span></b><span>${text(note)}</span></div>`;
-  return `<div class="zu-win-tally">${cell("money", "coin", strings.win.earned, tally.earned, strings.win.earnedNote)}${cell("people", "gente", strings.win.peak, tally.peak, strings.win.peakNote)}</div>`;
+    `<div data-kind="${kind}"><small>${text(label)}</small><b class="zu-num" id="${kind === "happy" ? "winHappy" : "winPeak"}">${svgI(icon, 26)}<span>${text(value)}</span></b><span>${text(note)}</span></div>`;
+  return `<div class="zu-win-tally">${cell("happy", "pata", strings.win.happy, tally.happy, strings.win.happyNote)}${cell("people", "gente", strings.win.peak, tally.peak, strings.win.peakNote)}</div>`;
 }
 export function LevelWin({ title, level, goals, next = true, gated = null, missing = null, tally = null }) {
   const count = goals.filter((g) => g.done).length;

@@ -1231,3 +1231,23 @@
     overflow-y: auto;
   }
 }
+
+#fotoB[data-call], #pNear[data-call] {
+  animation: toy-call-star 1.2s ease-in-out infinite;
+}
+
+@keyframes toy-call-star {
+  0%, 100% {
+    box-shadow: 0 0 0 0 var(--toy-gold);
+  }
+  50% {
+    box-shadow: 0 0 0 var(--toy-5) var(--toy-gold);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #fotoB[data-call], #pNear[data-call] {
+    animation: none;
+    box-shadow: 0 0 0 var(--toy-3) var(--toy-gold);
+  }
+}

@@ -215,13 +215,13 @@ async function main() {
         };
       };
       return [
-        read(LevelWin({ title: "Uno", level: 1, goals: goals([true, true, true]), tally: { earned: "$300", peak: "11" } })),
-        read(LevelWin({ title: "Uno", level: 4, goals: goals([true, true, false]), missing: { kind: "open", text: "Juntá 500." } })),
+        read(LevelWin({ title: "Uno", level: 1, goals: goals([true, true, true]), tally: { happy: "2", peak: "11" } })),
+        read(LevelWin({ title: "Uno", level: 4, goals: goals([true, true, false]), missing: { kind: "open", text: "Sumá 5 más." } })),
         read(LevelWin({ title: "Uno", level: 1, goals: goals([true, false, true]), missing: { kind: "budget", text: "El tope era 750." } })),
       ];
     });
     assert.deepEqual(wins, [
-      { title: "¡Las tres estrellas!", miss: "", actions: ["mRe:secondary:Reintentar", "mNext:primary:Siguiente nivel"], tally: ["$300", "11"] },
+      { title: "¡Las tres estrellas!", miss: "", actions: ["mRe:secondary:Reintentar", "mNext:primary:Siguiente nivel"], tally: ["2", "11"] },
       { title: "¡Superado!", miss: "open", actions: ["mNext:secondary:Siguiente nivel", "mKeep:primary:Seguir jugando"], tally: [] },
       { title: "¡Superado!", miss: "budget", actions: ["mRe:secondary:Reintentar", "mNext:primary:Siguiente nivel"], tally: [] },
     ]);
@@ -235,7 +235,7 @@ async function main() {
         goals: [
           { label: "3 cerdos felices", done: true, progress: null },
           { label: "Gastá hasta 900", done: false, progress: { budget: true, lost: true, text: "Te pasaste: llevás 1.200" } },
-          { label: "Juntá 600 de recaudación", done: false, progress: { value: 10, max: 600, text: "10 de 600" } },
+          { label: "60 visitantes a la vez", done: false, progress: { value: 10, max: 60, text: "10 de 60" } },
         ],
       });
       const goals = [...box.querySelectorAll(".zu-goals li")].map((li) => li.className + ":" + (li.querySelector("b")?.textContent || "") + ":" + !!li.querySelector("progress"));
@@ -247,14 +247,14 @@ async function main() {
         level: 35,
         goals: [
           { label: "4 carpinchos y 2 hipopótamos felices", parts },
-          { label: "10 animales o más, todos felices 5 h seguidas" },
+          { label: "10 animales con 7/10 o más" },
         ],
       });
-      const species = { text: box.innerHTML.includes("Hipopótamo: 1 de 2"), held: [...box.querySelectorAll("b")].some((b) => b.textContent === "5 h"), icons: [...box.querySelectorAll(".gi")].every((icon) => icon.childElementCount > 0) };
+      const species = { text: box.innerHTML.includes("Hipopótamo: 1 de 2"), held: [...box.querySelectorAll("b")].some((b) => b.textContent === "10"), icons: [...box.querySelectorAll(".gi")].every((icon) => icon.childElementCount > 0) };
       return { goals, fail, species };
     });
     assert.deepEqual(others, {
-      goals: ["done:3:false", "lost:900:false", "open:600:true"],
+      goals: ["done:3:false", "lost:900:false", "open:60:true"],
       fail: ["$3", "$1", "fMap", "fRe"],
       species: { text: true, held: true, icons: true },
     });

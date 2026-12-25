@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createRequire } from "node:module";
 import { createLevels } from "../look-test/content/levels.js";
 import { penCost, growCost, FLOOR_TILE_PRICE } from "../look-test/content/economy.js";
 import { care, waterNeed } from "../look-test/content/care.js";
@@ -13,142 +14,7 @@ const levels = createLevels(["a:panda"], game);
 const PATH_COST = 5;
 const DECO_COST = { puesto: 200, bebidas: 180, banos: 250, arbol: 40, arbusto: 20, flores: 20, banco: 30, fuente: 300, farol: 40 };
 
-const builds = {
-  primercorral: { pens: [{ use: 1, animals: { caballo: 2 }, paint: { pasto: 0.6 } }] },
-  alpacasdemontana: { pens: [{ use: 1, animals: { alpaca: 3 }, paint: { roca: 0.3 } }] },
-  necesitanlugar: { pens: [{ use: 1, animals: {}, grow: 9 }] },
-  abrirlaspuertas: { paths: 4, deco: { puesto: 1 } },
-  tupropiocorral: { pens: [{ animals: { cerdo: 3 }, paint: { tierra: 0.4 } }] },
-  burrosyciervos: { pens: [{ animals: { burro: 2 } }, { animals: { ciervo: 2 }, comfy: true }] },
-  ellobo: { pens: [{ animals: { lobo: 2 } }] },
-  lalaguna: { pens: [{ use: 1, animals: { caballo: 2, burro: 2 }, lake: true }] },
-  diadevisitas: { deco: { puesto: 1, bebidas: 1, banos: 1 } },
-  granapertura: { pens: [{ use: 1, animals: { burro: 2 } }, { animals: { cerdo: 5 } }] },
-  elpozo: { pens: [{ animals: { camello: 3 } }] },
-  cabrasalsol: { pens: [{ animals: { cabra: 4 } }] },
-  sed: { pens: [{ animals: { cabra: 6 } }, { animals: { zorro: 4 } }] },
-  eloasis: { pens: [{ animals: { camello: 2 }, lake: true }, { animals: { cabra: 3 }, lake: true }, { animals: { zorro: 2 }, lake: true }] },
-  gransequia: { pens: [{ animals: { cabra: 6 } }, { animals: { zorro: 5 }, lake: true }] },
-  lamanada: { pens: [{ use: 1, animals: { cebra: 1 } }] },
-  cuelloslargos: { pens: [{ use: 1, grow: 28, animals: { jirafa: 2 } }] },
-  masterreno: { lots: 2, pens: [{ animals: { elefante: 2 }, tiles: LOT_SIDE * LOT_SIDE * 2, lake: true }] },
-  elcazador: { pens: [{ animals: { leon: 2 } }] },
-  reydelasabana: { pens: [{ use: 1, grow: 28, animals: { jirafa: 2 } }, { animals: { cabra: 5 } }] },
-  elrio: { pens: [{ animals: { hipopotamo: 2 }, lake: true }] },
-  temporadadelluvias: { deco: { puesto: 1, bebidas: 1, banos: 1 } },
-  eloso: { pens: [{ animals: { oso: 1 } }] },
-  eltigre: { pens: [{ animals: { tigre: 1 }, lake: true }] },
-  granrio: { pens: [{ animals: { oso: 1 } }, { animals: { tigre: 1 }, lake: true }, { animals: { elefante: 2 }, lake: true }] },
-  losbabuinos: { pens: [{ animals: { mono: 4 } }] },
-  elrinoceronte: { pens: [{ animals: { rinoceronte: 1 } }] },
-  loquedicelagente: { deco: { puesto: 1, bebidas: 1 } },
-  elciervoreal: { pens: [{ animals: { real: 1 } }] },
-  elpanda: {
-    pens: [
-      { animals: { panda: 1 }, trees: 4, comfy: true, best: true },
-      { animals: { zorro: 6 } },
-      { animals: { cabra: 6 } },
-      { animals: { cerdo: 4 } },
-      { animals: { burro: 3 } },
-    ],
-    deco: { puesto: 1, bebidas: 1 },
-  },
-  loscarpinchos: { pens: [{ animals: { carpincho: 4 }, lake: true }], deco: { arbol: 2, flores: 2 } },
-  patasenelagua: { pens: [{ animals: { ciervopantano: 3 }, lake: true }] },
-  eltapir: { pens: [{ animals: { tapir: 1 }, lake: true, trees: 2, comfy: true, best: true }] },
-  losquenosemojan: { pens: [{ animals: { cabra: 4 } }] },
-  elgranestero: {
-    pens: [
-      { animals: { carpincho: 4 }, lake: true },
-      { animals: { ciervopantano: 3 }, lake: true },
-      { animals: { tapir: 1 }, lake: true, trees: 2 },
-      { animals: { hipopotamo: 2 }, lake: true },
-    ],
-  },
-  losrenos: { pens: [{ animals: { reno: 4 } }] },
-  lamanadaylobos: { pens: [{ animals: { lobo: 2 } }] },
-  elosopolar: { pens: [{ animals: { osopolar: 1 }, lake: true, comfy: true, best: true }] },
-  oladecalor: { pens: [] },
-  laexpedicion: {
-    pens: [
-      { animals: { osopolar: 1 }, lake: true },
-      { animals: { reno: 4 } },
-      { animals: { lobo: 2 } },
-      { animals: { bisonte: 3 } },
-      { animals: { cabra: 5 } },
-    ],
-  },
-  eljaguar: { pens: [{ animals: { jaguar: 1 }, lake: true }] },
-  losgorilas: { pens: [{ animals: { gorila: 3 }, trees: 2 }] },
-  escapistas: { pens: [{ animals: { mono: 5 } }] },
-  lasombradelaselva: { pens: [{ animals: { tigre: 1 }, lake: true }, { animals: { tapir: 1 }, lake: true }] },
-  corazondelaselva: {
-    pens: [
-      { animals: { jaguar: 1 }, lake: true },
-      { animals: { tigre: 1 }, lake: true },
-      { animals: { gorila: 3 }, trees: 2 },
-      { animals: { tapir: 1 }, lake: true },
-      { animals: { mono: 4 } },
-    ],
-  },
-  todoslosmundos: {
-    pens: [
-      { animals: { cabra: 3 } },
-      { animals: { cerdo: 2 } },
-      { animals: { oveja: 2 } },
-      { animals: { carpincho: 3 }, lake: true },
-      { animals: { zorro: 2 } },
-      { animals: { burro: 2 } },
-    ],
-  },
-  laentradacara: { deco: { puesto: 1, bebidas: 1, banos: 1 } },
-  findesemanalargo: { deco: { puesto: 2, bebidas: 2, banos: 1 } },
-  lagranapertura: {
-    pens: [
-      { animals: { cabra: 5 } },
-      { animals: { cerdo: 4 } },
-      { animals: { oveja: 4 } },
-      { animals: { carpincho: 4 }, lake: true },
-      { animals: { burro: 3 } },
-    ],
-    deco: { fuente: 4, arbol: 10, flores: 10 },
-  },
-  latortugacentenaria: { pens: [{ animals: { tortuga: 3 } }] },
-  pataslargas: { pens: [{ animals: { flamenco: 6 }, lake: true }, { animals: { avestruz: 2 } }] },
-  lacolonia: { pens: [{ animals: { pinguino: 4 }, lake: true }] },
-  solyescamas: { pens: [{ animals: { cocodrilo: 1 }, lake: true }, { animals: { komodo: 1 } }], deco: { arbol: 4, flores: 4 } },
-  elfaro: {
-    pens: [
-      { animals: { tortuga: 3 } },
-      { animals: { flamenco: 6 }, lake: true },
-      { animals: { avestruz: 2 } },
-      { animals: { pinguino: 4 }, lake: true },
-      { animals: { cocodrilo: 1 }, lake: true },
-      { animals: { komodo: 1 } },
-    ],
-  },
-  elzoomasgrande: {
-    lots: 1,
-    pens: [
-      { animals: { cabra: 4 } },
-      { animals: { cerdo: 3 } },
-      { animals: { oveja: 3 } },
-      { animals: { carpincho: 4 }, lake: true },
-      { animals: { burro: 3 } },
-      { animals: { vaca: 2 } },
-      { animals: { zorro: 2 } },
-      { animals: { reno: 3 } },
-      { animals: { cebra: 3 } },
-      { animals: { gacela: 3 } },
-    ],
-    deco: { puesto: 1, bebidas: 1, banos: 1 },
-  },
-  lunallena: { pens: [{ animals: { mapache: 3 }, comfy: true }], deco: { farol: 5 } },
-  elpandarojo: { pens: [{ animals: { pandarojo: 2 }, comfy: true }], deco: { farol: 4 } },
-  lasiestadelkoala: { pens: [{ animals: { koala: 3 }, comfy: true }, { animals: { mapache: 3 }, comfy: true }], deco: { farol: 5 } },
-  nochedefaroles: { pens: [{ animals: { lemur: 5 }, comfy: true }], deco: { farol: 8, puesto: 1, bebidas: 1, banos: 1 } },
-  lagrannoche: { pens: [{ animals: { mapache: 3 } }, { animals: { pandarojo: 2 } }, { animals: { koala: 3 } }, { animals: { lemur: 5 } }, { animals: { zorro: 2 } }, { animals: { lobo: 3 } }], deco: { farol: 8, puesto: 1, bebidas: 1, banos: 1 }, lots: 2 },
-};
+const builds = createRequire(import.meta.url)("./robot/builds.js");
 
 function initial(level) {
   const state = { money: level.money, nid: 0, spent: 0, earned: 0, anims: [], encs: [], objs: [], paths: {}, terr: {}, deco: [] };
@@ -342,7 +208,7 @@ test("una meta de animales cómodos nombra lo que pide además del espacio", () 
   for (const level of levels)
     for (const goal of level.goals) {
       const build = builds[level.key].pens?.find((p) => p.comfy);
-      if (!build || !/cómod|10\/10/.test(goal.t)) continue;
+      if (!build || !/cómod|10\/10/.test(goal.t) || goal.cozy) continue;
       const shy = Object.keys(build.animals).some((sp) => SP[sp].shy);
       assert.ok(!shy || /arbusto|árbol/.test(goal.t), level.key + ": " + goal.t);
       const floors = Object.keys(comfortFloor(build.animals));
