@@ -18,9 +18,8 @@ function herd(S, sp, n, enc) {
   for (let i = 0; i < n; i++) S.anims.push({ id: ++S.nid, sp, enc });
 }
 
-function road(S, c0, r0, c1, r1) {
-  for (let c = Math.min(c0, c1); c <= Math.max(c0, c1); c++)
-    for (let r = Math.min(r0, r1); r <= Math.max(r0, r1); r++) S.paths[cell(c, r)] = "arena";
+function avenue(S, W, H, to, skin = "arena") {
+  for (const c of [W / 2 - 1, W / 2]) for (let r = to; r < H; r++) S.paths[cell(c, r)] = skin;
 }
 
 function care(S, c0, r0, w, h, items) {
@@ -294,8 +293,7 @@ export function createLevels(ALL, game) {
         pen(S, 1, 1, 1, 4, 3, grass);
         care(S, 1, 1, 4, 3, ["agua", "comida"]);
         herd(S, "caballo", 2, 1);
-        road(S, 0, 4, 11, 4);
-        road(S, 6, 5, 6, 8);
+        avenue(S, 12, 9, 1);
       },
       goals: [
         happyGoal("3 cerdos felices", { cerdo: 3 }, game),
@@ -329,7 +327,7 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "Cada especie en su corral: burros 5 cuadraditos, ciervos 6 cuadraditos.",
       start: (S) => {
-        road(S, 6, 5, 6, 8);
+        avenue(S, 12, 9, 5);
       },
       goals: [
         happyGoal("2 burros y 2 ciervos felices", { burro: 2, ciervo: 2 }, game),
@@ -379,11 +377,10 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "Un cazador: 9 cuadraditos propios, lejos de los caballos.",
       start: (S) => {
-        pen(S, 1, 1, 1, 4, 3, grass);
-        care(S, 1, 1, 4, 3, ["agua", "comida"]);
+        pen(S, 1, 2, 1, 4, 3, grass);
+        care(S, 2, 1, 4, 3, ["agua", "comida"]);
         herd(S, "caballo", 2, 1);
-        road(S, 0, 4, 13, 4);
-        road(S, 7, 5, 7, 9);
+        avenue(S, 14, 10, 1);
       },
       goals: [
         happyGoal("2 lobos felices sin asustar a los caballos", { lobo: 2, caballo: 2 }, game),
@@ -416,7 +413,7 @@ export function createLevels(ALL, game) {
       news: "Acá no hay bebederos: el agua es una laguna. Pintá Agua (en Piso) adentro del corral y todos toman de ahí, sin reponer nada.",
       start: (S) => {
         pen(S, 1, 3, 1, 5, 3);
-        road(S, 6, 5, 6, 8);
+        avenue(S, 12, 9, 4);
       },
       goals: [
         happyGoal("2 caballos y 2 burros felices", { caballo: 2, burro: 2 }, game),
@@ -448,17 +445,16 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "Mucha gente: comida, bebidas y baños.",
       start: (S) => {
-        pen(S, 1, 1, 1, 4, 3, grass);
+        pen(S, 1, 2, 1, 4, 3, grass);
         pen(S, 2, 8, 1, 4, 3, sided("roca", "pasto", 0.4));
-        pen(S, 3, 1, 5, 4, 3, (c, r) => ((c + r) % 4 === 0 ? "tierra" : "pasto"));
-        care(S, 1, 1, 4, 3, ["agua", "comida"]);
+        pen(S, 3, 2, 5, 4, 3, (c, r) => ((c + r) % 4 === 0 ? "tierra" : "pasto"));
+        care(S, 2, 1, 4, 3, ["agua", "comida"]);
         care(S, 8, 1, 4, 3, ["agua", "comida"]);
-        care(S, 1, 5, 4, 3, ["agua", "comida"]);
+        care(S, 2, 5, 4, 3, ["agua", "comida"]);
         herd(S, "caballo", 2, 1);
         herd(S, "alpaca", 3, 2);
         herd(S, "burro", 2, 3);
-        road(S, 0, 4, 13, 4);
-        road(S, 7, 5, 7, 9);
+        avenue(S, 14, 10, 1);
       },
       goals: [
         {
@@ -516,11 +512,10 @@ export function createLevels(ALL, game) {
       eventGap: 50,
       news: "El zoo abre en serio: nueve animales, la gente y los primeros imprevistos.",
       start: (S) => {
-        pen(S, 1, 1, 1, 4, 3, grass);
-        care(S, 1, 1, 4, 3, ["agua", "comida"]);
+        pen(S, 1, 3, 1, 4, 3, grass);
+        care(S, 3, 1, 4, 3, ["agua", "comida"]);
         herd(S, "caballo", 2, 1);
-        road(S, 0, 4, 15, 4);
-        road(S, 8, 5, 8, 10);
+        avenue(S, 16, 11, 1);
       },
       goals: [
         {
@@ -554,8 +549,7 @@ export function createLevels(ALL, game) {
       eventGap: 75,
       news: "El pozo da para un solo bebedero. Al camello le alcanza, y el sol no le molesta.",
       start: (S) => {
-        road(S, 0, 4, 11, 4);
-        road(S, 6, 5, 6, 8);
+        avenue(S, 12, 9, 5);
       },
       goals: [
         happyGoal("3 camellos felices", { camello: 3 }, game),
@@ -585,11 +579,10 @@ export function createLevels(ALL, game) {
       eventGap: 70,
       news: "Cuatro cabras al sol del desierto: sombra, roca y un solo bebedero libre.",
       start: (S) => {
-        pen(S, 1, 1, 1, 3, 3, sided("arena", "roca", 0.7));
-        care(S, 1, 1, 3, 3, ["agua", "comida"]);
+        pen(S, 1, 2, 1, 3, 3, sided("arena", "roca", 0.7));
+        care(S, 2, 1, 3, 3, ["agua", "comida"]);
         herd(S, "camello", 3, 1);
-        road(S, 0, 4, 11, 4);
-        road(S, 6, 5, 6, 8);
+        avenue(S, 12, 9, 1);
       },
       goals: [
         happyGoal("4 cabras y 3 camellos felices", { cabra: 4, camello: 3 }, game),
@@ -640,8 +633,7 @@ export function createLevels(ALL, game) {
       eventGap: 70,
       news: "Dos bebederos para ocho animales. Los que menos toman: el camello, y después la cabra y el zorro.",
       start: (S) => {
-        road(S, 0, 5, 13, 5);
-        road(S, 7, 6, 7, 9);
+        avenue(S, 14, 10, 5);
       },
       goals: [
         { t: "8 animales felices", ok: () => game.happyAll() >= 8, prog: () => Math.min(8, game.happyAll()) + "/8" },
@@ -691,8 +683,7 @@ export function createLevels(ALL, game) {
       eventGap: 70,
       news: "Se secó el pozo. Quedan tres casilleros de agua para tres corrales.",
       start: (S) => {
-        road(S, 0, 5, 13, 5);
-        road(S, 7, 6, 7, 9);
+        avenue(S, 14, 10, 5);
       },
       goals: [
         happyGoal("2 camellos, 3 cabras y 2 zorros felices", { camello: 2, cabra: 3, zorro: 2 }, game),
@@ -751,11 +742,10 @@ export function createLevels(ALL, game) {
       eventGap: 60,
       news: "Doce animales, dos bebederos, dos charcos y un desierto que no perdona.",
       start: (S) => {
-        pen(S, 1, 1, 1, 4, 4, sided("arena", "roca", 0.75));
-        care(S, 1, 1, 4, 4, ["agua", "comida"]);
+        pen(S, 1, 3, 1, 4, 4, sided("arena", "roca", 0.75));
+        care(S, 3, 1, 4, 4, ["agua", "comida"]);
         herd(S, "camello", 3, 1);
-        road(S, 0, 5, 15, 5);
-        road(S, 8, 6, 8, 10);
+        avenue(S, 16, 11, 1);
       },
       goals: [
         { t: "12 animales felices", ok: () => game.happyAll() >= 12, prog: () => Math.min(12, game.happyAll()) + "/12" },
@@ -784,11 +774,10 @@ export function createLevels(ALL, game) {
       eventGap: 65,
       news: "Dos cebras solas están tristes: viven en manada, de tres o más.",
       start: (S) => {
-        pen(S, 1, 1, 1, 4, 4, sided("pasto", "arena", 0.7));
-        care(S, 1, 1, 4, 4, ["agua", "comida"]);
+        pen(S, 1, 2, 1, 4, 4, sided("pasto", "arena", 0.7));
+        care(S, 2, 1, 4, 4, ["agua", "comida"]);
         herd(S, "cebra", 2, 1);
-        road(S, 0, 5, 13, 5);
-        road(S, 7, 6, 7, 9);
+        avenue(S, 14, 10, 1);
       },
       goals: [
         happyGoal("3 cebras felices", { cebra: 3 }, game),
@@ -816,11 +805,10 @@ export function createLevels(ALL, game) {
       eventGap: 65,
       news: "Dos jirafas se suman a las cebras. En un corral compartido los cuadraditos se suman.",
       start: (S) => {
-        pen(S, 1, 1, 1, 4, 4, sided("pasto", "arena", 0.7));
-        care(S, 1, 1, 4, 4, ["agua", "comida"]);
+        pen(S, 1, 3, 1, 4, 4, sided("pasto", "arena", 0.7));
+        care(S, 3, 1, 4, 4, ["agua", "comida"]);
         herd(S, "cebra", 3, 1);
-        road(S, 0, 5, 15, 5);
-        road(S, 8, 6, 8, 10);
+        avenue(S, 16, 11, 1);
       },
       goals: [
         happyGoal("3 cebras y 2 jirafas felices", { cebra: 3, jirafa: 2 }, game),
@@ -866,8 +854,7 @@ export function createLevels(ALL, game) {
           care(S, c0, r0, w, h, ["agua", "comida"]);
           herd(S, sp, n, i + 1);
         });
-        road(S, 0, 4, 11, 4);
-        road(S, 6, 0, 6, 8);
+        avenue(S, 12, 9, 1);
       },
       goals: [
         happyGoal("2 elefantes felices", { elefante: 2 }, game),
@@ -903,8 +890,7 @@ export function createLevels(ALL, game) {
         pen(S, 1, 1, 1, 6, 3, sided("arena", "pasto", 0.3));
         care(S, 1, 1, 6, 3, ["agua", "comida"]);
         herd(S, "cebra", 3, 1);
-        road(S, 0, 4, 15, 4);
-        road(S, 8, 5, 8, 10);
+        avenue(S, 16, 11, 1);
       },
       goals: [
         happyGoal("2 leones felices sin asustar a las cebras", { leon: 2, cebra: 3 }, game),
@@ -962,14 +948,13 @@ export function createLevels(ALL, game) {
       eventGap: 40,
       news: "Una sabana entera: doce animales de cuatro especies, leones que se escapan y un inspector.",
       start: (S) => {
-        pen(S, 1, 1, 1, 5, 4, sided("pasto", "arena", 0.7));
-        care(S, 1, 1, 5, 4, ["agua", "comida"]);
+        pen(S, 1, 3, 1, 5, 4, sided("pasto", "arena", 0.7));
+        care(S, 3, 1, 5, 4, ["agua", "comida"]);
         herd(S, "cebra", 3, 1);
-        pen(S, 2, 8, 2, 3, 3, sided("arena", "pasto", 0.7));
-        care(S, 8, 2, 3, 3, ["agua", "comida"]);
+        pen(S, 2, 10, 1, 3, 3, sided("arena", "pasto", 0.7));
+        care(S, 10, 1, 3, 3, ["agua", "comida"]);
         herd(S, "leon", 2, 2);
-        road(S, 0, 5, 17, 5);
-        road(S, 9, 6, 9, 11);
+        avenue(S, 18, 12, 1);
       },
       goals: [
         {
@@ -1002,7 +987,7 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "Hipopótamos: 6 cuadraditos con mucha agua y sombra.",
       start: (S) => {
-        road(S, 0, 5, 13, 5);
+        avenue(S, 14, 10, 5);
       },
       goals: [
         happyGoal("2 hipopótamos felices", { hipopotamo: 2 }, game),
@@ -1032,17 +1017,16 @@ export function createLevels(ALL, game) {
       eventGap: 35,
       news: "Llueve día por medio y viene la mitad de la gente: el zoo tiene que valer la pena igual.",
       start: (S) => {
-        pen(S, 1, 1, 1, 4, 4, sided("agua", "pasto", 0.5));
-        care(S, 1, 1, 4, 4, ["comida"]);
+        pen(S, 1, 3, 1, 4, 4, sided("agua", "pasto", 0.5));
+        care(S, 3, 1, 4, 4, ["comida"]);
         herd(S, "hipopotamo", 2, 1);
-        pen(S, 2, 6, 1, 4, 4, grass);
-        care(S, 6, 1, 4, 4, ["agua", "comida"]);
+        pen(S, 2, 9, 1, 4, 4, grass);
+        care(S, 9, 1, 4, 4, ["agua", "comida"]);
         herd(S, "ciervo", 2, 2);
-        pen(S, 3, 11, 1, 4, 4, sided("pasto", "tierra", 0.6));
-        care(S, 11, 1, 4, 4, ["agua", "comida"]);
+        pen(S, 3, 3, 6, 4, 4, sided("pasto", "tierra", 0.6));
+        care(S, 3, 6, 4, 4, ["agua", "comida"]);
         herd(S, "burro", 2, 3);
-        road(S, 0, 5, 15, 5);
-        road(S, 8, 6, 8, 10);
+        avenue(S, 16, 11, 1);
       },
       goals: [
         crowdGoal(42, game),
@@ -1074,8 +1058,7 @@ export function createLevels(ALL, game) {
       eventGap: 60,
       news: "Un oso pide 21 cuadraditos para él solo, con pasto, roca y agua para nadar.",
       start: (S) => {
-        road(S, 0, 5, 15, 5);
-        road(S, 8, 6, 8, 10);
+        avenue(S, 16, 11, 6);
       },
       goals: [
         happyGoal("Un oso feliz", { oso: 1 }, game),
@@ -1105,8 +1088,7 @@ export function createLevels(ALL, game) {
       eventGap: 45,
       news: "El tigre nada, caza y se escapa: corral con agua y ojos abiertos.",
       start: (S) => {
-        road(S, 0, 5, 13, 5);
-        road(S, 7, 6, 7, 9);
+        avenue(S, 14, 10, 5);
       },
       goals: [
         happyGoal("Un tigre feliz", { tigre: 1 }, game),
@@ -1162,11 +1144,10 @@ export function createLevels(ALL, game) {
       eventGap: 40,
       news: "Cuatro gigantes del agua con la plata justa, lluvias y fugas.",
       start: (S) => {
-        pen(S, 1, 1, 1, 4, 4, sided("agua", "pasto", 0.5));
-        care(S, 1, 1, 4, 4, ["comida"]);
+        pen(S, 1, 4, 1, 4, 4, sided("agua", "pasto", 0.5));
+        care(S, 4, 1, 4, 4, ["comida"]);
         herd(S, "hipopotamo", 2, 1);
-        road(S, 0, 5, 17, 5);
-        road(S, 9, 6, 9, 11);
+        avenue(S, 18, 12, 1);
       },
       goals: [
         happyGoal("2 hipopótamos, un oso, un tigre y 2 elefantes felices", { hipopotamo: 2, oso: 1, tigre: 1, elefante: 2 }, game),
@@ -1194,9 +1175,9 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "Inquietos: viven aparte y quieren jugar. Les alcanza con 2 cuadraditos.",
       start: (S) => {
-        road(S, 0, 4, 13, 4);
-        pen(S, 1, 1, 1, 3, 3, grass);
-        care(S, 1, 1, 3, 3, ["agua", "comida"]);
+        avenue(S, 14, 10, 1);
+        pen(S, 1, 3, 1, 3, 3, grass);
+        care(S, 3, 1, 3, 3, ["agua", "comida"]);
         herd(S, "oveja", 2, 1);
       },
       goals: [
@@ -1230,8 +1211,7 @@ export function createLevels(ALL, game) {
       eventGap: 60,
       news: "Grande, caro y de tierra: 14 cuadraditos con barro para revolcarse.",
       start: (S) => {
-        road(S, 0, 5, 13, 5);
-        road(S, 7, 6, 7, 9);
+        avenue(S, 14, 10, 5);
       },
       goals: [
         happyGoal("Un rinoceronte feliz", { rinoceronte: 1 }, game),
@@ -1262,17 +1242,16 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "La gente paga entrada y opina.",
       start: (S) => {
-        pen(S, 1, 1, 1, 4, 3, grass);
+        pen(S, 1, 2, 1, 4, 3, grass);
         pen(S, 2, 8, 1, 3, 3, grass);
-        pen(S, 3, 1, 5, 3, 3, sided("roca", "pasto", 0.4));
-        care(S, 1, 1, 4, 3, ["agua", "comida"]);
+        pen(S, 3, 3, 5, 3, 3, sided("roca", "pasto", 0.4));
+        care(S, 2, 1, 4, 3, ["agua", "comida"]);
         care(S, 8, 1, 3, 3, ["agua", "comida", "comida"]);
-        care(S, 1, 5, 3, 3, ["agua", "comida", "comida"]);
+        care(S, 3, 5, 3, 3, ["agua", "comida", "comida"]);
         herd(S, "caballo", 2, 1);
         herd(S, "oveja", 3, 2);
         herd(S, "cabra", 3, 3);
-        road(S, 0, 4, 13, 4);
-        road(S, 7, 5, 7, 9);
+        avenue(S, 14, 10, 1);
       },
       goals: [
         { asks: "people", t: "70% de la gente contenta", ok: () => game.satCache >= 70, prog: () => game.satCache + "%/70%" },
@@ -1302,14 +1281,13 @@ export function createLevels(ALL, game) {
       eventGap: 60,
       news: "Llega el ciervo real, la estrella del zoo: quiere 12 cuadraditos para él solo y un zoo a su altura.",
       start: (S) => {
-        pen(S, 1, 1, 1, 4, 3, grass);
-        care(S, 1, 1, 4, 3, ["agua", "comida"]);
+        pen(S, 1, 2, 1, 4, 3, grass);
+        care(S, 2, 1, 4, 3, ["agua", "comida"]);
         herd(S, "ciervo", 2, 1);
         pen(S, 2, 8, 1, 4, 3, sided("roca", "pasto", 0.4));
         care(S, 8, 1, 4, 3, ["agua", "comida"]);
         herd(S, "alpaca", 3, 2);
-        road(S, 0, 4, 13, 4);
-        road(S, 7, 5, 7, 9);
+        avenue(S, 14, 10, 1);
         S.gift = "real";
       },
       goals: [
@@ -1336,7 +1314,7 @@ export function createLevels(ALL, game) {
       H: 11,
       land: { mw: 24, mh: 17 },
       outerPath: "arena",
-      money: 8500,
+      money: 7300,
       wx: "sol",
       eventGap: 40,
       tix: true,
@@ -1344,7 +1322,7 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "Tímido, caro y muy famoso. Quiere 6 cuadraditos con árboles.",
       start: (S) => {
-        road(S, 8, 0, 8, 10);
+        avenue(S, 16, 11, 1);
       },
       goals: [
         comfyGoal("Panda con 10/10: pasto, 12 cuadraditos y 4 árboles", ["panda"], 1, game, 10),
@@ -1372,7 +1350,7 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "Llegaste al pantano. Los carpinchos viven en grupo y pasan medio día en el agua.",
       start: (S) => {
-        road(S, 0, 5, 13, 5);
+        avenue(S, 14, 10, 5);
       },
       goals: [
         happyGoal("4 carpinchos felices", { carpincho: 4 }, game),
@@ -1398,9 +1376,9 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "El ciervo de los pantanos vive con las patas en el agua y comparte el estero con los carpinchos.",
       start: (S) => {
-        road(S, 0, 5, 13, 5);
-        pen(S, 1, 1, 1, 4, 4, sided("agua", "pasto", 0.4));
-        care(S, 1, 1, 4, 4, ["comida"]);
+        avenue(S, 14, 10, 1);
+        pen(S, 1, 2, 1, 4, 4, sided("agua", "pasto", 0.4));
+        care(S, 2, 1, 4, 4, ["comida"]);
         herd(S, "carpincho", 3, 1);
       },
       goals: [
@@ -1426,8 +1404,7 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "Tímido y nadador: el tapir quiere laguna, barro y árboles para esconderse.",
       start: (S) => {
-        road(S, 0, 5, 13, 5);
-        road(S, 7, 6, 7, 9);
+        avenue(S, 14, 10, 5);
       },
       goals: [
         comfyGoal("Tapir con 10/10: 17 cuadraditos, agua, tierra y 2 árboles", ["tapir"], 1, game, 10),
@@ -1453,9 +1430,9 @@ export function createLevels(ALL, game) {
       limits: { agua: 2, laguna: 1 },
       news: "El estero inunda todo. Las cabras quieren piso seco y roca, los carpinchos, agua.",
       start: (S) => {
-        road(S, 0, 5, 13, 5);
-        pen(S, 1, 1, 1, 4, 4, sided("agua", "pasto", 0.5));
-        care(S, 1, 1, 4, 4, ["comida"]);
+        avenue(S, 14, 10, 1);
+        pen(S, 1, 2, 1, 4, 4, sided("agua", "pasto", 0.5));
+        care(S, 2, 1, 4, 4, ["comida"]);
         herd(S, "carpincho", 4, 1);
       },
       goals: [
@@ -1486,7 +1463,7 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "Jefe del pantano: un estero entero, con todos sus animales felices al mismo tiempo.",
       start: (S) => {
-        road(S, 8, 0, 8, 10);
+        avenue(S, 16, 11, 1);
       },
       goals: [
         happyGoal("4 carpinchos, 3 ciervos, un tapir y 2 hipopótamos felices", { carpincho: 4, ciervopantano: 3, tapir: 1, hipopotamo: 2 }, game),
@@ -1511,7 +1488,7 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "Llegaste al polo. Los renos viven en manada: pasto y roca.",
       start: (S) => {
-        road(S, 0, 5, 13, 5);
+        avenue(S, 14, 10, 5);
       },
       goals: [
         happyGoal("4 renos felices", { reno: 4 }, game),
@@ -1536,9 +1513,9 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "Los lobos cazan renos. Si los ven de cerca, los renos se asustan.",
       start: (S) => {
-        road(S, 0, 5, 15, 5);
-        pen(S, 1, 1, 1, 5, 4, sided("pasto", "roca", 0.6));
-        care(S, 1, 1, 5, 4, ["agua", "comida", "comida"]);
+        avenue(S, 16, 11, 1);
+        pen(S, 1, 2, 1, 5, 4, sided("pasto", "roca", 0.6));
+        care(S, 2, 1, 5, 4, ["agua", "comida", "comida"]);
         herd(S, "reno", 4, 1);
       },
       goals: [
@@ -1564,8 +1541,7 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "El oso polar necesita mucho lugar, agua fría para nadar y rocas.",
       start: (S) => {
-        road(S, 0, 5, 15, 5);
-        road(S, 8, 6, 8, 10);
+        avenue(S, 16, 11, 6);
       },
       goals: [
         comfyGoal("Oso polar con 10/10: 42 cuadraditos, agua y roca", ["osopolar"], 1, game, 10),
@@ -1590,12 +1566,12 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "Llegó una ola de calor al polo. Los renos y el oso polar la sufren mucho.",
       start: (S) => {
-        road(S, 0, 5, 15, 5);
-        pen(S, 1, 1, 1, 5, 4, sided("pasto", "roca", 0.6));
-        care(S, 1, 1, 5, 4, ["agua", "comida", "comida"]);
+        avenue(S, 16, 11, 1);
+        pen(S, 1, 2, 1, 5, 4, sided("pasto", "roca", 0.6));
+        care(S, 2, 1, 5, 4, ["agua", "comida", "comida"]);
         herd(S, "reno", 4, 1);
-        pen(S, 2, 9, 0, 6, 5, sided("agua", "roca", 0.4));
-        care(S, 9, 0, 6, 5, ["comida"]);
+        pen(S, 2, 9, 1, 6, 5, sided("agua", "roca", 0.4));
+        care(S, 9, 1, 6, 5, ["comida"]);
         herd(S, "osopolar", 1, 2);
       },
       goals: [
@@ -1625,7 +1601,7 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "Jefe del polo: un zoo del frío entero, con cazadores y presas.",
       start: (S) => {
-        road(S, 8, 0, 8, 10);
+        avenue(S, 16, 11, 1);
       },
       goals: [
         happyGoal("Un oso polar, 4 renos, 2 lobos y 3 bisontes felices", { osopolar: 1, reno: 4, lobo: 2, bisonte: 3 }, game),
@@ -1650,7 +1626,7 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "Llegaste a la selva. El jaguar nada, acecha entre los árboles y vive solo.",
       start: (S) => {
-        road(S, 0, 5, 13, 5);
+        avenue(S, 14, 10, 5);
       },
       goals: [
         happyGoal("Un jaguar feliz", { jaguar: 1 }, game),
@@ -1675,7 +1651,7 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "Los gorilas viven en familia, aparte, con árboles y algo para jugar.",
       start: (S) => {
-        road(S, 0, 5, 13, 5);
+        avenue(S, 14, 10, 5);
       },
       goals: [
         happyGoal("3 gorilas felices", { gorila: 3 }, game),
@@ -1700,9 +1676,9 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "En la selva todo se escapa: los babuinos trepan y el jaguar salta.",
       start: (S) => {
-        road(S, 0, 5, 15, 5);
-        pen(S, 1, 1, 1, 4, 4, sided("pasto", "agua", 0.7));
-        care(S, 1, 1, 4, 4, ["comida", "sombra"]);
+        avenue(S, 16, 11, 1);
+        pen(S, 1, 3, 1, 4, 4, sided("pasto", "agua", 0.7));
+        care(S, 3, 1, 4, 4, ["comida", "sombra"]);
         herd(S, "jaguar", 1, 1);
       },
       goals: [
@@ -1727,7 +1703,7 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "Calor fuerte: el tigre y el tapir pasan el día en el agua y a la sombra.",
       start: (S) => {
-        road(S, 0, 5, 15, 5);
+        avenue(S, 16, 11, 6);
       },
       goals: [
         happyGoal("Un tigre y un tapir felices", { tigre: 1, tapir: 1 }, game),
@@ -1757,7 +1733,7 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "Jefe de la selva: calor, escapes y cinco especies que no conviven entre sí.",
       start: (S) => {
-        road(S, 8, 0, 8, 10);
+        avenue(S, 16, 11, 1);
       },
       goals: [
         happyGoal("Un jaguar, un tigre, 3 gorilas, un tapir y 4 babuinos felices", { jaguar: 1, tigre: 1, gorila: 3, tapir: 1, mono: 4 }, game),
@@ -1784,8 +1760,7 @@ export function createLevels(ALL, game) {
       cast: ["carpincho", "reno", "jaguar"],
       news: "El gran zoo: un animal de cada mundo que recorriste.",
       start: (S) => {
-        road(S, 0, 5, 15, 5);
-        road(S, 8, 6, 8, 10);
+        avenue(S, 16, 11, 6);
       },
       goals: [
         speciesGoal(6, game),
@@ -1809,17 +1784,16 @@ export function createLevels(ALL, game) {
       cast: ["reno", "carpincho", "cebra"],
       news: "Un gran zoo puede cobrar más, si la gente sale contenta.",
       start: (S) => {
-        pen(S, 1, 1, 1, 4, 4, sided("agua", "pasto", 0.4));
-        care(S, 1, 1, 4, 4, ["comida", "comida"]);
+        pen(S, 1, 3, 1, 4, 4, sided("agua", "pasto", 0.4));
+        care(S, 3, 1, 4, 4, ["comida", "comida"]);
         herd(S, "carpincho", 4, 1);
-        pen(S, 2, 6, 1, 4, 4, sided("pasto", "roca", 0.6));
-        care(S, 6, 1, 4, 4, ["agua", "agua", "comida", "comida"]);
+        pen(S, 2, 9, 1, 4, 4, sided("pasto", "roca", 0.6));
+        care(S, 9, 1, 4, 4, ["agua", "agua", "comida", "comida"]);
         herd(S, "reno", 4, 2);
-        pen(S, 3, 11, 1, 4, 4, grass);
-        care(S, 11, 1, 4, 4, ["agua", "comida"]);
+        pen(S, 3, 3, 6, 4, 4, grass);
+        care(S, 3, 6, 4, 4, ["agua", "comida"]);
         herd(S, "cebra", 3, 3);
-        road(S, 0, 5, 15, 5);
-        road(S, 8, 6, 8, 10);
+        avenue(S, 16, 11, 1);
       },
       goals: [
         { asks: "people", t: "Entrada a $30 o más con 70% contentos", ok: () => game.priceOf() >= 30 && game.satCache >= 70 },
@@ -1843,14 +1817,13 @@ export function createLevels(ALL, game) {
       cast: ["cebra", "carpincho", "reno"],
       news: "Viene muchísima gente: los servicios tienen que dar abasto.",
       start: (S) => {
-        pen(S, 1, 1, 1, 4, 4, sided("agua", "pasto", 0.4));
-        care(S, 1, 1, 4, 4, ["comida", "comida"]);
+        pen(S, 1, 3, 1, 4, 4, sided("agua", "pasto", 0.4));
+        care(S, 3, 1, 4, 4, ["comida", "comida"]);
         herd(S, "carpincho", 4, 1);
-        pen(S, 2, 6, 1, 4, 4, grass);
-        care(S, 6, 1, 4, 4, ["agua", "comida"]);
+        pen(S, 2, 9, 1, 4, 4, grass);
+        care(S, 9, 1, 4, 4, ["agua", "comida"]);
         herd(S, "cebra", 3, 2);
-        road(S, 0, 5, 15, 5);
-        road(S, 8, 6, 8, 10);
+        avenue(S, 16, 11, 1);
       },
       goals: [
         { asks: "people", t: "75% de la gente contenta", ok: () => game.satCache >= 75, prog: () => game.satCache + "%/75%" },
@@ -1865,6 +1838,7 @@ export function createLevels(ALL, game) {
       W: 16,
       H: 11,
       land: { mw: 22, mh: 15 },
+      outerPath: "arena",
       money: 9500,
       wx: "sol",
       tix: true,
@@ -1875,7 +1849,7 @@ export function createLevels(ALL, game) {
       cast: ["jirafa", "elefante", "panda"],
       news: "Se inaugura el gran zoo: tiene que ser lindo y estar lleno.",
       start: (S) => {
-        road(S, 8, 0, 8, 10);
+        avenue(S, 16, 11, 1);
       },
       goals: [
         { t: "20 animales felices", ok: () => game.happyAll() >= 20, prog: () => Math.min(20, game.happyAll()) + "/20" },
@@ -1894,7 +1868,7 @@ export function createLevels(ALL, game) {
       H: 11,
       land: { mw: 26, mh: 19 },
       outerPath: "arena",
-      money: 16000,
+      money: 13000,
       wx: "sol",
       eventGap: 35,
       tix: true,
@@ -1903,7 +1877,7 @@ export function createLevels(ALL, game) {
       cast: ["elefante", "panda", "jaguar"],
       news: "Jefe final: el zoo más grande de todos. Todo lo que aprendiste, al mismo tiempo.",
       start: (S) => {
-        road(S, 8, 0, 8, 10);
+        avenue(S, 16, 11, 1);
       },
       goals: [
         speciesGoal(10, game),
@@ -1928,7 +1902,7 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "Llegaste a las islas. Las tortugas gigantes viven más de cien años: pasto, arena y calma.",
       start: (S) => {
-        road(S, 0, 5, 15, 5);
+        avenue(S, 16, 11, 6);
       },
       goals: [
         happyGoal("3 tortugas gigantes felices", { tortuga: 3 }, game),
@@ -1953,7 +1927,7 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "Los flamencos viven en bandada en la laguna. El avestruz necesita mucho lugar para correr.",
       start: (S) => {
-        road(S, 0, 5, 15, 5);
+        avenue(S, 16, 11, 6);
       },
       goals: [
         happyGoal("6 flamencos y 2 avestruces felices", { flamenco: 6, avestruz: 2 }, game),
@@ -1978,7 +1952,7 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "Hace calor en las islas: los pingüinos quieren pileta, rocas y sombra.",
       start: (S) => {
-        road(S, 0, 5, 15, 5);
+        avenue(S, 16, 11, 6);
       },
       goals: [
         happyGoal("4 pingüinos felices", { pinguino: 4 }, game),
@@ -2003,9 +1977,9 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "Dos cazadores de sangre fría: el cocodrilo vive en el agua y el dragón de Komodo, solo.",
       start: (S) => {
-        road(S, 0, 5, 15, 5);
-        pen(S, 1, 1, 1, 4, 4, sided("pasto", "arena", 0.6));
-        care(S, 1, 1, 4, 4, ["agua", "comida"]);
+        avenue(S, 16, 11, 1);
+        pen(S, 1, 3, 1, 4, 4, sided("pasto", "arena", 0.6));
+        care(S, 3, 1, 4, 4, ["agua", "comida"]);
         herd(S, "tortuga", 2, 1);
       },
       goals: [
@@ -2037,7 +2011,7 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "Jefe de las islas: seis especies, calor y escapes. Cada una en su corral.",
       start: (S) => {
-        road(S, 8, 0, 8, 10);
+        avenue(S, 16, 11, 1);
       },
       goals: [
         happyGoal("3 tortugas, 6 flamencos, 2 avestruces, 4 pingüinos, un cocodrilo y un Komodo felices", { tortuga: 3, flamenco: 6, avestruz: 2, pinguino: 4, cocodrilo: 1, komodo: 1 }, game),
@@ -2063,7 +2037,7 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "El zoo abre de noche. La gente sólo camina tranquila donde hay luz: cada farol ilumina un pedazo de camino.",
       start: (S) => {
-        road(S, 0, 5, 15, 5);
+        avenue(S, 16, 11, 6);
       },
       goals: [
         happyGoal("3 mapaches felices", { mapache: 3 }, game),
@@ -2090,7 +2064,7 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "El panda rojo es tímido y trepador: árboles, un arbusto para esconderse y algo para jugar.",
       start: (S) => {
-        road(S, 0, 5, 15, 5);
+        avenue(S, 16, 11, 6);
       },
       goals: [
         happyGoal("2 pandas rojos felices", { pandarojo: 2 }, game),
@@ -2116,7 +2090,7 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "Los koalas duermen casi todo el día y comen hojas de noche. Van en grupo y con árboles.",
       start: (S) => {
-        road(S, 0, 5, 15, 5);
+        avenue(S, 16, 11, 6);
       },
       goals: [
         happyGoal("3 koalas y 3 mapaches felices", { koala: 3, mapache: 3 }, game),
@@ -2143,8 +2117,7 @@ export function createLevels(ALL, game) {
       edit: true,
       news: "Noche especial: la gente viene por las luces y se queda si está cómoda. Escuchá lo que dicen.",
       start: (S) => {
-        road(S, 8, 0, 8, 10);
-        road(S, 0, 5, 7, 5);
+        avenue(S, 16, 11, 1);
       },
       goals: [
         happyGoal("5 lémures felices", { lemur: 5 }, game),
@@ -2177,7 +2150,7 @@ export function createLevels(ALL, game) {
       cast: ["pandarojo", "koala", "lobo"],
       news: "Jefe de la noche: seis especies que se despiertan con la luna, cada una en su corral, y todo el zoo con luz.",
       start: (S) => {
-        road(S, 8, 0, 8, 10);
+        avenue(S, 16, 11, 1);
       },
       goals: [
         happyGoal("3 mapaches, 2 pandas rojos, 3 koalas, 5 lémures, 2 zorros y 3 lobos felices", { mapache: 3, pandarojo: 2, koala: 3, lemur: 5, zorro: 2, lobo: 3 }, game),

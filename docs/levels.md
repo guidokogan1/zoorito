@@ -178,7 +178,14 @@ Guido: "que el objetivo no sea esperar x tiempo, es aburrido eso, tiene que ser 
 
 `tools/levels-ease.test.mjs` falla si una meta se cumple sólo porque pasó el tiempo o entró plata.
 
-Un robot juega los 60 niveles en el navegador, con los eventos prendidos, hasta sacar las tres estrellas (`tools/robot/`). Da de comer, limpia y cura solo: prueba que el nivel se puede ganar, no que sea fácil.
+Dos robots juegan en el navegador hasta sacar las tres estrellas (`tools/robot/`):
+
+- `play.cjs` arma todo de una y atiende solo. Prueba que cada nivel se puede ganar. Termina antes del primer evento, así que no prueba los eventos.
+- `person.cjs` hace una cosa por vez, tarda, se equivoca, contrata recién cuando ve el problema y vive los eventos y las fugas. Mide cuánto dura un nivel y cuánta plata sobra. `SKILL=novato` va más lento.
+
+## El camino de entrada (25/12)
+
+Los niveles que arrancan con camino tienen uno solo: dos baldosas de ancho, centrado en el arco y del mismo material que la vereda de afuera. Lo pone `avenue()` en `look-test/content/levels.js`. Los corrales iniciales van pegados a ese camino.
 
 ## Auditoría jugada (22/12)
 
