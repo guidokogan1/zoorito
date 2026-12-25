@@ -4,6 +4,7 @@ const builds = require("./builds.js");
 const levels = process.argv[2].split(",").map(Number);
 const rounds = Number(process.argv[3] || 3);
 const maxGame = Number(process.argv[4] || 2400);
+const realLimit = Number(process.env.LIMIT || 600) * 1000;
 const host = process.env.HOST || "http://127.0.0.1:5420";
 const SKILL = {
   normal: { slow: 1, slip: 0.12, notice: 8, catches: 0.75, spare: 1.3 },
@@ -121,7 +122,7 @@ const person = async ({ spec, skill, pace }) => {
     return total;
   }, {});
   const replan = () => {
-    if (S().got[0]) return;
+    if (S().got.every(Boolean)) return;
     for (const [sp, n] of Object.entries(promised)) {
       const have = S().anims.filter((a) => a.sp === sp).length;
       if (have >= n) continue;
@@ -375,7 +376,7 @@ const person = async ({ spec, skill, pace }) => {
         do {
           await page.waitForTimeout(1000);
           state = await page.evaluate(() => ({ gt: window.__zoo.S().gt || 0, got: window.__zoo.S().got, failed: window.__zoo.S().failed || null }));
-        } while (!state.got.every(Boolean) && !state.failed && state.gt < maxGame && Date.now() - started < 280000);
+        } while (!state.got.every(Boolean) && !state.failed && state.gt < maxGame && Date.now() - started < realLimit);
         const end = await page.evaluate(() => {
           const { seenEv, canUndo, ...life } = window.__life;
           const S = window.__zoo.S();
