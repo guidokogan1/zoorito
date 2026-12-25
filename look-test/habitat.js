@@ -582,8 +582,8 @@ export function garden(hx, hz) {
       const edge = horizontal ? hz : hx,
         length = horizontal ? hx : hz;
       for (let i = -length; i <= length; i += 0.55) {
-        if (horizontal && side > 0 && Math.abs(i) < 4.65) continue;
-        const dist = side * (edge + 5.24 + random() * 0.72);
+        if (horizontal && side > 0 && Math.abs(i) < 10.8) continue;
+        const dist = side * (edge + 1.6 + random() * 0.72);
         const x = horizontal ? i : dist,
           z = horizontal ? dist : i;
         const size = 0.29 + random() * 0.48;

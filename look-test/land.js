@@ -28,14 +28,10 @@ export function plotCells(w, h, cells) {
   return out;
 }
 
-export function outerCells(w, h, cells) {
-  const out = new Map();
-  for (const [c, r] of plotCells(w, h, cells))
-    for (let dc = -1; dc <= 1; dc++) for (let dr = -1; dr <= 1; dr++) {
-      const x = c + dc, y = r + dr;
-      if (!owned(w, h, cells, x, y)) out.set(key(x, y), [x, y]);
-    }
-  return [...out.values()];
+export function thresholdCells(w, h) {
+  const out = [];
+  for (let c = Math.ceil((w - 1) / 2 - 1); c <= (w - 1) / 2 + 1; c++) out.push([c, h]);
+  return out;
 }
 
 export function entranceCells(w, h) {

@@ -32,32 +32,44 @@ export function reaches(start, isWalk, isAnchor, limit = 20000) {
   return false;
 }
 
+const PAVE = 400;
+const BEND = 1;
+
 function route(start, walk, isAnchor, canPave, limit) {
-  const first = key(...start);
-  const cost = new Map([[first, walk(...start) ? 0 : 1]]);
+  const first = key(...start) + ",-1";
+  const cost = new Map([[first, walk(...start) ? 0 : PAVE]]);
   const prev = new Map();
-  let now = [first];
-  let next = [];
-  while (now.length || next.length) {
-    if (!now.length) {
-      now = next;
-      next = [];
+  const buckets = new Map([[cost.get(first), [first]]]);
+  let pending = 1;
+  for (let at = 0; pending; at++) {
+    const bucket = buckets.get(at);
+    if (!bucket) continue;
+    for (let i = 0; i < bucket.length; i++) {
+      pending--;
+      const state = bucket[i];
+      if (cost.get(state) !== at) continue;
+      const [c, r, heading] = parse(state);
+      if (walk(c, r) && isAnchor(c, r)) {
+        const cells = [];
+        for (let k = state; k; k = prev.get(k)) cells.push(parse(k).slice(0, 2));
+        return cells;
+      }
+      for (let turn = 0; turn < STEPS.length; turn++) {
+        const [nc, nr] = [c + STEPS[turn][0], r + STEPS[turn][1]];
+        const paved = walk(nc, nr);
+        if (!paved && !canPave(nc, nr)) continue;
+        const total = at + (paved ? 0 : PAVE + (heading >= 0 && heading !== turn ? BEND : 0));
+        const next = key(nc, nr) + "," + turn;
+        if (cost.has(next) && cost.get(next) <= total) continue;
+        if (cost.size > limit * STEPS.length) return null;
+        cost.set(next, total);
+        prev.set(next, state);
+        if (!buckets.has(total)) buckets.set(total, []);
+        buckets.get(total).push(next);
+        pending++;
+      }
     }
-    const k = now.pop();
-    const [c, r] = parse(k);
-    if (walk(c, r) && isAnchor(c, r)) return { goal: k, prev };
-    const base = cost.get(k);
-    for (const [dc, dr] of STEPS) {
-      const nc = c + dc, nr = r + dr, nk = key(nc, nr);
-      const step = walk(nc, nr) ? 0 : canPave(nc, nr) ? 1 : -1;
-      if (step < 0) continue;
-      const total = base + step;
-      if (cost.has(nk) && cost.get(nk) <= total) continue;
-      if (cost.size > limit) return null;
-      cost.set(nk, total);
-      prev.set(nk, k);
-      (step ? next : now).push(nk);
-    }
+    buckets.delete(at);
   }
   return null;
 }
@@ -68,7 +80,7 @@ export function reconnect({ seeds, isWalk, isAnchor, canPave, limit = 20000 }) {
   for (const seed of seeds) {
     const found = route(seed, walk, isAnchor, canPave, limit);
     if (!found) return { ok: false, add: [] };
-    for (let k = found.goal; k; k = found.prev.get(k)) if (!walk(...parse(k))) added.add(k);
+    for (const cell of found) if (!walk(...cell)) added.add(key(...cell));
   }
   return { ok: true, add: [...added].map(parse) };
 }

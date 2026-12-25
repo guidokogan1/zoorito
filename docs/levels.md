@@ -173,6 +173,8 @@ Guido: "que el objetivo no sea esperar x tiempo, es aburrido eso, tiene que ser 
 
 - **Cómodos:** el corral de esa especie en 8/10. El texto nombra el piso, las plantas y los cuadraditos, y sale solo de los datos del animal.
 - **Foto de cerca:** entrar a la cámara, acercarse a un animal feliz y sacarla. La cámara late cuando falta esa estrella.
+- **Mantener los corrales** (`upkeep`, sólo en los jefes desde el 30): cada cuadradito de corral cuesta por segundo, de 0,05 a 0,20 según el jefe. El cartel del jefe lo avisa y el costo aparece en el detalle de la plata.
+- **Qué cuenta como camino:** sólo el que sale de la entrada. Uno que termina en otro borde del terreno no trae gente.
 - **Visitantes a la vez:** crece con animales felices, belleza, luz de noche y precio de entrada.
 - **N animales con 7/10 o más:** la de los jefes.
 - **Gente:** servicios, caminos y opiniones.

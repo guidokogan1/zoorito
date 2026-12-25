@@ -1,3 +1,4 @@
+import { thresholdCells } from "../look-test/land.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -167,8 +168,9 @@ test("si el nivel arranca con caminos, llegan a cada corral que arranca con anim
     const state = initial(level);
     const paths = Object.keys(state.paths);
     if (!paths.length) continue;
-    const edge = (c, r) => c === 0 || r === 0 || c === level.W - 1 || r === level.H - 1;
-    const seen = new Set(paths.filter((k) => edge(...k.split(",").map(Number))));
+    const front = new Set(thresholdCells(level.W, level.H).map(([c, r]) => c + "," + (r - 1)));
+    const atFront = (c, r) => front.has(c + "," + r);
+    const seen = new Set(paths.filter((k) => atFront(...k.split(",").map(Number))));
     const queue = [...seen];
     while (queue.length) {
       const [c, r] = queue.pop().split(",").map(Number);

@@ -42,7 +42,7 @@ const built=await p.evaluate(async({spec})=>{
   put('d','arbol',sp.trees||0);if(sps.some(([k])=>SP[k].browse)&&!sp.trees)put('d','arbol',1);
   if(sp.comfy&&!sp.trees&&sps.some(([k])=>SP[k].shy))put('d','arbusto',1);
  }
- for(let i=0;i<(spec.paths||0)&&!z.reachEnc();i++){}
+ if(S().lv===3&&!z.reachEnc()){const e=S().encs[0];const r=e.r0+e.h;for(let q=r;q<L.H;q++)z.play.path(e.c0+1,q,e.c0+1,q);}
  const N=L.night?await import('/night-rules.js'):null;const placeLamp=()=>{const P=Object.keys(S().paths).map(k=>k.split(',').map(Number));const dark=P.filter(([c,r])=>!N.isLit(c,r,N.lampsOf(S().deco)));if(!dark.length)return true;const spots=[];for(let c=-1;c<=L.W;c++)for(let r=-1;r<=L.H;r++)if(free(c,r))spots.push([dark.filter(([a,b])=>Math.hypot(a-c,b-r)<=N.LAMP_REACH).length,c,r]);spots.sort((a,b)=>b[0]-a[0]);return spots.slice(0,60).some(([v,c,r])=>v&&P.length&&z.play.deco(c,r,'farol'));};
  const placeOut=(t,n)=>{for(let k=0;k<n;k++){let ok=false;if(t==='farol'&&N){if(!placeLamp())log.push('sin farol');continue;}for(let c=-1;c<=L.W&&!ok;c++)for(let r=-1;r<=L.H&&!ok;r++)if(free(c,r)&&!S().encs.some(e=>c>=e.c0&&c<e.c0+e.w&&r>=e.r0&&r<e.r0+e.h))ok=P.deco(c,r,t);if(!ok)log.push('no puso afuera '+t+' $'+Math.round(S().money));}};
  for(const [t,n] of Object.entries(spec.deco||{}))placeOut(t,n);
@@ -50,7 +50,6 @@ const built=await p.evaluate(async({spec})=>{
  return {log,spent:Math.round(S().spent),money:Math.round(S().money),groups:z.groups().filter(g=>g.mood!=='feliz').map(g=>g.k+':'+g.P.join('/')),goals:L.goals.map(g=>[g.t.slice(0,40),!!g.budget])};
 },{spec:(process.env.ALT&&eval('('+process.env.ALT+')'))||builds[key]||{}});
 await p.evaluate(()=>{const z=__zoo,L=z.level();z.play.speed(24);window.__t=setInterval(()=>{const S=z.S();S.objs.forEach(o=>{if(o.f!=null&&o.f<.5)o.f=1;});if(S.dung?.length)S.dung=[];S.anims.forEach(a=>{if(a.sick)a.sick=0;});
- if(S.lv===3&&!z.reachEnc()){const e=S.encs[0];const r=e.r0+e.h;for(let q=r;q<L.H;q++)z.play.path(e.c0,q,e.c0,q);}
  if(/Entrada a/.test(L.goals.map(g=>g.t).join())){const m=+/Entrada a \$(\d+)/.exec(L.goals.map(g=>g.t).join())[1];z.play.price(S.got[L.goals.findIndex(g=>/Entrada a/.test(g.t))]?null:m);}
  const cap=L.goals.find(g=>g.budget);const room=Math.min(S.money-150,cap?(S.got[L.goals.indexOf(cap)]&&S.won?1e9:cap.budget-S.spent):1e9);
  const snap=L.goals.find((g,j)=>g.snap&&!S.got[j])?.snap;if(snap&&z.groups().some(g=>g.k===snap&&g.mood==='feliz')){const hit=q=>document.querySelector(q)?.click();hit('#fotoB');hit('#pNear');hit('#pShot');hit('.zu-dialog-actions button:not(#zDl)');hit('#pOut');}

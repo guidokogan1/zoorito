@@ -140,6 +140,7 @@ export function createLevels(ALL, game) {
       edit: false,
       news: "Dos caballos necesitan 5 cuadraditos con pasto, agua y comida.",
       start: (S) => {
+        avenue(S, 10, 8, 5);
         pen(S, 1, 3, 2, 3, 3);
       },
       goals: [
@@ -192,6 +193,7 @@ export function createLevels(ALL, game) {
       edit: false,
       news: "Cada animal quiere su piso: las alpacas, roca y pasto.",
       start: (S) => {
+        avenue(S, 10, 8, 5);
         pen(S, 1, 3, 2, 3, 3, grass);
       },
       goals: [
@@ -225,6 +227,7 @@ export function createLevels(ALL, game) {
       events: [],
       news: "Cuatro ovejas necesitan 7 cuadraditos y el corral tiene 4: hay que agrandarlo.",
       start: (S) => {
+        avenue(S, 12, 9, 5);
         pen(S, 1, 5, 3, 2, 2, grass);
         herd(S, "oveja", 4, 1);
       },
@@ -1325,6 +1328,7 @@ export function createLevels(ALL, game) {
       key: "elpanda",
       name: "El panda",
       boss: true,
+      upkeep: 0.16,
       starGate: 10,
       hard: true,
       W: 16,
@@ -1337,7 +1341,7 @@ export function createLevels(ALL, game) {
       tix: true,
       tools: ALL.filter((k) => k !== "a:real" && mainland(k)),
       edit: true,
-      news: "Tímido, caro y muy famoso. Quiere 6 cuadraditos con árboles.",
+      news: "Tímido, caro y muy famoso. Quiere 6 cuadraditos con árboles. Cuanto más grandes los corrales, más cuesta mantenerlos.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -1466,6 +1470,7 @@ export function createLevels(ALL, game) {
       key: "elgranestero",
       name: "El gran estero",
       boss: true,
+      upkeep: 0.05,
       starGate: 10,
       hard: true,
       W: 16,
@@ -1478,7 +1483,7 @@ export function createLevels(ALL, game) {
       eventGap: 45,
       tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "p:roca", "o:agua", "o:comida", "o:juguete", "a:carpincho", "a:ciervopantano", "a:tapir", "a:hipopotamo", "d:arbol", "d:arbusto", "d:pino", "d:flores", "d:banco", "d:farol", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
-      news: "Jefe del pantano: un estero entero, con todos sus animales felices al mismo tiempo.",
+      news: "Jefe del pantano: un estero entero, con todos sus animales felices al mismo tiempo. Cuanto más grandes los corrales, más cuesta mantenerlos.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -1604,6 +1609,7 @@ export function createLevels(ALL, game) {
       key: "laexpedicion",
       name: "La expedición",
       boss: true,
+      upkeep: 0.05,
       starGate: 10,
       hard: true,
       W: 16,
@@ -1616,7 +1622,7 @@ export function createLevels(ALL, game) {
       eventGap: 40,
       tools: ["recinto", "camino", "p:agua", "p:roca", "p:pasto", "p:tierra", "o:agua", "o:comida", "o:sombra", "a:reno", "a:osopolar", "a:lobo", "a:bisonte", "d:pino", "d:arbol", "d:piedra", "d:banco", "d:farol", "d:fuente", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
-      news: "Jefe del polo: un zoo del frío entero, con cazadores y presas.",
+      news: "Jefe del polo: un zoo del frío entero, con cazadores y presas. Cuanto más grandes los corrales, más cuesta mantenerlos.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -1736,6 +1742,7 @@ export function createLevels(ALL, game) {
       key: "corazondelaselva",
       name: "Corazón de la selva",
       boss: true,
+      upkeep: 0.09,
       starGate: 10,
       hard: true,
       W: 16,
@@ -1748,7 +1755,7 @@ export function createLevels(ALL, game) {
       eventGap: 40,
       tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "p:roca", "p:arena", "o:agua", "o:comida", "o:sombra", "o:juguete", "a:jaguar", "a:tigre", "a:gorila", "a:tapir", "a:mono", "d:arbol", "d:arbusto", "d:flores", "d:fuente", "d:banco", "d:farol", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
-      news: "Jefe de la selva: calor, escapes y cinco especies que no conviven entre sí.",
+      news: "Jefe de la selva: calor, escapes y cinco especies que no conviven entre sí. Cuanto más grandes los corrales, más cuesta mantenerlos.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -1879,6 +1886,7 @@ export function createLevels(ALL, game) {
       key: "elzoomasgrande",
       name: "El zoo más grande",
       boss: true,
+      upkeep: 0.2,
       starGate: 10,
       hard: true,
       W: 16,
@@ -1892,7 +1900,7 @@ export function createLevels(ALL, game) {
       tools: ALL.filter((k) => k !== "a:real" && mainland(k)),
       edit: true,
       cast: ["elefante", "panda", "jaguar"],
-      news: "Jefe final: el zoo más grande de todos. Todo lo que aprendiste, al mismo tiempo.",
+      news: "Jefe final: el zoo más grande de todos. Todo lo que aprendiste, al mismo tiempo. Cuanto más grandes los corrales, más cuesta mantenerlos.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -2013,6 +2021,7 @@ export function createLevels(ALL, game) {
       key: "elfaro",
       name: "El faro",
       boss: true,
+      upkeep: 0.16,
       starGate: 10,
       hard: true,
       W: 16,
@@ -2026,7 +2035,7 @@ export function createLevels(ALL, game) {
       eventGap: 40,
       tools: ["recinto", "camino", "p:pasto", "p:agua", "p:arena", "p:roca", "p:tierra", "o:agua", "o:comida", "o:sombra", "a:tortuga", "a:flamenco", "a:avestruz", "a:pinguino", "a:cocodrilo", "a:komodo", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "d:farol", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
-      news: "Jefe de las islas: seis especies, calor y escapes. Cada una en su corral.",
+      news: "Jefe de las islas: seis especies, calor y escapes. Cada una en su corral. Cuanto más grandes los corrales, más cuesta mantenerlos.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -2151,6 +2160,7 @@ export function createLevels(ALL, game) {
       name: "La gran noche",
       night: true,
       boss: true,
+      upkeep: 0.2,
       starGate: 10,
       hard: true,
       W: 16,
@@ -2165,7 +2175,7 @@ export function createLevels(ALL, game) {
       tools: ["recinto", "camino", "c:piedra", "c:ladrillo", "p:pasto", "p:agua", "p:tierra", "p:roca", "o:agua", "o:comida", "o:juguete", "a:mapache", "a:pandarojo", "a:koala", "a:lemur", "a:zorro", "a:lobo", "d:farol", "d:faroColor", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
       cast: ["pandarojo", "koala", "lobo"],
-      news: "Jefe de la noche: seis especies que se despiertan con la luna, cada una en su corral, y todo el zoo con luz.",
+      news: "Jefe de la noche: seis especies que se despiertan con la luna, cada una en su corral, y todo el zoo con luz. Cuanto más grandes los corrales, más cuesta mantenerlos.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },

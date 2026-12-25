@@ -2,7 +2,7 @@ module.exports = {
   primercorral: { pens: [{ use: 1, animals: { caballo: 2 }, paint: { pasto: 0.6 } }] },
   alpacasdemontana: { pens: [{ use: 1, animals: { alpaca: 3 }, paint: { roca: 0.3 } }] },
   necesitanlugar: { pens: [{ use: 1, animals: {}, grow: 12, comfy: true }] },
-  abrirlaspuertas: { paths: 4, deco: { puesto: 1, flores: 3, banco: 1 } },
+  abrirlaspuertas: { paths: 5, deco: { puesto: 1, flores: 3, banco: 1 } },
   tupropiocorral: { pens: [{ animals: { cerdo: 3 }, paint: { tierra: 0.4 } }] },
   burrosyciervos: { pens: [{ animals: { burro: 2 } }, { animals: { ciervo: 2 }, comfy: true }] },
   ellobo: { pens: [{ animals: { lobo: 2 }, comfy: true }] },

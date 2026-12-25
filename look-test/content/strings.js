@@ -113,6 +113,10 @@ export const strings = {
     dark: "Está muy oscuro, no me animo a entrar",
     darkHint: "De noche la gente camina por donde hay luz: poné faroles al lado de los caminos.",
     glow: "¡Qué lindo el zoo de noche!",
+    shutOut: "No hay camino para entrar",
+    shutOutHint: "La gente sólo pisa los caminos: hacé uno desde la entrada hasta un corral.",
+    farPens: "No se llega a algunos corrales",
+    farPensHint: "Llevá el camino de la entrada hasta el borde de cada corral.",
     barePens: "Hay corrales sin pasto",
   },
   escape: {

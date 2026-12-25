@@ -480,7 +480,9 @@ Guido: *"¿Qué es 150 metros cuadrados? ¿No debería decir bloques tipo cuadra
 
 - **Mudar animales** muestra dos fichas arriba de la barra: "Los 4 juntos" y "De a uno". De a uno, el modo sigue abierto hasta tocar Listo. Nada de más y menos.
 - **La gente sólo pide lo que el nivel pide** (`asks` y `wants` en `levels.js`): sin meta de especies no reclama variedad, sin meta de belleza no reclama decoración.
-- **El borde del terreno no se pavimenta.** La gente puede caminar por afuera, pero el único camino que pone el juego es el de la entrada.
+- **Nada de afuera es zoo.** El terreno se construye entero, hasta pegado a la entrada, y el portal, las boleterías y el cerco verde lo tocan. No hay vereda alrededor: la gente sólo pisa caminos conectados con el umbral (`thresholdCells` en `land.js`), el cuadradito entre el portal y el terreno. Un corral sin camino se queja con "No hay camino para entrar".
+- **Los caminos automáticos salen derechos.** `reconnect` (`path-net.js`) gasta los menos tramos posibles y, a igual costo, el recorrido con menos curvas.
+- **Las tormentas** (`storm.js`, `storm-plan.js`, charcos en `post.js`): el piso se moja en segundos, los charcos reflejan lo que tienen cerca, caen tres rayos siempre afuera del terreno con su trueno demorado, y al parar sale el arcoíris si es de día. En calidad simple y mínima no hay charcos. Con menos movimiento no hay relámpagos ni gotas. El destello es suave y nunca pasa de dos pulsos.
 
 ## Siempre se entiende qué falta (25/12)
 

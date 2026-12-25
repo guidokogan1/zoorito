@@ -56,9 +56,32 @@ void main(){vec3 c=texture2D(tColor,vUv).rgb*.227;
  c+=(texture2D(tColor,vUv+step1*1.385).rgb+texture2D(tColor,vUv-step1*1.385).rgb)*.316;
  c+=(texture2D(tColor,vUv+step1*3.231).rgb+texture2D(tColor,vUv-step1*3.231).rgb)*.0703;
  gl_FragColor=vec4(c,1.);}`;
-const FINAL = `varying vec2 vUv;uniform sampler2D tColor,tAo,tGlow,tCloud;uniform float exposure,aoPower,glow,clouds,time,vignette;uniform vec3 shade;
+const PUDDLES = `uniform float wet,pouring;uniform vec3 upward,heaven;
+float toss(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+vec2 ripple(vec2 p){vec2 push=vec2(0.);for(int k=0;k<2;k++){vec2 q=p*(1.35+float(k)*.5)+float(k)*7.3,cell=floor(q);float beat=time*1.5+toss(cell+float(k))*9.,turn=floor(beat),age=fract(beat);
+ vec2 away=fract(q)-.5-(vec2(toss(cell+turn),toss(cell-turn))-.5)*.5;float d=length(away),wave=d-age*.5;push+=away/max(d,.02)*sin(wave*46.)*exp(-wave*wave*420.)*(1.-age)*smoothstep(.5,.4,d);}return push;}
+vec3 soak(vec3 c,vec3 spot,vec3 at,vec3 face){
+ float flatness=smoothstep(.93,.985,abs(face.y))*smoothstep(.42,.36,at.y)*smoothstep(-.16,-.06,at.y)*(1.-step(.085,at.y)*step(at.y,.15)*smoothstep(.0,.06,c.b-c.r));
+ if(flatness*wet<.01)return c;
+ float rough=texture2D(tCloud,at.xz/19.).r*.7+texture2D(tCloud,at.zx/7.3+.37).r*.3;
+ float edge=mix(.9,.635,sqrt(wet)),pool=smoothstep(edge,edge+.03,rough)*flatness,rim=smoothstep(edge-.07,edge,rough)*flatness;
+ c*=1.-flatness*wet*.2-rim*.16*wet;
+ if(pool<.01)return c;
+ vec3 eye=persp>0.?normalize(spot):vec3(0.,0.,-1.);
+ vec2 push=ripple(at.xz)*pouring;
+ vec3 side=normalize(cross(upward,vec3(0.,0.,1.))),deep=cross(side,upward);
+ vec3 ray=reflect(eye,normalize(upward+(side*push.x+deep*push.y)*.22));
+ vec3 seen=heaven;float stride=.16,far=.1;
+ for(int i=0;i<16;i++){far+=stride;stride*=1.17;vec3 q=spot+ray*far;vec2 uv=q.xy/(span*(persp>0.?-q.z:1.))+.5;
+  if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)break;float gap=-q.z-farAt(uv);
+  if(gap>.02&&gap<stride*2.2+.25){seen=mix(min(texture2D(tColor,uv).rgb,vec3(3.)),heaven,smoothstep(3.,9.,far)*.7);break;}}
+ float graze=pow(1.-clamp(dot(-eye,upward),0.,1.),3.);
+ float glint=clamp(push.x*.5+push.y*.5,0.,1.)*.35;
+ return mix(c,mix(c*.5,seen,.5+.4*graze)+glint*heaven,pool*.92);}`;
+const FINAL = `varying vec2 vUv;uniform sampler2D tColor,tAo,tGlow,tCloud;uniform float exposure,aoPower,glow,clouds,time,vignette,flash;uniform vec3 shade;
 ${SPACE}
 ${GRADE}
+${PUDDLES}
 vec3 aces(vec3 c){const mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);
  c=a*(c*exposure/.6);c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.432951)+.238081);return clamp(b*c,0.,1.);}
 vec3 srgb(vec3 c){return mix(pow(c,vec3(.41666))*1.055-.055,c*12.92,vec3(lessThanEqual(c,vec3(.0031308))));}
@@ -66,18 +89,21 @@ void main(){
  vec3 c=texture2D(tColor,vUv).rgb;
  float ao=texture2D(tAo,vUv).r;
  c*=mix(shade,vec3(1.),pow(ao,aoPower));
- vec3 at=(unproject*vec4(viewAt(vUv),1.)).xyz;
+ vec3 spot=viewAt(vUv),at=(unproject*vec4(spot,1.)).xyz;
+ vec3 face=normalize(cross(dFdx(at),dFdy(at)));
+ if(wet>0.)c=soak(c,spot,at,face);
  vec2 drift=at.xz/92.+vec2(time*.0042,time*.0026);
  float cover=texture2D(tCloud,drift).r*.68+texture2D(tCloud,drift*2.3-time*.001).r*.32;
  c*=1.-clouds*smoothstep(.5,.66,cover)*vec3(.27,.235,.17);
  c+=texture2D(tGlow,vUv).rgb*glow;
+ c*=1.+flash*vec3(.75,.8,1.05);
  c=grade(srgb(aces(c)));
  vec2 q=vUv-.5;c*=1.-vignette*smoothstep(.16,.62,dot(q,q)*1.3);
  float grain=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5;
  gl_FragColor=vec4(c+grain/255.,1.);}`;
-const PLAIN = `varying vec2 vUv;uniform sampler2D tColor;
+const PLAIN = `varying vec2 vUv;uniform sampler2D tColor;uniform float flash;
 ${GRADE}
-void main(){gl_FragColor=vec4(grade(texture2D(tColor,vUv).rgb),1.);}`;
+void main(){gl_FragColor=vec4(grade(texture2D(tColor,vUv).rgb)*(1.+flash*vec3(.34,.36,.46)),1.);}`;
 
 function cloudTexture() {
   const size = 128;
@@ -126,6 +152,8 @@ const WINDOW_SECONDS = 2.5;
 export function createPost(renderer, { start = "alta", locked = false, onTier = () => {} } = {}) {
   const grade = { sat: { value: 1 }, contrast: { value: 1 }, tint: { value: new THREE.Color(1, 1, 1) }, lift: { value: new THREE.Color(0, 0, 0) } };
   const look = { clouds: { value: 1 }, glow: { value: 0.5 }, time: { value: 0 }, shade: { value: new THREE.Color(0.3, 0.25, 0.34) } };
+  const storm = { wet: { value: 0 }, pouring: { value: 0 }, flash: { value: 0 }, heaven: { value: new THREE.Color(0.7, 0.8, 0.9) } };
+  const upward = { value: new THREE.Vector3(0, 1, 0) };
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
   quad.frustumCulled = false;
@@ -139,11 +167,11 @@ export function createPost(renderer, { start = "alta", locked = false, onTier = 
   const bright = pass(BRIGHT, { tColor: { value: null }, texel: texel(), threshold: { value: 1.05 } });
   const soften = pass(GLOW, { tColor: { value: null }, step1: texel() });
   const final = pass(FINAL, {
-    ...space, ...grade, ...look, tColor: { value: null }, tAo: { value: null }, tGlow: { value: null }, tCloud: { value: cloudTexture() },
+    ...space, ...grade, ...look, ...storm, upward, tColor: { value: null }, tAo: { value: null }, tGlow: { value: null }, tCloud: { value: cloudTexture() },
     exposure: { value: 1 }, aoPower: { value: 1.25 }, vignette: { value: 0.16 },
   });
   const lens = pass(LENS, { ...space, tColor: { value: null }, tAo: { value: null }, shade: look.shade, texel: texel(), focus: { value: 10 }, blur: { value: 1 }, reach: { value: 20 }, aoPower: { value: 1.25 } }, { TAPS: 96 });
-  const plain = pass(PLAIN, { ...grade, tColor: { value: null } });
+  const plain = pass(PLAIN, { ...grade, flash: storm.flash, tColor: { value: null } });
   const size = new THREE.Vector2();
   const origin = new THREE.Vector2();
   let tier = ORDER.includes(start) ? start : "alta";
@@ -204,6 +232,7 @@ export function createPost(renderer, { start = "alta", locked = false, onTier = 
     } else space.span.value.set((cam.right - cam.left) / cam.zoom, (cam.top - cam.bottom) / cam.zoom);
     space.depthRange.value = cam.far - cam.near;
     space.unproject.value.copy(cam.matrixWorld).multiply(new THREE.Matrix4().makeTranslation(0, 0, wide ? 0 : -cam.near));
+    upward.value.set(0, 1, 0).transformDirection(cam.matrixWorldInverse);
     const shadows = renderer.shadowMap.autoUpdate;
     renderer.shadowMap.autoUpdate = false;
     ao.uniforms.texel.value.set(1 / aoA.width, 1 / aoA.height);
@@ -308,6 +337,7 @@ export function createPost(renderer, { start = "alta", locked = false, onTier = 
     },
     grade,
     look,
+    storm,
     fit,
     get tier() {
       return tier;

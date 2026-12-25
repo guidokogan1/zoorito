@@ -27,6 +27,7 @@ const MOODS = {
   dia: { high: "#3f97dc", low: "#93cdf0", haze: "#c4e2ee", cover: 0.52 },
   tarde: { high: "#6f8fc4", low: "#f6c79a", haze: "#ffd79a", cover: 0.5 },
   noche: { high: "#131c3d", low: "#2c3f6e", haze: "#4a5d8c", cover: 0.4 },
+  lluvia: { high: "#71828e", low: "#a3b1ba", haze: "#b7c3ca", cover: 0.86 },
   nieve: { high: "#7fb4d8", low: "#cfe6f2", haze: "#eef5f8", cover: 0.62 },
 };
 
