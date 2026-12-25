@@ -205,6 +205,7 @@ function goalList(goals, intro = false, past = false) {
   );
 }
 const GOAL_ICON = [
+  [/iluminado/i, "farol"],
   [/hora|\d\s?h\b|seguid/i, "clock"],
   [/feli|animal|cómod|10\/10/i, "pata"],
   [/recaud|juntá|ganá|plata/i, "coin"],
@@ -218,6 +219,8 @@ const goalSplit = (label) => {
   if (held) return { big: held[2], small: "seguidas con todos felices, y " + held[1] };
   const titled = String(label).match(/^([^:]{3,40}):\s+(.+)$/);
   if (titled) return { big: titled[1], small: titled[2] };
+  const share = String(label).match(/^(\d+%)\s+(.+)$/);
+  if (share) return { big: share[1], small: share[2] };
   const match = String(label).match(/^(\D*?)(\$?\d[\d.,]*\s?h?)(?:\s+(.*))?$/);
   if (!match) return { big: "", small: label };
   const [, head, big, rest = ""] = match;
@@ -246,7 +249,7 @@ function goalRow({ label, done = false, progress = null, parts = null }, i, { in
   const starLabel = intro ? (i ? "Estrella extra" : "Objetivo del nivel") : done ? "Estrella ganada" : "Estrella pendiente";
   return `<li class="${state}"><span class="gi" data-i="${goalIcon(label)}">${svgI(goalIcon(label), 30)}</span><span class="gt">${big ? `<b>${text(big)}</b>` : ""}<small>${text(big ? small : label)}</small>${parts && !done ? goalParts(parts, intro) : ""}${bar}</span><span class="gs" aria-label="${starLabel}">${starSvg(intro ? !i : done, 26)}</span></li>`;
 }
-export function LevelIntro({ free = false, title, level, hard, detail, goals = [], tools = [], cast = [], haveGame = false }) {
+export function LevelIntro({ free = false, title, level, hard, night = false, detail, goals = [], tools = [], cast = [], haveGame = false }) {
   if (free)
     return Dialog({
       kicker: "Modo libre",
@@ -276,7 +279,7 @@ export function LevelIntro({ free = false, title, level, hard, detail, goals = [
     : "";
   const rows = goals.map((goal, i) => goalRow(goal, i, { intro: true })).join("");
   return `<div class="zu-dialog zu-intro" data-tone="${hard ? "warn" : "calm"}" data-size="m" data-step="1">
-<div class="zu-intro-stage"><i class="cloud c1"></i><i class="cloud c2"></i><div class="zu-cast">${actors}</div><span class="zu-intro-badge">${hard ? svgI("corona", 20) : ""}Nivel ${text(level)}</span></div>
+<div class="zu-intro-stage" data-sky="${night ? "noche" : "dia"}"><i class="cloud c1"></i><i class="cloud c2"></i><div class="zu-cast">${actors}</div><span class="zu-intro-badge">${hard ? svgI("corona", 20) : ""}Nivel ${text(level)}</span></div>
 <section class="zu-intro-step s1">${hard ? `<small class="zu-intro-kicker">${text(hardLabel(hard))}</small>` : ""}<h2>${text(title)}</h2><p>${text(detail)}</p>${unlocked}
 <footer>${pips(1)}${KitButton({ label: "Siguiente", icon: "flechaDer", size: "l", id: "mNext1" })}</footer>${haveGame ? HaveGameLink() : ""}</section>
 <section class="zu-intro-step s2"><div class="zk-ribbon" data-role="secondary"><h2 class="zk-ribbon-title zu-1line">Para ganar</h2></div><ul class="zu-intro-goals">${rows}</ul>

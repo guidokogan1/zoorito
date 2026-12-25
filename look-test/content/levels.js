@@ -89,6 +89,11 @@ function holdGoal(hours, min, game) {
   };
 }
 
+function lightGoal(share, game) {
+  const lit = () => Math.round(game.litShare * 100);
+  return { asks: "light", t: share + "% del camino iluminado", ok: () => lit() >= share, prog: () => lit() + "%/" + share + "%" };
+}
+
 function speciesGoal(n, game) {
   const count = (S) => [...new Set(S.anims.map((a) => a.sp))].filter((sp) => game.happy(S, sp) >= 1).length;
   return { asks: "species", t: n + " especies distintas felices", ok: (S) => count(S) >= n, prog: (S) => Math.min(n, count(S)) + "/" + n };
@@ -108,7 +113,7 @@ const keepLearned = (list) => {
 
 const PEN_STEP = "Tocá su globito para ver qué les falta.";
 
-const ISLANDERS = ["a:cocodrilo", "a:tortuga", "a:komodo", "a:avestruz", "a:flamenco", "a:pinguino", "a:pony", "a:llama", "a:canguro", "a:lemur", "a:mapache", "a:nessie"];
+const ISLANDERS = ["a:cocodrilo", "a:tortuga", "a:komodo", "a:avestruz", "a:flamenco", "a:pinguino", "a:pony", "a:llama", "a:canguro", "a:lemur", "a:mapache", "a:nessie", "a:pandarojo", "a:koala"];
 const mainland = (k) => !ISLANDERS.includes(k);
 
 // El orden identifica las partidas guardadas. Consultar el estado al jugar, nunca al registrar.
@@ -521,7 +526,7 @@ export function createLevels(ALL, game) {
           prog: () => Math.min(9, game.happyAll()) + "/9",
         },
         holdGoal(5, 9, game),
-        earnGoal(4000, game),
+        earnGoal(3000, game),
       ],
       steps: [
         {
@@ -785,7 +790,7 @@ export function createLevels(ALL, game) {
       goals: [
         happyGoal("3 cebras felices", { cebra: 3 }, game),
         budgetGoal(500),
-        earnGoal(2500, game),
+        earnGoal(1800, game),
       ],
       steps: [
         {
@@ -970,7 +975,7 @@ export function createLevels(ALL, game) {
           prog: () => Math.min(12, game.happyAll()) + "/12",
         },
         holdGoal(6, 12, game),
-        earnGoal(10000, game),
+        earnGoal(7500, game),
       ],
       steps: [
         {
@@ -1068,7 +1073,7 @@ export function createLevels(ALL, game) {
       goals: [
         happyGoal("Un oso feliz", { oso: 1 }, game),
         budgetGoal(1400),
-        earnGoal(1800, game),
+        earnGoal(1100, game),
       ],
       steps: [
         {
@@ -1099,7 +1104,7 @@ export function createLevels(ALL, game) {
       goals: [
         happyGoal("Un tigre feliz", { tigre: 1 }, game),
         budgetGoal(1350),
-        earnGoal(2200, game),
+        earnGoal(1400, game),
       ],
       steps: [
         {
@@ -1159,7 +1164,7 @@ export function createLevels(ALL, game) {
       goals: [
         happyGoal("2 hipopótamos, un oso, un tigre y 2 elefantes felices", { hipopotamo: 2, oso: 1, tigre: 1, elefante: 2 }, game),
         holdGoal(8, 6, game),
-        earnGoal(12500, game),
+        earnGoal(9400, game),
       ],
       steps: [
         {
@@ -1224,7 +1229,7 @@ export function createLevels(ALL, game) {
       goals: [
         happyGoal("Un rinoceronte feliz", { rinoceronte: 1 }, game),
         budgetGoal(1350),
-        earnGoal(2000, game),
+        earnGoal(1250, game),
       ],
       steps: [
         {
@@ -1263,8 +1268,8 @@ export function createLevels(ALL, game) {
         road(S, 7, 5, 7, 9);
       },
       goals: [
-        { t: "70% de la gente contenta", ok: () => game.satCache >= 70, prog: () => game.satCache + "%/70%" },
-        { t: "Entrada a $20 o más con 60% contentos", ok: () => game.priceOf() >= 20 && game.satCache >= 60 },
+        { asks: "people", t: "70% de la gente contenta", ok: () => game.satCache >= 70, prog: () => game.satCache + "%/70%" },
+        { asks: "people", t: "Entrada a $20 o más con 60% contentos", ok: () => game.priceOf() >= 20 && game.satCache >= 60 },
         earnGoal(5000, game),
       ],
       steps: [
@@ -1418,9 +1423,9 @@ export function createLevels(ALL, game) {
         road(S, 7, 6, 7, 9);
       },
       goals: [
-        comfyGoal("Tapir con 10/10: agua, tierra y árboles", ["tapir"], 1, game, 10),
+        comfyGoal("Tapir con 10/10: 17 cuadraditos, agua, tierra y 2 árboles", ["tapir"], 1, game, 10),
         budgetGoal(1350),
-        earnGoal(3000, game),
+        earnGoal(1600, game),
       ],
       steps: [
         { t: "El tapir vive solo. Hacele un corral con <b>agua</b>, <b>tierra</b> y algún <b>árbol</b>.", tool: "recinto", done: (S) => S.encs.length > 0 },
@@ -1479,7 +1484,7 @@ export function createLevels(ALL, game) {
       goals: [
         happyGoal("4 carpinchos, 3 ciervos, un tapir y 2 hipopótamos felices", { carpincho: 4, ciervopantano: 3, tapir: 1, hipopotamo: 2 }, game),
         holdGoal(5, 10, game),
-        earnGoal(12000, game),
+        earnGoal(8400, game),
       ],
       steps: [
         { t: "Jefe del pantano: cuatro especies que viven en el agua. Planeá dónde va cada laguna antes de gastar.", done: (S) => S.encs.length > 0 },
@@ -1556,9 +1561,9 @@ export function createLevels(ALL, game) {
         road(S, 8, 6, 8, 10);
       },
       goals: [
-        comfyGoal("Oso polar con 10/10: agua y roca", ["osopolar"], 1, game, 10),
+        comfyGoal("Oso polar con 10/10: 42 cuadraditos, agua y roca", ["osopolar"], 1, game, 10),
         budgetGoal(3400),
-        earnGoal(4500, game),
+        earnGoal(2700, game),
       ],
       steps: [
         { t: "Es caro y grande: planeá un corral con <b>agua</b> y <b>roca</b> antes de traerlo.", tool: "recinto", done: (S) => S.encs.length > 0 },
@@ -1618,7 +1623,7 @@ export function createLevels(ALL, game) {
       goals: [
         happyGoal("Un oso polar, 4 renos, 2 lobos y 3 bisontes felices", { osopolar: 1, reno: 4, lobo: 2, bisonte: 3 }, game),
         { t: "15 animales felices", ok: () => game.happyAll() >= 15, prog: () => Math.min(15, game.happyAll()) + "/15" },
-        earnGoal(15000, game),
+        earnGoal(10500, game),
       ],
       steps: [
         { t: "Jefe del polo: los lobos lejos de renos y bisontes, el oso con su laguna. Planeá antes de gastar.", done: (S) => S.encs.length > 0 },
@@ -1750,7 +1755,7 @@ export function createLevels(ALL, game) {
       goals: [
         happyGoal("Un jaguar, un tigre, 3 gorilas, un tapir y 4 babuinos felices", { jaguar: 1, tigre: 1, gorila: 3, tapir: 1, mono: 4 }, game),
         holdGoal(6, 10, game),
-        earnGoal(18000, game),
+        earnGoal(13500, game),
       ],
       steps: [
         { t: "Jefe de la selva: cada especie en su corral, con sombra y agua. Planeá antes de gastar.", done: (S) => S.encs.length > 0 },
@@ -1762,7 +1767,7 @@ export function createLevels(ALL, game) {
       name: "Todos los mundos",
       W: 16,
       H: 11,
-      money: 4800,
+      money: 5300,
       wx: "sol",
       tix: true,
       events: ["escape", "escuela", "viral", "influencer", "cria"],
@@ -1777,7 +1782,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         speciesGoal(6, game),
-        budgetGoal(4300),
+        budgetGoal(4700),
         beautyGoal(60, game),
       ],
       steps: [{ t: "Seis especies distintas felices: elegí las que mejor entran en el terreno.", done: () => false }],
@@ -1810,8 +1815,8 @@ export function createLevels(ALL, game) {
         road(S, 8, 6, 8, 10);
       },
       goals: [
-        { t: "Entrada a $30 o más con 70% contentos", ok: () => game.priceOf() >= 30 && game.satCache >= 70 },
-        { t: "80% de la gente contenta", ok: () => game.satCache >= 80, prog: () => game.satCache + "%/80%" },
+        { asks: "people", t: "Entrada a $30 o más con 70% contentos", ok: () => game.priceOf() >= 30 && game.satCache >= 70 },
+        { asks: "people", t: "80% de la gente contenta", ok: () => game.satCache >= 80, prog: () => game.satCache + "%/80%" },
         earnGoal(6000, game),
       ],
       steps: [{ t: "Subí la entrada de a poco y arreglá lo que más se repite en las quejas.", done: () => false }],
@@ -1841,7 +1846,7 @@ export function createLevels(ALL, game) {
         road(S, 8, 6, 8, 10);
       },
       goals: [
-        { t: "75% de la gente contenta", ok: () => game.satCache >= 75, prog: () => game.satCache + "%/75%" },
+        { asks: "people", t: "75% de la gente contenta", ok: () => game.satCache >= 75, prog: () => game.satCache + "%/75%" },
         holdGoal(5, 7, game),
         earnGoal(9000, game),
       ],
@@ -1921,7 +1926,7 @@ export function createLevels(ALL, game) {
       goals: [
         happyGoal("3 tortugas gigantes felices", { tortuga: 3 }, game),
         budgetGoal(2750),
-        earnGoal(5000, game),
+        earnGoal(3300, game),
       ],
       steps: [
         { t: "Un corral con <b>pasto</b> y algo de <b>arena</b>. Traé <b>3 tortugas</b>.", tool: "recinto", done: (S) => game.count(S, "tortuga") >= 3 },
@@ -1971,7 +1976,7 @@ export function createLevels(ALL, game) {
       goals: [
         happyGoal("4 pingüinos felices", { pinguino: 4 }, game),
         holdGoal(4, 4, game),
-        earnGoal(5500, game),
+        earnGoal(3700, game),
       ],
       steps: [
         { t: "Una colonia de <b>4 pingüinos</b>: agua para nadar, rocas y sombra contra el calor.", tool: "recinto", done: (S) => game.count(S, "pinguino") >= 4 },
@@ -2034,6 +2039,146 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         { t: "Jefe de las islas: seis corrales, agua para los que nadan y sombra para todos. Planeá antes de gastar.", done: (S) => S.encs.length > 0 },
+        { t: "Aguantá seis horas con todos felices.", done: () => false },
+      ],
+    },
+    {
+      key: "lunallena",
+      name: "Luna llena",
+      night: true,
+      W: 16,
+      H: 11,
+      money: 2600,
+      wx: "sol",
+      events: ["escuela", "viral"],
+      eventGap: 60,
+      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "o:agua", "o:comida", "a:mapache", "d:farol", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
+      edit: true,
+      news: "El zoo abre de noche. La gente sólo camina tranquila donde hay luz: cada farol ilumina un pedazo de camino.",
+      start: (S) => {
+        road(S, 0, 5, 15, 5);
+      },
+      goals: [
+        happyGoal("3 mapaches felices", { mapache: 3 }, game),
+        lightGoal(80, game),
+        earnGoal(1700, game),
+      ],
+      steps: [
+        { t: "Está oscuro. Poné <b>faroles</b> al lado del camino, separados: cada uno ilumina 3 cuadraditos para cada lado.", tool: "d:farol", done: () => game.litShare >= 0.8 },
+        { t: "Los <b>mapaches</b> se despiertan de noche: árboles y un poco de agua.", done: (S) => game.count(S, "mapache") >= 3 },
+        { t: PEN_STEP, done: () => false },
+      ],
+    },
+    {
+      key: "elpandarojo",
+      name: "El panda rojo",
+      night: true,
+      W: 16,
+      H: 11,
+      money: 3600,
+      wx: "sol",
+      events: ["escuela", "viral", "inspector"],
+      eventGap: 55,
+      tools: ["recinto", "camino", "p:pasto", "p:roca", "p:agua", "o:agua", "o:comida", "o:juguete", "a:pandarojo", "a:mapache", "d:farol", "d:faroColor", "d:arbol", "d:arbusto", "d:flores", "d:fuente", "d:banco", "borrar"],
+      edit: true,
+      news: "El panda rojo es tímido y trepador: árboles, un arbusto para esconderse y algo para jugar.",
+      start: (S) => {
+        road(S, 0, 5, 15, 5);
+      },
+      goals: [
+        happyGoal("2 pandas rojos felices", { pandarojo: 2 }, game),
+        budgetGoal(2700),
+        beautyGoal(60, game),
+      ],
+      steps: [
+        { t: "Un corral con pasto, roca, árbol y arbusto para <b>2 pandas rojos</b>.", tool: "recinto", done: (S) => game.count(S, "pandarojo") >= 2 },
+        { t: "Sin luz no viene nadie: dejá plata para los faroles.", done: () => false },
+      ],
+    },
+    {
+      key: "lasiestadelkoala",
+      name: "La siesta del koala",
+      night: true,
+      W: 16,
+      H: 11,
+      money: 4300,
+      wx: "sol",
+      events: ["escuela", "viral", "cria", "hambre"],
+      eventGap: 45,
+      tools: ["recinto", "camino", "p:pasto", "p:tierra", "p:agua", "p:roca", "o:agua", "o:comida", "o:juguete", "a:koala", "a:mapache", "d:farol", "d:faroColor", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
+      edit: true,
+      news: "Los koalas duermen casi todo el día y comen hojas de noche. Van en grupo y con árboles.",
+      start: (S) => {
+        road(S, 0, 5, 15, 5);
+      },
+      goals: [
+        happyGoal("3 koalas y 3 mapaches felices", { koala: 3, mapache: 3 }, game),
+        holdGoal(5, 6, game),
+        earnGoal(6500, game),
+      ],
+      steps: [
+        { t: "Koalas y mapaches viven aparte: un corral para cada uno, con árboles.", done: (S) => S.encs.length > 1 },
+        { t: "Que nadie pase hambre: cinco horas con todos felices.", done: () => false },
+      ],
+    },
+    {
+      key: "nochedefaroles",
+      name: "Noche de faroles",
+      night: true,
+      W: 16,
+      H: 11,
+      money: 5200,
+      wx: "sol",
+      tix: true,
+      events: ["escuela", "viral", "inspector", "escape"],
+      eventGap: 45,
+      tools: ["recinto", "camino", "c:piedra", "c:ladrillo", "p:pasto", "p:roca", "p:tierra", "p:agua", "o:agua", "o:comida", "o:juguete", "a:lemur", "a:zorro", "a:mapache", "d:farol", "d:faroColor", "d:puesto", "d:bebidas", "d:banos", "d:banco", "d:arbol", "d:arbusto", "d:flores", "d:fuente", "borrar"],
+      edit: true,
+      news: "Noche especial: la gente viene por las luces y se queda si está cómoda. Escuchá lo que dicen.",
+      start: (S) => {
+        road(S, 8, 0, 8, 10);
+        road(S, 0, 5, 7, 5);
+      },
+      goals: [
+        happyGoal("5 lémures felices", { lemur: 5 }, game),
+        lightGoal(95, game),
+        { asks: "people", t: "75% de la gente contenta", ok: () => game.satCache >= 75, prog: () => game.satCache + "%/75%" },
+      ],
+      steps: [
+        { t: "Los lémures van de a cinco, con pasto y algo de roca.", done: (S) => game.count(S, "lemur") >= 5 },
+        { t: "Casi todo el camino tiene que quedar con luz, y la gente pide comida, bebida y baño.", done: () => false },
+      ],
+    },
+    {
+      key: "lagrannoche",
+      name: "La gran noche",
+      night: true,
+      boss: true,
+      starGate: 10,
+      hard: true,
+      W: 16,
+      H: 11,
+      land: { mw: 24, mh: 17 },
+      outerPath: "arena",
+      money: 13000,
+      wx: "sol",
+      tix: true,
+      events: ["escape", "escuela", "cria", "viral", "inspector", "hambre"],
+      eventGap: 40,
+      tools: ["recinto", "camino", "c:piedra", "c:ladrillo", "p:pasto", "p:agua", "p:tierra", "p:roca", "o:agua", "o:comida", "o:juguete", "a:mapache", "a:pandarojo", "a:koala", "a:lemur", "a:zorro", "a:lobo", "d:farol", "d:faroColor", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "d:puesto", "d:bebidas", "d:banos", "borrar"],
+      edit: true,
+      cast: ["pandarojo", "koala", "lobo"],
+      news: "Jefe de la noche: seis especies que se despiertan con la luna, cada una en su corral, y todo el zoo con luz.",
+      start: (S) => {
+        road(S, 8, 0, 8, 10);
+      },
+      goals: [
+        happyGoal("3 mapaches, 2 pandas rojos, 3 koalas, 5 lémures, 2 zorros y 3 lobos felices", { mapache: 3, pandarojo: 2, koala: 3, lemur: 5, zorro: 2, lobo: 3 }, game),
+        holdGoal(6, 18, game),
+        earnGoal(20000, game),
+      ],
+      steps: [
+        { t: "Jefe de la noche: seis corrales y faroles en cada camino nuevo. Planeá antes de gastar.", done: (S) => S.encs.length > 0 },
         { t: "Aguantá seis horas con todos felices.", done: () => false },
       ],
     },

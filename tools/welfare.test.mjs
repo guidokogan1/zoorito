@@ -55,7 +55,7 @@ test('los hábitats ideales entran en el corral excepcional y no son triviales',
 test('la laguna requiere agua conectada y las metas están en unidades reales',()=>{
  const e={c0:0,r0:0,w:4,h:3},tiles=new Set(['0,0','1,0','0,1','1,1','3,2']);
  assert.equal(largestPatch(e,'agua',(c,r)=>tiles.has(c+','+r)?'agua':'pasto'),4);
- assert.equal(Object.keys(IDEALS).length,45);
+ assert.equal(Object.keys(IDEALS).length,47);
  for(const [species,goal] of Object.entries(IDEALS))assert.ok(goal.ten>goal.nine&&goal.extra[1]>0,species);
  assert.equal(idealUnit('agua'),TILE_M2);
  assert.equal(idealUnit('run'),TILE_M);

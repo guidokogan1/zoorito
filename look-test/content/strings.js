@@ -110,6 +110,9 @@ export const strings = {
     whereHint: (count, name) => "Este nivel es de " + name + ": traé " + count + ".",
     wantDecor: "Falta decoración",
     wantDecorHint: "Decorá al lado de los caminos: flores, árboles y una fuente.",
+    dark: "Está muy oscuro, no me animo a entrar",
+    darkHint: "De noche la gente camina por donde hay luz: poné faroles al lado de los caminos.",
+    glow: "¡Qué lindo el zoo de noche!",
     barePens: "Hay corrales sin pasto",
   },
   escape: {
@@ -313,6 +316,12 @@ export const strings = {
     allHappy: "Todos están felices. Probá con otra especie",
   },
   coach: {
+    hint: {
+      light: "Poné faroles al lado del camino, separados.",
+      beauty: "Decorá al lado de los caminos.",
+      species: "Sumá un animal distinto y dale lo que pide.",
+      people: "En Zoo, mirá de qué se quejan.",
+    },
     allStars: "¡Tres estrellas! Este nivel ya está completo.",
     nextLevel: (n) => "Ir al nivel " + n,
     openMap: "Ver el mapa",
@@ -411,6 +420,7 @@ export const strings = {
       jungla: "Calor siempre, árboles altos y animales que se escapan.",
       granzoo: "El zoo más grande: un animal de cada mundo, mucha gente y todo a la vez.",
       islas: "Tortugas que viven cien años, reptiles al sol y aves que no vuelan.",
+      noche: "El zoo abre cuando sale la luna: faroles, luciérnagas y animales que se despiertan tarde.",
     },
   },
   day: {
@@ -441,6 +451,7 @@ export const strings = {
     species: "Tip: sumá otra especie.",
     decor: "Tip: decorá, viene más gente.",
     price: "Tip: probá otro precio de entrada.",
+    light: "Tip: iluminá los caminos, viene más gente.",
     photo: "Tip: sacale una foto al zoo.",
   },
   move: {

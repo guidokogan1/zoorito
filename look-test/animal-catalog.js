@@ -42,9 +42,11 @@ llama:{hab:'granja',gen:'llama',name:'Llama',pl:'llamas',art:'una',size:3.4,walk
 canguro:{hab:'sabana',gen:'canguro',name:'Canguro rojo',pl:'canguros',art:'un',size:3,walk:1.5,run:7,price:480,area:{group:5,min:300,extra:30,src:'juego-nuevos'},terr:{pasto:.3,arena:.3},food:3,heat:4,graze:true,prey:true,herd:3,tier:2,from:10,d:'No camina, salta: pista larga de pasto y arena.'},
 lemur:{hab:'lemur',gen:'lemur',name:'Lémur',pl:'lémures',art:'un',size:1.9,walk:1.3,run:4.5,price:420,area:{group:5,min:60,extra:8,src:'juego-nuevos'},terr:{pasto:.4,roca:.1},food:4,heat:3,toy:true,browse:true,herd:4,tier:2,from:10,d:'Anda a los saltos: árboles, juguete y grupo.'},
 mapache:{hab:'mapache',gen:'mapache',name:'Mapache',pl:'mapaches',art:'un',size:1.8,walk:1,run:3.5,price:210,area:{group:3,min:40,extra:10,src:'juego-nuevos'},terr:{pasto:.4,agua:.1},food:3,heat:3,toy:true,shy:true,swim:true,sink:.16,tier:1,from:10,d:'Curioso y nocturno: árboles, agua y un juguete.'},
+pandarojo:{hab:'pandarojo',gen:'pandarojo',name:'Panda rojo',pl:'pandas rojos',art:'un',size:2,walk:1,run:3.4,price:620,area:{group:2,min:60,extra:15,src:'juego-nuevos'},terr:{pasto:.4,roca:.1},food:3,heat:2,shy:true,browse:true,toy:true,tier:2,from:10,d:'Sale de noche. Quiere árboles para trepar y un escondite.'},
+koala:{hab:'koala',gen:'koala',name:'Koala',pl:'koalas',art:'un',size:1.7,walk:.6,run:2.4,price:540,area:{group:3,min:50,extra:12,src:'juego-nuevos'},terr:{pasto:.4,tierra:.2},food:2,heat:2,browse:true,tier:2,from:10,d:'Duerme de día y come hojas de noche: siempre con árboles.'},
 nessie:{hab:'rio',gen:'nessie',name:'Nessie',pl:'Nessies',art:'un',size:6.4,walk:.9,run:2.4,price:0,area:{group:1,min:700,extra:700,src:'leyenda'},terr:{agua:.6},food:1,heat:1,swim:true,sink:.2,shy:true,star:true,lake:4,d:'El monstruo del lago: una laguna honda para ella sola.'},
 gorila:{hab:'gorila',gen:'gorila',name:'Gorila',pl:'gorilas',art:'un',size:3.2,walk:.8,run:4,price:1300,area:{group:3,min:250,extra:25,src:'§14.16',proxy:'grandes simios'},terr:{pasto:.4,tierra:.2},food:2,heat:2,shy:true,toy:true,tier:3,from:3,d:'Tranquilo y tímido: árboles y un juguete.'}};
-export const GROUP_MIN={caballo:2,burro:2,alpaca:2,ciervo:2,lobo:2,vaca:2,oveja:2,cerdo:2,cabra:2,camello:2,cebra:3,mono:2,jirafa:2,hipopotamo:2,leon:2,elefante:2,guepardo:2,osopolar:1,bisonte:2,gacela:2,nu:2,gorila:2,carpincho:3,tapir:1,ciervopantano:2,reno:3,jaguar:1,cocodrilo:1,tortuga:2,komodo:1,avestruz:2,flamenco:6,pinguino:4,pony:2,llama:2,canguro:3,lemur:4,mapache:2};
+export const GROUP_MIN={caballo:2,burro:2,alpaca:2,ciervo:2,lobo:2,vaca:2,oveja:2,cerdo:2,cabra:2,camello:2,cebra:3,mono:2,jirafa:2,hipopotamo:2,leon:2,elefante:2,guepardo:2,osopolar:1,bisonte:2,gacela:2,nu:2,gorila:2,carpincho:3,tapir:1,ciervopantano:2,reno:3,jaguar:1,cocodrilo:1,tortuga:2,komodo:1,avestruz:2,flamenco:6,pinguino:4,pony:2,llama:2,canguro:3,lemur:4,mapache:2,pandarojo:1,koala:2};
 export const SOLO=new Set(['real','oso','tigre','panda','komodo','nessie']);
 export const GIANT_SHARE=.5;
 export const AREA_SOURCES={
@@ -64,7 +66,7 @@ export const AREA_SOURCES={
 '§23.8':'BMEL (2014), Gutachten Säugetiere, §23.8 Jirafa: 1000 m² para hasta 4, 10% más por animal.',
 'Straußenvögel':'BML (1994), Gutachten über Mindestanforderungen an die Haltung von Straußen, Nandus, Emus und Kasuaren: 1000 m² para hasta 3 avestruces adultos y 200 m² por animal extra.',
 'juego-reptil':'Valor de juego, sin norma verificada: el Gutachten alemán de reptiles (1997) no se pudo leer para esta versión. Se pensó a partir de los felinos grandes y se revisará con la norma.',
-'juego-nuevos':'Valor de juego, sin norma verificada para canguros, lémures ni mapaches: se pensó por tamaño y actividad. Se revisará con una norma real.',
+'juego-nuevos':'Valor de juego, sin norma verificada para canguros, lémures, mapaches, pandas rojos ni koalas: se pensó por tamaño y actividad. Se revisará con una norma real.',
 'leyenda':'Valor de juego: nadie midió nunca un lago para Nessie.',
 'juego-ave':'Valor de juego, sin norma verificada para flamencos ni pingüinos: se pensó para una bandada chica con pileta o laguna. Se revisará con una norma real.'
 };

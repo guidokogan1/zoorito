@@ -146,6 +146,8 @@
   --ground-granzoo-high: #7cb556;
   --ground-islas-low: #b59a62;
   --ground-islas-high: #d8c27e;
+  --ground-noche-low: #4f8a4e;
+  --ground-noche-high: #76b060;
   --action-ink: #1b1707;
   --amber-100-a26: #ffeccc42;
   --amber-147-a99: rgba(239,228,196,.99);
@@ -378,6 +380,10 @@
   --toy-ground-shadow: rgba(47, 90, 26, 0.18);
   --toy-sky: #8fd9ff;
   --toy-sky-2: #cdeeff;
+  --toy-night: #25356b;
+  --toy-night-2: #5a6fb0;
+  --toy-night-grass: #4e8a5e;
+  --toy-night-grass-2: #3a7050;
   --toy-grass: #a9dc78;
   --toy-grass-2: #8cc85c;
   --toy-ray: #fff4c2;
@@ -392,6 +398,7 @@
   --biome-jungla: #2a5e3c;
   --biome-granzoo: #b98a3a;
   --biome-islas: #2f8a8f;
+  --biome-noche: #4a5aa8;
   --path-edge: #233b2c;
   --path-sand: #efe3c2;
   --path-dash: #cdbb8f;

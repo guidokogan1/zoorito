@@ -356,10 +356,51 @@ function lighthouse() {
   return group;
 }
 
+function observatory() {
+  const group = new THREE.Group();
+  const wall = tone("#efe6d6");
+  const dark = tone("#3b4a78");
+  const brass = tone("#c9a24a");
+  const glow = (color, power) => new THREE.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: power });
+  group.add(mesh(new THREE.CylinderGeometry(1.5, 1.62, 0.16, 14), tone("#8d8a86"), 0, 0.08, 0));
+  group.add(mesh(new THREE.CylinderGeometry(1.08, 1.16, 1.1, 14), wall, 0, 0.7, 0));
+  group.add(mesh(new THREE.CylinderGeometry(1.2, 1.2, 0.12, 14), brass, 0, 1.3, 0));
+  const dome = new THREE.Group();
+  dome.position.y = 1.34;
+  const gap = 0.56;
+  const shell = new THREE.MeshLambertMaterial({ color: "#3b4a78", flatShading: true, side: THREE.DoubleSide });
+  dome.add(mesh(new THREE.SphereGeometry(1.12, 16, 8, gap / 2, Math.PI * 2 - gap, 0, Math.PI / 2), shell));
+  const tube = new THREE.Group();
+  tube.add(mesh(new THREE.CylinderGeometry(0.17, 0.2, 1.7, 10), wall, 0, 0.55, 0));
+  tube.add(mesh(new THREE.CylinderGeometry(0.225, 0.225, 0.14, 10), brass, 0, 1.36, 0));
+  tube.add(mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.05, 10), glow("#9fd0ff", 0.5), 0, 1.42, 0));
+  tube.position.y = 0.2;
+  tube.rotation.z = 0.8;
+  dome.add(tube);
+  dome.rotation.y = -0.6;
+  group.add(dome);
+  for (const turn of [-0.9, 0.1, 1.1]) group.add(mesh(new THREE.BoxGeometry(0.3, 0.42, 0.08), glow("#ffd27a", 0.7), Math.sin(turn) * 1.12, 0.78, Math.cos(turn) * 1.12)).children.at(-1).rotation.y = turn;
+  for (const [x, z] of [[1.7, 1.15], [-1.6, 1.35]]) {
+    group.add(mesh(new THREE.CylinderGeometry(0.045, 0.06, 1.15, 6), dark, x, 0.58, z));
+    group.add(mesh(new THREE.SphereGeometry(0.15, 8, 6), glow("#ffd27a", 0.9), x, 1.24, z));
+  }
+  const shape = new THREE.Shape();
+  shape.absarc(0, 0, 0.62, 0.62, Math.PI * 2 - 0.62, false);
+  shape.absarc(0.34, 0, 0.45, Math.PI * 2 - 0.93, 0.93, true);
+  const moon = mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.16, bevelEnabled: false }).center(), glow("#ffe9a6", 0.45), -1.15, 3.35, -0.5);
+  moon.rotation.y = 0.5;
+  group.add(moon);
+  group.userData.tick = (t) => {
+    dome.rotation.y = -0.6 + Math.sin(t * 0.25) * 0.7;
+    moon.position.y = 3.35 + Math.sin(t * 0.8) * 0.09;
+  };
+  return group;
+}
+
 const TURN = { jungla: 0.75, pantano: -0.4, pradera: 0.35, zoo: 0.6, rio: 0.15, sabana: -0.5 };
 const SIZE = { zoo: 1.35, desierto: 1.1 };
 
-const LANDMARKS = { pradera: barn, zoo: gate, desierto: oasis, sabana: baobab, rio: waterwheel, selva: starStage, pantano: dock, polo: igloo, jungla: walkway, granzoo: train, islas: lighthouse };
+const LANDMARKS = { pradera: barn, zoo: gate, desierto: oasis, sabana: baobab, rio: waterwheel, selva: starStage, pantano: dock, polo: igloo, jungla: walkway, granzoo: train, islas: lighthouse, noche: observatory };
 
 export function landmarkFor(biome) {
   const make = LANDMARKS[biome];

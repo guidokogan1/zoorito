@@ -44,4 +44,6 @@ export const BODY = {
   mapache: { back: 0.705, length: 1.667, wide: 0.467, front: 0.68, rear: 0.987 },
   canguro: { back: 0.788, length: 1.779, wide: 0.497, front: 0.598, rear: 1.181 },
   nessie: { back: 0.985, length: 3.318, wide: 1.557, front: 1.342, rear: 1.976 },
+  pandarojo: { back: 0.687, length: 1.786, wide: 0.481, front: 0.658, rear: 1.128 },
+  koala: { back: 0.734, length: 1.129, wide: 0.953, front: 0.627, rear: 0.502 },
 };

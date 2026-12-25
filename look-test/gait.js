@@ -21,6 +21,8 @@ const STYLE = {
   oso: { run: GALLOP, hop: 0.12, roll: 0.05, sits: 0.95 },
   osopolar: { run: GALLOP, hop: 0.1, roll: 0.05, sway: 0.05 },
   mapache: { run: BOUND, hop: 0.24, pitch: 0.14, sits: 0.95, snack: true },
+  pandarojo: { run: BOUND, hop: 0.26, pitch: 0.14, sits: 0.95, snack: true, sway: 0.03 },
+  koala: { run: BOUND, hop: 0.16, pitch: 0.12, sits: 1.05, snack: true, roll: 0.04 },
   gacela: { run: BOUND, hop: 0.5, pitch: 0.1 },
   ciervo: { run: BOUND, hop: 0.38, pitch: 0.12 },
   real: { run: GALLOP, hop: 0.22 },

@@ -18,6 +18,7 @@ const LANDS = {
   polo: { tall: 12, pools: true, ice: true, rock: ROCK.gris, snow: 8, wild: { pine: 9 }, spread: 0.8, low: { roca: 60 } },
   jungla: { tall: 9, rock: ROCK.oscura, wild: { gigante: 8, leaf: 2, palmera: 1 }, spread: 1.25, low: { mata: 180, flores: 70, roca: 20 } },
   islas: { tall: 5, sea: true, rock: ROCK.arena, wild: { palmera: 9 }, spread: 0.7, low: { mata: 50, roca: 60, paja: 40 } },
+  noche: { tall: 10, rock: ROCK.oscura, wild: { pine: 6, leaf: 4 }, low: { mata: 90, roca: 24, flores: 90 } },
 };
 LANDS.zoo = LANDS.granzoo = LANDS.pradera;
 const SHALLOW = { pantano: "#7f9f6c", polo: "#cfe6f2", islas: "#62d3cf" };

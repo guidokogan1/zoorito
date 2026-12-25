@@ -1,0 +1,67 @@
+const {chromium}=require('playwright');const builds=require('./builds.js');
+const list=process.argv[2].split(',').map(Number),MAXG=+(process.argv[3]||1500);
+(async()=>{const b=await chromium.launch({args:['--enable-unsafe-swiftshader']});
+for(const n of list){const p=await b.newPage({viewport:{width:420,height:320}});const errs=[];
+p.on('pageerror',e=>errs.push(e.message.slice(0,200)));p.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed to load/.test(m.text()))errs.push('C '+m.text().slice(0,200));});
+await p.addInitScript(()=>{for(const m of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'])WebGL2RenderingContext.prototype[m]=()=>{};const q={};for(let i=0;i<60;i++)q[i]=3;localStorage['zoorito-v5-prog']=JSON.stringify({seen:true,stars:q});});
+try{
+await p.goto(''+(process.env.HOST||'http://127.0.0.1:5420')+'/index.html?dev&calidad=minima',{waitUntil:'commit'});await p.waitForFunction(()=>window.__zoo&&getComputedStyle(document.getElementById('load')).display==='none',null,{timeout:90000,polling:200});
+await p.evaluate(n=>__zoo.goLevel(n,true),n-1);await p.waitForTimeout(900);
+for(const q of ['#mNext1','#mGo'])await p.evaluate(q=>{document.querySelector(q)?.click()},q),await p.waitForTimeout(250);
+const key=await p.evaluate(()=>__zoo.level().key);
+const built=await p.evaluate(async({spec})=>{
+ const {SP,needM2,goodAreaM2,bestAreaM2}=await import('/animal-catalog.js');const care=await import('/content/care.js');const {TILE_M2,tilesFor}=await import('/scale.js');
+ const z=__zoo,S=()=>z.S(),P=z.play,L=z.level(),log=[];window.__say=[];
+ const has=t=>L.tools.includes(t);
+ new MutationObserver(ms=>{for(const m of ms)for(const x of m.addedNodes){const t=(x.textContent||'').trim();if(t&&t.length<220&&x.nodeType===1&&!x.classList?.contains('plus')&&!x.classList?.contains('tag'))__say.push(t);}}).observe(document.body,{childList:true,subtree:false});
+ for(let i=0;i<(spec.lots||0);i++){P.speed(0);const touch=(a,b)=>(a.r0===b.r0&&(a.c0+a.w===b.c0||b.c0+b.w===a.c0))||(a.c0===b.c0&&(a.r0+a.h===b.r0||b.r0+b.h===a.r0));const l=P.lots().filter(l=>l.state==='buy').sort((a,b)=>(b.last&&0)||(window.__l0?touch(window.__l0,b)-touch(window.__l0,a):0)||a.cost-b.cost);window.__l0=l[0];let ok=false;if(l.length){z.lotSel(l[0].id);const own=S().money;z.buyLot();ok=S().money<own;}log.push('lote '+ok+' '+(l[0]?.cost));}
+ P.closeLand?.();
+ const free=(c,r)=>!(S().deco||[]).some(d=>d.c===c&&d.r===r)&&!S().objs.some(o=>o.c===c&&o.r===r);
+ const spot=(w,h)=>{let best=null;for(let c=-14;c<L.W+14;c++)for(let r=-14;r<L.H+14;r++){const q=z.penPlan(c,r,w,h);if(q.ok){const v=q.cost+(q.remove?.length||0)*10+Math.abs(c-L.W/2)*.01+Math.abs(r-L.H/2)*.01;if(!best||v<best.v)best={v,c,r};}}return best;};
+ const mine=new Set((spec.pens||[]).map(q=>q.use).filter(Boolean));const auto=S().encs.filter(e=>!mine.has(e.id)&&z.groups().some((g,gi)=>g.mood!=='feliz')).map(e=>({use:e.id,animals:{}})).filter(q=>S().anims.some(a=>a.enc===q.use));
+ for(const sp of [...auto,...(spec.pens||[])]){let e=sp.use&&S().encs.find(e=>e.id===sp.use);const had=e?S().anims.filter(a=>a.enc===e.id):[];const counts={};had.forEach(a=>counts[a.sp]=(counts[a.sp]||0)+1);for(const [k,v] of Object.entries(sp.animals))counts[k]=(counts[k]||0)+v;
+  const sps=Object.entries(counts),water=care.waterNeed(counts),lake=!!sp.lake;
+  const target=sp.comfy?sps.reduce((t,[k,v])=>t+(sp.best?bestAreaM2:goodAreaM2)(k,v),0):needM2(counts);
+  const things=(lake?1:water)+sps.reduce((t,[k,v])=>t+Math.ceil(v/SP[k].food),0)+2+(sp.trees||0);
+  if(!e){const tiles=Math.max(9,sp.tiles||tilesFor(target),things);const opts=[];for(let w=3;w<=12;w++){const h=Math.max(3,Math.ceil(tiles/w));if(h<=12)opts.push([w*h+Math.abs(w-h)*.1,w,h]);}opts.sort((a,b)=>a[0]-b[0]);let ok=false;for(const [,w,h] of opts){const s=spot(w,h);if(s&&P.pen(s.c,s.r,w,h)){ok=true;break;}}if(!ok){log.push('SIN LUGAR '+JSON.stringify(sp.animals)+' '+tiles+' plata '+Math.round(S().money));continue;}e=S().encs.at(-1);}
+  const i=S().encs.indexOf(e);
+  while(e.w*e.h*TILE_M2<target||(sp.grow&&e.w*e.h<sp.grow)){if(!P.grow(i)){log.push('no agranda');break;}}
+  const cells=[];for(let c=e.c0;c<e.c0+e.w;c++)for(let r=e.r0;r<e.r0+e.h;r++)cells.push([c,r]);
+  const terr=(c,r)=>S().terr[c+','+r]||'tierra';
+  const floor={};if(sp.comfy)for(const k of Object.keys(counts))for(const [t,q] of Object.entries(SP[k].terr))floor[t]=Math.max(floor[t]||0,q);Object.assign(floor,sp.paint||{});
+  if(lake&&!floor.agua)floor.agua=.1;const taken=new Set();
+  const lim=L.limits&&L.limits.laguna!=null;
+  for(const [t,q] of Object.entries(floor).sort((a,b)=>(b[0]==='agua')-(a[0]==='agua'))){if(t==='tierra')continue;let need=t==='agua'&&lim?1:Math.ceil(q*cells.length-1e-9);need-=cells.filter(([c,r])=>terr(c,r)===t).length;for(const [c,r] of cells){if(need<=0)break;if(taken.has(c+','+r)||terr(c,r)===t||!free(c,r)||(terr(c,r)!=='tierra'&&t!=='agua'))continue;if(P.paint(c,r,c,r,t)){need--;taken.add(c+','+r);}else{log.push('no pinta '+t);break;}}if(need>0)log.push('falta pintar '+t+' '+need);}
+  const put=(kind,t,n)=>{for(let k=0;k<n;k++){let ok=false;for(const [c,r] of [...cells].reverse()){if(!free(c,r)||terr(c,r)==='agua')continue;ok=kind==='o'?P.obj(c,r,t):P.deco(c,r,t);if(ok)break;break;}if(!ok)log.push('no puso '+t+' $'+Math.round(S().money));}};
+  for(const [k,v] of Object.entries(sp.animals))for(let j=0;j<v;j++)if(!P.animal(i,k))log.push('no compra '+k+' $'+Math.round(S().money));
+  const cnt=t=>S().objs.filter(o=>o.t===t&&o.c>=e.c0&&o.c<e.c0+e.w&&o.r>=e.r0&&o.r<e.r0+e.h).length;
+  const hasWater=cells.some(([c,r])=>terr(c,r)==='agua');
+  if(!hasWater)put('o','agua',water-cnt('agua'));put('o','comida',sps.reduce((t,[k,v])=>t+Math.ceil(v/SP[k].food),0)-cnt('comida'));
+  if(L.wx==='calor')put('o','sombra',sps.reduce((t,[k,v])=>t+(SP[k].heat?Math.ceil(v/SP[k].heat):0),0)-cnt('sombra'));
+  if(sps.some(([k])=>SP[k].toy)&&has('o:juguete'))put('o','juguete',1-cnt('juguete'));
+  put('d','arbol',sp.trees||0);if(sps.some(([k])=>SP[k].browse)&&!sp.trees)put('d','arbol',1);
+  if(sp.comfy&&!sp.trees&&sps.some(([k])=>SP[k].shy))put('d','arbusto',1);
+ }
+ for(let i=0;i<(spec.paths||0)&&!z.reachEnc();i++){}
+ const N=L.night?await import('/night-rules.js'):null;const placeLamp=()=>{const P=Object.keys(S().paths).map(k=>k.split(',').map(Number));const dark=P.filter(([c,r])=>!N.isLit(c,r,N.lampsOf(S().deco)));if(!dark.length)return true;const spots=[];for(let c=-1;c<=L.W;c++)for(let r=-1;r<=L.H;r++)if(free(c,r))spots.push([dark.filter(([a,b])=>Math.hypot(a-c,b-r)<=N.LAMP_REACH).length,c,r]);spots.sort((a,b)=>b[0]-a[0]);return spots.slice(0,60).some(([v,c,r])=>v&&P.length&&z.play.deco(c,r,'farol'));};
+ const placeOut=(t,n)=>{for(let k=0;k<n;k++){let ok=false;if(t==='farol'&&N){if(!placeLamp())log.push('sin farol');continue;}for(let c=-1;c<=L.W&&!ok;c++)for(let r=-1;r<=L.H&&!ok;r++)if(free(c,r)&&!S().encs.some(e=>c>=e.c0&&c<e.c0+e.w&&r>=e.r0&&r<e.r0+e.h))ok=P.deco(c,r,t);if(!ok)log.push('no puso afuera '+t+' $'+Math.round(S().money));}};
+ for(const [t,n] of Object.entries(spec.deco||{}))placeOut(t,n);
+ window.__out=placeOut;
+ return {log,spent:Math.round(S().spent),money:Math.round(S().money),groups:z.groups().filter(g=>g.mood!=='feliz').map(g=>g.k+':'+g.P.join('/')),goals:L.goals.map(g=>[g.t.slice(0,40),!!g.budget])};
+},{spec:(process.env.ALT&&eval('('+process.env.ALT+')'))||builds[key]||{}});
+await p.evaluate(()=>{const z=__zoo,L=z.level();z.play.speed(24);window.__t=setInterval(()=>{const S=z.S();S.objs.forEach(o=>{if(o.f!=null&&o.f<.5)o.f=1;});if(S.dung?.length)S.dung=[];S.anims.forEach(a=>{if(a.sick)a.sick=0;});
+ if(S.lv===3&&!z.reachEnc()){const e=S.encs[0];const r=e.r0+e.h;for(let q=r;q<L.H;q++)z.play.path(e.c0,q,e.c0,q);}
+ if(/Entrada a/.test(L.goals.map(g=>g.t).join())){const m=+/Entrada a \$(\d+)/.exec(L.goals.map(g=>g.t).join())[1];z.play.price(S.got[L.goals.findIndex(g=>/Entrada a/.test(g.t))]?null:m);}
+ const cap=L.goals.find(g=>g.budget);const room=Math.min(S.money-150,cap?(S.got[L.goals.indexOf(cap)]&&S.won?1e9:cap.budget-S.spent):1e9);
+ const i=L.goals.findIndex(g=>g.asks==='beauty'||/contenta|contentos/.test(g.t));
+ if(i>=0&&!S.got[i]){const T=['tacho',...L.tools.filter(t=>t.startsWith('d:')).map(t=>t.slice(2))];const cost={tacho:40,puesto:200,bebidas:180,banos:250,arbol:40,arbusto:20,flores:20,banco:30,fuente:300};const n=t=>(S.deco||[]).filter(d=>d.t===t).length;const pick=['tacho','flores','arbol','arbusto','banco','fuente','puesto','bebidas','banos'].filter(t=>T.includes(t)&&cost[t]<=room&&n(t)<(['tacho','puesto','bebidas','banos'].includes(t)?1:8)).sort((a,b)=>n(a)-n(b))[0];if(pick)__out(pick,1);}
+ window.__seen=window.__seen||{};z.peeps().filter(q=>q.neg).forEach(q=>{__seen[q.t]=(__seen[q.t]||0)+1;});const co=document.querySelector('#coach,.zu-coach');if(co&&co.offsetParent){const t=co.innerText.trim();if(t&&!/^Para ganar|Tres estrellas/.test(t))(window.__coach=window.__coach||{})[t]=(__coach[t]||0)+1;}
+ window.__at=window.__at||{};S.got.forEach((g,j)=>{if(g&&__at[j]==null)__at[j]=Math.round(S.gt);});
+},500);});
+const t0=Date.now();let st;do{await p.waitForTimeout(1500);st=await p.evaluate(()=>{const S=__zoo.S();document.querySelector('#mKeep')?.click();return {gt:Math.round(S.gt),got:S.got,failed:S.failed||null,won:S.won};});}while(!st.got.every(Boolean)&&!st.failed&&st.gt<MAXG&&Date.now()-t0<240000);
+await p.waitForTimeout(1200);
+const end=await p.evaluate(()=>{const S=__zoo.S(),L=__zoo.level();return {at:window.__at,money:Math.round(S.money),spent:Math.round(S.spent),earned:Math.round(S.earned),prog:L.goals.map((g,i)=>S.got[i]?'ok':(g.t.slice(0,45)+' -> '+(g.budget?S.spent+'/'+g.budget:g.prog?g.prog(S):''))),sad:__zoo.groups().filter(g=>g.mood!=='feliz').map(g=>g.k+g.cnt+':'+g.P.join('/')),seen:window.__seen,coach:window.__coach,say:[...new Set(window.__say)].slice(0,30)};});
+console.log(JSON.stringify({n,key,ok:st.got.every(Boolean),failed:st.failed,gt:st.gt,built,end,errs:[...new Set(errs)]}));
+}catch(e){console.log(JSON.stringify({n,crash:e.message.slice(0,300),errs}));}
+await p.close();}
+await b.close();})();

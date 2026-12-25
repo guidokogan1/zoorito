@@ -43,6 +43,8 @@ export const activities = {
   canguro: ['pista', 'Gallop', 'Cruza la pista a los saltos.'],
   lemur: ['árbol', 'Low', 'Se sienta al sol con los brazos abiertos.'],
   mapache: ['árbol', 'Eating', 'Revisa el suelo bajo los árboles con las manos.'],
+  pandarojo: ['árbol', 'Low', 'Descansa al pie del árbol, enroscado en su cola.'],
+  koala: ['árbol', 'Eating', 'Come hojas despacio, abrazado al árbol.'],
   nessie: ['agua', 'Walk', 'Se hunde, desaparece y vuelve a asomar en otro lado.'],
   gorila: ['árbol', 'Low', 'Se sienta entre los árboles a mirar a la gente.'],
 };

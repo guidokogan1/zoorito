@@ -48,6 +48,8 @@ export const GUIDE = {
   canguro: {food:'Pastos y hojas.',habitat:'Llanuras secas y pastizales.',home:'Australia.',zones:['oc'],fact:'La cola funciona como una quinta pata cuando anda despacio.'},
   lemur: {food:'Frutas, hojas y flores.',habitat:'Bosques secos.',home:'Sólo en la isla de Madagascar.',zones:['af'],fact:'A la mañana se sienta con los brazos abiertos a tomar sol.'},
   mapache: {food:'De todo: frutas, insectos, cangrejos y huevos.',habitat:'Bosques cerca del agua y también ciudades.',home:'Norteamérica.',zones:['na'],fact:'Reconoce las cosas con las manos, sin mirarlas.'},
+  pandarojo: {food:'Bambú, frutas y brotes.',habitat:'Bosques fríos de montaña.',home:'El Himalaya y el sur de China.',zones:['as'],fact:'No es pariente del panda gigante: tiene su propia familia, y es el último que queda.'},
+  koala: {food:'Hojas de eucalipto, casi nada más.',habitat:'Bosques de eucaliptos.',home:'El este de Australia.',zones:['oc'],fact:'Duerme hasta 20 horas por día y no es un oso: es un marsupial, como el canguro.'},
   nessie: {food:'Peces del lago, dicen.',habitat:'Un lago hondo, frío y oscuro.',home:'El lago Ness, en Escocia, según la leyenda.',zones:['eu'],fact:'Nadie probó nunca que exista. La foto más famosa era un juguete.'},
   jaguar: {food:'Carpinchos, pecaríes y peces.',habitat:'Selvas y bañados.',home:'Sudamérica y Centroamérica.',zones:['sa'],fact:'Le gusta el agua y nada muy bien, a diferencia de muchos felinos.'},
   gacela: {food:'Pastos, hojas y brotes.',habitat:'Sabanas y semidesiertos.',home:'África y Asia.',zones:['af','as'],fact:'Cuando ve un peligro salta en el lugar con las patas rígidas, como un resorte.'},

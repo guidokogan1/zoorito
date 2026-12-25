@@ -277,7 +277,7 @@ export class Beast extends Clay {
       for (const [r, ...pts] of list) this.stroke("head", pts.map((p, i) => [...this.H(p), r * this.hs * (i === pts.length - 1 ? 0.25 : i ? 1 : 0.7)]), color, 0.4);
     });
   }
-  ear({ at, up, face, len, wide, cup = 0.5, tip = 0.6, round = false, point = false, outer = null, inner = "#c98a78", curl = 0, thick = 0.24 }) {
+  ear({ at, up, face, len, wide, cup = 0.5, tip = 0.6, round = false, point = false, outer = null, inner = "#c98a78", curl = 0, thick = 0.24, fringe = null }) {
     return this.later(() => {
       const p = this.settle(...this.H(at)),
         u3 = norm(this.D(up)),
@@ -311,6 +311,15 @@ export class Beast extends Clay {
         },
         { fur: 0.6 },
       );
+      if (!fringe) return;
+      const rim = (u, side) => [0, 1, 2].map((i) => p[i] + u3[i] * (u - 0.1) * L + s3[i] * width(u) * side * 0.92);
+      const core = rim(0.5, 0);
+      const spots = [...fringe.at.map((u) => [u, 1]), [0.985, 0.2], ...[...fringe.at].reverse().map((u) => [u, -1])];
+      spots.forEach(([u, side], i) => {
+        const root = rim(u, side);
+        const out = norm(root.map((v, j) => v - core[j]));
+        this.lock("ear", root, f3, out.map((v, j) => v + f3[j] * 0.2), fringe.len * this.hs * (i % 2 ? 1 : 0.72), fringe.wide * this.hs, fringe.colors[i % fringe.colors.length], { thick: 0.35, lift: 0.12, sink: 0.1 });
+      });
     });
   }
   horn(path, color, o = {}) {

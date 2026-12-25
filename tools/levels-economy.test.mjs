@@ -11,7 +11,7 @@ const zero = () => 0;
 const game = new Proxy({ groupsCache: [], fmt: String, DECO: {} }, { get: (t, k) => (k in t ? t[k] : zero) });
 const levels = createLevels(["a:panda"], game);
 const PATH_COST = 5;
-const DECO_COST = { puesto: 200, bebidas: 180, banos: 250, arbol: 40, arbusto: 20, flores: 20, banco: 30, fuente: 300 };
+const DECO_COST = { puesto: 200, bebidas: 180, banos: 250, arbol: 40, arbusto: 20, flores: 20, banco: 30, fuente: 300, farol: 40 };
 
 const builds = {
   primercorral: { pens: [{ use: 1, animals: { caballo: 2 }, paint: { pasto: 0.6 } }] },
@@ -55,7 +55,7 @@ const builds = {
   },
   loscarpinchos: { pens: [{ animals: { carpincho: 4 }, lake: true }], deco: { arbol: 2, flores: 2 } },
   patasenelagua: { pens: [{ animals: { ciervopantano: 3 }, lake: true }] },
-  eltapir: { pens: [{ animals: { tapir: 1 }, lake: true, trees: 2, comfy: true }] },
+  eltapir: { pens: [{ animals: { tapir: 1 }, lake: true, trees: 2, comfy: true, best: true }] },
   losquenosemojan: { pens: [{ animals: { cabra: 4 } }] },
   elgranestero: {
     pens: [
@@ -67,7 +67,7 @@ const builds = {
   },
   losrenos: { pens: [{ animals: { reno: 4 } }] },
   lamanadaylobos: { pens: [{ animals: { lobo: 2 } }] },
-  elosopolar: { pens: [{ animals: { osopolar: 1 }, lake: true, comfy: true }] },
+  elosopolar: { pens: [{ animals: { osopolar: 1 }, lake: true, comfy: true, best: true }] },
   oladecalor: { pens: [] },
   laexpedicion: {
     pens: [
@@ -143,6 +143,11 @@ const builds = {
     ],
     deco: { puesto: 1, bebidas: 1, banos: 1 },
   },
+  lunallena: { pens: [{ animals: { mapache: 3 }, comfy: true }], deco: { farol: 5 } },
+  elpandarojo: { pens: [{ animals: { pandarojo: 2 }, comfy: true }], deco: { farol: 4 } },
+  lasiestadelkoala: { pens: [{ animals: { koala: 3 }, comfy: true }, { animals: { mapache: 3 }, comfy: true }], deco: { farol: 5 } },
+  nochedefaroles: { pens: [{ animals: { lemur: 5 }, comfy: true }], deco: { farol: 8, puesto: 1, bebidas: 1, banos: 1 } },
+  lagrannoche: { pens: [{ animals: { mapache: 3 } }, { animals: { pandarojo: 2 } }, { animals: { koala: 3 } }, { animals: { lemur: 5 } }, { animals: { zorro: 2 } }, { animals: { lobo: 3 } }], deco: { farol: 8, puesto: 1, bebidas: 1, banos: 1 }, lots: 2 },
 };
 
 function initial(level) {
@@ -321,6 +326,16 @@ test("si el nivel arranca con caminos, llegan a cada corral que arranca con anim
     }
   }
   assert.deepEqual(cut, []);
+});
+
+test("una meta de 10/10 dice cuántos cuadraditos hacen falta y su plan llega a ese tamaño", () => {
+  for (const level of levels)
+    for (const goal of level.goals.filter((g) => /10\/10/.test(g.t))) {
+      const pen = builds[level.key].pens.find((p) => p.best && p.comfy);
+      assert.ok(pen, level.key + ": el plan no llega al 10/10");
+      const area = Object.entries(pen.animals).reduce((t, [sp, n]) => t + bestAreaM2(sp, n), 0);
+      assert.ok(goal.t.replace(/\s/g, " ").includes(tilesFor(area) + " cuadraditos"), level.key + ": " + goal.t + " pide " + tilesFor(area));
+    }
 });
 
 test("una meta de animales cómodos nombra lo que pide además del espacio", () => {

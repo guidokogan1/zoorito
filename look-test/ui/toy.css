@@ -106,6 +106,26 @@
   background: var(--white);
 }
 
+.zu-intro-stage[data-sky="noche"] {
+  background: linear-gradient(var(--toy-night), var(--toy-night-2) 68%, var(--toy-night-grass) 68%, var(--toy-night-grass-2));
+}
+
+.zu-intro-stage[data-sky="noche"] .cloud {
+  opacity: 0.16;
+}
+
+.zu-intro-stage[data-sky="noche"]::before {
+  content: "";
+  position: absolute;
+  right: 11%;
+  top: var(--toy-22);
+  width: var(--toy-46);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset calc(var(--space-3) * -1) var(--space-1) 0 0 var(--toy-ray);
+  transform: rotate(-24deg);
+}
+
 .zu-intro-stage .c1 {
   width: var(--toy-74);
   left: 10%;

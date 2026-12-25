@@ -38,7 +38,7 @@ Pradera con más vida. Cada nivel suma un sistema.
 | 7 | El lobo | medio | Los cazadores asustan: el lobo necesita corral propio, lejos de los caballos. | 2 lobos y 2 caballos felices · gastá hasta 1.050 · juntá 700 |
 | 8 | La laguna | medio | Una laguna da agua a todo el corral y ahorra bebederos. | 2 caballos y 2 burros felices · gastá hasta 1.250 · belleza 35 |
 | 9 | Día de visitas | medio | La gente también tiene necesidades: comida, bebida y baños. | comida, bebida y baños · juntá 1.500 · belleza 50 |
-| 10 | **Jefe: La gran apertura** | largo | Graduación: todo lo aprendido junto y los primeros eventos (lluvia, chicos de escuela, una fuga). | 9 animales felices de 3 especies · todos felices 5 h · juntá 4.000 |
+| 10 | **Jefe: La gran apertura** | largo | Graduación: todo lo aprendido junto y los primeros eventos (lluvia, chicos de escuela, una fuga). | 9 animales felices de 3 especies · todos felices 5 h · juntá 3.000 |
 
 ## Mundo 3 · El desierto (11–15) · el agua no alcanza
 
@@ -58,11 +58,11 @@ Pasto seco y amarillo. Manadas que piden mucho lugar, árboles para las jirafas 
 
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
-| 16 | La manada | corto | Las cebras viven en grupo: menos de tres no están bien, y piden 500 m². | 3 cebras felices · gastá hasta 500 · juntá 2.500 |
+| 16 | La manada | corto | Las cebras viven en grupo: menos de tres no están bien, y piden 500 m². | 3 cebras felices · gastá hasta 500 · juntá 1.800 |
 | 17 | Cuellos largos | medio | En un corral compartido los m² se suman, y las jirafas comen de los árboles. | 3 cebras y 2 jirafas felices · gastá hasta 1.800 · belleza 45 |
 | 18 | Más terreno | largo | Los elefantes no entran en el terreno: hay que comprar lotes. | 2 elefantes felices · gastá hasta 4.000 · juntá 3.500 |
 | 19 | El cazador | medio | Leones y cebras en el mismo zoo, nunca en el mismo corral. | 2 leones y 3 cebras felices · gastá hasta 2.200 · juntá 3.500 |
-| 20 | **Jefe: El rey de la sabana** | largo | Una sabana entera con poco terreno, leones que se escapan y un inspector. | 12 animales felices de 4 especies · todos felices 6 h · juntá 10.000 |
+| 20 | **Jefe: El rey de la sabana** | largo | Una sabana entera con poco terreno, leones que se escapan y un inspector. | 12 animales felices de 4 especies · todos felices 6 h · juntá 7.500 |
 
 ## Mundo 5 · El río (21–25) · agua de sobra
 
@@ -72,9 +72,9 @@ Verde húmedo y lluvias seguidas. El agua sobra, pero los animales que nadan son
 |---|---|---|---|---|
 | 21 | Hipopótamos | corto | Animales que viven en el agua: el 40 % del corral tiene que ser laguna. | 2 hipopótamos felices · gastá hasta 2.100 · belleza 50 |
 | 22 | Temporada de lluvias | medio | Con lluvia viene la mitad de la gente: hay que hacer un zoo que valga la pena igual. | juntá 4.000 · belleza 60 · todos felices 4 h |
-| 23 | El oso | medio | Un animal caro y grande: 750 m² con agua para nadar. | un oso feliz · gastá hasta 1.400 · juntá 1.800 |
-| 24 | El tigre | medio | El tigre nada y se escapa: corral con agua y atrapar a tiempo. | un tigre feliz · gastá hasta 1.350 · juntá 2.200 |
-| 25 | **Jefe: El gran río** | largo | Cuatro especies de agua, lluvias seguidas y fugas, con la plata justa. | hipopótamos, oso, tigre y elefantes felices · todos felices 8 h · juntá 12.500 |
+| 23 | El oso | medio | Un animal caro y grande: 750 m² con agua para nadar. | un oso feliz · gastá hasta 1.400 · juntá 1.100 |
+| 24 | El tigre | medio | El tigre nada y se escapa: corral con agua y atrapar a tiempo. | un tigre feliz · gastá hasta 1.350 · juntá 1.400 |
+| 25 | **Jefe: El gran río** | largo | Cuatro especies de agua, lluvias seguidas y fugas, con la plata justa. | hipopótamos, oso, tigre y elefantes felices · todos felices 8 h · juntá 9.400 |
 
 ## Mundo 6 · Las estrellas (26–30) · fama
 
@@ -83,7 +83,7 @@ Selva y bambú. Animales famosos, exigentes y caros; la gente paga entrada y opi
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
 | 26 | Los babuinos | corto | Inquietos: viven aparte, necesitan juguetes y se escapan. | 4 babuinos felices · gastá hasta 1.850 · belleza 45 |
-| 27 | El rinoceronte | medio | Grande, caro y de tierra: el error sale caro. | un rinoceronte feliz · gastá hasta 1.350 · juntá 2.000 |
+| 27 | El rinoceronte | medio | Grande, caro y de tierra: el error sale caro. | un rinoceronte feliz · gastá hasta 1.350 · juntá 1.250 |
 | 28 | Lo que dice la gente | medio | La entrada y las opiniones: un zoo lindo cobra más. | 70 % de la gente contenta · entrada a $20 con 60 % contentos · juntá 5.000 |
 | 29 | El ciervo real | largo | Un animal estrella exigente: corral solo, pasto, juguete y un zoo lindo. | ciervo real feliz · belleza 70 · todos felices 6 h |
 | 30 | **Jefe final: El panda** | muy largo | Todo el juego: un panda 10/10, un zoo grande y feliz, todos los eventos. | panda 10/10 · 20 animales felices · juntá 21.000 |
@@ -96,9 +96,9 @@ Estero y lagunas. Animales que nadan y otros que no pueden mojarse.
 |---|---|---|---|---|
 | 31 | Los carpinchos | corto | Entrada al pantano: un grupo que vive medio en el agua. | 4 carpinchos felices · gastá hasta 1.500 · belleza 40 |
 | 32 | Patas en el agua | medio | El ciervo de los pantanos comparte el estero con los carpinchos. | 3 ciervos de los pantanos felices · todos felices 3 h · juntá 2.500 |
-| 33 | El tapir | medio | Tímido y nadador: un corral completo para un solo animal. | tapir 10/10 · gastá hasta 1.350 · juntá 3.000 |
+| 33 | El tapir | medio | Tímido y nadador: un corral completo para un solo animal. | tapir 10/10 · gastá hasta 1.350 · juntá 1.600 |
 | 34 | Los que no se mojan | medio | Las cabras quieren piso seco en un mundo inundado, con pocos bebederos. | 4 cabras felices · 4 carpinchos felices · belleza 50 |
-| 35 | **Jefe: El gran estero** | largo | Cuatro especies de agua, felices a la vez. | carpinchos, ciervos, tapir e hipopótamos felices · todos felices 5 h · juntá 12.000 |
+| 35 | **Jefe: El gran estero** | largo | Cuatro especies de agua, felices a la vez. | carpinchos, ciervos, tapir e hipopótamos felices · todos felices 5 h · juntá 8.400 |
 
 ## Mundo 8 · El polo (36–40) · frío
 
@@ -108,9 +108,9 @@ Nieve y pinos. Animales que sufren el calor.
 |---|---|---|---|---|
 | 36 | Los renos | corto | Manada del frío: pasto y roca. | 4 renos felices · gastá hasta 2.450 · belleza 45 |
 | 37 | La manada y los lobos | medio | Cazadores y presas: los lobos lejos de los renos. | 2 lobos felices sin asustar a los renos · todos felices 3 h · juntá 3.500 |
-| 38 | El oso polar | medio | Grande y caro: agua fría y roca. | oso polar 10/10 · gastá hasta 3.400 · juntá 4.500 |
+| 38 | El oso polar | medio | Grande y caro: agua fría y roca. | oso polar 10/10 · gastá hasta 3.400 · juntá 2.700 |
 | 39 | Ola de calor | largo | El calor llega al polo: sombra y agua para los que la sufren. | renos y oso polar felices · todos felices 6 h · gastá hasta 700 |
-| 40 | **Jefe: La expedición** | muy largo | Un zoo del frío entero, con cazadores y presas. | oso polar, renos, lobos y bisontes felices · 15 felices · juntá 15.000 |
+| 40 | **Jefe: La expedición** | muy largo | Un zoo del frío entero, con cazadores y presas. | oso polar, renos, lobos y bisontes felices · 15 felices · juntá 10.500 |
 
 ## Mundo 9 · La selva (41–45) · calor y escapes
 
@@ -122,7 +122,7 @@ Nieve y pinos. Animales que sufren el calor.
 | 42 | Los gorilas | medio | Familia aparte, con árboles y juguetes. | 3 gorilas felices · gastá hasta 4.900 · juntá 5.000 |
 | 43 | Escapistas | medio | Escapes muy seguidos: los animales contentos se escapan menos. | 5 babuinos felices · todos felices 4 h · juntá 4.500 |
 | 44 | La sombra de la selva | medio | El tigre caza tapires: dos corrales, sombra y agua. | tigre y tapir felices · gastá hasta 2.450 · belleza 60 |
-| 45 | **Jefe: Corazón de la selva** | muy largo | Cinco especies que no conviven, con calor y escapes. | jaguar, tigre, gorilas, tapir y babuinos felices · todos felices 6 h · juntá 18.000 |
+| 45 | **Jefe: Corazón de la selva** | muy largo | Cinco especies que no conviven, con calor y escapes. | jaguar, tigre, gorilas, tapir y babuinos felices · todos felices 6 h · juntá 13.500 |
 
 ## Mundo 10 · El gran zoo (46–50) · todo junto
 
@@ -130,7 +130,7 @@ Fuentes, bancos y gente. Fama, servicios y muchas especies.
 
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
-| 46 | Todos los mundos | medio | Elegir qué especies entran en el terreno. | 6 especies felices · gastá hasta 4.300 · belleza 60 |
+| 46 | Todos los mundos | medio | Elegir qué especies entran en el terreno. | 6 especies felices · gastá hasta 4.700 · belleza 60 |
 | 47 | La entrada cara | medio | Cobrar más sin que la gente salga enojada. | entrada a $30 con 70 % contentos · 80 % contentos · juntá 6.000 |
 | 48 | Fin de semana largo | medio | Mucha gente: los servicios tienen que dar abasto. | 75 % contentos · todos felices 5 h · juntá 9.000 |
 | 49 | La gran apertura | largo | Un zoo lindo y lleno. | 20 animales felices · belleza 85 · juntá 14.000 |
@@ -144,13 +144,31 @@ Islas de arena y roca con un faro. Seis especies con cuerpos nuevos: tres reptil
 
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
-| 51 | La tortuga centenaria | corto | Presenta las islas con un animal lento y fácil. | 3 tortugas gigantes felices · gastá hasta 2.750 · juntá 5.000 |
+| 51 | La tortuga centenaria | corto | Presenta las islas con un animal lento y fácil. | 3 tortugas gigantes felices · gastá hasta 2.750 · juntá 3.300 |
 | 52 | Patas largas | medio | Una bandada de 6 con laguna y un corral grande para correr. | 6 flamencos y 2 avestruces felices · gastá hasta 5.200 · juntá 6.000 |
-| 53 | La colonia | medio | Pingüinos con calor: agua, rocas y sombra. | 4 pingüinos felices · todos felices 4 h · juntá 5.500 |
+| 53 | La colonia | medio | Pingüinos con calor: agua, rocas y sombra. | 4 pingüinos felices · todos felices 4 h · juntá 3.700 |
 | 54 | Sol y escamas | medio | Dos cazadores, cada uno en su corral y lejos de las tortugas. | cocodrilo y Komodo felices · gastá hasta 3.700 · belleza 50 |
 | 55 | **Jefe: El faro** | muy largo | Las seis especies a la vez, con calor y escapes. | las seis especies felices · todos felices 6 h · juntá 22.000 |
 
 El mínimo del avestruz sale del Gutachten alemán de ratites (1000 m² para hasta 3, más 200 por animal). Los de los reptiles, el flamenco y el pingüino son valores de juego sin norma verificada, y la ficha lo dice. En el modo libre las seis especies llegan sólo por canje.
+
+## Mundo 12 · La noche (56–60) · el zoo abre con la luna
+
+Siempre es de noche. La gente sólo camina tranquila donde hay luz: cada farol ilumina 3 cuadraditos para cada lado, y con el camino a oscuras viene el 40% de la gente. Con todo iluminado viene un 10% más que de día. Dos animales nuevos, el panda rojo y el koala, viven aparte de los demás.
+
+| # | Nivel | Duración | Por qué | Estrellas |
+|---|---|---|---|---|
+| 56 | Luna llena | corto | Enseña la luz con un camino solo y los mapaches. | 3 mapaches felices · 80% del camino iluminado · juntá 1.700 |
+| 57 | El panda rojo | medio | Un animal caro, tímido y trepador, sin olvidarse de los faroles. | 2 pandas rojos felices · gastá hasta 2.700 · belleza 60 |
+| 58 | La siesta del koala | medio | Dos especies que viven aparte y hambre de noche. | 3 koalas y 3 mapaches felices · todos felices 5 h · juntá 6.500 |
+| 59 | Noche de faroles | medio | La gente manda: luz en todo el camino y servicios. | 5 lémures felices · 95% iluminado · 75% de la gente contenta |
+| 60 | **Jefe: La gran noche** | muy largo | Seis especies nocturnas, cada una en su corral. | las seis felices · todos felices 6 h · juntá 20.000 |
+
+Los mínimos del panda rojo y del koala son valores de juego sin norma verificada, y la ficha lo dice.
+
+## Todos los niveles con tres estrellas (25/12)
+
+Un robot juega los 60 niveles enteros en el navegador, con los eventos prendidos, hasta sacar las tres estrellas (`tools/robot/`). En la primera vuelta faltó una estrella en cinco: 33 y 38 no decían el tamaño que pide el 10/10, el 46 tenía el presupuesto demasiado justo, y en el 47 y el 48 el robot no ponía tachos. De paso bajó la meta de plata en los niveles donde sólo quedaba esperar.
 
 ## Auditoría jugada (22/12)
 

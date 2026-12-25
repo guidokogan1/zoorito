@@ -1,20 +1,25 @@
 import * as THREE from "three";
 
 const SKY_VERTEX = "varying vec3 vDir;void main(){vDir=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}";
-const SKY_FRAGMENT = `varying vec3 vDir;uniform vec3 high,low,haze,sunColor,sunDir;uniform float time,cover;
+const SKY_FRAGMENT = `varying vec3 vDir;uniform vec3 high,low,haze,sunColor,sunDir,moonDir;uniform float time,cover,night;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*noise(p);p=p*2.03+17.;a*=.5;}return s;}
+float starry(vec3 d){vec2 at=vec2(atan(d.x,d.z)*46.,d.y*52.),cell=floor(at);float seed=hash(cell);vec2 spot=vec2(hash(cell+3.),hash(cell+9.))*.7+.15;return step(.82,seed)*smoothstep(.13,.02,length(fract(at)-spot))*(.35+.65*hash(cell+5.))*smoothstep(.02,.16,d.y);}
 void main(){
  vec3 d=normalize(vDir);float h=max(d.y,0.);
  vec3 c=mix(low,high,smoothstep(.02,.5,h));c=mix(haze,c,smoothstep(0.,.16,h));
  vec2 at=d.xz/(h+.22)*1.5+time*.004;
  float puff=fbm(at),lit=fbm(at+sunDir.xz*.16);
  float body=smoothstep(1.-cover,1.-cover+.24,puff)*smoothstep(.03,.2,h);
- vec3 cloud=mix(vec3(1.02,1.,.97),mix(low,haze,.4)*.86,clamp((lit-puff)*2.4+.42,0.,1.));
+ c=mix(c,vec3(1.,.97,.86),night*starry(d));
+ vec3 cloud=mix(vec3(1.02,1.,.97),mix(low,haze,.4)*.86,clamp((lit-puff)*2.4+.42,0.,1.))*mix(1.,.34,night);
  c=mix(c,cloud,body*.92);
  float s=max(dot(d,sunDir),0.);
  c+=sunColor*(pow(s,6.)*.16+pow(s,60.)*.35);
+ float moon=dot(d,moonDir);
+ c=mix(c,vec3(1.,.95,.8)*(.86+.14*noise(d.xy*46.)),night*smoothstep(.99925,.99935,moon));
+ c+=night*vec3(.5,.55,.75)*(pow(max(moon,0.),260.)*.45+pow(max(moon,0.),40.)*.14);
  gl_FragColor=vec4(c*c*.92,1.);
 }`;
 
@@ -28,7 +33,7 @@ const MOODS = {
 export function createCine(scene) {
   const camera = new THREE.PerspectiveCamera(30, 1, 0.6, 420);
   const tones = Object.fromEntries(["high", "low", "haze", "sunColor"].map((name) => [name, { value: new THREE.Color() }]));
-  const uniforms = { ...tones, sunDir: { value: new THREE.Vector3() }, time: { value: 0 }, cover: { value: 0.5 } };
+  const uniforms = { ...tones, sunDir: { value: new THREE.Vector3() }, time: { value: 0 }, night: { value: 0 }, moonDir: { value: new THREE.Vector3(0, 1, 0) }, cover: { value: 0.5 } };
   const dome = new THREE.Mesh(
     new THREE.SphereGeometry(200, 48, 24),
     new THREE.ShaderMaterial({ vertexShader: SKY_VERTEX, fragmentShader: SKY_FRAGMENT, uniforms, side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false }),
@@ -50,6 +55,9 @@ export function createCine(scene) {
       const look = MOODS[mood] || MOODS.dia;
       for (const name of ["high", "low", "haze"]) uniforms[name].value.set(look[name]);
       uniforms.cover.value = cover ?? look.cover;
+      uniforms.night.value = mood === "noche" ? 1 : 0;
+      const toward = Math.atan2(at[0] - eye[0], at[2] - eye[2]) + 0.17;
+      uniforms.moonDir.value.set(Math.sin(toward), 0.21, Math.cos(toward)).normalize();
       target.set(...at);
       camera.position.set(...eye);
       camera.fov = fov;

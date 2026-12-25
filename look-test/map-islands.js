@@ -27,6 +27,7 @@ const DECOR = {
   jungla: ["arbol", "arbusto", "arbol", "flores", "arbol", "arbusto"],
   granzoo: ["fuente", "banco", "flores", "arbol", "banco", "flores"],
   islas: ["piedra", "arbusto", "piedra", "tronco", "arbusto", "piedra"],
+  noche: ["pino", "arbusto", "flores", "pino", "arbol", "arbusto"],
 };
 export const BIOME_LOOK = {
   pradera: { sky: "#e4ecd3", grass: "#8cc152", pad: "#d5e6a8" },
@@ -40,6 +41,7 @@ export const BIOME_LOOK = {
   jungla: { sky: "#d5e6d6", grass: "#3f9a48", pad: "#b9dca2" },
   granzoo: { sky: "#f1e7d0", grass: "#7cbf5c", pad: "#e8dcae" },
   islas: { sky: "#d9ecec", grass: "#b9b068", pad: "#efe3b8" },
+  noche: { sky: "#4a5a98", grass: "#4f7f6c", pad: "#a9cbb0" },
 };
 
 

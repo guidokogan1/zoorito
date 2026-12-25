@@ -11,7 +11,7 @@ const casts = new Map();
 
 const COAT = {
   oso: [0.6, 0.8], osopolar: [0.5, 0.6], panda: [0.5, 0.6], bisonte: [0.45, 1], camello: [0.4, 0.85], cabra: [0.8, 0.7], llama: [1, 0.8], alpaca: [0.9, 0.8], carpincho: [0.6, 0.45],
-  gorila: [0.8, 0.8], mono: [0.45, 1], lobo: [0.6, 0.95], zorro: [0.45, 0.9], real: [0.1, 1], reno: [0.45, 1], ciervopantano: [0.15, 0.5], mapache: [0.8, 0.7], lemur: [0.6, 0.5], burro: [0.35, 0.4],
+  gorila: [0.8, 0.8], mono: [0.45, 1], lobo: [0.6, 0.95], zorro: [0.45, 0.9], real: [0.1, 1], reno: [0.45, 1], ciervopantano: [0.15, 0.5], mapache: [0.8, 0.7], pandarojo: [0.8, 0.75], koala: [0.6, 0.35], lemur: [0.6, 0.5], burro: [0.35, 0.4],
   tigre: [0.12, 0.35], leon: [0.1, 0.1], nu: [0.12, 0.55], canguro: [0.25, 0.25],
 };
 const GRAIN = 1.6;

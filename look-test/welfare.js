@@ -49,6 +49,8 @@ const HABITAT={
  canguro:['run','pista larga para saltar','arena'],
  lemur:['trees','árboles dentro del corral','toys',2],
  mapache:['trees','árboles para trepar','shore'],
+ pandarojo:['trees','árboles para trepar','toys',1],
+ koala:['trees','árboles para dormir y comer','pasto'],
  nessie:['agua','laguna honda y continua','trees',3]
 };
 const tilesUp=m2=>Math.ceil(m2/TILE_M2-1e-9)*TILE_M2;

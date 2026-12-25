@@ -59,6 +59,7 @@ npx playwright install chromium
 node tools/sprites.cjs
 node tools/smoke.cjs
 node tools/mobile.cjs
+HOST=http://127.0.0.1:3000 node tools/robot/play.cjs 1,2,3 1500
 node tools/habitat.cjs
 node tools/tokens.mjs --check
 node tools/system.cjs
@@ -68,6 +69,8 @@ node tools/labs.cjs
 node --test tools/welfare.test.mjs
 node tools/welfare-browser.cjs
 ```
+
+`tools/robot/play.cjs` juega los niveles que le pases (del 1 al 60) hasta sacar las tres estrellas y dice cuál falta si no llega. Los planes de cada nivel están en `tools/robot/builds.js`.
 
 El primer script renderiza miniaturas transparentes desde los modelos 3D. Si modificás los modelos, los materiales o las texturas, incluí también los cambios de `look-test/sprites/`. El segundo script prueba el laboratorio, los corrales, el primer nivel y el aislamiento del guardado en la demo con un perfil temporal de Chromium. El tercero reproduce los gestos del tutorial y verifica la navegación al cambiar de tamaño. El cuarto comprueba la distribución de los ocho biomas y la visibilidad de los animales. Los dos últimos verifican la escala de felicidad y sus efectos en una partida aislada. Las mediciones y los criterios para sumar controles están en la [auditoría móvil](docs/mobile.md).
 
