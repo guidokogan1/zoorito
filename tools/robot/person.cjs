@@ -383,6 +383,7 @@ const person = async ({ spec, skill, pace }) => {
           return {
             ...life,
             peak: S.peak,
+            rates: window.__zoo.rates?.(),
             money: Math.round(S.money),
             spent: Math.round(S.spent),
             beauty: document.getElementById("bel").textContent,

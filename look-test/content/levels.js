@@ -53,7 +53,7 @@ function photoGoal(sp) {
 
 function wellGoal(n, game, min = 7) {
   const count = () => game.groupsCache.filter((g) => g.mood === "feliz" && g.score >= min).reduce((t, g) => t + g.cnt, 0);
-  return { asks: "well", t: n + " animales con " + min + "/10 o más", ok: () => count() >= n, prog: () => Math.min(n, count()) + "/" + n };
+  return { asks: "well", n, min, t: n + " animales con " + min + "/10 o más", ok: () => count() >= n, prog: () => Math.min(n, count()) + "/" + n };
 }
 
 function happyGoal(t, wants, game) {
@@ -74,6 +74,10 @@ const comfyCount = (game, kinds, min) =>
 
 function comfyGoal(t, kinds, n, game, min = 8) {
   return {
+    asks: "well",
+    n,
+    min,
+    kinds,
     t,
     ok: () => comfyCount(game, kinds, min) >= n,
     prog: () => Math.min(n, comfyCount(game, kinds, min)) + "/" + n,
@@ -81,7 +85,7 @@ function comfyGoal(t, kinds, n, game, min = 8) {
 }
 
 function beautyGoal(n, game) {
-  return { asks: "beauty", t: "Belleza " + n, ok: () => game.belCache >= n, prog: () => game.belCache + "/" + n };
+  return { asks: "beauty", n, t: "Belleza " + n, ok: () => game.belCache >= n, prog: () => game.belCache + "/" + n };
 }
 
 const listed = (words) => words.slice(0, -1).join(", ") + (words.length > 1 ? " y " : "") + words.at(-1);
@@ -91,7 +95,7 @@ function cozyGoal(sp, n, game) {
   const tiles = tilesFor(goodAreaM2(sp, n));
   const who = n > 1 ? pl[0].toUpperCase() + pl.slice(1) + " cómod" + (SP[sp].art === "una" ? "as" : "os") : SP[sp].name + " cómod" + (SP[sp].art === "una" ? "a" : "o");
   const asks = [...Object.keys(terr), ...(shy ? ["un arbusto"] : []), ...(tiles > PEN_MIN_SIDE * PEN_MIN_SIDE ? [tiles + " cuadraditos"] : [])];
-  return { ...comfyGoal(who + ": " + listed(asks), [sp], n, game), asks: "well", cozy: sp };
+  return { ...comfyGoal(who + ": " + listed(asks), [sp], n, game), cozy: sp };
 }
 
 function lightGoal(share, game) {
@@ -101,7 +105,7 @@ function lightGoal(share, game) {
 
 function speciesGoal(n, game) {
   const count = (S) => [...new Set(S.anims.map((a) => a.sp))].filter((sp) => game.happy(S, sp) >= 1).length;
-  return { asks: "species", t: n + " especies distintas felices", ok: (S) => count(S) >= n, prog: (S) => Math.min(n, count(S)) + "/" + n };
+  return { asks: "species", n, t: n + " especies distintas felices", ok: (S) => count(S) >= n, prog: (S) => Math.min(n, count(S)) + "/" + n };
 }
 
 const guidedUntil = (count, list) => list.map((level, i) => (i < count ? level : { ...level, hints: level.steps, steps: [] }));
@@ -140,7 +144,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("2 caballos felices", { caballo: 2 }, game),
-        budgetGoal(750),
+        budgetGoal(850),
         photoGoal("caballo"),
       ],
       steps: [
@@ -192,7 +196,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("3 alpacas felices", { alpaca: 3 }, game),
-        budgetGoal(850),
+        budgetGoal(950),
         photoGoal("alpaca"),
       ],
       steps: [
@@ -260,8 +264,8 @@ export function createLevels(ALL, game) {
         herd(S, "caballo", 2, 1);
       },
       goals: [
-        { t: "Un camino hasta el corral", ok: (S) => game.reachEnc(S) > 0 },
-        { asks: "people", t: "Un puesto de comida", ok: (S) => (S.deco || []).some((d) => d.t === "puesto") },
+        { asks: "road", t: "Un camino hasta el corral", ok: (S) => game.reachEnc(S) > 0 },
+        { asks: "service", svc: ["comida"], t: "Un puesto de comida", ok: (S) => (S.deco || []).some((d) => d.t === "puesto") },
         beautyGoal(30, game),
       ],
       steps: [
@@ -384,7 +388,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("2 lobos felices sin asustar a los caballos", { lobo: 2, caballo: 2 }, game),
-        budgetGoal(1250),
+        budgetGoal(1450),
         cozyGoal("lobo", 2, game),
       ],
       steps: [
@@ -458,6 +462,8 @@ export function createLevels(ALL, game) {
       },
       goals: [
         {
+          asks: "service",
+          svc: ["comida", "bebida", "bano"],
           t: "Comida, bebidas y baños para la gente",
           ok: () => game.svcHave("comida") && game.svcHave("bebida") && game.svcHave("bano"),
         },
@@ -519,6 +525,9 @@ export function createLevels(ALL, game) {
       },
       goals: [
         {
+          asks: "happy",
+          n: 9,
+          kinds: 3,
           t: "9 animales felices de 3 especies",
           ok: () => game.happyAll() >= 9 && game.spHappy() >= 3,
           prog: () => Math.min(9, game.happyAll()) + "/9",
@@ -542,7 +551,7 @@ export function createLevels(ALL, game) {
       H: 9,
       money: 2200,
       wx: "calor",
-      tools: ["recinto", "camino", "p:arena", "p:roca", "o:agua", "o:comida", "a:camello", "d:arbusto", "d:piedra", "borrar"],
+      tools: ["recinto", "camino", "p:arena", "p:roca", "o:agua", "o:comida", "a:camello", "d:arbusto", "d:piedra", "d:arbol", "borrar"],
       edit: true,
       limits: { agua: 1, laguna: 0 },
       events: ["hambre", "donacion"],
@@ -553,7 +562,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("3 camellos felices", { camello: 3 }, game),
-        budgetGoal(1950),
+        budgetGoal(2200),
         cozyGoal("camello", 3, game),
       ],
       steps: [
@@ -572,7 +581,7 @@ export function createLevels(ALL, game) {
       H: 9,
       money: 1450,
       wx: "calor",
-      tools: ["recinto", "p:roca", "p:pasto", "p:arena", "o:agua", "o:comida", "o:sombra", "a:cabra", "d:arbusto", "d:piedra", "d:flores", "d:banco", "borrar"],
+      tools: ["recinto", "p:roca", "p:pasto", "p:arena", "o:agua", "o:comida", "o:sombra", "a:cabra", "d:arbusto", "d:piedra", "d:flores", "d:banco", "d:arbol", "borrar"],
       edit: true,
       limits: { agua: 2, laguna: 0 },
       events: ["hambre", "escuela"],
@@ -586,7 +595,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("4 cabras y 3 camellos felices", { cabra: 4, camello: 3 }, game),
-        budgetGoal(1150),
+        budgetGoal(1300),
         beautyGoal(30, game),
       ],
       steps: [
@@ -625,19 +634,20 @@ export function createLevels(ALL, game) {
         "a:burro",
         "d:arbusto",
         "d:piedra",
+        "d:arbol",
         "borrar",
       ],
       edit: true,
       limits: { agua: 2, laguna: 0 },
       events: ["hambre", "donacion", "escuela"],
       eventGap: 70,
-      news: "Dos bebederos para ocho animales. Los que menos toman: el camello, y después la cabra y el zorro.",
+      news: "Dos bebederos para ocho animales. Cabras y zorros toman poco y salen baratos. El camello casi no toma, pero es caro.",
       start: (S) => {
         avenue(S, 14, 10, 5);
       },
       goals: [
-        { t: "8 animales felices", ok: () => game.happyAll() >= 8, prog: () => Math.min(8, game.happyAll()) + "/8" },
-        budgetGoal(2800),
+        { asks: "happy", n: 8, t: "8 animales felices", ok: () => game.happyAll() >= 8, prog: () => Math.min(8, game.happyAll()) + "/8" },
+        budgetGoal(3150),
         photoGoal("zorro"),
       ],
       steps: [
@@ -675,6 +685,7 @@ export function createLevels(ALL, game) {
         "d:piedra",
         "d:flores",
         "d:banco",
+        "d:arbol",
         "borrar",
       ],
       edit: true,
@@ -734,6 +745,7 @@ export function createLevels(ALL, game) {
         "d:arbusto",
         "d:piedra",
         "d:banco",
+        "d:arbol",
         "borrar",
       ],
       edit: true,
@@ -748,7 +760,7 @@ export function createLevels(ALL, game) {
         avenue(S, 16, 11, 1);
       },
       goals: [
-        { t: "12 animales felices", ok: () => game.happyAll() >= 12, prog: () => Math.min(12, game.happyAll()) + "/12" },
+        { asks: "happy", n: 12, t: "12 animales felices", ok: () => game.happyAll() >= 12, prog: () => Math.min(12, game.happyAll()) + "/12" },
         wellGoal(10, game),
         crowdGoal(64, game),
       ],
@@ -781,7 +793,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("3 cebras felices", { cebra: 3 }, game),
-        budgetGoal(750),
+        budgetGoal(850),
         cozyGoal("cebra", 3, game),
       ],
       steps: [
@@ -812,7 +824,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("3 cebras y 2 jirafas felices", { cebra: 3, jirafa: 2 }, game),
-        budgetGoal(1800),
+        budgetGoal(2050),
         beautyGoal(45, game),
       ],
       steps: [
@@ -839,7 +851,7 @@ export function createLevels(ALL, game) {
       wx: "sol",
       events: ["escape", "lluvia", "escuela", "cria", "donacion"],
       eventGap: 65,
-      tools: ["recinto", "camino", "c:piedra", "p:pasto", "p:tierra", "p:agua", "o:agua", "o:comida", "a:elefante", "d:arbol", "borrar"],
+      tools: ["recinto", "camino", "c:piedra", "p:roca", "p:pasto", "p:tierra", "p:agua", "o:agua", "o:comida", "a:elefante", "d:arbol", "borrar"],
       edit: true,
       news: "Dos elefantes necesitan 28 cuadraditos: comprá terreno.",
       start: (S) => {
@@ -858,7 +870,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("2 elefantes felices", { elefante: 2 }, game),
-        budgetGoal(4000),
+        budgetGoal(4700),
         photoGoal("elefante"),
       ],
       steps: [
@@ -883,7 +895,7 @@ export function createLevels(ALL, game) {
       wx: "sol",
       events: ["escape", "lluvia", "escuela", "cria", "donacion"],
       eventGap: 65,
-      tools: ["recinto", "p:pasto", "p:arena", "p:tierra", "o:agua", "o:comida", "a:leon", "a:cebra", "d:arbol", "d:arbusto", "borrar"],
+      tools: ["recinto", "p:roca", "p:pasto", "p:arena", "p:tierra", "o:agua", "o:comida", "a:leon", "a:cebra", "d:arbol", "d:arbusto", "borrar"],
       edit: true,
       news: "Leones: cazadores, con 6 cuadraditos propios.",
       start: (S) => {
@@ -894,7 +906,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("2 leones felices sin asustar a las cebras", { leon: 2, cebra: 3 }, game),
-        budgetGoal(2450),
+        budgetGoal(2800),
         cozyGoal("leon", 2, game),
       ],
       steps: [
@@ -921,6 +933,7 @@ export function createLevels(ALL, game) {
         "recinto",
         "camino",
         "c:piedra",
+        "p:roca",
         "p:pasto",
         "p:arena",
         "p:tierra",
@@ -958,6 +971,9 @@ export function createLevels(ALL, game) {
       },
       goals: [
         {
+          asks: "happy",
+          n: 12,
+          kinds: 4,
           t: "12 animales felices de 4 especies",
           ok: () => game.happyAll() >= 12 && game.spHappy() >= 4,
           prog: () => Math.min(12, game.happyAll()) + "/12",
@@ -991,7 +1007,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("2 hipopótamos felices", { hipopotamo: 2 }, game),
-        budgetGoal(2100),
+        budgetGoal(2400),
         beautyGoal(55, game),
       ],
       steps: [
@@ -1032,7 +1048,8 @@ export function createLevels(ALL, game) {
         crowdGoal(42, game),
         beautyGoal(60, game),
         {
-          asks: "people",
+          asks: "service",
+          svc: ["comida", "bebida", "bano"],
           t: "Comida, bebidas y baños para la gente",
           ok: () => game.svcHave("comida") && game.svcHave("bebida") && game.svcHave("bano"),
         },
@@ -1062,7 +1079,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("Un oso feliz", { oso: 1 }, game),
-        budgetGoal(1750),
+        budgetGoal(2000),
         cozyGoal("oso", 1, game),
       ],
       steps: [
@@ -1092,7 +1109,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("Un tigre feliz", { tigre: 1 }, game),
-        budgetGoal(1350),
+        budgetGoal(1550),
         photoGoal("tigre"),
       ],
       steps: [
@@ -1182,7 +1199,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("4 babuinos felices", { mono: 4 }, game),
-        budgetGoal(1850),
+        budgetGoal(2150),
         beautyGoal(45, game),
       ],
       steps: [
@@ -1215,7 +1232,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("Un rinoceronte feliz", { rinoceronte: 1 }, game),
-        budgetGoal(1650),
+        budgetGoal(1850),
         cozyGoal("rinoceronte", 1, game),
       ],
       steps: [
@@ -1255,7 +1272,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         { asks: "people", t: "70% de la gente contenta", ok: () => game.satCache >= 70, prog: () => game.satCache + "%/70%" },
-        { asks: "people", t: "Entrada a $20 o más con 60% contentos", ok: () => game.priceOf() >= 20 && game.satCache >= 60 },
+        { asks: "people", ticket: 20, t: "Entrada a $20 o más con 60% contentos", ok: () => game.priceOf() >= 20 && game.satCache >= 60 },
         crowdGoal(52, game),
       ],
       steps: [
@@ -1275,7 +1292,7 @@ export function createLevels(ALL, game) {
       money: 2200,
       wx: "sol",
       tix: true,
-      tools: ["recinto", "camino", "c:piedra", "p:pasto", "o:agua", "o:comida", "o:juguete", "a:real", "d:arbol", "d:pino", "d:arbusto", "d:flores", "d:banco", "d:farol", "d:fuente", "borrar"],
+      tools: ["recinto", "camino", "c:piedra", "p:roca", "p:pasto", "o:agua", "o:comida", "o:juguete", "a:real", "d:arbol", "d:pino", "d:arbusto", "d:flores", "d:banco", "d:farol", "d:fuente", "borrar"],
       edit: true,
       events: ["escape", "viral", "influencer", "inspector"],
       eventGap: 60,
@@ -1326,7 +1343,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         comfyGoal("Panda con 10/10: pasto, 12 cuadraditos y 4 árboles", ["panda"], 1, game, 10),
-        { t: "20 animales felices", ok: () => game.happyAll() >= 20, prog: () => Math.min(20, game.happyAll()) + "/20" },
+        { asks: "happy", n: 20, t: "20 animales felices", ok: () => game.happyAll() >= 20, prog: () => Math.min(20, game.happyAll()) + "/20" },
         crowdGoal(130, game),
       ],
       steps: [
@@ -1354,7 +1371,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("4 carpinchos felices", { carpincho: 4 }, game),
-        budgetGoal(1500),
+        budgetGoal(1750),
         beautyGoal(40, game),
       ],
       steps: [
@@ -1408,7 +1425,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         comfyGoal("Tapir con 10/10: 17 cuadraditos, agua, tierra y 2 árboles", ["tapir"], 1, game, 10),
-        budgetGoal(1350),
+        budgetGoal(1450),
         photoGoal("tapir"),
       ],
       steps: [
@@ -1492,7 +1509,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("4 renos felices", { reno: 4 }, game),
-        budgetGoal(2450),
+        budgetGoal(2750),
         beautyGoal(45, game),
       ],
       steps: [
@@ -1605,7 +1622,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("Un oso polar, 4 renos, 2 lobos y 3 bisontes felices", { osopolar: 1, reno: 4, lobo: 2, bisonte: 3 }, game),
-        { t: "15 animales felices", ok: () => game.happyAll() >= 15, prog: () => Math.min(15, game.happyAll()) + "/15" },
+        { asks: "happy", n: 15, t: "15 animales felices", ok: () => game.happyAll() >= 15, prog: () => Math.min(15, game.happyAll()) + "/15" },
         crowdGoal(66, game),
       ],
       steps: [
@@ -1655,7 +1672,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("3 gorilas felices", { gorila: 3 }, game),
-        budgetGoal(4900),
+        budgetGoal(5750),
         photoGoal("gorila"),
       ],
       steps: [
@@ -1707,7 +1724,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("Un tigre y un tapir felices", { tigre: 1, tapir: 1 }, game),
-        budgetGoal(2450),
+        budgetGoal(2700),
         beautyGoal(60, game),
       ],
       steps: [
@@ -1764,7 +1781,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         speciesGoal(6, game),
-        budgetGoal(4700),
+        budgetGoal(5000),
         beautyGoal(60, game),
       ],
       steps: [{ t: "Seis especies distintas felices: elegí las que mejor entran en el terreno.", done: () => false }],
@@ -1796,7 +1813,7 @@ export function createLevels(ALL, game) {
         avenue(S, 16, 11, 1);
       },
       goals: [
-        { asks: "people", t: "Entrada a $30 o más con 70% contentos", ok: () => game.priceOf() >= 30 && game.satCache >= 70 },
+        { asks: "people", ticket: 30, t: "Entrada a $30 o más con 70% contentos", ok: () => game.priceOf() >= 30 && game.satCache >= 70 },
         { asks: "people", t: "80% de la gente contenta", ok: () => game.satCache >= 80, prog: () => game.satCache + "%/80%" },
         crowdGoal(55, game),
       ],
@@ -1852,7 +1869,7 @@ export function createLevels(ALL, game) {
         avenue(S, 16, 11, 1);
       },
       goals: [
-        { t: "20 animales felices", ok: () => game.happyAll() >= 20, prog: () => Math.min(20, game.happyAll()) + "/20" },
+        { asks: "happy", n: 20, t: "20 animales felices", ok: () => game.happyAll() >= 20, prog: () => Math.min(20, game.happyAll()) + "/20" },
         beautyGoal(85, game),
         crowdGoal(145, game),
       ],
@@ -1881,7 +1898,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         speciesGoal(10, game),
-        { t: "30 animales felices", ok: () => game.happyAll() >= 30, prog: () => Math.min(30, game.happyAll()) + "/30" },
+        { asks: "happy", n: 30, t: "30 animales felices", ok: () => game.happyAll() >= 30, prog: () => Math.min(30, game.happyAll()) + "/30" },
         crowdGoal(190, game),
       ],
       steps: [
@@ -1906,7 +1923,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("3 tortugas gigantes felices", { tortuga: 3 }, game),
-        budgetGoal(2750),
+        budgetGoal(3100),
         cozyGoal("tortuga", 3, game),
       ],
       steps: [
@@ -1931,7 +1948,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("6 flamencos y 2 avestruces felices", { flamenco: 6, avestruz: 2 }, game),
-        budgetGoal(5200),
+        budgetGoal(6200),
         cozyGoal("flamenco", 6, game),
       ],
       steps: [
@@ -1984,7 +2001,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("Un cocodrilo y un dragón de Komodo felices", { cocodrilo: 1, komodo: 1 }, game),
-        budgetGoal(3700),
+        budgetGoal(4050),
         beautyGoal(50, game),
       ],
       steps: [

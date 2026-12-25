@@ -663,48 +663,6 @@
   color: var(--toy-blue);
 }
 
-.zu-goals-sum {
-  margin: 0 0 var(--space-2);
-  color: var(--toy-ink-2);
-  font: var(--font-body-m);
-}
-
-.zu-goals .gt {
-  flex: 1;
-}
-
-.zu-goals .zk-progress {
-  margin-top: var(--space-2);
-}
-
-.zu-goals .zk-progress-text {
-  color: var(--toy-ink-2);
-  font-size: var(--text-s);
-}
-
-.zu-goals .zu-goal-note {
-  margin-top: var(--space-1);
-  color: var(--toy-ink-2);
-  font: var(--font-body-m);
-}
-
-.zu-goals li.done {
-  box-shadow: 0 var(--space-1) 0 var(--toy-cream-lip),inset 0 0 0 var(--toy-2) var(--toy-gold);
-}
-
-.zu-goals li.done .gs {
-  color: var(--toy-gold);
-}
-
-.zu-goals li.lost .gi {
-  background: var(--toy-cream-3);
-  color: var(--toy-ink-3);
-}
-
-.zu-goals li.lost .zu-goal-note {
-  color: var(--toy-red-lip);
-}
-
 #hub .isle-pin .zk-node {
   --node: var(--isle-node);
   transform: translate(-50%, calc(-0.2 * var(--node)));
@@ -1232,7 +1190,7 @@
   }
 }
 
-#fotoB[data-call], #pNear[data-call] {
+#walkB[data-call], #fotoB[data-call], #pNear[data-call] {
   animation: toy-call-star 1.2s ease-in-out infinite;
 }
 
@@ -1246,8 +1204,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #fotoB[data-call], #pNear[data-call] {
+  #walkB[data-call], #fotoB[data-call], #pNear[data-call] {
     animation: none;
     box-shadow: 0 0 0 var(--toy-3) var(--toy-gold);
   }
+}
+
+body.party :is(.dock, .zk-top, .zk-view, #tags, #fx, .deck, .catch, .santaB, #needs, .coach) {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
 }

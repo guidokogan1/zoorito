@@ -215,7 +215,8 @@ export function createPost(renderer, { start = "alta", locked = false, onTier = 
     blur.uniforms.step1.value.set(0, 1 / aoA.height);
     draw(blur, aoA);
     let picture = color.texture;
-    if (shot) {
+    const lensed = !!shot?.blur;
+    if (lensed) {
       targets.lens ??= flat(size.x, size.y, THREE.HalfFloatType);
       lens.uniforms.tColor.value = color.texture;
       lens.uniforms.tAo.value = aoA.texture;
@@ -238,7 +239,7 @@ export function createPost(renderer, { start = "alta", locked = false, onTier = 
       draw(soften, glowA);
     }
     final.uniforms.tColor.value = picture;
-    final.uniforms.aoPower.value = shot ? 0 : 1.25;
+    final.uniforms.aoPower.value = lensed ? 0 : 1.25;
     const drifting = look.clouds.value;
     if (shot) look.clouds.value = 0;
     final.uniforms.tAo.value = aoA.texture;
@@ -313,7 +314,7 @@ export function createPost(renderer, { start = "alta", locked = false, onTier = 
     },
     render(scene, cam, shot = null) {
       renderer.getDrawingBufferSize(size);
-      renderer.shadowMap.autoUpdate = !!shot || drawn++ % TIERS[tier].shadowEvery === 0;
+      renderer.shadowMap.autoUpdate = !!shot?.blur || drawn++ % TIERS[tier].shadowEvery === 0;
       (TIERS[tier].samples ? renderRich : renderPlain)(scene, cam, shot);
       renderer.shadowMap.autoUpdate = true;
     },

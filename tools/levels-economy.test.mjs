@@ -112,7 +112,7 @@ test("cada nivel tiene una forma de ganar que la plata inicial paga", () => {
     if (limits.laguna != null) assert.ok(water.lake <= limits.laguna, level.key + ": no alcanza el agua para lagunas");
     assert.ok(level.money >= manual, level.key + ": empieza con " + level.money + " y ganar cuesta " + manual);
     const budget = level.goals.find((g) => g.budget)?.budget;
-    if (budget) assert.ok(budget >= manual, level.key + ": presupuesto " + budget + " y lo más barato cuesta " + manual);
+    if (budget) assert.ok(budget >= manual * 1.24, level.key + ": el presupuesto " + budget + " deja poco margen sobre lo más barato, " + manual);
     if (!level.land) assert.ok(drawn + used <= level.W * level.H, level.key + ": no entra en el terreno");
   });
 });

@@ -1,0 +1,112 @@
+.zu-goals {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.zu-goals > li {
+  border-top: var(--mat-outline) solid var(--toy-cream-3);
+}
+.zu-goal-line {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: var(--tap);
+  padding: var(--space-2) 0;
+  color: var(--toy-ink);
+  font: var(--font-body-l);
+  list-style: none;
+}
+summary.zu-goal-line {
+  cursor: pointer;
+}
+summary.zu-goal-line::-webkit-details-marker {
+  display: none;
+}
+.zu-goal-name {
+  flex: 1;
+  min-width: 0;
+}
+.zu-goal-name b {
+  font-weight: 800;
+}
+.done .zu-goal-name {
+  color: var(--toy-ink-2);
+}
+.zu-goals .gs {
+  flex: none;
+  line-height: 0;
+}
+.zu-goals .done .gs svg {
+  fill: var(--toy-gold);
+}
+.zu-goals .open .gs {
+  color: var(--toy-ink-3);
+}
+.zu-goal-count {
+  flex: none;
+  color: var(--toy-ink-2);
+  font: var(--font-title-s);
+}
+.zu-goals .lost .gs,
+.zu-goals .lost .zu-goal-count {
+  color: var(--toy-red-lip);
+}
+.zu-goal-caret {
+  flex: none;
+  color: var(--toy-ink-3);
+  line-height: 0;
+  transform: rotate(90deg);
+  transition: transform 0.18s;
+}
+details[open] .zu-goal-caret {
+  transform: rotate(-90deg);
+}
+.zu-goal-more {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0 0 var(--space-4) calc(var(--space-5) + var(--space-3));
+}
+@media (prefers-reduced-motion: reduce) {
+  .zu-goal-caret {
+    transition: none;
+  }
+}
+.zu-goals progress {
+  height: var(--space-2);
+}
+.zu-goal-help {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  color: var(--toy-ink-2);
+  font: var(--font-body-m);
+  text-wrap: pretty;
+}
+.zu-goal-help > .zk-btn {
+  flex: none;
+}
+.zu-dialog:has(.zu-goals) .zu-dialog-actions {
+  flex-direction: row;
+}
+.zu-dialog:has(.zu-goals) .zu-dialog-actions > button {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}
+.zk-top-money[data-left]::after {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  padding: 0 var(--space-2);
+  border-radius: var(--r-pill);
+  background: var(--toy-ink);
+  color: var(--white);
+  font: var(--font-title-s);
+  white-space: nowrap;
+  content: attr(data-left);
+  transform: translate(-50%, 80%);
+}
+.zk-top-money[data-over]::after {
+  background: var(--danger-base);
+}

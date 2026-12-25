@@ -1,0 +1,75 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createLevels } from "../look-test/content/levels.js";
+import { helpFor, helpKind, moveLabel } from "../look-test/goal-help.js";
+import { SP } from "../look-test/animal-catalog.js";
+
+const zero = () => 0;
+const game = new Proxy({ groupsCache: [], fmt: String, DECO: {} }, { get: (t, k) => (k in t ? t[k] : zero) });
+const levels = createLevels(["a:panda"], game);
+const pen = { id: 1 };
+
+function worldOf(level, animals = {}, change = {}) {
+  const canUse = (tool) => (tool === "grow" ? !!level.edit : level.tools.includes(tool));
+  const groups = Object.entries(animals).map(([k, { n = 2, P = [], score = 6, next = [] }]) => ({ e: pen, k, cnt: n, P, score, next }));
+  return {
+    groups, pens: groups.length, total: groups.reduce((t, g) => t + g.cnt, 0), kinds: groups.length,
+    count: (sp) => animals[sp]?.n ?? 0, canUse, fits: () => true,
+    hasTab: (tab) => tab === "animales" ? level.tools.some((t) => t.startsWith("a:")) : level.tools.some((t) => ["d:arbol", "d:flores", "d:banco", "d:arbusto"].includes(t)),
+    lit: 0.4, night: !!level.night, beauty: 20, price: 10, fair: 15, complaints: [], served: () => false, ...change,
+  };
+}
+const openGoals = levels.flatMap((level, i) => level.goals.filter((goal) => !goal.budget).map((goal) => ({ level, goal, where: "nivel " + (i + 1) + ", " + goal.t })));
+const speciesOf = (level) => level.tools.filter((t) => t.startsWith("a:")).map((t) => t.slice(2));
+
+test("toda meta de los 60 niveles sabe decir qué falta", () => {
+  for (const { goal, where } of openGoals) assert.ok(helpKind(goal), where);
+});
+
+test("con el zoo vacío siempre hay un texto y un botón que ese nivel permite", () => {
+  for (const { level, goal, where } of openGoals) {
+    const { text, move } = helpFor(goal, worldOf(level));
+    assert.ok(text.length > 8, where);
+    if (level.tools.includes("recinto")) assert.ok(move, where + ": " + text);
+    if (move?.tool && move.tool !== "camino") assert.ok(level.tools.includes(move.tool), where + " ofrece " + move.tool);
+    if (move) assert.ok(moveLabel(move, () => "Cosa"), where + " sin nombre de botón");
+  }
+});
+
+test("si un animal tiene un problema, lo primero es ese problema", () => {
+  for (const { level, goal, where } of openGoals) {
+    if (["beauty", "light", "service", "road"].includes(goal.asks) || goal.ticket) continue;
+    const sp = goal.snap || (goal.wants && Object.keys(goal.wants)[0]) || goal.kinds?.[0] || speciesOf(level)[0];
+    if (!sp) continue;
+    const { text, move } = helpFor(goal, worldOf(level, { [sp]: { P: [{ k: "comida", txt: "Tienen hambre." }] } }));
+    assert.match(text, /tienen hambre\.$/, where);
+    assert.ok(move, where);
+  }
+});
+
+test("una nota de 6/10 siempre dice cuánto falta y de qué", () => {
+  for (const { level, goal, where } of openGoals) {
+    if (goal.asks !== "well") continue;
+    const sp = goal.kinds?.[0] || speciesOf(level)[0];
+    const next = [{ kind: Object.keys(SP[sp].terr)[0] || "area", missing: 3, ok: false }];
+    const { text, move } = helpFor(goal, worldOf(level, { [sp]: { n: 9, next } }));
+    assert.match(text.replace(/\u00a0/g, " "), /6\/10\. Para 7\/10 faltan 3 cuadraditos/, where);
+    assert.ok(move, where);
+  }
+});
+
+test("todos los botones tienen nombre", () => {
+  const moves = [
+    { kind: "care", item: "agua", pen }, { kind: "tool", tool: "a:oso" }, { kind: "tool", tool: "recinto" }, { kind: "tool", tool: "p:roca" },
+    { kind: "grow", pen }, { kind: "staff" }, { kind: "pen", pen }, { kind: "visitors" }, { kind: "camera" }, { kind: "tab", tab: "deco" },
+    { kind: "tab", tab: "animales" }, { kind: "go", act: "enc:3" }, { kind: "go", act: "tab:caminos" }, { kind: "go", act: "k:d:banco" },
+  ];
+  for (const move of moves) assert.ok(moveLabel(move, () => "Banco")?.length > 1, JSON.stringify(move));
+});
+
+test("si no entra con los que ya están, manda a hacer otro corral", () => {
+  const level = levels[6];
+  const { text, move } = helpFor(level.goals[0], worldOf(level, { caballo: { n: 2 } }, { fits: () => false }));
+  assert.match(text, /lobos: van en otro corral/);
+  assert.equal(move.tool, "recinto");
+});

@@ -58,6 +58,28 @@ export function PenIssue({ text, action = "", mood = "regular" }) {
   return '<div class="zk-pen-issue" data-mood="' + safeMood(mood) + '"><p>' + esc(text) + "</p>" + action + "</div>";
 }
 
+export function PenScores(rows) {
+  if (!rows.length) return "";
+  return (
+    '<ul class="zk-pen-scores">' +
+    rows
+      .map(
+        ({ name, score, goal = 10, text = "", action = "" }) =>
+          '<li class="zk-pen-score"><div class="zk-pen-score-head"><b class="zu-1line">' +
+          esc(name) +
+          '</b><span class="zu-num">' +
+          Number(score) +
+          '/10</span></div><div class="zk-pen-pips" aria-hidden="true">' +
+          Array.from({ length: 10 }, (_, i) => "<i" + (i < score ? " data-on" : "") + (i === goal - 1 && goal < 10 ? " data-goal" : "") + "></i>").join("") +
+          "</div>" +
+          (text ? '<div class="zk-pen-score-next"><p>' + esc(text) + "</p>" + action + "</div>" : "") +
+          "</li>",
+      )
+      .join("") +
+    "</ul>"
+  );
+}
+
 const dataOf = (data) => Object.fromEntries(Object.entries(data).map(([key, value]) => ["data-" + key, value]));
 
 export function PenRows(rows) {
