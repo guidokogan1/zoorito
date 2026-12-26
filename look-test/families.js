@@ -15,6 +15,9 @@ const YIELD = 3;
 const BRISK = 4.6;
 const PASSES = 3;
 const PATIENCE = 45;
+const PLANTED = 0.12;
+const LEFT_BEHIND = 0.5;
+const REST = [3, 6];
 const ACTS = ["look", "point", "photo", "wave", "look", "chat"];
 const cellKey = (c, r) => c + "," + r;
 
@@ -87,9 +90,24 @@ export function createFamilies(people, random = Math.random) {
     return nearestCell(family.x, family.z);
   }
 
-  function farAhead(cells, here) {
-    const far = ([c, r]) => Math.abs(c - here[0]) + Math.abs(r - here[1]);
-    return [1, 2, 3].map(() => cells[Math.floor(random() * cells.length)]).reduce((a, b) => (far(b) > far(a) ? b : a));
+  const steps = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
+
+  function turnsBack(family, way) {
+    if (way.length < 2) return true;
+    const [before, last] = family.trail.slice(-2);
+    const [a, b] = [net.at(...way[0]), net.at(...way[1])];
+    return (last.x - before.x) * (b[0] - a[0]) + (last.z - before.z) * (b[1] - a[1]) < 0;
+  }
+
+  function wander(family, from, cells, here) {
+    const others = families.filter((f) => f !== family && f.goal).map((f) => f.goal);
+    const score = (cell) => {
+      const crowded = others.some((goal) => steps(goal, cell) < 2);
+      return Math.min(steps(cell, here), 7) - (turnsBack(family, wayBack(from, cell)) ? 5 : 0) - (crowded ? 3 : 0);
+    };
+    return Array.from({ length: 8 }, () => cells[Math.floor(random() * cells.length)])
+      .map((cell) => ({ cell, score: score(cell) }))
+      .reduce((a, b) => (b.score > a.score ? b : a)).cell;
   }
 
   function choose(family) {
@@ -106,7 +124,9 @@ export function createFamilies(people, random = Math.random) {
     const quiet = open.filter(apart);
     const close = (quiet.length ? quiet : open).sort((a, b) => near(a) - near(b)).slice(0, random() < 0.7 ? 6 : open.length);
     const stop = close.length ? close[Math.floor(random() * close.length)] : null;
-    const goal = stop ? [stop.c, stop.r] : farAhead(cells, here);
+    const goal = stop ? [stop.c, stop.r] : wander(family, from, cells, here);
+    family.goal = goal;
+    family.roaming = !stop;
     follow(family, wayBack(from, goal));
     if (!stop) return;
     family.stop = stop;
@@ -119,6 +139,7 @@ export function createFamilies(people, random = Math.random) {
     if (family.state === "leave" || family.state === "exit") return;
     family.state = "leave";
     family.stop = null;
+    family.goal = null;
     family.glance = null;
     family.wait = 0;
     const here = standing(family);
@@ -142,7 +163,7 @@ export function createFamilies(people, random = Math.random) {
       const index = free.splice(Math.floor(random() * free.length), 1)[0];
       const person = people[index];
       const [x, z, turn] = place(family, slot, mix.length);
-      Object.assign(person, { family, kid: kind === "kid", st: "in", lx: x, lz: z, turn, sitting: false, ox: 0, oz: 0, act: null });
+      Object.assign(person, { family, kid: kind === "kid", st: "in", lx: x, lz: z, lag: 0, turn, sitting: false, ox: 0, oz: 0, act: null });
       family.members.push(index);
     });
     families.push(family);
@@ -171,6 +192,11 @@ export function createFamilies(people, random = Math.random) {
     return [family.x + (fx / far) * 0.45 - (fz / far) * across, family.z + (fz / far) * 0.45 + (fx / far) * across, Math.atan2(fx, fz)];
   }
 
+  function waitsForStragglers(family) {
+    const furthest = Math.max(...family.members.map((index) => people[index].lag || 0));
+    return furthest > LEFT_BEHIND ? Math.max(0.2, 1 - (furthest - LEFT_BEHIND) * 1.2) : 1;
+  }
+
   function slowedBy(family) {
     const next = family.route[0];
     if (!next || family.state === "in") return 1;
@@ -192,6 +218,12 @@ export function createFamilies(people, random = Math.random) {
     }
     if (free === 1) family.behind = null;
     return free;
+  }
+
+  function nearestSight(family) {
+    const sights = net.stops().map((s) => s.face).map((face) => ({ face, d: Math.hypot(face[0] - family.x, face[1] - family.z) }));
+    const best = sights.reduce((a, b) => (!a || b.d < a.d ? b : a), null);
+    return best && best.d < 8 ? best.face : null;
   }
 
   function lookAround(family) {
@@ -223,7 +255,7 @@ export function createFamilies(people, random = Math.random) {
       lookAround(family);
       if (family.wait > 0) return;
     }
-    const wish = slowedBy(family) * (family.route.length === 1 && family.state === "zoo" ? 0.7 : 1);
+    const wish = Math.min(slowedBy(family), waitsForStragglers(family)) * (family.route.length === 1 && family.state === "zoo" ? 0.7 : 1);
     family.speed += (wish - family.speed) * Math.min(1, dt * 3);
     let left = family.speed * family.pace * dt * rush * (family.state === "in" ? family.hurry : 1);
     while (left > 0 && family.route.length) {
@@ -263,6 +295,10 @@ export function createFamilies(people, random = Math.random) {
         family.stop = { ...family.stop, done: true };
         family.looked = true;
         family.wait = between(...(family.stop.seats ? [8, 15] : [5.5, 11]));
+      } else if (family.roaming) {
+        family.roaming = false;
+        family.glance = nearestSight(family);
+        family.wait = between(...REST);
       } else choose(family);
     }
   }
@@ -297,6 +333,7 @@ export function createFamilies(people, random = Math.random) {
     const out = people.filter((p) => p.family);
     const wide = (p) => (p.kid ? KID_BODY : BODY);
     const most = (YIELD * dt) / PASSES;
+    const yields = (p, other) => (p.sitting ? 0 : p.family.wait > 0 && !(other.lag > LEFT_BEHIND) ? PLANTED : 1);
     const limit = (p) => {
       const [dx, dz] = [p.lx - p.fromX, p.lz - p.fromZ];
       const over = Math.hypot(dx, dz) / Math.max(BRISK * dt, p.stride);
@@ -314,7 +351,7 @@ export function createFamilies(people, random = Math.random) {
           const d = Math.hypot(dx, dz);
           if (d >= need) continue;
           const [nx, nz] = d > 0.02 ? [dx / d, dz / d] : [Math.cos(a.turn), -Math.sin(a.turn)];
-          const [ka, kb] = [a, b].map((p) => (p.sitting ? 0 : p.family.wait > 0 ? 0.4 : 1));
+          const [ka, kb] = [yields(a, b), yields(b, a)];
           const far = need - d;
           if (ka) nudge(a, nx, nz, Math.min(most, (far * ka) / (ka + kb)));
           if (kb) nudge(b, -nx, -nz, Math.min(most, (far * kb) / (ka + kb)));
@@ -372,6 +409,7 @@ export function createFamilies(people, random = Math.random) {
       const goal = far > 0.45 ? Math.atan2(dx, dz) : turn;
       const off = Math.atan2(Math.sin(goal - p.turn), Math.cos(goal - p.turn));
       p.stride = step;
+      p.lag = family.wait > 0 ? 0 : far - step;
       p.turn += off * Math.min(1, dt * 6);
       p.sitting = !!seat && far - step < 0.05;
       p.seatTurn = turn;

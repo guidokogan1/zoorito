@@ -10,6 +10,8 @@ const PACKED = 0.34;
 const SQUEEZE = 5;
 const SHOVE = 1.3;
 const EASE = 7;
+const STRETCH = 0.9;
+const HEADWAY = 0.4;
 
 function alongside(a, b, step) {
   const off = b.root.rotation.y - a.root.rotation.y;
@@ -66,6 +68,8 @@ export function packed(herd, area, reach) {
   }, 0);
   return taken > area * PACKED;
 }
+
+export const keepsCalm = (b) => b.waits > 0 || b.through > 0;
 
 export const goesThrough = (b) => b.through > 0;
 
@@ -130,7 +134,7 @@ function keepOut(herd, last, stones, { reach, free }) {
 
 export function waitForRoom(b) {
   b.waits = Math.min((b.waits || 0) + 1, 5);
-  b.rest = 0.4 * 2 ** (b.waits - 1) * (0.8 + ((b.id || 0) % 5) * 0.12);
+  b.rest = Math.min(6.4, 1.3 * 1.6 ** (b.waits - 1)) * (0.8 + ((b.id || 0) % 5) * 0.12);
   b.stuck = 0;
   b.v = 0;
   b.plan = null;
@@ -151,19 +155,34 @@ export function hasRoom(b, others, [x, z], { reach }) {
   return then <= Math.max(BRUSH, now);
 }
 
+export function goingNowhere(b, dt) {
+  const { x, z } = b.root.position;
+  if (!(b.v > 0)) {
+    b.leg = null;
+    return false;
+  }
+  b.leg ??= { x, z, for: 0, meant: 0 };
+  b.leg.for += dt;
+  b.leg.meant += b.v * dt;
+  if (b.leg.for < STRETCH) return false;
+  const stalled = b.leg.meant > 0.5 && Math.hypot(x - b.leg.x, z - b.leg.z) < b.leg.meant * HEADWAY;
+  b.leg = null;
+  return stalled;
+}
+
 function giveUp(herd, last, dt) {
   herd.forEach((b, i) => {
     if (!(b.v > 0)) {
       b.stuck = 0;
       return;
     }
-    const [sx, sz] = b.shove || [0, 0];
-    const went = Math.hypot(b.root.position.x - last[i][0] + sx * dt, b.root.position.z - last[i][1] + sz * dt);
+    const went = Math.hypot(b.root.position.x - last[i][0], b.root.position.z - last[i][1]);
     const slow = went < b.v * dt * 0.35;
     b.stuck = Math.max(0, (b.stuck || 0) + (slow ? dt : -dt * 2));
     b.walked = slow ? b.walked || 0 : (b.walked || 0) + went;
     if (b.walked > 1.5) b.waits = b.walked = 0;
     if (b.stuck > BLOCKED) noWay(b);
+    else if (!b.plan?.fight && goingNowhere(b, dt)) waitForRoom(b);
   });
 }
 
