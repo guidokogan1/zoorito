@@ -1502,6 +1502,7 @@ export function dress(group, corrals, world) {
           radius: Math.max(bounds.max.x, -bounds.min.x, bounds.max.z, -bounds.min.z) * m.scale.x,
           height: bounds.max.y * m.scale.y,
         };
+        m.userData.grove = e.id + biome;
         group.add(m);
         return true;
       }
@@ -1536,6 +1537,7 @@ export function dress(group, corrals, world) {
     if (fill.p.length) {
       const baked = fill.mesh();
       baked.userData.baked = true;
+      baked.userData.grove = e.id + biome;
       group.add(baked);
     }
     for (const m of sheet.extra?.(tiles, near) || []) group.add(m);

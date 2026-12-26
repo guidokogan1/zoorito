@@ -207,6 +207,15 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Estado:** Guido, 21/12. Eligió "Sólo el actual".
 - **Chequeo:** la captura `map` tiene un solo cartel de nombre.
 
+**R27. Nada aparece ni desaparece de golpe en el zoo: todo llega, se desliza o se va.**
+- **Corral nuevo:** el piso sube y los postes brotan en onda desde donde empezó el dibujo. Dura lo mismo sea chico o enorme (unos 0,7 s).
+- **Agrandar o mover:** el cerco y el portón se deslizan al lugar nuevo; no se arma otra vez.
+- **Objetos, decoración y animales:** caen, se aplastan apenas y levantan un poco de polvo. Si son varios, entran de a uno, cada 0,09 s.
+- **Borrar o deshacer:** se achica y se va en 0,2 s.
+- **Cuándo no:** al abrir o reiniciar un nivel, y con "menos movimiento" activado, todo está en su lugar desde el principio.
+- **Estado:** Guido, 25/12: *"no solo en objetos sino cómo se siente agregar un corral, la animación, el agregar varios"*.
+- **Chequeo:** `tools/arrivals.test.mjs` y una tira cuadro por cuadro de corral, varios, agrandar, camino y deshacer.
+
 ## Decisiones ya tomadas antes del handbook
 
 - Sin límite de movimientos ni vidas.

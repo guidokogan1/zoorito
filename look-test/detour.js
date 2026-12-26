@@ -1,5 +1,6 @@
 const LOOK_AHEAD = 5;
 const AIR = 0.12;
+const COMMIT = Math.PI;
 
 const clearOf = (x, z, own, blocks) => blocks.every((b) => Math.hypot(b.x - x, b.z - z) > (b.r + own) * 0.92);
 
@@ -36,7 +37,7 @@ export function detour(mover, goal, own, blocks, fits = () => true) {
       if (!best || side * turn > side * best.turn) best = { turn, angle, reach: Math.max(0.7, Math.sqrt(Math.max(0, span * span - need * need))) };
     }
     const to = [mover.x + Math.sin(best.angle) * best.reach, mover.z + Math.cos(best.angle) * best.reach];
-    return { to, side, cost: Math.abs(best.turn) - (mover.side === side && mover.around === hit.b.id ? 0.7 : 0), open: fits(...to) && Math.abs(best.turn) < 2.4 };
+    return { to, side, cost: Math.abs(best.turn) - (mover.side === side && mover.around === hit.b.id ? COMMIT : 0), open: fits(...to) && Math.abs(best.turn) < 2.4 };
   };
   const ways = [route(1), route(-1)].filter((w) => w.open).sort((a, b) => a.cost - b.cost);
   if (!ways.length) return { blocked: true };

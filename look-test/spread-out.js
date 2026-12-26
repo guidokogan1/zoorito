@@ -8,6 +8,8 @@ const STRIDE = 0.6;
 const TANGLED = 0.5;
 const PACKED = 0.34;
 const SQUEEZE = 5;
+const SHOVE = 1.3;
+const EASE = 7;
 
 function alongside(a, b, step) {
   const off = b.root.rotation.y - a.root.rotation.y;
@@ -155,7 +157,8 @@ function giveUp(herd, last, dt) {
       b.stuck = 0;
       return;
     }
-    const went = Math.hypot(b.root.position.x - last[i][0], b.root.position.z - last[i][1]);
+    const [sx, sz] = b.shove || [0, 0];
+    const went = Math.hypot(b.root.position.x - last[i][0] + sx * dt, b.root.position.z - last[i][1] + sz * dt);
     const slow = went < b.v * dt * 0.35;
     b.stuck = Math.max(0, (b.stuck || 0) + (slow ? dt : -dt * 2));
     b.walked = slow ? b.walked || 0 : (b.walked || 0) + went;
@@ -173,6 +176,31 @@ function stepAside(b, stones, dt, { reach, free, hold }) {
     [x, z] = hold ? hold(b, ...goal) : goal;
   if (free(b, x, z)) Object.assign(p, { x, z });
 }
+
+function neverBackwards(b, [x, z]) {
+  if (!(b.v > 0)) return [x, z];
+  const [ux, uz] = [Math.sin(b.root.rotation.y), Math.cos(b.root.rotation.y)],
+    back = Math.min(0, x * ux + z * uz);
+  return [x - ux * back, z - uz * back];
+}
+
+function softenShove(b, [x0, z0], dt, { free, hold }) {
+  const p = b.root.position,
+    want = neverBackwards(b, [(p.x - x0) / dt, (p.z - z0) / dt]),
+    trim = Math.min(1, SHOVE / Math.max(1e-6, Math.hypot(...want))),
+    was = b.shove || [0, 0],
+    blend = Math.min(1, dt * EASE),
+    pace = want.map((v, i) => was[i] + (v * trim - was[i]) * blend);
+  if (Math.hypot(...pace) < 0.01) pace.fill(0);
+  const goal = [x0 + pace[0] * dt, z0 + pace[1] * dt],
+    [x, z] = hold ? halt(goal, hold(b, ...goal), { x: x0, z: z0 }) : goal,
+    open = free(b, x, z);
+  p.x = open ? x : x0;
+  p.z = open ? z : z0;
+  b.shove = open ? pace : [0, 0];
+}
+
+export const shoved = (b) => Math.hypot(...(b.shove || [0, 0]));
 
 export function spreadOut(beasts, dt, { reach, free, ground, hold, stones = () => [], area = () => Infinity }) {
   const pens = new Map();
@@ -241,6 +269,7 @@ export function spreadOut(beasts, dt, { reach, free, ground, hold, stones = () =
         b.plan = null;
       }
     }
+    herd.forEach((b, i) => softenShove(b, walked[i], dt, { free, hold }));
     keepOut(herd, walked, still, { reach, free });
   }
   for (const b of beasts) b.stood = [b.root.position.x, b.root.position.z, b.root.rotation.y];

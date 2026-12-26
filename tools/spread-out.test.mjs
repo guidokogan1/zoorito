@@ -107,3 +107,18 @@ test("al entrar a un corral elige el lugar donde menos pisa a los demás", () =>
   const spot = calmestSpot(beast(1, 0, 0), [mate], [[0, 0, 0], [0.4, 0, 0], [1.5, 0, 0], [0, 0, 1]], { reach });
   assert.deepEqual([spot.x, spot.z, spot.crowd], [1.5, 0, 0]);
 });
+
+test("al hacerse lugar nadie patina de golpe: el empujón arranca suave y tiene tope", () => {
+  const herd = [beast(1, 0, 0), beast(1, 0, 0.05)];
+  let fastest = 0,
+    first = null;
+  for (let i = 0; i < 180; i++) {
+    const before = herd.map((b) => [b.root.position.x, b.root.position.z]);
+    spreadOut(herd, 1 / 60, { reach, free, ground: () => 0 });
+    const pace = Math.max(...herd.map((b, n) => Math.hypot(b.root.position.x - before[n][0], b.root.position.z - before[n][1]) * 60));
+    first ??= pace;
+    fastest = Math.max(fastest, pace);
+  }
+  assert.ok(first < 0.4, String(first));
+  assert.ok(fastest < 1.4, String(fastest));
+});
