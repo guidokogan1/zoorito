@@ -104,8 +104,9 @@
   justify-items: center;
   gap: var(--space-1);
 }
-.zk-pen-move {
+.zk-btn.zk-pen-move[data-size="s"] {
   width: 100%;
+  padding-inline: var(--space-1);
 }
 .zk-pen-animal {
   display: flex;

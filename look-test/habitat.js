@@ -155,17 +155,17 @@ class Model {
     const p = g.attributes.position,
       n = g.attributes.normal;
     const offset = this.p.length / 3,
-      rot = new THREE.Euler(rx, ry, rz),
+      turned = rx || ry || rz ? new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)) : null,
       v = new THREE.Vector3();
     const col = new THREE.Color(color);
     for (let i = 0; i < p.count; i++) {
       v.fromBufferAttribute(p, i);
-      v.set(v.x * a, v.y * b, v.z * c).applyEuler(rot);
+      v.set(v.x * a, v.y * b, v.z * c);
+      if (turned) v.applyQuaternion(turned);
       this.p.push(v.x + x, v.y + y, v.z + z);
       v.fromBufferAttribute(n, i);
-      v.set(v.x / a, v.y / b, v.z / c)
-        .normalize()
-        .applyEuler(rot);
+      v.set(v.x / a, v.y / b, v.z / c).normalize();
+      if (turned) v.applyQuaternion(turned);
       this.n.push(v.x, v.y, v.z);
       const k = 0.92 + 0.08 * v.y;
       this.color.push(col.r * k, col.g * k, col.b * k);
@@ -1408,18 +1408,41 @@ export function revealAnimals(group, beasts, azimuth, placingCare) {
     m.material = covers ? cutaway : propMaterial;
   }
 }
+const dressed = new Map();
+
+function signature(e, biome, world) {
+  const cells = [];
+  for (let c = e.c0; c < e.c0 + e.w; c++)
+    for (let r = e.r0; r < e.r0 + e.h; r++) cells.push(world.ground(c, r) + (world.lift ? world.lift(c, r) : 0) + (world.busy(c, r) ? "x" : ""));
+  return [e.c0, e.r0, e.w, e.h, ...world.at(e.c0, e.r0), biome, ...cells].join();
+}
+
 export function dress(group, corrals, world) {
   landmarkTiles.clear();
+  const same = new Set();
+  for (const { e, biome } of corrals) {
+    const look = signature(e, biome, world);
+    const was = dressed.get(e.id);
+    if (was?.look === look && was.pieces.every((piece) => piece.parent === group)) {
+      same.add(e.id);
+      for (const tile of was.taken) landmarkTiles.add(tile);
+    } else dressed.set(e.id, { look, pieces: [], taken: [] });
+  }
+  const present = new Set(corrals.map(({ e }) => e.id));
+  for (const id of dressed.keys()) if (!present.has(id)) dressed.delete(id);
+  const kept = new Set([...same].flatMap((id) => dressed.get(id).pieces));
   // El fondo del hábitat se fija al encuadre inicial. Girar la vista no mueve edificios.
   const toCamX = 1, toCamZ = 1;
   for (const child of [...group.children]) {
+    if (kept.has(child)) continue;
     group.remove(child);
     if (child.userData.baked) child.geometry.dispose();
   }
   const near = { water: world.height("agua") + 0.04 };
   for (const { e, biome } of corrals) {
     const sheet = biomes[biome];
-    if (!sheet) continue;
+    if (!sheet || same.has(e.id)) continue;
+    const { pieces, taken } = dressed.get(e.id);
     const inside = (c, r) => c >= e.c0 && c < e.c0 + e.w && r >= e.r0 && r < e.r0 + e.h;
     const wetAt = (c, r) => inside(c, r) && world.ground(c, r) === "agua";
     const tiles = [];
@@ -1495,6 +1518,7 @@ export function dress(group, corrals, world) {
         for (const f of cells) {
           f.busy = true;
           landmarkTiles.add(f.c + "," + f.r);
+          taken.push(f.c + "," + f.r);
         }
         if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
         const bounds = m.geometry.boundingBox;
@@ -1504,6 +1528,7 @@ export function dress(group, corrals, world) {
         };
         m.userData.grove = e.id + biome;
         group.add(m);
+        pieces.push(m);
         return true;
       }
       return false;
@@ -1539,8 +1564,8 @@ export function dress(group, corrals, world) {
       baked.userData.baked = true;
       baked.userData.grove = e.id + biome;
       group.add(baked);
+      pieces.push(baked);
     }
-    for (const m of sheet.extra?.(tiles, near) || []) group.add(m);
   }
 }
 

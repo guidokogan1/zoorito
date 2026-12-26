@@ -30,7 +30,8 @@
 }
 body.photoing .zk-view,
 body.modal-on .zk-view,
-body:has(.zk-pen.open, .zk-cat.open:not([data-placing])) .zk-view,
+body:has(.zk-pen.open, .zu-land) .zk-view,
+:root:not([data-device="compact"]) body:has(.zk-cat.open:not([data-placing])) .zk-view,
 body:has(#hub.open) .zk-view {
   display: none;
 }

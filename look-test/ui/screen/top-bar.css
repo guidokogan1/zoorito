@@ -256,10 +256,17 @@ body:has(#hub.open) .zk-top {
 .zk-top[data-tight] .zk-top-stats {
   gap: var(--toy-2);
 }
+.zk-top[data-fit="mini"][data-tight] .zk-panel {
+  padding-inline: var(--space-1);
+}
+.zk-top[data-fit="mini"][data-tight] .zk-top-badge {
+  width: calc(var(--space-6) - var(--space-1));
+  height: calc(var(--space-6) - var(--space-1));
+}
 .zk-top[data-tight] .zk-top-name {
   font: var(--font-title-s);
 }
-.zk-top[data-tight="2"] .zk-top-happy {
+.zk-top[data-tight="2"] .zk-top-beauty {
   display: none;
 }
 .zk-top[data-fit="mini"] .zk-top-level {

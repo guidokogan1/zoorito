@@ -2,6 +2,7 @@
   --cat-max: 920px;
   --card-w: 140px;
   --hint-min: 220px;
+  --card-art: var(--btn-height-l);
   position: relative;
   display: none;
   flex-direction: column;
@@ -28,6 +29,7 @@
 }
 .zk-cat > .zk-close {
   position: absolute;
+  z-index: 1;
   top: calc(-1 * var(--space-3));
   right: calc(-1 * var(--space-3));
 }
@@ -70,7 +72,7 @@
   align-items: stretch;
   gap: var(--space-3);
   min-width: 0;
-  padding: var(--space-3) var(--space-3) var(--space-4);
+  padding: var(--space-2) var(--space-3) var(--space-3);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
@@ -104,16 +106,9 @@
   color: var(--toy-ink-2);
   font: var(--font-body-m);
 }
-.zk-cat[data-placing] {
-  --card-art: var(--btn-height-m);
-  padding-top: var(--space-3);
-}
 .zk-cat[data-placing] .zk-cat-hint {
   color: var(--surface-ink);
   font-weight: 800;
-}
-.zk-cat[data-placing] .zk-cat-strip {
-  padding-block: var(--space-2) var(--space-3);
 }
 #catBack {
   display: none;
@@ -174,6 +169,7 @@
   padding-right: 0;
 }
 [data-device="compact"] .zk-cat > .zk-close {
+  top: calc(-1 * (var(--space-5) + var(--space-1)));
   right: calc(-1 * var(--space-1));
 }
 [data-device="compact"] #catBack {

@@ -29,6 +29,16 @@
 .zu-intro-step footer > #mNext1 {
   grid-column: 1 / -1;
 }
+.zu-intro-step > footer {
+  position: sticky;
+  bottom: 0;
+  margin-bottom: calc(-1 * var(--space-4));
+  padding-block: var(--space-2) var(--space-4);
+  background: inherit;
+}
+.zu-intro-step {
+  background: var(--surface-hi);
+}
 .zu-intro-step.s2 {
   padding-top: var(--space-6);
 }
