@@ -3,7 +3,7 @@ const { chromium } = require("playwright");
 const path = require("node:path");
 const fs = require("node:fs/promises");
 async function run() {
-  const url = new URL("objetos.html", process.argv[2] || "http://127.0.0.1:3000/");
+  const url = new URL("objetos.html?recorte", process.argv[2] || "http://127.0.0.1:3000/");
   assert.ok(["localhost", "127.0.0.1"].includes(url.hostname));
   const { groups } = await import("../look-test/content/objects.js");
   const ids = new Set(groups.flatMap(([, list]) => list.map(([id]) => id)));

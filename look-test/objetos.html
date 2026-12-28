@@ -25,13 +25,14 @@
         groups.splice(0,groups.length,["Vista del objeto",[[key,objects[key]||key]]]);
         document.body.classList.add("single");
       }
-      const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      const cutout = new URLSearchParams(location.search).has("recorte");
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: cutout, preserveDrawingBuffer: true });
       renderer.setPixelRatio(Math.min(2, devicePixelRatio));
       renderer.shadowMap.enabled = true;
-      const size = 300;
+      const size = cutout ? 200 : 300;
       renderer.setSize(size, size);
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color("#7aa84e");
+      if (!cutout) scene.background = new THREE.Color("#7aa84e");
       scene.add(new THREE.HemisphereLight("#fff6e0", "#4b6b3a", 1.6));
       const sun = new THREE.DirectionalLight("#fff1d6", 2.4);
       sun.position.set(6, 10, 4);
@@ -42,7 +43,7 @@
       const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshLambertMaterial({ color: "#7aa84e" }));
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
-      scene.add(floor);
+      if (!cutout) scene.add(floor);
       const cam = new THREE.OrthographicCamera(-2.6, 2.6, 2.6, -2.6, 0.1, 50);
       const out = document.getElementById("out");
       for (const [title, items] of groups) {
@@ -58,17 +59,22 @@
         cam.position.set(7, 6, 7);
         cam.lookAt(0, 0, 0);
         cam.updateMatrixWorld();
-        const view = new THREE.Box3();
-        for (const { box } of built)
-          for (const x of [box.min.x, box.max.x])
-            for (const y of [0, box.max.y])
-              for (const z of [box.min.z, box.max.z]) view.expandByPoint(new THREE.Vector3(x, y, z).applyMatrix4(cam.matrixWorldInverse));
-        const reach = Math.max(view.max.x - view.min.x, view.max.y - view.min.y) / 2 + 0.25,
-          midX = (view.max.x + view.min.x) / 2,
-          midY = (view.max.y + view.min.y) / 2;
-        Object.assign(cam, { left: midX - reach, right: midX + reach, top: midY + reach, bottom: midY - reach });
-        cam.updateProjectionMatrix();
-        for (const { id, name, model } of built) {
+        const frame = (list, air) => {
+          const view = new THREE.Box3();
+          for (const { box } of list)
+            for (const x of [box.min.x, box.max.x])
+              for (const y of [0, box.max.y])
+                for (const z of [box.min.z, box.max.z]) view.expandByPoint(new THREE.Vector3(x, y, z).applyMatrix4(cam.matrixWorldInverse));
+          const reach = Math.max(view.max.x - view.min.x, view.max.y - view.min.y) / 2 + air,
+            midX = (view.max.x + view.min.x) / 2,
+            midY = (view.max.y + view.min.y) / 2;
+          Object.assign(cam, { left: midX - reach, right: midX + reach, top: midY + reach, bottom: midY - reach });
+          cam.updateProjectionMatrix();
+        };
+        if (!cutout) frame(built, 0.25);
+        for (const item of built) {
+          const { id, name, model } = item;
+          if (cutout) frame([item], 0.04);
           scene.add(model);
           renderer.render(scene, cam);
           scene.remove(model);
