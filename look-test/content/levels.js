@@ -92,11 +92,15 @@ function beautyGoal(n, game) {
 const listed = (words) => words.slice(0, -1).join(", ") + (words.length > 1 ? " y " : "") + words.at(-1);
 
 function cozyGoal(sp, n, game) {
-  const { pl, terr, shy } = SP[sp];
+  const { pl, terr, shy, peak } = SP[sp];
   const tiles = tilesFor(goodAreaM2(sp, n));
   const who = n > 1 ? pl[0].toUpperCase() + pl.slice(1) + " cómod" + (SP[sp].art === "una" ? "as" : "os") : SP[sp].name + " cómod" + (SP[sp].art === "una" ? "a" : "o");
-  const asks = [...Object.keys(terr), ...(shy ? ["un arbusto"] : []), ...(tiles > PEN_MIN_SIDE * PEN_MIN_SIDE ? [tiles + " cuadraditos"] : [])];
+  const asks = [...Object.keys(terr), ...(shy ? ["un arbusto"] : []), ...(peak ? ["una loma de " + peak] : []), ...(tiles > PEN_MIN_SIDE * PEN_MIN_SIDE ? [tiles + " cuadraditos"] : [])];
   return { ...comfyGoal(who + ": " + listed(asks), [sp], n, game), cozy: sp };
+}
+
+function heightGoal(n, game) {
+  return { asks: "height", n, t: n + " escalones de piso para arriba", ok: () => game.stepsUp >= n, prog: () => Math.min(n, game.stepsUp) + "/" + n };
 }
 
 function lightGoal(share, game) {
@@ -123,7 +127,7 @@ const keepLearned = (list) => {
 
 const PEN_STEP = "Tocá su globito para ver qué les falta.";
 
-const ISLANDERS = ["a:cocodrilo", "a:tortuga", "a:komodo", "a:avestruz", "a:flamenco", "a:pinguino", "a:pony", "a:llama", "a:canguro", "a:lemur", "a:mapache", "a:nessie", "a:pandarojo", "a:koala", "a:gallina", "a:conejo", "a:puma", "a:suricata", "a:hormiguero", "a:puercoespin", "a:pavoreal", "a:lobomarino"];
+const ISLANDERS = ["a:cocodrilo", "a:tortuga", "a:komodo", "a:avestruz", "a:flamenco", "a:pinguino", "a:pony", "a:llama", "a:canguro", "a:lemur", "a:mapache", "a:nessie", "a:pandarojo", "a:koala", "a:gallina", "a:conejo", "a:puma", "a:suricata", "a:hormiguero", "a:puercoespin", "a:pavoreal", "a:lobomarino", "a:ibice", "a:irbis"];
 const mainland = (k) => !ISLANDERS.includes(k);
 
 // El orden identifica las partidas guardadas. Consultar el estado al jugar, nunca al registrar.
@@ -305,7 +309,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("3 cerdos felices", { cerdo: 3 }, game),
-        budgetGoal(900),
+        budgetGoal(950),
         photoGoal("cerdo"),
       ],
       steps: [
@@ -339,12 +343,12 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("2 burros y 2 ciervos felices", { burro: 2, ciervo: 2 }, game),
-        budgetGoal(1850),
+        budgetGoal(1900),
         comfyGoal("Ciervos cómodos: pasto, un arbusto y 9 cuadraditos", ["ciervo"], 2, game),
       ],
       steps: [
         {
-          t: "Burros y ciervos van separados. Elegí <b>Corral</b> y arrastrá uno de al menos 5 cuadraditos para los burros.",
+          t: "Burros y ciervos van separados. Elegí <b>Corral</b> y arrastrá uno de al menos 6 cuadraditos para los burros.",
           tool: "recinto",
           done: (S) => S.encs.length > 0,
         },
@@ -425,7 +429,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("2 caballos y 2 burros felices", { caballo: 2, burro: 2 }, game),
-        budgetGoal(1250),
+        budgetGoal(1300),
         beautyGoal(35, game),
       ],
       steps: [
@@ -553,7 +557,7 @@ export function createLevels(ALL, game) {
       name: "El pozo",
       W: 12,
       H: 9,
-      money: 2200,
+      money: 2400,
       wx: "calor",
       tools: ["recinto", "camino", "p:arena", "p:roca", "o:agua", "o:comida", "a:camello", "d:arbusto", "d:piedra", "d:arbol", "borrar"],
       edit: true,
@@ -566,7 +570,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("3 camellos felices", { camello: 3 }, game),
-        budgetGoal(2200),
+        budgetGoal(2400),
         cozyGoal("camello", 3, game),
       ],
       steps: [
@@ -592,14 +596,14 @@ export function createLevels(ALL, game) {
       eventGap: 70,
       news: "Cuatro cabras al sol del desierto: sombra, roca y un solo bebedero libre.",
       start: (S) => {
-        pen(S, 1, 2, 1, 3, 3, sided("arena", "roca", 0.7));
-        care(S, 2, 1, 3, 3, ["agua", "comida"]);
+        pen(S, 1, 0, 1, 5, 3, sided("arena", "roca", 0.7));
+        care(S, 0, 1, 5, 3, ["agua", "comida"]);
         herd(S, "camello", 3, 1);
         avenue(S, 12, 9, 1);
       },
       goals: [
         happyGoal("4 cabras y 3 camellos felices", { cabra: 4, camello: 3 }, game),
-        budgetGoal(1300),
+        budgetGoal(1350),
         beautyGoal(30, game),
       ],
       steps: [
@@ -620,7 +624,7 @@ export function createLevels(ALL, game) {
       name: "Sed",
       W: 14,
       H: 10,
-      money: 3200,
+      money: 3300,
       wx: "calor",
       tools: [
         "recinto",
@@ -651,7 +655,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         { asks: "happy", n: 8, t: "8 animales felices", ok: () => game.happyAll() >= 8, prog: () => Math.min(8, game.happyAll()) + "/8" },
-        budgetGoal(3150),
+        budgetGoal(3250),
         photoGoal("zorro"),
       ],
       steps: [
@@ -782,13 +786,13 @@ export function createLevels(ALL, game) {
       name: "La manada",
       W: 14,
       H: 10,
-      money: 950,
+      money: 3500,
       wx: "sol",
-      tools: ["recinto", "camino", "p:pasto", "p:arena", "o:agua", "o:comida", "a:cebra", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
+      tools: ["recinto", "camino", "p:pasto", "p:arena", "o:agua", "o:comida", "a:cebra", "a:gacela", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: true,
       events: ["escape", "lluvia", "escuela", "cria", "donacion"],
       eventGap: 65,
-      news: "Dos cebras solas están tristes: viven en manada, de tres o más.",
+      news: "Dos cebras solas están tristes: viven en manada. Sumales tres más, y tres gacelas, que se llevan bien con ellas.",
       start: (S) => {
         pen(S, 1, 2, 1, 4, 4, sided("pasto", "arena", 0.7));
         care(S, 2, 1, 4, 4, ["agua", "comida"]);
@@ -796,16 +800,16 @@ export function createLevels(ALL, game) {
         avenue(S, 14, 10, 1);
       },
       goals: [
-        happyGoal("3 cebras felices", { cebra: 3 }, game),
-        budgetGoal(850),
-        cozyGoal("cebra", 3, game),
+        happyGoal("5 cebras y 3 gacelas felices", { cebra: 5, gacela: 3 }, game),
+        budgetGoal(3450),
+        cozyGoal("cebra", 5, game),
       ],
       steps: [
         {
-          t: "Llegaste a la <b>sabana</b>. Tocá el globito de las cebras: están solas. Viven en <b>manada</b>, de tres o más.",
-          done: (S) => game.count(S, "cebra") >= 3,
+          t: "Llegaste a la <b>sabana</b>. Tocá el globito de las cebras: están solas. Viven en <b>manada</b>: traé tres más.",
+          done: (S) => game.count(S, "cebra") >= 5,
         },
-        { t: "Con tres ya están bien. Ahora dales más lugar: agrandá el corral.", done: () => false },
+        { t: "Las <b>gacelas</b> pueden ir con ellas, y el lugar se suma. O haceles un corral aparte: lo que te salga mejor.", done: () => false },
       ],
     },
     {
@@ -813,13 +817,13 @@ export function createLevels(ALL, game) {
       name: "Cuellos largos",
       W: 16,
       H: 11,
-      money: 2300,
+      money: 5300,
       wx: "sol",
-      tools: ["recinto", "camino", "p:pasto", "p:arena", "p:tierra", "o:agua", "o:comida", "a:cebra", "a:jirafa", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
+      tools: ["recinto", "camino", "p:pasto", "p:arena", "p:tierra", "o:agua", "o:comida", "a:cebra", "a:jirafa", "a:nu", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: true,
       events: ["escape", "lluvia", "escuela", "cria", "donacion"],
       eventGap: 65,
-      news: "Dos jirafas se suman a las cebras. En un corral compartido los cuadraditos se suman.",
+      news: "Jirafas y ñus se suman a las cebras. Pueden vivir todos juntos, pero los cuadraditos se suman.",
       start: (S) => {
         pen(S, 1, 3, 1, 4, 4, sided("pasto", "arena", 0.7));
         care(S, 3, 1, 4, 4, ["agua", "comida"]);
@@ -827,18 +831,18 @@ export function createLevels(ALL, game) {
         avenue(S, 16, 11, 1);
       },
       goals: [
-        happyGoal("3 cebras y 2 jirafas felices", { cebra: 3, jirafa: 2 }, game),
-        budgetGoal(2050),
-        beautyGoal(45, game),
+        happyGoal("3 cebras, 3 jirafas y 3 ñus felices", { cebra: 3, jirafa: 3, nu: 3 }, game),
+        budgetGoal(5200),
+        beautyGoal(55, game),
       ],
       steps: [
         {
-          t: "Cebras y jirafas comparten corral, y el lugar se suma: 14 y 14. Tocá el corral y <b>agrandalo</b> a 28 cuadraditos.",
-          done: (S) => S.encs[0] && S.encs[0].w * S.encs[0].h >= 28,
+          t: "Las tres especies comparten corral y el lugar se suma: 14, 14 y 14. <b>Agrandalo</b>, o hacé otro corral.",
+          done: (S) => S.encs.reduce((tiles, e) => tiles + e.w * e.h, 0) >= 42,
         },
         {
-          t: "Traé <b>2 jirafas</b>. Comen hojas: quieren un <b>árbol</b> adentro del corral.",
-          done: (S) => game.count(S, "jirafa") >= 2,
+          t: "Traé <b>3 jirafas</b>. Comen hojas: quieren un <b>árbol</b> adentro del corral.",
+          done: (S) => game.count(S, "jirafa") >= 3,
         },
         { t: PEN_STEP, done: () => false },
       ],
@@ -896,13 +900,13 @@ export function createLevels(ALL, game) {
       name: "El cazador",
       W: 16,
       H: 11,
-      money: 2800,
+      money: 3000,
       wx: "sol",
       events: ["escape", "lluvia", "escuela", "cria", "donacion"],
       eventGap: 65,
       tools: ["recinto", "p:roca", "p:pasto", "p:arena", "p:tierra", "o:agua", "o:comida", "a:leon", "a:cebra", "d:arbol", "d:arbusto", "borrar"],
       edit: true,
-      news: "Leones: cazadores, con 6 cuadraditos propios.",
+      news: "Leones: cazadores, con 12 cuadraditos propios.",
       start: (S) => {
         pen(S, 1, 1, 1, 6, 3, sided("arena", "pasto", 0.3));
         care(S, 1, 1, 6, 3, ["agua", "comida"]);
@@ -911,12 +915,12 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("2 leones felices sin asustar a las cebras", { leon: 2, cebra: 3 }, game),
-        budgetGoal(2800),
+        budgetGoal(3000),
         cozyGoal("leon", 2, game),
       ],
       steps: [
         {
-          t: "Los leones cazan: lejos de las cebras. Dibujá un corral aparte de al menos 6 cuadraditos.",
+          t: "Los leones cazan: lejos de las cebras. Dibujá un corral aparte de al menos 12 cuadraditos.",
           tool: "recinto",
           done: (S) => S.encs.length > 1,
         },
@@ -969,8 +973,8 @@ export function createLevels(ALL, game) {
         pen(S, 1, 3, 1, 5, 4, sided("pasto", "arena", 0.7));
         care(S, 3, 1, 5, 4, ["agua", "comida"]);
         herd(S, "cebra", 3, 1);
-        pen(S, 2, 10, 1, 3, 3, sided("arena", "pasto", 0.7));
-        care(S, 10, 1, 3, 3, ["agua", "comida"]);
+        pen(S, 2, 10, 1, 4, 3, sided("arena", "pasto", 0.7));
+        care(S, 10, 1, 4, 3, ["agua", "comida"]);
         herd(S, "leon", 2, 2);
         avenue(S, 18, 12, 1);
       },
@@ -1012,7 +1016,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("2 hipopótamos felices", { hipopotamo: 2 }, game),
-        budgetGoal(2400),
+        budgetGoal(2600),
         beautyGoal(55, game),
       ],
       steps: [
@@ -1114,12 +1118,12 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("Un tigre feliz", { tigre: 1 }, game),
-        budgetGoal(1550),
+        budgetGoal(1750),
         photoGoal("tigre"),
       ],
       steps: [
         {
-          t: "El tigre vive solo: corral de 6 cuadraditos con algo de <b>agua</b>, que le encanta nadar.",
+          t: "El tigre vive solo: corral de 12 cuadraditos con algo de <b>agua</b>, que le encanta nadar.",
           tool: "recinto",
           done: (S) => S.encs.length > 0,
         },
@@ -1237,7 +1241,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("Un rinoceronte feliz", { rinoceronte: 1 }, game),
-        budgetGoal(1850),
+        budgetGoal(2000),
         cozyGoal("rinoceronte", 1, game),
       ],
       steps: [
@@ -1337,7 +1341,7 @@ export function createLevels(ALL, game) {
       H: 11,
       land: { mw: 24, mh: 17 },
       outerPath: "arena",
-      money: 7300,
+      money: 7500,
       wx: "sol",
       eventGap: 40,
       tix: true,
@@ -1377,7 +1381,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("4 carpinchos felices", { carpincho: 4 }, game),
-        budgetGoal(1750),
+        budgetGoal(1800),
         beautyGoal(40, game),
       ],
       steps: [
@@ -1479,7 +1483,7 @@ export function createLevels(ALL, game) {
       H: 11,
       land: { mw: 22, mh: 15 },
       outerPath: "arena",
-      money: 6500,
+      money: 6750,
       wx: "sol",
       events: ["lluvia", "escuela", "cria", "escape", "inspector"],
       eventGap: 45,
@@ -1516,7 +1520,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("4 renos felices", { reno: 4 }, game),
-        budgetGoal(2750),
+        budgetGoal(2850),
         beautyGoal(45, game),
       ],
       steps: [
@@ -1568,7 +1572,7 @@ export function createLevels(ALL, game) {
         avenue(S, 16, 11, 6);
       },
       goals: [
-        comfyGoal("Oso polar con 10/10: 42 cuadraditos, agua y roca", ["osopolar"], 1, game, 10),
+        comfyGoal("Oso polar con 10/10: 30 cuadraditos, agua y roca", ["osopolar"], 1, game, 10),
         budgetGoal(3400),
         photoGoal("osopolar"),
       ],
@@ -1732,7 +1736,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("Un tigre y un tapir felices", { tigre: 1, tapir: 1 }, game),
-        budgetGoal(2700),
+        budgetGoal(2950),
         beautyGoal(60, game),
       ],
       steps: [
@@ -1751,7 +1755,7 @@ export function createLevels(ALL, game) {
       H: 11,
       land: { mw: 24, mh: 17 },
       outerPath: "arena",
-      money: 11000,
+      money: 11800,
       wx: "calor",
       events: ["calor", "escape", "escuela", "cria", "viral", "inspector"],
       eventGap: 40,
@@ -2011,7 +2015,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         happyGoal("Un cocodrilo y un dragón de Komodo felices", { cocodrilo: 1, komodo: 1 }, game),
-        budgetGoal(4050),
+        budgetGoal(4150),
         beautyGoal(50, game),
       ],
       steps: [
@@ -2189,6 +2193,150 @@ export function createLevels(ALL, game) {
       steps: [
         { t: "Nivel complejo de la noche: seis corrales y faroles en cada camino nuevo. Planeá antes de gastar.", done: (S) => S.encs.length > 0 },
         { t: "Tocá cada corral y mirá qué le falta para estar mejor.", done: () => false },
+      ],
+    },
+    {
+      key: "paraarriba",
+      name: "Para arriba",
+      W: 12,
+      H: 9,
+      money: 3400,
+      wx: "sol",
+      events: ["escuela", "viral"],
+      eventGap: 60,
+      tools: ["recinto", "camino", "p:pasto", "p:roca", "p:agua", "h:subir", "h:bajar", "o:agua", "o:comida", "a:ibice", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
+      edit: true,
+      news: "En la montaña hay poco lugar, así que se construye para arriba. Con Subir levantás el piso hasta 3 escalones, y arriba de todo hay nieve.",
+      start: (S) => {
+        avenue(S, 12, 9, 5);
+      },
+      goals: [
+        happyGoal("3 íbices felices", { ibice: 3 }, game),
+        heightGoal(12, game),
+        photoGoal("ibice"),
+      ],
+      steps: [
+        { t: "Un corral con roca y pasto para <b>3 íbices</b>.", tool: "recinto", done: (S) => game.count(S, "ibice") >= 3 },
+        { t: "Tocá <b>Subir</b> y pasá el dedo por el piso del corral. Cada pasada levanta un escalón.", tool: "h:subir", done: () => game.stepsUp >= 12 },
+        { t: PEN_STEP, done: () => false },
+      ],
+    },
+    {
+      key: "lacima",
+      name: "El dueño de la cima",
+      W: 12,
+      H: 9,
+      money: 3600,
+      wx: "sol",
+      events: ["escuela", "viral", "inspector"],
+      eventGap: 55,
+      tools: ["recinto", "camino", "p:pasto", "p:roca", "p:agua", "h:subir", "h:bajar", "o:agua", "o:comida", "o:juguete", "a:irbis", "a:alpaca", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "borrar"],
+      edit: true,
+      news: "El leopardo de las nieves vigila desde lo más alto: quiere un cuadradito de 3 escalones y un arbusto para esconderse.",
+      start: (S) => {
+        avenue(S, 12, 9, 5);
+      },
+      goals: [
+        cozyGoal("irbis", 1, game),
+        budgetGoal(2700),
+        beautyGoal(55, game),
+      ],
+      steps: [
+        { t: "Un corral con roca, un arbusto y una loma de 3 para el <b>leopardo de las nieves</b>.", tool: "recinto", done: (S) => game.count(S, "irbis") >= 1 },
+        { t: "Si el corral no puede crecer para los costados, crece para arriba: 3 escalones valen un cuadradito.", tool: "h:subir", done: () => false },
+      ],
+    },
+    {
+      key: "vecinosapretados",
+      name: "Vecinos apretados",
+      W: 12,
+      H: 9,
+      money: 3000,
+      wx: "sol",
+      events: ["escuela", "viral", "hambre"],
+      eventGap: 45,
+      tools: ["camino", "p:pasto", "p:roca", "p:tierra", "h:subir", "h:bajar", "o:agua", "o:comida", "o:juguete", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
+      edit: false,
+      news: "Tres corrales chicos que no se pueden agrandar, y a todos les falta lugar. Son trepadores: dales lomas.",
+      start: (S) => {
+        avenue(S, 12, 9, 1);
+        pen(S, 1, 1, 1, 4, 2, sided("roca", "pasto", 0.5));
+        pen(S, 2, 7, 1, 4, 2, sided("pasto", "roca", 0.5));
+        pen(S, 3, 2, 5, 3, 2, sided("roca", "pasto", 0.34));
+        herd(S, "alpaca", 3, 1);
+        herd(S, "llama", 3, 2);
+        herd(S, "cabra", 5, 3);
+        care(S, 1, 1, 4, 2, ["agua", "comida"]);
+        care(S, 7, 1, 4, 2, ["agua", "comida"]);
+        care(S, 2, 5, 3, 2, ["agua", "comida", "comida"]);
+      },
+      goals: [
+        happyGoal("3 alpacas, 3 llamas y 5 cabras felices", { alpaca: 3, llama: 3, cabra: 5 }, game),
+        wellGoal(11, game, 8),
+        budgetGoal(1500),
+      ],
+      steps: [
+        { t: "Tocá <b>Subir</b> y levantá el piso de cada corral: cada 3 escalones valen un cuadradito más.", tool: "h:subir", done: () => game.stepsUp >= 9 },
+        { t: "Subir cuesta por escalón: mirá en cada corral cuántos le faltan.", done: () => false },
+      ],
+    },
+    {
+      key: "elmirador",
+      name: "El mirador",
+      W: 14,
+      H: 9,
+      money: 6800,
+      wx: "sol",
+      tix: true,
+      events: ["escuela", "viral", "inspector", "escape"],
+      eventGap: 45,
+      tools: ["recinto", "camino", "c:piedra", "c:madera", "p:pasto", "p:roca", "p:agua", "h:subir", "h:bajar", "o:agua", "o:comida", "o:juguete", "a:ibice", "a:irbis", "a:llama", "d:puesto", "d:bebidas", "d:banos", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "borrar"],
+      edit: true,
+      news: "La gente sube hasta acá para ver a los íbices en lo más alto. Dales un corral perfecto, y a la gente, dónde comer y descansar.",
+      start: (S) => {
+        avenue(S, 14, 9, 1);
+      },
+      goals: [
+        comfyGoal("3 íbices con 10/10: 14 cuadraditos, roca, pasto y 15 escalones", ["ibice"], 3, game, 10),
+        happyGoal("1 leopardo de las nieves feliz", { irbis: 1 }, game),
+        { asks: "people", t: "75% de la gente contenta", ok: () => game.satCache >= 75, prog: () => game.satCache + "%/75%" },
+      ],
+      steps: [
+        { t: "Un corral para los íbices y otro, aparte, para el leopardo de las nieves.", done: (S) => S.encs.length > 1 },
+        { t: "La gente pide comida, bebida y baño. Tocá Visitantes y mirá qué dicen.", done: () => false },
+      ],
+    },
+    {
+      key: "lacumbre",
+      name: "La cumbre",
+      boss: true,
+      upkeep: 0.4,
+      starGate: 10,
+      hard: true,
+      W: 14,
+      H: 10,
+      land: { mw: 24, mh: 17 },
+      outerPath: "arena",
+      money: 13000,
+      wx: "sol",
+      tix: true,
+      events: ["escape", "escuela", "cria", "viral", "inspector", "hambre"],
+      eventGap: 40,
+      tools: ["recinto", "camino", "c:piedra", "c:madera", "p:pasto", "p:agua", "p:tierra", "p:roca", "h:subir", "h:bajar", "o:agua", "o:comida", "o:juguete", "a:ibice", "a:irbis", "a:alpaca", "a:cabra", "a:puma", "a:pandarojo", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "d:puesto", "d:bebidas", "d:banos", "borrar"],
+      edit: true,
+      cast: ["ibice", "irbis", "puma"],
+      news: "Nivel complejo de la montaña: seis especies trepadoras. Cada cuadradito de corral cuesta plata por segundo, pero subir el piso se paga una sola vez.",
+      start: (S) => {
+        avenue(S, 14, 10, 1);
+      },
+      goals: [
+        happyGoal("3 íbices, 1 leopardo de las nieves, 3 alpacas, 5 cabras, 1 puma y 2 pandas rojos felices", { ibice: 3, irbis: 1, alpaca: 3, cabra: 5, puma: 1, pandarojo: 2 }, game),
+        wellGoal(10, game, 8),
+        crowdGoal(130, game),
+      ],
+      steps: [
+        { t: "Nivel complejo de la montaña: seis corrales en poco lugar. Planeá antes de gastar.", done: (S) => S.encs.length > 0 },
+        { t: "¿Terreno nuevo o lomas? El terreno cuesta por segundo; los escalones, una sola vez.", done: () => false },
       ],
     },
   ]));

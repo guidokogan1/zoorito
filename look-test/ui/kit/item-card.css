@@ -102,9 +102,11 @@
     0 0 0 var(--toy-3) var(--secondary-base),
     0 var(--mat-lip) 0 var(--surface-lip);
 }
+.zk-card[data-short] .zk-card-price,
 .zk-card[data-state="poor"] .zk-card-price {
   color: var(--danger-lip);
 }
+.zk-card[data-short] .zk-card-price > svg,
 .zk-card[data-state="poor"] .zk-card-price > svg {
   color: var(--danger-base);
 }

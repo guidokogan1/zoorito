@@ -37,6 +37,7 @@ const build = (sc) => {
     for (let r = r0; r < r0 + pen.h; r++) for (let c = c0; c < c0 + pen.w; c++) cells.push([c, r]);
     for (const [c, r] of cells) z.paintAt(c, r, pen.floor || "pasto", true);
     for (const [dc, dr] of pen.pond || []) z.paintAt(c0 + dc, r0 + dr, "agua", true);
+    for (const [dc, dr, steps] of pen.hill || []) for (let i = 0; i < steps; i++) z.paintAt(c0 + dc, r0 + dr, "subir", true);
     const objs = pen.objs || ["comida", "agua"];
     const corners = [[c0, r0], [c0 + pen.w - 1, r0], [c0, r0 + pen.h - 1]];
     objs.forEach((o, i) => corners[i] && z.placeObj(...corners[i], o));

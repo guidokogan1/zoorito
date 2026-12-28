@@ -42,7 +42,7 @@ async function main() {
       }
       const out = {};
       for (const id of new Set([...ORDER, ...Object.keys(props)])) {
-        const o = props[id] ? props[id]() : buildAnimal(id, id === "leon" ? 8 : 1, false, true);
+        const o = props[id] ? props[id]() : buildAnimal(id, ["leon", "ibice"].includes(id) ? 8 : 1, false, true);
         if (ORDER.includes(id)) animate(o, 0.016);
         o.rotation.y = props[id] ? -0.53 : -0.628;
         scene.add(o);

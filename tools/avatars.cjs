@@ -34,7 +34,7 @@ async function main() {
       ink.imageSmoothingQuality = "high";
       const out = {};
       for (const id of ORDER) {
-        const animal = buildAnimal(id, id === "leon" ? 8 : 1, false, true);
+        const animal = buildAnimal(id, ["leon", "ibice"].includes(id) ? 8 : 1, false, true);
         animal.rotation.y = -0.75;
         scene.add(animal);
         animal.updateMatrixWorld(true);

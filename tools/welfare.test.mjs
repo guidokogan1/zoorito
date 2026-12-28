@@ -10,32 +10,32 @@ const horse=(w,h,options={})=>assessWelfare({
  tile:()=> 'pasto',blocked:(c,r)=>!!options.blocked?.has(c+','+r),trees:0,toys:0
 });
 
-test('dos caballos necesitan 150 m² (5 cuadraditos) y lo cómodo es una vez y media',()=>{
- assert.equal(minAreaM2('caballo',2),150);
- assert.equal(horse(2,3).stages[1][0].target,225);
- assert.match(horse(2,3).stages[1][0].text,/6\/7\scuadraditos/);
+test('dos caballos necesitan 240 m² (7 cuadraditos) y lo cómodo es una vez y media el mínimo',()=>{
+ assert.equal(minAreaM2('caballo',2),240);
+ assert.equal(horse(2,3).stages[1][0].target,360);
+ assert.match(horse(2,3).stages[1][0].text,/6\/10\scuadraditos/);
 });
 
 test('bienestar básico gana con 6 y un corral apenas por debajo de lo cómodo vale 7',()=>{
- assert.equal(horse(2,3,{comfort:false}).score,6);
- assert.equal(horse(2,3).score,7);
- assert.equal(horse(3,3,{blocked:new Set(['1,1'])}).score,8);
- assert.equal(horse(2,3,{critical:[{txt:'Sin agua'}]}).score,4);
+ assert.equal(horse(4,2,{comfort:false}).score,6);
+ assert.equal(horse(4,2).score,7);
+ assert.equal(horse(4,3,{blocked:new Set(['1,1'])}).score,8);
+ assert.equal(horse(4,2,{critical:[{txt:'Sin agua'}]}).score,4);
 });
 
 test('el 9 y el 10 del caballo piden pista larga además de superficie',()=>{
- assert.equal(horse(3,3).score,9);
- assert.ok(horse(3,3).next.some(goal=>/\/24 m$/.test(goal.text)));
- assert.equal(horse(2,4).score,9);
- assert.equal(horse(4,4).score,10);
- assert.equal(horse(5,2).score,10);
+ assert.equal(horse(4,3).score,9);
+ assert.ok(horse(4,3).next.some(goal=>/\/30 m$/.test(goal.text)));
+ assert.equal(horse(4,4).score,9);
+ assert.equal(horse(5,3).score,10);
+ assert.equal(horse(7,2).score,10);
 });
 
 test('un obstáculo que corta los dos carriles impide galopar',()=>{
  const blocked=new Set(['3,0','3,1']);
  assert.equal(runwayOf({c0:0,r0:0,w:6,h:2},()=> 'pasto',(c,r)=>blocked.has(c+','+r)).value,3);
- assert.equal(horse(6,2).score,10);
- assert.equal(horse(6,2,{blocked}).score,9);
+ assert.equal(horse(8,2).score,10);
+ assert.equal(horse(8,2,{blocked}).score,9);
 });
 
 test('los hábitats ideales entran en el corral excepcional y no son triviales',()=>{
@@ -55,7 +55,7 @@ test('los hábitats ideales entran en el corral excepcional y no son triviales',
 test('la laguna requiere agua conectada y las metas están en unidades reales',()=>{
  const e={c0:0,r0:0,w:4,h:3},tiles=new Set(['0,0','1,0','0,1','1,1','3,2']);
  assert.equal(largestPatch(e,'agua',(c,r)=>tiles.has(c+','+r)?'agua':'pasto'),4);
- assert.equal(Object.keys(IDEALS).length,55);
+ assert.equal(Object.keys(IDEALS).length,57);
  for(const [species,goal] of Object.entries(IDEALS))assert.ok(goal.ten>goal.nine&&goal.extra[1]>0,species);
  assert.equal(idealUnit('agua'),TILE_M2);
  assert.equal(idealUnit('run'),TILE_M);
@@ -74,13 +74,21 @@ test('el hipopótamo necesita orillas libres alrededor de la laguna',()=>{
  assert.equal(habitat((c,r)=>tile(c,r)==='pasto'&&r!==0).score,9);
 });
 
-test('los gigantes usan la mitad del mínimo real y el resto el valor publicado',()=>{
+test('el corral mínimo sigue el tamaño del animal: gigantes por debajo de la norma y cazadores por encima',()=>{
  assert.equal(minAreaM2('elefante',2),1000);
  assert.equal(minAreaM2('elefante',5),1250);
- assert.equal(minAreaM2('oso',1),750);
- assert.equal(minAreaM2('jirafa',4),500);
- assert.equal(minAreaM2('rinoceronte',3),575);
- assert.equal(minAreaM2('tigre',1),200);
- assert.equal(minAreaM2('leon',3),300);
+ assert.equal(minAreaM2('oso',1),525);
+ assert.equal(minAreaM2('jirafa',4),750);
+ assert.equal(minAreaM2('rinoceronte',3),863);
+ assert.equal(minAreaM2('tigre',1),400);
+ assert.equal(minAreaM2('leon',3),600);
  assert.equal(minAreaM2('mono',6),43);
+});
+
+const tiles=(id,count)=>Math.ceil(minAreaM2(id,count)/TILE_M2);
+
+test('un animal grande nunca entra en menos lugar que uno claramente más chico',()=>{
+ const steps=[['conejo','oveja'],['cerdo','vaca'],['ciervo','caballo'],['oveja','hipopotamo'],['alpaca','puma'],['alpaca','leon'],['cebra','jirafa'],['cebra','rinoceronte'],['oso','rinoceronte'],['avestruz','elefante'],['rinoceronte','elefante'],['burro','caballo'],['pony','burro']];
+ for(const [small,big] of steps)assert.ok(tiles(small,2)<tiles(big,2),small+' '+tiles(small,2)+' / '+big+' '+tiles(big,2));
+ assert.equal(tiles('caballo',4),tiles('cebra',4));
 });

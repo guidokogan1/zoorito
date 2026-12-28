@@ -1,4 +1,5 @@
 import { strings } from "./content/strings.js";
+import { MAX_STEPS } from "./height-rules.js";
 import { TILE_M2 } from "./scale.js";
 
 const say = strings.advice;
@@ -13,8 +14,10 @@ const TOOLS_FOR = {
   mud: ["p:tierra", "p:agua"],
   area: ["grow"],
   run: ["grow"],
+  altura: ["h:subir"],
+  peak: ["h:subir"],
 };
-const toolsFor = (kind) => (FLOORS.includes(kind) ? ["p:" + kind] : TOOLS_FOR[kind] || []);
+const toolsFor = (kind, group) => (kind === "area" && group?.climbs ? (group.boxed ? ["h:subir"] : ["grow", "h:subir"]) : FLOORS.includes(kind) ? ["p:" + kind] : TOOLS_FOR[kind] || []);
 
 function missingOf({ kind, value = 0, target = 0, missing }) {
   if (missing != null) return missing;
@@ -38,6 +41,13 @@ export const lackText = ({ kind, n, joined }) => (FLOORS.includes(kind) ? say.fl
 
 const listed = (words) => words.slice(0, -1).join(", ") + (words.length > 1 ? " y " : "") + words.at(-1);
 
+const upwards = (lacks, { climbs, boxed }, canUse) => {
+  const space = climbs && (boxed || !canUse("grow")) && lacks.find(({ kind }) => kind === "area");
+  if (!space) return lacks;
+  const steps = Math.max(space.n * MAX_STEPS, ...lacks.filter(({ kind }) => kind === "altura").map(({ n }) => n));
+  return [{ kind: "climb", n: steps }, ...lacks.filter(({ kind }) => kind !== "area" && kind !== "altura")];
+};
+
 export const outOfReach = (goals, canUse) =>
   goals.some(({ kind, ok }) => {
     const tools = ok || !kind ? [] : toolsFor(kind).filter((tool) => tool !== "grow");
@@ -48,8 +58,8 @@ export function adviceOf(group, canUse) {
   if (!group || group.P?.length || group.score >= 10) return null;
   const lacks = lacksOf(group.next);
   if (!lacks.length) return null;
-  const tool = lacks.flatMap(({ kind }) => toolsFor(kind)).find(canUse) || null;
-  return { to: group.score + 1, text: listed(lacks.map(lackText)), tool, doable: lacks.every(({ kind }) => !toolsFor(kind).length || toolsFor(kind).some(canUse)) };
+  const tool = lacks.flatMap(({ kind }) => toolsFor(kind, group)).find(canUse) || null;
+  return { to: group.score + 1, text: listed(upwards(lacks, group, canUse).map(lackText)), tool, doable: lacks.every(({ kind }) => !toolsFor(kind, group).length || toolsFor(kind, group).some(canUse)) };
 }
 
 export function closestTo(groups, min, canUse) {

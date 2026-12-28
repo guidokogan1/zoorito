@@ -3,7 +3,7 @@ const list=process.argv[2].split(',').map(Number),MAXG=+(process.argv[3]||1500);
 (async()=>{const b=await chromium.launch({args:['--enable-unsafe-swiftshader']});
 for(const n of list){const p=await b.newPage({viewport:{width:420,height:320}});const errs=[];
 p.on('pageerror',e=>errs.push(e.message.slice(0,200)));p.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed to load/.test(m.text()))errs.push('C '+m.text().slice(0,200));});
-await p.addInitScript(()=>{for(const m of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'])WebGL2RenderingContext.prototype[m]=()=>{};const q={};for(let i=0;i<60;i++)q[i]=3;localStorage['zoorito-v5-prog']=JSON.stringify({seen:true,stars:q});});
+await p.addInitScript(()=>{for(const m of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'])WebGL2RenderingContext.prototype[m]=()=>{};const q={};for(let i=0;i<65;i++)q[i]=3;localStorage['zoorito-v5-prog']=JSON.stringify({seen:true,stars:q});});
 try{
 await p.goto(''+(process.env.HOST||'http://127.0.0.1:5420')+'/index.html?dev&calidad=minima',{waitUntil:'commit'});await p.waitForFunction(()=>window.__zoo&&getComputedStyle(document.getElementById('load')).display==='none',null,{timeout:90000,polling:200});
 await p.evaluate(n=>__zoo.goLevel(n,true),n-1);await p.waitForTimeout(900);
@@ -25,13 +25,14 @@ const built=await p.evaluate(async({spec})=>{
   const things=(lake?1:water)+sps.reduce((t,[k,v])=>t+Math.ceil(v/SP[k].food),0)+2+(sp.trees||0);
   if(!e){const tiles=Math.max(9,sp.tiles||tilesFor(target),things);const opts=[];for(let w=3;w<=12;w++){const h=Math.max(3,Math.ceil(tiles/w));if(h<=12)opts.push([w*h+Math.abs(w-h)*.1,w,h]);}opts.sort((a,b)=>a[0]-b[0]);let ok=false;for(const [,w,h] of opts){const s=spot(w,h);if(s&&P.pen(s.c,s.r,w,h)){ok=true;break;}}if(!ok){log.push('SIN LUGAR '+JSON.stringify(sp.animals)+' '+tiles+' plata '+Math.round(S().money));continue;}e=S().encs.at(-1);}
   const i=S().encs.indexOf(e);
-  while(e.w*e.h*TILE_M2<target||(sp.grow&&e.w*e.h<sp.grow)){if(!P.grow(i)){log.push('no agranda');break;}}
+  while(!sp.fixed&&e.w*e.h*TILE_M2<target||(sp.grow&&e.w*e.h<sp.grow)){if(!P.grow(i)){log.push('no agranda');break;}}
   const cells=[];for(let c=e.c0;c<e.c0+e.w;c++)for(let r=e.r0;r<e.r0+e.h;r++)cells.push([c,r]);
   const terr=(c,r)=>S().terr[c+','+r]||'tierra';
-  const floor={};if(sp.comfy)for(const k of Object.keys(counts))for(const [t,q] of Object.entries(SP[k].terr))floor[t]=Math.max(floor[t]||0,q);Object.assign(floor,sp.paint||{});
+  const floor={};for(const k of Object.keys(counts))for(const [t,q] of sp.comfy?Object.entries(SP[k].terr):Object.entries(SP[k].terr).sort((a,b)=>b[1]-a[1]).slice(0,1).filter(([t])=>__zoo.level().tools.includes('p:'+t)))floor[t]=Math.max(floor[t]||0,q);Object.assign(floor,sp.paint||{});
   if(lake&&!floor.agua)floor.agua=.1;const taken=new Set();
   const lim=L.limits&&L.limits.laguna!=null;
   for(const [t,q] of Object.entries(floor).sort((a,b)=>(b[0]==='agua')-(a[0]==='agua'))){if(t==='tierra')continue;let need=t==='agua'&&lim?1:Math.ceil(q*cells.length-1e-9);need-=cells.filter(([c,r])=>terr(c,r)===t).length;for(const [c,r] of cells){if(need<=0)break;if(taken.has(c+','+r)||terr(c,r)===t||!free(c,r)||(terr(c,r)!=='tierra'&&t!=='agua'))continue;if(P.paint(c,r,c,r,t)){need--;taken.add(c+','+r);}else{log.push('no pinta '+t);break;}}if(need>0)log.push('falta pintar '+t+' '+need);}
+  for(let up=0,lap=0;up<(sp.steps||0)&&lap<3;lap++)for(const [c,r] of cells){if(up>=sp.steps)break;const top=()=>(S().hgt||{})[c+','+r]||0;while(terr(c,r)!=='agua'&&top()<3&&up<sp.steps){if(!P.paint(c,r,c,r,'subir')){log.push('no sube '+c+','+r);break;}up++;}}
   const put=(kind,t,n)=>{for(let k=0;k<n;k++){let ok=false;for(const [c,r] of [...cells].reverse()){if(!free(c,r)||terr(c,r)==='agua')continue;ok=kind==='o'?P.obj(c,r,t):P.deco(c,r,t);if(ok)break;break;}if(!ok)log.push('no puso '+t+' $'+Math.round(S().money));}};
   for(const [k,v] of Object.entries(sp.animals))for(let j=0;j<v;j++)if(!P.animal(i,k))log.push('no compra '+k+' $'+Math.round(S().money));
   const cnt=t=>S().objs.filter(o=>o.t===t&&o.c>=e.c0&&o.c<e.c0+e.w&&o.r>=e.r0&&o.r<e.r0+e.h).length;

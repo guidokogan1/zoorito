@@ -48,6 +48,18 @@
   font: var(--font-body-s);
   color: var(--toy-ink-2);
 }
+@media (max-width: 560px) {
+  .zk-place-label:has(small) {
+    border-radius: var(--r-button);
+  }
+  .zk-place-text small {
+    display: -webkit-box;
+    white-space: normal;
+    line-height: 1.2;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
 .zk-place-actions {
   display: flex;
   flex: none;

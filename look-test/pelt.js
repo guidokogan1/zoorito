@@ -49,6 +49,15 @@ const PRINTS = {
   float core=ink(-.09,-r)*step(.4,k.z);
   c=mix(c,c*vec3(.66,.52,.4),in_*(1.-small)*mask);
   c=mix(c,vec3(.022,.013,.01),mix(max(ring,core),ink(-.27,-r),small)*mask);`,
+  irbis: `
+  vec2 q=vec2(p.x+abs(p.z)*.6*abs(rn.x),abs(p.z)-p.y);
+  float small=smoothstep(.54,.42,p.y);
+  vec3 k=cells2(q*mix(7.4,12.,small)+seed*3.);
+  float r=k.x+(fbm3(p*22.)-.5)*.3;
+  float in_=ink(-.4,-r);
+  float ring=in_*ink(.27,r)*ink(.42,pn(p*15.+seed));
+  c=mix(c,c*vec3(.72,.7,.69),in_*(1.-small)*mask);
+  c=mix(c,vec3(.05,.044,.04),mix(ring,ink(-.24,-r),small)*.88*mask);`,
   guepardo: `
   vec2 q=vec2(p.x+abs(p.z)*.6*abs(rn.x),abs(p.z)-p.y);
   vec3 k=cells2(q*17.+seed*3.);

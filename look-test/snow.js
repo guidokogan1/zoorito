@@ -3,10 +3,12 @@ import { NOISE, patch, spot } from "./ground.js";
 import { windTime } from "./nature.js";
 
 export const snowDepth = { value: 0 };
+export const snowLine = { value: -99 };
 
 export const snowy = (material, reach = 0.8) =>
   patch(material, "snowy" + reach, (shader) => {
     shader.uniforms.snowDepth = snowDepth;
+    shader.uniforms.snowLine = snowLine;
     spot(shader, "vSnowAt");
     shader.vertexShader = "varying float vSkyward;\n" + shader.vertexShader.replace(
       "#include <project_vertex>",
@@ -17,13 +19,13 @@ export const snowy = (material, reach = 0.8) =>
       vSkyward=normalize(mat3(modelMatrix)*facing).y;
       #include <project_vertex>`,
     );
-    shader.fragmentShader = "varying vec3 vSnowAt;varying float vSkyward;uniform float snowDepth;\n" + NOISE.replace(/(cell|soft|ground)Noise/g, "$1Snow") +
+    shader.fragmentShader = "varying vec3 vSnowAt;varying float vSkyward;uniform float snowDepth,snowLine;\n" + NOISE.replace(/(cell|soft|ground)Noise/g, "$1Snow") +
       shader.fragmentShader.replace(
         "#include <alphamap_fragment>",
         `if(snowDepth>0.){
         float drift=groundSnow(vSnowAt.xz*.55)*.6+groundSnow(vSnowAt.xz*2.3+3.)*.4;
         float bare=mix(.95,-.2,snowDepth*${reach.toFixed(3)});
-        float lie=smoothstep(.3,.62,vSkyward)*smoothstep(bare,bare+.16,drift);
+        float lie=smoothstep(.3,.62,vSkyward)*smoothstep(bare,bare+.16,drift)*smoothstep(snowLine-.2,snowLine+.2,vSnowAt.y+drift*.3-.15);
         vec3 snow=mix(vec3(.6,.71,.85),vec3(.86,.91,.97),smoothstep(.25,.7,drift));
         snow*=.96+.08*cellSnow(floor(vSnowAt.xz*18.));
         diffuseColor.rgb=mix(diffuseColor.rgb,snow,lie*.94);}

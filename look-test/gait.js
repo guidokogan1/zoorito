@@ -44,6 +44,8 @@ const STYLE = {
   tortuga: { run: WALK, hop: 0, stride: 0.6, roll: 0.03 },
   cerdo: { run: TROT, hop: 0.1, roll: 0.03 },
   carpincho: { run: BOUND, hop: 0.16, pitch: 0.1, sits: 0.6 },
+  ibice: { run: BOUND, hop: 0.36, pitch: 0.14, skip: 0.2 },
+  irbis: { run: GALLOP, hop: 0.26, pitch: 0.14 },
   puma: { run: GALLOP, hop: 0.22, pitch: 0.13 },
   conejo: { walk: BOUND, run: BOUND, hop: 0.62, pitch: 0.16, skip: 1.3, sits: 0.42 },
   suricata: { run: BOUND, hop: 0.3, pitch: 0.14, sits: 1.22 },

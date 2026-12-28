@@ -1,7 +1,7 @@
 import { GUIDE, PREDATION } from './fieldguide.js';
 import { WORLD_VIEW, WORLD_LAND, WORLD_PINS } from './content/world-land.js';
 import { svgI } from './ui/icons.js';
-import { SP, GROUP_MIN, SOLO, AREA_SOURCES, GIANT_SHARE, realMinM2, minAreaM2, goodAreaM2, bestAreaM2 } from './animal-catalog.js';
+import { SP, GROUP_MIN, SOLO, AREA_SOURCES, areaShare, realMinM2, minAreaM2, goodAreaM2, bestAreaM2 } from './animal-catalog.js';
 import { IDEALS, idealName, idealAmount } from './welfare.js';
 import { strings } from './content/strings.js';
 import { activities } from './activities.js';
@@ -11,7 +11,7 @@ const AREA = strings.area;
 const measure = (kind, value) => idealName(kind) + ': ' + idealAmount(kind, value);
 
 const ZONE_NAMES = { na: 'Norteamérica', sa: 'Sudamérica', eu: 'Europa', as: 'Asia', af: 'África', oc: 'Oceanía' };
-const HAB_TONE = { granja: 'lime', bambu: 'lime', bosque: 'green', lobo: 'green', zorro: 'green', selva: 'green', mono: 'green', sabana: 'sand', desierto: 'sand', rio: 'blue', pantano: 'blue', polar: 'blue' };
+const HAB_TONE = { granja: 'lime', bambu: 'lime', bosque: 'green', lobo: 'green', zorro: 'green', selva: 'green', mono: 'green', sabana: 'sand', desierto: 'sand', rio: 'blue', pantano: 'blue', polar: 'blue', montana: 'blue' };
 const listEs = (items) => (items.length > 1 ? items.slice(0, -1).join(', ') + ' y ' + items.at(-1) : items[0] || '');
 
 function rangeMap(id, zones) {
@@ -27,7 +27,9 @@ function rangeMap(id, zones) {
 function spaceRow(id) {
   const animal = SP[id], { group, src } = animal.area;
   const stops = [[AREA.cardMin, minAreaM2(id, group)], [AREA.cardGood, goodAreaM2(id, group)], [AREA.cardBest, bestAreaM2(id, group)]];
-  const half = animal.area.half ? `<p class="sp-note">${AREA.cardHalf(AREA.realM2(realMinM2(id, group)), AREA.m2(minAreaM2(id, group)))}</p>` : '';
+  const share = areaShare(id);
+  const tell = share < 1 ? AREA.cardLess : share > 1 ? AREA.cardMore : null;
+  const half = tell ? `<p class="sp-note">${tell(AREA.realM2(realMinM2(id, group)), AREA.m2(minAreaM2(id, group)))}</p>` : '';
   return `<section class="sp-block"><h4>${AREA.cardFor(group, animal.pl).replace(/[.:]$/, '')}</h4><ol class="sp-space">${stops.map(([label, m2], index) => `<li data-step="${index}"><b class="zu-num">${AREA.m2(m2)}</b><span>${label}</span></li>`).join('')}</ol>${half}<p class="sp-note">${AREA.cardSource}: ${AREA_SOURCES[src]}</p></section>`;
 }
 

@@ -50,6 +50,8 @@ export const activities = {
   gallina: ['tierra', 'Eating', 'Rasca la tierra y picotea lo que encuentra.'],
   conejo: ['pasto', 'Eating', 'Come pasto y mueve la nariz sin parar.'],
   puma: ['roca', 'Low', 'Se echa arriba de las rocas a mirar todo.'],
+  ibice: ['cima', 'Low', 'Sube a lo más alto y se queda mirando el valle.'],
+  irbis: ['cima', 'Low', 'Se enrosca en su cola en la cima, como una bufanda.'],
   suricata: ['arena', 'Low', 'Se para en dos patas y hace guardia.'],
   hormiguero: ['tierra', 'Eating', 'Mete el hocico en la tierra a buscar hormigas.'],
   puercoespin: ['tierra', 'Eating', 'Escarba y roe raíces.'],

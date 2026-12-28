@@ -1,0 +1,200 @@
+const { chromium, devices } = require("playwright");
+
+const levels = process.argv[2].split(",").map(Number);
+const limit = Number(process.env.LIMIT || 150) * 1000;
+const host = process.env.HOST || "http://127.0.0.1:5420";
+const shots = process.env.SHOTS;
+const STUCK_S = 40;
+
+const eyes = () => {
+  const seen = (el) => {
+    if (!el || el.disabled || el.closest("[hidden],[inert]")) return false;
+    const box = el.getBoundingClientRect();
+    if (box.width < 8 || box.height < 8) return false;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false;
+    const top = document.elementFromPoint(x, y);
+    return !!top && (el.contains(top) || top.contains(el));
+  };
+  const words = (el) => (el?.innerText || "").replace(/\s+/g, " ").trim();
+  const spot = (el) => {
+    const box = el.getBoundingClientRect();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2, text: words(el) || el.getAttribute("aria-label") || el.id };
+  };
+  const dialog = document.querySelector(".zu-dialog");
+  const open = document.body.classList.contains("modal-on") && dialog;
+  const buttons = (root) => [...root.querySelectorAll("button")].filter(seen).map((el) => ({ ...spot(el), id: el.id, role: el.dataset.role || el.dataset.tone || "" }));
+  const coach = document.querySelector("#coach");
+  const world = window.__zoo;
+  const state = world.S();
+  const screen = (c, r) => {
+    const [x, y] = [world.spot(c, r)].flat().map((v) => (typeof v === "object" ? [v.x, v.y] : v)).flat();
+    return { c, r, x, y, clear: document.elementFromPoint(x, y)?.tagName === "CANVAS" };
+  };
+  const inside = (c, r) => state.encs.find((e) => c >= e.c0 && c < e.c0 + e.w && r >= e.r0 && r < e.r0 + e.h);
+  const cells = [];
+  for (let c = 0; c < world.level().W; c++) for (let r = 0; r < world.level().H; r++) cells.push({ ...screen(c, r), pen: inside(c, r)?.id || null, taken: !!state.paths[c + "," + r] || state.objs.some((o) => o.c === c && o.r === r) || (state.deco || []).some((d) => d.c === c && d.r === r) });
+  return {
+    dialog: open ? { text: words(dialog), buttons: buttons(dialog) } : null,
+    coach: seen(coach) ? { text: words(coach), buttons: buttons(coach) } : null,
+    tray: [...document.querySelectorAll("button")].filter((el) => !el.closest(".zu-dialog, #coach") && el.getBoundingClientRect().y > innerHeight * 0.45 && seen(el)).map((el) => ({ ...spot(el), id: el.id, tool: el.dataset.k || el.dataset.tool || "", on: el.getAttribute("aria-pressed") === "true" })),
+confirm: [...document.querySelectorAll("button")].filter((el) => /^(confirmar|listo|comprar)/i.test(words(el)) && !el.closest(".zu-dialog, #coach") && seen(el)).map(spot),
+    toast: words(document.querySelector("#toast, .zu-toast, .zk-toast")),
+    tool: world.tool(),
+    cells: cells.filter((cell) => cell.clear),
+    pens: state.encs.map((e) => ({ id: e.id, animals: state.anims.filter((a) => a.enc === e.id).map((a) => a.sp) })),
+    money: Math.round(state.money),
+    clock: Math.round(state.gt || 0),
+    got: [...state.got],
+    stage: state.stage || 0,
+    won: !!state.won,
+    failed: state.failed || null,
+    moods: world.groups().map((g) => ({ key: g.k, mood: g.mood, why: g.P.join(" / ") })),
+    mark: [state.encs.length, state.anims.length, state.objs.length, (state.deco || []).length, Object.keys(state.terr).length, Object.keys(state.paths).length, JSON.stringify(state.encs.map((e) => e.w * e.h))].join(),
+  };
+};
+
+const any = (list) => list[Math.floor(Math.random() * list.length)];
+
+async function play(browser, n) {
+  const context = await browser.newContext({ ...devices["iPhone 13"], deviceScaleFactor: 1 });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message.slice(0, 160)));
+  await page.addInitScript(() => {
+    const stars = {};
+    for (let i = 0; i < 65; i++) stars[i] = 3;
+    localStorage["zoorito-v5-prog"] = JSON.stringify({ seen: true, stars });
+    localStorage["zoorito-v5-news"] = JSON.stringify("2812m");
+  });
+  await page.goto(host + "/index.html?dev&calidad=minima", { waitUntil: "commit" });
+  await page.waitForFunction(() => window.__zoo && getComputedStyle(document.getElementById("load")).display === "none", null, { timeout: 90000, polling: 200 });
+  await page.evaluate((level) => window.__zoo.goLevel(level, true), n - 1);
+  await page.waitForTimeout(900);
+  await page.evaluate(() => window.__zoo.play.speed(3));
+
+  const report = { n, won: false, taps: 0, dead: {}, stuck: [], silent: [], undefined: [], advice: {}, end: null };
+  const tap = async ({ x, y }) => {
+    report.taps++;
+    await page.touchscreen.tap(x, y);
+    await page.waitForTimeout(260);
+  };
+  const drag = async (a, b) => {
+    report.taps++;
+    const cdp = await context.newCDPSession(page);
+    const send = (type, p) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: p ? [{ x: p.x, y: p.y }] : [] });
+    await send("touchStart", a);
+    for (let i = 1; i <= 6; i++) await send("touchMove", { x: a.x + ((b.x - a.x) * i) / 6, y: a.y + ((b.y - a.y) * i) / 6 });
+    await send("touchEnd");
+    await page.waitForTimeout(260);
+  };
+
+  const wanted = (view) => {
+    const text = (view.coach?.text || "").toLowerCase();
+    return view.pens.find((pen) => pen.animals.some((sp) => view.moods.some((g) => g.key === sp && g.mood !== "feliz")) && text) || view.pens.at(-1);
+  };
+  const useTool = async (view) => {
+    const lawn = view.cells.filter((cell) => !cell.pen && !cell.taken);
+    if (view.tool === "recinto") {
+      const at = (c, r) => lawn.find((cell) => cell.c === c && cell.r === r);
+      const sizes = [[4, 4], [5, 4], [3, 4], [3, 3], [5, 5]];
+      for (const [w, h] of sizes.sort(() => Math.random() - 0.4)) {
+        const starts = lawn.filter(({ c, r }) => { for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) if (!at(c + i, r + j)) return false; return true; });
+        if (starts.length) {
+          const from = any(starts);
+          return drag(from, at(from.c + w - 1, from.r + h - 1));
+        }
+      }
+      return tap({ x: 195, y: 330 });
+    }
+    if (/^(a|o|p|h):/.test(view.tool)) {
+      const pen = view.tool.startsWith("a:") ? view.pens.find((q) => q.animals.includes(view.tool.slice(2))) || view.pens.find((q) => !q.animals.length) || wanted(view) : wanted(view);
+      const cells = view.cells.filter((cell) => cell.pen === pen?.id && (view.tool.startsWith("p:") || !cell.taken));
+      if (!cells.length) return tap(any(view.cells));
+      return tap(any(cells));
+    }
+    return lawn.length ? tap(any(lawn)) : tap({ x: 195, y: 330 });
+  };
+
+  const started = Date.now();
+  let last = null;
+  let same = 0;
+  let quietSince = 0;
+  let quietMark = "";
+  const said = [];
+  while (Date.now() - started < limit) {
+    const view = await page.evaluate(eyes);
+    if (shots && report.taps % 8 === 0) await page.screenshot({ path: `${shots}/n${n}-${String(report.taps).padStart(3, "0")}.png` });
+    const everything = [view.dialog?.text, view.coach?.text, view.toast].filter(Boolean).join(" | ");
+    if (/undefined|NaN|\[object/.test(everything)) report.undefined.push(everything.slice(0, 160));
+    if (view.toast) said.push(view.toast);
+    const progress = view.mark + view.got + view.stage + view.moods.map((g) => g.mood);
+    if (progress !== quietMark) [quietMark, quietSince] = [progress, view.clock];
+    if (view.clock - quietSince > STUCK_S) {
+      report.stuck.push({ clock: view.clock, money: view.money, coach: view.coach?.text || "(nada en pantalla)", sad: view.moods.filter((g) => g.mood !== "feliz").map((g) => g.key + ": " + g.why) });
+      quietSince = view.clock;
+    }
+    if (last) {
+      for (const now of view.moods) {
+        const before = last.moods.find((g) => g.key === now.key);
+        if (before && before.mood !== "feliz" && now.mood === "feliz") {
+          await page.waitForTimeout(400);
+          const toast = await page.evaluate(() => document.querySelector("#toast, .zu-toast, .zk-toast")?.innerText || "");
+          if (!/feli|conten|necesit/i.test(toast + view.toast)) report.silent.push(now.key + " quedó feliz (antes: " + before.why + ") y no se dijo nada");
+        }
+      }
+    }
+    if (view.failed) { report.end = "perdió: " + view.failed; break; }
+    if (view.won && view.dialog) { report.won = true; report.end = view.dialog.text.slice(0, 200); break; }
+    last = view;
+
+    const signature = JSON.stringify([view.mark, view.tool, view.dialog?.text, view.coach?.text, view.money]);
+    if (view.dialog) {
+      const go = view.dialog.buttons.filter((b) => !/reiniciar|cerrar|vender|volver|atrás/i.test(b.text));
+      await tap(go.find((b) => b.role === "primary") || any(go.length ? go : view.dialog.buttons) || { x: 195, y: 20 });
+    } else if (view.confirm.length) {
+      await tap(view.confirm.find((b) => /listo|confirm|poner|comprar|construir/i.test(b.text)) || view.confirm.at(-1));
+    } else if (view.tool && same < 4) {
+      await useTool(view);
+    } else if (view.coach?.buttons.length) {
+      const button = view.coach.buttons.find((b) => !/ir al nivel|ver el mapa/i.test(b.text));
+      if (button) {
+        const key = view.coach.text.slice(0, 110);
+        report.advice[key] = (report.advice[key] || 0) + 1;
+        await tap(button);
+      } else await page.waitForTimeout(700);
+    } else {
+      const choice = view.tray.length && Math.random() < 0.6 ? any(view.tray) : null;
+      if (choice) await tap(choice);
+      else await page.waitForTimeout(900);
+    }
+    const after = await page.evaluate(eyes);
+    const next = JSON.stringify([after.mark, after.tool, after.dialog?.text, after.coach?.text, after.money]);
+    if (next === signature) {
+      same++;
+      if (view.tool) report.dead[view.tool] = (report.dead[view.tool] || 0) + 1;
+    } else same = 0;
+  }
+  const end = await page.evaluate(eyes);
+  report.got = end.got;
+  report.clock = end.clock;
+  report.end ||= "se acabó el tiempo: " + (end.coach?.text || "(nada)");
+  report.advice = Object.fromEntries(Object.entries(report.advice).filter(([, times]) => times >= 4));
+  report.errors = [...new Set(errors)];
+  if (shots) await page.screenshot({ path: `${shots}/n${n}-fin.png` });
+  await context.close();
+  return report;
+}
+
+(async () => {
+  const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
+  for (const n of levels) {
+    try {
+      console.log(JSON.stringify(await play(browser, n)));
+    } catch (e) {
+      console.log(JSON.stringify({ n, crash: e.message.slice(0, 300) }));
+    }
+  }
+  await browser.close();
+})();

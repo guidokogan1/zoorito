@@ -54,4 +54,6 @@ export const BODY = {
   puercoespin: { back: 0.764, length: 1.489, wide: 0.831, front: 0.674, rear: 0.814 },
   pavoreal: { back: 0.859, length: 1.776, wide: 0.466, front: 0.544, rear: 1.232 },
   lobomarino: { back: 0.584, length: 1.942, wide: 1.386, front: 0.837, rear: 1.105 },
+  ibice: { back: 1.015, length: 1.945, wide: 0.494, front: 1.012, rear: 0.664 },
+  irbis: { back: 0.9, length: 2.587, wide: 0.61, front: 1.061, rear: 1.526 },
 };

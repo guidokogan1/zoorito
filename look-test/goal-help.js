@@ -19,6 +19,8 @@ export function fixFor(group, canUse) {
   const pen = group.e;
   if (CARE[problem.k] && canUse("o:" + CARE[problem.k])) return { kind: "care", item: CARE[problem.k], pen };
   if (problem.k === "bebedero" && canUse("p:agua")) return toolMove("p:agua", pen);
+  if (problem.k === "piso" && canUse("p:" + problem.floor)) return toolMove("p:" + problem.floor, pen);
+  if (problem.k === "space" && group.climbs && (group.boxed || !canUse("grow"))) return toolMove("h:subir", pen);
   if (problem.k === "space" && canUse("grow")) return { kind: "grow", pen };
   if (STAFF.has(problem.k)) return { kind: "staff" };
   if (BRING.has(problem.k) && canUse("a:" + group.k)) return toolMove("a:" + group.k, pen);
@@ -90,6 +92,13 @@ const helpers = {
   },
   beauty: (goal, world) => decorate(world, say.beauty(Math.max(1, goal.n - world.beauty))),
   light: (goal, world) => lamps(world),
+  height(goal, world) {
+    const home = world.groups.find((group) => group.climbs) || world.groups[0];
+    if (!home) return moreAnimals(world, say.firstAnimals);
+    const sad = unhappy(world);
+    if (sad) return repair(sad, world);
+    return { text: say.height(Math.max(1, goal.n - world.steps)), move: toolMove("h:subir", home.e) };
+  },
   budget(goal, world) {
     if (world.spent > world.cap) return { text: say.overspent(world.money(world.spent - world.cap)), short: say.sell, move: world.canUse("borrar") ? toolMove("borrar") : null };
     return world.broken ? helpFor(world.broken, world) : null;

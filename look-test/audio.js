@@ -12,8 +12,9 @@ export const TRACKS = {
 };
 
 const FADE = 1.2;
+const FROZEN_CHECKS = 3;
 
-export function createAudio({ context, soundOn, musicOn }) {
+export function createAudio({ context, renew = () => {}, soundOn, musicOn }) {
   const buffers = new Map();
   const lastPlayed = new Map();
   let wanted = null;
@@ -26,7 +27,10 @@ export function createAudio({ context, soundOn, musicOn }) {
         fetch(file)
           .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(response.status)))
           .then((bytes) => context().decodeAudioData(bytes))
-          .catch(() => null),
+          .catch(() => {
+            buffers.delete(file);
+            return null;
+          }),
       );
     return buffers.get(file);
   };
@@ -63,22 +67,31 @@ export function createAudio({ context, soundOn, musicOn }) {
     playing.source.stop(ac.currentTime + FADE + 0.05);
   };
 
+  let request = 0;
   let starting = null;
+  let clock = -1;
+  let stalled = 0;
+
+  const wake = () => {
+    const ac = context();
+    if (ac.state !== "running") ac.resume()?.catch(() => {});
+    return ac;
+  };
 
   const sync = async () => {
     const name = musicOn() && !document.hidden ? wanted : null;
-    if ((current?.name ?? starting) === name && (current || starting)) return;
+    if (name && (current?.name ?? starting) === name) return;
+    const mine = ++request;
     fadeOut(current);
     current = null;
     starting = name;
     if (!name) return;
     const track = TRACKS[name];
     const buffer = await load(track.file);
-    const ac = context();
-    if (ac.state === "suspended") await ac.resume().catch(() => {});
-    if (starting !== name) return;
+    if (mine !== request) return;
     starting = null;
-    if (!buffer || !musicOn()) return;
+    if (!buffer) return;
+    const ac = wake();
     const source = ac.createBufferSource();
     const gain = ac.createGain();
     source.buffer = buffer;
@@ -86,8 +99,30 @@ export function createAudio({ context, soundOn, musicOn }) {
     gain.gain.setValueAtTime(0.0001, ac.currentTime);
     gain.gain.linearRampToValueAtTime(track.volume, ac.currentTime + FADE);
     source.connect(gain).connect(ac.destination);
+    source.onended = () => {
+      if (current?.source === source) current = null;
+    };
     source.start();
     current = { name, source, gain };
+  };
+
+  const restart = () => {
+    const old = context();
+    current = null;
+    clock = -1;
+    stalled = 0;
+    renew();
+    old.close()?.catch(() => {});
+    sync();
+  };
+
+  const tend = () => {
+    if (!wanted || !musicOn() || document.hidden) return;
+    if (!current) return void sync();
+    const ac = context();
+    stalled = ac.state === "running" && ac.currentTime === clock ? stalled + 1 : 0;
+    clock = ac.currentTime;
+    if (stalled >= FROZEN_CHECKS) restart();
   };
 
   document.addEventListener("visibilitychange", sync);
@@ -99,6 +134,7 @@ export function createAudio({ context, soundOn, musicOn }) {
       sync();
     },
     refresh: sync,
+    tend,
     preload() {
       for (const sample of Object.values(SAMPLES)) load(sample.file);
     },

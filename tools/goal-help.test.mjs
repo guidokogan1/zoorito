@@ -22,7 +22,7 @@ function worldOf(level, animals = {}, change = {}) {
 const openGoals = levels.flatMap((level, i) => level.goals.filter((goal) => !goal.budget).map((goal) => ({ level, goal, where: "nivel " + (i + 1) + ", " + goal.t })));
 const speciesOf = (level) => level.tools.filter((t) => t.startsWith("a:")).map((t) => t.slice(2));
 
-test("toda meta de los 60 niveles sabe decir qué falta", () => {
+test("toda meta de los 65 niveles sabe decir qué falta", () => {
   for (const { goal, where } of openGoals) assert.ok(helpKind(goal), where);
 });
 
@@ -50,7 +50,7 @@ test("si un animal tiene un problema, lo primero es ese problema", () => {
 test("una nota de 6/10 siempre dice cuánto falta y de qué", () => {
   for (const { level, goal, where } of openGoals) {
     if (goal.asks !== "well") continue;
-    const sp = goal.kinds?.[0] || speciesOf(level)[0];
+    const sp = goal.kinds?.[0] || speciesOf(level)[0] || "cabra";
     const next = [{ kind: Object.keys(SP[sp].terr)[0] || "area", missing: 3, ok: false }];
     const { text, move } = helpFor(goal, worldOf(level, { [sp]: { n: 9, next } }));
     assert.match(text.replace(/\u00a0/g, " "), /6\/10\. Para 7\/10 faltan 3 cuadraditos/, where);

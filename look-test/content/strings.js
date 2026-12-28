@@ -427,8 +427,23 @@ export const strings = {
       jungla: "Calor siempre, árboles altos y animales que se escapan.",
       granzoo: "El zoo más grande: un animal de cada mundo, mucha gente y todo a la vez.",
       islas: "Tortugas que viven cien años, reptiles al sol y aves que no vuelan.",
+      montana: "Poco lugar y mucha altura: acá se construye para arriba.",
       noche: "El zoo abre cuando sale la luna: faroles, luciérnagas y animales que se despiertan tarde.",
     },
+  },
+  tools: {
+    moveInside: "Para mover el mapa, arrastrá afuera de los corrales.",
+    moveFingers: "Para mover el mapa mientras dibujás, usá dos dedos.",
+    floor: "Tocá o arrastrá dentro del corral. Desde afuera, movés el mapa.",
+    raise: "Tocá o arrastrá dentro del corral: cada pasada sube un escalón. Desde afuera, movés el mapa.",
+    lower: "Tocá o arrastrá dentro del corral: cada pasada baja un escalón. Desde afuera, movés el mapa.",
+    pathTouch: "Arrastrá para dibujar el camino. Con dos dedos movés el mapa.",
+    penTouch: (area) => "Arrastrá para dibujarlo, o tocá y sale uno de " + area + ". Con dos dedos movés el mapa.",
+  },
+  height: {
+    tool: "Levanta el piso un escalón, hasta tres. A los trepadores, cada 3 escalones les valen un cuadradito más de corral.",
+    peak: (n) => "Loma de " + n + " escalones",
+    raise: "Subir piso",
   },
   day: {
     title: (day) => "Terminó el día " + day,
@@ -464,6 +479,16 @@ export const strings = {
   intro: {
     newTitle: (count) => (count > 1 ? "Novedades de este nivel" : "Novedad de este nivel"),
     newMore: (count) => count > 12 ? "Y todo el catálogo, en Construir." : "Y " + count + (count > 1 ? " cosas nuevas más" : " cosa nueva más") + " en Construir.",
+  },
+  joy: {
+    need: (kind, floor) =>
+      ({ space: "más lugar", compania: "compañía", solo: "un corral propio", mezcla: "un corral aparte", miedo: "estar lejos del cazador", bebedero: "agua", comida: "comida", sombra: "sombra", laguna: "una laguna honda", piso: "piso de " + floor })[kind],
+    now: ({ sp, count }, needs) => {
+      const feminine = sp.art === "una";
+      const list = needs.length > 1 ? needs.slice(0, -1).join(", ") + " y " + needs.at(-1) : needs[0];
+      const who = count === 1 ? (feminine ? "La " : "El ") + sp.name.toLowerCase() + " ya está feliz" : (feminine ? "Las " : "Los ") + sp.pl.toLowerCase() + " ya están felices";
+      return "¡" + who + "! " + (count === 1 ? "Necesitaba " : "Necesitaban ") + list + ".";
+    },
   },
   goals: {
     summary: (count, total) => (count === total ? "Las " + total + " estrellas" : count >= 2 ? "Superado, " + count + " de " + total : "Con 2 estrellas pasás"),
@@ -515,7 +540,7 @@ export const strings = {
     penFor: (what) => "Dibujá un corral y traé " + what + ".",
     needLand: (what) => "Acá no entra un corral para " + what + ". Comprá terreno.",
     land: "Comprar terreno",
-    ownPen: (what) => "Falta traer " + what + ": van en otro corral.",
+    ownPen: (what) => "Falta traer " + what + (/^1 [^,]*$/.test(what) && !/ y /.test(what) ? ": va" : ": van") + " en otro corral.",
     firstAnimals: "Primero traé animales.",
     bring: (what) => "Falta traer " + what + ".",
     more: (n) => (n === 1 ? "Falta 1 animal más." : "Faltan " + n + " animales más."),
@@ -531,6 +556,7 @@ export const strings = {
     dear: (price) => "La entrada a $" + price + " espanta gente. Bajala un poco.",
     beauty: (n) => (n === 1 ? "Falta 1 punto" : "Faltan " + n + " puntos") + ". Poner cosas distintas suma más que repetir.",
     lamps: (share) => "Hay luz en el " + share + "% del camino. Poné faroles donde está oscuro.",
+    height: (n) => "Falta" + (n === 1 ? "" : "n") + " " + n + (n === 1 ? " escalón" : " escalones") + ". Tocá Subir y pasá el dedo por el piso del corral.",
     photo: (name) => "Ya está listo: sacale la foto a tu " + name + ".",
     service: (what) => "Falta " + what + ".",
     svc: { comida: "un puesto de comida", bebida: "un puesto de bebidas", bano: "un baño" },
@@ -541,7 +567,7 @@ export const strings = {
     pleaseAnimals: "Nadie se queja. Con más animales felices quedan más contentos.",
     care: { comida: "comida", agua: "agua" },
     put: (name) => "Poner " + name.toLowerCase(),
-    tools: { borrar: "Vender algo", camino: "Hacer camino", recinto: "Dibujar corral", "d:puesto": "Poner un puesto", "d:bebidas": "Poner bebidas", "d:banos": "Poner un baño" },
+    tools: { "h:subir": "Subir piso", borrar: "Vender algo", camino: "Hacer camino", recinto: "Dibujar corral", "d:puesto": "Poner un puesto", "d:bebidas": "Poner bebidas", "d:banos": "Poner un baño" },
     fetch: (name) => "Traer " + name,
     pen: "Ver corral",
     grow: "Agrandar",
@@ -554,8 +580,11 @@ export const strings = {
   advice: {
     floor: (kind, n, joined) => tileCount(n) + " de " + kind + (joined && n > 1 ? " juntos" : ""),
     trees: (n) => (n === 1 ? "1 árbol" : n + " árboles") + " adentro",
+    altura: (n) => (n === 1 ? "subir 1 escalón" : "subir " + n + " escalones") + " de piso",
+    peak: (n) => "subir un cuadradito " + (n === 1 ? "1 escalón más" : n + " escalones más"),
     toys: (n) => (n === 1 ? "1 juguete" : n + " juguetes"),
     area: (n) => tileCount(n) + " más de corral",
+    climb: (n) => "subir " + n + " escalones de piso",
     run: () => "un corral más largo, sin cosas en el medio",
     shore: () => "más orilla con agua",
     mud: () => "más tierra al lado del agua",
@@ -582,13 +611,14 @@ export const strings = {
       run: "pista con dos carriles libres",
       trees: "árboles dentro del corral",
       toys: "juguetes",
+      altura: "escalones",
       shore: "orilla junto al agua",
       mud: "tierra junto al agua",
       patch: (kind) => "zona continua de " + kind,
     },
-    crowded: (need, have, canGrow) =>
+    crowded: (need, have, canGrow, climbs) =>
       "Les falta lugar: necesitan " + need + " y hay " + have.replace(/\D+$/, "") + "." +
-      (canGrow ? " Agrandá el corral o vendé un animal." : " Este corral no se agranda: vendé un animal."),
+      (climbs ? (canGrow ? " Agrandá el corral o subí" : " Subí") + " el piso: cada 3 escalones valen un cuadradito." : canGrow ? " Agrandá el corral o vendé un animal." : " Este corral no se agranda: vendé un animal."),
     penSize: (w, h, area) => w + " × " + h + " · " + area,
     tooSmall: (side) => "Hacelo de al menos " + side + " por " + side + ".",
     tooBig: (area) => "Muy grande: el máximo es de " + area + ".",
@@ -599,7 +629,8 @@ export const strings = {
     cardBest: "Excepcional",
     cardFor: (n, pl) => (n === 1 ? "Para 1." : "Para hasta " + n + " " + pl + "."),
     cardExtra: (m2) => "Cada animal más suma " + m2 + ".",
-    cardHalf: (real, game) => "En zoológicos reales piden " + real + ". En Zoorito alcanza con la mitad: " + game + ".",
+    cardMore: (real, game) => "En zoológicos reales el mínimo es " + real + ". En Zoorito piden más: " + game + ".",
+    cardLess: (real, game) => "En zoológicos reales piden " + real + ". En Zoorito alcanza con " + game + ".",
     cardSource: "Fuente",
   },
   land: {
@@ -688,6 +719,8 @@ export const strings = {
     packDone: (name) => "¡Paquete " + name + " puesto! Los objetos están en Mi zoo, en Decoración.",
   },
   shop: {
+    noRoom: (side) => "Acá no entra un corral: hace falta un lugar libre de " + side + " por " + side + ".",
+    enough: (n, sp, more) => "Listo: ya tenés " + (n === 1 ? (sp.art === "una" ? "la " : "el ") + sp.name.toLowerCase() : (sp.art === "una" ? "las " : "los ") + n + " " + sp.pl.toLowerCase()) + " que pide el nivel." + (more ? " Ahora traé los demás." : ""),
     forPen: "Comprar para este corral",
     forPenHint: "Cada toque suma uno a este corral.",
     added: (art, name, n) => "Llegó " + art + " " + name + " · " + n + " en el corral.",
@@ -702,6 +735,8 @@ export const strings = {
     quickHint: (area) => "Arrastrá sobre el pasto para dibujarlo. Un toque hace uno de " + area + ".",
   },
   floor: {
+    per: "c/u",
+    lacking: (floor, n, count) => (count === 1 ? "Le" : "Les") + " falta " + floor + ": " + tileCount(n) + " más.",
     perLabel: "cada cuadradito",
     fill: (floor) => "Llenar de " + floor,
     filled: (floor, price) => "Corral lleno de " + floor + " por " + price + ".",

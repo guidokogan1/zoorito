@@ -397,10 +397,54 @@ function observatory() {
   return group;
 }
 
+function summit() {
+  const group = new THREE.Group();
+  const rock = tone("#8b8f98");
+  const snow = tone("#f4f8fb");
+  const wood = tone("#8a5a36");
+  const red = tone("#c4553d");
+  const steel = tone("#5b6270");
+  const peak = mesh(new THREE.ConeGeometry(1.35, 2.5, 7), rock, -1.15, 1.25, -0.35);
+  peak.rotation.y = 0.4;
+  const cap = mesh(new THREE.ConeGeometry(0.6, 1.08, 7), snow, -1.15, 2.02, -0.35);
+  cap.rotation.y = 0.4;
+  group.add(peak, cap);
+  const hut = new THREE.Group();
+  hut.add(mesh(new THREE.BoxGeometry(1.15, 0.72, 0.9), wood, 0, 0.36, 0));
+  for (const side of [-1, 1]) {
+    const roof = mesh(new THREE.BoxGeometry(1.4, 0.1, 0.82), snow, 0, 0.92, side * 0.29);
+    roof.rotation.x = side * 0.7;
+    hut.add(roof);
+  }
+  hut.add(mesh(new THREE.BoxGeometry(0.26, 0.46, 0.05), red, -0.2, 0.23, 0.46));
+  hut.add(mesh(new THREE.BoxGeometry(0.24, 0.24, 0.05), new THREE.MeshLambertMaterial({ color: "#ffd27a", emissive: "#ffd27a", emissiveIntensity: 0.6 }), 0.26, 0.42, 0.46));
+  hut.position.set(1.35, 0, 0.75);
+  hut.rotation.y = 0.25;
+  group.add(hut);
+  const low = new THREE.Vector3(1.75, 1.7, -0.55);
+  const high = new THREE.Vector3(-1.15, 3.05, -0.35);
+  group.add(mesh(new THREE.CylinderGeometry(0.06, 0.09, low.y, 6), steel, low.x, low.y / 2, low.z));
+  group.add(mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.6, 6), steel, high.x, high.y - 0.3, high.z));
+  const cable = mesh(new THREE.CylinderGeometry(0.022, 0.022, low.distanceTo(high), 5), steel);
+  cable.position.lerpVectors(low, high, 0.5);
+  cable.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), high.clone().sub(low).normalize());
+  group.add(cable);
+  const cabin = new THREE.Group();
+  cabin.add(mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.3, 5), steel, 0, -0.15, 0));
+  cabin.add(mesh(new THREE.BoxGeometry(0.62, 0.4, 0.42), red, 0, -0.5, 0));
+  cabin.add(mesh(new THREE.BoxGeometry(0.64, 0.17, 0.44), tone("#cfe8f2"), 0, -0.42, 0));
+  cabin.add(mesh(new THREE.BoxGeometry(0.68, 0.06, 0.48), snow, 0, -0.28, 0));
+  group.add(cabin);
+  const ride = (t) => cabin.position.lerpVectors(low, high, 0.42 + Math.sin(t * 0.35) * 0.24);
+  ride(0);
+  group.userData.tick = ride;
+  return group;
+}
+
 const TURN = { jungla: 0.75, pantano: -0.4, pradera: 0.35, zoo: 0.6, rio: 0.15, sabana: -0.5 };
 const SIZE = { zoo: 1.35, desierto: 1.1 };
 
-const LANDMARKS = { pradera: barn, zoo: gate, desierto: oasis, sabana: baobab, rio: waterwheel, selva: starStage, pantano: dock, polo: igloo, jungla: walkway, granzoo: train, islas: lighthouse, noche: observatory };
+const LANDMARKS = { pradera: barn, zoo: gate, desierto: oasis, sabana: baobab, rio: waterwheel, selva: starStage, pantano: dock, polo: igloo, jungla: walkway, granzoo: train, islas: lighthouse, noche: observatory, montana: summit };
 
 export function landmarkFor(biome) {
   const make = LANDMARKS[biome];

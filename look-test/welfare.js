@@ -54,6 +54,8 @@ const HABITAT={
  gallina:['tierra','tierra continua para rascar','trees',1],
  conejo:['pasto','pradera continua','trees',1],
  puma:['roca','zona rocosa para trepar','trees',2],
+ ibice:['altura','escalones para trepar','roca'],
+ irbis:['altura','escalones para vigilar','trees',2],
  suricata:['arena','arenal continuo para cavar','roca'],
  hormiguero:['tierra','suelo continuo para escarbar','trees',2],
  puercoespin:['tierra','suelo continuo para cavar','trees',1],
@@ -65,8 +67,10 @@ const tilesUp=m2=>Math.ceil(m2/TILE_M2-1e-9)*TILE_M2;
 const metersUp=m=>Math.ceil(m/TILE_M-1e-9)*TILE_M;
 const metersNear=m=>Math.max(1,Math.round(m/TILE_M))*TILE_M;
 const TREES=[2,4];
+const STEPS=[9,15];
 function targets(kind,good,best){
  if(kind==='trees')return TREES;
+ if(kind==='altura')return STEPS;
  if(kind==='run')return [metersNear(1.2*Math.sqrt(good)),metersNear(1.5*Math.sqrt(best))];
  if(kind==='pool')return [tilesUp(.15*good),tilesUp(.2*best)];
  return [tilesUp(.5*good),tilesUp(.6*best)];
@@ -111,14 +115,14 @@ export const largestPatch = (e, kind, tile) => largestPatchCells(e, kind, tile).
 // Cuenta dos carriles paralelos y libres; un corral grande pero cuadrado no equivale a una pista larga.
 export function runwayOf(e,tile,blocked){let best={value:0,ends:null};const clear=(c,r)=>tile(c,r)!=='agua'&&!blocked(c,r);for(const vertical of [false,true]){const lanes=vertical?e.w:e.h,long=vertical?e.h:e.w;for(let lane=0;lane<lanes-1;lane++){let start=0;for(let i=0;i<=long;i++){const ok=i<long&&(vertical?clear(e.c0+lane,e.r0+i)&&clear(e.c0+lane+1,e.r0+i):clear(e.c0+i,e.r0+lane)&&clear(e.c0+i,e.r0+lane+1));if(ok)continue;const len=i-start;if(len>best.value){const a=vertical?[e.c0+lane+.5,e.r0+start]:[e.c0+start,e.r0+lane+.5],b=vertical?[e.c0+lane+.5,e.r0+i-1]:[e.c0+i-1,e.r0+lane+.5];best={value:len,ends:[a,b]};}start=i+1;}}}return best;}
 
-const realUnit={run:TILE_M,shore:TILE_M,mud:TILE_M,trees:1,toys:1};
-const counted=kind=>kind==='trees'||kind==='toys';
+const realUnit={run:TILE_M,shore:TILE_M,mud:TILE_M,trees:1,toys:1,altura:1};
+const counted=kind=>kind==='trees'||kind==='toys'||kind==='altura';
 export const idealUnit=kind=>kind in realUnit?realUnit[kind]:TILE_M2;
 export const idealName=kind=>AREA.units[kind]||AREA.units.patch(kind);
 export const idealAmount=(kind,value)=>counted(kind)?String(value):kind in realUnit?AREA.meters(value):AREA.m2(value);
 const progress=(kind,value,target)=>counted(kind)?value+'/'+target:kind in realUnit?Math.round(value).toLocaleString('es-AR')+'/'+idealAmount(kind,target):Math.floor(value/TILE_M2+1e-9)+'/'+idealAmount(kind,target);
 
-export function assessWelfare({key,e,need,critical,comfort,tile,blocked,trees,toys}){const cfg=IDEALS[key];if(!cfg)throw new Error('Falta hábitat ideal: '+key);const area=m2Of(e.w*e.h);const patch={};const edge=kind=>{let n=0;for(let c=e.c0;c<e.c0+e.w;c++)for(let r=e.r0;r<e.r0+e.h;r++){const t=tile(c,r);if(t==='agua'||blocked(c,r)||(kind==='mud'&&t!=='tierra'))continue;if(around.some(([dc,dr])=>{const x=c+dc,y=r+dr;return x>=e.c0&&x<e.c0+e.w&&y>=e.r0&&y<e.r0+e.h&&tile(x,y)==='agua';}))n++;}return n;};const count=kind=>{if(kind==='run')return runwayOf(e,tile,blocked).value;if(kind==='trees')return trees;if(kind==='toys')return toys;if(kind==='shore'||kind==='mud')return edge(kind);return patch[kind]??(patch[kind]=largestPatch(e,kind,tile));};const metric=kind=>count(kind)*idealUnit(kind);const goal=(label,kind,value,target)=>({label,kind,joined:kind!=='area',value,target,ok:value>=target,text:label[0].toUpperCase()+label.slice(1)+': '+progress(kind,value,target)});
+export function assessWelfare({key,e,need,critical,comfort,tile,blocked,trees,toys,steps=0,extra=0}){const cfg=IDEALS[key];if(!cfg)throw new Error('Falta hábitat ideal: '+key);const area=m2Of(e.w*e.h+extra);const patch={};const edge=kind=>{let n=0;for(let c=e.c0;c<e.c0+e.w;c++)for(let r=e.r0;r<e.r0+e.h;r++){const t=tile(c,r);if(t==='agua'||blocked(c,r)||(kind==='mud'&&t!=='tierra'))continue;if(around.some(([dc,dr])=>{const x=c+dc,y=r+dr;return x>=e.c0&&x<e.c0+e.w&&y>=e.r0&&y<e.r0+e.h&&tile(x,y)==='agua';}))n++;}return n;};const count=kind=>{if(kind==='run')return runwayOf(e,tile,blocked).value;if(kind==='trees')return trees;if(kind==='toys')return toys;if(kind==='altura')return steps;if(kind==='shore'||kind==='mud')return edge(kind);return patch[kind]??(patch[kind]=largestPatch(e,kind,tile));};const metric=kind=>count(kind)*idealUnit(kind);const goal=(label,kind,value,target)=>({label,kind,joined:kind!=='area',value,target,ok:value>=target,text:label[0].toUpperCase()+label.slice(1)+': '+progress(kind,value,target)});
  const stages=[
   comfort,
   [goal(AREA.comfortable,'area',area,Math.round(need*1.5))],

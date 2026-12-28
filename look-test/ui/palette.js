@@ -20,6 +20,8 @@ export const palette = {
   "ground-granzoo-high": "#7cb556",
   "ground-islas-low": "#b59a62",
   "ground-islas-high": "#d8c27e",
+  "ground-montana-low": "#6f9a5a",
+  "ground-montana-high": "#a3bd72",
   "ground-noche-low": "#4f8a4e",
   "ground-noche-high": "#76b060",
   "action-ink": "#1b1707",

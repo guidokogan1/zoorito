@@ -3,6 +3,7 @@ export const PREDATION = {
   lobo: ['ciervo', 'real', 'oveja', 'cabra', 'vaca', 'alpaca', 'burro', 'cerdo', 'caballo'],
   oso: ['ciervo', 'real', 'oveja', 'cabra', 'cerdo', 'alpaca'],
   leon: ['ciervo', 'real', 'cebra', 'oveja', 'cabra', 'vaca', 'alpaca', 'burro', 'cerdo', 'caballo'],
+  irbis: ['ibice', 'cabra', 'oveja', 'alpaca', 'llama'],
   tigre: ['ciervo', 'real', 'cebra', 'oveja', 'cabra', 'vaca', 'alpaca', 'burro', 'cerdo', 'caballo'],
 };
 
@@ -53,6 +54,8 @@ export const GUIDE = {
   gallina: {food:'Granos, pasto, semillas e insectos.',habitat:'Granjas; sus antepasados vienen de la selva.',home:'Desciende de aves del sudeste de Asia.',zones:['as'],fact:'Reconoce a decenas de compañeras y cada gallinero tiene su orden de picoteo.'},
   conejo: {food:'Pastos, hojas y cortezas.',habitat:'Praderas y matorrales con suelo blando.',home:'España y Portugal, al principio.',zones:['eu'],fact:'Los dientes no le dejan de crecer nunca: los gasta comiendo.'},
   puma: {food:'Ciervos, guanacos y animales chicos.',habitat:'Montañas, bosques, selvas y desiertos.',home:'Toda América, de Canadá a la Patagonia.',zones:['na','sa'],fact:'No ruge: ronronea, como un gato gigante.'},
+  ibice: {food:'Pastos, musgos y brotes de altura.',habitat:'Paredes de roca, más arriba de los árboles.',home:'Los Alpes, en Europa.',zones:['eu'],fact:'Trepa represas casi verticales para lamer la sal de las piedras.'},
+  irbis: {food:'Cabras salvajes, marmotas y liebres.',habitat:'Montañas altas y nevadas.',home:'El Himalaya y las montañas de Asia central.',zones:['as'],fact:'Se tapa la nariz con la cola para dormir calentito. Y no ruge: resopla.'},
   suricata: {food:'Insectos, escorpiones y lagartijas.',habitat:'Desiertos y llanuras secas.',home:'El sur de África.',zones:['af'],fact:'Se turnan para hacer guardia paradas y avisan si viene un águila.'},
   hormiguero: {food:'Hormigas y termitas, hasta 30.000 por día.',habitat:'Pastizales, esteros y bosques abiertos.',home:'Sudamérica y Centroamérica.',zones:['sa'],fact:'No tiene dientes: usa una lengua que puede medir 60 centímetros.'},
   puercoespin: {food:'Raíces, frutas y cortezas.',habitat:'Sabanas, matorrales y zonas rocosas.',home:'África y el sur de Italia.',zones:['af','eu'],fact:'No dispara las púas: se le sueltan cuando alguien lo toca.'},

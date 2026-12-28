@@ -52,6 +52,8 @@ export const MOVE = Object.freeze({
   gallina: walker(3, 3, 0.9),
   conejo: walker(2, 3, 1),
   puma: climber(4, 4, 1),
+  ibice: climber(5, 3, 1.05),
+  irbis: climber(4, 5, 1),
   suricata: walker(3, 3, 1),
   hormiguero: walker(4, 3, 0.8),
   puercoespin: walker(3, 4, 0.8),

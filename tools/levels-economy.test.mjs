@@ -5,6 +5,8 @@ import { createRequire } from "node:module";
 import { createLevels } from "../look-test/content/levels.js";
 import { penCost, growCost, FLOOR_TILE_PRICE } from "../look-test/content/economy.js";
 import { care, waterNeed } from "../look-test/content/care.js";
+import { mainFloor } from "../look-test/floor-rules.js";
+import { MAX_STEPS, allClimb } from "../look-test/height-rules.js";
 import { SP, GROUP_MIN, needM2, goodAreaM2, bestAreaM2, minAreaM2 } from "../look-test/animal-catalog.js";
 import { lotPrice, LOT_SIDE } from "../look-test/land.js";
 import { TILE_M2, tilesFor, PEN_MIN_SIDE, PEN_MAX_TILES } from "../look-test/scale.js";
@@ -60,6 +62,15 @@ function comfortFloor(counts) {
   return floor;
 }
 
+function mainFloors(counts, level) {
+  const floor = {};
+  for (const sp of Object.keys(counts)) {
+    const [kind, share] = mainFloor(sp);
+    if (level.tools.includes("p:" + kind)) floor[kind] = Math.max(floor[kind] || 0, share);
+  }
+  return floor;
+}
+
 function costOf(level, build) {
   const state = initial(level);
   let manual = 0;
@@ -83,14 +94,17 @@ function costOf(level, build) {
       drawn += tiles;
     }
     assert.ok(tiles <= PEN_MAX_TILES, level.key);
-    assert.ok(tiles * TILE_M2 >= need, level.key + ": corral de " + tiles * TILE_M2 + " m² para " + need);
+    const room = tiles + (spec.steps && allClimb(Object.keys(counts)) ? Math.floor(spec.steps / MAX_STEPS) : 0);
+    manual += (spec.steps || 0) * STEP_PRICE;
+    assert.ok(room * TILE_M2 >= need, level.key + ": corral de " + tiles * TILE_M2 + " m² para " + need);
     const have = {};
     if (existing) for (const o of state.objs) if (inPen(existing, o)) have[o.t] = (have[o.t] || 0) + 1;
     const items = careItems(counts, have, level, spec.lake, water) + (spec.trees || 0) * DECO_COST.arbol;
     const lakeTiles = spec.lake ? Math.ceil(tiles * 0.1) : 0;
     water.lake += lakeTiles && level.limits ? 1 : lakeTiles;
-    const floor = spec.comfy ? comfortFloor(counts) : spec.paint || {};
-    const painted = Object.values(floor).reduce((t, m) => t + Math.ceil(m * tiles - 1e-9), 0);
+    const floor = spec.comfy ? comfortFloor(counts) : { ...mainFloors(counts, level), ...spec.paint };
+    const already = (kind) => (existing ? Object.entries(state.terr).filter(([k, t]) => { const [c, r] = k.split(",").map(Number); return t === kind && inPen(existing, { c, r }); }).length : 0);
+    const painted = Object.entries(floor).reduce((t, [kind, m]) => t + (kind === "tierra" ? 0 : Math.max(0, Math.ceil(m * tiles - 1e-9) - already(kind) - (kind === "agua" ? lakeTiles : 0))), 0);
     if (spec.comfy && !spec.trees && Object.keys(counts).some((sp) => SP[sp].shy)) manual += DECO_COST.arbusto;
     for (const [sp, n] of Object.entries(spec.animals)) manual += SP[sp].price * n;
     manual += items + Math.round((lakeTiles + painted) * FLOOR_TILE_PRICE);
@@ -101,6 +115,8 @@ function costOf(level, build) {
   const used = state.encs.reduce((t, e) => t + e.w * e.h, 0) + Object.keys(state.paths).length;
   return { manual: manual + extras, drawn, used, state, water };
 }
+
+const STEP_PRICE = 20;
 
 test("cada nivel tiene una forma de ganar que la plata inicial paga", () => {
   levels.forEach((level) => {
@@ -125,7 +141,7 @@ test("los corrales que da el nivel no empiezan apretados, salvo el que enseña a
       const counts = countIn(state, e);
       if (!Object.keys(counts).length) continue;
       const roomy = e.w * e.h * TILE_M2 >= needM2(counts);
-      assert.equal(roomy, level.key !== "necesitanlugar", level.key + " corral " + e.id);
+      assert.equal(roomy, !["necesitanlugar", "vecinosapretados"].includes(level.key), level.key + " corral " + e.id);
     }
   }
 });

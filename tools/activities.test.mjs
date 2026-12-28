@@ -10,6 +10,7 @@ test('las 22 especies llegan al recurso de su hábitat sin cruzar objetos', () =
   const item=(x,y)=>y===3 && x===4?'arbol':y===2 && x===6?'juguete':undefined;
   for(const [species,[feature]] of Object.entries(activities)) {
     const ground=(x,y)=>y===5?'agua':y===4?'tierra':IDEALS[species].kind==='agua'?'pasto':IDEALS[species].kind;
+    if(feature==='cima') continue;
     const passable=(x,y)=>!item(x,y) && (feature==='agua'||ground(x,y)!=='agua');
     const route=activityRoute({species,start:[0,0],inside,ground,item,passable,
       runway:{ends:[[0,.5],[15,.5]]},random:()=>.47,

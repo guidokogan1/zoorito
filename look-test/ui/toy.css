@@ -1288,6 +1288,7 @@ body.party :is(.dock, .zk-top, .zk-view, #tags, #fx, .deck, .catch, .santaB, #ne
 }
 
 .zu-news-art > img {
+  max-width: 72px;
   width: 52px;
   height: 52px;
   flex: 1 1 0;

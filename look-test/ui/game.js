@@ -212,6 +212,7 @@ function goalList(goals, intro = false, past = false) {
   );
 }
 const GOAL_ICON = [
+  [/escalones/i, "subir"],
   [/iluminado/i, "farol"],
   [/^foto/i, "foto"],
   [/visitantes/i, "gente"],

@@ -1,9 +1,11 @@
-import { PACKS } from "./packs.js";
-
 export const NEWS = {
-  id: "2612p",
-  title: "5 paquetes nuevos",
-  groups: Object.entries(PACKS)
-    .filter(([id]) => id !== "navidad")
-    .map(([, { n, d, items }]) => ({ title: n, detail: d, sprites: Object.keys(items) })),
+  id: "2812m",
+  title: "Mundo nuevo: la montaña",
+  shop: false,
+  groups: [
+    { title: "Cinco niveles, dos animales", detail: "El íbice y el leopardo de las nieves viven arriba de todo. Se abre después de la noche.", sprites: ["ibice", "irbis"] },
+    { title: "Construir para arriba", detail: "A los que trepan, levantarles el piso les suma lugar: cada 3 escalones valen un cuadradito.", sprites: ["cabra", "alpaca", "llama", "puma"] },
+    { title: "El piso ahora cuenta", detail: "Cada animal quiere su piso: con tierra sola ya no alcanza. Si le falta, te dice cuál y cuántos cuadraditos.", sprites: ["caballo", "oveja"] },
+    { title: "Movete mientras construís", detail: "Con el piso elegido, arrastrá afuera de los corrales y el mapa se mueve. Con camino o corral, usá dos dedos.", sprites: [] },
+  ],
 };

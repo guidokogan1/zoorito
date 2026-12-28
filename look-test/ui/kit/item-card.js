@@ -23,6 +23,7 @@ export function ItemCard({
   art = "",
   tint = "primary",
   state = "normal",
+  short = false,
   unlock = "",
   id,
   variant = "",
@@ -56,7 +57,7 @@ export function ItemCard({
   const spoken =
     (label || name + (variant ? ", " + variant : "")) +
     (locked ? ", " + (unlock || "bloqueado") : note || cost ? ", " + (note || cost) : "") +
-    (safeState === "poor" ? (currency === "ticket" ? ", no alcanzan los tickets" : ", no alcanza la plata") : "") +
+    (safeState === "poor" || short ? (currency === "ticket" ? ", no alcanzan los tickets" : ", no alcanza la plata") : "") +
     (count && countLabel ? ", " + countLabel : "") +
     (tip ? ". " + tip : "");
   const dataAttrs = Object.fromEntries(Object.entries(data).map(([key, value]) => ["data-" + key, value]));
@@ -68,6 +69,7 @@ export function ItemCard({
       id,
       ...dataAttrs,
       "data-state": safeState,
+      "data-short": short || undefined,
       "data-tint": pick(tint, TINTS, "primary"),
       "data-clay": clay || undefined,
       "data-wide": wide || undefined,

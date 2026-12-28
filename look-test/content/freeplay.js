@@ -15,7 +15,7 @@ export const CATS = [
   { n: "Gran zoo", at: 5700, sp: ["rinoceronte", "gorila", "hormiguero"] },
   { n: "Zoo nacional", at: 7900, sp: ["leon", "tigre", "puma"], staff: 1 },
   { n: "Zoo famoso", at: 10700, sp: ["osopolar", "panda", "pavoreal"] },
-  { n: "Zoo de renombre mundial", at: 14500, sp: ["elefante", "lobomarino"], staff: 1 },
+  { n: "Zoo de renombre mundial", at: 14500, sp: ["elefante", "lobomarino", "irbis"], staff: 1 },
 ];
 
 export const TOP = CATS.length - 1;
@@ -28,7 +28,7 @@ export const catIndex = (renown) => {
   return i;
 };
 
-export const TRADE = { carpincho: 2, puercoespin: 3, ciervopantano: 4, reno: 6, tapir: 8, jaguar: 10, flamenco: 3, tortuga: 5, pinguino: 7, avestruz: 8, cocodrilo: 9, komodo: 11 };
+export const TRADE = { carpincho: 2, puercoespin: 3, ciervopantano: 4, reno: 6, ibice: 6, tapir: 8, jaguar: 10, flamenco: 3, tortuga: 5, pinguino: 7, avestruz: 8, cocodrilo: 9, komodo: 11 };
 
 export const unlockCat = (sp) => {
   if (sp in TRADE) return Infinity;
