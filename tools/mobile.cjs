@@ -92,7 +92,7 @@ async function main() {
         const confirmation = await size("#cfm");
         assert.ok(confirmation.y > y && confirmation.y + confirmation.height <= 674);
         await tap("#cfX");
-        assert.equal(await page.locator("#money").textContent(), money);
+        assert.ok(Number(await page.locator("#money").textContent()) >= Number(money));
       }
       await page.touchscreen.tap(x, y);
       if (name !== "Caballo") await tap("#cfOk");

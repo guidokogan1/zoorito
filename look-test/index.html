@@ -59,7 +59,7 @@ const {starSvg,faceSvg}=UI;
 document.getElementById('hudTop').outerHTML=TopBar();installTooltip();
 document.getElementById('photo').innerHTML=UI.PhotoBar();
 import {charge,penCost,growCost,PEN_TILE_PRICE,PEN_TILE_REFUND,FLOOR_TILE_PRICE,floorPrice,SECOND_GATE_PRICE} from './content/economy.js';
-import {arrivalGap,visitorCount} from './visitors.js';
+import {arrivalGap,roomFor,visitorCount} from './visitors.js';
 import {fineFor,gateIncome,shortOf} from './gate-income.js';
 import {createCareView,careAngle} from './care-view.js';
 import {Button,IconButton,PlacementBar,Sparkline,Price} from './ui/components.js';
@@ -196,7 +196,7 @@ const stayFor=want=>Math.max(26,Math.min(140,want*4.4))*R(.7,1.3);
 const resetCrowd=()=>{crowdFlow.clear();people.forEach((p,i)=>poseP(i,0,0,0,false,p.kid));crowdBodies.flush();for(const b of bubbles)b.el.remove();bubbles.length=0;famAt=0;sinceEntry=0;};
 const scareOff=frac=>{for(const f of crowdFlow.families)if(f.state==='zoo'&&Math.random()<frac)crowdFlow.goHome(f);};
 const visitorsNow=()=>visitorCount(crowdFlow.count('zoo'),CROWD_MAX,crowdAll);
-const flowTick=dt=>{const staying=crowdFlow.count('in','zoo'),want=Math.min(CROWD_MAX,Math.max(1,Math.round(crowd)));famAt-=dt;sinceEntry+=dt;if((famAt<=0&&staying<want+6)||(sinceEntry>12&&(S.pend||0)>=1&&!crowdFlow.count('in'))){crowdFlow.spawn(4,stayFor(want),streetReach());famAt=arrivalGap(R(...FAMILY_GAP),staying,want);}if(staying>want+10){const f=crowdFlow.families.find(q=>q.state==='zoo');if(f)crowdFlow.goHome(f);}};
+const flowTick=dt=>{const inside=crowdFlow.count('zoo'),coming=crowdFlow.count('in'),want=Math.min(CROWD_MAX,Math.max(1,Math.round(crowd)));famAt-=dt;sinceEntry+=dt;if((famAt<=0&&roomFor(inside,coming,want))||(sinceEntry>12&&(S.pend||0)>=1&&!crowdFlow.count('in'))){crowdFlow.spawn(4,stayFor(want),streetReach());famAt=arrivalGap(R(...FAMILY_GAP),inside,want);}if(inside>want+10){const f=crowdFlow.families.find(q=>q.state==='zoo');if(f)crowdFlow.goHome(f);}};
 const rainTrade=dt=>{const raining=evOn('lluvia'),sold=allowed('d:paraguas');const sale=umbrellas.tick(dt,{raining,sold,stands:(S.deco||[]).filter(d=>d.t==='paraguas').map(d=>{const [x,z]=tw(d.c,d.r);return {x,z};}),visitors:people.flatMap((p,i)=>p.st==='zoo'?[{i,x:p.lx||0,z:p.lz||0}]:[])});if(sale){S.money+=UMBRELLA_PRICE;S.earned+=UMBRELLA_PRICE;moneyFlow+=UMBRELLA_PRICE;floatText(sale.stand.x,2.8,sale.stand.z,'+$'+UMBRELLA_PRICE);}crowdBodies.rain(raining,dt,i=>umbrellas.has(i,sold));};
 const movePeople=dt=>{if(!route||!S)return;rainTrade(dt);flowTick(dt);crowdFlow.step(dt,{rush:rushOf,reach:streetReach,onEnter:payEntry,passers:keepers.map(k=>[k.g.position.x,k.g.position.z,.26])});people.forEach((p,i)=>{if(p.st==='off')poseP(i,0,0,0,false,p.kid);else if(p.sitting)poseSeat(i,p.lx,p.lz,p.seatTurn,p.kid);else poseP(i,p.lx,p.lz,p.turn,true,p.kid,p.act,dt);});crowdBodies.flush();};
 
