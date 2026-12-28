@@ -14,6 +14,7 @@ export { Coach } from "./coach.js";
 export { Panel } from "./panel.js";
 export { SpeedControl } from "./speed.js";
 export { Chip } from "./chip.js";
+export { Swatch } from "./swatch.js";
 export { Menu } from "./menu.js";
 export { Stepper } from "./stepper.js";
 export { createCounter, flyTo, bump, countValue, arcPoint, coinsFor, easeOutCubic } from "./motion.js";

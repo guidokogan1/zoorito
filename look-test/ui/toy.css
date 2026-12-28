@@ -1476,11 +1476,14 @@ body.party :is(.dock, .zk-top, .zk-view, #tags, #fx, .deck, .catch, .santaB, #ne
   object-fit: contain;
 }
 
+.zu-news-art:has(> svg) {
+  height: auto;
+}
+
 .zu-news-art > svg {
-  height: 40px;
-  flex: 1 1 0;
+  aspect-ratio: 120 / 64;
+  flex: 0 1 40%;
   min-width: 0;
-  align-self: center;
   border-radius: var(--r-chip);
 }
 

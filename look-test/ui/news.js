@@ -4,7 +4,7 @@ const row = ({ title, detail, art }) => `<li class="zu-news-row">${art ? `<span 
 const sprite = (id) => `<img src="sprites/${id}.webp" alt="" loading="lazy">`;
 
 export function News({ title, groups, shop: canShop = true }) {
-  const rows = groups.map((group) => row({ ...group, art: group.sprites.map(sprite).join("") }));
+  const rows = groups.map((group) => row({ ...group, art: group.art || group.sprites.map(sprite).join("") }));
   return Dialog({
     title,
     body: `<ul class="zu-news">${rows.join("")}</ul>`,

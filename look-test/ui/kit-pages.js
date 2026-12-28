@@ -19,6 +19,7 @@ import {
   Coach,
   SpeedControl,
   Chip,
+  Swatch,
 } from "./kit/index.js";
 import { TopBar, moodFor } from "./screen/top-bar.js";
 import { BuildBar, BottomNav } from "./screen/build-bar.js";
@@ -68,8 +69,8 @@ export const kitPages = {
     title: "Catálogo de construir",
     icon: "deco",
     desc: "La tira de tarjetas que se abre sobre la barra al elegir una categoría.",
-    fields: { chips: true, placing: false, poor: false, empty: false, phone: false },
-    guide: "BuildCatalog({ title, hint, chips, cards, empty, back }) arma la cinta, la pista, los filtros Chip() y la tira de ItemCard. wireCatalogStrip(root) esfuma el borde que tiene más para ver y pasa la rueda del mouse a desplazamiento de costado. El juego escucha .zk-card[data-k], .zk-chip[data-f], [data-aff], #catBack y #catX. Al elegir una tarjeta el menú queda abierto con data-placing: más bajo, la elegida marcada y la pista de qué tocar.",
+    fields: { chips: true, fences: false, placing: false, poor: false, empty: false, phone: false },
+    guide: "BuildCatalog({ title, hint, chips, cards, empty, back }) arma la cinta, la pista, los filtros Chip() y la tira de ItemCard. wireCatalogStrip(root) esfuma el borde que tiene más para ver y pasa la rueda del mouse a desplazamiento de costado. El juego escucha .zk-card[data-k], .zk-chip[data-f], [data-aff], #catBack y #catX. Swatch({ label, colors, pressed }) es el círculo de color de los cercos: marcado en verde y con su nombre para quien no lo ve. Al elegir una tarjeta el menú queda abierto con data-placing: más bajo, la elegida marcada y la pista de qué tocar.",
     check: "Una sola fila de tarjetas, el mapa se sigue viendo. Ningún filtro cortado: si no entran al lado de la pista, bajan de renglón. El panel no cambia de alto cuando el filtro deja la tira vacía.",
   },
   "pantalla-corral": {
@@ -284,7 +285,7 @@ export const kitStories = {
   ],
 };
 
-export const kitLabels = { level: "Nivel", mini: "Versión chica", cash: "Plata", income: "Por segundo", happy: "Felices", animals: "Animales", free: "Modo libre", ribbon: "Cinta", actions: "Botones", state: "Estado", name: "Nombre", target: "Objetivo", point: "Flecha", title: "Título", role: "Rol", kind: "Acción", tone: "Recurso", value: "Valor", plus: "Botón +", count: "Ganadas", max: "Total", text: "Texto", active: "Elegida", canUndo: "Con algo para deshacer", erase: "Quitar", pulse: "Con pista", phone: "Celular", chips: "Filtros", poor: "Poca plata", empty: "Sin nada que alcance", mixed: "Varias especies", editing: "Editando" };
+export const kitLabels = { level: "Nivel", mini: "Versión chica", cash: "Plata", income: "Por segundo", happy: "Felices", animals: "Animales", free: "Modo libre", ribbon: "Cinta", actions: "Botones", state: "Estado", name: "Nombre", target: "Objetivo", point: "Flecha", title: "Título", role: "Rol", kind: "Acción", tone: "Recurso", value: "Valor", plus: "Botón +", count: "Ganadas", max: "Total", text: "Texto", active: "Elegida", canUndo: "Con algo para deshacer", erase: "Quitar", fences: "Colores de cerco", pulse: "Con pista", phone: "Celular", chips: "Filtros", poor: "Poca plata", empty: "Sin nada que alcance", mixed: "Varias especies", editing: "Editando" };
 
 export function kitView({ id, stage, props, status, code }) {
   installTooltip();
@@ -382,7 +383,8 @@ export function kitView({ id, stage, props, status, code }) {
     const cash = props.poor ? 160 : 5000;
     const animals = [["Caballo", "caballo", 250], ["Burro", "burro", 150], ["Alpaca", "alpaca", 200], ["Vaca", "vaca", 180], ["Oveja", "oveja", 110], ["Cerdo", "cerdo", 120], ["Cabra", "cabra", 90]];
     const cards = props.empty ? "" : animals.map(([name, icon, price]) => ItemCard({ name, icon, price, tint: "surface", state: props.placing && icon === "burro" ? "selected" : price > cash ? "poor" : "normal", data: { k: "a:" + icon } })).join("");
-    const chips = props.chips ? ["Todos", "Granja", "Bosque", "Sabana"].map((label, index) => Chip({ label, pressed: index === 0, data: { f: label } })).join("") + Chip({ label: "Me alcanza", icon: "coin", pressed: Boolean(props.empty), data: { aff: 1 } }) : "";
+    const colors = [["Madera", "#7a5436", "#9a6c44"], ["Blanco", "#e9e4d8", "#fbf8f0"], ["Rosa", "#d56b93", "#f5b1c8"]].map(([label, ...pair], index) => Swatch({ label, colors: pair, pressed: index === 1, data: { swatch: label } })).join("");
+    const chips = props.fences ? colors + Chip({ label: "Más", icon: "ticket", data: { colors: 1 } }) : props.chips ? ["Todos", "Granja", "Bosque", "Sabana"].map((label, index) => Chip({ label, pressed: index === 0, data: { f: label } })).join("") + Chip({ label: "Me alcanza", icon: "coin", pressed: Boolean(props.empty), data: { aff: 1 } }) : "";
     const args = { title: "Animales", hint: props.placing ? "Burro: tocá un corral" : "Elegí algo y tocalo en el mapa. Podés poner varios.", chips, cards, empty: "Con $5 todavía no te alcanza para nada de acá. Esperá a juntar un poco más.", back: Boolean(props.phone) };
     html = '<div class="kit-screen ' + (props.phone ? 'kit-phone" data-device="compact"' : 'kit-build"') + '><div class="zk-cat open"' + (props.placing ? " data-placing" : "") + ' role="dialog" aria-label="Animales">' + BuildCatalog(args) + "</div></div>";
     call = "BuildCatalog(" + JSON.stringify({ ...args, chips: "Chip(…)", cards: "ItemCard(…)" }) + ")";
