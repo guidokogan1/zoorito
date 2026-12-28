@@ -284,7 +284,7 @@ export function LevelIntro({ free = false, title, level, hard, night = false, de
   const rows = goals.map((goal, i) => goalRow(goal, i)).join("");
   return `<div class="zu-dialog zu-intro" data-tone="${hard ? "warn" : "calm"}" data-size="m" data-step="1">
 <div class="zu-intro-stage" data-sky="${night ? "noche" : "dia"}"><i class="cloud c1"></i><i class="cloud c2"></i><div class="zu-cast">${actors}</div><span class="zu-intro-badge">${hard ? svgI("corona", 20) : ""}Nivel ${text(level)}</span></div>
-<section class="zu-intro-step s1">${hard ? `<small class="zu-intro-kicker">${text(hardLabel(hard))}</small>` : ""}<h2>${text(title)}</h2><p>${text(detail)}</p>${unlocked}
+<section class="zu-intro-step s1">${hard ? `<small class="zu-intro-kicker">Nivel ${text(hardLabel(hard).toLowerCase())}</small>` : ""}<h2>${text(title)}</h2><p>${text(detail)}</p>${unlocked}
 <footer>${pips(1)}${KitButton({ label: "Siguiente", icon: "flechaDer", size: "l", id: "mNext1" })}</footer>${haveGame ? HaveGameLink() : ""}</section>
 <section class="zu-intro-step s2"><div class="zk-ribbon" data-role="secondary"><h2 class="zk-ribbon-title zu-1line">Para ganar</h2></div><ul class="zu-intro-goals">${rows}</ul>
 <footer>${pips(2)}${KitIconButton({ kind: "back", id: "mBack1", size: "l", role: "surface" })}${KitButton({ label: "Jugar", icon: "jugar", size: "l", id: "mGo" })}</footer></section>

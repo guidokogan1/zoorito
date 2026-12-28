@@ -12,7 +12,7 @@ export function LevelNode({ level, state = "locked", stars = 0, name = "", gateS
     "Nivel " +
     level +
     (named ? ", " + name : "") +
-    { done: ", " + stars + " de 3 estrellas", current: ", el que sigue", locked: ", bloqueado", boss: ", gran final", gate: ", se abre con " + gateStars + " estrellas" }[safeState];
+    { done: ", " + stars + " de 3 estrellas", current: ", el que sigue", locked: ", bloqueado", boss: ", nivel complejo", gate: ", se abre con " + gateStars + " estrellas" }[safeState];
   const face =
     safeState === "gate"
       ? svgI("lock", 26)

@@ -58,7 +58,7 @@ Royal Match, Candy Crush Saga, Gardenscapes, Hay Day y Township. Lo que sigue es
 | Ventanas | Cinta (ribbon) con el título arriba, cuerpo crema, un solo botón grande abajo, y una X roja redonda en la esquina superior derecha, montada sobre el borde. |
 | Monedas y recursos | Cápsulas de alto fijo, con el ícono más grande que la cápsula montado a la izquierda, el número en tipografía de display con cifras de ancho fijo y un "+" a la derecha cuando se puede comprar. |
 | Navegación de abajo | De 3 a 5 pestañas, siempre con ícono y texto. La elegida sube y se agranda. |
-| Mapa | Nodos con tres estados claros: hecho (color y estrellas), actual (grande, late, con el avatar encima) y bloqueado (gris, con el número visible). El gran final tiene otra forma. Un camino continuo y carteles de cada mundo. |
+| Mapa | Nodos con tres estados claros: hecho (color y estrellas), actual (grande, late, con el avatar encima) y bloqueado (gris, con el número visible). El nivel complejo tiene otra forma. Un camino continuo y carteles de cada mundo. |
 | Antes de jugar | Número de nivel enorme en la cinta, metas con íconos grandes y un único botón verde "Jugar". |
 | Ganar | Cinta, estrellas que aparecen de a una con sonido, números que suben contando y un botón "Seguir". |
 | Movimiento | Todo entra con un pequeño rebote, los botones se aplastan al tocarlos y las monedas vuelan al contador. |
@@ -139,7 +139,7 @@ Uno por archivo, con su lugar en la galería.
 | Stars | estrella sólida dorada o hueca con contorno, en tres tamaños. |
 | Progress | barra con labio, relleno con brillo y el texto adentro o al lado, nunca encima de otra cosa. |
 | GoalRow | ícono grande, número en display y texto corto. Hecha o pendiente. |
-| LevelNode | hecho, actual, bloqueado, gran final y portón de estrellas. |
+| LevelNode | hecho, actual, bloqueado, nivel complejo y portón de estrellas. |
 | Toast y Coach | crema con contorno, sin vidrio. |
 
 ### Fase 3 · Sacar lo viejo (1 sesión, en paralelo a la 4)
@@ -180,7 +180,7 @@ Cada pantalla tiene su lista de "listo cuando".
 **4.5 Mapa** (hecho el 21/12 como islas 3D, ver "Cómo se aplica (fase 4.5, mapa de islas)" en el handbook; el avatar del pin, el 22/12)
 - **Nodos:** cada uno de los cinco estados de LevelNode. El actual late y tiene encima un marcador con la cara del animal del mundo.
 - **Bloqueados:** gris claro con el número visible. Sus nombres se ocultan hasta desbloquear, o se muestran en crema con contraste.
-- **Gran final:** escudo o corona, más grande. El portón de estrellas muestra "★ 12" para entrar.
+- **Nivel complejo:** escudo o corona, más grande. El portón de estrellas muestra "★ 12" para entrar.
 - **Cartel de cada mundo:** cinta de madera o crema (no pastilla negra), con el nombre y "3/5 niveles".
 - **Decoración:** un solo lenguaje. Mi propuesta es usar sólo los sprites 3D de los animales y objetos del juego. Afuera los íconos planos blancos.
 - **Pestañas de abajo con texto:** Mapa, Tienda, Guía y Pase (o el nombre que tenga cada una).

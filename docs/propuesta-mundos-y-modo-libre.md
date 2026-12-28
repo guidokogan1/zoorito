@@ -19,13 +19,13 @@ Lo que sí se toma: cada mundo es una zona del zoo con sus construcciones, un í
 | 31–35 | El pantano | muelle y casita de madera sobre el agua | carpincho, tapir, ciervo de los pantanos; después cocodrilo y garza | Mucha agua: animales que nadan y otros que no pueden mojarse |
 | 36–40 | El polo | iglú y faro | oso polar, lobo, reno; después pingüino y foca | Frío: refugios, agua fría, comida cara |
 | 41–45 | La selva | pasarela colgante y cascada | jaguar, tapir, monos; después tucán y loro | Árboles altos, sombra, animales que se escapan si el corral es bajo |
-| 46–50 | El gran zoo | portón de hierro y trencito | todas mezcladas | Fama, servicios y personal; el 50 es el gran final |
+| 46–50 | El gran zoo | portón de hierro y trencito | todas mezcladas | Fama, servicios y personal; el 50 es el nivel complejo |
 
 Las especies sin "después" salen con los cuerpos que ya tenemos; las aves y reptiles necesitan cuerpos nuevos.
 
 **Hecho el 23/12:** los cuatro mundos y los 20 niveles están en el juego; el detalle está en `docs/levels.md`. Cada mundo tiene su ícono en la isla del mapa: granero con molino, boletería con globos, oasis, baobab con jeep, molino de agua, escenario con estrella, muelle con bote, iglú, pasarela colgante y trencito (quieto si el sistema pide menos movimiento). Faltan las aves y reptiles.
 
-Grandes finales en el 35, 40, 45 y 50, con un portón de estrellas antes de cada uno, igual que en el 1–30. La dificultad sube con presupuestos más ajustados, más metas a la vez, horas felices más largas y eventos más seguidos. La ayuda silenciosa ya cubre a quien se traba.
+Niveles complejos en el 35, 40, 45 y 50, con un portón de estrellas antes de cada uno, igual que en el 1–30. La dificultad sube con presupuestos más ajustados, más metas a la vez, horas felices más largas y eventos más seguidos. La ayuda silenciosa ya cubre a quien se traba.
 
 ## Modo libre: que la fama mande
 

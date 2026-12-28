@@ -169,7 +169,7 @@ Object.assign(kitPages, {
     group: "Kit",
     title: "Nodo del mapa",
     icon: "map",
-    desc: "Hecho, actual, bloqueado, gran final y portón de estrellas.",
+    desc: "Hecho, actual, bloqueado, complejo y portón de estrellas.",
     fields: { name: "Sabana del León" },
     guide: "LevelNode({ level, state, stars, name, gateStars }). Sólo el actual muestra el nombre y el pin; el avatar del pin es provisorio.",
     check: "Los bloqueados muestran el número, no el nombre.",
@@ -269,7 +269,7 @@ export const kitStories = {
     story("hecha", "Cumplida", "Tilde verde.", { value: 5 }),
     story("larga", "Texto largo", "Termina en puntos suspensivos.", { text: "Visitantes contentos con los recintos de la sabana" }),
   ],
-  "kit-nodo": [story("todos", "Los cinco estados", "Hecho, actual, bloqueado, gran final y portón.")],
+  "kit-nodo": [story("todos", "Los cinco estados", "Hecho, actual, bloqueado, complejo y portón.")],
   "kit-aviso": [
     story("neutro", "Neutro", "Un dato."),
     story("problema", "Problema", "Rojo.", { text: "Los visitantes no encuentran baños. Construí uno cerca de la entrada.", tone: "danger" }),
