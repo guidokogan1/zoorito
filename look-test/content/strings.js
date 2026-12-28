@@ -102,6 +102,7 @@ export const strings = {
     cleanRow: wasteCount,
   },
   visitors: {
+    dearHint: (price) => "Bajala a $" + price + " y dejan de quejarse.",
     where: (name, fem) => (fem ? "¿Y las " : "¿Y los ") + name + "?",
     wet: "¡Me estoy mojando!",
     wetHint: "Un puesto de paraguas vende uno a cada persona que no trajo.",
