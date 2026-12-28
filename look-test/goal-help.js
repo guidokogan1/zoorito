@@ -78,6 +78,7 @@ const helpers = {
   },
   crowd(goal, world) {
     if (!world.total) return moreAnimals(world, say.firstAnimals);
+    if (world.crowd >= goal.n) return { text: say.crowdComing(world.inside, goal.n), move: null };
     const sad = unhappy(world);
     if (sad) return repair(sad, world);
     if (world.night && world.lit < 0.9) return lamps(world);
