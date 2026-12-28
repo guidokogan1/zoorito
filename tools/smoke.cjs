@@ -36,7 +36,7 @@ async function main() {
     await go("gen.html#vaca");
     await page.waitForSelector("[data-id=vaca][aria-pressed=true]");
     const ids = await page.locator("#strip button").evaluateAll((items) => items.map((i) => i.dataset.id));
-    assert.equal(new Set(ids).size, 47);
+    assert.equal(new Set(ids).size, 55);
     assert.ok(
       await page.evaluate(
         () => document.querySelector("#actions").getBoundingClientRect().width <= innerWidth,
@@ -362,7 +362,7 @@ async function main() {
       guide.zooEmpty = !!box().querySelector(".zu-species-empty");
       return { shop, bought, shopClip, staff, settings, guide };
     });
-    assert.deepEqual(windows.shop, { title: "Tienda", tabs: 3, buy: true });
+    assert.deepEqual(windows.shop, { title: "Tienda", tabs: 4, buy: true });
     assert.deepEqual(windows.bought, { tix: 15, use: "blanco", inUse: "En uso" });
     assert.ok(!windows.shopClip, "la tienda no corta textos");
     assert.deepEqual(windows.staff, { rows: 3, sum: 2, clip: false });

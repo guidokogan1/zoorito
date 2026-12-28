@@ -1,10 +1,10 @@
 @layer v3 {
   .zu-staff {
     list-style: none;
-    margin: var(--space-4) 0 0;
+    margin: var(--space-3) 0 0;
     padding: 0;
     display: grid;
-    gap: var(--space-3);
+    gap: var(--space-2);
   }
 
   .zu-staff-row {

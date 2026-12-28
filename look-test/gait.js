@@ -1,5 +1,6 @@
-import { Vector3 } from "three";
+import { Quaternion, Vector3 } from "three";
 const probe = new Vector3();
+const UPRIGHT = new Quaternion();
 const TAU = Math.PI * 2;
 const mix = (a, b, k) => a + (b - a) * k;
 const ease = (x) => x * x * (3 - 2 * x);
@@ -43,6 +44,11 @@ const STYLE = {
   tortuga: { run: WALK, hop: 0, stride: 0.6, roll: 0.03 },
   cerdo: { run: TROT, hop: 0.1, roll: 0.03 },
   carpincho: { run: BOUND, hop: 0.16, pitch: 0.1, sits: 0.6 },
+  puma: { run: GALLOP, hop: 0.22, pitch: 0.13 },
+  conejo: { walk: BOUND, run: BOUND, hop: 0.62, pitch: 0.16, skip: 1.3, sits: 0.42 },
+  suricata: { run: BOUND, hop: 0.3, pitch: 0.14, sits: 1.22 },
+  hormiguero: { run: TROT, hop: 0.07, roll: 0.04, nod: 0.05 },
+  puercoespin: { run: TROT, hop: 0.06, roll: 0.05, sits: 0.5 },
 };
 const PLAIN = { walk: WALK, run: GALLOP, hop: 0.16, pitch: 0.09, stride: 0.76, sway: 0.02, roll: 0.02, nod: 0.03 };
 
@@ -57,7 +63,7 @@ export function rig(root, beast, bone, sp, R) {
   const list = (name) => ["+", "-"].map((s) => bone[name + s]).filter(Boolean);
   const chain = (name) => Array.from({ length: 12 }, (_, i) => bone[name + i]).filter(Boolean);
   const S = beast.sections || [[0, 1, 0.3, 0.2]];
-  const kind = legs.some((l) => l.hop) ? "hop" : legs.some((l) => l.waddle) ? "waddle" : legs.some((l) => l.fin) ? "fin" : legs.some((l) => l.bird) ? "bird" : legs.some((l) => l.splay) ? "splay" : "four";
+  const kind = legs.some((l) => l.seal) ? "seal" : legs.some((l) => l.hop) ? "hop" : legs.some((l) => l.waddle) ? "waddle" : legs.some((l) => l.fin) ? "fin" : legs.some((l) => l.bird) ? "bird" : legs.some((l) => l.splay) ? "splay" : "four";
   const a = {
     sp, kind, bone, body: bone.body, legs, nb: bone.neck || bone.head, nape: bone.nape, hg: bone.head, jaw: bone.jaw, tongue: bone.tongue,
     tail: bone.tail0, tails: chain("tail"), trunk: chain("trunk"), ears: list("ear"), eyes: list("eye"), wings: list("wing"), arms: kind === "hop" ? ["+", "-"].map((s) => bone["hipF" + s]) : [],
@@ -66,11 +72,13 @@ export function rig(root, beast, bone, sp, R) {
     t: R() * 20, phase: R(), amp: 0, run: 0, eat: 0, low: 0, swim: 0, timer: R() * 6, mood: R(), look: 0, lookTo: 0, nextLook: R() * 3,
   };
   a.root = root;
+  if (beast.fan) a.fan = beast.fan.map((f, i) => ({ bone: bone["fan" + i], shut: new Quaternion().setFromUnitVectors(new Vector3(...f.d), new Vector3(-1, -0.2, f.side * 0.13).normalize()) }));
+  a.fan?.forEach((f) => f.bone.quaternion.copy(f.shut));
   if (kind === "hop") {
     root.updateMatrixWorld(true);
     for (const l of legs) l.floor = [l.shin, l.foot, bone["toe" + l.id.slice(1)]].filter(Boolean).map((j) => [j, root.worldToLocal(j.getWorldPosition(new Vector3())).y]);
   }
-  if (bone.neck && kind !== "waddle") a.graze = reach(a, beast);
+  if (bone.neck && kind !== "waddle" && kind !== "seal") a.graze = reach(a, beast);
   return a;
 }
 function reach(a, b) {
@@ -338,6 +346,14 @@ function bird(a, dt, dist) {
   a.nb.rotation.z += bob;
   a.hg.rotation.z -= bob;
   const flap = Math.max(0, Math.sin(t * 0.43 + a.timer * 2)) ** 18 * still;
+  if (a.fan) {
+    const open = ramp(-0.1, 0.45, Math.sin(t * 0.24 + a.timer)) * still * (1 - a.eat) * (1 - a.low);
+    a.spread = (a.spread || 0) + (open - (a.spread || 0)) * (1 - Math.exp(-dt * 1.6));
+    a.fan.forEach((f, i) => {
+      f.bone.quaternion.copy(f.shut).slerp(UPRIGHT, a.spread);
+      f.bone.rotateX(0.02 * Math.sin(t * 13 + i * 1.3) * ramp(0.6, 1, a.spread));
+    });
+  }
   a.wings.forEach((w, i) => {
     w.rotation.x = (i ? -1 : 1) * -(0.03 + a.run * 0.5 + flap * (0.75 + 0.35 * Math.sin(t * 11)));
     w.rotation.y = (i ? 1 : -1) * (a.run * 0.18 + flap * 0.2);
@@ -409,7 +425,30 @@ function fin(a) {
   a.nape.rotation.set(0.05 * Math.sin(t * 0.7), a.look * 0.4, 0.05 * Math.sin(t * 0.9 - 0.8) - a.eat * 0.6);
   a.hg.rotation.set(0.12 * Math.sin(t * 0.6), a.look * 0.5, 0.05 * Math.sin(t * 0.9 - 1.5) + 0.14 * m + a.eat * 0.25);
 }
-const GAITS = { four, hop, bird, waddle, splay, fin };
+function seal(a, dt, dist) {
+  const t = a.t,
+    dive = a.swim,
+    m = a.amp * (1 - dive);
+  a.phase = wave(a.phase + Math.min(dist / 0.42, dt * mix(1.5, 2.3, a.run)));
+  const p = a.phase * TAU,
+    heave = Math.max(0, Math.sin(p)),
+    lie = a.low * (1 - dive);
+  const tilt = 0.13 * Math.sin(p - 0.5) * m - lie * 0.13 - dive * 0.5 - a.eat * 0.12 * (1 - dive);
+  a.body.position.set(0.07 * heave * m, 0.09 * heave * m - lie * 0.035 + dive * (0.1 + 0.035 * Math.sin(t * 2.4)) + 0.2 * Math.abs(Math.min(0, tilt)) * (1 - lie * 0.55), 0);
+  a.body.rotation.set((0.05 * Math.sin(p * 0.5) * m + dive * 0.2 * Math.sin(t * 0.8)), 0.05 * Math.sin(p * 0.5) * m, tilt);
+  for (const l of a.legs) {
+    const row = Math.sin(t * 2.2);
+    l.hip.rotation.z = -tilt * (1 - dive) - 0.42 * Math.cos(p) * m - dive * (0.5 + 0.35 * row);
+    l.hip.rotation.x = -l.side * (0.1 * heave * m + lie * 0.22 + dive * (0.35 + 0.3 * row));
+  }
+  const kick = Math.sin(t * 3.1);
+  a.tails.forEach((b, i) => b.rotation.set(0, 0.06 * Math.sin(t * 0.9 - i), -tilt * 0.55 + 0.16 * Math.sin(p - 1.3 - i * 0.7) * m + dive * (0.16 * kick + 0.08)));
+  const bark = Math.max(0, Math.sin(t * 0.37 + a.timer * 3)) ** 14 * (1 - a.amp) * (1 - a.eat);
+  a.nb.rotation.set(0, a.look * 0.45, -tilt * 0.45 + 0.03 * Math.sin(t * 1.3) + bark * 0.14 - a.eat * 0.75 - lie * 0.75);
+  a.nape.rotation.set(0, a.look * 0.4, -tilt * 0.3 + bark * (0.16 + 0.07 * Math.sin(t * 14)) - a.eat * 0.5 + lie * 0.12);
+  a.hg.rotation.set(0.08 * Math.sin(t * 0.7), a.look * 0.4, -tilt * 0.2 + bark * (0.2 + 0.09 * Math.sin(t * 14)) + a.eat * 0.3 + lie * 0.2);
+}
+const GAITS = { four, hop, bird, waddle, splay, fin, seal };
 
 export function animate(model, dt, walk = 0, eat = 0, rate = 1, { speed = null, low = 0, swim = 0 } = {}) {
   const a = model.userData;

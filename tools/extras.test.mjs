@@ -4,11 +4,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { careExtras, decoExtras } from "../look-test/content/extras.js";
 import { care, careIssue, placeCare } from "../look-test/content/care.js";
 
-const habitat = readFileSync(new URL("../look-test/habitat.js", import.meta.url), "utf8");
+const habitat = ["habitat", "garden"].map((file) => readFileSync(new URL(`../look-test/${file}.js`, import.meta.url), "utf8")).join("\n");
 const all = { ...careExtras, ...decoExtras };
 
 test("every new object has a model, a transparent sprite, a price and a world", () => {
-  assert.equal(Object.keys(all).length, 33);
+  assert.equal(Object.keys(all).length, 60);
   for (const [id, item] of Object.entries(all)) {
     assert.match(habitat, new RegExp("^  " + id + ": \\(\\) =>", "m"), id);
     assert.ok(existsSync(new URL("../look-test/sprites/" + id + ".webp", import.meta.url)), id);

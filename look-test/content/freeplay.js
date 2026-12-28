@@ -4,18 +4,18 @@ export const HOUR = 15;
 export const DAY = HOUR * 24;
 
 export const CATS = [
-  { n: "Granjita", at: 0, sp: ["vaca", "oveja", "cerdo", "cabra", "caballo", "burro", "pony"] },
+  { n: "Granjita", at: 0, sp: ["vaca", "oveja", "cerdo", "cabra", "caballo", "burro", "pony", "gallina", "conejo"] },
   { n: "Granja escuela", at: 60, sp: ["alpaca", "llama", "ciervo"], staff: 1 },
   { n: "Zoo de barrio", at: 220, sp: ["zorro", "mapache", "lobo"] },
-  { n: "Zoo del pueblo", at: 520, sp: ["camello", "cebra"], staff: 1 },
+  { n: "Zoo del pueblo", at: 520, sp: ["camello", "cebra", "suricata"], staff: 1 },
   { n: "Zoo municipal", at: 1000, sp: ["gacela", "nu", "canguro"] },
   { n: "Parque de fauna", at: 1700, sp: ["mono", "bisonte", "lemur"], staff: 1 },
   { n: "Zoo regional", at: 2700, sp: ["oso", "guepardo", "pandarojo"] },
   { n: "Reserva", at: 4000, sp: ["jirafa", "hipopotamo", "koala"], staff: 1 },
-  { n: "Gran zoo", at: 5700, sp: ["rinoceronte", "gorila"] },
-  { n: "Zoo nacional", at: 7900, sp: ["leon", "tigre"], staff: 1 },
-  { n: "Zoo famoso", at: 10700, sp: ["osopolar", "panda"] },
-  { n: "Zoo de renombre mundial", at: 14500, sp: ["elefante"], staff: 1 },
+  { n: "Gran zoo", at: 5700, sp: ["rinoceronte", "gorila", "hormiguero"] },
+  { n: "Zoo nacional", at: 7900, sp: ["leon", "tigre", "puma"], staff: 1 },
+  { n: "Zoo famoso", at: 10700, sp: ["osopolar", "panda", "pavoreal"] },
+  { n: "Zoo de renombre mundial", at: 14500, sp: ["elefante", "lobomarino"], staff: 1 },
 ];
 
 export const TOP = CATS.length - 1;
@@ -28,7 +28,7 @@ export const catIndex = (renown) => {
   return i;
 };
 
-export const TRADE = { carpincho: 2, ciervopantano: 4, reno: 6, tapir: 8, jaguar: 10, flamenco: 3, tortuga: 5, pinguino: 7, avestruz: 8, cocodrilo: 9, komodo: 11 };
+export const TRADE = { carpincho: 2, puercoespin: 3, ciervopantano: 4, reno: 6, tapir: 8, jaguar: 10, flamenco: 3, tortuga: 5, pinguino: 7, avestruz: 8, cocodrilo: 9, komodo: 11 };
 
 export const unlockCat = (sp) => {
   if (sp in TRADE) return Infinity;

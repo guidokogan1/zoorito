@@ -1,4 +1,4 @@
-export const LAMPS = new Set(["farol", "faroColor"]);
+export const LAMPS = new Set(["farol", "faroColor", "farolPapel"]);
 export const LAMP_REACH = 3.2;
 export const LIT_ENOUGH = 0.7;
 const DARK_CROWD = 0.4;

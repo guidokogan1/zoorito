@@ -3,6 +3,8 @@ import { rng } from "./rng.js";
 import { AUTHORED_SCALE } from "./scale.js";
 import { boulder, breeze, foliage, grassTuft, skirt } from "./nature.js";
 import { snowy } from "./snow.js";
+import { RAINBOW } from "./content/skins.js";
+import { garden as greenhouse } from "./garden.js";
 
 const tau = Math.PI * 2;
 const r = rng(915);
@@ -243,6 +245,7 @@ function petal(m, x, y, z, k, color) {
   m.oval("#ffb435", x, y + 0.03, z, k * 0.82, k * 0.7, k * 0.82);
 }
 export const props = {
+  ...greenhouse({ cached, puff, bark, timber, cream, metal }),
   tronco: () =>
     cached("log", (m) => {
       m.pole("#674432", 0, 0.351, 0, 0.346, 1.781, 0.346, 0, 0, Math.PI / 2);
@@ -507,13 +510,14 @@ export function setSignText(words) {
   signTexture.needsUpdate = true;
 }
 const signMat = new THREE.MeshLambertMaterial({ map: signTexture });
-export function entrance() {
+const OAK_GATE = { c: ["#875537", "#5e3b27", "#aa5731", "#e65532", "#ffc54e"] };
+export function entrance(name = "madera", { c: [post, board, roof, left, right], bloom, rainbow } = OAK_GATE) {
   const g = new THREE.Group();
   g.add(
-    cached("entrance", (m) => {
+    cached("entrance-" + name, (m) => {
       for (const side of sides) {
         const x = 2.36 * side;
-        m.block(bark, x, 2.14, 0, 0.464, 4.25, 0.56);
+        m.block(post, x, 2.14, 0, 0.464, 4.25, 0.56);
         for (let i = 0; i < 3; i++)
           m.block(
             i % 2 ? "#be9370" : "#deb480",
@@ -525,14 +529,22 @@ export function entrance() {
             0.934 - i * 0.082,
           );
         m.block(cream, x, 3.41, 0, 0.533, 0.13, 0.617);
-        m.block(timber, x, 4.45, 0, 0.61, 0.4, 0.66);
-        m.block(bark, x - side * 0.48, 3.12, 0, 0.21, 1.59, 0.31, 0, 0, -side * 0.79);
+        m.block(name === "madera" ? timber : post, x, 4.45, 0, 0.61, 0.4, 0.66);
+        m.block(post, x - side * 0.48, 3.12, 0, 0.21, 1.59, 0.31, 0, 0, -side * 0.79);
         m.pole(metal, x, 5.18, 0, 0.044, 1.49, 0.044);
-        m.block(side < 0 ? "#e65532" : "#ffc54e", x + side * 0.43, 5.57, 0, 0.83, 0.48, 0.074);
+        m.block(side < 0 ? left : right, x + side * 0.43, 5.57, 0, 0.83, 0.48, 0.074);
         m.oval("#ffc04a", x, 5.94, 0, 0.098, 0.097, 0.097);
       }
-      m.block("#5e3b27", 0, 4.063, 0, 5.95, 1.13, 0.54);
-      m.block("#aa5731", 0, 4.704, 0, 6.236, 0.174, 0.856);
+      m.block(board, 0, 4.063, 0, 5.95, 1.13, 0.54);
+      if (rainbow) for (let i = 0; i < 6; i++) m.block(RAINBOW[i], -2.6 + i * 1.04, 4.704, 0, 1.04, 0.24, 0.9);
+      else m.block(roof, 0, 4.704, 0, 6.236, 0.174, 0.856);
+      if (bloom)
+        for (const side of sides)
+          for (let i = 0; i < 26; i++) {
+            const turn = i * 1.1, y = 0.9 + i * 0.12, x = 2.36 * side + Math.cos(turn) * 0.34, z = Math.sin(turn) * 0.38;
+            m.oval(i % 2 ? "#4f8f45" : "#6fae52", x, y, z, 0.17, 0.12, 0.16);
+            if (i % 2 === 0) m.oval([left, right, "#fff3e6"][(i / 2) % 3], x + Math.cos(turn) * 0.1, y + 0.04, z + Math.sin(turn) * 0.12, 0.1, 0.09, 0.1);
+          }
       m.block("#ffb94a", 0, 4.823, 0, 6.024, 0.076, 0.655);
     }),
   );

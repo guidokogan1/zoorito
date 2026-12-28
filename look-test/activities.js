@@ -1,3 +1,4 @@
+import { isTree } from "./content/greens.js";
 // A 10/10 each species uses a feature the player has built in its enclosure.
 export const activities = {
   caballo: ['pista', 'Gallop', 'Galopa por la pista despejada.'],
@@ -46,6 +47,14 @@ export const activities = {
   pandarojo: ['árbol', 'Low', 'Descansa al pie del árbol, enroscado en su cola.'],
   koala: ['árbol', 'Eating', 'Come hojas despacio, abrazado al árbol.'],
   nessie: ['agua', 'Walk', 'Se hunde, desaparece y vuelve a asomar en otro lado.'],
+  gallina: ['tierra', 'Eating', 'Rasca la tierra y picotea lo que encuentra.'],
+  conejo: ['pasto', 'Eating', 'Come pasto y mueve la nariz sin parar.'],
+  puma: ['roca', 'Low', 'Se echa arriba de las rocas a mirar todo.'],
+  suricata: ['arena', 'Low', 'Se para en dos patas y hace guardia.'],
+  hormiguero: ['tierra', 'Eating', 'Mete el hocico en la tierra a buscar hormigas.'],
+  puercoespin: ['tierra', 'Eating', 'Escarba y roe raíces.'],
+  pavoreal: ['pasto', 'Idle', 'Elige un claro y abre la cola en abanico.'],
+  lobomarino: ['agua', 'Walk', 'Se tira a la pileta y da vueltas a toda velocidad.'],
   gorila: ['árbol', 'Low', 'Se sienta entre los árboles a mirar a la gente.'],
 };
 
@@ -88,7 +97,7 @@ export function activityRoute({species, start, inside, ground, item, passable, r
     if (!passable(...cell)) continue;
     const terrain = ground(...cell);
     const adjacent = neighbors(cell).filter(p => inside(...p));
-    const tree = adjacent.find(p => ['arbol','pino'].includes(item(...p)));
+    const tree = adjacent.find(p => isTree(item(...p)));
     let face;
     if (feature === 'árbol' || feature === 'claro') {
       if (terrain === 'agua' || (feature === 'claro' && !patch.has(String(cell)))) continue;

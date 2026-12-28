@@ -464,7 +464,7 @@ export const strings = {
   },
   intro: {
     newTitle: (count) => (count > 1 ? "Novedades de este nivel" : "Novedad de este nivel"),
-    newMore: (count) => "Y " + count + (count > 1 ? " cosas nuevas más" : " cosa nueva más") + " en Construir.",
+    newMore: (count) => count > 12 ? "Y todo el catálogo, en Construir." : "Y " + count + (count > 1 ? " cosas nuevas más" : " cosa nueva más") + " en Construir.",
   },
   goals: {
     summary: (count, total) => (count === total ? "Las " + total + " estrellas" : count >= 2 ? "Superado, " + count + " de " + total : "Con 2 estrellas pasás"),
@@ -659,7 +659,7 @@ export const strings = {
     empty: "Todavía no tenés animales. Cuando sumes uno, aparece acá.",
   },
   ticketShop: {
-    tabs: { paq: "Paquetes", cerco: "Cercos", toldo: "Puestos" },
+    tabs: { paq: "Paquetes", cerco: "Cercos", toldo: "Puestos", entrada: "Entrada" },
     buy: (price) => "Comprar por " + price,
     use: "Usar",
     seePack: "Ver el paquete",

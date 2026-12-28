@@ -51,6 +51,14 @@ const HABITAT={
  mapache:['trees','árboles para trepar','shore'],
  pandarojo:['trees','árboles para trepar','toys',1],
  koala:['trees','árboles para dormir y comer','pasto'],
+ gallina:['tierra','tierra continua para rascar','trees',1],
+ conejo:['pasto','pradera continua','trees',1],
+ puma:['roca','zona rocosa para trepar','trees',2],
+ suricata:['arena','arenal continuo para cavar','roca'],
+ hormiguero:['tierra','suelo continuo para escarbar','trees',2],
+ puercoespin:['tierra','suelo continuo para cavar','trees',1],
+ pavoreal:['pasto','claro de pasto para lucirse','trees',2],
+ lobomarino:['pool','pileta continua','roca'],
  nessie:['agua','laguna honda y continua','trees',3]
 };
 const tilesUp=m2=>Math.ceil(m2/TILE_M2-1e-9)*TILE_M2;

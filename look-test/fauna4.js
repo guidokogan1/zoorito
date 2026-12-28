@@ -15,7 +15,7 @@ function reptileTail(b, pts, bones, o = {}) {
   }
   b.tailBones = bones;
 }
-function feathers(b, bone, list, color) {
+export function feathers(b, bone, list, color) {
   b.later(() => {
     for (const [x, y, z, lean, l, w, c, o] of list) {
       const p = b.settle(x, y, z);

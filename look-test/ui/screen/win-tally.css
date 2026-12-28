@@ -8,8 +8,7 @@
 .zu-win-tally > div {
   display: grid;
   justify-items: center;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-2);
+  padding: var(--space-1) var(--space-2);
   text-align: center;
 }
 .zu-win-tally > div + div {
@@ -42,4 +41,7 @@
 .zu-win-tally > div > span {
   color: var(--toy-ink-3);
   font: var(--font-body-s);
+}
+[data-device="compact"] .zu-win-tally > div > span {
+  display: none;
 }

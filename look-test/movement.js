@@ -49,6 +49,14 @@ export const MOVE = Object.freeze({
   mapache: climber(4, 3, 0.9, { swim: true }),
   pandarojo: climber(4, 3, 0.9),
   koala: climber(3, 5, 0.8),
+  gallina: walker(3, 3, 0.9),
+  conejo: walker(2, 3, 1),
+  puma: climber(4, 4, 1),
+  suricata: walker(3, 3, 1),
+  hormiguero: walker(4, 3, 0.8),
+  puercoespin: walker(3, 4, 0.8),
+  pavoreal: walker(3, 6, 0.8),
+  lobomarino: walker(3, 4, 0.8, { swim: true }),
   nessie: walker(3, 4, 0.8, { swim: true }),
 });
 

@@ -150,10 +150,15 @@
 
   [data-device="compact"] .zu-dialog-actions {
     padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
-    flex-direction: column-reverse;
+    flex-flow: row wrap-reverse;
   }
 
   [data-device="compact"] .zu-dialog-actions > button {
+    flex: 1 1 auto;
+    white-space: nowrap;
+  }
+
+  [data-device="compact"] .zu-dialog-actions[data-count="3"] > button {
     width: 100%;
   }
 
