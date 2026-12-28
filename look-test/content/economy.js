@@ -10,9 +10,10 @@ export function charge(state, price) {
 export const PEN_BASE_COST = 100;
 export const PEN_TILE_PRICE = 15;
 export const PEN_TILE_REFUND = 7;
-export const FLOOR_TILE_PRICE = 10;
-export const FLOOR_PRICE_M2 = 100;
-export const floorPrice = (tiles) => Math.round(tiles * FLOOR_TILE_PRICE);
+export const FLOOR_PRICES = { tierra: 5, arena: 8, pasto: 10, roca: 12, agua: 14 };
+export const floorPrice = (kind, tiles = 1) => Math.round(tiles * FLOOR_PRICES[kind]);
+export const PATH_PRICES = { arena: 5, piedra: 8, madera: 9, ladrillo: 10, laja: 12, adoquin: 14, damero: 18 };
+export const PATH_BEAUTY = { arena: 0, piedra: 0.4, madera: 0.45, ladrillo: 0.5, laja: 0.6, adoquin: 0.75, damero: 1 };
 export const penCost = (tiles) => Math.round(PEN_BASE_COST + tiles * PEN_TILE_PRICE);
 export const growCost = (fromTiles, toTiles) => Math.round(Math.max(0, toTiles - fromTiles) * PEN_TILE_PRICE);
 export const SECOND_GATE_PRICE = 50;

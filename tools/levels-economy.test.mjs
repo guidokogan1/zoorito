@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { createLevels } from "../look-test/content/levels.js";
-import { penCost, growCost, FLOOR_TILE_PRICE } from "../look-test/content/economy.js";
+import { penCost, growCost, floorPrice, PATH_PRICES } from "../look-test/content/economy.js";
 import { care, waterNeed } from "../look-test/content/care.js";
 import { mainFloor } from "../look-test/floor-rules.js";
 import { MAX_STEPS, allClimb } from "../look-test/height-rules.js";
@@ -14,7 +14,7 @@ import { TILE_M2, tilesFor, PEN_MIN_SIDE, PEN_MAX_TILES } from "../look-test/sca
 const zero = () => 0;
 const game = new Proxy({ groupsCache: [], fmt: String, DECO: {} }, { get: (t, k) => (k in t ? t[k] : zero) });
 const levels = createLevels(["a:panda"], game);
-const PATH_COST = 5;
+const PATH_COST = PATH_PRICES.arena;
 const DECO_COST = { puesto: 200, bebidas: 180, banos: 250, arbol: 40, arbusto: 20, flores: 20, banco: 30, fuente: 300, farol: 40 };
 
 const builds = createRequire(import.meta.url)("./robot/builds.js");
@@ -104,10 +104,10 @@ function costOf(level, build) {
     water.lake += lakeTiles && level.limits ? 1 : lakeTiles;
     const floor = spec.comfy ? comfortFloor(counts) : { ...mainFloors(counts, level), ...spec.paint };
     const already = (kind) => (existing ? Object.entries(state.terr).filter(([k, t]) => { const [c, r] = k.split(",").map(Number); return t === kind && inPen(existing, { c, r }); }).length : 0);
-    const painted = Object.entries(floor).reduce((t, [kind, m]) => t + (kind === "tierra" ? 0 : Math.max(0, Math.ceil(m * tiles - 1e-9) - already(kind) - (kind === "agua" ? lakeTiles : 0))), 0);
+    const painted = Object.entries(floor).reduce((t, [kind, m]) => t + (kind === "tierra" ? 0 : floorPrice(kind) * Math.max(0, Math.ceil(m * tiles - 1e-9) - already(kind) - (kind === "agua" ? lakeTiles : 0))), 0);
     if (spec.comfy && !spec.trees && Object.keys(counts).some((sp) => SP[sp].shy)) manual += DECO_COST.arbusto;
     for (const [sp, n] of Object.entries(spec.animals)) manual += SP[sp].price * n;
-    manual += items + Math.round((lakeTiles + painted) * FLOOR_TILE_PRICE);
+    manual += items + floorPrice("agua", lakeTiles) + painted;
   }
   let extras = (build.paths || 0) * PATH_COST;
   for (const [t, n] of Object.entries(build.deco || {})) extras += DECO_COST[t] * n;

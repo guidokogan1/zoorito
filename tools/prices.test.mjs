@@ -1,21 +1,31 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { charge, FLOOR_TILE_PRICE, FLOOR_PRICE_M2, floorPrice } from "../look-test/content/economy.js";
-import { tilesFor } from "../look-test/scale.js";
+import { charge, FLOOR_PRICES, PATH_PRICES, PATH_BEAUTY, floorPrice } from "../look-test/content/economy.js";
 
 const game = readFileSync(new URL("../look-test/index.html", import.meta.url), "utf8");
 
-test("el precio del piso por 100 m² es lo que cuesta pintar 100 m² baldosa por baldosa", () => {
-  const state = { money: 1000, spent: 0 };
-  const tiles = tilesFor(FLOOR_PRICE_M2);
-  for (let i = 0; i < tiles; i++) assert.equal(charge(state, FLOOR_TILE_PRICE), "");
-  assert.ok(Math.abs(state.spent - floorPrice(tiles)) < 0.5);
+test("llenar un corral cuesta lo mismo que pintarlo de a un cuadradito", () => {
+  for (const kind of Object.keys(FLOOR_PRICES)) {
+    const state = { money: 1000, spent: 0 };
+    for (let i = 0; i < 20; i++) assert.equal(charge(state, floorPrice(kind)), "");
+    assert.equal(state.spent, floorPrice(kind, 20), kind);
+  }
 });
 
-test("el catálogo muestra el piso por cuadradito y no el precio viejo por baldosa", () => {
-  assert.match(game, /FLOOR_UNIT_PRICE=floorPrice\(1\)/);
-  assert.doesNotMatch(game, /TOOLS\['p:[a-z]+'\]\.cost/);
+test("cada piso y cada camino tiene su precio, y ninguno se repite", () => {
+  for (const prices of [FLOOR_PRICES, PATH_PRICES]) assert.equal(new Set(Object.values(prices)).size, Object.keys(prices).length);
+  assert.ok(PATH_PRICES.adoquin > PATH_PRICES.arena);
+});
+
+test("el camino más caro es también el que más belleza suma", () => {
+  const byPrice = Object.keys(PATH_PRICES).sort((a, b) => PATH_PRICES[a] - PATH_PRICES[b]);
+  const byBeauty = Object.keys(PATH_PRICES).sort((a, b) => PATH_BEAUTY[a] - PATH_BEAUTY[b]);
+  assert.deepEqual(byPrice, byBeauty);
+});
+
+test("el catálogo no escribe precios a mano para pisos y caminos", () => {
+  assert.doesNotMatch(game, /'[pc]:[a-z]+':\{[^}]*cost:\d/);
 });
 
 test("el corral más chico que se puede dibujar es el que marca el desde", () => {

@@ -755,6 +755,7 @@ export const strings = {
   },
   shop: {
     inZoo: (n) => n + " en tu zoo",
+    pathBeauty: (much) => (much < 0.5 ? "Algo de belleza" : much < 0.7 ? "Más belleza" : "Mucha belleza"),
     missing: "Te falta",
     asked: "Pedido especial",
     wanted: (fem) => "Quieren " + (fem ? "verla" : "verlo"),
