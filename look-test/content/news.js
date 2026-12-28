@@ -1,11 +1,10 @@
 export const NEWS = {
-  id: "2812i",
-  title: "Un cerco para cada corral",
+  id: "2812j",
+  title: "Mi zoo tiene lugar de sobra",
   shop: false,
   groups: [
-    { title: "Cercos con ventaja", detail: "El de vidrio da más plata. Con rejas, nadie se escapa. Están en Construir, en Corrales.", sprites: [], fences: [{ design: "vidrio" }, { design: "rejas" }] },
-    { title: "De arbusto, de piedra y de bambú", detail: "Suman belleza, cuidan el agua y se ensucian menos.", sprites: [], fences: [{ design: "seto" }, { design: "piedra" }, { design: "bambu" }] },
-    { title: "Uno blanco y otro marrón", detail: "Tocá un corral y elegí Cerco. Cambia sólo ese, con los colores que ya son tuyos.", sprites: [], fences: [{ design: "clasico", skin: "blanco" }, { design: "clasico", skin: "madera" }] },
-    { title: "¿Qué animales te faltan?", detail: "En Mi zoo, el menú Animales te muestra los que tenés, los que faltan y los que la gente quiere ver.", sprites: ["oveja", "leon", "pinguino"] },
+    { title: "Un mapa casi cuatro veces más grande", detail: "En Mi zoo, tocá Terreno y seguí comprando.", sprites: ["elefante", "jirafa", "leon"] },
+    { title: "Lomas para trepar", detail: "En Construir, Piso: arrastrá para subir el suelo de un corral, o bajalo desde el mismo lugar.", sprites: ["cabra", "ibice"] },
+    { title: "Cada camino tiene su precio", detail: "Las baldosas son las más caras y las que más belleza dan.", sprites: [] },
   ],
 };

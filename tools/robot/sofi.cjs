@@ -66,7 +66,7 @@ async function play(browser, n) {
     const stars = {};
     for (let i = 0; i < 65; i++) stars[i] = 3;
     localStorage["zoorito-v5-prog"] = JSON.stringify({ seen: true, stars });
-    localStorage["zoorito-v5-news"] = JSON.stringify("2812i");
+    localStorage["zoorito-v5-news"] = JSON.stringify("2812j");
   });
   await page.goto(host + "/index.html?dev&calidad=minima", { waitUntil: "commit" });
   await page.waitForFunction(() => window.__zoo && getComputedStyle(document.getElementById("load")).display === "none", null, { timeout: 90000, polling: 200 });

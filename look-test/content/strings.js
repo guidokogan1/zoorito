@@ -456,6 +456,7 @@ export const strings = {
     tool: "Levanta el piso un escalón, hasta tres. A los trepadores, cada 3 escalones les valen un cuadradito más de corral.",
     peak: (n) => "Loma de " + n + " escalones",
     raise: "Subir piso",
+    level: (now, most) => (now ? "Altura " + now + " de " + most : "Al ras del piso"),
   },
   day: {
     title: (day) => "Terminó el día " + day,

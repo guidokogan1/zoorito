@@ -20,6 +20,8 @@ export const ICON_ONLY = {
   fewer: { icon: "menos", label: "Uno menos" },
   discard: { icon: "tacho", label: "Eliminar" },
   rename: { icon: "editar", label: "Cambiar nombre" },
+  raise: { icon: "subir", label: "Subir" },
+  lower: { icon: "bajar", label: "Bajar" },
   oneMore: { icon: "mas", label: "Uno más" },
 };
 
