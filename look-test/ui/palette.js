@@ -22,6 +22,8 @@ export const palette = {
   "ground-islas-high": "#d8c27e",
   "ground-montana-low": "#6f9a5a",
   "ground-montana-high": "#a3bd72",
+  "ground-refugio-low": "#4c8f63",
+  "ground-refugio-high": "#86bd7f",
   "ground-noche-low": "#4f8a4e",
   "ground-noche-high": "#76b060",
   "action-ink": "#1b1707",

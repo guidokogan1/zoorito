@@ -146,7 +146,7 @@ const search = ({ shot, takes: count }) => {
       z.play.speed(0);
       return picks;
     }, { shot, takes: +takes, search: search.toString() });
-    for (const [k, pick] of picks.entries()) {
+    for (const [k, pick] of [[0, picks[0]], ...picks.entries()]) {
       await page.evaluate(({ pick, shot }) => {
         const z = window.__zoo;
         const dx = pick.eye[0] - pick.at[0];
@@ -157,7 +157,7 @@ const search = ({ shot, takes: count }) => {
         z.sunAt(Math.sin(turn) * Math.cos(lift) * 98, Math.sin(lift) * 98, Math.cos(turn) * Math.cos(lift) * 98);
         z.cine({ ...pick, fov: shot.fov, blur: shot.blur, mood: shot.mood || "dia", cover: shot.cover, haze: shot.haze });
       }, { pick, shot });
-      await page.waitForTimeout(900);
+      await page.waitForTimeout(+(process.env.HOLD || 4000));
       await page.screenshot({ path: path.join(OUT, sc.id + (k ? "-" + k : "") + ".png") });
     }
     console.log(sc.id, JSON.stringify(made), picks.map((p) => p.score.toFixed(1) + "/" + p.turn).join(" "));

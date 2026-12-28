@@ -10,7 +10,7 @@ async function open(browser, device, url, level) {
   const page = await context.newPage();
   await page.addInitScript(() => {
     for (const draw of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) WebGL2RenderingContext.prototype[draw] = () => {};
-    const stars = Object.fromEntries(Array.from({ length: 65 }, (_, i) => [i, 3]));
+    const stars = Object.fromEntries(Array.from({ length: 70 }, (_, i) => [i, 3]));
     localStorage["zoorito-v5-prog"] = JSON.stringify({ seen: true, stars });
   });
   await page.goto(url + "/index.html?dev&calidad=minima");

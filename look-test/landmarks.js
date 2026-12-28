@@ -441,10 +441,42 @@ function summit() {
   return group;
 }
 
+function shelter() {
+  const group = new THREE.Group();
+  const wall = tone("#f3ead6");
+  const roof = tone("#3f7d63");
+  const trim = tone("#8a5a36");
+  const glow = new THREE.MeshLambertMaterial({ color: "#ffd27a", emissive: "#ffd27a", emissiveIntensity: 0.6 });
+  group.add(mesh(new THREE.BoxGeometry(2.5, 1.05, 1.4), wall, -0.45, 0.52, -0.2));
+  for (const side of [-1, 1]) {
+    const slope = mesh(new THREE.BoxGeometry(2.8, 0.12, 1.08), roof, -0.45, 1.36, -0.2 + side * 0.42);
+    slope.rotation.x = side * 0.62;
+    group.add(slope);
+  }
+  group.add(mesh(new THREE.BoxGeometry(0.42, 0.72, 0.06), trim, -0.45, 0.36, 0.52));
+  for (const x of [-1.3, 0.4]) group.add(mesh(new THREE.BoxGeometry(0.4, 0.36, 0.06), glow, x, 0.62, 0.52));
+  const heart = new THREE.Shape();
+  heart.moveTo(0, -0.3);
+  heart.bezierCurveTo(-0.5, 0.05, -0.28, 0.42, 0, 0.16);
+  heart.bezierCurveTo(0.28, 0.42, 0.5, 0.05, 0, -0.3);
+  const sign = new THREE.Group();
+  sign.add(mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.5, 6), trim, 0, 0.75, 0));
+  sign.add(mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.09, 20).rotateX(Math.PI / 2), wall, 0, 1.75, 0));
+  const beat = mesh(new THREE.ExtrudeGeometry(heart, { depth: 0.08, bevelEnabled: false }), tone("#d8503f"), 0, 1.72, 0.04);
+  sign.add(beat);
+  sign.position.set(1.65, 0, 0.55);
+  sign.rotation.y = 0.35;
+  group.add(sign);
+  const leaf = tone("#4f9a58");
+  for (const [x, z, size] of [[-2.05, 0.55, 0.42], [-1.75, 0.8, 0.28], [1.15, -0.85, 0.5]]) group.add(mesh(new THREE.IcosahedronGeometry(size, 1), leaf, x, size * 0.75, z));
+  group.userData.tick = (t) => beat.scale.setScalar(1 + Math.max(0, Math.sin(t * 2.4)) * 0.12);
+  return group;
+}
+
 const TURN = { jungla: 0.75, pantano: -0.4, pradera: 0.35, zoo: 0.6, rio: 0.15, sabana: -0.5 };
 const SIZE = { zoo: 1.35, desierto: 1.1 };
 
-const LANDMARKS = { pradera: barn, zoo: gate, desierto: oasis, sabana: baobab, rio: waterwheel, selva: starStage, pantano: dock, polo: igloo, jungla: walkway, granzoo: train, islas: lighthouse, noche: observatory, montana: summit };
+const LANDMARKS = { pradera: barn, zoo: gate, desierto: oasis, sabana: baobab, rio: waterwheel, selva: starStage, pantano: dock, polo: igloo, jungla: walkway, granzoo: train, islas: lighthouse, noche: observatory, montana: summit, refugio: shelter };
 
 export function landmarkFor(biome) {
   const make = LANDMARKS[biome];

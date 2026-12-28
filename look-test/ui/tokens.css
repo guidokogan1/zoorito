@@ -148,6 +148,8 @@
   --ground-islas-high: #d8c27e;
   --ground-montana-low: #6f9a5a;
   --ground-montana-high: #a3bd72;
+  --ground-refugio-low: #4c8f63;
+  --ground-refugio-high: #86bd7f;
   --ground-noche-low: #4f8a4e;
   --ground-noche-high: #76b060;
   --action-ink: #1b1707;
@@ -401,6 +403,7 @@
   --biome-granzoo: #b98a3a;
   --biome-islas: #2f8a8f;
   --biome-montana: #5f86a6;
+  --biome-refugio: #3f7d63;
   --biome-noche: #4a5aa8;
   --path-edge: #233b2c;
   --path-sand: #efe3c2;

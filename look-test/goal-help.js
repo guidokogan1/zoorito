@@ -79,8 +79,19 @@ const helpers = {
     if (!near) return goal.kinds && lack > 0 ? bring(world, [[goal.kinds[0], lack]]) : moreAnimals(world, say.moreWell(goal.min));
     const { group, advice } = near;
     if (group.P.length) return repair(group, world);
-    const move = !advice?.tool ? { kind: "pen", pen: group.e } : advice.tool === "grow" ? { kind: "grow", pen: group.e } : toolMove(advice.tool, group.e);
+    const move = !advice?.tool ? { kind: "pen", pen: group.e } : advice.tool === "grow" ? { kind: "grow", pen: group.e } : { ...toolMove(advice.tool, group.e), ...(advice.tool === "borrar" ? { label: say.hush } : {}) };
     return { text: advice ? say.score(capital(nameOf(group.k, group.cnt)), group.score, advice.to, advice.text) : say.moreWell(goal.min), move };
+  },
+  births(goal, world) {
+    const sp = goal.kinds.find((kind) => !world.born(kind));
+    if (!sp) return { text: say.almost, move: null };
+    const sad = unhappy(world, [sp]);
+    if (sad) return repair(sad, world);
+    const lack = 2 - world.count(sp);
+    if (lack > 0) return bring(world, [[sp, lack]]);
+    const homes = world.groups.filter((group) => group.k === sp);
+    if (!homes.some((group) => group.cnt > 1)) return { text: say.pair(nameOf(sp, 2)), move: { kind: "pen", pen: homes[0].e } };
+    return helpers.well({ kinds: [sp], n: 2, min: 10 }, world);
   },
   crowd(goal, world) {
     if (!world.total) return moreAnimals(world, say.firstAnimals);
@@ -138,6 +149,7 @@ export function helpFor(goal, world) {
 const putLabel = (tool, toolName) => say.tools[tool] || say.put(toolName(tool));
 export function moveLabel(move, toolName) {
   if (!move) return "";
+  if (move.label) return move.label;
   if (move.kind === "care") return say.put(strings.help.care[move.item]);
   if (move.kind === "tool") return move.tool.startsWith("a:") ? say.fetch(nameOf(move.tool.slice(2), 1)) : putLabel(move.tool, toolName);
   if (move.kind === "go") return move.act.startsWith("enc:") ? say.pen : move.act.startsWith("tab:") ? say.tab[move.act.slice(4)] || say.go : putLabel(move.act.slice(2), toolName);

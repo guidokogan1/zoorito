@@ -897,6 +897,7 @@ const habitatBiome = {
   pandarojo: "forest",
   koala: "forest",
   montana: "mountain",
+  refugio: "forest",
   pantano: "swamp",
 };
 export function biomeOf(habitats) {

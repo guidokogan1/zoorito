@@ -29,6 +29,7 @@ const DECOR = {
   granzoo: ["fuente", "banco", "flores", "arbol", "banco", "flores"],
   islas: ["piedra", "arbusto", "piedra", "tronco", "arbusto", "piedra"],
   montana: ["pino", "piedra", "pino", "flores", "piedra", "arbusto"],
+  refugio: ["arbol", "arbusto", "arbol", "tronco", "flores", "arbusto"],
   noche: ["pino", "arbusto", "flores", "pino", "arbol", "arbusto"],
 };
 export const BIOME_LOOK = {
@@ -44,6 +45,7 @@ export const BIOME_LOOK = {
   granzoo: { sky: "#f1e7d0", grass: "#7cbf5c", pad: "#e8dcae" },
   islas: { sky: "#d9ecec", grass: "#b9b068", pad: "#efe3b8" },
   montana: { sky: "#cfe0ee", grass: "#8fb36a", pad: "#dfe9cf" },
+  refugio: { sky: "#dcebe0", grass: "#5fa873", pad: "#cde6c4" },
   noche: { sky: "#4a5a98", grass: "#4f7f6c", pad: "#a9cbb0" },
 };
 

@@ -215,6 +215,7 @@ function goalList(goals, intro = false, past = false, missing = null) {
 }
 const GOAL_ICON = [
   [/escalones/i, "subir"],
+  [/crías?\b/i, "heart"],
   [/iluminado/i, "farol"],
   [/^foto/i, "foto"],
   [/visitantes/i, "gente"],
@@ -237,7 +238,7 @@ const goalSplit = (label) => {
   if (!match) return { big: "", small: label };
   const [, head, big, rest = ""] = match;
   if (/gastá hasta/i.test(head)) return { big, small: rest || "de gasto, como máximo" };
-  if (/^belleza\s*$/i.test(head.trim()) && !rest) return { big, small: "de belleza: sumá plantas, flores y bancos" };
+  if (/^belleza\s*$/i.test(head.trim()) && !rest) return { big, small: "de belleza" };
   const lead = head.replace(/^juntá\s*/i, "").trim();
   if (!lead) return { big, small: rest };
   if (/\bh$/.test(big)) return { big, small: rest + " con " + lead.toLowerCase() };

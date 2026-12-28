@@ -54,6 +54,9 @@ export const BODY = {
   puercoespin: { back: 0.764, length: 1.489, wide: 0.831, front: 0.674, rear: 0.814 },
   pavoreal: { back: 0.859, length: 1.776, wide: 0.466, front: 0.544, rear: 1.232 },
   lobomarino: { back: 0.584, length: 1.942, wide: 1.386, front: 0.837, rear: 1.105 },
-  ibice: { back: 1.015, length: 1.945, wide: 0.494, front: 1.012, rear: 0.664 },
+  ibice: { back: 1.021, length: 1.859, wide: 0.515, front: 1.002, rear: 0.579 },
   irbis: { back: 0.9, length: 2.587, wide: 0.61, front: 1.061, rear: 1.526 },
+  okapi: { back: 1.37, length: 2.176, wide: 0.55, front: 1.314, rear: 0.73 },
+  pangolin: { back: 0.665, length: 1.996, wide: 0.543, front: 0.726, rear: 1.27 },
+  lince: { back: 0.921, length: 1.633, wide: 0.512, front: 0.948, rear: 0.684 },
 };

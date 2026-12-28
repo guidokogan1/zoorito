@@ -5,16 +5,16 @@ import { pose } from "./clay.js";
 import { pelt } from "./pelt.js";
 import { animate, rig } from "./gait.js";
 
-const PRINT = { elefante: "hide", rinoceronte: "hide", hipopotamo: "hide", cocodrilo: "scales", komodo: "scales", tortuga: "scales", avestruz: "feathers", flamenco: "feathers", pinguino: "feathers", tigre: "tigre", jaguar: "jaguar", irbis: "irbis", guepardo: "guepardo", vaca: "vaca", jirafa: "jirafa", nu: "nu", cebra: "cebra", ciervo: "ciervo", nessie: "nessie", pony: "pinto", gallina: "feathers", pavoreal: "feathers", lobomarino: "hide" };
-const SMOOTH = new Set(["elefante", "rinoceronte", "hipopotamo", "cocodrilo", "komodo", "tortuga", "avestruz", "flamenco", "pinguino", "nessie", "gallina", "pavoreal", "lobomarino"]);
+const PRINT = { elefante: "hide", rinoceronte: "hide", hipopotamo: "hide", cocodrilo: "scales", komodo: "scales", tortuga: "scales", avestruz: "feathers", flamenco: "feathers", pinguino: "feathers", tigre: "tigre", jaguar: "jaguar", irbis: "irbis", guepardo: "guepardo", vaca: "vaca", jirafa: "jirafa", nu: "nu", cebra: "cebra", ciervo: "ciervo", nessie: "nessie", pony: "pinto", gallina: "feathers", pavoreal: "feathers", lobomarino: "hide", lince: "lince", okapi: "okapi" };
+const SMOOTH = new Set(["elefante", "rinoceronte", "hipopotamo", "cocodrilo", "komodo", "tortuga", "avestruz", "flamenco", "pinguino", "nessie", "gallina", "pavoreal", "lobomarino", "pangolin"]);
 const casts = new Map();
 
 const COAT = {
   oso: [0.6, 0.8], osopolar: [0.5, 0.6], panda: [0.5, 0.6], bisonte: [0.45, 1], camello: [0.4, 0.85], cabra: [0.8, 0.7], llama: [1, 0.8], alpaca: [0.9, 0.8], carpincho: [0.6, 0.45],
   gorila: [0.8, 0.8], mono: [0.45, 1], lobo: [0.6, 0.95], zorro: [0.45, 0.9], real: [0.1, 1], reno: [0.45, 1], ciervopantano: [0.15, 0.5], mapache: [0.8, 0.7], pandarojo: [0.8, 0.75], koala: [0.6, 0.35], lemur: [0.6, 0.5], burro: [0.35, 0.4],
-  tigre: [0.12, 0.35], leon: [0.1, 0.1], nu: [0.12, 0.55], canguro: [0.25, 0.25], conejo: [0.7, 0.6], suricata: [0.35, 0.3], hormiguero: [0.9, 0.5], puercoespin: [0.4, 0.8], puma: [0.12, 0.25], ibice: [0.4, 0.75], irbis: [0.5, 0.6],
+  tigre: [0.12, 0.35], leon: [0.1, 0.1], nu: [0.12, 0.55], canguro: [0.25, 0.25], conejo: [0.7, 0.6], suricata: [0.35, 0.3], hormiguero: [0.9, 0.5], puercoespin: [0.4, 0.8], puma: [0.12, 0.25], ibice: [0.4, 0.75], irbis: [0.5, 0.6], okapi: [0.06, 0.12], lince: [0.22, 0.5],
 };
-const TWO_LOOKS = new Set(["leon", "ibice"]);
+const TWO_LOOKS = new Set(["leon", "ibice", "okapi"]);
 const GRAIN = 1.6;
 const ease = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));

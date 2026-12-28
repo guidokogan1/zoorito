@@ -317,3 +317,12 @@ Desde el nivel 11, al juntar las estrellas de una parte la historia sigue y el n
 ## Gente contenta
 
 `look-test/mood-share.js` compara lo que la gente disfruta con sus quejas. Si no hay quejas, un zoo cuidado llega a la meta. Toda queja tiene que decir cómo se arregla.
+
+## El refugio: silencio y crías (niveles 66 a 70)
+
+- **Silencio.** Okapi, pangolín y lince llevan `calm: true` en el catálogo. Un lado del corral tiene ruido si lo toca un camino o si hay un puesto a dos cuadraditos o menos. Con tres lados callados están tranquilos. La regla vive en `look-test/calm-rules.js`.
+- **Cómo se ve.** Con el corral abierto, o con caminos, puestos o Quitar en la mano, los lados con ruido se pintan de rojo y los callados de verde.
+- **Crías.** Nacen solas cuando hay dos adultos en el mismo corral con 10/10. Una por especie y por nivel, en niveles, no en Mi zoo.
+- **Lo difícil.** La gente necesita caminos y puestos, y estos animales no los quieren cerca. El 69 no deja mover corrales: se gana sacando ruido sin cortar el paso.
+- **Robot.** `tools/robot/play.cjs` elige lugares callados, saca los puestos y caminos que molestan y revisa que la gente siga llegando a todos los corrales.
+- **Cuadraditos.** Los tamaños de estas tres especies son valores de juego, sin norma verificada (`juego-refugio`).

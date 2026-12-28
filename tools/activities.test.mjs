@@ -24,7 +24,7 @@ test('las 22 especies llegan al recurso de su hábitat sin cruzar objetos', () =
     else if(feature==='barro') {
       assert.equal(ground(...last),'tierra');
       assert.equal(ground(...route.face),'agua');
-    } else assert.equal(ground(...last),feature);
+    } else assert.equal(ground(...last),feature,species);
   }
 });
 

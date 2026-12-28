@@ -22,7 +22,7 @@ test("cada nivel tiene quien lo pide, por qué y cómo termina", () => {
 test("desde el nivel 11 la historia sigue en más partes, y al final son más", () => {
   levels.forEach((level, i) => assert.equal(level.stages.length > 0, i >= 10, level.key));
   const average = (from, to) => levels.slice(from, to).reduce((sum, { stages }) => sum + stages.length, 0) / (to - from);
-  assert.ok(average(50, 65) > average(10, 20));
+  assert.ok(average(50, 70) > average(10, 20));
 });
 
 test("cada parte dice qué pasó, pide animales que existen y da la plata para hacerlo", () => {

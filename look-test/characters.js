@@ -15,6 +15,7 @@ const LOOKS = {
   fermin: { skin: "#f1c8a5", hair: "#f1ede4", style: "short", shirt: "#33435c", beanie: "#2f7fb8", beard: "#f1ede4" },
   luz: { skin: "#6e4429", hair: "#2b1d14", style: "long", shirt: "#e89a5c", hat: "visor", tint: "#33435c" },
   inti: { skin: "#a86b45", hair: "#1a1a1a", style: "tuck", shirt: "#8d4435", beanie: "#e3b347", scarf: "#3fb3c9" },
+  aurora: { skin: "#d9a27a", hair: "#4a2a1c", style: "bun", shirt: "#3f7d63", glasses: "#8a5a36", scarf: "#f3ead6" },
 };
 
 const HEAD = [

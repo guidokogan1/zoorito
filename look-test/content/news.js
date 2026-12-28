@@ -1,10 +1,10 @@
 export const NEWS = {
-  id: "2812j",
-  title: "Mi zoo tiene lugar de sobra",
+  id: "2812r",
+  title: "Abrió El refugio",
   shop: false,
   groups: [
-    { title: "Un mapa casi cuatro veces más grande", detail: "En Mi zoo, tocá Terreno y seguí comprando.", sprites: ["elefante", "jirafa", "leon"] },
-    { title: "Lomas para trepar", detail: "En Construir, Piso: arrastrá para subir el suelo de un corral, o bajalo desde el mismo lugar.", sprites: ["cabra", "ibice"] },
-    { title: "Cada camino tiene su precio", detail: "Las baldosas son las más caras y las que más belleza dan.", sprites: [] },
+    { title: "Cinco niveles nuevos", detail: "Animales de los que quedan muy pocos en el mundo. Del 66 al 70.", sprites: ["okapi", "pangolin", "lince"] },
+    { title: "Se asustan con el ruido", detail: "Caminos y puestos, a un solo lado del corral. Los lados con ruido se pintan de rojo.", sprites: [] },
+    { title: "Nacen crías", detail: "Dos adultos juntos, los dos con 10/10.", sprites: [] },
   ],
 };

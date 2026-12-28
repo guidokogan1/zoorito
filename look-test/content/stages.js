@@ -70,6 +70,11 @@ export const STAGES = {
   vecinosapretados: [lovely(58, "Chico no quiere decir feo. Que dé gusto mirarlo."), people(50, "Hicieron un puente sobre la ruta. Vuelve a pasar gente.")],
   elmirador: [more({ cabra: 3 }, "Tres cabras quieren el mejor balcón de la montaña."), people(40, "El sendero está listo. Que suban.")],
   lacumbre: [well(0.6, "Rosa ya está en camino. Quiere verlos contentos, a cada uno."), people(136, "Rosa invitó a todos: Tomás, Samir, Amara, Beto, Lina… Todos los que ayudaste.")],
+  elpangolin: [more({ conejo: 4 }, "Cuatro conejos vinieron atrás, sin hacer ni un ruido."), people(28, "La gente quiere conocerlo. Que miren de lejos.")],
+  elokapi: [more({ pangolin: 2 }, "Encontraron otros dos pangolines en una valija. Necesitan casa."), people(36, "Vienen a ver al caballo rayado. Ya les voy a explicar.")],
+  ellince: [more({ okapi: 2 }, "Otro refugio se quedó sin lugar. Mandan dos okapis."), people(40, "La cría ya abrió los ojos. Todos quieren verla.")],
+  silencio: [lovely(52, "Ya no hay ruido. Ahora que sea un lugar lindo para quedarse."), people(44, "Les pedí que vengan en puntas de pie. Vinieron.")],
+  elrefugio: [well(0.6, "Que ninguno dependa de la suerte. Miralos uno por uno."), people(138, "Hoy les ponemos nombre a las crías. Vienen todos.")],
 };
 
 const CARE = ["o:agua", "o:comida", "p:pasto", "p:tierra", "p:arena", "p:roca", "recinto", "d:arbusto", "d:arbol", "borrar"];

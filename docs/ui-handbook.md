@@ -495,7 +495,7 @@ Guido: *"¿Qué es 150 metros cuadrados? ¿No debería decir bloques tipo cuadra
 
 ## Siempre se entiende qué falta (25/12)
 
-- **Una sola guía para todas las metas.** `goal-help.js` recibe la meta y el estado del zoo y devuelve una frase corta más una acción. La usan el cartel de abajo, la ventana Metas, la victoria y las pistas. Toda meta nueva necesita su tipo ahí: `tools/goal-help.test.mjs` falla si una meta de los 60 niveles no sabe decir qué falta o no tiene botón.
+- **Una sola guía para todas las metas.** `goal-help.js` recibe la meta y el estado del zoo y devuelve una frase corta más una acción. La usan el cartel de abajo, la ventana Metas, la victoria y las pistas. Toda meta nueva necesita su tipo ahí: `tools/goal-help.test.mjs` falla si una meta de los niveles no sabe decir qué falta o no tiene botón.
 - **La frase nombra al animal, el número y la cosa:** "Alpacas 6/10. Para 7/10 faltan 4 cuadraditos de roca". El botón hace eso mismo: "Poner roca".
 - **Nunca se pide algo que el nivel no ofrece.** Guido, 25/12, nivel 15: *"para el 10 [...] necesitan árboles y no puedo poner árboles"*. Los niveles 11 a 15 ahora tienen árboles, y 18, 19, 20 y 29, roca. Si igual falta una herramienta, el corral dice "Es lo máximo en este nivel". Lo cuida `tools/pen-advice.test.mjs`.
 - **Mientras pintás, el cartel cuenta** lo que falta y avisa "¡Listo! 7/10".

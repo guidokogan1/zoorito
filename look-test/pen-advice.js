@@ -16,6 +16,7 @@ const TOOLS_FOR = {
   run: ["grow"],
   altura: ["h:subir"],
   peak: ["h:subir"],
+  calm: ["borrar"],
 };
 const toolsFor = (kind, group) => (kind === "area" && group?.climbs ? (group.boxed ? ["h:subir"] : ["grow", "h:subir"]) : FLOORS.includes(kind) ? ["p:" + kind] : TOOLS_FOR[kind] || []);
 

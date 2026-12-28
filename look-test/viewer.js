@@ -67,6 +67,7 @@ const habitats = {
   bambu: "Bosque de bambú",
   pantano: "Pantano",
   polar: "Polo",
+  refugio: "Refugio",
 };
 let id = ORDER.includes(location.hash.slice(1)) ? location.hash.slice(1) : "leon",
   seed = 1,
@@ -115,7 +116,7 @@ async function display() {
   models = [];
   host.parentElement.classList.toggle(
     "meadow",
-    ["granja", "montana", "bambu", "bosque", "selva"].includes(SPEC[id].hab),
+    ["granja", "montana", "bambu", "bosque", "selva", "refugio"].includes(SPEC[id].hab),
   );
   const adult = buildAnimal(id, seed, false, true);
   const box = new THREE.Box3().setFromObject(adult, true);

@@ -11,7 +11,7 @@ export const LEGACY_SPACE_TILES = Object.freeze({
   carpincho: 4, tapir: 6, ciervopantano: 6, reno: 7, jaguar: 10,
   cocodrilo: 8, tortuga: 4, komodo: 6, avestruz: 10, flamenco: 4, pinguino: 4,
   pony: 4, llama: 4, canguro: 6, lemur: 3, mapache: 3, nessie: 12, pandarojo: 3, koala: 3,
-  gallina: 2, conejo: 2, puma: 7, ibice: 4, irbis: 7, suricata: 3, hormiguero: 5, puercoespin: 3, pavoreal: 4, lobomarino: 6,
+  gallina: 2, conejo: 2, puma: 7, ibice: 4, irbis: 7, okapi: 6, pangolin: 3, lince: 6, suricata: 3, hormiguero: 5, puercoespin: 3, pavoreal: 4, lobomarino: 6,
 });
 
 const key = (c, r) => c + "," + r;

@@ -1,5 +1,5 @@
 const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch({args:['--enable-unsafe-swiftshader']});const c=await b.newContext({...devices['iPhone 14 Pro'],deviceScaleFactor:1});const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
-await p.addInitScript(()=>{const q={};for(let i=0;i<65;i++)q[i]=3;localStorage['zoorito-v5-prog']=JSON.stringify({seen:true,stars:q});localStorage['zoorito-v5-news']='2812j';});
+await p.addInitScript(()=>{const q={};for(let i=0;i<70;i++)q[i]=3;localStorage['zoorito-v5-prog']=JSON.stringify({seen:true,stars:q});localStorage['zoorito-v5-news']='2812r';});
 await p.goto(process.argv[2]+'/index.html?dev&calidad=media');await p.waitForFunction(()=>window.__zoo&&getComputedStyle(document.getElementById('load')).display==='none',null,{timeout:60000});await p.evaluate(()=>__zoo.goLevel('free',true));await p.waitForTimeout(900);for(const q of ['#mNext1','#mGo'])await p.evaluate(q=>document.querySelector(q)?.click(),q),await p.waitForTimeout(250);
 await p.evaluate(()=>{const z=__zoo;z.S().money=9e5;z.play.pen(6,4,6,6);for(let i=0;i<3;i++)z.play.paint(8,6,10,8,'subir');z.lookCell(9,7);z.refresh();});await p.waitForTimeout(1500);
 let bien=0,mal=[];for(const [c0,r0] of [[9,7],[8,8],[10,6],[10,8]]){await p.evaluate(()=>{__zoo.setTool('o:agua')});await p.waitForTimeout(500);

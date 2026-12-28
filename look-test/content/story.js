@@ -12,6 +12,7 @@ export const CAST = {
   fermin: { name: "Fermín", role: "el farero" },
   luz: { name: "Luz", role: "guardia de noche" },
   inti: { name: "Inti", role: "guía de montaña" },
+  aurora: { name: "Aurora", role: "veterinaria" },
 };
 
 const told = (who, levels) => Object.entries(levels).map(([key, [ask, end]]) => [key, { who, ask, end }]);
@@ -107,5 +108,12 @@ export const STORY = Object.fromEntries([
     vecinosapretados: ["Alpacas, llamas y cabras compartían el valle hasta que lo partió una ruta. Hay poco lugar.", "Donde entraban pocos, ahora entran todos. Hacia arriba, claro."],
     elmirador: ["La gente cuida lo que conoce. Hagamos un mirador para que conozcan a los íbices.", "Suben cansados y bajan callados. Entendieron."],
     lacumbre: ["Tu abuela Rosa quiere subir a ver todo lo que hiciste. Que lo vea lleno de vida.", "Rosa miró un rato largo y dijo: «Yo te dejé dos caballos»."],
+  }),
+  ...told("aurora", {
+    elpangolin: ["Rosa me habló de vos. Tengo dos pangolines rescatados que se hacen una bola con cualquier ruido.", "Se desenrolló. Es la primera vez que le veo la cara."],
+    elokapi: ["Todos lo confunden con una cebra. Es primo de la jirafa y quedan muy pocos. No soporta el ruido.", "Me sacó la lengua. Es azul, y se lava las orejas con ella."],
+    ellince: ["Hubo un año en que quedaban menos de cien linces. Volvieron porque alguien los cuidó. Ahora nos toca.", "Nació de noche. Pesa menos que un pan."],
+    silencio: ["Alguien llenó el refugio de caminos y puestos para que vengan más visitas. Los animales no duermen.", "Escuchá. No se escucha nada. Eso es que están bien."],
+    elrefugio: ["No alcanza con que estén a salvo. Un refugio funciona el día que nace alguien.", "Tres crías en un mes. A la más chica le pusimos Rosa."],
   }),
 ]);

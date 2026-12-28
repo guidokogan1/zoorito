@@ -16,13 +16,13 @@ function worldOf(level, animals = {}, change = {}) {
     groups, pens: groups.length, total: groups.reduce((t, g) => t + g.cnt, 0), kinds: groups.length,
     count: (sp) => animals[sp]?.n ?? 0, canUse, fits: () => true,
     hasTab: (tab) => tab === "animales" ? level.tools.some((t) => t.startsWith("a:")) : level.tools.some((t) => ["d:arbol", "d:flores", "d:banco", "d:arbusto"].includes(t)),
-    lit: 0.4, night: !!level.night, beauty: 20, price: 10, fair: 15, complaints: [], served: () => false, ...change,
+    lit: 0.4, night: !!level.night, beauty: 20, price: 10, fair: 15, complaints: [], served: () => false, born: () => 0, ...change,
   };
 }
 const openGoals = levels.flatMap((level, i) => level.goals.filter((goal) => !goal.budget).map((goal) => ({ level, goal, where: "nivel " + (i + 1) + ", " + goal.t })));
 const speciesOf = (level) => level.tools.filter((t) => t.startsWith("a:")).map((t) => t.slice(2));
 
-test("toda meta de los 65 niveles sabe decir qué falta", () => {
+test("toda meta de los 70 niveles sabe decir qué falta", () => {
   for (const { goal, where } of openGoals) assert.ok(helpKind(goal), where);
 });
 

@@ -1,5 +1,5 @@
 export const MAX_STEPS = 3;
-export const CLIMBERS = new Set(["puma", "lemur", "mapache", "pandarojo", "koala", "llama", "cabra", "alpaca", "mono", "leon", "tigre", "panda", "oso", "ibice", "irbis"]);
+export const CLIMBERS = new Set(["puma", "lemur", "mapache", "pandarojo", "koala", "llama", "cabra", "alpaca", "mono", "leon", "tigre", "panda", "oso", "ibice", "irbis", "lince"]);
 
 const cellsOf = (e) => {
   const cells = [];

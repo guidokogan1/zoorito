@@ -138,4 +138,9 @@ module.exports = {
   vecinosapretados: { pens: [{ use: 1, animals: {}, comfy: true, fixed: true, steps: 15 }, { use: 2, animals: {}, comfy: true, fixed: true, steps: 15 }, { use: 3, animals: {}, comfy: true, fixed: true, steps: 15 }] },
   elmirador: { pens: [{ animals: { ibice: 3 }, comfy: true, best: true, steps: 15, tiles: 15, paint: { roca: 0.4 } }, { animals: { irbis: 1 }, comfy: true, steps: 3 }], deco: { puesto: 1, bebidas: 1, banos: 1 } },
   lacumbre: { pens: [{ animals: { ibice: 3 }, comfy: true, steps: 9 }, { animals: { irbis: 1 }, comfy: true, steps: 3 }, { animals: { alpaca: 3 }, comfy: true }, { animals: { cabra: 5 }, comfy: true }, { animals: { puma: 1 }, comfy: true }, { animals: { pandarojo: 2 }, comfy: true }], deco: { puesto: 1, bebidas: 1, banos: 1, arbol: 4, flores: 4 }, lots: 2 },
+  elpangolin: { pens: [{ animals: { pangolin: 2 }, comfy: true }] },
+  elokapi: { pens: [{ animals: { okapi: 2 }, comfy: true }] },
+  ellince: { pens: [{ animals: { lince: 2 }, comfy: true, best: true, trees: 4, paint: { roca: 0.35 } }], deco: { puesto: 1, bebidas: 1, banos: 1 } },
+  silencio: { pens: [{ use: 1, animals: {}, comfy: true, best: true, fixed: true, trees: 3 }, { use: 2, animals: {}, comfy: true, best: true, fixed: true }, { use: 3, animals: {}, comfy: true, best: true, fixed: true, trees: 4 }], deco: { puesto: 1, bebidas: 1, banos: 1 } },
+  elrefugio: { pens: [{ animals: { okapi: 2 }, comfy: true, best: true, trees: 4 }, { animals: { pangolin: 2 }, comfy: true, best: true, trees: 1 }, { animals: { lince: 2 }, comfy: true, best: true, trees: 4, paint: { roca: 0.35 } }, { animals: { gorila: 3 }, trees: 2 }, { animals: { pandarojo: 2 }, comfy: true }], deco: { puesto: 1, bebidas: 1, banos: 1, arbol: 4, flores: 4 }, lots: 2 },
 };

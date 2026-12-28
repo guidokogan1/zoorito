@@ -58,6 +58,19 @@ const PRINTS = {
   float ring=in_*ink(.27,r)*ink(.42,pn(p*15.+seed));
   c=mix(c,c*vec3(.72,.7,.69),in_*(1.-small)*mask);
   c=mix(c,vec3(.05,.044,.04),mix(ring,ink(-.24,-r),small)*.88*mask);`,
+  okapi: `
+  float w=(fbm3(p*3.4+seed)-.5);
+  float back_=ink(.5,smoothstep(-.06,-.34,p.x+w*.22)*smoothstep(1.16,1.0,p.y+w*.1));
+  float front_=smoothstep(.12,.2,p.x)*ink(.5,smoothstep(.8,.68,p.y+w*.12));
+  float line=sin(mix(p.y*62.+p.x*13.,p.y*62.,step(0.,p.x))+w*3.4);
+  float low=step(.4,p.y);
+  c=mix(c,vec3(.9,.84,.75),ink(-.05+.5*smoothstep(.6,1.1,p.y),line)*max(back_,front_)*low*mask);
+  c=mix(c,vec3(.022,.013,.011),ink(-.024,-abs(p.y-.335))*mask);`,
+  lince: `
+  vec2 q=vec2(p.x+abs(p.z)*.6*abs(rn.x),(abs(p.z)-p.y)*.8);
+  float small=smoothstep(.56,.42,p.y);
+  vec3 k=cells2(q*mix(11.,16.,small)+seed*3.);
+  c=mix(c,vec3(.032,.022,.017),ink(-.27-.09*k.z,-k.x-(fbm3(p*26.)-.5)*.18)*.9*mask);`,
   guepardo: `
   vec2 q=vec2(p.x+abs(p.z)*.6*abs(rn.x),abs(p.z)-p.y);
   vec3 k=cells2(q*17.+seed*3.);
