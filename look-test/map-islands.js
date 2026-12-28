@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { createPacer, MAP_RATIOS, mapRatioFor } from "./quality.js";
 import { whenCompiled } from "./warm.js";
 import { landmarkFor, hasLandmark } from "./landmarks.js";
 import { ISLAND_RADIUS, ISLAND_DEPTH, PEN_RADIUS, PEN_SPOTS, decorSpots, seeded } from "./island-layout.js";
@@ -135,6 +136,8 @@ function setClay(root, clay, material) {
 }
 
 export function createIslandMap({ renderer, props, modelOf, worlds }) {
+  const pacer = createPacer();
+  let sharpness = 0;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(26, 1, 1, 400);
   const clay = new THREE.MeshLambertMaterial({ color: CLAY });
@@ -312,6 +315,7 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
   }
 
   function show(w, instant = false) {
+    pacer.rest();
     world = Math.max(0, Math.min(islands.length - 1, w));
     focusGoal.set(islands[world].center.x, 0, 0);
     if (instant) focus.copy(focusGoal);
@@ -347,11 +351,19 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
     if (model.mixer) mixers.push({ mixer: model.mixer, world: home });
   }
 
+  function sharpen(width, height) {
+    if (document.visibilityState !== "visible") pacer.rest();
+    else sharpness = Math.min(MAP_RATIOS.length - 1, sharpness + pacer.stepsDown(performance.now() / 1000));
+    const ratio = mapRatioFor(sharpness, width, height, devicePixelRatio);
+    if (Math.abs(ratio - renderer.getPixelRatio()) > 0.001) renderer.setPixelRatio(ratio);
+  }
+
   function frame(dt, view) {
     time += dt;
     settle();
     const width = renderer.domElement.clientWidth || innerWidth;
     const height = renderer.domElement.clientHeight || innerHeight;
+    sharpen(width, height);
     camera.aspect = width / height;
     const usable = Math.max(0.35, (height - view.top - view.bottom) / height);
     const tilt = tiltFor(camera.aspect);
