@@ -72,6 +72,48 @@ function canopy() {
   return g;
 }
 
+const cone = (r, h, sides, y, z = 0, tilt = 0) => new THREE.ConeGeometry(r, h, sides).rotateX(tilt).translate(0, y, z);
+const round = (...rings) => shape(rings.map(([y, x, d = x, z = 0]) => ({ y, x, d, z })), 18);
+const fold = (g, k) => {
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + k * Math.max(0, Math.hypot(p.getX(i), p.getZ(i)) - 0.32) * (1.15 - Math.abs(Math.atan2(p.getX(i), p.getZ(i))) / Math.PI));
+  g.computeVertexNormals();
+  return g;
+};
+const FESTIVE = ["#ef5f7e", "#ffc93c", "#3fb3c9", "#8f6cc9", "#7cc04b", "#ff8f4a"];
+export const HATS = {
+  navidad: {
+    hat: join(round([0.14, 0.345], [0.3, 0.3], [0.46, 0.2, 0.2, -0.05], [0.58, 0.1, 0.1, -0.13], [0.62, 0.05, 0.05, -0.2])),
+    trim: join(round([0.09, 0.35], [0.12, 0.385], [0.19, 0.38], [0.22, 0.33]), ball(0, 0.62, -0.25, 0.095)),
+    tones: () => ["#c8302c", "#f7f3ea"],
+  },
+  piratas: {
+    hat: join(fold(round([0.12, 0.5, 0.5], [0.15, 0.52, 0.52], [0.18, 0.34], [0.34, 0.31], [0.43, 0.2]), 1.25)),
+    trim: join(ball(0, 0.33, 0.345, 0.085, 0.08, 0.04), ball(0, 0.255, 0.36, 0.05, 0.035, 0.03), ...both((s) => ball(s * 0.11, 0.26, 0.345, 0.05, 0.025, 0.03))),
+    tones: () => ["#2b2932", "#f8f1dd"],
+  },
+  dinos: {
+    hat: join(cap(0.375, 0.5, -0.42), ball(0, 0.27, 0.2, 0.2, 0.09, 0.14), ...both((s) => ball(s * 0.15, 0.36, 0.12, 0.085))),
+    trim: join(...[[0.42, 0.06, 0.1], [0.42, -0.1, -0.25], [0.33, -0.26, -0.75], [0.17, -0.36, -1.2], [-0.02, -0.38, -1.6]].map(([y, z, tilt]) => cone(0.085, 0.2, 5, y, z, tilt))),
+    tones: (i) => (i % 2 ? ["#5f9a4a", "#ffb03c"] : ["#e88a3c", "#5f9a4a"]),
+  },
+  brujas: {
+    hat: join(round([0.13, 0.56], [0.16, 0.56], [0.175, 0.32], [0.36, 0.22], [0.56, 0.13, 0.13, -0.05], [0.7, 0.06, 0.06, -0.14], [0.74, 0.03, 0.03, -0.22])),
+    trim: join(round([0.17, 0.335], [0.265, 0.295])),
+    tones: (i) => ["#33283f", i % 2 ? "#e8782a" : "#8f6cc9"],
+  },
+  cumple: {
+    hat: join(cone(0.22, 0.52, 14, 0.54)),
+    trim: join(ball(0, 0.82, 0, 0.085), round([0.27, 0.235], [0.31, 0.24], [0.34, 0.205])),
+    tones: (i) => [FESTIVE[i % 6], FESTIVE[(i + 2) % 6]],
+  },
+  espacio: {
+    loose: true,
+    hat: join(new THREE.TorusGeometry(0.345, 0.028, 6, 18, Math.PI).translate(0, 0.03, 0), ...both((s) => new THREE.CylinderGeometry(0.014, 0.014, 0.3, 5).rotateZ(-s * 0.3).translate(s * 0.2, 0.46, 0))),
+    trim: join(...both((s) => ball(s * 0.25, 0.63, 0, 0.085))),
+    tones: (i) => ["#c5ccd8", ["#7be04f", "#ff7ab0", "#ffd84f"][i % 3]],
+  },
+};
 export const HIP = 1.05;
 const THIGH = 0.5,
   SHIN = 0.47,
@@ -104,8 +146,8 @@ const FORMS = {
   sunhat: join(shape([{ y: 0.12, x: 0.5, d: 0.52 }, { y: 0.145, x: 0.5, d: 0.52 }, { y: 0.17, x: 0.34 }, { y: 0.33, x: 0.29 }, { y: 0.4, x: 0.2 }], 18)),
   visor: join(cap(0.345, 0.42, -0.1), shape([{ y: 0.12, x: 0.22, d: 0.2, z: 0.31 }, { y: 0.15, x: 0.21, d: 0.19, z: 0.3 }], 12)),
   pack: join(ball(0, 0, 0, 0.235, 0.3, 0.13, 10, 8), ball(0, -0.09, -0.1, 0.16, 0.14, 0.07, 8, 6), ...both((s) => shape([{ y: -0.2, x: 0.028, dx: s * 0.2, z: 0.3 }, { y: 0.17, x: 0.03, dx: s * 0.2, z: 0.33 }, { y: 0.3, x: 0.03, dx: s * 0.17, z: 0.14 }], 5))),
-  party: new THREE.ConeGeometry(0.24, 0.55, 12),
-  pom: ball(0, 0, 0, 0.1),
+  hat: HATS.navidad.hat,
+  trim: HATS.navidad.trim,
   canopy: canopy(),
   shaft: join(shape([{ y: -0.16, x: 0.024 }, { y: GRIP + 0.52, x: 0.02 }], 6), ball(0, -0.17, 0.0, 0.045, 0.06, 0.045, 7, 5)),
 };
@@ -160,7 +202,7 @@ export const STRIDE = TAU / (4 * (THIGH + SHIN) * Math.sin(0.42));
 export function createPeople(scene, count) {
   const meshes = {};
   const pairs = new Set(["thigh", "shin", "shoe", "upper", "fore", "hand"]),
-    flat = new Set(["eyes", "smile", "hand", "pom", "fore", "shoe", "shaft"]);
+    flat = new Set(["eyes", "smile", "hand", "trim", "fore", "shoe", "shaft"]);
   for (const [name, g] of Object.entries(FORMS)) {
     const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: name === "eyes" ? 0.3 : 0.86, vertexColors: name === "canopy", side: name === "canopy" ? THREE.DoubleSide : THREE.FrontSide }), count * (pairs.has(name) ? 2 : 1));
     m.castShadow = !flat.has(name);
@@ -186,8 +228,6 @@ export function createPeople(scene, count) {
     set("shoe", p.shoe);
     set("eyes", "#2a1a18");
     set("smile", "#9c4a3c");
-    set("party", "#c8302c");
-    set("pom", "#f7f3ea");
     set("canopy", UMBRELLAS[(i * 5 + 2) % UMBRELLAS.length]);
     set("shaft", "#4a3a34");
   });
@@ -195,7 +235,15 @@ export function createPeople(scene, count) {
     const t = Math.max(0, people[i].cover);
     return t * t * (3 - 2 * t);
   };
-  let festive = false;
+  let festive = "";
+  const dressUp = (pack) => {
+    festive = pack;
+    if (!pack) return;
+    const { hat, trim, tones } = HATS[pack];
+    meshes.hat.geometry = hat;
+    meshes.trim.geometry = trim;
+    people.forEach((p, i) => ([p.tone.hat, p.tone.trim] = tones(i).map((tone) => new THREE.Color(tone))));
+  };
   const base = new THREE.Matrix4(),
     local = new THREE.Matrix4(),
     world = new THREE.Matrix4(),
@@ -217,13 +265,10 @@ export function createPeople(scene, count) {
       hy = y + 1.28;
     put("head", p, 0, hy, z - hz, nod[0], nod[1], nod[2]);
     for (const n of ["eyes", "smile"]) put(n, p, 0, hy, z - hz, nod[0], nod[1], nod[2]);
-    const cut = !festive && p.hat ? "tuck" : p.style;
+    const cut = (festive ? !HATS[festive].loose : p.hat) ? "tuck" : p.style;
     for (const n of STYLES) if (n === cut) put(n, p, 0, hy + 0.03, z - hz, nod[0], nod[1], nod[2]);
     for (const n of ["sunhat", "visor"]) if (!festive && n === p.hat) put(n, p, 0, hy + 0.03, z - hz, nod[0], nod[1], nod[2]);
-    if (festive) {
-      put("party", p, 0, hy + 0.41, z - hz - 0.04, -0.25);
-      put("pom", p, 0, hy + 0.65, z - hz - 0.12);
-    }
+    if (festive) for (const n of ["hat", "trim"]) put(n, p, 0, hy, z - hz, nod[0], nod[1], nod[2]);
     if (i % 3 !== 1) put("pack", p, 0, y + 0.55, z - 0.31, lean, twist);
   };
   const limb = (p, side, y, z, swing, bend, out) => {
@@ -248,7 +293,7 @@ export function createPeople(scene, count) {
   };
   return {
     meshes,
-    festive: (on) => (festive = on),
+    festive: dressUp,
     rain(on, dt, has = () => true) {
       people.forEach((p, i) => {
         const late = -((i * 0.37) % 1) * 0.9;

@@ -8,7 +8,7 @@ const leaf = new THREE.OctahedronGeometry(1, 0);
 function cloud(m, puff, tones, spots, leaf = 0.24) {
   for (const [x, y, z, a, b = a * 0.8] of spots) puff(m, tones, x, y, z, a, b, a, Math.round(34 + a * 62), leaf);
 }
-function limb(m, color, from, to, thick, thin = thick * 0.6) {
+export function limb(m, color, from, to, thick, thin = thick * 0.6) {
   const a = new THREE.Vector3(...from), b = new THREE.Vector3(...to), d = b.clone().sub(a), long = d.length();
   const turn = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()));
   m.add(new THREE.CylinderGeometry(thin, thick, long, 8), color, ...a.add(b).multiplyScalar(0.5).toArray(), 1, 1, 1, turn.x, turn.y, turn.z);

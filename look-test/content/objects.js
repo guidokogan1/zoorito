@@ -1,4 +1,5 @@
 import { care } from "./care.js";
+import { PACKS } from "./packs.js";
 export const groups = [
   [
     "Cuidado · mejoras del corral",
@@ -92,6 +93,7 @@ export const groups = [
       ["faroColor", "Farol de colores"],
     ],
   ],
+  ...Object.values(PACKS).map(({ n, items }) => ["Paquete " + n, Object.entries(items).map(([id, { name }]) => [id, name])]),
 ];
 export const objects = {
   ...Object.fromEntries(Object.entries(care).map(([k, v]) => [k, v.name])),

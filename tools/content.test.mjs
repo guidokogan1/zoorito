@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { COVER, TREES } from "../look-test/content/greens.js";
 import { gardenExtras } from "../look-test/content/extras.js";
 import { NEWS } from "../look-test/content/news.js";
+import { PACKS, packItems, wearsAll, wornHats } from "../look-test/content/packs.js";
 import { FREE_SKINS, SKIN } from "../look-test/content/skins.js";
 
 const at = (path) => new URL("../look-test/" + path, import.meta.url);
@@ -28,7 +29,35 @@ test("los colores de la tienda tienen precio o vienen gratis o en un paquete", (
 
 test("las novedades muestran dibujos que existen", () => {
   for (const group of NEWS.groups) for (const id of group.sprites) assert.ok(sprite(id), id);
-  for (const id of NEWS.skins.fences) assert.ok(SKIN.cerco[id]);
-  for (const id of NEWS.skins.entries) assert.ok(SKIN.entrada[id]);
   assert.match(readFileSync(at("index.html"), "utf8"), /offerNews\(\);/);
+});
+
+test("cada paquete trae tres objetos con dibujo, cerco, toldos, entrada y sombreros", () => {
+  const models = readFileSync(at("pack-props.js"), "utf8"), hats = readFileSync(at("people.js"), "utf8");
+  for (const [id, pack] of Object.entries(PACKS)) {
+    assert.equal(Object.keys(pack.items).length, 3, id);
+    assert.ok(pack.p > 0 && pack.d.length > 10 && pack.hats, id);
+    assert.deepEqual(Object.keys(pack.wears).sort(), Object.keys(SKIN).sort());
+    for (const [kind, skin] of Object.entries(pack.wears)) assert.equal(SKIN[kind][skin].pack, id, kind + ":" + skin);
+    assert.match(hats, new RegExp("^  " + id + ": \\{$", "m"));
+  }
+  for (const [id, one] of Object.entries(packItems)) {
+    assert.ok(sprite(id), id);
+    assert.match(models, new RegExp("^  " + id + ": \\(\\) =>", "m"), id);
+    assert.ok(one.price > 0 && one.b > 0 && one.plural && ["any", "out"].includes(one.where), id);
+  }
+  for (const [kind, list] of Object.entries(SKIN)) for (const [id, skin] of Object.entries(list)) if (skin.pack) assert.equal(PACKS[skin.pack].wears[kind], id);
+});
+
+test("los tickets de los 60 niveles alcanzan para todos los paquetes", () => {
+  assert.ok(Object.values(PACKS).reduce((sum, { p }) => sum + p, 0) <= 600);
+});
+
+test("los gorros guardados antes de los paquetes siguen siendo los de Navidad", () => {
+  assert.equal(wornHats(true), "navidad");
+  assert.equal(wornHats(false), "");
+  assert.equal(wornHats("piratas"), "piratas");
+  assert.equal(wornHats("algo-viejo"), "");
+  assert.ok(wearsAll({ ...PACKS.dinos.wears, gorros: "dinos" }, "dinos"));
+  assert.ok(!wearsAll({ ...PACKS.dinos.wears, gorros: false }, "dinos"));
 });

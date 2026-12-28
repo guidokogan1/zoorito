@@ -193,6 +193,12 @@ async function main() {
       return shifts;
     });
     assert.deepEqual(pressShifts, [], "a pressed button stays in place");
+    await page.waitForFunction(() => {
+      const places = [...document.querySelectorAll(".zu-lot-sign")].map((sign) => sign.style.cssText).join();
+      const settled = places === window.lotPlaces;
+      window.lotPlaces = places;
+      return settled;
+    }, null, { polling: 400 });
     await page.evaluate(() => [...document.querySelectorAll(".zu-lot-sign")].find((s) => s.style.visibility !== "hidden").click());
     await click(".zu-land [data-tone=primary]");
     await page.waitForFunction(() => document.querySelector(".zu-land [data-tone=primary]")?.textContent.includes("corral"));

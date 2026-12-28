@@ -73,3 +73,14 @@ test("si no entra con los que ya están, manda a hacer otro corral", () => {
   assert.match(text, /lobos: van en otro corral/);
   assert.equal(move.tool, "recinto");
 });
+
+test("si el animal pedido no entra, manda a comprar terreno sólo cuando hace falta", () => {
+  const level = levels[17];
+  const goal = level.goals[0];
+  const tight = helpFor(goal, worldOf(level, {}, { pens: 4, fits: () => false, landFor: () => true }));
+  assert.equal(tight.move.kind, "land");
+  assert.match(tight.text, /2 elefantes.*terreno/);
+  assert.equal(moveLabel(tight.move, () => "Cosa"), "Comprar terreno");
+  const roomy = helpFor(goal, worldOf(level, {}, { pens: 4, fits: () => false, landFor: () => false }));
+  assert.equal(roomy.move.tool, "recinto");
+});

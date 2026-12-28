@@ -12,6 +12,11 @@ export const SKIN = {
     hierro: { n: "Hierro", c: ["#2d3237", "#4b5259"], p: 35, d: "Rejas oscuras, de zoo antiguo." },
     arcoiris: { n: "Arcoíris", c: ["#e4553f", "#fbf8f0"], posts: RAINBOW, p: 45, d: "Cada poste de un color." },
     baston: { n: "Bastón de caramelo", c: ["#d0302a", "#fbf8f0"], posts: ["#d0302a", "#fbf8f0"], pack: "navidad", d: "Rojo y blanco, del paquete Navidad." },
+    soga: { n: "De soga", c: ["#5d3a26", "#dcc08a"], pack: "piratas", d: "Postes de muelle, del paquete Piratas." },
+    huesos: { n: "De huesos", c: ["#d9c9a3", "#f8f1dd"], pack: "dinos", d: "Del paquete Dinosaurios." },
+    embrujado: { n: "Embrujado", c: ["#33283f", "#6a4d86"], posts: ["#e8782a", "#33283f"], pack: "brujas", d: "Naranja y violeta, del paquete Noche de brujas." },
+    confeti: { n: "Confeti", c: ["#ef5f7e", "#fff8ee"], posts: ["#ef5f7e", "#ffc93c", "#3fb3c9", "#8f6cc9", "#7cc04b"], pack: "cumple", d: "Del paquete Cumpleaños." },
+    galactico: { n: "Galáctico", c: ["#c5ccd8", "#3a4a8c"], posts: ["#c5ccd8", "#8f6cc9"], pack: "espacio", d: "Plata y azul noche, del paquete Espacio." },
   },
   toldo: {
     clasico: { n: "Clásicos", c: ["#e2603f", "#3f86c9"], d: "Rojo la comida, azul las bebidas." },
@@ -24,6 +29,11 @@ export const SKIN = {
     fruta: { n: "Frutales", c: ["#ee7d3b", "#5aa548"], p: 20, d: "Naranja la comida, verde las bebidas." },
     caramelo: { n: "Caramelo", c: ["#ea7ba5", "#8c6cc6"], p: 20, d: "Rosa la comida, violeta las bebidas." },
     navidad: { n: "Navideños", c: ["#c8302c", "#2f6e3a"], pack: "navidad", d: "Rojo y verde, del paquete Navidad." },
+    piratas: { n: "Piratas", c: ["#2f2d36", "#b3362d"], pack: "piratas", d: "Negro y rojo, del paquete Piratas." },
+    dinos: { n: "Jurásicos", c: ["#5f9a4a", "#c9783a"], pack: "dinos", d: "Verde y tierra, del paquete Dinosaurios." },
+    brujas: { n: "Embrujados", c: ["#e8782a", "#6a4593"], pack: "brujas", d: "Naranja y violeta, del paquete Noche de brujas." },
+    cumple: { n: "De fiesta", c: ["#ef5f7e", "#3fb3c9"], pack: "cumple", d: "Rosa y celeste, del paquete Cumpleaños." },
+    espacio: { n: "Galácticos", c: ["#3a4a8c", "#2fa89c"], pack: "espacio", d: "Azul y turquesa, del paquete Espacio." },
   },
   entrada: {
     madera: { n: "Madera", c: ["#875537", "#5e3b27", "#aa5731", "#e65532", "#ffc54e"], d: "La de siempre." },
@@ -32,6 +42,12 @@ export const SKIN = {
     piedra: { n: "Piedra", c: ["#a39e93", "#7d786f", "#5f6b73", "#3f7a45", "#e9e2d0"], p: 30, d: "Pilares de piedra y techo de pizarra." },
     florida: { n: "Florida", c: ["#7d6a44", "#57482f", "#4f8f45", "#ea7ba5", "#ffd45c"], p: 40, bloom: true, d: "Con flores que trepan por los postes." },
     arcoiris: { n: "Arcoíris", c: ["#fbf6ea", "#e6dcc6", "#e4553f", "#5aa95a", "#3d95c4"], p: 45, rainbow: true, d: "El techo con todos los colores." },
+    nevada: { n: "Nevada", c: ["#a3372f", "#7a241f", "#f7fafc", "#2f7a45", "#f2b632"], pack: "navidad", topper: "nieve", d: "Con nieve en el techo, del paquete Navidad." },
+    piratas: { n: "Pirata", c: ["#5d3a26", "#3f2a1e", "#8d5934", "#26242c", "#26242c"], pack: "piratas", topper: "piratas", d: "Con calavera, del paquete Piratas." },
+    dinos: { n: "Jurásica", c: ["#8f7a5a", "#5b4a36", "#5f9a4a", "#e88a3c", "#7fb552"], pack: "dinos", topper: "dinos", d: "Con cresta y un huevo, del paquete Dinosaurios." },
+    brujas: { n: "Embrujada", c: ["#4a3a5c", "#2f2440", "#e8782a", "#8f6cc9", "#e8782a"], pack: "brujas", topper: "brujas", d: "Con calabazas, del paquete Noche de brujas." },
+    cumple: { n: "De fiesta", c: ["#fff3e6", "#ef5f7e", "#ffc93c", "#3fb3c9", "#8f6cc9"], pack: "cumple", topper: "cumple", d: "Con globos, del paquete Cumpleaños." },
+    espacio: { n: "Galáctica", c: ["#c5ccd8", "#2f3b73", "#8f6cc9", "#2fa89c", "#ffc93c"], pack: "espacio", topper: "espacio", d: "Con un planeta, del paquete Espacio." },
   },
 };
 export const FREE_SKINS = new Set(["cerco:madera", "toldo:clasico", "entrada:madera"]);

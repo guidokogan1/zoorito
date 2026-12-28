@@ -5,6 +5,7 @@ import { boulder, breeze, foliage, grassTuft, skirt } from "./nature.js";
 import { snowy } from "./snow.js";
 import { RAINBOW } from "./content/skins.js";
 import { garden as greenhouse } from "./garden.js";
+import { packProps, toppers } from "./pack-props.js";
 
 const tau = Math.PI * 2;
 const r = rng(915);
@@ -246,6 +247,7 @@ function petal(m, x, y, z, k, color) {
 }
 export const props = {
   ...greenhouse({ cached, puff, bark, timber, cream, metal }),
+  ...packProps({ cached, metal }),
   tronco: () =>
     cached("log", (m) => {
       m.pole("#674432", 0, 0.351, 0, 0.346, 1.781, 0.346, 0, 0, Math.PI / 2);
@@ -511,7 +513,7 @@ export function setSignText(words) {
 }
 const signMat = new THREE.MeshLambertMaterial({ map: signTexture });
 const OAK_GATE = { c: ["#875537", "#5e3b27", "#aa5731", "#e65532", "#ffc54e"] };
-export function entrance(name = "madera", { c: [post, board, roof, left, right], bloom, rainbow } = OAK_GATE) {
+export function entrance(name = "madera", { c: [post, board, roof, left, right], bloom, rainbow, topper } = OAK_GATE) {
   const g = new THREE.Group();
   g.add(
     cached("entrance-" + name, (m) => {
@@ -546,6 +548,7 @@ export function entrance(name = "madera", { c: [post, board, roof, left, right],
             if (i % 2 === 0) m.oval([left, right, "#fff3e6"][(i / 2) % 3], x + Math.cos(turn) * 0.1, y + 0.04, z + Math.sin(turn) * 0.12, 0.1, 0.09, 0.1);
           }
       m.block("#ffb94a", 0, 4.823, 0, 6.024, 0.076, 0.655);
+      if (topper) toppers[topper](m);
     }),
   );
   for (const d of sides) {

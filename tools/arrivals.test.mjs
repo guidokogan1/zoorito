@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createArrivals, landing, springUp, waveDelays } from "../look-test/arrivals.js";
+import { createArrivals, growing, landing, springUp, waveDelays } from "../look-test/arrivals.js";
 
 const post = (id, x) => ({ key: id, spot: [x, 0], to: [x, 0] });
 const find = (fence, key) => fence.shown().find((item) => item.key === key);
@@ -65,4 +65,12 @@ test("las subidas y las caídas terminan exactas en su lugar", () => {
   assert.ok(springUp(0.7) > 1);
   const end = landing(9);
   assert.ok(end.over && end.lift === 0 && Math.abs(end.tall - 1) < 1e-9 && Math.abs(end.wide - 1) < 1e-9);
+});
+
+test("los animales crecen apoyados en el piso, sin caer ni achicarse", () => {
+  const steps = Array.from({ length: 31 }, (_, i) => growing(i / 60));
+  assert.ok(steps.every((pose) => pose.lift === 0 && pose.wide === pose.tall));
+  assert.ok(steps.every((pose, i) => !i || pose.wide >= steps[i - 1].wide));
+  assert.equal(steps.at(-1).wide, 1);
+  assert.ok(steps.at(-1).over && !steps[0].over);
 });

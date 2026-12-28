@@ -280,3 +280,11 @@ El juego cuenta cuántas veces reiniciaste un nivel sin ganarlo (sólo cuenta si
 | 5 o más | paso 2 | +30% | +20% | −30% | 80% más espaciados |
 
 Los textos de las metas no cambian: el jugador ve "Gastá hasta $X" y "Y visitantes a la vez", y la barra de progreso se llena antes. El contador vive en `prog.tries` y se borra con los cambios de versión de niveles. Se prueba en `tools/levels-ease.test.mjs`.
+
+## Terreno, llegada de animales y paquetes (28/12)
+
+- **El nivel 18 enseña a comprar terreno.** `landGuide: true` en el nivel enciende una guía que avanza con lo que hace el jugador: abrir Terreno, tocar un cartel, Comprar, sumar otro lote pegado, dibujar el corral. Sale de `landStep()` y termina cuando hay un corral donde entra lo que pide la primera meta.
+- **Si el animal pedido no entra en ningún hueco libre,** la ayuda de la meta manda a comprar terreno en todos los niveles que venden lotes (`landFor`, con `fitsRect` en `land.js`).
+- **Los animales no caen del cielo.** Crecen apoyados en el piso (`growing` en `arrivals.js`). Los objetos y la decoración siguen cayendo.
+- **Ensayo antes de jugar.** `rehearse()` dibuja fuera de cámara lo que el nivel puede usar por primera vez, así la placa de video no lo prepara en medio de un toque.
+- **Paquetes.** Viven en `content/packs.js`: objetos, cerco, toldos, entrada y sombreros de cada uno. Sumar un paquete es agregar una entrada ahí, sus modelos en `pack-props.js` y su sombrero en `HATS` (`people.js`).

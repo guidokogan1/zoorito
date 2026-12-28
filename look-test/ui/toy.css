@@ -805,12 +805,54 @@
   height: 100%;
 }
 
-.zu-shop-grid .zu-shop-pair {
-  display: grid;
+.zu-shop-grid .zu-pack-art {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
   width: 100%;
   height: 100%;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   overflow: hidden;
+}
+
+.zu-shop-grid .zu-pack-art > img {
+  width: 42%;
+  height: auto;
+  margin-inline: -3%;
+}
+
+.zu-shop-grid .zu-pack-art > img:first-child {
+  z-index: 1;
+  width: 50%;
+  order: 1;
+}
+
+.zu-shop-grid .zu-pack-art > img:last-child {
+  order: 2;
+}
+
+.zu-pack-haul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+  padding: 0;
+  list-style: none;
+  color: var(--toy-ink-2);
+  font: var(--font-body-s);
+  text-align: center;
+}
+
+.zu-pack-haul > li > span {
+  display: block;
+  height: calc(var(--space-7) + var(--space-6));
+  overflow: hidden;
+  border-radius: var(--r-chip);
+}
+
+.zu-pack-haul svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .zu-shop-detail {
@@ -1262,10 +1304,7 @@ body.party :is(.dock, .zk-top, .zk-view, #tags, #fx, .deck, .catch, .santaB, #ne
 }
 
 .zu-news-text {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
+  display: grid;
 }
 
 .zu-news-text > b {
@@ -1277,7 +1316,6 @@ body.party :is(.dock, .zk-top, .zk-view, #tags, #fx, .deck, .catch, .santaB, #ne
 .zu-news-text > small {
   color: var(--toy-ink-2);
   font: var(--font-body-s);
-  text-align: right;
 }
 
 .zu-dialog .zu-banner {

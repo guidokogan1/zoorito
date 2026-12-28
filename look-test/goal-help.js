@@ -31,6 +31,7 @@ const repair = (group, world) => ({ text: say.problem(capital(nameOf(group.k, gr
 
 function bring(world, wanted) {
   const what = listed(wanted.map(([sp, n]) => n + " " + nameOf(sp, n)));
+  if (what && !wanted.some(([sp]) => world.fits(sp)) && world.landFor?.(wanted)) return { text: say.needLand(what), move: { kind: "land" } };
   if (world.canUse("recinto") && what && !world.pens) return { text: say.penFor(what), move: toolMove("recinto") };
   if (world.canUse("recinto") && what && !wanted.some(([sp]) => world.fits(sp))) return { text: say.ownPen(what), move: toolMove("recinto") };
   const tool = wanted.filter(([sp]) => world.fits(sp)).map(([sp]) => "a:" + sp).find(world.canUse);

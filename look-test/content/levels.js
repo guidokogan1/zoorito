@@ -849,6 +849,7 @@ export function createLevels(ALL, game) {
       W: 12,
       H: 9,
       land: { mw: 20, mh: 13 },
+      landGuide: true,
       outerPath: "arena",
       money: 4400,
       wx: "sol",

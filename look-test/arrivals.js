@@ -6,6 +6,8 @@ const SLIDE = 13;
 const FALL = 0.5;
 const LANDING = 0.4;
 const DROP = 0.9;
+const GROW = 0.45;
+const GROW_FROM = 0.25;
 
 const clamp01 = (t) => Math.min(1, Math.max(0, t));
 
@@ -25,6 +27,12 @@ export function landing(seconds) {
   const u = (t - FALL) / (1 - FALL);
   const squash = Math.sin(u * Math.PI * 1.5) * (1 - u) * 0.24;
   return { lift: 0, wide: 1 + squash * 0.6, tall: 1 - squash, landed: true, over: t >= 1 };
+}
+
+export function growing(seconds) {
+  const t = clamp01(seconds / GROW);
+  const size = GROW_FROM + (1 - GROW_FROM) * (1 - (1 - t) ** 3);
+  return { lift: 0, wide: size, tall: size, landed: t > 0.3, over: t >= 1 };
 }
 
 export function waveDelays(spots, [ox, oz], spread = SPREAD) {

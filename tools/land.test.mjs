@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { LOT_SIDE, canBuy, lotAt, lotPrice, lotState, lots, owned } from "../look-test/land.js";
+import { LOT_SIDE, canBuy, fitsRect, lotAt, lotPrice, lotState, lots, owned } from "../look-test/land.js";
 
 const W = 20, H = 14, land = { mw: 36, mh: 26 };
 const buyAll = (cells, lot) => {
@@ -60,4 +60,14 @@ test("una tira de un solo casillero no se vende aparte: se suma al lote de al la
   assert.ok(list.every((l) => l.w >= 2 && l.h >= 2));
   assert.deepEqual(list.filter((l) => l.c0 === -4).map((l) => [l.r0, l.h]), [[-4, 4], [0, 4], [4, 5]]);
   assert.equal(lotAt(12, 9, elephants, -4, 8).id, lotAt(12, 9, elephants, -4, 4).id);
+});
+
+test("hay lugar para un corral sólo si entra entero en un rectángulo libre", () => {
+  const cells = Array.from({ length: 64 }, (_, i) => [i % 8, Math.floor(i / 8)]);
+  assert.ok(fitsRect(cells, () => true, 64));
+  assert.ok(!fitsRect(cells, () => true, 65));
+  assert.ok(fitsRect(cells, (c) => c < 4, 28));
+  assert.ok(!fitsRect(cells, (c) => c < 4 && c !== 2, 28));
+  assert.ok(!fitsRect(cells, (c, r) => r === 0, 8));
+  assert.ok(!fitsRect(cells, (c, r) => (c < 4 && r < 4) || (c > 3 && r > 3), 28));
 });
