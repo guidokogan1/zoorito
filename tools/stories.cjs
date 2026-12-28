@@ -254,8 +254,8 @@ async function verify() {
               case "inicio":
                 if (!props.free) {
                   check(
-                    q(".s1 h2").textContent === props.title &&
-                      q(".s1 p").textContent === props.detail &&
+                    q(".zu-story-ribbon h2").textContent === props.title &&
+                      q(".s1 .zu-facts li small").textContent === props.detail &&
                       (q(".zu-intro").dataset.tone === "warn") === props.hard,
                     "datos del nivel",
                   );
@@ -264,7 +264,7 @@ async function verify() {
                 }
                 check(
                   q("#mGo").textContent === (props.free ? "Empezar" : "Jugar") &&
-                    !!q(".zu-intro-new") === props.unlock &&
+                    q(".s1 .zu-facts")?.children.length > 1 === !!props.unlock &&
                     !!q(".zu-intro-goals") === !props.free,
                   "inicio",
                 );
@@ -362,7 +362,7 @@ async function verify() {
       await page.goto(url.href + "#inicio/primercorral");
       await page.selectOption("#cases select", "elpanda");
       await page.waitForSelector('#stage .zu-intro[data-tone="warn"]');
-      assert.equal(await page.locator("#stage .zu-intro .s1 h2").textContent(), "El panda");
+      assert.equal(await page.locator("#stage .zu-intro .zu-story-ribbon h2").textContent(), "El panda");
       await page.goto(url.href + "#carta/largo");
       await page.selectOption("#sizeLimit", "280");
       await page.check("#largeType");

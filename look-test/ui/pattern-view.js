@@ -1,4 +1,5 @@
 import { eventCards, eventMessage } from "../content/events.js";
+import { CAST } from "../content/story.js";
 import * as UI from "./game.js";
 import { Button } from "./components.js";
 import { LevelNode } from "./kit/index.js";
@@ -143,6 +144,8 @@ export function patternView({ id, stage, status, props, code }) {
                     ...level,
                     goals,
                     detail: p.detail,
+                    who: { ...CAST.rosa, id: "rosa", text: "Me encargaron tres cabras y todavía no tienen dónde dormir." },
+                    cast: ["cabra"],
                     tools: p.unlock ? [{ icon: "sunh", label: "Sombrilla" }] : [],
                   },
             ),

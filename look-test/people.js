@@ -118,7 +118,7 @@ export const HIP = 1.05;
 const THIGH = 0.5,
   SHIN = 0.47,
   UPPER = 0.4;
-const FORMS = {
+export const FORMS = {
   torso: shape([
     { y: -0.55, x: 0.27, d: 0.215 }, { y: -0.4, x: 0.305, d: 0.24 }, { y: -0.16, x: 0.285, d: 0.225, z: 0.01 }, { y: 0.12, x: 0.325, d: 0.235, z: 0.01 },
     { y: 0.33, x: 0.35, d: 0.215 }, { y: 0.44, x: 0.27, d: 0.17 }, { y: 0.49, x: 0.13, d: 0.12 },

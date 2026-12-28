@@ -54,6 +54,10 @@ const helpers = {
     const lack = Object.entries(goal.wants).map(([sp, n]) => [sp, n - world.count(sp)]).filter(([, n]) => n > 0);
     return lack.length ? bring(world, lack) : { text: say.almost, move: null };
   },
+  renew(goal, world) {
+    const left = world.count(goal.out);
+    return left ? { text: say.goodbye(left, nameOf(goal.out, left)), move: { kind: "pen", pen: world.penOf(goal.out) } } : helpers.wants(goal, world);
+  },
   happy(goal, world) {
     const sad = unhappy(world);
     if (sad) return repair(sad, world);

@@ -1,9 +1,10 @@
 import { strings } from "./strings.js";
+import { stagesOf } from "./stages.js";
 import { SP, goodAreaM2 } from "../animal-catalog.js";
 import { PEN_MIN_SIDE, tilesFor } from "../scale.js";
 // Presupuesto inclusivo. El texto puede cambiar sin alterar la condición de victoria.
 function budgetGoal(budget) {
-  return { budget, t: "Gastá hasta $" + budget.toLocaleString("es-AR"), ok: (state) => state.spent <= budget * (1 + 0.1 * (state.ease || 0)) };
+  return { budget, t: "Gastá hasta $" + budget.toLocaleString("es-AR"), ok: (state) => (state.settled ?? state.spent) <= budget * (1 + 0.1 * (state.ease || 0)) };
 }
 
 const cell = (c, r) => c + "," + r;
@@ -132,7 +133,7 @@ const mainland = (k) => !ISLANDERS.includes(k);
 
 // El orden identifica las partidas guardadas. Consultar el estado al jugar, nunca al registrar.
 export function createLevels(ALL, game) {
-  return keepLearned(guidedUntil(5, [
+  const levels = keepLearned(guidedUntil(5, [
     {
       key: "primercorral",
       name: "Primer corral",
@@ -2340,4 +2341,6 @@ export function createLevels(ALL, game) {
       ],
     },
   ]));
+  for (const level of levels) level.stages = stagesOf(level, game);
+  return levels;
 }

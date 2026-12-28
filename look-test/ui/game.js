@@ -199,13 +199,15 @@ export const starSvg = (on, sz) => svgI(on ? "star" : "stare", sz);
 const levelKicker = ({ level, hard }) => `Nivel ${level}${hard ? " · " + hardLabel(hard) : ""}`;
 const PAST = { Juntá: "Juntaste", Gastá: "Gastaste", Ganá: "Ganaste", Traé: "Trajiste", Poné: "Pusiste", Tené: "Tuviste", Usá: "Usaste", Llegá: "Llegaste", Hacé: "Hiciste", Conseguí: "Conseguiste", Mantené: "Mantuviste" };
 const pastGoal = (label) => label.replace(/^(\S+)/, (verb) => (verb in PAST ? PAST[verb] : verb));
-function goalList(goals, intro = false, past = false) {
+function goalList(goals, intro = false, past = false, missing = null) {
+  const pending = goals.findIndex(({ done }) => !done);
+  const why = (i) => (missing && i === pending ? `<small class="zu-win-miss" data-kind="${text(missing.kind)}">${text(missing.text)}</small>` : "");
   return (
     '<ul class="goals">' +
     goals
       .map(
         ({ label, done }, i) =>
-          `<li${intro ? "" : ` data-done="${done ? "true" : "false"}"`}>${starSvg(!intro && done, 26)}<span>${text(past && done ? pastGoal(label) : label)}${intro ? "<small>" + (i ? "Estrella extra" : "Objetivo del nivel") + "</small>" : ""}</span></li>`,
+          `<li${intro ? "" : ` data-done="${done ? "true" : "false"}"`}>${starSvg(!intro && done, 26)}<span>${text(past && done ? pastGoal(label) : label)}${intro ? "<small>" + (i ? "Estrella extra" : "Objetivo del nivel") + "</small>" : ""}${why(i)}</span></li>`,
       )
       .join("") +
     "</ul>"
@@ -227,6 +229,8 @@ const goalIcon = (label) => (GOAL_ICON.find(([re]) => re.test(label)) || [null, 
 const goalSplit = (label) => {
   const titled = String(label).match(/^([^:]{3,40}):\s+(.+)$/);
   if (titled) return { big: titled[1], small: titled[2] };
+  const half = String(label).match(/^(la mitad)\s+(.+)$/i);
+  if (half) return { big: "La mitad", small: half[2] };
   const share = String(label).match(/^(\d+%)\s+(.+)$/);
   if (share) return { big: share[1], small: share[2] };
   const match = String(label).match(/^(\D*?)(\$?\d[\d.,]*\s?h?)(?:\s+(.*))?$/);
@@ -250,11 +254,40 @@ const goalParts = (parts, intro) =>
     .join("") +
   "</span>";
 const partsSplit = (label, parts) => ({ big: String(parts.reduce((sum, { need }) => sum + need, 0)), small: "animales felices" + (label.split(/\sfelices/)[1] || "") });
-function goalRow({ label, parts = null }, i) {
+function goalRow({ label, parts = null, sprite = "" }, i, star = true) {
   const { big, small } = parts ? partsSplit(label, parts) : goalSplit(label);
-  return `<li class="${i ? "extra" : "main"}"><span class="gi" data-i="${goalIcon(label)}">${svgI(goalIcon(label), 30)}</span><span class="gt">${big ? `<b${big.length > 12 ? ' class="long"' : ""}>${text(big)}</b>` : ""}<small>${text(big ? small : label)}</small>${parts ? goalParts(parts, true) : ""}</span><span class="gs" aria-label="${i ? "Estrella extra" : "Objetivo del nivel"}">${starSvg(!i, 26)}</span></li>`;
+  return `<li class="${i ? "extra" : "main"}">${sprite ? `<span class="gi" data-i="animal"><img src="sprites/${text(sprite)}.webp" alt=""></span>` : `<span class="gi" data-i="${goalIcon(label)}">${svgI(goalIcon(label), 30)}</span>`}<span class="gt">${big ? `<b${big.length > 12 ? ' class="long"' : ""}>${text(big)}</b><small>${text(small)}</small>` : `<b class="long">${text(label)}</b>`}${parts ? goalParts(parts, true) : ""}</span>${star ? `<span class="gs" aria-label="${i ? "Estrella extra" : "Objetivo del nivel"}">${starSvg(!i, 26)}</span>` : ""}</li>`;
 }
-export function LevelIntro({ free = false, title, level, hard, night = false, detail, goals = [], tools = [], cast = [], haveGame = false }) {
+const speech = (who) =>
+  who ? `<figure class="zu-say"><img src="cast/${text(who.id)}.webp" alt=""><figcaption><small>${text(who.name)}, ${text(who.role)}</small><p>${text(who.text)}</p></figcaption></figure>` : "";
+const factRow = (fact) =>
+  `<li${fact.id ? ` id="${fact.id}"` : ""}><span class="zu-fact-mark" data-i="${fact.sprite ? "animal" : fact.icon}">${fact.sprite ? `<img src="sprites/${text(fact.sprite)}.webp" alt="">` : svgI(fact.icon, 26)}</span><span class="zu-fact-text"><b>${text(fact.label)}</b>${fact.detail ? `<small>${text(fact.detail)}</small>` : ""}</span></li>`;
+const factList = (facts) => (facts.length ? `<ul class="zu-facts">${facts.map(factRow).join("")}</ul>` : "");
+const introStep = (step) => `<span class="zu-pips" aria-hidden="true"><i${step === 1 ? ' class="on"' : ""}></i><i${step === 2 ? ' class="on"' : ""}></i></span>`;
+const storyScene = ({ who, cast = [], crowd = [], night = false }) => {
+  const actors = cast.slice(0, 3).map((name, i) => `<img class="zu-actor a${i}" src="sprites/${text(name)}.webp" alt="">`);
+  const people = crowd.slice(0, 3).map((id) => `<img class="zu-fan" src="cast/${text(id)}.webp" alt="">`);
+  const group = [...actors, ...people];
+  return `<div class="zu-intro-stage" data-sky="${night ? "noche" : "dia"}"${who ? " data-told" : ""}><i class="cloud c1"></i><i class="cloud c2"></i><div class="zu-cast" data-count="${group.length}">${group.join("")}</div>${who ? `<img class="zu-teller" src="cast/${text(who.id)}.webp" alt="">` : ""}</div>`;
+};
+const talk = (who, badge, crown = false) =>
+  !who
+    ? ""
+    : `<figure class="zu-talk"><figcaption><b>${text(who.name)}</b>${text(who.role)}</figcaption><span class="zu-intro-badge">${crown ? svgI("corona", 16) : ""}${text(badge)}</span><p>${text(who.text)}</p></figure>`;
+const titleRibbon = (title, role) => `<div class="zk-ribbon zu-story-ribbon" data-role="${role}"><h2 class="zk-ribbon-title zu-1line">${text(title)}</h2></div>`;
+export function LevelStage({ who, level, part, parts, goal, out = null, grant, night = false, cast = [], crowd = [] }) {
+  const facts = [
+    ...(out ? [{ sprite: out.sprite, label: strings.stages.goodbye(out.name, out.feminine), detail: strings.stages.goodbyeWhy }] : []),
+    { icon: "coin", label: strings.stages.grant(grant), detail: strings.stages.grantWhy },
+  ];
+  return `<div class="zu-dialog zu-intro" data-tone="calm" data-size="m" data-step="1">
+${storyScene({ who, cast, crowd, night })}
+${titleRibbon(strings.stages.part(part, parts), "secondary")}
+<section class="zu-intro-step s1">${talk(who, `Nivel ${level}`)}<ul class="zu-intro-goals">${goalRow({ label: goal, sprite: cast.length === 1 ? cast[0] : "" }, 0, false)}</ul>${factList(facts)}
+<footer data-single>${KitButton({ label: strings.stages.go, icon: "jugar", size: "l", id: "mStage" })}</footer></section>
+</div>`;
+}
+export function LevelIntro({ free = false, title, level, hard, night = false, detail, goals = [], tools = [], cast = [], haveGame = false, who = null, parts = 1 }) {
   if (free)
     return Dialog({
       kicker: "Modo libre",
@@ -263,52 +296,36 @@ export function LevelIntro({ free = false, title, level, hard, night = false, de
       body: '<p class="lead">Tu zoo, a tu ritmo. Arrancás con animales de granja y cada vez que sube tu fama llegan especies nuevas.</p>' + Banner({ text: "Se guarda solo. En Mis zoológicos podés crear otra partida.", icon: "check" }),
       actions: [{ id: "mGo", label: "Empezar", tone: "primary" }],
     });
-  const pips = (step) => `<span class="zu-pips" aria-hidden="true"><i${step === 1 ? ' class="on"' : ""}></i><i${step === 2 ? ' class="on"' : ""}></i></span>`;
-  const actors = cast
-    .slice(0, 3)
-    .map((name, i) => `<img class="zu-actor a${i}" src="sprites/${text(name)}.webp" alt="">`)
-    .join("");
-  const NEW_ROWS = 3;
-  const newMark = ({ icon, sprite }) => (sprite ? `<img src="sprites/${text(sprite)}.webp" alt="">` : svgI(icon, 22));
-  const newRow = (tool) =>
-    `<li class="zu-intro-new-item"><span class="zu-intro-new-mark">${newMark(tool)}</span><span class="zu-intro-new-text"><b>${text(tool.label)}</b>${tool.detail ? `<small>${text(tool.detail)}</small>` : ""}</span></li>`;
+  const NEW_ROWS = 2;
   const extra = tools.length - NEW_ROWS;
-  const unlocked = tools.length
-    ? '<div class="zu-intro-new"><small class="zu-intro-new-title">' +
-      text(strings.intro.newTitle(tools.length)) +
-      '</small><ul class="zu-intro-new-list">' +
-      tools.slice(0, NEW_ROWS).map(newRow).join("") +
-      "</ul>" +
-      (extra > 0 ? `<small class="zu-intro-new-more">${text(strings.intro.newMore(extra))}</small>` : "") +
-      "</div>"
-    : "";
+  const facts = [
+    { icon: "info", label: level > 5 ? strings.intro.hard : strings.intro.clue, detail },
+    ...tools.slice(0, NEW_ROWS).map(({ icon, sprite, label, detail: use }) => ({ icon, sprite, label: strings.intro.fresh(label), detail: use })),
+    ...(extra > 0 ? [{ icon: "mas", label: strings.intro.newMore(extra), id: "introMore" }] : []),
+  ];
   const rows = goals.map((goal, i) => goalRow(goal, i)).join("");
   return `<div class="zu-dialog zu-intro" data-tone="${hard ? "warn" : "calm"}" data-size="m" data-step="1">
-<div class="zu-intro-stage" data-sky="${night ? "noche" : "dia"}"><i class="cloud c1"></i><i class="cloud c2"></i><div class="zu-cast">${actors}</div><span class="zu-intro-badge">${hard ? svgI("corona", 20) : ""}Nivel ${text(level)}</span></div>
-<section class="zu-intro-step s1">${hard ? `<small class="zu-intro-kicker">Nivel ${text(hardLabel(hard).toLowerCase())}</small>` : ""}<h2>${text(title)}</h2><p>${text(detail)}</p>${unlocked}
-<footer>${pips(1)}${KitButton({ label: "Siguiente", icon: "flechaDer", size: "l", id: "mNext1" })}</footer>${haveGame ? HaveGameLink() : ""}</section>
-<section class="zu-intro-step s2"><div class="zk-ribbon" data-role="secondary"><h2 class="zk-ribbon-title zu-1line">Para ganar</h2></div><ul class="zu-intro-goals">${rows}</ul>
-<footer>${pips(2)}${KitIconButton({ kind: "back", id: "mBack1", size: "l", role: "surface" })}${KitButton({ label: "Jugar", icon: "jugar", size: "l", id: "mGo" })}</footer></section>
+${storyScene({ who, cast, night })}
+${titleRibbon(title, hard ? "danger" : "secondary")}
+<section class="zu-intro-step s1">${talk(who, hard ? hardLabel(hard) : `Nivel ${level}`, !!hard)}${factList(facts)}
+<footer>${introStep(1)}${KitButton({ label: "Siguiente", icon: "flechaDer", size: "l", id: "mNext1" })}</footer>${haveGame ? HaveGameLink() : ""}</section>
+<section class="zu-intro-step s2"><div class="zk-ribbon" data-role="secondary"><h2 class="zk-ribbon-title zu-1line">Para ganar</h2></div><ul class="zu-intro-goals">${rows}</ul>${parts > 1 ? `<p class="zu-intro-parts">${text(strings.stages.of(parts))}</p>` : ""}
+<footer>${introStep(2)}${KitIconButton({ kind: "back", id: "mBack1", size: "l", role: "surface" })}${KitButton({ label: "Jugar", icon: "jugar", size: "l", id: "mGo" })}</footer></section>
 </div>`;
 }
-export function LevelGoals({ goals, ...level }) {
+export function LevelGoals({ goals, stage = null, ...level }) {
   const count = goals.filter((g) => g.done).length;
-  const next = goals.findIndex((g) => !g.done);
+  const next = stage ? -1 : goals.findIndex((g) => !g.done);
   const line = (goal, i) => GoalLine(goal, i, { open: i === next, split: goal.parts ? (label) => partsSplit(label, goal.parts) : goalSplit, parts: goal.parts ? goalParts(goal.parts, false) : "" });
   return Dialog({
-    kicker: levelKicker(level) + " · " + strings.goals.summary(count, goals.length),
+    kicker: levelKicker(level) + " · " + (stage ? strings.stages.part(stage.part, stage.parts) : strings.goals.summary(count, goals.length)),
     title: level.title,
-    body: `<ul class="zu-goals">${goals.map(line).join("")}</ul>`,
+    body: `<ul class="zu-goals">${stage ? GoalLine(stage, -1, { open: true, split: goalSplit }) : ""}${goals.map(line).join("")}</ul>`,
     actions: [
       { id: "mRe", label: strings.goals.restart, icon: "reini", tone: "ghost" },
       { id: "mOk2", label: strings.goals.keep, tone: "primary" },
     ],
   });
-}
-function missingNote(missing) {
-  if (!missing) return "";
-  const icon = missing.kind === "budget" ? "precio" : "stare";
-  return `<p class="zu-win-miss" data-kind="${text(missing.kind)}">${svgI(icon, 24)}<span><b>${text(strings.win.missingTitle)}</b>${text(missing.text)}</span></p>`;
 }
 function winActions({ next, gated, missing }) {
   const nextAction = { id: "mNext", label: next ? strings.win.next : gated ? strings.win.map : strings.win.free };
@@ -322,7 +339,7 @@ function winTally(tally) {
     `<div data-kind="${kind}"><small>${text(label)}</small><b class="zu-num" id="${kind === "happy" ? "winHappy" : "winPeak"}">${svgI(icon, 26)}<span>${text(value)}</span></b><span>${text(note)}</span></div>`;
   return `<div class="zu-win-tally">${cell("happy", "pata", strings.win.happy, tally.happy, strings.win.happyNote)}${cell("people", "gente", strings.win.peak, tally.peak, strings.win.peakNote)}</div>`;
 }
-export function LevelWin({ title, level, goals, next = true, gated = null, missing = null, tally = null }) {
+export function LevelWin({ title, level, goals, next = true, gated = null, missing = null, tally = null, who = null }) {
   const count = goals.filter((g) => g.done).length;
   const fallback = goals.map((_, i) => "<span>" + starSvg(i < count, i === 1 ? 78 : 62) + "</span>").join("");
   return Dialog({
@@ -331,9 +348,9 @@ export function LevelWin({ title, level, goals, next = true, gated = null, missi
     title: count === goals.length ? strings.win.allThree : strings.win.title,
     body:
       `<div class="zu-win-stars bigstars" id="winStars" role="img" aria-label="${text(strings.win.stars(count, goals.length))}">${fallback}</div>` +
-      winTally(tally) +
-      goalList(goals, false, true) +
-      missingNote(missing) +
+      speech(who) +
+      (missing ? "" : winTally(tally)) +
+      goalList(goals, false, true, missing) +
       (gated ? `<p class="zu-gate-note">${text(strings.win.gate(gated.have, gated.need))}</p>` : ""),
     actions: winActions({ next, gated, missing }),
   });

@@ -304,3 +304,16 @@ Los textos de las metas no cambian: el jugador ve "Gastá hasta $X" y "Y visitan
 - **Los animales no caen del cielo.** Crecen apoyados en el piso (`growing` en `arrivals.js`). Los objetos y la decoración siguen cayendo.
 - **Ensayo antes de jugar.** `rehearse()` dibuja fuera de cámara lo que el nivel puede usar por primera vez, así la placa de video no lo prepara en medio de un toque.
 - **Paquetes.** Viven en `content/packs.js`: objetos, cerco, toldos, entrada y sombreros de cada uno. Sumar un paquete es agregar una entrada ahí, sus modelos en `pack-props.js` y su sombrero en `HATS` (`people.js`).
+
+## Niveles en partes e historia
+
+Desde el nivel 11, al juntar las estrellas de una parte la historia sigue y el nivel pide algo más.
+
+- Las partes viven en `look-test/content/stages.js`: qué animales llegan, cuáles se van, qué herramientas se suman y cuánta plata trae.
+- Una parte nunca pide sacar un animal que una estrella necesita, y lo gastado antes no cuenta para el tope de la parte nueva.
+- La historia vive en `look-test/content/story.js`: quién la cuenta, por qué te pide ayuda y qué es lo difícil. Lo difícil tiene que ser lo mismo que hace difícil al nivel.
+- Los retratos salen de los personajes del juego con `tools/cast.cjs`.
+
+## Gente contenta
+
+`look-test/mood-share.js` compara lo que la gente disfruta con sus quejas. Si no hay quejas, un zoo cuidado llega a la meta. Toda queja tiene que decir cómo se arregla.

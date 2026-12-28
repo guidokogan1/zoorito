@@ -198,7 +198,7 @@
 }
 
 [data-device="compact"] .zu-intro-step.s1 {
-  gap: var(--space-1);
+  gap: var(--space-4);
   padding-top: var(--space-3);
 }
 
@@ -382,63 +382,272 @@
   color: var(--toy-gold);
 }
 
-.zu-intro-new {
-  display: grid;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
+.zu-intro-stage[data-told] {
+  margin-bottom: calc(var(--space-5) * -1);
+}
+
+.zu-teller {
+  position: absolute;
+  bottom: 0;
+  left: var(--space-2);
+  height: 88%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  object-position: bottom;
+  filter: drop-shadow(0 0 var(--toy-6) var(--toy-ground-shadow));
+}
+
+.zu-intro-stage[data-told] .zu-cast {
+  right: var(--space-3);
+  bottom: var(--space-6);
+  left: 40%;
+  justify-content: center;
+  height: 58%;
+  transform: none;
+}
+
+.zu-intro-stage[data-told] .zu-cast:has(.zu-fan) {
+  bottom: 0;
+}
+
+.zu-intro-stage[data-told] .zu-actor {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0;
+  height: 88%;
+  margin: 0 calc(var(--space-2) * -1);
+}
+
+.zu-intro-stage[data-told] .zu-actor.a0 {
+  height: 100%;
+}
+
+.zu-intro-stage[data-told] .zu-cast[data-count="1"] .zu-actor {
+  height: 120%;
+}
+
+.zu-intro-stage[data-told] .zu-fan {
+  height: 100%;
+  margin: 0 calc(var(--space-3) * -1);
+}
+
+.zu-intro-stage[data-told] .c1 {
+  top: var(--space-7);
+  left: 44%;
+}
+
+.zu-intro-stage[data-told] .c2 {
+  top: var(--space-6);
+  right: 6%;
+}
+
+.zu-talk {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  border-radius: var(--icon-s);
+  background: var(--white);
+  box-shadow: 0 var(--space-1) 0 var(--toy-cream-3), 0 calc(var(--toy-2) * -1) var(--space-3) var(--toy-ground-shadow);
   text-align: left;
 }
 
-.zu-intro-new-title {
-  font: 400 var(--text-s) / 1 var(--disp);
+.zu-talk figcaption {
+  position: absolute;
+  top: 0;
+  left: var(--space-4);
+  display: flex;
+  align-items: baseline;
+  gap: var(--toy-6);
+  padding: var(--toy-7) var(--space-3) var(--toy-5);
+  border-radius: var(--radius-pill);
+  background: var(--toy-ink);
+  color: var(--white);
+  font: 700 var(--text-s) / 1.1 var(--ui);
+  transform: translateY(-50%);
+}
+
+.zu-talk figcaption b {
+  font: 400 var(--text-m) / 1 var(--disp);
+}
+
+.zu-talk .zu-intro-badge {
+  top: 0;
+  right: var(--space-4);
+  left: auto;
+  padding: var(--toy-6) var(--space-3) var(--toy-5);
+  font-size: var(--text-s);
+  transform: translateY(-50%);
+}
+
+.zu-intro-step .zu-talk p {
+  max-width: none;
+  margin: 0;
+  font: 700 var(--text-m) / 1.4 var(--ui);
+  color: var(--toy-ink);
+  text-wrap: pretty;
+}
+
+.zu-story-ribbon {
+  z-index: 2;
+}
+
+:root:not([data-device="compact"]) .modal .box:has(.zu-intro) .zu-intro-step {
+  border-radius: 0 0 var(--r-window) var(--r-window);
+}
+
+.zu-intro[data-step="2"] .zu-story-ribbon {
+  display: none;
+}
+
+.zu-intro-step footer[data-single] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.zu-intro-step footer #mStage {
+  width: 100%;
+}
+
+.zu-say {
+  display: grid;
+  grid-template-columns: calc(var(--btn-height-l) * 1.25) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0;
+  text-align: left;
+}
+
+.zu-say img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-pill);
+  background: var(--toy-cream-3);
+  object-fit: cover;
+}
+
+.zu-say figcaption {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--icon-s);
+  background: var(--white);
+  box-shadow: 0 var(--space-1) 0 var(--toy-cream-3);
+}
+
+.zu-say figcaption::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--space-4);
+  height: var(--space-4);
+  border-radius: 0 0 0 var(--space-1);
+  background: var(--white);
+  transform: translate(-45%, -50%) rotate(45deg);
+}
+
+.zu-say small {
+  font: 700 var(--text-s) / 1.2 var(--ui);
   color: var(--text-warn);
 }
 
-.zu-intro-new-list {
+.zu-intro-step .zu-say p,
+.zu-say p {
+  position: relative;
+  max-width: none;
+  margin: 0;
+  font: 700 var(--text-m) / 1.35 var(--ui);
+  color: var(--toy-ink);
+  text-align: left;
+  text-wrap: pretty;
+}
+
+.zu-facts {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
+  text-align: left;
 }
 
-.zu-intro-new-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.zu-intro-new-mark {
+.zu-facts li {
   display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--btn-height-s);
-  height: var(--btn-height-s);
-  border-radius: var(--radius-pill);
-  background: var(--white);
-  color: var(--toy-orange);
-  box-shadow: 0 var(--toy-3) 0 var(--toy-cream-3);
+  grid-template-columns: var(--toy-52) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding-inline: var(--toy-10) var(--toy-14);
 }
 
-.zu-intro-new-mark img {
-  width: 100%;
-  height: 100%;
+.zu-fact-mark {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: var(--btn-height-m);
+  height: var(--btn-height-m);
+  border-radius: var(--toy-14);
+  background: var(--toy-cream-3);
+  color: var(--toy-ink);
+}
+
+.zu-fact-mark[data-i="info"] {
+  background: var(--toy-red);
+  color: var(--white);
+}
+
+.zu-fact-mark[data-i="coin"] {
+  background: var(--toy-gold);
+}
+
+.zu-fact-mark img {
+  width: 88%;
+  height: 88%;
   object-fit: contain;
 }
 
-.zu-intro-new-text {
+.zu-fact-text {
   display: grid;
+  gap: var(--toy-2);
   min-width: 0;
 }
 
-.zu-intro-new-text b {
+.zu-fact-text b {
   font: 700 var(--text-m) / 1.2 var(--ui);
   color: var(--toy-ink);
 }
 
-.zu-intro-new-text small,
-.zu-intro-new-more {
-  font: 600 var(--text-s) / 1.3 var(--ui);
+.zu-fact-text small {
+  font: 600 var(--text-s) / 1.35 var(--ui);
+  color: var(--toy-ink-2);
+}
+
+.zu-intro-goals .gi[data-i="animal"] {
+  background: var(--toy-cream-3);
+  box-shadow: none;
+}
+
+.zu-intro-goals .gi img {
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+}
+
+.zu-intro-step.s1 {
+  gap: var(--space-4);
+}
+
+.s1 .zu-intro-goals {
+  margin: 0;
+}
+
+.s1 footer {
+  margin-top: 0;
+}
+
+.zu-intro-step p.zu-intro-parts {
+  margin-top: var(--space-1);
+  font: 700 var(--text-s) / 1.2 var(--ui);
   color: var(--toy-ink-2);
 }
 
@@ -590,35 +799,11 @@
 }
 
 
-.zu-win-miss {
-  display: flex;
-  gap: var(--space-3);
-  align-items: flex-start;
-  margin: var(--space-3) 0 0;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-m);
-  background: var(--toy-cream-2);
-  color: var(--toy-ink-2);
-  text-align: left;
-}
-
-.zu-win-miss>svg {
-  flex: none;
-  color: var(--toy-gold-ink);
-}
-
-.zu-win-miss[data-kind=budget]>svg {
+.goals .zu-win-miss {
+  display: block;
+  margin-top: var(--toy-2);
+  font: 700 var(--text-s) / 1.35 var(--ui);
   color: var(--text-warn);
-}
-
-.zu-win-miss>span {
-  display: grid;
-  gap: var(--space-1);
-}
-
-.zu-win-miss b {
-  color: var(--toy-ink);
-  font: var(--font-title-m);
 }
 
 .zu-fail-flow {
@@ -1225,11 +1410,6 @@
     grid-template-columns: 1fr 1fr;
     align-items: center;
   }
-  .zu-intro[data-step="1"] .zu-intro-stage {
-    align-self: stretch;
-    height: auto;
-    border-radius: var(--r-window) 0 0 0;
-  }
   .zu-intro .zu-intro-goals {
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
@@ -1379,7 +1559,38 @@ body.party :is(.dock, .zk-top, .zk-view, #tags, #fx, .deck, .catch, .santaB, #ne
 
 @media (max-height: 700px) {
   [data-device="compact"] .zu-intro[data-step="1"] .zu-intro-stage {
-    height: 20dvh;
+    height: 24dvh;
+  }
+}
+
+@media (max-height: 500px) {
+  [data-device="compact"] .modal .zu-intro[data-step="1"] .zu-intro-stage {
+    align-self: stretch;
+    height: auto;
+    margin: 0;
+    border-radius: var(--r-window) 0 0 0;
+  }
+
+  .zu-intro-stage[data-told] .zu-teller {
+    height: 54%;
+  }
+
+  .zu-intro-stage[data-told] .zu-cast {
+    left: 44%;
+    height: 34%;
+  }
+
+  [data-device="compact"] .zu-intro-step.s1 {
+    gap: var(--space-3);
+  }
+
+  .zu-intro[data-step="1"] .zu-story-ribbon {
+    left: 25%;
+    max-width: 46%;
+  }
+
+  [data-device="compact"] .zu-intro-step.s1 {
+    padding-top: var(--space-6);
   }
 }
 

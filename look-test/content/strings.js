@@ -329,7 +329,7 @@ export const strings = {
     allHappy: "Todos están felices. Probá con otra especie",
   },
   coach: {
-    goalLine: (won, goal, progress) => (won ? "Estrella extra: " : "Para ganar: ") + goal[0].toLowerCase() + goal.slice(1) + (progress ? " · " + progress : ""),
+    goalLine: (won, goal, progress, part = "") => (won ? "Estrella extra: " : part ? part + ": " : "Para ganar: ") + goal[0].toLowerCase() + goal.slice(1) + (progress ? " · " + progress : ""),
     onlyBudget: "Falta la estrella del presupuesto.",
     allStars: "¡Tres estrellas! Este nivel ya está completo.",
     nextLevel: (n) => "Ir al nivel " + n,
@@ -478,8 +478,23 @@ export const strings = {
     done: (count, name) => "Mudaste " + count + " " + name + ".",
   },
   intro: {
-    newTitle: (count) => (count > 1 ? "Novedades de este nivel" : "Novedad de este nivel"),
+    hard: "Lo difícil",
+    clue: "Para saber",
+    fresh: (label) => "Nuevo: " + label[0].toLowerCase() + label.slice(1),
     newMore: (count) => count > 12 ? "Y todo el catálogo, en Construir." : "Y " + count + (count > 1 ? " cosas nuevas más" : " cosa nueva más") + " en Construir.",
+  },
+  stages: {
+    part: (now, total) => "Parte " + now + " de " + total,
+    of: (total) => "La historia sigue: son " + total + " partes.",
+    done: (goal) => "¡Listo! " + goal[0].toUpperCase() + goal.slice(1) + ".",
+    goodbye: (name, feminine) => "Vendé " + (feminine ? "las " : "los ") + name,
+    goodbyeWhy: "Y usá su corral para los nuevos.",
+    grantWhy: "Para lo que necesites en esta parte.",
+    grant: (money) => "+$" + money + " de regalo",
+    crowd: (n) => n + " visitantes a la vez",
+    beauty: (n) => "Belleza " + n,
+    well: (share, min) => (share === 0.5 ? "La mitad" : Math.round(share * 100) + "%") + " de los animales con " + min + "/10 o más",
+    go: "Vamos",
   },
   joy: {
     need: (kind, floor) =>
@@ -548,6 +563,7 @@ export const strings = {
     moreKinds: (n, kinds) => (n === 1 ? "Falta 1 animal más" : "Faltan " + n + " animales más") + (kinds === 1 ? ", y que haya una especie nueva." : ", y que haya " + kinds + " especies nuevas."),
     newKinds: (n) => (n === 1 ? "Falta una especie que no tengas." : "Faltan " + n + " especies que no tengas."),
     moreWell: (min) => "Los que tenés ya están en " + min + "/10. Sumá otros y dales lo mismo.",
+    goodbye: (n, name) => "Vendé " + (n === 1 ? "" : n + " ") + name + ": tocá su corral, Animales, Vender.",
     almost: "Ya está todo: esperá a que se pongan contentos.",
     crowdDecor: (beauty) => "Un zoo más lindo trae más gente. La belleza va " + beauty + " de 100.",
     crowdComing: (inside, goal) => "Ya viene la gente que falta: hay " + inside + " de " + goal + " adentro.",
@@ -720,6 +736,7 @@ export const strings = {
     packDone: (name) => "¡Paquete " + name + " puesto! Los objetos están en Mi zoo, en Decoración.",
   },
   shop: {
+    penSize: (key, n, sp, tiles) => "Arrastrá para dibujar. Para " + n + " " + (n === 1 ? sp.name : sp.pl).toLowerCase() + ": " + tiles + " cuadraditos o más.",
     noRoom: (side) => "Acá no entra un corral: hace falta un lugar libre de " + side + " por " + side + ".",
     enough: (n, sp, more) => "Listo: ya tenés " + (n === 1 ? (sp.art === "una" ? "la " : "el ") + sp.name.toLowerCase() : (sp.art === "una" ? "las " : "los ") + n + " " + sp.pl.toLowerCase()) + " que pide el nivel." + (more ? " Ahora traé los demás." : ""),
     forPen: "Comprar para este corral",
