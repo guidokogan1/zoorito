@@ -195,7 +195,7 @@ export const strings = {
     erasing: "Borrando tu cuenta…",
     joined: "Listo, tu partida ya está en tu cuenta.",
     welcomeBack: "Listo, seguís donde estabas.",
-    joinedLate: "Entraste. Tu partida sube apenas se pueda.",
+    joinedLate: "Entraste, pero no hay buena conexión. Tu partida aparece sola apenas vuelva.",
     updated: "Traje lo último que jugaste en otro dispositivo.",
     row: "Tu cuenta",
     title: "Tu cuenta",

@@ -9,6 +9,7 @@ const LOCAL = ["localhost", "127.0.0.1"];
 export const accountsHere = () => !window.claude && (location.hostname === HOME || LOCAL.includes(location.hostname));
 
 const WINDOW_READY_MAX = 12000;
+const SESSION_SHELF = "firebaseLocalStorageDb";
 
 const within = (job, longest, code) => {
   let timer;
@@ -119,6 +120,12 @@ export function createAccount() {
     visit,
     warm: () => (goesAndReturns() ? load() : prepareWindow()).catch(() => null),
     restore: () => load().then(() => user),
+    async remembered() {
+      const shelves = (await indexedDB.databases?.()) || [];
+      if (!shelves.some(({ name }) => name === SESSION_SHELF)) return null;
+      await load();
+      return user;
+    },
     async signIn(opened = () => {}, proof = null) {
       if (proof) return enterWith(proof);
       if (goesAndReturns()) return visitGoogle("join");
