@@ -135,6 +135,21 @@
   text-align: center;
 }
 
+.zk-card-fact[data-tone="have"] {
+  color: var(--text-good);
+  font-weight: 800;
+}
+
+.zk-card-fact[data-tone="want"] {
+  color: var(--text-warn);
+  font-weight: 800;
+}
+
+.zk-card-fact[data-tone="lack"] {
+  color: var(--toy-ink-2);
+  font-weight: 800;
+}
+
 [data-device="compact"] .zk-cat {
   --card-w: 128px;
   --phone-max: 540px;
