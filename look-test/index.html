@@ -59,7 +59,7 @@ const {starSvg,faceSvg}=UI;
 document.getElementById('hudTop').outerHTML=TopBar();installTooltip();
 document.getElementById('photo').innerHTML=UI.PhotoBar();
 import {charge,penCost,growCost,PEN_TILE_PRICE,PEN_TILE_REFUND,FLOOR_TILE_PRICE,floorPrice,SECOND_GATE_PRICE} from './content/economy.js';
-import {gateIncome,shortOf} from './gate-income.js';
+import {fineFor,gateIncome,shortOf} from './gate-income.js';
 import {createCareView,careAngle} from './care-view.js';
 import {Button,IconButton,PlacementBar,Sparkline,Price} from './ui/components.js';
 import {care,careTools,careFixes,waterNeed,inEnc,careIssue,placeCare,drinkOf} from './content/care.js';
@@ -1927,7 +1927,7 @@ if(t>=HUNT_AT){const hunter=beasts.find(b=>b.id===pr.id),victim=beasts.find(b=>b
 S.hunt[e.id]=0;huntOne(e,pr,prey);return;}}
 for(const k of Object.keys(S.hunt))if(!seen.has(+k)&&!seen.has(k))delete S.hunt[k];};
 const huntOne=(e,pr,a)=>{const b=beasts.find(q=>q.id===a.id),hunter=beasts.find(q=>q.id===pr.id);let [c,r]=b?tileOf(b.root.position.x,b.root.position.z):[e.c0,e.r0];if(!inEnc(e,c,r)){c=e.c0;r=e.r0;}S.anims.splice(S.anims.indexOf(a),1);if(b)puff(b.root.position.x,1,b.root.position.z,1.4);if(hunter){hunter.plan={act:'Eating',dur:4};playB(hunter,'Eating');}S.objs.push({t:'flores',c,r});
-if(TIX())S.fame=Math.max(0,(S.fame||0)-.6);S.lost=(S.lost||0)+1;S.scan=90;S.flee=60;shown*=.5;shownAll*=.5;scareOff(.5);S.money-=HUNT_FINE;sMiss();refresh();
+if(TIX())S.fame=Math.max(0,(S.fame||0)-.6);S.lost=(S.lost||0)+1;S.scan=90;S.flee=60;shown*=.5;shownAll*=.5;scareOff(.5);S.money-=fineFor(HUNT_FINE,S.money);sMiss();refresh();
 const who=(SP[pr.sp].art==='una'?'La ':'El ')+SP[pr.sp].name.toLowerCase(),prey=(SP[a.sp].art==='una'?'una ':'un ')+SP[a.sp].name.toLowerCase();
 showModal(UI.EventCard({type:'malo',heading:'Mala noticia',icon:'gente',title:'Escándalo en el zoo',detail:who+' cazó '+prey+' y salió en los diarios. La mitad de la gente se fue, por 90 segundos entra la mitad de la plata y el inspector cobró una multa de '+HUNT_FINE+'. Los predadores van en un corral propio.',action:'Entendido'}));
 $('cGo').onclick=()=>{sClick();hideModal();};};
@@ -1989,7 +1989,7 @@ const landFor=wanted=>!!L.land&&lotList().some(l=>l.state==='buy')&&!roomForPen(
 const landStep=()=>{if(!L.landGuide||S.won||S.got[0])return null;const wants=Object.entries(L.goals[0].wants||{});if(!wants.length||wants.some(([sp])=>S.anims.some(a=>a.sp===sp)))return null;const tiles=penTilesFor(wants);if(S.encs.some(e=>e.w*e.h>=tiles))return null;
  const T=STR.land.guide,goal=T.goal(STR.area.tiles(tiles),wants.map(([sp,n])=>n+' '+SP[sp].pl.toLowerCase()).join(' y '));if(roomForPen(tiles))return {goal,text:T.draw,label:tool==='recinto'?'':STR.help.tools.recinto,busy:tool==='recinto',move:{kind:'tool',tool:'recinto'}};
  if(openGroup==='land')return {goal,text:lotSel?T.buy:S.bought?T.pickNext:T.pick,label:''};return {goal,text:S.bought?T.more:T.open,label:STR.help.land,move:{kind:'land'}};};
-const helpWorld=()=>({landFor,spent:S.spent,cap:budgetOf()?capOf(budgetOf()):Infinity,broken:firstBroken(),money:fmt,groups:groupsCache,pens:S.encs.length,total:S.anims.length,kinds:nSpecies(),count:sp=>S.anims.filter(a=>a.sp===sp).length,canUse,hasTab:t=>t==='deco'?canDecorate():tabsAllowed().some(([id])=>id===t),fits:sp=>S.encs.some(e=>S.anims.filter(a=>a.enc===e.id).every(({sp:q})=>q===sp||getsAlong(sp,q)&&!SP[q].star&&!SP[sp].star&&!SOLO.has(q)&&!SOLO.has(sp))),lit:litCache,night:isNight(),beauty:belCache,price:priceOf(),fair:TIX()?fairPrice():Infinity,get complaints(){return peepCalc().filter(o=>o.neg).sort((a,b)=>b.w-a.w);},served:svcHave});
+const helpWorld=()=>({crowd:crowdAll,raining:evOn('lluvia'),landFor,spent:S.spent,cap:budgetOf()?capOf(budgetOf()):Infinity,broken:firstBroken(),money:fmt,groups:groupsCache,pens:S.encs.length,total:S.anims.length,kinds:nSpecies(),count:sp=>S.anims.filter(a=>a.sp===sp).length,canUse,hasTab:t=>t==='deco'?canDecorate():tabsAllowed().some(([id])=>id===t),fits:sp=>S.encs.some(e=>S.anims.filter(a=>a.enc===e.id).every(({sp:q})=>q===sp||getsAlong(sp,q)&&!SP[q].star&&!SP[sp].star&&!SOLO.has(q)&&!SOLO.has(sp))),lit:litCache,night:isNight(),beauty:belCache,price:priceOf(),fair:TIX()?fairPrice():Infinity,get complaints(){return peepCalc().filter(o=>o.neg).sort((a,b)=>b.w-a.w);},served:svcHave});
 const movePrice=move=>{const k=move?.kind==='care'?'o:'+move.item:move?.kind==='tool'?move.tool:null;return !k?0:k.startsWith('p:')?FLOOR_TILE_PRICE:TOOLS[k]?.cost||0;};
 const goalHelp=G=>{const help=G&&helpFor(G,helpWorld());if(!help)return null;const lack=shortOf(movePrice(help.move),S.money);return {...help,text:help.text+(lack?' '+STR.help.lacking(fmt(lack)):''),label:moveLabel(help.move,k=>TOOLS[k].n)};};
 const runMove=move=>{hideModal();if(move.kind==='land'){openLand();return;}if(move.kind==='care'){quickCare(move.pen,move.item);return;}if(move.kind==='tool'){useAdvice(move.pen||null,move.tool);return;}if(move.kind==='grow'){useAdvice(move.pen,'grow');return;}if(move.kind==='staff'){showStaff();return;}if(move.kind==='pen'){openSheet(move.pen);return;}if(move.kind==='visitors'){showPeople();return;}if(move.kind==='camera'){enterPhoto();enterPortrait();return;}if(move.kind==='go'){goAct(move.act);return;}openCat(move.tab);};

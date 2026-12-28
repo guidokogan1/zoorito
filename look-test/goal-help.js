@@ -42,6 +42,7 @@ function moreAnimals(world, text) {
   return { text, move: world.hasTab("animales") ? { kind: "tab", tab: "animales" } : null };
 }
 const decorate = (world, text) => ({ text, move: world.hasTab("deco") ? { kind: "tab", tab: "deco" } : null });
+export const beautyFor = (people, { crowd, beauty }) => Math.min(100, Math.max(beauty + 1, Math.ceil(((0.6 + beauty * 0.008) * people / Math.max(1, crowd) - 0.6) / 0.008)));
 const lamps = (world) => ({ text: say.lamps(Math.round(world.lit * 100)), move: world.canUse("d:farol") ? toolMove("d:farol") : null });
 
 const helpers = {
@@ -82,7 +83,9 @@ const helpers = {
     if (world.night && world.lit < 0.9) return lamps(world);
     if (world.price > world.fair) return { text: say.dear(world.price), move: { kind: "visitors" } };
     if (world.beauty < 60 && world.hasTab("deco")) return decorate(world, say.crowdDecor(world.beauty));
-    return moreAnimals(world, say.crowdAnimals);
+    if (world.raining) return { text: say.crowdRain, move: null };
+    if (world.hasTab("animales")) return moreAnimals(world, say.crowdAnimals);
+    return decorate(world, say.crowdBeauty(world.beauty, beautyFor(goal.n, world)));
   },
   beauty: (goal, world) => decorate(world, say.beauty(Math.max(1, goal.n - world.beauty))),
   light: (goal, world) => lamps(world),
@@ -108,7 +111,7 @@ const helpers = {
     if (sad) return repair(sad, world);
     const loud = world.complaints.find(({ tip }) => tip);
     if (loud) return { text: say.complaint(loud.t, loud.tip), move: loud.act && (!loud.act.startsWith("tab:") || world.hasTab(loud.act.slice(4))) ? { kind: "go", act: loud.act } : { kind: "visitors" } };
-    return world.beauty < 85 && world.hasTab("deco") ? decorate(world, say.pleaseDecor) : moreAnimals(world, say.pleaseAnimals);
+    return world.hasTab("deco") && (world.beauty < 85 || !world.hasTab("animales")) ? decorate(world, say.pleaseDecor) : moreAnimals(world, say.pleaseAnimals);
   },
 };
 

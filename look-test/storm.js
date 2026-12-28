@@ -90,6 +90,7 @@ export function createStorm({ calm = () => false, random = Math.random, onStrike
   let sinceRain = Infinity;
   let sinceStrike = Infinity;
   let strikes = [];
+  let planted = null;
 
   const place = (mesh, camera, from, away, side, size) => {
     camera.getWorldDirection(ahead).setY(0).normalize();
@@ -128,7 +129,7 @@ export function createStorm({ calm = () => false, random = Math.random, onStrike
     },
     strike,
     frame(dt, view) {
-      const { key, raining, puddles, rainbow, camera, at, zoom, aspect } = view;
+      const { key, raining, puddles, rainbow, camera, at, zoom, half } = view;
       if (world !== key) {
         world = key;
         wet = 0;
@@ -158,9 +159,12 @@ export function createStorm({ calm = () => false, random = Math.random, onStrike
       arc.visible = glow > 0;
       arc.material.uniforms.strength.value = glow;
       if (arc.visible) {
-        if (camera.isPerspectiveCamera) place(arc, camera, camera.position, 90, 0, 52);
-        else place(arc, camera, at, zoom * 0.2, 0, zoom * 0.92);
-      }
+        if (planted !== camera) {
+          planted = camera;
+          if (camera.isPerspectiveCamera) place(arc, camera, camera.position, 90, 0, 52);
+          else place(arc, camera, at, zoom * 0.2, 0, Math.max(zoom * 0.92, Math.max(...half) * 0.6));
+        }
+      } else planted = null;
       const flash = flashAt(sinceStrike);
       bolt.visible = flash > 0;
       bolt.material.uniforms.strength.value = flash;

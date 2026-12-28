@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { GATE_BASE, gateIncome, shortOf } from "../look-test/gate-income.js";
+import { GATE_BASE, fineFor, gateIncome, shortOf } from "../look-test/gate-income.js";
 
 test("sin ningún animal feliz la entrada igual deja plata", () => {
   assert.equal(gateIncome(0, 0), GATE_BASE);
@@ -17,4 +17,10 @@ test("un zoo que anda bien gana lo mismo que antes", () => {
 test("dice cuánto falta para pagar algo", () => {
   assert.equal(shortOf(30, 5.4), 25);
   assert.equal(shortOf(30, 80), 0);
+});
+
+test("una multa nunca deja la plata en rojo", () => {
+  assert.equal(fineFor(250, 1000), 250);
+  assert.equal(fineFor(250, 40), 40);
+  assert.equal(fineFor(250, -10), 0);
 });

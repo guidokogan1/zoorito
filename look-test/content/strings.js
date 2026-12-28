@@ -524,6 +524,8 @@ export const strings = {
     moreWell: (min) => "Los que tenés ya están en " + min + "/10. Sumá otros y dales lo mismo.",
     almost: "Ya está todo: esperá a que se pongan contentos.",
     crowdDecor: (beauty) => "Un zoo más lindo trae más gente. La belleza va " + beauty + " de 100.",
+    crowdRain: "Llueve y viene la mitad de la gente. Cuando pare vuelven todos.",
+    crowdBeauty: (now, need) => "Subí la belleza de " + now + " a " + need + ". Algo que todavía no pusiste suma más que repetir.",
     crowdAnimals: "Más animales felices traen más gente.",
     dear: (price) => "La entrada a $" + price + " espanta gente. Bajala un poco.",
     beauty: (n) => (n === 1 ? "Falta 1 punto" : "Faltan " + n + " puntos") + ". Poner cosas distintas suma más que repetir.",

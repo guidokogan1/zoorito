@@ -72,7 +72,7 @@ Verde húmedo y lluvias seguidas. El agua sobra, pero los animales que nadan son
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
 | 21 | Hipopótamos | corto | Animales que viven en el agua: el 40 % del corral tiene que ser laguna. | 2 hipopótamos felices · gastá hasta 2.400 · belleza 55 |
-| 22 | Temporada de lluvias | medio | Con lluvia viene la mitad de la gente: hay que hacer un zoo que valga la pena igual. | 42 visitantes a la vez · belleza 60 · comida, bebidas y baños para la gente |
+| 22 | Temporada de lluvias | medio | Con lluvia viene la mitad de la gente: hay que hacer un zoo que valga la pena igual. | 38 visitantes a la vez · belleza 60 · comida, bebidas y baños para la gente |
 | 23 | El oso | medio | Un animal caro y grande: 750 m² con agua para nadar. | un oso feliz · gastá hasta 2.000 · oso pardo cómodo: pasto, roca y 32 cuadraditos |
 | 24 | El tigre | medio | El tigre nada y se escapa: corral con agua y atrapar a tiempo. | un tigre feliz · gastá hasta 1.550 · foto de cerca: un tigre feliz |
 | 25 | **Jefe: El gran río** | largo | Cuatro especies de agua, lluvias seguidas y fugas, con la plata justa. | 2 hipopótamos, un oso, un tigre y 2 elefantes felices · 5 animales con 7/10 o más · 34 visitantes a la vez |

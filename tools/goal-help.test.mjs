@@ -84,3 +84,30 @@ test("si el animal pedido no entra, manda a comprar terreno sólo cuando hace fa
   const roomy = helpFor(goal, worldOf(level, {}, { pens: 4, fits: () => false, landFor: () => false }));
   assert.equal(roomy.move.tool, "recinto");
 });
+
+test("con todos felices y el zoo lindo, el consejo nunca pide algo que el nivel no deja hacer", () => {
+  for (const level of levels) {
+    const start = { encs: [], terr: {}, anims: [], objs: [], paths: {}, deco: [], nid: 0 };
+    level.start(start);
+    const herd = {};
+    for (const { sp } of start.anims) herd[sp] = { n: (herd[sp]?.n || 0) + 1, score: 7, next: [] };
+    if (!start.anims.length) continue;
+    for (const beauty of [30, 62, 76, 90])
+      for (const goal of level.goals.filter((g) => ["crowd", "happy", "species", "people"].includes(g.asks))) {
+        const world = worldOf(level, herd, { beauty, crowd: 20, lit: 1, raining: false });
+        const help = helpFor(goal, world);
+        const canBring = level.tools.some((t) => t.startsWith("a:"));
+        if (!canBring) assert.doesNotMatch(help.text, /[Tt]raé|[Mm]ás animales/, level.key + " belleza " + beauty + ": " + help.text);
+      }
+  }
+});
+
+test("si falta poca gente y no se compran animales, dice hasta cuánto subir la belleza", () => {
+  const level = levels.find((l) => l.key === "temporadadelluvias");
+  const goal = level.goals.find((g) => g.asks === "crowd");
+  const herd = { hipopotamo: { n: 2, score: 7 }, ciervo: { n: 2, score: 7 }, burro: { n: 2, score: 7 } };
+  const help = helpFor(goal, worldOf(level, herd, { beauty: 64, crowd: 37, price: 0, fair: 0, raining: false }));
+  assert.match(help.text, /belleza de 64 a 6[5-9]/);
+  assert.deepEqual(help.move, { kind: "tab", tab: "deco" });
+  assert.match(helpFor(goal, worldOf(level, herd, { beauty: 64, crowd: 18, price: 0, fair: 0, raining: true })).text, /Llueve/);
+});

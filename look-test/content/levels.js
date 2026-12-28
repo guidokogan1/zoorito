@@ -35,6 +35,7 @@ function crowdGoal(n, game) {
   const need = (S) => Math.ceil(n * easeShare(S));
   return {
     asks: "crowd",
+    n,
     t: n + " visitantes a la vez",
     ok: (S) => game.crowd >= need(S),
     prog: (S) => (game.crowd >= need(S) ? n : Math.min(n - 1, game.crowd)) + "/" + n,
@@ -1049,7 +1050,7 @@ export function createLevels(ALL, game) {
         avenue(S, 16, 11, 1);
       },
       goals: [
-        crowdGoal(42, game),
+        crowdGoal(38, game),
         beautyGoal(60, game),
         {
           asks: "service",
