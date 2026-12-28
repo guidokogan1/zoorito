@@ -3,6 +3,7 @@ const EDGE = 8;
 let tip = null;
 let owner = null;
 let resolveTip = null;
+let filled = "";
 
 function hide() {
   if (!tip) return;
@@ -23,6 +24,9 @@ function contentFor(target) {
 
 function fill(target) {
   const { title, detail, key } = contentFor(target);
+  const words = JSON.stringify([title, detail, key]);
+  if (words === filled) return;
+  filled = words;
   const parts = [];
   if (title) parts.push(Object.assign(document.createElement(detail || key ? "b" : "span"), { textContent: title }));
   if (detail) parts.push(Object.assign(document.createElement("span"), { className: "zk-tip-detail", textContent: detail }));
