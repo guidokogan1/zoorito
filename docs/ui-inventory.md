@@ -17,7 +17,7 @@ node tools/ui-baseline.cjs http://127.0.0.1:5420/ <carpeta>
 | Grupo | Estados capturados |
 |---|---|
 | Mapa | `map` y las pestañas del mapa: `hub-zoo` (Mis zoológicos), `hub-guide` (Guía de especies), `hub-shop` (Tienda) |
-| Antes de jugar | `intro-1` y `intro-2` (nivel 1); `intro-boss-1` y `intro-boss-2` (nivel 10, jefe) |
+| Antes de jugar | `intro-1` y `intro-2` (nivel 1); `intro-boss-1` y `intro-boss-2` (nivel 10, gran final) |
 | Partida | `play` (nivel 1), `play-boss` (nivel 10), `pen-sheet` (hoja del corral) |
 | Catálogo | `cat-corral`, `cat-piso`, `cat-cuidado`, `cat-animales`, `cat-caminos`, `cat-servicios`, `cat-deco` |
 | Ventanas | `dlg-goals`, `dlg-menu` (Resumen), `dlg-money`, `dlg-beauty`, `dlg-visitors`, `dlg-animals`, `dlg-staff`, `dlg-inbox` (Avisos), `dlg-settings`, `dlg-zoos`, `dlg-confirm`, `dlg-fail`, `dlg-win` |

@@ -250,7 +250,7 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Window** (R17): cinta de color con el título (azul, verde, dorado, rojo o pizarra), X roja en la esquina, cuerpo crema y hasta dos botones grandes. `openWindow(html)` la abre con fondo, Escape, toque afuera y foco en el primer botón. En 560 px o menos es una hoja desde abajo, con agarrador y la cinta en tamaño 20.
 - **ItemCard**: arte sobre fondo de color, nombre en una línea y precio con moneda. Estados: normal, elegida (anillo azul), bloqueada (crema apagado, candado y "Nivel N"), sin plata (precio rojo), nueva (cinta "Nuevo").
 - **GoalRow**: ícono en baldosa, cuenta en Lilita y texto corto; cumplida suma el tilde verde. La cuenta no pasa del objetivo.
-- **LevelNode** (R24, R26): hecho (azul con estrellas), actual (verde, más grande, con pin y nombre), bloqueado (sólo número), jefe (rojo con corona) y portón (dorado con candado y las estrellas que pide). El pin lleva la cara del avatar del jugador (R25).
+- **LevelNode** (R24, R26): hecho (azul con estrellas), actual (verde, más grande, con pin y nombre), bloqueado (sólo número), gran final (rojo con corona) y portón (dorado con candado y las estrellas que pide). El pin lleva la cara del avatar del jugador (R25).
 - **Toast**: crema con contorno, hasta dos líneas, de a uno y anunciado; `createToaster().show(texto)`.
 - **Coach**: paso, frase y "Saltar guía", con flecha arriba o abajo que se mueve con `--coach-arrow`.
 - **ds-check:** en `@media` sólo se acepta el breakpoint del sistema, 560 px.
@@ -502,7 +502,7 @@ Guido: *"¿Qué es 150 metros cuadrados? ¿No debería decir bloques tipo cuadra
 - **Metas es una lista, no tarjetas.** Una línea por meta con su estrella y su avance. Sólo la próxima está abierta, con la frase y un botón; las demás se abren al tocarlas. Guido, 25/12, sobre la versión con tarjetas: *"quedó muy feo [...] más claro y menos gigante todo"*.
 - **El presupuesto se ve siempre:** debajo de la plata dice cuánto queda, y en rojo cuánto te pasaste.
 - **Recorrer a pie** (`walk.js`): cámara a la altura de los ojos por los caminos, con flechas para ir de corral en corral. Las fotos sacadas así cuentan para la meta de foto.
-- **Fuegos artificiales al ganar un jefe** (`fireworks.js`): menos de 5 segundos, se saltean con un toque y no aparecen con movimiento reducido.
+- **Fuegos artificiales al ganar un gran final** (`fireworks.js`): menos de 5 segundos, se saltean con un toque y no aparecen con movimiento reducido.
 
 ## Detalles que no se negocian (28/12)
 

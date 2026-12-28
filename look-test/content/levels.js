@@ -541,7 +541,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "Primer jefe: todo lo que aprendiste junto. Desde ahora pasan cosas: lluvia, chicos de escuela, alguno que se escapa.",
+          t: "Tu primer gran final: todo lo que aprendiste junto. Desde ahora pasan cosas: lluvia, chicos de escuela, alguno que se escapa.",
           done: (S) => S.encs.length > 1,
         },
         { t: "Sumá animales hasta tener nueve de tres especies. Los de granja pueden compartir.", done: () => game.happyAll() >= 9 },
@@ -770,7 +770,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "Jefe del desierto. Los camellos ya usan un bebedero: te queda <b>uno</b> y <b>dos charcos</b> para todos los demás.",
+          t: "Gran final del desierto. Los camellos ya usan un bebedero: te queda <b>uno</b> y <b>dos charcos</b> para todos los demás.",
           done: (S) => S.encs.length > 1,
         },
         { t: "Llegá a doce animales felices. El hambre y las fugas no avisan.", done: () => game.happyAll() >= 12 },
@@ -988,7 +988,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "Jefe de la sabana: cebras y leones ya están. Sumá dos especies más hasta tener doce animales felices.",
+          t: "Gran final de la sabana: cebras y leones ya están. Sumá dos especies más hasta tener doce animales felices.",
           done: () => game.spHappy() >= 4,
         },
         { t: "Si un león se escapa, atrapalo rápido: las cebras se asustan.", done: () => game.happyAll() >= 12 },
@@ -1178,7 +1178,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "Jefe del río: un oso, un tigre y dos elefantes, cada uno en su corral. Sumá los cuadraditos antes de dibujar: no sobra lugar ni plata.",
+          t: "Gran final del río: un oso, un tigre y dos elefantes, cada uno en su corral. Sumá los cuadraditos antes de dibujar: no sobra lugar ni plata.",
           done: (S) => S.encs.length > 1,
         },
         { t: "Cuando estén todos, mejorá los corrales y sumá belleza para que venga más gente.", done: () => false },
@@ -1354,7 +1354,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "Jefe final: el panda es tímido, caro y quiere árboles cerca. Planeá antes de gastar, y armá un zoo grande alrededor.",
+          t: "Gran final: el panda es tímido, caro y quiere árboles cerca. Planeá antes de gastar, y armá un zoo grande alrededor.",
           done: (S) => S.encs.length > 0,
         },
         { t: "Llegá a veinte animales felices: todos los eventos pueden tocar.", done: () => false },
@@ -1485,7 +1485,7 @@ export function createLevels(ALL, game) {
       eventGap: 45,
       tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "p:roca", "o:agua", "o:comida", "o:juguete", "a:carpincho", "a:ciervopantano", "a:tapir", "a:hipopotamo", "d:arbol", "d:arbusto", "d:pino", "d:flores", "d:banco", "d:farol", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
-      news: "Jefe del pantano: un estero entero, con todos sus animales felices al mismo tiempo. Los corrales grandes cuestan más por segundo.",
+      news: "Gran final del pantano: un estero entero, con todos sus animales felices al mismo tiempo. Los corrales grandes cuestan más por segundo.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -1495,7 +1495,7 @@ export function createLevels(ALL, game) {
         crowdGoal(62, game),
       ],
       steps: [
-        { t: "Jefe del pantano: cuatro especies que viven en el agua. Planeá dónde va cada laguna antes de gastar.", done: (S) => S.encs.length > 0 },
+        { t: "Gran final del pantano: cuatro especies que viven en el agua. Planeá dónde va cada laguna antes de gastar.", done: (S) => S.encs.length > 0 },
         { t: "Tocá cada corral y mirá qué le falta para estar mejor.", done: () => false },
       ],
     },
@@ -1624,7 +1624,7 @@ export function createLevels(ALL, game) {
       eventGap: 40,
       tools: ["recinto", "camino", "p:agua", "p:roca", "p:pasto", "p:tierra", "o:agua", "o:comida", "o:sombra", "a:reno", "a:osopolar", "a:lobo", "a:bisonte", "d:pino", "d:arbol", "d:piedra", "d:banco", "d:farol", "d:fuente", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
-      news: "Jefe del polo: un zoo del frío entero, con cazadores y presas. Los corrales grandes cuestan más por segundo.",
+      news: "Gran final del polo: un zoo del frío entero, con cazadores y presas. Los corrales grandes cuestan más por segundo.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -1634,7 +1634,7 @@ export function createLevels(ALL, game) {
         crowdGoal(66, game),
       ],
       steps: [
-        { t: "Jefe del polo: los lobos lejos de renos y bisontes, el oso con su laguna. Planeá antes de gastar.", done: (S) => S.encs.length > 0 },
+        { t: "Gran final del polo: los lobos lejos de renos y bisontes, el oso con su laguna. Planeá antes de gastar.", done: (S) => S.encs.length > 0 },
         { t: "Llegá a quince animales felices.", done: () => false },
       ],
     },
@@ -1757,7 +1757,7 @@ export function createLevels(ALL, game) {
       eventGap: 40,
       tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "p:roca", "p:arena", "o:agua", "o:comida", "o:sombra", "o:juguete", "a:jaguar", "a:tigre", "a:gorila", "a:tapir", "a:mono", "d:arbol", "d:arbusto", "d:flores", "d:fuente", "d:banco", "d:farol", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
-      news: "Jefe de la selva: calor, escapes y cinco especies que no conviven entre sí. Los corrales grandes cuestan más por segundo.",
+      news: "Gran final de la selva: calor, escapes y cinco especies que no conviven entre sí. Los corrales grandes cuestan más por segundo.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -1767,7 +1767,7 @@ export function createLevels(ALL, game) {
         crowdGoal(62, game),
       ],
       steps: [
-        { t: "Jefe de la selva: cada especie en su corral, con sombra y agua. Planeá antes de gastar.", done: (S) => S.encs.length > 0 },
+        { t: "Gran final de la selva: cada especie en su corral, con sombra y agua. Planeá antes de gastar.", done: (S) => S.encs.length > 0 },
         { t: "Tocá cada corral y mirá qué le falta para estar mejor.", done: () => false },
       ],
     },
@@ -1902,7 +1902,7 @@ export function createLevels(ALL, game) {
       tools: ALL.filter((k) => k !== "a:real" && mainland(k)),
       edit: true,
       cast: ["elefante", "panda", "jaguar"],
-      news: "Jefe final: el zoo más grande de todos. Todo lo que aprendiste, al mismo tiempo. Los corrales grandes cuestan más por segundo.",
+      news: "Gran final: el zoo más grande de todos. Todo lo que aprendiste, al mismo tiempo. Los corrales grandes cuestan más por segundo.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -1912,7 +1912,7 @@ export function createLevels(ALL, game) {
         crowdGoal(190, game),
       ],
       steps: [
-        { t: "Jefe final: diez especies felices, treinta animales y mucha gente. Planeá el terreno antes de gastar.", done: (S) => S.encs.length > 0 },
+        { t: "Gran final: diez especies felices, treinta animales y mucha gente. Planeá el terreno antes de gastar.", done: (S) => S.encs.length > 0 },
         { t: "Todos los eventos pueden tocar.", done: () => false },
       ],
     },
@@ -2037,7 +2037,7 @@ export function createLevels(ALL, game) {
       eventGap: 40,
       tools: ["recinto", "camino", "p:pasto", "p:agua", "p:arena", "p:roca", "p:tierra", "o:agua", "o:comida", "o:sombra", "a:tortuga", "a:flamenco", "a:avestruz", "a:pinguino", "a:cocodrilo", "a:komodo", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "d:farol", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
-      news: "Jefe de las islas: seis especies, calor y escapes. Cada una en su corral. Los corrales grandes cuestan más por segundo.",
+      news: "Gran final de las islas: seis especies, calor y escapes. Cada una en su corral. Los corrales grandes cuestan más por segundo.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -2047,7 +2047,7 @@ export function createLevels(ALL, game) {
         crowdGoal(88, game),
       ],
       steps: [
-        { t: "Jefe de las islas: seis corrales, agua para los que nadan y sombra para todos. Planeá antes de gastar.", done: (S) => S.encs.length > 0 },
+        { t: "Gran final de las islas: seis corrales, agua para los que nadan y sombra para todos. Planeá antes de gastar.", done: (S) => S.encs.length > 0 },
         { t: "Tocá cada corral y mirá qué le falta para estar mejor.", done: () => false },
       ],
     },
@@ -2177,7 +2177,7 @@ export function createLevels(ALL, game) {
       tools: ["recinto", "camino", "c:piedra", "c:ladrillo", "p:pasto", "p:agua", "p:tierra", "p:roca", "o:agua", "o:comida", "o:juguete", "a:mapache", "a:pandarojo", "a:koala", "a:lemur", "a:zorro", "a:lobo", "d:farol", "d:faroColor", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
       cast: ["pandarojo", "koala", "lobo"],
-      news: "Jefe de la noche: seis especies que se despiertan con la luna, cada una en su corral, y todo el zoo con luz. Los corrales grandes cuestan más por segundo.",
+      news: "Gran final de la noche: seis especies que se despiertan con la luna, cada una en su corral, y todo el zoo con luz. Los corrales grandes cuestan más por segundo.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -2187,7 +2187,7 @@ export function createLevels(ALL, game) {
         crowdGoal(140, game),
       ],
       steps: [
-        { t: "Jefe de la noche: seis corrales y faroles en cada camino nuevo. Planeá antes de gastar.", done: (S) => S.encs.length > 0 },
+        { t: "Gran final de la noche: seis corrales y faroles en cada camino nuevo. Planeá antes de gastar.", done: (S) => S.encs.length > 0 },
         { t: "Tocá cada corral y mirá qué le falta para estar mejor.", done: () => false },
       ],
     },

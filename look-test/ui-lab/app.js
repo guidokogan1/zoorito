@@ -78,7 +78,7 @@ const intro1 = () => `
       <span class="badge">${icon("crown")}<span>Nivel ${LV.n}</span></span>
     </div>
     <div class="body">
-      <p class="world">${LV.world} · Jefe</p>
+      <p class="world">${LV.world} · Gran final</p>
       <h1>${LV.name}</h1>
       <p class="story">${LV.story}</p>
       <div class="foot">${pips(0)}<button class="cta">Siguiente ${icon("arrow-right")}</button></div>
