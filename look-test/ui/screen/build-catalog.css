@@ -124,6 +124,11 @@
   flex-wrap: wrap;
 }
 
+.zk-card-pips {
+  display: inline-flex;
+  color: var(--rose);
+}
+
 .zk-card-fact[data-tone="bad"] {
   color: var(--text-bad);
 }

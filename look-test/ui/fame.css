@@ -150,6 +150,7 @@
 
 .fm-ways li {
   display: grid;
+  align-content: start;
   gap: var(--fm-hair);
   padding: var(--space-3);
   border-radius: var(--r-chip);

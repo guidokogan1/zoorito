@@ -31,7 +31,7 @@ function Progress({ cats, cat, renown }) {
 
 function Ways(tiles) {
   return `<ul class="fm-ways">${tiles
-    .map((t) => `<li data-tone="${t.tone || "calm"}"><b>${escapeHtml(t.value)}</b><span>${escapeHtml(t.label)}</span><small>${escapeHtml(t.hint)}</small></li>`)
+    .map((t) => `<li data-tone="${t.tone || "calm"}"><b>${escapeHtml(t.value)}</b><span>${escapeHtml(t.label)}</span>${t.hint ? `<small>${escapeHtml(t.hint)}</small>` : ""}</li>`)
     .join("")}</ul>`;
 }
 
