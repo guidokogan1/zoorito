@@ -161,11 +161,11 @@ export function requestFor(S, SP, rand) {
 }
 
 export const TRAITS = {
-  rapido: { n: "Veloz", speed: 1.35, pay: 1.1, d: "Trabaja más rápido" },
-  carinoso: { n: "Paciente", speed: 1, pay: 1, happy: 1, d: "Los animales están más tranquilos con su trato" },
-  experto: { n: "Con experiencia", speed: 1.6, pay: 1.9, d: "Rinde mucho más, cobra casi el doble" },
-  novato: { n: "Aprendiz", speed: 0.75, pay: 0.6, learns: true, d: "Barata, lenta al principio; aprende con los días" },
-  normal: { n: "Responsable", speed: 1, pay: 1, d: "Cumple con lo suyo" },
+  rapido: { n: "Veloz", speed: 1.35, pay: 1.1, d: "trabaja más rápido" },
+  carinoso: { n: "Paciente", speed: 1, pay: 1, happy: 1, d: "más calma" },
+  experto: { n: "Experto", speed: 1.6, pay: 1.9, d: "rinde mucho más" },
+  novato: { n: "Aprendiz", speed: 0.75, pay: 0.6, learns: true, d: "aprende rápido" },
+  normal: { n: "Responsable", speed: 1, pay: 1, d: "ritmo normal" },
 };
 
 const NAMES = ["Ana", "Beto", "Carla", "Dani", "Ema", "Fede", "Gabi", "Hugo", "Inés", "Juan", "Lola", "Mati", "Nico", "Olga", "Pato", "Rita", "Santi", "Tere", "Vale", "Zoe"];

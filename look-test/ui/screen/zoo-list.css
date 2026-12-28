@@ -1,0 +1,51 @@
+.zu-zoos {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.zu-zoo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+}
+.zu-zoo + .zu-zoo {
+  border-top: var(--mat-outline) solid var(--toy-line);
+}
+.zu-zoo > .zk-list-row {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-1) 0;
+}
+.zu-zoo > .zk-icon {
+  flex: none;
+}
+.zu-zoo-new {
+  display: grid;
+  gap: var(--space-2);
+  color: var(--toy-ink);
+  font: var(--font-title-s);
+}
+.zu-zoo-new > input {
+  width: 100%;
+  min-height: var(--btn-height-m);
+  padding: 0 var(--space-4);
+  border: var(--mat-outline) solid var(--surface-line);
+  border-radius: var(--r-button);
+  background: var(--white);
+  color: var(--toy-ink);
+  font: var(--font-body-l);
+}
+.zu-zoo-new > input::placeholder {
+  color: var(--toy-ink-3);
+}
+.zu-zoo-new > input:focus-visible {
+  outline: var(--toy-3) solid var(--secondary-base);
+  outline-offset: var(--toy-2);
+}
+.zu-zoo .zk-list-go {
+  display: none;
+}

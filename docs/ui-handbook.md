@@ -503,3 +503,13 @@ Guido: *"¿Qué es 150 metros cuadrados? ¿No debería decir bloques tipo cuadra
 - **El presupuesto se ve siempre:** debajo de la plata dice cuánto queda, y en rojo cuánto te pasaste.
 - **Recorrer a pie** (`walk.js`): cámara a la altura de los ojos por los caminos, con flechas para ir de corral en corral. Las fotos sacadas así cuentan para la meta de foto.
 - **Fuegos artificiales al ganar un jefe** (`fireworks.js`): menos de 5 segundos, se saltean con un toque y no aparecen con movimiento reducido.
+
+## Detalles que no se negocian (28/12)
+
+- Una descripción de fila entra en un renglón a 360 px. Si no entra, se acorta el texto, no la letra.
+- Los montos por segundo se escriben `$0,8/s`, nunca "por segundo" al lado de un número.
+- Una fila en cero no se muestra (sueldos sin equipo, alimento sin animales).
+- Un dato se dice una vez por ventana: si el título ya lo nombra, el cuerpo no lo repite.
+- Todo botón lleva texto o un ícono que se entiende solo. Guardar no es un botón: el juego guarda siempre.
+- Los números con más y menos usan el `Stepper` del kit, y las listas de opciones usan filas con flecha.
+- Cada ventana se mira vacía, llena y con el máximo, a 360, 390 y 1280.

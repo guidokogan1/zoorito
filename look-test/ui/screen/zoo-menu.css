@@ -99,8 +99,9 @@
 }
 .zk-alert-text {
   margin: 0;
-  font: var(--font-body-l);
+  font: var(--font-body-m);
   color: var(--toy-ink-2);
+  text-wrap: pretty;
 }
 .zk-alert-body > .zk-btn {
   margin-top: var(--space-1);

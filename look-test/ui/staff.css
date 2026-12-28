@@ -1,19 +1,19 @@
 @layer v3 {
   .zu-staff {
     list-style: none;
-    margin: var(--space-3) 0 0;
+    margin: var(--space-2) 0 0;
     padding: 0;
-    display: grid;
-    gap: var(--space-2);
   }
 
   .zu-staff-row {
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    padding: var(--space-3);
-    border-radius: var(--radius-m);
-    background: var(--bg3);
+    padding: var(--space-3) 0;
+  }
+
+  .zu-staff-row + .zu-staff-row {
+    border-top: var(--mat-outline) solid var(--toy-line);
   }
 
   .zu-staff-lead {

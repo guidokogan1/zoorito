@@ -23,7 +23,7 @@ export const ICON_ONLY = {
   oneMore: { icon: "mas", label: "Uno más" },
 };
 
-export function IconButton({ kind, label, role = "neutral", size = "m", id, disabled = false }) {
+export function IconButton({ kind, label, role = "neutral", size = "m", id, data = {}, disabled = false }) {
   if (!Object.hasOwn(ICON_ONLY, kind)) throw Error("Sólo pausa, seguir, cerrar, ajustes, volver, deshacer, más, anterior, siguiente, cambiar, listo, eliminar, descartar, mover, puerta, menos, cambiar nombre y más van sin texto: " + kind);
   const spec = ICON_ONLY[kind];
   const name = label || spec.label;
@@ -38,6 +38,7 @@ export function IconButton({ kind, label, role = "neutral", size = "m", id, disa
       "data-kind": kind,
       "aria-label": name,
       "data-tip": name,
+      ...Object.fromEntries(Object.entries(data).map(([key, value]) => ["data-" + key, value])),
       disabled,
     }) +
     ">" +

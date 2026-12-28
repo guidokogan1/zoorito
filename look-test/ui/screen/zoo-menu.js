@@ -4,9 +4,9 @@ import { esc, attrs, pick } from "../kit/html.js";
 
 const TONES = ["none", "good", "ok", "bad", "reward", "beauty"];
 
-const menuRow = ({ id, icon, tone = "none", label, hint = "", value = "" }) =>
+export const MenuRow = ({ id, icon, tone = "none", label, hint = "", value = "", data = {} }) =>
   "<button" +
-  attrs({ type: "button", class: "zk-list-row", "data-mrow": id }) +
+  attrs({ type: "button", class: "zk-list-row", "data-mrow": id, ...Object.fromEntries(Object.entries(data).map(([key, value]) => ["data-" + key, value])) }) +
   '><span class="zk-top-badge" data-tone="' +
   pick(tone, TONES, "none") +
   '">' +
@@ -23,7 +23,7 @@ const menuRow = ({ id, icon, tone = "none", label, hint = "", value = "" }) =>
 
 export function MenuRows(rows) {
   if (!rows.length) throw Error("MenuRows necesita al menos una fila");
-  return '<div class="zk-list">' + rows.map(menuRow).join("") + "</div>";
+  return '<div class="zk-list">' + rows.map((row) => MenuRow(row)).join("") + "</div>";
 }
 
 const alertRow = ({ mediaHtml = "", heading = "", text = "", action = null, status = "info" }) =>

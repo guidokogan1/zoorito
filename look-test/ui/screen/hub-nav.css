@@ -38,8 +38,7 @@
 }
 .zk-hub-nav .zk-badge {
   top: 0;
-  right: auto;
-  left: calc(50% + var(--space-2));
+  right: 0;
 }
 [data-device="expanded"] .zk-hub-nav {
   grid-auto-columns: calc(var(--btn-height-l) * 2);

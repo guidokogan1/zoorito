@@ -39,3 +39,9 @@
     padding-inline: var(--space-2);
   }
 }
+
+.photo > .zk-close {
+  position: fixed;
+  top: max(var(--space-3), env(safe-area-inset-top));
+  right: max(var(--space-3), env(safe-area-inset-right));
+}

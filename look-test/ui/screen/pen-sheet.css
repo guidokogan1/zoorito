@@ -377,3 +377,30 @@ button.zk-pen-row:not(.zu-mat):active {
 [data-device="compact"] .zk-pen-head {
   touch-action: none;
 }
+
+.zk-pen-animals:has(> li:only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.zk-pen-animals > li:only-child {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.zk-pen-animals > li:only-child > .zk-pen-animal {
+  flex: 1;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.zk-pen-animals > li:only-child .zk-pen-portrait {
+  flex: none;
+}
+.zk-pen-animals > li:only-child .zk-pen-animal-name {
+  font: var(--font-title-m);
+}
+.zk-pen-animals > li:only-child > .zk-btn.zk-pen-move[data-size="s"] {
+  flex: none;
+  width: auto;
+  padding-inline: var(--space-4);
+}

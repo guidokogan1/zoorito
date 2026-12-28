@@ -275,8 +275,8 @@ async function main() {
       const pins = () => [...document.querySelectorAll(".isle-pin:not([hidden]) .zk-node")];
       const read = () => ({
         world: document.querySelector("#isleWorld .chapter-name small").textContent,
-        pins: pins().map((n) => n.dataset.state + (n.querySelector(".zk-node-name") ? ":" + n.querySelector(".zk-node-name").textContent : "")),
-        play: document.getElementById("hubPlay").textContent + (document.getElementById("hubPlay").disabled ? ":off" : ""),
+        pins: pins().map((n) => n.dataset.state + (n.closest(".isle-pin").hasAttribute("data-picked") ? ":elegido" : "")),
+        play: [...document.getElementById("hubPlay").children].map((part) => part.textContent).join(" · ") + (document.getElementById("hubPlay").disabled ? ":off" : ""),
       });
       const first = read();
       const inside = pins().every((n) => {
@@ -292,16 +292,16 @@ async function main() {
     });
     assert.deepEqual(map.first, {
       world: "Mundo 1",
-      pins: ["done", "done", "current:Necesitan lugar", "done", "done"],
-      play: "Jugar nivel 3",
+      pins: ["done", "done", "current:elegido", "done", "done"],
+      play: "Jugar nivel 3 · Necesitan lugar",
     });
     assert.ok(map.canvas && map.inside, "las islas se dibujan y los niveles entran en pantalla");
-    assert.match(map.picked.pins[0], /^done:.+/);
+    assert.match(map.picked.pins[0], /^done:elegido$/);
     assert.equal(map.picked.pins[2], "current");
-    assert.match(map.picked.play, /^Jugar nivel 1$/);
+    assert.match(map.picked.play, /^Jugar nivel 1 · .+/);
     assert.equal(map.next.world, "Mundo 2");
     assert.deepEqual(map.next.pins.slice(1), ["locked", "locked", "locked", "gate"]);
-    assert.match(map.next.play, /^Jugar nivel 6$/);
+    assert.match(map.next.play, /^Jugar nivel 6 · Cada uno en su casa$/);
     await page.click("#hubPlay");
     await page.waitForFunction(() => !document.getElementById("hub").classList.contains("open"), null, { timeout: 15000 });
     assert.ok(await page.evaluate(() => !!document.querySelector("#c canvas")), "el juego vuelve a dibujarse en su lugar");
@@ -314,7 +314,7 @@ async function main() {
     const resume = await page.evaluate(() => ({
       back: !!document.getElementById("mBack"),
       world: document.querySelector("#isleWorld .chapter-name small").textContent,
-      play: document.getElementById("hubPlay").textContent,
+      play: document.querySelector("#hubPlay > span").textContent,
     }));
     assert.deepEqual(resume, { back: false, world: "Mundo 2", play: "Seguir nivel 6" });
     await page.click("#hubPlay");

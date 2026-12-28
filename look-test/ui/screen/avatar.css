@@ -26,3 +26,13 @@
   background: none;
   clip-path: circle(50%);
 }
+.zu-species-grid.zk-avatar-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.zk-avatar-grid .zk-card[data-clay] .zk-card-name {
+  position: absolute;
+  opacity: 0;
+}
+.zk-avatar-grid .zk-card {
+  justify-content: space-between;
+}

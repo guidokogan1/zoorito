@@ -840,12 +840,8 @@
   color: var(--danger-lip);
 }
 
-.zu-shop-detail .toggle {
+.zu-shop-detail .zu-set-row {
   margin-top: var(--space-2);
-}
-
-.zu-staff-row {
-  background: var(--toy-cream-2);
 }
 
 .zu-staff-ic {
@@ -883,26 +879,12 @@
   font: var(--font-body-s);
 }
 
-.zu-staff-row .kstep {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.zu-staff-row .kstep b {
-  min-width: var(--space-5);
-  color: var(--toy-ink);
-  font: var(--font-title-m);
-  text-align: center;
-}
-
 .zu-staff-sum {
   display: grid;
   gap: var(--space-1);
-  margin: var(--space-4) 0 0;
+  margin: 0;
   padding-top: var(--space-3);
-  border-top: var(--mat-outline) dashed var(--surface-line);
+  border-top: var(--mat-outline) solid var(--toy-line);
 }
 
 .zu-staff-sum > div {
@@ -1296,4 +1278,92 @@ body.party :is(.dock, .zk-top, .zk-view, #tags, #fx, .deck, .catch, .santaB, #ne
   color: var(--toy-ink-2);
   font: var(--font-body-s);
   text-align: right;
+}
+
+.zu-dialog .zu-banner {
+  border-radius: var(--r-button);
+}
+
+.zu-dialog .zu-banner[data-status="info"] {
+  --banner-color: var(--toy-ink-2);
+  background: var(--toy-cream-2);
+  color: var(--toy-ink-2);
+}
+
+.zu-stat {
+  margin: var(--space-3) var(--space-5) 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--r-card);
+  background: var(--toy-cream-2);
+}
+
+.zu-dialog-body:not([data-sectioned]) > .zu-stat {
+  margin-inline: 0;
+}
+
+.modal .zu-button[data-tone="secondary"] {
+  --btn-hi: var(--surface-hi);
+  --btn-bg: var(--surface-base);
+  --btn-lip: var(--surface-lip);
+  box-shadow:
+    inset 0 0 0 var(--mat-outline) var(--surface-line),
+    0 var(--btn-depth) 0 var(--btn-lip);
+}
+
+#hub .isle-pin[data-picked] .zk-node-button {
+  outline: var(--toy-3) solid var(--white);
+  outline-offset: var(--toy-2);
+}
+
+#hub .hplay {
+  flex-direction: column;
+  gap: 0;
+}
+
+#hub .hplay > small {
+  font: var(--font-body-m);
+  font-weight: 800;
+  -webkit-text-stroke: 0;
+}
+
+.zu-intro-goals .gt b.long {
+  font: var(--font-title-m);
+}
+
+.zu-dialog .zu-meter-track {
+  background: var(--toy-cream-3);
+}
+
+[data-device="compact"] .zu-dialog-section {
+  padding-block: var(--space-3);
+}
+
+@media (max-height: 700px) {
+  [data-device="compact"] .zu-intro[data-step="1"] .zu-intro-stage {
+    height: 20dvh;
+  }
+}
+
+.coach {
+  text-wrap: pretty;
+}
+
+.zu-crew-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.zu-crew-head > .zu-staff-what {
+  flex: 1;
+  min-width: 0;
+}
+
+.zu-crew-head + .zu-dialog-list {
+  margin-top: var(--space-3);
+}
+
+.zu-set > .zu-set-row:not(:focus-visible) {
+  border-radius: 0;
 }

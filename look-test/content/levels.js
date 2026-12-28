@@ -239,7 +239,7 @@ export function createLevels(ALL, game) {
       steps: [
         {
           mobile: "Las ovejas están <b>apretadas</b>. Tocá el corral y arrastrá una <b>flecha</b> hacia afuera.",
-          t: "Las ovejas están <b>apretadas</b>: tienen 4 cuadraditos y necesitan 7. Tocá el corral y arrastrá una de las <b>flechas</b> hacia afuera.",
+          t: "Las ovejas están <b>apretadas</b>: tienen 4 cuadraditos y necesitan 7. Tocá el corral y arrastrá una <b>flecha</b>.",
           done: (S) => S.encs[0] && S.encs[0].w * S.encs[0].h >= 7,
         },
         {
@@ -282,7 +282,7 @@ export function createLevels(ALL, game) {
           tool: "d:puesto",
           done: (S) => (S.deco || []).some((d) => d.t === "puesto"),
         },
-        { t: "Ahora sumá <b>belleza</b>: flores y un banco desde <b>Construir › Decoración</b>. Todo lo lindo que pongas suma puntos de belleza.", done: () => false },
+        { t: "Ahora sumá <b>belleza</b>: poné flores y un banco desde <b>Construir › Decoración</b>.", done: () => false },
       ],
     },
     {
@@ -309,7 +309,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "Esta vez el corral lo hacés vos. Elegí <b>Corral</b> y dibujá uno al lado del camino arrastrando. El más chico ya tiene 4 cuadraditos.",
+          t: "Este corral lo hacés vos: elegí <b>Corral</b> y arrastrá al lado del camino.",
           tool: "recinto",
           done: (S) => S.encs.length > 1,
         },
@@ -343,13 +343,13 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "Los burros son de granja y los ciervos del bosque: cada uno va en su corral. Elegí <b>Corral</b> y dibujá uno de al menos 5 cuadraditos arrastrando.",
+          t: "Burros y ciervos van separados. Elegí <b>Corral</b> y arrastrá uno de al menos 5 cuadraditos para los burros.",
           tool: "recinto",
           done: (S) => S.encs.length > 0,
         },
         { t: "Tocalo, <b>Animales</b>, y traé 2 burros.", done: (S) => game.count(S, "burro") >= 2 },
         {
-          t: "Ahora otro <b>corral</b> aparte para los ciervos. Para que estén cómodos: 9 cuadraditos, piso de pasto y un arbusto adentro, que son asustadizos.",
+          t: "Ahora otro <b>corral</b> para los ciervos: 9 cuadraditos, pasto y un arbusto, que son asustadizos.",
           tool: "recinto",
           done: (S) => S.encs.length > 1,
         },
@@ -366,7 +366,7 @@ export function createLevels(ALL, game) {
           done: (S) => (S.keepers || 0) + (S.cleaners || 0) > 0,
         },
         {
-          t: "Tocá <b>Zoo</b>, abajo, y elegí <b>Equipo</b>. El <b>cuidador</b> repone comida y agua; el <b>limpiador</b> retira lo que ensucian. Cada uno cobra $0,8 por segundo.",
+          t: "Tocá <b>Zoo</b>, abajo, y elegí <b>Equipo</b>. Contratá un <b>cuidador</b> y un <b>limpiador</b>: cada uno cobra $0,8 por segundo.",
           done: (S) => (S.keepers || 0) > 0 && (S.cleaners || 0) > 0,
         },
       ],
@@ -570,7 +570,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "Llegaste al <b>desierto</b>: el agua es poca y el pozo da para <b>un solo bebedero</b>. Por suerte el camello casi no toma: uno alcanza para doce.",
+          t: "En el <b>desierto</b> el pozo da para <b>un solo bebedero</b>. El camello casi no toma: uno alcanza para doce.",
           done: (S) => S.encs.length > 0,
         },
         { t: "Dibujá un corral de 9 cuadraditos y traé <b>3 camellos</b>. Quieren mucha <b>arena</b>.", done: (S) => game.count(S, "camello") >= 3 },
@@ -832,7 +832,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "Cebras y jirafas son de la sabana y comparten corral, pero los cuadraditos se suman: 14 de las cebras y 14 de las jirafas. Tocá el corral y <b>agrandalo</b> a 28 cuadraditos.",
+          t: "Cebras y jirafas comparten corral, y el lugar se suma: 14 y 14. Tocá el corral y <b>agrandalo</b> a 28 cuadraditos.",
           done: (S) => S.encs[0] && S.encs[0].w * S.encs[0].h >= 28,
         },
         {
@@ -1341,7 +1341,7 @@ export function createLevels(ALL, game) {
       tix: true,
       tools: ALL.filter((k) => k !== "a:real" && mainland(k)),
       edit: true,
-      news: "Tímido, caro y muy famoso. Quiere 6 cuadraditos con árboles. Cuanto más grandes los corrales, más cuesta mantenerlos.",
+      news: "Tímido, caro y muy famoso. Quiere 6 cuadraditos con árboles. Los corrales grandes cuestan más por segundo.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -1483,7 +1483,7 @@ export function createLevels(ALL, game) {
       eventGap: 45,
       tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "p:roca", "o:agua", "o:comida", "o:juguete", "a:carpincho", "a:ciervopantano", "a:tapir", "a:hipopotamo", "d:arbol", "d:arbusto", "d:pino", "d:flores", "d:banco", "d:farol", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
-      news: "Jefe del pantano: un estero entero, con todos sus animales felices al mismo tiempo. Cuanto más grandes los corrales, más cuesta mantenerlos.",
+      news: "Jefe del pantano: un estero entero, con todos sus animales felices al mismo tiempo. Los corrales grandes cuestan más por segundo.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -1622,7 +1622,7 @@ export function createLevels(ALL, game) {
       eventGap: 40,
       tools: ["recinto", "camino", "p:agua", "p:roca", "p:pasto", "p:tierra", "o:agua", "o:comida", "o:sombra", "a:reno", "a:osopolar", "a:lobo", "a:bisonte", "d:pino", "d:arbol", "d:piedra", "d:banco", "d:farol", "d:fuente", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
-      news: "Jefe del polo: un zoo del frío entero, con cazadores y presas. Cuanto más grandes los corrales, más cuesta mantenerlos.",
+      news: "Jefe del polo: un zoo del frío entero, con cazadores y presas. Los corrales grandes cuestan más por segundo.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -1755,7 +1755,7 @@ export function createLevels(ALL, game) {
       eventGap: 40,
       tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "p:roca", "p:arena", "o:agua", "o:comida", "o:sombra", "o:juguete", "a:jaguar", "a:tigre", "a:gorila", "a:tapir", "a:mono", "d:arbol", "d:arbusto", "d:flores", "d:fuente", "d:banco", "d:farol", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
-      news: "Jefe de la selva: calor, escapes y cinco especies que no conviven entre sí. Cuanto más grandes los corrales, más cuesta mantenerlos.",
+      news: "Jefe de la selva: calor, escapes y cinco especies que no conviven entre sí. Los corrales grandes cuestan más por segundo.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -1900,7 +1900,7 @@ export function createLevels(ALL, game) {
       tools: ALL.filter((k) => k !== "a:real" && mainland(k)),
       edit: true,
       cast: ["elefante", "panda", "jaguar"],
-      news: "Jefe final: el zoo más grande de todos. Todo lo que aprendiste, al mismo tiempo. Cuanto más grandes los corrales, más cuesta mantenerlos.",
+      news: "Jefe final: el zoo más grande de todos. Todo lo que aprendiste, al mismo tiempo. Los corrales grandes cuestan más por segundo.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -2035,7 +2035,7 @@ export function createLevels(ALL, game) {
       eventGap: 40,
       tools: ["recinto", "camino", "p:pasto", "p:agua", "p:arena", "p:roca", "p:tierra", "o:agua", "o:comida", "o:sombra", "a:tortuga", "a:flamenco", "a:avestruz", "a:pinguino", "a:cocodrilo", "a:komodo", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "d:farol", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
-      news: "Jefe de las islas: seis especies, calor y escapes. Cada una en su corral. Cuanto más grandes los corrales, más cuesta mantenerlos.",
+      news: "Jefe de las islas: seis especies, calor y escapes. Cada una en su corral. Los corrales grandes cuestan más por segundo.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -2175,7 +2175,7 @@ export function createLevels(ALL, game) {
       tools: ["recinto", "camino", "c:piedra", "c:ladrillo", "p:pasto", "p:agua", "p:tierra", "p:roca", "o:agua", "o:comida", "o:juguete", "a:mapache", "a:pandarojo", "a:koala", "a:lemur", "a:zorro", "a:lobo", "d:farol", "d:faroColor", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
       cast: ["pandarojo", "koala", "lobo"],
-      news: "Jefe de la noche: seis especies que se despiertan con la luna, cada una en su corral, y todo el zoo con luz. Cuanto más grandes los corrales, más cuesta mantenerlos.",
+      news: "Jefe de la noche: seis especies que se despiertan con la luna, cada una en su corral, y todo el zoo con luz. Los corrales grandes cuestan más por segundo.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },

@@ -81,7 +81,8 @@
 }
 .sp-habitat {
   margin: 0;
-  font: var(--font-title-m);
+  font: var(--font-body-l);
+  font-weight: 800;
   text-wrap: balance;
 }
 .sp-tags {
@@ -119,7 +120,8 @@
 }
 .sp-fact > blockquote {
   margin: var(--space-1) 0 0;
-  font: var(--font-title-m);
+  font: var(--font-body-l);
+  font-weight: 700;
   text-wrap: pretty;
 }
 
@@ -270,11 +272,11 @@
 
 [data-device="compact"] .sp-hero {
   flex-direction: column;
-  text-align: center;
+  gap: var(--space-3);
 }
 [data-device="compact"] .sp-hero-text {
-  align-items: center;
+  align-self: stretch;
 }
-[data-device="compact"] .sp-tags > li {
-  justify-content: center;
+#guideBack {
+  margin: 0 0 var(--space-2) calc(-1 * var(--space-3));
 }

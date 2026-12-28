@@ -42,6 +42,12 @@ body.photoing .zk-top {
   text-align: center;
   pointer-events: none;
 }
+.zk-badge[data-tone="reward"] {
+  border-color: var(--reward-line);
+  background: linear-gradient(var(--reward-hi), var(--reward-base));
+  color: var(--reward-ink);
+  -webkit-text-stroke: 0;
+}
 .zk-badge[hidden] {
   display: none;
 }
@@ -211,12 +217,12 @@ body:has(#hub.open) .zk-top {
 }
 .zk-top[data-fit="mini"] .zk-top-stats {
   order: 2;
-  flex: none;
+  flex: 1 0 auto;
   gap: var(--space-1);
   margin-left: 0;
 }
 .zk-top[data-fit="mini"] .zk-top-stat {
-  flex: none;
+  flex: 1 0 auto;
 }
 .zk-top[data-fit="mini"] .zk-top-money {
   min-width: 0;
@@ -275,8 +281,12 @@ body:has(#hub.open) .zk-top {
 .zk-top[data-fit="mini"] .zk-top-cta {
   position: absolute;
   bottom: 0;
-  left: 50%;
+  right: 0;
+  left: 0;
+  justify-content: center;
   margin-left: 0;
-  padding: 0 var(--space-2);
-  transform: translate(-50%, 80%);
+  padding: 0;
+  border: var(--mat-outline) solid var(--primary-line);
+  box-shadow: 0 var(--toy-2) 0 var(--primary-lip);
+  transform: translateY(80%);
 }

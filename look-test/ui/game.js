@@ -10,7 +10,7 @@ export { Dialog, DialogSection, DialogStat, DialogList } from "./dialog.js";
 export { Badge, Meter, Banner, Chip, paintMeters } from "./primitives.js";
 import { Banner } from "./primitives.js";
 import { GoalLine } from "./screen/goal-list.js";
-import { ItemCard, Button as KitButton, IconButton as KitIconButton } from "./kit/index.js";
+import { ItemCard, Button as KitButton, IconButton as KitIconButton, CloseButton, Stepper as KitStepper } from "./kit/index.js";
 import { strings } from "../content/strings.js";
 const text = (value) =>
   String(value)
@@ -49,34 +49,39 @@ export function Confirm({ title, detail, label }) {
   });
 }
 export function Toggle({ label, checked, id }) {
-  return `<div class="toggle"><span>${text(label)}</span><button class="zu-switch" id="${text(id)}" role="switch" aria-label="${text(label)}" aria-checked="${!!checked}"></button></div>`;
+  return `<div class="zu-set-row"><span>${text(label)}</span><button class="zu-switch" id="${text(id)}" role="switch" aria-label="${text(label)}" aria-checked="${!!checked}"></button></div>`;
 }
+const settingRow = ({ label, id = "", image = "", tone = "", fresh = false }) =>
+  `<button type="button" class="zu-set-row"${id ? ` id="${id}"` : ""}${tone ? ` data-tone="${tone}"` : ""}${fresh ? ' data-new="1"' : ""}><span>${text(label)}</span>${image ? `<img class="zu-set-media" src="${text(image)}" alt="">` : ""}<span class="zu-set-go">${svgI("caret", 14)}</span></button>`;
 export function Settings({ sound, music, big, saved, zoos, lab = false, avatar = null, game = false }) {
-  const body =
-    (avatar
-      ? `<div class="toggle"><span>${text(strings.avatar.row)}</span>${KitButton({ label: strings.avatar.change, media: `<img src="${text(avatar.src)}" alt="">`, role: "surface", size: "m", id: "avatarB", className: "zk-avatar-pick" })}</div>`
-      : "") +
-    Toggle({ label: "Sonido", checked: sound, id: "tSnd" }) +
-    Toggle({ label: "Música", checked: music, id: "tMus" }) +
-    Toggle({ label: "Texto grande", checked: big, id: "tBig" }) +
-    (game ? `<div class="toggle"><span>${text(strings.save.row)}</span><button class="link" id="myGame">${text(strings.save.see)}</button></div>` : "") +
-    (zoos
-      ? '<div class="toggle"><span>Mi zoo</span><button class="link" id="manageZoos">Ver partidas</button></div>'
-      : saved
-        ? '<div class="toggle"><span>Mi zoo</span><button class="link warn" data-new="1">Empezar de cero</button></div>'
-        : "") +
-    (lab ? '<div class="toggle"><span>Desarrollo</span><button class="link" id="openLab">Laboratorio</button></div>' : "") +
-    '<details class="zu-credits"><summary><span>Créditos</span>' + svgI("caret", 18) + '</summary><ul><li>Animales: «Ultimate Animated Animals» de Quaternius (CC0).</li><li>Íconos: game-icons.net, de Lorc, Delapouite y otros (CC BY 3.0).</li><li>Letras: Lilita One y Nunito (SIL OFL).</li><li>Música: «Apple Cider» de Zane Little Music y «Bluebonnet» de Kistol, en OpenGameArt (CC0).</li></ul></details>';
-  return Dialog({ title: "Ajustes", size: "s", body });
+  const rows = [
+    Toggle({ label: "Sonido", checked: sound, id: "tSnd" }),
+    Toggle({ label: "Música", checked: music, id: "tMus" }),
+    Toggle({ label: "Texto grande", checked: big, id: "tBig" }),
+    avatar && settingRow({ label: strings.avatar.row, image: avatar.src, id: "avatarB" }),
+    game && settingRow({ label: strings.save.row, id: "myGame" }),
+    zoos && settingRow({ label: strings.dialogs.zoos, id: "manageZoos" }),
+    !zoos && saved && settingRow({ label: "Empezar mi zoo de cero", tone: "danger", fresh: true }),
+    lab && settingRow({ label: "Laboratorio", id: "openLab" }),
+    '<details class="zu-credits"><summary><span>Créditos</span>' + svgI("caret", 14) + '</summary><ul><li>Animales: «Ultimate Animated Animals» de Quaternius (CC0).</li><li>Íconos: game-icons.net, de Lorc, Delapouite y otros (CC BY 3.0).</li><li>Letras: Lilita One y Nunito (SIL OFL).</li><li>Música: «Apple Cider» de Zane Little Music y «Bluebonnet» de Kistol, en OpenGameArt (CC0).</li></ul></details>',
+  ];
+  return Dialog({ title: "Ajustes", size: "s", body: '<div class="zu-set">' + rows.filter(Boolean).join("") + "</div>" });
 }
 export function Stepper({ value }) {
-  return (
-    '<div class="stepper"><button class="stp" id="pMinus" aria-label="Bajar la entrada"' +
-    (value <= 1 ? " disabled" : "") +
-    '>−</button><output aria-live="polite">$' +
-    text(value) +
-    '</output><button class="stp" id="pPlus" aria-label="Subir la entrada">+</button></div>'
-  );
+  return KitStepper({
+    label: strings.dialogs.ticket,
+    value: "$" + value,
+    less: { id: "pMinus", label: "Bajar la entrada", disabled: value <= 1 },
+    more: { id: "pPlus", label: "Subir la entrada" },
+  });
+}
+export function PeopleStepper({ role, name, value, max }) {
+  return KitStepper({
+    label: name,
+    value,
+    less: { label: strings.staff.fire(name.toLowerCase()), disabled: !value, data: { fire: role } },
+    more: { label: strings.staff.hire(name.toLowerCase()), disabled: value >= max, data: { hire: role } },
+  });
 }
 export function Fame({ value }) {
   const score = (Math.round(value * 10) / 10).toLocaleString("es-AR");
@@ -132,7 +137,7 @@ export function MapTabs({ active = "map", tabs }) {
     tabs
       .map(
         ({ id, icon, label, badge = "" }) =>
-          `<button type="button" class="zk-nav-tab" data-tab="${text(id)}"${id === active ? ' aria-current="page"' : ""}>${svgI(icon, 26)}<span class="zk-nav-label">${text(label)}</span>${badge ? `<span class="zk-badge zu-num">${text(badge)}</span>` : ""}</button>`,
+          `<button type="button" class="zk-nav-tab" data-tab="${text(id)}"${id === active ? ' aria-current="page"' : ""}>${svgI(icon, 26)}<span class="zk-nav-label">${text(label)}</span>${badge ? `<span class="zk-badge zu-num" data-tone="reward">${text(badge)}</span>` : ""}</button>`,
       )
       .join("") +
     "</nav>"
@@ -146,7 +151,8 @@ export function PhotoBar({ mode = "Atardecer" } = {}) {
     svgI("caret", 18) +
     '</button></div><button id="pNear" aria-pressed="false">De cerca</button><button id="pMode">' +
     text(mode) +
-    '</button><button class="go" id="pShot">Sacar foto</button><button id="pOut">Salir</button></div>'
+    '</button><button class="go" id="pShot">Sacar foto</button></div>' +
+    CloseButton({ label: "Salir", id: "pOut" })
   );
 }
 export const CoachStep = (step, total) =>
@@ -245,7 +251,7 @@ const goalParts = (parts, intro) =>
 const partsSplit = (label, parts) => ({ big: String(parts.reduce((sum, { need }) => sum + need, 0)), small: "animales felices" + (label.split(/\sfelices/)[1] || "") });
 function goalRow({ label, parts = null }, i) {
   const { big, small } = parts ? partsSplit(label, parts) : goalSplit(label);
-  return `<li class="${i ? "extra" : "main"}"><span class="gi" data-i="${goalIcon(label)}">${svgI(goalIcon(label), 30)}</span><span class="gt">${big ? `<b>${text(big)}</b>` : ""}<small>${text(big ? small : label)}</small>${parts ? goalParts(parts, true) : ""}</span><span class="gs" aria-label="${i ? "Estrella extra" : "Objetivo del nivel"}">${starSvg(!i, 26)}</span></li>`;
+  return `<li class="${i ? "extra" : "main"}"><span class="gi" data-i="${goalIcon(label)}">${svgI(goalIcon(label), 30)}</span><span class="gt">${big ? `<b${big.length > 12 ? ' class="long"' : ""}>${text(big)}</b>` : ""}<small>${text(big ? small : label)}</small>${parts ? goalParts(parts, true) : ""}</span><span class="gs" aria-label="${i ? "Estrella extra" : "Objetivo del nivel"}">${starSvg(!i, 26)}</span></li>`;
 }
 export function LevelIntro({ free = false, title, level, hard, night = false, detail, goals = [], tools = [], cast = [], haveGame = false }) {
   if (free)
