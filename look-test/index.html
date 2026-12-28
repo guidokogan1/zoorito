@@ -59,6 +59,7 @@ const {starSvg,faceSvg}=UI;
 document.getElementById('hudTop').outerHTML=TopBar();installTooltip();
 document.getElementById('photo').innerHTML=UI.PhotoBar();
 import {charge,penCost,growCost,PEN_TILE_PRICE,PEN_TILE_REFUND,FLOOR_TILE_PRICE,floorPrice,SECOND_GATE_PRICE} from './content/economy.js';
+import {gateIncome,shortOf} from './gate-income.js';
 import {createCareView,careAngle} from './care-view.js';
 import {Button,IconButton,PlacementBar,Sparkline,Price} from './ui/components.js';
 import {care,careTools,careFixes,waterNeed,inEnc,careIssue,placeCare,drinkOf} from './content/care.js';
@@ -1082,7 +1083,7 @@ const SVCT={comida:'d:puesto',bebida:'d:bebidas',bano:'d:banos'};
 const svcMissing=()=>crowd<10?[]:['comida','bebida','bano'].filter(k=>allowed(SVCT[k])&&!svcHave(k));
 const zooBonus=()=>(1+belCache/100*.6)*(1-.12*svcMissing().length);
 const standRate=()=>{const d=S.deco||[];const happyN=groupsCache.filter(g=>g.mood==='feliz').reduce((t,g)=>t+g.cnt,0);if(S.lv==='free'){const shop=satCache>=55?Math.min(2,decoN('tiendaRegalos'))*Math.ceil(happyN/2)*1.5:0;const cafe=decoN('cafe')*Math.min(4,Math.ceil(happyN/3))*1.5;return FP.serviceIncome(d,happyN)+shop+cafe;}const f=d.filter(x=>x.t==='puesto'||x.t==='cafe').length,b=d.filter(x=>x.t==='bebidas'||x.t==='cafe').length;const shop=satCache>=55?Math.min(2,decoN('tiendaRegalos'))*Math.ceil(happyN/2)*1.5:0;return Math.min(f,Math.ceil(happyN/3))*5+Math.min(b,Math.ceil(happyN/3))*4+shop;};
-const incomeRate=()=>((groupsCache.reduce((t,g)=>t+groupRate(g),0)+standRate())*zooBonus()*evMul()+tixRate())*helpIn();
+const incomeRate=()=>gateIncome(((groupsCache.reduce((t,g)=>t+groupRate(g),0)+standRate())*zooBonus()*evMul()+tixRate())*helpIn(),foodRate());
 
 let crowdAll=4,shownAll=4,peepCache=[],satCache=50,accP=0,accB=0;const bubbles=[];
 const TIX=()=>!!(L&&L.tix);
@@ -1989,7 +1990,8 @@ const landStep=()=>{if(!L.landGuide||S.won||S.got[0])return null;const wants=Obj
  const T=STR.land.guide,goal=T.goal(STR.area.tiles(tiles),wants.map(([sp,n])=>n+' '+SP[sp].pl.toLowerCase()).join(' y '));if(roomForPen(tiles))return {goal,text:T.draw,label:tool==='recinto'?'':STR.help.tools.recinto,busy:tool==='recinto',move:{kind:'tool',tool:'recinto'}};
  if(openGroup==='land')return {goal,text:lotSel?T.buy:S.bought?T.pickNext:T.pick,label:''};return {goal,text:S.bought?T.more:T.open,label:STR.help.land,move:{kind:'land'}};};
 const helpWorld=()=>({landFor,spent:S.spent,cap:budgetOf()?capOf(budgetOf()):Infinity,broken:firstBroken(),money:fmt,groups:groupsCache,pens:S.encs.length,total:S.anims.length,kinds:nSpecies(),count:sp=>S.anims.filter(a=>a.sp===sp).length,canUse,hasTab:t=>t==='deco'?canDecorate():tabsAllowed().some(([id])=>id===t),fits:sp=>S.encs.some(e=>S.anims.filter(a=>a.enc===e.id).every(({sp:q})=>q===sp||getsAlong(sp,q)&&!SP[q].star&&!SP[sp].star&&!SOLO.has(q)&&!SOLO.has(sp))),lit:litCache,night:isNight(),beauty:belCache,price:priceOf(),fair:TIX()?fairPrice():Infinity,get complaints(){return peepCalc().filter(o=>o.neg).sort((a,b)=>b.w-a.w);},served:svcHave});
-const goalHelp=G=>{const help=G&&helpFor(G,helpWorld());return help?{...help,label:moveLabel(help.move,k=>TOOLS[k].n)}:null;};
+const movePrice=move=>{const k=move?.kind==='care'?'o:'+move.item:move?.kind==='tool'?move.tool:null;return !k?0:k.startsWith('p:')?FLOOR_TILE_PRICE:TOOLS[k]?.cost||0;};
+const goalHelp=G=>{const help=G&&helpFor(G,helpWorld());if(!help)return null;const lack=shortOf(movePrice(help.move),S.money);return {...help,text:help.text+(lack?' '+STR.help.lacking(fmt(lack)):''),label:moveLabel(help.move,k=>TOOLS[k].n)};};
 const runMove=move=>{hideModal();if(move.kind==='land'){openLand();return;}if(move.kind==='care'){quickCare(move.pen,move.item);return;}if(move.kind==='tool'){useAdvice(move.pen||null,move.tool);return;}if(move.kind==='grow'){useAdvice(move.pen,'grow');return;}if(move.kind==='staff'){showStaff();return;}if(move.kind==='pen'){openSheet(move.pen);return;}if(move.kind==='visitors'){showPeople();return;}if(move.kind==='camera'){enterPhoto();enterPortrait();return;}if(move.kind==='go'){goAct(move.act);return;}openCat(move.tab);};
 const goalLine=G=>G.cozy?G.t.split(":")[0]:G.t;
 const goalCoach=()=>{const i=nextGoal();pointCamera();if(i<0)return {goal:'',text:STR.coach.allStars};const G=L.goals[i];const help=goalHelp(G),busy=help?.move?.kind==='tool'&&tool===help.move.tool;return {goal:STR.coach.goalLine(S.won,goalLine(G),G.prog?String(G.prog(S)):''),text:help?.text||'',label:busy?'':help?.label||'',busy,move:help?.move};};

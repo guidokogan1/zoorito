@@ -510,6 +510,7 @@ export const strings = {
     score: (name, score, to, lack) => name + " " + score + "/10. Para " + to + "/10 falta" + (/^\d/.test(lack) && !/^1\D/.test(lack) ? "n " : " ") + lack + ".",
     overspent: (extra) => "Te pasaste por $" + extra + ". Vendé algo que no uses y volvés a entrar.",
     sell: "Vendé algo que no uses: te devuelven la mitad y deja de contar.",
+    lacking: (money) => "Te faltan $" + money + ": los deja la gente que va entrando.",
     firstPen: "Empezá dibujando un corral.",
     penFor: (what) => "Dibujá un corral y traé " + what + ".",
     needLand: (what) => "Acá no entra un corral para " + what + ". Comprá terreno.",
