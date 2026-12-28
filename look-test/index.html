@@ -63,6 +63,7 @@ import {arrivalGap,roomFor,visitorCount} from './visitors.js';
 import {fineFor,gateIncome,shortOf} from './gate-income.js';
 import {createCareView,careAngle} from './care-view.js';
 import {Button,IconButton,PlacementBar,Sparkline,Price} from './ui/components.js';
+import {keepTypingVisible} from './typing-room.js';
 import {care,careTools,careFixes,waterNeed,inEnc,careIssue,placeCare,drinkOf} from './content/care.js';
 import {PACKS,packItems as PX,wornHats,wearsAll} from './content/packs.js';
 import {careExtras as EX,decoExtras as DX,gardenExtras as GX} from './content/extras.js';
@@ -1187,6 +1188,7 @@ const goAct=a=>{if(!a)return;hideModal();if(a==='staff'){showStaff();return;}if(
 const actName=a=>a.startsWith('enc:')?'Ver corral':a==='tab:animales'?'Agregar animales':a==='tab:deco'?'Decorar':a==='tab:caminos'?'Hacer camino':a.startsWith('k:')&&TOOLS[a.slice(2)]?'Poner '+(TOOLS[a.slice(2)].n||'').toLowerCase():'Ir';
 const bindDlg=()=>{box.querySelectorAll('.dx').forEach(b=>b.onclick=()=>{sClick();hideModal();});box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sClick();goAct(b.dataset.go);});};
 let modalCleanup=[];const onModalClose=fn=>modalCleanup.push(fn);const runModalCleanup=()=>{const fns=modalCleanup;modalCleanup=[];fns.forEach(fn=>fn());};
+keepTypingVisible(modal);
 const showModal=h=>{
  runModalCleanup();
  box.style.position='';box.style.left='';box.style.top='';box.style.transform='';
@@ -1414,7 +1416,7 @@ const zooNameNow=()=>zooById(S?.zoo||activeFreeId())?.name||'Mi zoo';
 const syncSign=()=>habitat.setSignText(S?.lv==='free'?zooNameNow().toLocaleUpperCase('es'):'ZOORITO');
 const zooRow=(q,active)=>{const save=store.get(freeSaveKey(q.id),null),n=save?.anims?.length||0,on=q.id===active,stats=save?STR.zoos.stats(n,fmt(save.money||0)):STR.zoos.fresh;return '<li class="zu-zoo">'+MenuRow({id:'zoo-'+q.id,icon:'recinto',tone:on?'good':'none',label:q.name,hint:on?STR.zoos.active+' · '+STR.zoos.animals(n):stats,data:{zoo:q.id}})+KitIconButton({kind:'rename',role:'surface',label:STR.zoos.renameOf(q.name),id:'ren-'+q.id})+KitIconButton({kind:'discard',role:'surface',label:STR.zoos.removeOf(q.name),id:'del-'+q.id})+'</li>';};
 const openZoo=(id,btn)=>{saveS();store.set('free-active',id);goLevel('free',false,false,btn);};
-const showRenameZoo=id=>{const q=zooById(id);if(!q)return;showModal(UI.Dialog({title:STR.zoos.rename,size:'s',body:'<label class="zu-zoo-new">'+STR.zoos.name+'<input id="zooRename" maxlength="32" autocomplete="off" enterkeyhint="done" value="'+safeHtml(q.name)+'"></label>',actions:[{id:'renameBack',label:STR.zoos.cancel,tone:'ghost'},{id:'renameSave',label:STR.zoos.save,icon:'check',tone:'primary'}]}));bindDlg();const field=$('zooRename');field.focus();field.select();const accept=()=>{const name=field.value.trim().slice(0,32);if(!name){sMiss();field.focus();return;}store.set('free-slots',freeSlots().map(z=>z.id===id?{...z,name}:z));sHappy();syncSign();if(S)renderHud();showZoos();};field.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();accept();}});$('renameSave').addEventListener('click',accept);$('renameBack').addEventListener('click',()=>{sClick();showZoos();});};
+const showRenameZoo=id=>{const q=zooById(id);if(!q)return;showModal(UI.Dialog({title:STR.zoos.rename,size:'s',body:'<label class="zu-zoo-new">'+STR.zoos.name+'<input id="zooRename" maxlength="32" autocomplete="off" enterkeyhint="done" value="'+safeHtml(q.name)+'"></label>',actions:[{id:'renameBack',label:STR.zoos.cancel,tone:'ghost'},{id:'renameSave',label:STR.zoos.save,icon:'check',tone:'primary'}]}));bindDlg();const field=$('zooRename');field.focus({preventScroll:true});field.select();const accept=()=>{const name=field.value.trim().slice(0,32);if(!name){sMiss();field.focus();return;}field.blur();store.set('free-slots',freeSlots().map(z=>z.id===id?{...z,name}:z));sHappy();syncSign();if(S)renderHud();showZoos();};field.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();accept();}});$('renameSave').addEventListener('click',accept);$('renameBack').addEventListener('click',()=>{sClick();showZoos();});};
 const removeZoo=(id,btn)=>{const gone=zooById(id),playing=S?.lv==='free'&&S.zoo===id,onMap=hubOpen;if(playing)saveS();store.keepZoo?.(id,BIN);store.dropZoo?.(id);let left=freeSlots().filter(q=>q.id!==id);if(!left.length)left=[{id:newZooId(),name:'Mi zoo 1'}];store.set('free-slots',left);if(!left.some(q=>q.id===store.get('free-active',null)))store.set('free-active',left[0].id);store.set(freeSaveKey(id),null);if(store.get('s-free',null))store.set('s-free',null);store.flush?.();const done=()=>{showZoos();say(STR.zoos.removed(gone.name),2400);};if(playing)goLevel('free',false,false,btn,()=>{if(onMap)showMenu();done();});else done();};
 const newZooId=()=>'zoo-'+Date.now().toString(36);
 const recovers=()=>store.signedIn&&store.where!=='expired';
