@@ -2079,7 +2079,7 @@ if(S&&speed&&!hubOpen&&!introOpen){
  for(const b of beasts)faceSoftly(b,gdt);
  puffTick();
  fxBeasts(gdt);
- water.time.value+=dt;if(!stillness.matches)for(const m of decoG.children)if(m.userData.spin)m.userData.spin.rotation.y+=dt*.45;
+ water.time.value+=dt;if(!stillness.matches)for(const m of decoG.children){if(m.userData.spin)m.userData.spin.rotation.y+=dt*.45;m.userData.greet?.(water.time.value);}
  const rate=incomeRate(),cost=costRate();S.money-=cost*gdt;moneyFlow-=cost*gdt;S.pend=(S.pend||0)+rate*gdt;S.run=(S.run||0)+cost*gdt;careTick(gdt);gatesTick(gdt);crowdAll=Math.round((4+groupsCache.reduce((t,g)=>t+g.cnt*(g.mood==='feliz'?5:g.mood==='regular'?2:0),0))*(.6+belCache/100*.8)*evCrowd()*priceMul()*fameMul()*extraCrowd()*trashMul()*(isNight()?nightCrowd(litCache):1));if(L.waitsFor&&svcMissing().length)crowdAll=Math.min(crowdAll,L.waitsFor);crowd=Math.min(CROWD_MAX,crowdAll);shown+=(crowd-shown)*Math.min(1,dt*.8);shownAll+=(crowdAll-shownAll)*Math.min(1,dt*.8);S.peak=Math.max(S.peak||0,visitorsNow());
 cardsTick(gdt);peepTick(gdt,dt);santaTick(gdt);gtick(gdt);
 accH+=gdt;if(accH>2.2&&belCache>25){accH=0;const cand=people.filter(q=>q.st==='zoo'&&q.lx!==undefined);if(cand.length&&Math.random()<belCache/100){const q=pick(cand);const [sx,sy]=toScreen(q.lx,3.2,q.lz);if(sx>0&&sy>60&&sx<innerWidth&&sy<innerHeight-90){const el=document.createElement('div');el.className='plus heart';el.textContent='♥';el.style.left=sx+'px';el.style.top=sy+'px';$('fx').appendChild(el);setTimeout(()=>el.remove(),1250);}}}}

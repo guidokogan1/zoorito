@@ -474,14 +474,14 @@ export function createCrew(role) {
     parent.add(g);
     return g;
   };
-  add(FORMS.torso, cloth, body, 0, 0.5, 0);
+  add(FORMS.torso, cloth, body, 0, 0.5, 0).scale.set(1.14, 1, 1.06);
   const head = joint(body, 0, 1.28, 0);
   add(FORMS.head, flesh, head);
   add(FACE.eyes, paint("#2a1a18", 0.3), head);
   add(FACE.smile, paint("#9c4a3c"), head, 0, -0.012, 0.024);
   add(FORMS[role !== "vet" ? "tuck" : n % 2 ? "long" : "short"], paint(hair), head, 0, 0.02, 0);
   if (role !== "vet") add(FORMS.visor, trim, head, 0, 0.05, 0).scale.setScalar(1.03);
-  add(shape([{ y: 0, x: 0.292, d: 0.236 }, { y: 0.075, x: 0.302, d: 0.243 }], 14), boot, body, 0, -0.02, 0);
+  add(shape([{ y: 0, x: 0.333, d: 0.25 }, { y: 0.075, x: 0.344, d: 0.258 }], 14), boot, body, 0, -0.02, 0);
   if (role === "vet") {
     add(FORMS.skirt, cloth, body, 0, 0.02, 0).scale.set(0.86, 0.8, 0.86);
     add(new THREE.TorusGeometry(0.13, 0.016, 5, 14).rotateX(1.25), boot, body, 0, 0.86, 0.09);
@@ -493,7 +493,7 @@ export function createCrew(role) {
     add(FORMS.thigh, legs, hip);
     add(FORMS.shin, role === "vet" ? legs : boot, knee).scale.set(1.12, 1, 1.12);
     add(FORMS.shoe, boot, foot);
-    const arm = joint(body, side * 0.335, 0.86, 0.02),
+    const arm = joint(body, side * 0.375, 0.86, 0.02),
       elbow = joint(arm, 0, -UPPER, 0);
     arm.rotation.z = side * 0.13;
     add(FORMS.upper, cloth, arm);
