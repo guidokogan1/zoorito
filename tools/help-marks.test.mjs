@@ -80,3 +80,10 @@ test("con el corral lleno, la ayuda manda a despejar y no a poner más cosas", (
   const { text, move } = repair({ ...group, full: true }, world);
   assert.deepEqual([text, move.tool, move.label], ["Corral lleno: quita algo", "borrar", "Despejar"]);
 });
+
+test("sin bebederos pero con laguna, la ayuda manda a pintar agua", () => {
+  const group = { k: "bisonte", e: pen, cnt: 1, P: [{ k: "bebedero" }] };
+  const world = { groups: [group], canUse: () => true, drinkers: 0, puddles: 2 };
+  assert.equal(repair(group, world).move.tool, "p:agua");
+  assert.equal(repair(group, { ...world, drinkers: 1 }).move.item, "agua");
+});

@@ -196,6 +196,10 @@ body:has(.zk-pen.open,.zk-cat.open) .deck{display:none}
 }
 .say{position:absolute;transform:translate(-50%,-100%);width:30px;height:35px;pointer-events:none;animation:sayup 1.5s ease-out forwards;filter:drop-shadow(0 2px 0 var(--grass-845-a50))}
 .say svg{width:100%;height:100%;display:block}
+.say-way{position:absolute;right:-13px;top:-7px;width:20px;height:20px}
+.say-way path{fill:var(--toy-green);stroke:var(--white);stroke-width:3;paint-order:stroke;stroke-linejoin:round}
+.say-way[data-way=down]{transform:scaleY(-1)}
+.say-way[data-way=down] path{fill:var(--toy-orange)}
 @keyframes sayup{0%{opacity:0;transform:translate(-50%,-70%) scale(.3)}14%{opacity:1;transform:translate(-50%,-100%) scale(1.15)}24%{transform:translate(-50%,-100%) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-200%) scale(.85)}}
 .tag{transition:opacity .4s}
 .tag.face,.tag.face svg{width:32px;height:38px}

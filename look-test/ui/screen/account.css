@@ -31,6 +31,41 @@
   text-align: center;
 }
 
+.zk-account-mine {
+  position: relative;
+  justify-self: center;
+  width: var(--toy-128);
+  margin: 0 0 var(--space-3);
+}
+
+.zk-account-mine img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--r-pill);
+  background: var(--toy-cream-3);
+  object-fit: cover;
+}
+
+.zk-account-mine b {
+  position: absolute;
+  bottom: calc(-1 * var(--space-3));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--r-pill);
+  background: var(--toy-ink);
+  color: var(--white);
+  font: var(--font-title-s);
+  transform: translateX(-50%);
+}
+
+.zk-account-mine svg {
+  color: var(--toy-gold);
+}
+
 .zk-account-invite > .lead {
   text-wrap: balance;
   text-align: center;
