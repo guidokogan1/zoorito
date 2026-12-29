@@ -289,7 +289,7 @@ export function createLevels(ALL, game) {
         { t: "Cada visita te paga.", point: "speed", hold: 9000, done: (S) => !!S.did?.speed },
         { t: "Llegan con hambre.", tool: "d:puesto", keep: true, done: (S) => (S.deco || []).some((d) => d.t === "puesto") },
         { t: "Más ovejas, más gente.", tool: "a:oveja", pen: 2, keep: true, done: (S) => game.count(S, "oveja") >= 6 },
-        { t: "Seis comen y beben más.", look: 2, fix: true, keep: true, done: (S) => game.happy(S, "oveja") >= 6 },
+        { t: "Seis comen y beben más.", look: 2, fix: true, keep: true, done: (S) => game.happy(S, "oveja") >= game.count(S, "oveja") },
       ],
     },
     {
@@ -320,7 +320,7 @@ export function createLevels(ALL, game) {
         { t: "Este puesto estorba.", tool: "borrar", cell: [7, 2], done: (S) => S.encs.length > 1 || !S.deco.some((d) => d.t === "puesto") },
         { t: "De esquina a esquina.", tool: "recinto", box: [7, 1, 4, 3], keep: true, done: (S) => S.encs.length > 1 },
         { t: "Aquí vivirán 3 cerdos.", tool: "a:cerdo", pen: "new", keep: true, done: (S) => game.count(S, "cerdo") >= 3 },
-        { t: "Mira qué les falta.", look: "cerdo", fix: true, keep: true, done: (S) => game.happy(S, "cerdo") >= 3 },
+        { t: "Mira qué les falta.", look: "cerdo", fix: true, keep: true, done: (S) => game.happy(S, "cerdo") >= game.count(S, "cerdo") },
       ],
     },
     {
