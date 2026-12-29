@@ -6,7 +6,7 @@ import { rng } from "./rng.js";
 import { snowy } from "./snow.js";
 
 const GRAIN = 8;
-const WATER_Y = 0.075;
+const GROUND_Y = 0.075;
 const MESA = ["#a4552f", "#c4794a", "#e2a566"];
 const GRANITE = ["#6f6d62", "#8b897c", "#aaa798"];
 const STRATA = { desierto: MESA, sabana: MESA };
@@ -41,7 +41,7 @@ const mask = (cells) => {
 };
 
 const waterMaterial = (texture, sand) => {
-  const material = new THREE.MeshPhongMaterial({ color: "#ffffff", specular: "#fff3d0", shininess: 90, transparent: true });
+  const material = new THREE.MeshPhongMaterial({ color: "#ffffff", specular: "#24343a", shininess: 60, transparent: true });
   return patch(material, "fixed-water", (shader) => {
     Object.assign(shader.uniforms, { windTime, wetness: { value: texture }, sand: { value: new THREE.Color(sand) }, shallow: { value: new THREE.Color("#6cc7cb") }, deep: { value: new THREE.Color("#2a86ab") } });
     spot(shader, "vWet");
@@ -60,17 +60,23 @@ const waterMaterial = (texture, sand) => {
   });
 };
 
-const waterBody = (cells, { at, tile, biome }) => {
+const blanket = (cells, { at, tile }) => {
   const { texture, box } = mask(cells);
   const [x0, z0] = at(box.c0 - 0.5, box.r0 - 0.5);
   const [w, h] = [(box.c1 - box.c0) * tile, (box.r1 - box.r0) * tile];
   const geometry = new THREE.PlaneGeometry(w, h).rotateX(-Math.PI / 2);
   const { uv } = geometry.attributes;
   for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i));
-  const mesh = new THREE.Mesh(geometry, waterMaterial(texture, STRATA[biome] ? "#e8cd92" : "#c9ae7c"));
   geometry.addEventListener("dispose", () => texture.dispose());
-  mesh.position.set(x0 + w / 2, WATER_Y, z0 + h / 2);
+  const mesh = new THREE.Mesh(geometry);
+  mesh.position.set(x0 + w / 2, GROUND_Y, z0 + h / 2);
   mesh.receiveShadow = true;
+  return { texture, mesh };
+};
+
+const waterBody = (cells, world) => {
+  const { texture, mesh } = blanket(cells, world);
+  mesh.material = waterMaterial(texture, STRATA[world.biome] ? "#e8cd92" : "#c9ae7c");
   return mesh;
 };
 
@@ -95,20 +101,37 @@ const stamp = (geometry, material, list) => {
 const cliffs = (cells, inside, { at, tile, biome }) => {
   const tones = STRATA[biome] || GRANITE;
   const list = [];
+  const rubble = [];
   for (const [c, r] of cells) {
     const random = rng((c + 91) * 7919 + (r + 57) * 104729);
     const [x, z] = at(c, r);
     const deep = SIDES.filter(([a, b]) => inside(c + a, r + b)).length;
-    const height = 0.9 + deep * 0.62 + random() * 0.7;
+    const bluff = Math.sin(c * 1.7 + r * 0.6) + Math.cos(r * 1.9 - c * 0.4);
+    const height = 0.8 + deep * 0.42 + Math.round((bluff + 2) * 0.9) * 0.62;
+    const girth = tile * (0.72 + random() * 0.16);
     tones.forEach((color, step) => {
       const tall = height / tones.length;
-      const wide = tile * (0.64 - step * 0.075);
-      list.push({ x: x + (random() - 0.5) * 0.16, y: tall * (step + 0.5) - 0.04, z: z + (random() - 0.5) * 0.16, size: [wide, tall * 1.06, wide], turn: random() * 6.28, color });
+      const wide = girth * (1 - step * 0.09);
+      list.push({ x, y: tall * (step + 0.5) - 0.04, z, size: [wide, tall * 1.04, wide * (0.86 + random() * 0.2)], turn: Math.round(random() * 3) * 0.4, color });
     });
+    if (deep < 4 && random() > 0.45) rubble.push({ x: x + (random() - 0.5) * tile * 0.8, y: 0.12, z: z + (random() - 0.5) * tile * 0.8, size: 0.5 + random() * 0.4, turn: random() * 6.28, color: tones[1] });
   }
-  const geometry = new THREE.CylinderGeometry(0.93, 1.06, 1, 7).toNonIndexed();
-  geometry.computeVertexNormals();
-  return stamp(geometry, snowy(mottled(new THREE.MeshLambertMaterial({ color: "#ffffff" }), 0.8), 0.7), list);
+  const paint = () => snowy(mottled(new THREE.MeshLambertMaterial({ color: "#ffffff", flatShading: true }), 0.8), 0.7);
+  const group = new THREE.Group();
+  group.add(stamp(new THREE.CylinderGeometry(0.88, 1, 1, 6), paint(), list));
+  if (rubble.length) group.add(stamp(new THREE.DodecahedronGeometry(0.6), paint(), rubble));
+  return group;
+};
+
+const undergrowth = (cells, world) => {
+  const { texture, mesh } = blanket(cells, world);
+  mesh.material = patch(mottled(new THREE.MeshLambertMaterial({ color: "#5f7f35", transparent: true }), 1), "undergrowth", (shader) => {
+    shader.uniforms.shape = { value: texture };
+    spot(shader, "vLeaf");
+    shader.vertexShader = "varying vec2 vShape;\n" + shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvShape=uv;");
+    shader.fragmentShader = "varying vec3 vLeaf;varying vec2 vShape;uniform sampler2D shape;\n" + shader.fragmentShader.replace("#include <alphamap_fragment>", "diffuseColor.a*=smoothstep(.3,.62,texture2D(shape,vShape).r+(softNoise(vLeaf.xz*1.4)-.5)*.3);");
+  });
+  return mesh;
 };
 
 const grove = (cells, level, { at, tile, biome, wildProp }) => {
@@ -119,10 +142,11 @@ const grove = (cells, level, { at, tile, biome, wildProp }) => {
     const random = rng((c + 31) * 6151 + (r + 17) * 3571);
     const [x, z] = at(c, r);
     const place = () => ({ x: x + (random() - 0.5) * tile * 0.5, z: z + (random() - 0.5) * tile * 0.5, turn: random() * 6.28 });
-    if ((c + r) % 2 === 0 || random() > 0.6) trees.push({ ...place(), size: 0.62 + random() * 0.28 });
+    trees.push({ ...place(), size: 0.7 + random() * 0.4 });
     for (let i = 0; i < 2; i++) brush.push({ ...place(), size: 0.7 + random() * 0.5 });
   }
   const group = new THREE.Group();
+  group.add(undergrowth(cells, { at, tile }));
   group.add(stamp(wildProp(level.tree || TREES[biome] || "gigante").geometry.clone(), paint(), trees));
   group.add(stamp(wildProp(BRUSH[biome] || "mata").geometry.clone(), paint(), brush));
   return group;

@@ -33,7 +33,7 @@ export const STORY = Object.fromEntries([
     granapertura: ["El domingo viene todo el pueblo. Que haya animales para todos los gustos.", "¡Salimos en el periódico! Y alguien te escribe desde el desierto."],
   }),
   ...told("samir", {
-    elpozo: ["Cuida a mis tres camellos. Ese corral les queda corto.", "Mis camellos descansan. Esto no lo olvido."],
+    elpozo: ["Dos camellos ya tienen casa. Falta uno, y se aprietan.", "Mis camellos descansan. Esto no lo olvido."],
     cabrasalsol: ["Hallé cuatro cabras. ¿Se aprietan un poco mis camellos?", "Ya eligieron la mejor sombra. Son más listas que yo."],
     sed: ["Fuentes secas: adornan, pero valen dinero. ¿Las vendes?", "Ocho animales con dos bebederos. ¡Qué historia!"],
     eloasis: ["Tres corrales viejos y una laguna. ¿Quién duerme al lado?", "Tres corrales, una sola agua y ninguna pelea."],

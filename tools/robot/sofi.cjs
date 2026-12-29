@@ -6,7 +6,8 @@ const host = process.env.HOST || "http://127.0.0.1:5420";
 const shots = process.env.SHOTS;
 const STUCK_S = 40;
 
-const eyes = () => {
+const eyes = async () => {
+  const { barredAt } = await import("/fixed-cells.js");
   const seen = (el) => {
     if (!el || el.disabled || el.closest("[hidden],[inert]")) return false;
     const box = el.getBoundingClientRect();
@@ -34,7 +35,7 @@ const eyes = () => {
   };
   const inside = (c, r) => state.encs.find((e) => c >= e.c0 && c < e.c0 + e.w && r >= e.r0 && r < e.r0 + e.h);
   const cells = [];
-  for (let c = 0; c < world.level().W; c++) for (let r = 0; r < world.level().H; r++) cells.push({ ...screen(c, r), pen: inside(c, r)?.id || null, taken: !!state.paths[c + "," + r] || state.objs.some((o) => o.c === c && o.r === r) || (state.deco || []).some((d) => d.c === c && d.r === r) });
+  for (let c = 0; c < world.level().W; c++) for (let r = 0; r < world.level().H; r++) cells.push({ ...screen(c, r), pen: inside(c, r)?.id || null, taken: barredAt(world.level(), c, r) || !!state.paths[c + "," + r] || state.objs.some((o) => o.c === c && o.r === r) || (state.deco || []).some((d) => d.c === c && d.r === r) });
   return {
     dialog: open ? { text: words(dialog), buttons: buttons(dialog), crew: [...dialog.querySelectorAll(".zk-stepper")].filter((el) => words(el.querySelector("output")) === "0").map((el) => ({ role: (el.getAttribute("aria-label") || "").toLowerCase(), ...spot([...el.querySelectorAll("button")].at(-1)) })) } : null,
     coach: seen(coach) ? { text: words(coach), buttons: buttons(coach).filter((b) => b.id !== "guideSkip") } : null,

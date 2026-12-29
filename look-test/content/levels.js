@@ -494,7 +494,7 @@ export function createLevels(ALL, game) {
       name: "El pozo",
       W: 12,
       H: 9,
-      money: 2400,
+      money: 1150,
       wx: "calor",
       tools: ["recinto", "camino", "p:arena", "p:roca", "o:agua", "o:comida", "a:camello", "d:arbusto", "d:piedra", "d:arbol", "borrar"],
       edit: true,
@@ -503,21 +503,23 @@ export function createLevels(ALL, game) {
       eventGap: 75,
       news: "Un bebedero, y un pozo que no se seca.",
       start: (S) => {
-        pen(S, 1, 7, 1, 4, 3, sided("roca", "pasto", 0.5));
+        pen(S, 1, 7, 1, 5, 3, sided("arena", "roca", 0.6));
+        care(S, 7, 1, 5, 3, ["agua", "comida"]);
+        herd(S, "camello", 2, 1);
         avenue(S, 12, 9, 4);
-        lane(S, 7, 10, 4);
+        lane(S, 7, 11, 4);
       },
       goals: [
         happyGoal("3 camellos felices", { camello: 3 }, game),
-        budgetGoal(2400),
+        budgetGoal(1150),
         cozyGoal("camello", 3, game),
       ],
       steps: [
+        { t: "Dos camellos ya tienen agua y comida. Trae el <b>tercero</b>.", tool: "a:camello", done: (S) => game.count(S, "camello") >= 3 },
         {
-          t: "En el <b>desierto</b> el pozo da para <b>un solo bebedero</b>. El camello casi no bebe: uno alcanza para doce.",
-          done: (S) => S.encs.length > 0,
+          t: `Quieren más espacio: ${tilesFor(goodAreaM2("camello", 3))} casillas. Agranda su corral, o dibuja otro <b>junto al pozo</b>.`,
+          done: (S) => S.encs.some((e) => e.w * e.h >= tilesFor(goodAreaM2("camello", 3))),
         },
-        { t: `Dibuja un corral de ${room({ camello: 3 })} y trae <b>3 camellos</b>. Quieren mucha <b>arena</b>.`, done: (S) => game.count(S, "camello") >= 3 },
         { t: PEN_STEP, done: () => false },
       ],
     },
@@ -752,12 +754,12 @@ export function createLevels(ALL, game) {
       key: "lamanada",
       rev: 1,
       fixed: [
-        { kind: "rio", at: [[-16, 5, 46, 2]] },
-        { kind: "puente", at: [[6, 5, 2, 2]] },
+        { kind: "rio", at: [[-16, 6, 46, 2]] },
+        { kind: "puente", at: [[6, 6, 2, 2]] },
       ],
       name: "La manada",
       W: 14,
-      H: 10,
+      H: 11,
       money: 3500,
       wx: "sol",
       tools: ["recinto", "camino", "p:pasto", "p:arena", "o:agua", "o:comida", "a:cebra", "a:gacela", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
@@ -766,13 +768,13 @@ export function createLevels(ALL, game) {
       eventGap: 65,
       news: "Comparten corral, si caben. El río da de beber.",
       start: (S) => {
-        pen(S, 1, 1, 0, 4, 4, sided("pasto", "arena", 0.7));
-        care(S, 1, 0, 4, 4, ["agua", "comida"]);
+        pen(S, 1, 1, 1, 4, 4, sided("pasto", "arena", 0.7));
+        care(S, 1, 1, 4, 4, ["agua", "comida"]);
         herd(S, "cebra", 2, 1);
-        pen(S, 2, 9, 7, 3, 3, grass);
-        avenue(S, 14, 10, 4);
-        lane(S, 1, 12, 4);
-        lane(S, 8, 8, 8);
+        pen(S, 2, 9, 8, 3, 3, grass);
+        avenue(S, 14, 11, 5);
+        lane(S, 1, 12, 5);
+        lane(S, 8, 8, 9);
       },
       goals: [
         happyGoal("5 cebras y 3 gacelas felices", { cebra: 5, gacela: 3 }, game),

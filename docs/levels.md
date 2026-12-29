@@ -47,7 +47,7 @@ Arena por todos lados, calor siempre. **El pozo da para pocos bebederos** y no s
 
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
-| 11 | El pozo | corto | El agua tiene límite y el corral viejo queda corto: agrandarlo gasta el único bebedero, hacer otro junto al pozo lo guarda para las cabras. | 3 camellos felices · gastá hasta 2.400 · camellos cómodos: arena y 19 cuadraditos |
+| 11 | El pozo | corto | Dos camellos ya están y el tercero entra: la primera estrella es fácil. Para que estén cómodos hay que agrandar, o mudarlos junto al pozo y dejar el bebedero viejo para las cabras. | 3 camellos felices · gastá hasta 1.150 · camellos cómodos: arena y 19 cuadraditos |
 | 12 | Cabras al sol | medio | Los camellos ocupan casi todo: achicarlos devuelve plata y da sitio a las cabras, dejarlos anchos las manda a la franja del risco, que ya tiene sombra. | 4 cabras y 3 camellos felices · gastá hasta 1.350 · belleza 30 |
 | 13 | Sed | medio | El risco da sombra gratis y dos fuentes secas tapan su pie: venderlas da plata y sombra, dejarlas trae más gente y obliga a comprar sombrillas. | 8 animales felices · gastá hasta 3.250 · foto de cerca: un zorro feliz |
 | 14 | El oasis | largo | Tres corrales viejos y una laguna que toca uno solo: ese bebe gratis, para los otros hay dos casillas de agua. | 2 camellos, 3 cabras y 2 zorros felices · belleza 40 · zorros cómodos: pasto y roca |
