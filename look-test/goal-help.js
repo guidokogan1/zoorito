@@ -159,17 +159,23 @@ const helpers = {
     const sad = unhappy(world);
     if (sad) return repair(sad, world);
     if (world.polled < world.quorum)
-      return world.crowd < world.quorum ? moreAnimals(world, say.fewPeople) : { text: say.crowdComing(world.polled, world.quorum), move: null };
+      return world.crowd < world.quorum ? (world.hasTab("animales") ? moreAnimals : decorate)(world, say.fewPeople) : { text: say.crowdComing(world.polled, world.quorum), move: null };
     const loud = world.complaints.find(({ tip }) => tip);
     if (loud) return { text: loud.t, move: loud.act && (!loud.act.startsWith("tab:") || world.hasTab(loud.act.slice(4))) ? { kind: "go", act: loud.act } : { kind: "visitors", ...(loud.dear ? { label: say.lower } : {}) } };
     return world.hasTab("deco") && (world.beauty < 85 || !world.hasTab("animales")) ? decorate(world, say.pleaseDecor) : moreAnimals(world, say.pleaseAnimals);
   },
 };
 
+const URGENT = new Set(["comida", "bebedero", "enfermo", "miedo", "mezcla"]);
+const SCENERY = new Set(["beauty", "light", "service", "road", "staff"]);
+
 export const helpKind = (goal) => (goal.budget ? "budget" : goal.asks || (goal.wants ? "wants" : null));
 export function helpFor(goal, world) {
-  const helper = helpers[helpKind(goal)];
-  return helper ? helper(goal, world) : null;
+  const kind = helpKind(goal);
+  const hurt = SCENERY.has(kind) && world.groups.find((group) => !group.P[0]?.hired && URGENT.has(group.P[0]?.k));
+  const rescue = hurt && repair(hurt, world);
+  if (rescue && (rescue.move.kind !== "pen" || CLASH.has(hurt.P[0].k))) return rescue;
+  return helpers[kind] ? helpers[kind](goal, world) : null;
 }
 
 const FILLER = new Set(["un", "una", "de", "en", "el", "la", "los", "las", "tu", "tus", "al", "del", "mas", "con", "para"]);

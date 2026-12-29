@@ -1,3 +1,5 @@
+import { svgI } from "./icons.js";
+
 const escapeHtml = (value) =>
   String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
@@ -35,10 +37,14 @@ function Ways(tiles) {
     .join("")}</ul>`;
 }
 
+const Step = (step) => (step ? `<div class="fm-next"><p>${escapeHtml(step.text)}</p>${step.actionHtml || ""}</div>` : "");
+
+const DRAW_ICON = { new: "star", classic: "check", needs: "miedo" };
+
 function Draw(draw) {
   if (!draw.length) return "";
   return `<section class="fm-sec"><h3>Lo que viene a ver la gente</h3><ul class="fm-draw">${draw
-    .map((d) => `<li data-tired="${d.nov < 0.6}">${sprite(d.id)}<span>${escapeHtml(d.name)}</span><span class="fm-fresh" aria-label="Novedad ${Math.round(d.nov * 100)}%"><i data-w="${Math.round(d.nov * 100)}"></i></span><small>${d.nov >= 0.9 ? "Novedad" : d.nov < 0.6 ? "Ya los vieron mucho" : "&nbsp;"}</small></li>`)
+    .map((d) => `<li>${sprite(d.id)}<span>${escapeHtml(d.name)}</span><small data-state="${d.state}">${svgI(DRAW_ICON[d.state], 14)}${escapeHtml(d.label)}</small></li>`)
     .join("")}</ul></section>`;
 }
 
@@ -53,8 +59,8 @@ function Ladder(cats, cat) {
     .join("")}</ol></section>`;
 }
 
-export function FameScreen({ cats, cat, renown, tiles, draw }) {
-  return `<div class="fm" role="dialog" aria-modal="true" aria-label="Fama del zoo"><div class="fm-in"><header class="fm-top"><span>Fama del zoo</span><button class="fm-x" type="button" aria-label="Cerrar">×</button></header>${Carousel(cats, cat)}<h2 class="fm-name">${escapeHtml(cats[cat].n)}</h2><p class="fm-of">${cat + 1} de ${cats.length}</p>${Progress({ cats, cat, renown })}<section class="fm-sec"><h3>Cómo sumar fama</h3>${Ways(tiles)}</section>${Draw(draw)}${Ladder(cats, cat)}</div></div>`;
+export function FameScreen({ cats, cat, renown, tiles, draw, step }) {
+  return `<div class="fm" role="dialog" aria-modal="true" aria-label="Fama del zoo"><div class="fm-in"><header class="fm-top"><span>Fama del zoo</span><button class="fm-x" type="button" aria-label="Cerrar">×</button></header>${Carousel(cats, cat)}<h2 class="fm-name">${escapeHtml(cats[cat].n)}</h2><p class="fm-of">${cat + 1} de ${cats.length}</p>${Progress({ cats, cat, renown })}<section class="fm-sec"><h3>Cómo ganar fama</h3>${Ways(tiles)}${Step(step)}</section>${Draw(draw)}${Ladder(cats, cat)}</div></div>`;
 }
 
 export function FameCeremony({ cats, cat, species }) {

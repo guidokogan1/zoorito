@@ -1579,6 +1579,10 @@ body.party :is(.dock, .zk-top, .zk-view, #tags, #fx, .deck, .catch, .santaB, #ne
   background: var(--toy-cream-2);
 }
 
+.zu-dialog-body[data-sectioned] > .zu-banner {
+  margin: var(--space-3) var(--space-5) 0;
+}
+
 .zu-dialog-body:not([data-sectioned]) > .zu-stat {
   margin-inline: 0;
 }
