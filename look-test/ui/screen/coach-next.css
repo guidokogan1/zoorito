@@ -28,6 +28,11 @@
   line-height: 1.2;
   text-wrap: balance;
 }
+.zk-coach-text > small {
+  display: block;
+  color: var(--toy-ink-2);
+  font: var(--font-body-s);
+}
 .coach:has(.zk-coach-text) > .zk-btn {
   flex: none;
 }

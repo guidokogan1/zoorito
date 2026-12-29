@@ -5,7 +5,7 @@ import { CATS } from "../look-test/content/freeplay.js";
 import { freeTexts } from "../look-test/content/free-texts.js";
 import { BLEND, SETTLE, beginFairPull, expertsCost, hasEnough, peoplePulled, pullOf, trackArrivals, worthOf } from "../look-test/species-pull.js";
 import { pensInSight } from "../look-test/pens-in-sight.js";
-import { GROVE, TASKS, bestGrove, bestZone, earnFame, fameCeiling, fameWaits, finishTask, settleTasks, taskNow, taskOf } from "../look-test/free-tasks.js";
+import { GROVE, TASKS, ZONES, bestGrove, bestZone, earnFame, fameCeiling, fameWaits, finishTask, settleTasks, taskNow, taskOf } from "../look-test/free-tasks.js";
 import { closeDay } from "../look-test/day-balance.js";
 import { COMFY, TASTES, dateKey, isGranted, surpriseFor, welcomeBack } from "../look-test/comeback.js";
 
@@ -180,7 +180,7 @@ test("los textos entran en su lugar", () => {
   const one = Object.values(SP).map((s) => s.art + " " + s.name.toLowerCase());
   const { tasks, report, pull, comeback, wish } = freeTexts;
   const within = (limit, texts) => assert.deepEqual(texts.filter((text) => [...text].length > limit), []);
-  within(28, [tasks.noPair, ...Object.values(tasks.forCub), tasks.wildLot, tasks.bench, tasks.trees(5), ...Object.values(tasks.closer), ...Object.values(wish), ...Object.values(comeback.tasteNow), ...Object.values(SP).map((s) => comeback.photoNow(s.pl.toLowerCase()))]);
-  within(48, [...Object.values(tasks.goal), ...herds.map(report.mostSeen), pull.variety, pull.enough, pull.unseen, pull.unseenSoon(12), comeback.title, ...Object.values(comeback.taste)]);
+  within(28, [tasks.noPair, ...Object.values(tasks.forCub), tasks.full, tasks.wildLot, tasks.bench, tasks.trees(5), ...Object.keys(ZONES).map(tasks.closer), ...TASKS.map((id) => tasks.short(id, "savanna")), ...Object.values(wish), ...Object.values(comeback.tasteNow), ...Object.values(SP).map((s) => comeback.photoNow(s.pl.toLowerCase()))]);
+  within(48, [...TASKS.map((id) => tasks.goal(id, "savanna")), ...herds.map(report.mostSeen), pull.variety, pull.enough, pull.unseen, pull.unseenSoon(12), comeback.title, ...Object.values(comeback.taste)]);
   within(60, [...one.map(comeback.rescue), ...herds.map(comeback.photo)]);
 });

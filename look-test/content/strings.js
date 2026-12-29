@@ -501,7 +501,6 @@ export const strings = {
     dayTitle: (d) => "Día " + d + " en el zoo",
     born: (name) => "Nació una cría de " + name,
     grew: (n) => (n > 1 ? n + " crías crecieron" : "Una cría creció"),
-    offers: (n) => n + (n > 1 ? " propuestas" : " propuesta") + " de otros zoos",
     request: (who) => who + " quiere venir",
   },
   postcard: {

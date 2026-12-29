@@ -60,7 +60,7 @@ Detalles que evitan sorpresas:
 **Prueba:** comparar el ingreso de 30 gallinas contra 6 especies de 5. Debe ganar la variedad por el doble o más.
 
 ### Sólo pagan por lo que ven
-**Regla (propuesta, sólo modo libre):** la gente entra igual sin camino, pero sólo mira, y paga, los corrales a los que llega el camino. Un corral sin camino no trae visitas ni dinero.
+**Regla (sólo modo libre):** la gente entra igual sin camino, pero sólo mira, y paga, los corrales a los que llega el camino. Un corral sin camino no trae visitas ni dinero: medido, un zoo entero sin camino queda casi en cero a los 5 días.
 
 - Entra en los mismos 5 días de juego. El primer día un zoo entero sin camino pierde cerca de una quinta parte de sus visitas.
 - Se avisa una vez con el botón «Hacer camino», y el corral lo dice en su ficha: «Nadie llega a este corral».
@@ -101,7 +101,7 @@ Texto: «Cuida a la pareja 3 días y nacerá una cría».
 Tener todas deja de ser gratis y conviene elegir. Se cobra a partir de dos días de juego después de llegar.
 Texto en Dinero: «Especialistas», con su monto. Ningún aviso más.
 
-**Esfuerzo:** S. **Riesgo:** medio: una partida grande gasta más de golpe. Entra en 5 días de juego y nunca se lleva más del 10% de lo que queda. Medido en el juego, con todos los corrales conectados: 3 especies, 0%; 12, −8%; 25, −13% del ingreso neto a los 5 días.
+**Esfuerzo:** S. **Riesgo:** medio: una partida grande gasta más de golpe. Entra en 5 días de juego y nunca se lleva más del 10% de lo que queda. Medido en el juego, con todos los corrales conectados: 3 especies, 0%; 12, −9%; 25, −13% del ingreso neto a los 5 días.
 **Prueba:** ninguna partida de ejemplo queda perdiendo dinero al actualizar.
 
 ## 4. Volver al otro día

@@ -1,17 +1,18 @@
 const joined = (sentence) => sentence.replace(/\bde el\b/g, "del").replace(/\ba el\b/g, "al");
 const money = (amount) => "$" + Math.abs(amount).toLocaleString("es-AR");
 
+const LANDS = { forest: "del bosque", savanna: "de la sabana", desert: "del desierto", jungle: "de la selva", ice: "del hielo", swamp: "del humedal" };
+const GOALS = { variety: "3 especies felices", cub: "Una pareja con 8/10: nacerá una cría", grove: "Un bosque de 6 árboles con un banco" };
+const SHORT = { variety: "3 especies felices", cub: "Una cría", grove: "Un bosque con banco" };
+
 export const freeTexts = {
   tasks: {
-    goal: {
-      variety: "3 especies felices",
-      cub: "Una pareja con 8/10: nacerá una cría",
-      zone: "Una zona: 3 especies vecinas del bosque",
-      grove: "Un bosque de 6 árboles con un banco",
-    },
+    goal: (id, zone) => (id === "zone" ? "Una zona: 3 especies vecinas " + LANDS[zone] : GOALS[id]),
+    short: (id, zone) => (id === "zone" ? "Zona " + LANDS[zone] : SHORT[id]),
     noPair: "Falta una pareja",
     forCub: { space: "Falta lugar para la cría", comida: "Falta comida para la cría", bebedero: "Falta agua para la cría" },
-    closer: { forest: "Acerca los del bosque", savanna: "Acerca los de la sabana", desert: "Acerca los del desierto", jungle: "Acerca los de la selva", ice: "Acerca los del hielo", swamp: "Acerca los del humedal" },
+    closer: (zone) => "Acerca los " + LANDS[zone],
+    full: "Falta lugar en el corral",
     wildLot: "Falta un lote con árboles",
     seeLots: "Ver lotes",
     bench: "Al bosque le falta un banco",
@@ -26,6 +27,7 @@ export const freeTexts = {
   },
   report: {
     balance: (amount) => (amount < 0 ? "Hoy perdiste " : "Hoy ganaste ") + money(amount),
+    offers: (n) => (n === 1 ? "1 propuesta" : n + " propuestas"),
     mostSeen: (names) => "Lo más visto: " + names,
   },
   pull: {

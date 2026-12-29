@@ -34,12 +34,13 @@ function neighbourhoods(homes) {
 }
 
 const kindsIn = (area) => new Set(area.map(({ sp }) => sp)).size;
+const happyIn = (area) => kindsIn(area.filter(({ group }) => group.mood === "feliz"));
 
 export function bestZone(groups) {
   const areas = Object.entries(ZONES).flatMap(([zone, kinds]) =>
-    neighbourhoods(groups.filter(({ k }) => kinds.includes(k)).map((group) => ({ sp: group.k, pen: group.e, group }))).map((area) => ({ zone, area, kinds: kindsIn(area) })),
+    neighbourhoods(groups.filter(({ k }) => kinds.includes(k)).map((group) => ({ sp: group.k, pen: group.e, group }))).map((area) => ({ zone, area, kinds: kindsIn(area), happy: happyIn(area) })),
   );
-  return areas.sort((a, b) => b.kinds - a.kinds || b.area.length - a.area.length)[0] || { zone: "forest", area: [], kinds: 0 };
+  return areas.sort((a, b) => b.happy - a.happy || b.kinds - a.kinds || b.area.length - a.area.length)[0] || { zone: "forest", area: [], kinds: 0, happy: 0 };
 }
 
 export function bestGrove(deco, penAt) {
@@ -90,7 +91,7 @@ const TASKS_BY_STEP = [
     id: "zone",
     icon: "pino",
     need: 3,
-    have: (zoo) => bestZone(well(zoo.groups)).kinds,
+    have: (zoo) => bestZone(zoo.groups).happy,
     help(zoo) {
       const { zone, area } = bestZone(zoo.groups);
       const kinds = ZONES[zone].filter((sp) => zoo.canUse("a:" + sp));
@@ -98,9 +99,9 @@ const TASKS_BY_STEP = [
       if (sad) return helpFor({ wants: { [sad.sp]: 1 } }, zoo);
       const here = new Set(area.map(({ sp }) => sp));
       const lonely = zoo.groups.find(({ k }) => ZONES[zone].includes(k) && !here.has(k));
-      if (lonely) return { text: say.closer[zone], move: { kind: "pen", pen: lonely.e } };
+      if (lonely) return { text: say.closer(zone), move: { kind: "pen", pen: lonely.e } };
       const next = kinds.find((sp) => !here.has(sp));
-      return next ? { ...helpFor({ wants: { [next]: 2 } }, zoo), focus: next } : { text: say.closer[zone], move: { kind: "tab", tab: "animales" } };
+      return next ? { ...helpFor({ wants: { [next]: 2 } }, zoo), focus: next } : { text: say.closer(zone), move: { kind: "tab", tab: "animales" } };
     },
   },
   {
@@ -154,7 +155,7 @@ export function taskNow(S, zoo) {
   if (!id) return null;
   const task = byId(id);
   const have = Math.min(task.need, Math.floor(task.have(zoo)));
-  return { id, icon: task.icon, have, need: task.need, done: task.done ? task.done(zoo) : have >= task.need, help: () => task.help(zoo) };
+  return { id, ...(id === "zone" ? { zone: bestZone(zoo.groups).zone } : {}), icon: task.icon, have, need: task.need, done: task.done ? task.done(zoo) : have >= task.need, help: () => task.help(zoo) };
 }
 
 export function finishTask(S, id) {
