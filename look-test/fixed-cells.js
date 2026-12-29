@@ -25,10 +25,6 @@ export const barredAt = (level, c, r) => !!fixedAt(level, c, r) && !bridgeAt(lev
 export const fixedCells = (level) => [...mapOf(level).cells].map(([k, kind]) => [...k.split(",").map(Number), kind]);
 export const isWater = (kind) => WATER.has(kind);
 
-export function layBridges(level, S, skin = "arena") {
-  for (const k of mapOf(level).bridges) S.paths[k] = skin;
-}
-
 export function gives(level, pen) {
   const near = { water: null, shade: null, trees: 0 };
   if (!level?.fixed) return near;

@@ -40,6 +40,14 @@ One twist that makes it a decision: a pen that touches the river gets drinking w
 Where a pen stands changes nothing in this game: not income, not crowd, not happiness. So "near the door", "distance" and "one loop or two dead ends" were not decisions, and levels 12, 15, 17, 18, 19 and 20 got others. docs/levels.md has the ones that were built. The same trap waits in batches 2 to 6: a decision has to cost money, tiles, water, beauty or comfort.
 Level 14 asks for camels with 9/10, because comfortable foxes were already its third star.
 
+## Fixed terrain, as built
+A level lists `fixed: [{ kind, at: [[c, r, w, h]] }]`. Kinds: `rio`, `laguna`, `risco`, `bosque`, and `puente` over water. `look-test/fixed-cells.js` answers what is there and what a pen gets from touching it; `look-test/fixed-scene.js` draws it.
+- A fixed cell is not part of the lot, so pens, paths, stands, the guide and the free-room check refuse it through `inPlot` and `lotCells`. Routes for keepers, guests and escapes also avoid it. That is how a lot stops being a rectangle.
+- Nothing is stored in the save except the paths over a bridge, and nothing counts as painted water.
+- Touching water replaces the drinker. Touching a cliff or a grove gives shade; a grove also counts as trees.
+- Cells may lie outside the lot, so a river comes from the hills.
+- **The door does not move.** `thresholdCells`, `entranceCells`, the arch, the booths, the crowd gate and the border all assume the bottom centre. Moving it means passing a side through all of them, in the same lines the free-mode land work is rewriting. `view: 1` turns the camera a quarter instead: the door is on the other side of the screen and no rule changes.
+
 ## The smallest test of N1: a river on level 24
 One river, one level, plain water tiles, no new art.
 **Level:** `fixed: [{ kind: "rio", cells }]`, two columns wide (c 3 and 4, r 0 to 9), and `bridge` cells at r 5. `rev: 1`. The door path stays on c 6 and 7, so the first 5x4 pen still fits on the right bank.

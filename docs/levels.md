@@ -47,11 +47,11 @@ Arena por todos lados, calor siempre. **El pozo da para pocos bebederos** y no s
 
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
-| 11 | El pozo | corto | El agua tiene límite y el corral viejo queda corto para tres camellos: agrandarlo sale menos hoy, hacer otro lo deja listo para las cabras. | 3 camellos felices · gastá hasta 2.400 · camellos cómodos: arena y 19 cuadraditos |
-| 12 | Cabras al sol | medio | Los camellos ocupan casi todo: achicarlos devuelve plata y da sitio a las cabras, dejarlos anchos los tiene mejor y rinde más. | 4 cabras y 3 camellos felices · gastá hasta 1.350 · belleza 30 |
-| 13 | Sed | medio | Dos fuentes secas en los mejores lugares: venderlas da plata y sitio, dejarlas trae más gente a la segunda parte. | 8 animales felices · gastá hasta 3.250 · foto de cerca: un zorro feliz |
-| 14 | El oasis | largo | Tres corrales viejos, de distinto tamaño y suelo, y tres casillas de agua: quién va en cada uno. | 2 camellos, 3 cabras y 2 zorros felices · belleza 40 · zorros cómodos: pasto y roca |
-| 15 | **Nivel complejo: La gran sequía** | largo | A los camellos les sobra lugar: sumar camellos gasta poca agua y rinde más, traer zorros sale menos y ocupa otro corral. | 12 animales felices · 10 animales con 7/10 o más · 64 visitantes a la vez |
+| 11 | El pozo | corto | El agua tiene límite y el corral viejo queda corto: agrandarlo gasta el único bebedero, hacer otro junto al pozo lo guarda para las cabras. | 3 camellos felices · gastá hasta 2.400 · camellos cómodos: arena y 19 cuadraditos |
+| 12 | Cabras al sol | medio | Los camellos ocupan casi todo: achicarlos devuelve plata y da sitio a las cabras, dejarlos anchos las manda a la franja del risco, que ya tiene sombra. | 4 cabras y 3 camellos felices · gastá hasta 1.350 · belleza 30 |
+| 13 | Sed | medio | El risco da sombra gratis y dos fuentes secas tapan su pie: venderlas da plata y sombra, dejarlas trae más gente y obliga a comprar sombrillas. | 8 animales felices · gastá hasta 3.250 · foto de cerca: un zorro feliz |
+| 14 | El oasis | largo | Tres corrales viejos y una laguna que toca uno solo: ese bebe gratis, para los otros hay dos casillas de agua. | 2 camellos, 3 cabras y 2 zorros felices · belleza 40 · zorros cómodos: pasto y roca |
+| 15 | **Nivel complejo: La gran sequía** | largo | La laguna da de beber al corral que la toca. O llegan los camellos agrandando el suyo, o la orilla es para las cabras. | 12 animales felices · 10 animales con 7/10 o más · 64 visitantes a la vez |
 
 ## Mundo 4 · La sabana (16–20) · espacio y cazadores
 
@@ -61,8 +61,8 @@ León y tigre piden el doble del mínimo real (28/12): con la norma sola, una pa
 
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
-| 16 | La manada | medio | Una sabana grande para todas, que cuesta más y las tiene mejor, o las gacelas en el corral chico. | 5 cebras y 3 gacelas felices · gastá hasta 3.450 · cebras cómodas: pasto, arena y 25 cuadraditos |
-| 17 | Cuellos largos | medio | El corral está rodeado de flores: agrandarlo sale menos y las pierde, hacer otros dos las conserva. | 3 cebras, 3 jirafas y 3 ñus felices · gastá hasta 5.200 · belleza 55 |
+| 16 | La manada | medio | Un río parte el terreno: todas en la orilla grande, que sale más y las tiene mejor, o las gacelas del otro lado del puente. | 5 cebras y 3 gacelas felices · gastá hasta 3.450 · cebras cómodas: pasto, arena y 25 cuadraditos |
+| 17 | Cuellos largos | medio | El corral está en un claro del bosque, rodeado de flores: agrandarlo sale menos y las pierde, hacer otros dos contra los árboles las conserva. | 3 cebras, 3 jirafas y 3 ñus felices · gastá hasta 5.200 · belleza 55 |
 | 18 | Más terreno | largo | Los elefantes no entran: comprar lotes es caro y simple, juntar corrales es barato y hay que pensarlo. | 2 elefantes felices · gastá hasta 4.700 · foto de cerca: un elefante feliz |
 | 19 | El cazador | medio | Las cebras duermen en la arena que quieren los leones: mudarlas sale menos, dejarlas tranquilas rinde más. | 2 leones felices sin asustar a las cebras · gastá hasta 3.000 · leones cómodos: arena, pasto y 17 cuadraditos |
 | 20 | **Nivel complejo: El rey de la sabana** | largo | Cuatro especies: una granja barata al lado de los leones, o jirafas con las cebras, que sale más y rinde más. | 12 animales felices de 4 especies · 7 animales con 7/10 o más · 70 visitantes a la vez |
@@ -76,7 +76,7 @@ Verde húmedo y lluvias seguidas. El agua sobra, pero los animales que nadan son
 | 21 | Hipopótamos | corto | Animales que viven en el agua: el 40 % del corral tiene que ser laguna. | 2 hipopótamos felices · gastá hasta 2.600 · belleza 55 |
 | 22 | Temporada de lluvias | medio | Con lluvia viene la mitad de la gente: hay que hacer un zoo que valga la pena igual. | 38 visitantes a la vez · belleza 60 · comida, bebidas y baños para la gente |
 | 23 | El oso | medio | Un animal caro y grande: 750 m² con agua para nadar. | Un oso feliz · gastá hasta 2.000 · oso pardo cómodo: pasto, roca y 22 cuadraditos |
-| 24 | El tigre | medio | El tigre nada y se escapa: corral con agua y atrapar a tiempo. | Un tigre feliz · gastá hasta 1.750 · foto de cerca: un tigre feliz |
+| 24 | El tigre | medio | El tigre nada y se escapa: junto al río bebe gratis y hay que cruzar el puente, de este lado tiene árboles y necesita bebedero. | Un tigre feliz · gastá hasta 1.750 · foto de cerca: un tigre feliz |
 | 25 | **Nivel complejo: El gran río** | largo | Cuatro especies de agua, lluvias seguidas y fugas, con la plata justa. | 2 hipopótamos, un oso, un tigre y 2 elefantes felices · 5 animales con 7/10 o más · 34 visitantes a la vez |
 
 ## Mundo 6 · Las estrellas (26–30) · fama

@@ -10,7 +10,7 @@ await p.evaluate(n=>__zoo.goLevel(n,true),n-1);await p.waitForTimeout(900);
 for(const q of ['#mNext1','#mGo'])await p.evaluate(q=>{document.querySelector(q)?.click()},q),await p.waitForTimeout(250);
 const key=await p.evaluate(()=>__zoo.level().key);
 const built=await p.evaluate(async({spec})=>{
- const {SP,needM2,goodAreaM2,bestAreaM2}=await import('/animal-catalog.js');const care=await import('/content/care.js');const {TILE_M2,tilesFor}=await import('/scale.js');const {noisySides,sidesOf,STAND_REACH}=await import('/calm-rules.js');const STANDS=['puesto','bebidas','banos','paraguas'];
+ const {SP,needM2,goodAreaM2,bestAreaM2}=await import('/animal-catalog.js');const care=await import('/content/care.js');const {TILE_M2,tilesFor}=await import('/scale.js');const {gives,barredAt}=await import('/fixed-cells.js');const {noisySides,sidesOf,STAND_REACH}=await import('/calm-rules.js');const STANDS=['puesto','bebidas','banos','paraguas'];
  const z=__zoo,S=()=>z.S(),P=z.play,log=[];let L=z.level();window.__say=[];window.__acts=0;
  for(const name of ['paint','obj','deco','path','erase','pen','sell','animal','grow','resize','move','send','remove','buyLot']){const real=P[name];P[name]=(...args)=>{const done=real(...args);if(done)window.__acts++;return done;};}
  const penAt=id=>S().encs.findIndex(e=>e.id===id);
@@ -19,11 +19,12 @@ const built=await p.evaluate(async({spec})=>{
  for(const [c,r] of spec.clear||[])if(!P.erase(c,r))log.push('no quita '+c+','+r);
  for(const [id,c0,r0,w,h] of spec.resize||[])if(!P.resize(S().encs.findIndex(e=>e.id===id),{c0,r0,w,h}))log.push('no cambia '+id);
  for(const [id,c0,r0] of spec.move||[])if(!P.move(S().encs.findIndex(e=>e.id===id),c0,r0))log.push('no mueve '+id);
+ for(const leg of spec.path||[])if(!P.path(...leg))log.push('sin camino '+leg);
  const has=t=>L.tools.includes(t);
  new MutationObserver(ms=>{for(const m of ms)for(const x of m.addedNodes){const t=(x.textContent||'').trim();if(t&&t.length<220&&x.nodeType===1&&!x.classList?.contains('plus')&&!x.classList?.contains('tag'))__say.push(t);}}).observe(document.body,{childList:true,subtree:false});
  for(let i=0;i<(spec.lots||0);i++){P.speed(0);const touch=(a,b)=>(a.r0===b.r0&&(a.c0+a.w===b.c0||b.c0+b.w===a.c0))||(a.c0===b.c0&&(a.r0+a.h===b.r0||b.r0+b.h===a.r0));const l=P.lots().filter(l=>l.state==='buy').sort((a,b)=>(b.last&&0)||(window.__l0?touch(window.__l0,b)-touch(window.__l0,a):0)||a.cost-b.cost);window.__l0=l[0];let ok=false;if(l.length){z.lotSel(l[0].id);const own=S().money;z.buyLot();ok=S().money<own;}log.push('lote '+ok+' '+(l[0]?.cost));}
  P.closeLand?.();
- const free=(c,r)=>!(S().deco||[]).some(d=>d.c===c&&d.r===r)&&!S().objs.some(o=>o.c===c&&o.r===r);
+ const free=(c,r)=>!barredAt(L,c,r)&&!(S().deco||[]).some(d=>d.c===c&&d.r===r)&&!S().objs.some(o=>o.c===c&&o.r===r);
  const paved=(c,r)=>!!S().paths[c+','+r],stand=(c,r)=>(S().deco||[]).some(d=>d.c===c&&d.r===r&&STANDS.includes(d.t)),noise={paved,stand};const calmPens=()=>S().encs.filter(e=>S().anims.some(a=>a.enc===e.id&&SP[a.sp].calm));
  const nearCalm=(c,r)=>calmPens().some(e=>c>=e.c0-STAND_REACH&&c<e.c0+e.w+STAND_REACH&&r>=e.r0-STAND_REACH&&r<e.r0+e.h+STAND_REACH);
  const reaches=gone=>{const at=k=>S().paths[k]&&!gone.has(k),seen=new Set([L.W/2-1,L.W/2].map(c=>c+','+(L.H-1)).filter(at)),q=[...seen];while(q.length){const [c,r]=q.pop().split(',').map(Number);for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=(c+a)+','+(r+b);if(at(k)&&!seen.has(k)){seen.add(k);q.push(k);}}}return S().encs.filter(e=>S().anims.some(a=>a.enc===e.id)).every(e=>Object.values(sidesOf(e)).flat().some(([c,r,x,y])=>seen.has((c+x)+','+(r+y))));};
@@ -34,7 +35,7 @@ const built=await p.evaluate(async({spec})=>{
   const sps=Object.entries(counts),water=care.waterNeed(counts),lake=!!sp.lake;
   const target=sp.comfy?sps.reduce((t,[k,v])=>t+(sp.best?bestAreaM2:goodAreaM2)(k,v),0):needM2(counts);
   const things=(lake?1:water)+sps.reduce((t,[k,v])=>t+Math.ceil(v/SP[k].food),0)+2+(sp.trees||0);
-  if(!e){const tiles=Math.max(9,sp.tiles||tilesFor(target),things);const opts=[];for(let w=3;w<=12;w++){const h=Math.max(3,Math.ceil(tiles/w));if(h<=12)opts.push([w*h+Math.abs(w-h)*.1,w,h]);}opts.sort((a,b)=>a[0]-b[0]);let ok=false;for(const [,w,h] of opts){const s=spot(w,h,sps.some(([k])=>SP[k].calm));if(s&&P.pen(s.c,s.r,w,h)){ok=true;break;}}if(!ok){log.push('SIN LUGAR '+JSON.stringify(sp.animals)+' '+tiles+' plata '+Math.round(S().money));continue;}e=S().encs.at(-1);}
+  if(!e&&sp.at){if(!P.pen(...sp.at)){log.push('no entra en '+sp.at);continue;}e=S().encs.at(-1);}if(!e){const tiles=Math.max(9,sp.tiles||tilesFor(target),things);const opts=[];for(let w=3;w<=12;w++){const h=Math.max(3,Math.ceil(tiles/w));if(h<=12)opts.push([w*h+Math.abs(w-h)*.1,w,h]);}opts.sort((a,b)=>a[0]-b[0]);let ok=false;for(const [,w,h] of opts){const s=spot(w,h,sps.some(([k])=>SP[k].calm));if(s&&P.pen(s.c,s.r,w,h)){ok=true;break;}}if(!ok){log.push('SIN LUGAR '+JSON.stringify(sp.animals)+' '+tiles+' plata '+Math.round(S().money));continue;}e=S().encs.at(-1);}
   const i=S().encs.indexOf(e);
   for(const k of Object.keys(sp.keep||{})){const from=S().encs.findIndex(q=>q!==e&&S().anims.some(a=>a.enc===q.id&&a.sp===k));if(from<0||!P.send(from,k,i))log.push('no mudó '+k);}
   while(!sp.fixed&&e.w*e.h*TILE_M2<target||(sp.grow&&e.w*e.h<sp.grow)){if(!P.grow(i)){log.push('no agranda');break;}}
@@ -42,16 +43,16 @@ const built=await p.evaluate(async({spec})=>{
   const cells=[];for(let c=e.c0;c<e.c0+e.w;c++)for(let r=e.r0;r<e.r0+e.h;r++)cells.push([c,r]);
   const terr=(c,r)=>S().terr[c+','+r]||'tierra';
   const floor={};for(const k of Object.keys(counts))for(const [t,q] of sp.comfy?Object.entries(SP[k].terr):Object.entries(SP[k].terr).sort((a,b)=>b[1]-a[1]).slice(0,1).filter(([t])=>__zoo.level().tools.includes('p:'+t)))floor[t]=Math.max(floor[t]||0,q);Object.assign(floor,sp.paint||{});
-  if(lake&&!floor.agua)floor.agua=.1;const taken=new Set();
+  if(gives(L,e).water&&!sp.comfy)delete floor.agua;else if(lake&&!floor.agua)floor.agua=.1;const taken=new Set();
   const lim=L.limits&&L.limits.laguna!=null;
   for(const [t,q] of Object.entries(floor).sort((a,b)=>(b[0]==='agua')-(a[0]==='agua'))){let need=t==='agua'&&lim?1:Math.ceil(q*cells.length-1e-9);need-=cells.filter(([c,r])=>terr(c,r)===t).length;for(const [c,r] of cells){if(need<=0)break;if(t==='tierra'&&!has('p:tierra'))break;if(taken.has(c+','+r)||terr(c,r)===t||(t!=='tierra'&&!free(c,r))||(terr(c,r)==='agua')||(terr(c,r)!=='tierra'&&terr(c,r) in floor&&t!=='agua'&&cells.filter(([a,b])=>terr(a,b)===terr(c,r)).length<=Math.ceil(floor[terr(c,r)]*cells.length-1e-9)))continue;if(P.paint(c,r,c,r,t)){need--;taken.add(c+','+r);}else{log.push('no pinta '+t);break;}}if(need>0&&t!=='tierra')log.push('falta pintar '+t+' '+need);}
   for(let up=0,lap=0;up<(sp.steps||0)&&lap<3;lap++)for(const [c,r] of cells){if(up>=sp.steps)break;const top=()=>(S().hgt||{})[c+','+r]||0;while(terr(c,r)!=='agua'&&top()<3&&up<sp.steps){if(!P.paint(c,r,c,r,'subir')){log.push('no sube '+c+','+r);break;}up++;}}
   const put=(kind,t,n)=>{for(let k=0;k<n;k++){let ok=false;for(const [c,r] of [...cells].reverse()){if(!free(c,r)||terr(c,r)==='agua')continue;ok=kind==='o'?P.obj(c,r,t):P.deco(c,r,t);if(ok)break;break;}if(!ok)log.push('no puso '+t+' $'+Math.round(S().money));}};
   for(const [k,v] of Object.entries(sp.animals))for(let j=0;j<v;j++)if(!P.animal(i,k))log.push('no compra '+k+' $'+Math.round(S().money));
   const cnt=t=>S().objs.filter(o=>o.t===t&&o.c>=e.c0&&o.c<e.c0+e.w&&o.r>=e.r0&&o.r<e.r0+e.h).length;
-  const hasWater=cells.some(([c,r])=>terr(c,r)==='agua');
+  const near=gives(L,e),hasWater=!!near.water||cells.some(([c,r])=>terr(c,r)==='agua');
   if(!hasWater)put('o','agua',water-cnt('agua'));put('o','comida',sps.reduce((t,[k,v])=>t+Math.ceil(v/SP[k].food),0)-cnt('comida'));
-  if(L.wx==='calor')put('o','sombra',sps.reduce((t,[k,v])=>t+(SP[k].heat?Math.ceil(v/SP[k].heat):0),0)-cnt('sombra'));
+  if(L.wx==='calor'&&!near.shade)put('o','sombra',sps.reduce((t,[k,v])=>t+(SP[k].heat?Math.ceil(v/SP[k].heat):0),0)-cnt('sombra'));
   if(sps.some(([k])=>SP[k].toy)&&has('o:juguete'))put('o','juguete',1-cnt('juguete'));
   put('d','arbol',sp.trees||0);if(sps.some(([k])=>SP[k].browse)&&!sp.trees)put('d','arbol',1);
   if(sp.comfy&&!sp.trees&&sps.some(([k])=>SP[k].shy))put('d','arbusto',1);

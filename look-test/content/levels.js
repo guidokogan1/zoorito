@@ -488,6 +488,9 @@ export function createLevels(ALL, game) {
     {
       key: "elpozo",
       rev: 1,
+      fixed: [
+        { kind: "laguna", at: [[1, 2, 2, 2]] },
+      ],
       name: "El pozo",
       W: 12,
       H: 9,
@@ -498,7 +501,7 @@ export function createLevels(ALL, game) {
       limits: { agua: 1, laguna: 0 },
       events: ["hambre", "donacion"],
       eventGap: 75,
-      news: "Tres camellos y un solo bebedero.",
+      news: "Un bebedero, y un pozo que no se seca.",
       start: (S) => {
         pen(S, 1, 7, 1, 4, 3, sided("roca", "pasto", 0.5));
         avenue(S, 12, 9, 4);
@@ -521,6 +524,9 @@ export function createLevels(ALL, game) {
     {
       key: "cabrasalsol",
       rev: 1,
+      fixed: [
+        { kind: "risco", at: [[0, 0, 3, 1], [0, -2, 4, 2], [-2, -2, 2, 4]] },
+      ],
       scene: ["cabra", "camello", "sombra"],
       name: "Cabras al sol",
       W: 12,
@@ -561,6 +567,9 @@ export function createLevels(ALL, game) {
     {
       key: "sed",
       rev: 1,
+      fixed: [
+        { kind: "risco", at: [[9, 0, 5, 4], [10, -2, 6, 2], [14, 0, 2, 3]] },
+      ],
       scene: ["fuente", "zorro", "cabra"],
       name: "Sed",
       W: 14,
@@ -590,9 +599,9 @@ export function createLevels(ALL, game) {
       limits: { agua: 2, laguna: 0 },
       events: ["hambre", "donacion", "escuela"],
       eventGap: 70,
-      news: "Dos bebederos: elige a los que beben poco.",
+      news: "Dos bebederos. Junto al risco siempre hay sombra.",
       start: (S) => {
-        garden(S, [["fuente", 3, 2], ["fuente", 10, 7]]);
+        garden(S, [["fuente", 8, 2], ["fuente", 11, 4]]);
         avenue(S, 14, 10, 3);
         lane(S, 1, 5, 5);
       },
@@ -616,6 +625,10 @@ export function createLevels(ALL, game) {
     {
       key: "eloasis",
       rev: 1,
+      fixed: [
+        { kind: "laguna", at: [[2, 5, 3, 4]] },
+        { kind: "bosque", at: [[1, 6, 1, 1], [5, 6, 1, 1], [1, 8, 1, 1], [5, 8, 1, 1]] },
+      ],
       name: "El oasis",
       W: 14,
       H: 10,
@@ -641,10 +654,10 @@ export function createLevels(ALL, game) {
         "borrar",
       ],
       edit: true,
-      limits: { agua: 0, laguna: 3 },
+      limits: { agua: 0, laguna: 2 },
       events: ["hambre", "donacion", "escuela"],
       eventGap: 70,
-      news: "Tres corrales y tres casillas de agua.",
+      news: "El corral que toca la laguna ya tiene agua.",
       start: (S) => {
         pen(S, 1, 1, 1, 5, 4, sided("roca", "pasto", 0.4));
         pen(S, 2, 8, 1, 4, 3, () => "arena");
@@ -658,11 +671,11 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "No hay bebederos: pinta <b>lagunas</b>. Alcanza para tres casillas de agua en todo el zoo.",
+          t: "No hay bebederos. El corral que toca la <b>laguna</b> ya bebe: para los otros, dos casillas de agua.",
           done: (S) => S.encs.length > 0,
         },
         {
-          t: "Camellos, cabras y zorros no conviven: son tres corrales, y cada uno necesita <b>una casilla de agua</b> dentro.",
+          t: "Camellos, cabras y zorros no conviven: son tres corrales, y los que no tocan la laguna necesitan <b>una casilla de agua</b>.",
           tool: "p:agua",
           done: (S) => Object.values(S.terr).includes("agua"),
         },
@@ -672,6 +685,10 @@ export function createLevels(ALL, game) {
     {
       key: "gransequia",
       rev: 1,
+      view: 1,
+      fixed: [
+        { kind: "laguna", at: [[13, -2, 5, 7], [14, -4, 3, 2]] },
+      ],
       name: "La gran sequía",
       boss: true,
       starGate: 10,
@@ -709,13 +726,13 @@ export function createLevels(ALL, game) {
       limits: { agua: 2, laguna: 2 },
       events: ["hambre", "escape", "inspector", "viral"],
       eventGap: 60,
-      news: "Dos bebederos y dos casillas de agua.",
+      news: "La laguna da de beber al corral que la toca.",
       start: (S) => {
         pen(S, 1, 5, 2, 7, 4, sided("arena", "roca", 0.75));
         care(S, 5, 2, 7, 4, ["agua", "comida"]);
         herd(S, "camello", 3, 1);
         avenue(S, 16, 11, 6);
-        lane(S, 2, 13, 6);
+        lane(S, 2, 12, 6);
       },
       goals: [
         { asks: "happy", n: 12, t: "12 animales felices", ok: () => game.happyAll() >= 12, prog: () => Math.min(12, game.happyAll()) + "/12" },
@@ -724,7 +741,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "Nivel complejo del desierto. Los camellos ya usan un bebedero: te queda <b>uno</b>, y <b>dos casillas de agua</b>, para los demás.",
+          t: "Nivel complejo del desierto. Los camellos ya usan un bebedero: te queda <b>uno</b>. El corral que toca la <b>laguna</b> bebe gratis.",
           done: (S) => S.encs.length > 1,
         },
         { t: "Llega a doce animales felices. El hambre y las fugas no avisan.", done: () => game.happyAll() >= 12 },
@@ -734,6 +751,10 @@ export function createLevels(ALL, game) {
     {
       key: "lamanada",
       rev: 1,
+      fixed: [
+        { kind: "rio", at: [[-16, 5, 46, 2]] },
+        { kind: "puente", at: [[6, 5, 2, 2]] },
+      ],
       name: "La manada",
       W: 14,
       H: 10,
@@ -743,14 +764,15 @@ export function createLevels(ALL, game) {
       edit: true,
       events: ["escape", "lluvia", "escuela", "cria", "donacion"],
       eventGap: 65,
-      news: "Pueden compartir corral, si caben.",
+      news: "Comparten corral, si caben. El río da de beber.",
       start: (S) => {
-        pen(S, 1, 2, 1, 4, 4, sided("pasto", "arena", 0.7));
-        care(S, 2, 1, 4, 4, ["agua", "comida"]);
+        pen(S, 1, 1, 0, 4, 4, sided("pasto", "arena", 0.7));
+        care(S, 1, 0, 4, 4, ["agua", "comida"]);
         herd(S, "cebra", 2, 1);
-        pen(S, 2, 9, 2, 3, 3, grass);
-        avenue(S, 14, 10, 5);
-        lane(S, 2, 10, 5);
+        pen(S, 2, 9, 7, 3, 3, grass);
+        avenue(S, 14, 10, 4);
+        lane(S, 1, 12, 4);
+        lane(S, 8, 8, 8);
       },
       goals: [
         happyGoal("5 cebras y 3 gacelas felices", { cebra: 5, gacela: 3 }, game),
@@ -768,6 +790,10 @@ export function createLevels(ALL, game) {
     {
       key: "cuelloslargos",
       rev: 1,
+      view: 1,
+      fixed: [
+        { kind: "bosque", at: [[0, -1, 16, 2], [-1, 1, 5, 2], [12, 1, 5, 2], [-1, 3, 2, 3]] },
+      ],
       scene: ["jirafa", "cebra", "flores"],
       name: "Cuellos largos",
       W: 16,
@@ -797,7 +823,7 @@ export function createLevels(ALL, game) {
           done: (S) => S.encs.reduce((tiles, e) => tiles + e.w * e.h, 0) >= 42,
         },
         {
-          t: "Trae <b>3 jirafas</b>. Comen hojas: quieren un <b>árbol</b> dentro del corral.",
+          t: "Trae <b>3 jirafas</b>. Comen hojas: un <b>árbol</b> en el corral, o el bosque al lado.",
           done: (S) => game.count(S, "jirafa") >= 3,
         },
         { t: PEN_STEP, done: () => false },
@@ -806,6 +832,7 @@ export function createLevels(ALL, game) {
     {
       key: "masterreno",
       rev: 1,
+      view: 1,
       name: "Más terreno",
       hard: true,
       W: 12,
@@ -1074,6 +1101,7 @@ export function createLevels(ALL, game) {
       fixed: [
         { kind: "rio", at: [[3, -14, 2, 38]] },
         { kind: "puente", at: [[3, 5, 2, 1]] },
+        { kind: "bosque", at: [[5, 0, 1, 4]] },
       ],
       name: "El tigre",
       W: 14,
@@ -1084,7 +1112,7 @@ export function createLevels(ALL, game) {
       edit: true,
       events: ["escape", "lluvia", "cria"],
       eventGap: 45,
-      news: "Vive solo, nada y se escapa si puede.",
+      news: "Junto al río no hace falta bebedero.",
       start: (S) => {
         lane(S, 3, 5, 5);
         avenue(S, 14, 10, 5);

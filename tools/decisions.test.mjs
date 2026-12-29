@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createLevels } from "../look-test/content/levels.js";
 import { helpFor } from "../look-test/goal-help.js";
+import { fixedCells } from "../look-test/fixed-cells.js";
 import { SP, needM2 } from "../look-test/animal-catalog.js";
 import { PEN_MIN_SIDE, tilesFor } from "../look-test/scale.js";
 
@@ -17,7 +18,7 @@ const answers = [require("./robot/builds.js"), require("./robot/other-way.js")];
 const lotOf = (level) => {
   const state = { money: level.money, nid: 0, spent: 0, anims: [], encs: [], objs: [], paths: {}, terr: {}, deco: [] };
   level.start(state);
-  const taken = new Set([...Object.keys(state.paths), ...state.deco.map((d) => d.c + "," + d.r)]);
+  const taken = new Set([...Object.keys(state.paths), ...state.deco.map((d) => d.c + "," + d.r), ...fixedCells(level).map(([c, r]) => c + "," + r)]);
   for (const e of state.encs) for (let c = e.c0; c < e.c0 + e.w; c++) for (let r = e.r0; r < e.r0 + e.h; r++) taken.add(c + "," + r);
   return { state, taken };
 };

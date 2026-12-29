@@ -8,6 +8,7 @@ import { penCost, growCost, floorPrice, PATH_PRICES } from "../look-test/content
 import { care, waterNeed } from "../look-test/content/care.js";
 import { mainFloor } from "../look-test/floor-rules.js";
 import { MAX_STEPS, allClimb } from "../look-test/height-rules.js";
+import { blocksRect, fixedCells, gives } from "../look-test/fixed-cells.js";
 import { SP, GROUP_MIN, needM2, goodAreaM2, bestAreaM2, minAreaM2 } from "../look-test/animal-catalog.js";
 import { lotPrice, LOT_SIDE } from "../look-test/land.js";
 import { TILE_M2, tilesFor, PEN_MIN_SIDE, PEN_MAX_TILES } from "../look-test/scale.js";
@@ -33,12 +34,12 @@ const countIn = (state, e) => {
   return counts;
 };
 
-function careItems(counts, have, level, lake, water) {
+function careItems(counts, have, level, lake, water, near) {
   const species = Object.entries(counts);
   const want = {
-    agua: lake ? 0 : waterNeed(counts),
+    agua: lake || near.water ? 0 : waterNeed(counts),
     comida: species.reduce((t, [sp, n]) => t + Math.ceil(n / SP[sp].food), 0),
-    sombra: level.wx === "calor" ? species.reduce((t, [sp, n]) => t + (SP[sp].heat ? Math.ceil(n / SP[sp].heat) : 0), 0) : 0,
+    sombra: level.wx === "calor" && !near.shade ? species.reduce((t, [sp, n]) => t + (SP[sp].heat ? Math.ceil(n / SP[sp].heat) : 0), 0) : 0,
     juguete: species.some(([sp]) => SP[sp].toy) ? 1 : 0,
   };
   water.added += Math.max(0, want.agua - (have.agua || 0));
@@ -82,11 +83,14 @@ function costOf(level, build) {
     if (existing) for (const sp of Object.keys(spec.keep || {})) for (const animal of state.anims) if (animal.sp === sp) animal.enc = existing.id;
     const counts = { ...(existing ? countIn(state, existing) : {}), ...(spec.keep || {}) };
     for (const [sp, n] of Object.entries(spec.animals)) counts[sp] = (counts[sp] || 0) + n;
+    const spot = spec.at ? { c0: spec.at[0], r0: spec.at[1], w: spec.at[2], h: spec.at[3] } : existing;
+    const near = spot ? gives(level, spot) : {};
+    const lake = spec.lake && !near.water;
     const need = needM2(counts);
     const roomFor = spec.best ? bestAreaM2 : goodAreaM2;
     const target = spec.comfy ? Object.entries(counts).reduce((t, [sp, n]) => t + roomFor(sp, n), 0) : need;
     const things = itemCount(counts, level, spec);
-    let tiles = existing ? existing.w * existing.h : Math.max(PEN_MIN_SIDE * PEN_MIN_SIDE, spec.tiles || tilesFor(target), things);
+    let tiles = existing ? existing.w * existing.h : spec.at ? spec.at[2] * spec.at[3] : Math.max(PEN_MIN_SIDE * PEN_MIN_SIDE, spec.tiles || tilesFor(target), things);
     if (existing && spec.grow) {
       manual += growCost(tiles, spec.grow);
       tiles = spec.grow;
@@ -101,8 +105,8 @@ function costOf(level, build) {
     assert.ok(room * TILE_M2 >= need, level.key + ": corral de " + tiles * TILE_M2 + " m² para " + need);
     const have = {};
     if (existing) for (const o of state.objs) if (inPen(existing, o)) have[o.t] = (have[o.t] || 0) + 1;
-    const items = careItems(counts, have, level, spec.lake, water) + (spec.trees || 0) * DECO_COST.arbol;
-    const lakeTiles = spec.lake ? Math.ceil(tiles * 0.1) : 0;
+    const items = careItems(counts, have, level, lake, water, near) + (spec.trees || 0) * DECO_COST.arbol;
+    const lakeTiles = lake ? Math.ceil(tiles * 0.1) : 0;
     water.lake += lakeTiles && level.limits ? 1 : lakeTiles;
     const floor = spec.comfy ? comfortFloor(counts) : { ...mainFloors(counts, level), ...spec.paint };
     const already = (kind) => (existing ? Object.entries(state.terr).filter(([k, t]) => { const [c, r] = k.split(",").map(Number); return t === kind && inPen(existing, { c, r }); }).length : 0);
@@ -111,10 +115,10 @@ function costOf(level, build) {
     for (const [sp, n] of Object.entries(spec.animals)) manual += SP[sp].price * n;
     manual += items + floorPrice("agua", lakeTiles) + painted;
   }
-  let extras = (build.paths || 0) * PATH_COST;
+  let extras = (build.paths || 0) * PATH_COST + (build.path || []).reduce((t, [a, b, c, d]) => t + (Math.abs(c - a) + 1) * (Math.abs(d - b) + 1), 0) * PATH_COST;
   for (const [t, n] of Object.entries(build.deco || {})) extras += DECO_COST[t] * n;
   for (let i = 0; i < (build.lots || 0); i++) extras += lotPrice(LOT_SIDE * LOT_SIDE * TILE_M2, i * LOT_SIDE * LOT_SIDE * TILE_M2);
-  const used = state.encs.reduce((t, e) => t + e.w * e.h, 0) + Object.keys(state.paths).length;
+  const used = state.encs.reduce((t, e) => t + e.w * e.h, 0) + Object.keys(state.paths).length + fixedCells(level).filter(([c, r]) => c >= 0 && r >= 0 && c < level.W && r < level.H && !state.paths[c + "," + r]).length;
   return { manual: manual + extras, drawn, used, state, water };
 }
 
@@ -138,8 +142,9 @@ test("cada nivel tiene una forma de ganar que la plata inicial paga", () => {
 
 test("del 11 al 20 hay dos respuestas distintas y la plata alcanza para las dos", () => {
   const second = createRequire(import.meta.url)("./robot/other-way.js");
-  assert.deepEqual(Object.keys(second), levels.slice(10, 20).map((level) => level.key));
-  for (const level of levels.slice(10, 20)) {
+  const twoWays = levels.filter((level, i) => (i >= 10 && i < 20) || level.fixed);
+  assert.deepEqual(Object.keys(second), twoWays.map((level) => level.key));
+  for (const level of twoWays) {
     assert.notDeepEqual(second[level.key], builds[level.key], level.key);
     const { manual } = costOf(level, second[level.key]);
     assert.ok(level.money >= manual, level.key + ": la segunda respuesta cuesta " + manual + " y hay " + level.money);
@@ -284,4 +289,26 @@ test("los textos de un nivel no escriben a mano cuántos cuadraditos pide un ani
 test("el primer nivel dice el lugar que de verdad piden dos caballos", () => {
   const news = levels.find((level) => level.key === "primercorral").news;
   assert.ok(news.includes(tilesFor(needM2({ caballo: 2 })) + " casillas"), news);
+});
+
+test("los corrales que el robot dibuja en un lugar fijo entran ahí", () => {
+  const second = createRequire(import.meta.url)("./robot/other-way.js");
+  for (const [name, plans] of Object.entries({ builds, second }))
+    for (const level of levels) {
+      const plan = plans[level.key];
+      const state = initial(level);
+      const gone = new Set((plan?.clear || []).map(String));
+      const moved = Object.fromEntries((plan?.resize || []).map(([id, c0, r0, w, h]) => [id, { id, c0, r0, w, h }]));
+      const drawn = state.encs.map((e) => moved[e.id] || e);
+      for (const { at } of (plan?.pens || []).filter((spec) => spec.at)) {
+        const [c0, r0, w, h] = at;
+        const where = `${name} ${level.key} ${at}`;
+        assert.ok(c0 >= 0 && r0 >= 0 && c0 + w <= level.W && r0 + h <= level.H, where);
+        assert.equal(blocksRect(level, c0, r0, w, h), null, where);
+        const blocker = state.deco.find((d) => !["arbol", "arbusto"].includes(d.t) && !gone.has(d.c + "," + d.r) && inPen({ c0, r0, w, h }, d));
+        assert.equal(blocker, undefined, where);
+        assert.ok(drawn.every((e) => e.c0 + e.w <= c0 || c0 + w <= e.c0 || e.r0 + e.h <= r0 || r0 + h <= e.r0), where);
+        drawn.push({ c0, r0, w, h });
+      }
+    }
 });
