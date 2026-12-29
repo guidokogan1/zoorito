@@ -47,10 +47,10 @@ function windowGeometry(source, room) {
   return geometry;
 }
 
-function openWindow(master, room) {
-  const pane = new THREE.InstancedMesh(windowGeometry(master.geometry, room), master.material, room);
+function openWindow(master, room, light) {
+  const pane = new THREE.InstancedMesh(windowGeometry(light || master.geometry, room), master.material, room);
   if (master.instanceColor) pane.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(room * 3), 3);
-  Object.assign(pane, { frustumCulled: false, castShadow: master.castShadow, receiveShadow: master.receiveShadow, renderOrder: master.renderOrder, count: 0 });
+  Object.assign(pane, { frustumCulled: false, castShadow: master.castShadow && !light, receiveShadow: master.receiveShadow, renderOrder: master.renderOrder, count: 0 });
   return pane;
 }
 
@@ -72,7 +72,8 @@ export function createLandView(scene) {
       scene.remove(view.pane);
       closeWindow(view.pane);
     }
-    view.pane = openWindow(view.master, room);
+    view.pane = openWindow(view.master, room, view.lit);
+    view.mark = null;
     scene.add(view.pane);
   };
 
@@ -101,6 +102,12 @@ export function createLandView(scene) {
     const hidden = !master.count || view.off() || (wide && !far);
     view.pane.visible = !hidden;
     if (hidden) return;
+    const lit = wide ? view.light : null;
+    if (lit !== view.lit) {
+      view.lit = lit;
+      hang(view, view.pane.instanceMatrix.count);
+      view.pane.visible = true;
+    }
     view.pane.material = master.material;
     const stamp = stampOf(view);
     if (stamp !== view.stamp) view.chunks = chunksOf(master.instanceMatrix.array, master.count);
@@ -119,9 +126,9 @@ export function createLandView(scene) {
   }
 
   return {
-    add(master, { far = true, off = () => false } = {}) {
+    add(master, { far = true, off = () => false, light = null } = {}) {
       scene.remove(master);
-      const view = { master, far, off, chunks: [], stamp: "", mark: "", pane: null };
+      const view = { master, far, off, light, lit: null, chunks: [], stamp: "", mark: "", pane: null };
       hang(view, 64);
       views.push(view);
       return master;

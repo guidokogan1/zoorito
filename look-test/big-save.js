@@ -74,4 +74,7 @@ export function unpackBig({ grids, ...save }, version) {
   return open;
 }
 
-export const fullness = (text) => text.length / MOST_BYTES;
+export const NEARLY = 0.85;
+export const LOAD_SHARE = 0.8;
+
+export const shareOfMost = (cells, mostCells, text) => Math.max(cells / mostCells, text.length / (MOST_BYTES * LOAD_SHARE));

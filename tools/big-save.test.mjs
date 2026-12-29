@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BIG_VERSION, MOST_BYTES, isBig, isPacked, openGrid, packGrid } from "../look-test/big-save.js";
+import { BIG_VERSION, LOAD_SHARE, MOST_BYTES, NEARLY, shareOfMost, isBig, isPacked, openGrid, packGrid } from "../look-test/big-save.js";
 import { SAVE_VERSION, isNewer, openSave, stampSave } from "../look-test/save-schema.js";
 
 const plain = (more) => ({ v: SAVE_VERSION, lv: "free", money: 1, spent: 0, earned: 0, encs: [], anims: [], objs: [], terr: {}, paths: {}, ...more });
@@ -63,4 +63,11 @@ test("una partida enorme rota no se abre ni rompe el juego", () => {
 test("una grilla con huecos, columnas negativas y varios tipos vuelve igual", () => {
   const grid = { "-5,-2": "arena", "-4,-2": "arena", "-2,-2": "agua", "0,3": "arena", "1,3": "pasto" };
   assert.deepEqual(openGrid(copy(packGrid(grid))), grid);
+});
+
+test("el aviso llega antes del máximo, por casillas o por peso", () => {
+  assert.ok(shareOfMost(33_000, 40_000, "") < NEARLY);
+  assert.ok(shareOfMost(34_000, 40_000, "") >= NEARLY);
+  assert.ok(shareOfMost(100, 40_000, "x".repeat(MOST_BYTES * LOAD_SHARE * NEARLY)) >= NEARLY);
+  assert.equal(shareOfMost(40_000, 40_000, ""), 1);
 });

@@ -800,6 +800,7 @@ export const strings = {
     hint: "Toca un lote para comprarlo.",
     full: "Ya compraste todo el terreno.",
     biggest: "¡Tu zoo llegó al tamaño máximo!",
+    nearly: "Tu zoo está cerca del tamaño máximo.",
     wild: (trees, rocks) => "con " + ([trees && "árboles", rocks && "rocas"].filter(Boolean).join(" y ") || "plantas"),
     guide: {
       open: "Aquí no cabe el corral",
