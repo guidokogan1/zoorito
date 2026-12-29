@@ -35,6 +35,17 @@ function comb(geometry, b, [body, neck]) {
     out[i] = (body + (neck - body) * throat) * ease(0.06, -0.05, ahead) * (0.15 + 0.85 * ease(belly * 0.55, belly * 1.02, y));
   }
 }
+function outline({ attributes: { position, skinIndex, skinWeight } }, b) {
+  const owners = new Set(["head", "jaw"].map((name) => b.byName.get(name)));
+  const spots = [];
+  for (let i = 0; i < position.count; i++) if (owners.has(skinIndex.getX(i)) && skinWeight.getX(i) > 0.8) spots.push([position.getX(i), position.getY(i)]);
+  const edge = [];
+  for (let k = 0; k < 24 && spots.length; k++) {
+    const [x, y] = [Math.cos((k * Math.PI) / 12), Math.sin((k * Math.PI) / 12)];
+    edge.push(spots.reduce((far, p) => (p[0] * x + p[1] * y > far[0] * x + far[1] * y ? p : far)));
+  }
+  return edge;
+}
 const BABY_HEAD = { four: 1.3, splay: 1.25, bird: 1.35, waddle: 1.12, hop: 1.25, fin: 1.3, seal: 1.12 };
 
 function cast(sp, baby, male, fine) {
@@ -51,7 +62,7 @@ function cast(sp, baby, male, fine) {
   }
   const baked = b.bake();
   if (COAT[sp]) comb(baked.geometry, b, COAT[sp]);
-  const made = { ...baked, beast: { legs: b.legs, sections: b.sections, pitch: b.pitch, hx: b.hx, hy: b.hy, H: b.H, fan: b.fan, bones: b.bones, byName: b.byName } };
+  const made = { ...baked, beast: { legs: b.legs, sections: b.sections, pitch: b.pitch, hx: b.hx, hy: b.hy, H: b.H, face: outline(baked.geometry, b), fan: b.fan, bones: b.bones, byName: b.byName } };
   casts.set(key, made);
   return made;
 }
@@ -63,10 +74,12 @@ export function buildAnimal(sp, seed = 1, baby = false, fine = false) {
   const { mesh, bone } = pose(made, pelt(PRINT[sp] || "", Math.abs(seed) % 3, SMOOTH.has(sp) ? 0.15 : 1));
   const root = new THREE.Group();
   root.add(mesh);
-  root.userData = rig(root, made.beast, bone, sp, R);
+  const kind = made.beast.legs.find((l) => l.waddle || l.splay || l.bird || l.hop || l.fin || l.seal),
+    head = baby ? BABY_HEAD[kind ? ["waddle", "splay", "bird", "hop", "fin", "seal"].find((k) => kind[k]) : "four"] : 0.985 + R() * 0.045;
+  root.userData = rig(root, made.beast, bone, sp, R, { head, young: baby });
   root.userData.male = male;
   root.scale.setScalar(baby ? 0.57 : 0.965 + R() * 0.07);
-  bone.head.scale.setScalar(baby ? BABY_HEAD[root.userData.kind] : 0.985 + R() * 0.045);
+  bone.head.scale.setScalar(head);
   animate(root, 0.001);
   return root;
 }

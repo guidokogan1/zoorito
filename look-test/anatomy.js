@@ -45,7 +45,7 @@ export class Beast extends Clay {
       dx = -kx * 0.85,
       len = top + ky;
     this.bone(hip, "body", x, top, z, true).bone(knee, hip, x + kx, top + ky, z, true).bone(sole, knee, x + kx + dx, 0, z, true);
-    this.legs.push({ front, top, kneeX: kx, kneeY: ky, dx, len, n });
+    this.legs.push({ front, top, kneeX: kx, kneeY: ky, dx, len, n, kind, th });
     const [ha, hb, hc] = haunch;
     const at = (a, b, s = 0) => [x + a, b, z + s];
     const [, back] = this.trunkAt(x),
@@ -489,11 +489,17 @@ export class Beast extends Clay {
     this.blob("kneeB", [x + kx, top + ky, z], [th * 1.25, th * 1.35, th * 1.2], { k: th * 0.6, color });
     this.tube("kneeB", [[x + kx, top + ky, z, th * 0.92], [x, th * 0.9, z, th * 0.85]], { k: th * 0.4, color });
     const skin = footColor || color;
-    for (const a of foot === "ostrich" ? [-0.1, 0.5] : [-0.55, 0, 0.55]) {
-      const l = th * (foot === "ostrich" ? 4.2 : 5) * size * (foot === "ostrich" && a > 0 ? 0.65 : 1);
+    const inward = (a, l, half) => (a < 0 ? Math.max(a, -Math.asin(Math.min(1, Math.max(0, (z - half - th * 0.9) / l)))) : a);
+    for (const wish of foot === "ostrich" ? [-0.1, 0.5] : [-0.55, 0, 0.55]) {
+      const l = th * (foot === "ostrich" ? 4.2 : 5) * size * (foot === "ostrich" && wish > 0 ? 0.65 : 1),
+        a = inward(wish, l, th * 0.5);
       this.tube("footB", [[x, th * 0.75, z, th * 0.8], [x + Math.cos(a) * l, th * 0.42, z + Math.sin(a) * l, th * 0.45, th * 0.5]], { k: th * 0.5, color: skin });
     }
-    if (foot === "web") for (const a of [-0.28, 0.28]) this.blob("footB", [x + Math.cos(a) * th * 3 * size, th * 0.3, z + Math.sin(a) * th * 3 * size], [th * 1.9 * size, th * 0.2, th * 0.95 * size], { k: th * 0.4, color: skin, yaw: -a });
+    if (foot === "web")
+      for (const wish of [-0.28, 0.28]) {
+        const a = inward(wish, th * 3 * size, th * 0.95 * size);
+        this.blob("footB", [x + Math.cos(a) * th * 3 * size, th * 0.3, z + Math.sin(a) * th * 3 * size], [th * 1.9 * size, th * 0.2, th * 0.95 * size], { k: th * 0.4, color: skin, yaw: -a });
+      }
     if (foot !== "web") this.tube("footB", [[x, th * 0.7, z, th * 0.6], [x - th * 2 * size, th * 0.35, z, th * 0.3]], { k: th * 0.4, color: skin });
     return this;
   }
