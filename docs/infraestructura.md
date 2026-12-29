@@ -23,7 +23,8 @@ Creada el 24/12/2026. Todo en cuentas personales y en plan gratis.
 
 - En el repo el código sigue separado en archivos chicos, y en la compu se abre `look-test/` tal cual, sin armar nada.
 - Al publicar, Vercel corre `look-test/build/build.mjs` y deja en `b/` un código, un estilo y three. Si el armado falla, sigue en línea la versión anterior.
-- Motivo (29/12/2026): cada apertura pedía 326 archivos. Vercel lo tomó por un ataque, contestó `403` con `x-vercel-mitigated: challenge` y el juego mostró «No se pudo cargar el zoo».
+- Motivo (29/12/2026): cada apertura pedía 326 archivos y ahora pide unos 12. En una red de teléfono lenta, sin compresión, pasó de 19,9 s a 13,6 s.
+- Si un robot nuestro recibe `403` con `x-vercel-mitigated: challenge`, es la protección contra bots de Vercel, no el juego. El 29/12 hubo 218, todos desde la nube de pruebas; las visitas de personas pasaron todas.
 - Para probar lo mismo que se publica: en `look-test/`, `npm ci` y `npm run build`; queda en `dist/`.
 
 ## Cómo funciona el guardado
