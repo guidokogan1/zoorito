@@ -17,10 +17,16 @@ export const seeded = (seed) => () => {
   return (seed - 1) / 2147483646;
 };
 
-export function decorSpots(world, count = 7, clear = false) {
+const SIGHT_SLOPE = 0.53;
+const SIGHT_SIDE = 1.1;
+
+export const hidesPen = (x, z, tall) =>
+  PEN_SPOTS.some(([px, pz]) => z > pz && Math.abs(px - x) < PEN_RADIUS + SIGHT_SIDE && (z - pz) * SIGHT_SLOPE < tall);
+
+export function decorSpots(world, count = 7, clear = false, { tall = [], allowed = null } = {}) {
   const rand = seeded(world * 97 + 13);
   const spots = [];
-  for (let tries = 0; spots.length < count && tries < 400; tries++) {
+  for (let tries = 0; spots.length < count && tries < 2400; tries++) {
     const angle = rand() * Math.PI * 2;
     const reach = 0.3 + rand() * 0.6;
     const x = Math.cos(angle) * ISLAND_RADIUS * reach;
@@ -29,12 +35,13 @@ export function decorSpots(world, count = 7, clear = false) {
     const nearPath = PEN_SPOTS.slice(1).some(([px, pz], i) => segmentDistance(x, z, PEN_SPOTS[i], [px, pz]) < 0.9);
     const nearOther = spots.some(([sx, sz]) => Math.hypot(sx - x, sz - z) < 2.2);
     const nearMark = clear && Math.hypot(LANDMARK_SPOT[0] - x, LANDMARK_SPOT[1] - z) < LANDMARK_CLEAR;
-    if (!nearPen && !nearPath && !nearOther && !nearMark) spots.push([x, z]);
+    const inSight = hidesPen(x, z, tall[spots.length] || 0);
+    if (!nearPen && !nearPath && !nearOther && !nearMark && !inSight && (!allowed || allowed(x, z))) spots.push([x, z]);
   }
   return spots;
 }
 
-function segmentDistance(x, z, [ax, az], [bx, bz]) {
+export function segmentDistance(x, z, [ax, az], [bx, bz]) {
   const dx = bx - ax;
   const dz = bz - az;
   const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));

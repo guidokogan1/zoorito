@@ -34,7 +34,7 @@ export class Beast extends Clay {
     this.sections = sections;
     return this.tube("body", sections.map(([x, top, belly, w]) => [x, (top + belly) / 2, 0, (top - belly) / 2, w]), { k: 0.06, ...o });
   }
-  limb(front, { x, z, top, th, kind, hoof, toe, bulk = 1, foot = 1, color = null, sock = null, cloven = false, haunch = [1, 1, 1], lean = 0 }) {
+  limb(front, { x, z, top, th, kind, hoof, toe, bulk = 1, foot = 1, color = null, sock = null, cloven = false, haunch = [1, 1, 1], lean = 0, ankle = 1 }) {
     const n = front ? "F" : "B",
       hip = "hip" + n,
       knee = "knee" + n,
@@ -45,7 +45,7 @@ export class Beast extends Clay {
       dx = -kx * 0.85,
       len = top + ky;
     this.bone(hip, "body", x, top, z, true).bone(knee, hip, x + kx, top + ky, z, true).bone(sole, knee, x + kx + dx, 0, z, true);
-    this.legs.push({ front, top, kneeX: kx, kneeY: ky, dx, len, n });
+    this.legs.push({ front, top, kneeX: kx, kneeY: ky, dx, len, n, kind, th });
     const [ha, hb, hc] = haunch;
     const at = (a, b, s = 0) => [x + a, b, z + s];
     const [, back] = this.trunkAt(x),
@@ -57,7 +57,7 @@ export class Beast extends Clay {
       const pts = column
         ? [[0, top * 1.0, th * 1.25], [0, top * 0.6, th * 1.08], [kx, top * 0.42, th * 0.98], [kx + dx, top * 0.16, th * 0.94]]
         : kind === "hoof"
-          ? [[-0.02 * top, top * 1.02, th * 1.28], [-0.035 * top, top * 0.74, th * 1.02], [kx, top * 0.5, th * 0.74], [kx + dx * 0.6, top * 0.28, th * 0.5], [kx + dx, top * 0.13, th * 0.6]]
+          ? [[-0.02 * top, top * 1.02, th * 1.28], [-0.035 * top, top * 0.74, th * 1.02], [kx, top * 0.5, th * 0.74 * ankle ** 0.5], [kx + dx * 0.6, top * 0.28, th * 0.5 * ankle], [kx + dx, top * 0.13, th * 0.6 * ankle]]
           : [[-0.02 * top, top * 1.02, th * 1.3], [-0.05 * top, top * 0.72, th * 1.08], [kx, top * 0.46, th * 0.82], [kx + dx * 0.6, top * 0.24, th * 0.74], [kx + dx, top * 0.1 + th * 0.2, th * 0.78]];
       this.segments(pts, at, [hip, hip, knee, knee], th, { color, sock, top });
     } else {
@@ -65,7 +65,7 @@ export class Beast extends Clay {
       const pts = column
         ? [[0, top * 1.0, th * 1.35], [0.02 * top, top * 0.66, th * 1.14], [kx, top * 0.42, th * 0.98], [kx + dx, top * 0.16, th * 0.95]]
         : kind === "hoof"
-          ? [[0, top * 1.0, th * 1.62], [0.065 * top, top * 0.77, th * 1.28], [kx * 0.55, top * 0.58, th * 0.84], [kx, top * 0.48, th * 0.62], [kx + dx * 0.55, top * 0.28, th * 0.5], [kx + dx, top * 0.13, th * 0.6]]
+          ? [[0, top * 1.0, th * 1.62], [0.065 * top, top * 0.77, th * 1.28], [kx * 0.55, top * 0.58, th * 0.84], [kx, top * 0.48, th * 0.62 * ankle ** 0.7], [kx + dx * 0.55, top * 0.28, th * 0.5 * ankle], [kx + dx, top * 0.13, th * 0.6 * ankle]]
           : [[0, top * 1.0, th * 1.65], [0.08 * top, top * 0.72, th * 1.36], [kx * 0.6, top * 0.5, th * 0.92], [kx, top * 0.36, th * 0.7], [kx + dx * 0.7, top * 0.17, th * 0.72], [kx + dx, top * 0.08 + th * 0.2, th * 0.8]];
       this.segments(pts, at, column ? [hip, hip, knee] : kind === "hoof" ? [hip, hip, hip, knee, knee] : [hip, hip, hip, knee, knee], th, { color, sock, top });
     }
@@ -325,7 +325,7 @@ export class Beast extends Clay {
   horn(path, color, o = {}) {
     return this.later(() => this.cane("head", path.map(([a, b, z, r]) => [...this.H([a, b, z]), r * this.hs]), typeof color === "function" ? color : (u) => blend(tone(color), tone("#191310"), 0.55 * u * u), { sides: 9, steps: 4, gloss: 0.45, ...o }));
   }
-  ridge(from, to, height, wide, color, { n = 9, bone = null, k = 0.012, sway = 0.2 } = {}) {
+  ridge(from, to, height, wide, color, { n = 9, bone = null, k = 0.012, sway = 0.2, withers = 0 } = {}) {
     const P = this.neckPath;
     const pts = [];
     for (let i = 0; i <= n; i++) {
@@ -333,10 +333,16 @@ export class Beast extends Clay {
         j = Math.min(P.length - 2, Math.floor(f)),
         t = f - j;
       const mixAt = (a) => P[j][a] + (P[j + 1][a] - P[j][a]) * t;
-      const dx = P[j + 1][0] - P[j][0],
-        dy = P[j + 1][1] - P[j][1],
+      const slant = (n) => {
+        const [p, q] = [P[Math.max(0, n)], P[Math.min(P.length - 1, n + 1)]];
+        return norm([q[0] - p[0], q[1] - p[1], 0]);
+      };
+      const bent = (n) => norm(slant(Math.max(0, n - 1)).map((v, a) => v + slant(Math.min(P.length - 2, n))[a]));
+      const [dx, dy] = withers ? blend(bent(j), bent(j + 1), t) : slant(j),
         l = Math.hypot(dx, dy);
-      const h = height * Math.sin(Math.PI * (0.18 + (0.72 * i) / n)) ** 0.5 * (1 + sway * (i % 2 ? 1 : -1) * 0.4);
+      const along = f / (P.length - 1),
+        rise = withers ? 0.02 : 0.18;
+      const h = height * Math.sin(Math.PI * (rise + ((0.9 - rise) * i) / n)) ** 0.5 * (1 + sway * (i % 2 ? 1 : -1) * 0.4) + withers * Math.max(0, Math.sin((Math.PI * (along - 0.05)) / 0.9));
       pts.push([mixAt(0) - (dy / l) * (mixAt(2) + h * 0.35), mixAt(1) + (dx / l) * (mixAt(2) + h * 0.35), 0, h, wide, f / (P.length - 1)]);
     }
     for (let i = 0; i < pts.length - 1; i++) this.tube(bone || (pts[i][5] < 0.5 ? "neck" : "nape"), [pts[i], pts[i + 1]], { k, color });
@@ -489,11 +495,17 @@ export class Beast extends Clay {
     this.blob("kneeB", [x + kx, top + ky, z], [th * 1.25, th * 1.35, th * 1.2], { k: th * 0.6, color });
     this.tube("kneeB", [[x + kx, top + ky, z, th * 0.92], [x, th * 0.9, z, th * 0.85]], { k: th * 0.4, color });
     const skin = footColor || color;
-    for (const a of foot === "ostrich" ? [-0.1, 0.5] : [-0.55, 0, 0.55]) {
-      const l = th * (foot === "ostrich" ? 4.2 : 5) * size * (foot === "ostrich" && a > 0 ? 0.65 : 1);
+    const inward = (a, l, half) => (a < 0 ? Math.max(a, -Math.asin(Math.min(1, Math.max(0, (z - half - th * 0.9) / l)))) : a);
+    for (const wish of foot === "ostrich" ? [-0.1, 0.5] : [-0.55, 0, 0.55]) {
+      const l = th * (foot === "ostrich" ? 4.2 : 5) * size * (foot === "ostrich" && wish > 0 ? 0.65 : 1),
+        a = inward(wish, l, th * 0.5);
       this.tube("footB", [[x, th * 0.75, z, th * 0.8], [x + Math.cos(a) * l, th * 0.42, z + Math.sin(a) * l, th * 0.45, th * 0.5]], { k: th * 0.5, color: skin });
     }
-    if (foot === "web") for (const a of [-0.28, 0.28]) this.blob("footB", [x + Math.cos(a) * th * 3 * size, th * 0.3, z + Math.sin(a) * th * 3 * size], [th * 1.9 * size, th * 0.2, th * 0.95 * size], { k: th * 0.4, color: skin, yaw: -a });
+    if (foot === "web")
+      for (const wish of [-0.28, 0.28]) {
+        const a = inward(wish, th * 3 * size, th * 0.95 * size);
+        this.blob("footB", [x + Math.cos(a) * th * 3 * size, th * 0.3, z + Math.sin(a) * th * 3 * size], [th * 1.9 * size, th * 0.2, th * 0.95 * size], { k: th * 0.4, color: skin, yaw: -a });
+      }
     if (foot !== "web") this.tube("footB", [[x, th * 0.7, z, th * 0.6], [x - th * 2 * size, th * 0.35, z, th * 0.3]], { k: th * 0.4, color: skin });
     return this;
   }

@@ -24,7 +24,7 @@ function equine(b, { base, mane, muzzle, sock = null, belly, hoof = "#3b2f2b", e
   b.eyes([0.115, 0.024, 0.072], 0.026, { iris, lid: blend(tone(base), [0.02, 0.01, 0.01], 0.35) });
   b.ear({ at: [-0.035, 0.075, 0.045], up: [-0.5, 1, 0.34], face: [0.9, 0.35, 0.55], len: ear, wide: 0.042, cup: 0.85, tip: 0.35, inner: blend(tone(base), tone("#e9cdb5"), 0.5), outer: base });
   if (upright) {
-    b.ridge(0.03, 1, 0.075, 0.021, upright === true ? mane : upright, { n: 18, k: 0.008 });
+    b.ridge(0.03, 1, 0.05, 0.036, upright === true ? mane : upright, { n: 22, k: 0.012, withers: 0.045, sway: 0.1 });
     for (const [x, l] of [[0.0, 0.07], [0.035, 0.06]]) b.tress("head", b.H([x, 0.1, 0]), b.D([0.4, 1, 0]), l, 0.02, mane);
   } else {
     b.ridge(0.05, 1, 0.045, 0.026, mane, { n: 14, k: 0.02 });
@@ -71,7 +71,7 @@ function antler(b, { size = 1, spread = 1, color = "#6f5238", tip = "#d9c4a0", t
 function cervid(b, { base, dark, cream, sock = null, chest = null, nose = "#1c1413", stout = 1, ruff = 0, earLen = 0.17, earIn = "#f0d8c2", rump = null, rack = null, baby, spots = 0, hs = 1, top = 0.82, muzzleColor = null }) {
   const s = stout;
   b.spine([[-0.54, 1.08, 0.82, 0.1], [-0.42, 1.14, 0.7, 0.16 * s], [-0.18, 1.12, 0.64 / s ** 0.5, 0.18 * s], [0.06, 1.11, 0.6 / s ** 0.5, 0.185 * s], [0.26, 1.15, 0.62, 0.17 * s], [0.4, 1.12, 0.74, 0.12]]);
-  const leg = { z: 0.105, top, th: 0.053 * s ** 0.5, kind: "hoof", hoof: "#241c19", cloven: true, foot: 1.2, sock };
+  const leg = { z: 0.105, top, th: 0.053 * s ** 0.5, kind: "hoof", hoof: "#241c19", cloven: true, foot: 1.2, sock, ankle: 1.28 };
   b.limb(true, { x: 0.3, ...leg }).limb(false, { x: -0.37, ...leg, bulk: 1.18 });
   b.collar([[0.34, 1.0, 0.15, 0.105 * s], [0.48, 1.18, 0.112, 0.082 * s], [0.565, 1.35, 0.092, 0.07 * s]]);
   b.skull(0.59, 1.42, hs, -0.5);
