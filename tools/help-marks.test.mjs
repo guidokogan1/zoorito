@@ -63,8 +63,10 @@ test("si se pelean dos pedidos, la ayuda muda al que entra en otro corral, o pid
   const world = { groups, pens: [mixed, empty], areaOf: () => 1200, roomFor: () => true };
   assert.deepEqual(partingIn(mixed, world), { sp: "cabra" });
   assert.deepEqual(partingIn(mixed, { ...world, pens: [mixed] }), { build: true });
-  assert.deepEqual(partingIn(mixed, { ...world, areaOf: () => 30 }), { build: true });
-  assert.deepEqual(partingIn(mixed, { ...world, areaOf: () => 30, roomFor: () => false }), { sp: "cabra" });
+  assert.deepEqual(partingIn(mixed, { ...world, areaOf: () => 30 }), { sp: "cabra" });
+  const taken = [...groups, { k: "oveja", e: empty, cnt: 5, P: [] }];
+  assert.deepEqual(partingIn(mixed, { ...world, groups: taken, areaOf: () => 30 }), { build: true });
+  assert.deepEqual(partingIn(mixed, { ...world, groups: taken, areaOf: () => 30, roomFor: () => false }), { sp: "cabra" });
   assert.equal(partingIn(mixed, { ...world, pens: [mixed], roomFor: () => false }), null);
   const help = (parting) => repair(groups[0], { groups, canUse: () => true, parting: () => parting }).move;
   assert.deepEqual([help({ sp: "cabra" }).kind, help({ sp: "cabra" }).label], ["move", "Mover"]);

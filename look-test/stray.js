@@ -18,10 +18,10 @@ export function partingIn(pen, { groups, pens, areaOf, roomFor }) {
   const homes = leaving.flatMap(({ k, cnt }) =>
     pens
       .filter((home) => home !== pen && !clashIn(k, at(home).map((other) => other.k)))
-      .map((home) => ({ sp: k, roomy: needM2(Object.fromEntries([...at(home).map((other) => [other.k, other.cnt]), [k, cnt + (at(home).find((other) => other.k === k)?.cnt || 0)]])) <= areaOf(home) })),
+      .map((home) => ({ sp: k, empty: !at(home).length, roomy: needM2(Object.fromEntries([...at(home).map((other) => [other.k, other.cnt]), [k, cnt + (at(home).find((other) => other.k === k)?.cnt || 0)]])) <= areaOf(home) })),
   );
-  const roomy = homes.find((home) => home.roomy);
-  if (roomy) return { sp: roomy.sp };
+  const ready = homes.find((home) => home.roomy) || homes.find((home) => home.empty);
+  if (ready) return { sp: ready.sp };
   if (leaving.some(({ k, cnt }) => roomFor({ [k]: cnt }))) return { build: true };
   return homes[0] ? { sp: homes[0].sp } : null;
 }
