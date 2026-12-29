@@ -254,7 +254,7 @@ async function verify() {
                 if (!props.free) {
                   check(
                     q(".zu-story-ribbon h2").textContent === props.title &&
-                      plain(q(".s1 .zu-facts li small").textContent) === plain(props.detail) &&
+                      plain(q(".s1 .zu-facts li small")?.textContent ?? "") === plain(props.detail) &&
                       (q(".zu-intro").dataset.tone === "warn") === props.hard,
                     "datos del nivel",
                   );
