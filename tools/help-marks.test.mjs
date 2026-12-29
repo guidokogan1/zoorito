@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { usefulLots } from "../look-test/lot-choice.js";
-import { strayIn } from "../look-test/stray.js";
+import { partingIn, strayIn } from "../look-test/stray.js";
 import { spareWater } from "../look-test/spare-water.js";
 import { LINE_MAX, repair } from "../look-test/goal-help.js";
 import { SP } from "../look-test/animal-catalog.js";
@@ -28,14 +28,15 @@ test("los carteles útiles son los que completan el hueco que pide el nivel", ()
 
 const pen = { id: 1 };
 const clash = (k) => ({ k, e: pen, cnt: 1, P: [{ k: "mezcla" }] });
-const goals = [{ asks: "happy", n: 12 }];
+const goals = [{ asks: "happy", wants: { camello: 3 } }];
 
 test("el animal que nadie pidió se devuelve, y el pedido o el de la casa no", () => {
   const groups = [clash("camello"), clash("bisonte")];
   assert.equal(strayIn(pen, { groups, goals, residents: { camello: 3 } }), "bisonte");
   assert.equal(strayIn(pen, { groups, goals: [{ wants: { camello: 2, bisonte: 1 } }] }), null);
+  assert.equal(strayIn(pen, { groups, goals: [{ asks: "happy", n: 12 }], residents: { camello: 3 } }), null);
   assert.equal(strayIn(pen, { groups, goals: [{ asks: "species", n: 4 }], residents: { camello: 3 } }), null);
-  assert.equal(strayIn(pen, { groups, goals }), null);
+  assert.equal(strayIn(pen, { groups, goals: [{ asks: "crowd", n: 40 }] }), null);
 });
 
 test("el agua marcada sale primero de un corral vacío y deja una casilla donde beben", () => {
@@ -54,4 +55,18 @@ test("la ayuda de un choque ofrece devolver al intruso con un toque", () => {
   assert.deepEqual([move.kind, move.sp, move.label], ["sellAnimal", "bisonte", "Trasladar"]);
   for (const sp of Object.keys(SP)) for (const n of [1, 2]) assert.ok([...repair(group, { ...world, count: () => n, stray: () => sp }).text].length <= LINE_MAX, sp);
   assert.equal(repair(group, { ...world, stray: () => null }).move.kind, "pen");
+});
+
+test("si se pelean dos pedidos, la ayuda muda al que entra en otro corral, o pide uno nuevo", () => {
+  const [mixed, empty] = [{ id: 1 }, { id: 2 }];
+  const groups = [{ ...clash("camello"), e: mixed, cnt: 3 }, { ...clash("cabra"), e: mixed, cnt: 2 }];
+  const world = { groups, pens: [mixed, empty], areaOf: () => 1200, roomFor: () => true };
+  assert.deepEqual(partingIn(mixed, world), { sp: "cabra" });
+  assert.deepEqual(partingIn(mixed, { ...world, pens: [mixed] }), { build: true });
+  assert.deepEqual(partingIn(mixed, { ...world, areaOf: () => 30 }), { build: true });
+  assert.deepEqual(partingIn(mixed, { ...world, areaOf: () => 30, roomFor: () => false }), { sp: "cabra" });
+  assert.equal(partingIn(mixed, { ...world, pens: [mixed], roomFor: () => false }), null);
+  const help = (parting) => repair(groups[0], { groups, canUse: () => true, parting: () => parting }).move;
+  assert.deepEqual([help({ sp: "cabra" }).kind, help({ sp: "cabra" }).label], ["move", "Mover"]);
+  assert.equal(help({ build: true }).tool, "recinto");
 });

@@ -43,6 +43,7 @@ const unhappy = (world, only) => world.groups.filter((group) => group.P.length &
 const dry = (group, world) => group.P[0].k === "bebedero" && world.drinkers === 0 && !(world.canUse("p:agua") && world.puddles > 0);
 const share = (group, world) => (world.canUse("p:agua") && world.canUse("borrar") ? { text: say.drained, busyText: say.drainHere, move: { ...toolMove("borrar", world.pool?.(group.e)?.pen), label: say.drain }, cells: world.pool?.(group.e)?.cells } : { text: say.dry, move: { kind: "pen", pen: group.e } });
 const stateOf = (sp, problem) => (problem.k === "piso" ? say.floor[problem.floor] : say.state[problem.k === "miedo" && SP[sp].predator ? "solo" : problem.k]);
+const part = (pen, { sp, build }, canUse) => (sp ? { kind: "move", pen, sp, label: strings.move.button } : build && canUse("recinto") ? toolMove("recinto") : null);
 const sendBack = (pen, sp, n) => ({ text: named(sp, n, (name) => say.stray(n, name)), move: { kind: "sellAnimal", sp, pen, label: strings.afford.move } });
 export function repair(group, world) {
   const [problem] = group.P;
@@ -51,8 +52,9 @@ export function repair(group, world) {
   const stray = CLASH.has(problem.k) && world.stray?.(group.e);
   if (stray) return sendBack(group.e, stray, world.count(stray));
   const pinned = problem.k === "space" && !group.climbs && ((group.fenced && say.fenced) || (group.walled && (group.alone ? say.walledAlone : say.walled)));
+  const parting = CLASH.has(problem.k) && world.parting?.(group.e);
   const text = pinned || say.scene[problem.k] || named(group.k, group.cnt, (name) => capital(name) + " " + stateOf(group.k, problem));
-  return { text, move: fixFor(group, world.canUse) };
+  return { text, busyText: parting?.sp && say.dropHere, move: (parting && part(group.e, parting, world.canUse)) || fixFor(group, world.canUse) };
 }
 
 function bring(world, wanted) {

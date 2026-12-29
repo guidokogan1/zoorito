@@ -35,7 +35,9 @@ const eyes = async () => {
   };
   const inside = (c, r) => state.encs.find((e) => c >= e.c0 && c < e.c0 + e.w && r >= e.r0 && r < e.r0 + e.h);
   const cells = [];
-  for (let c = 0; c < world.level().W; c++) for (let r = 0; r < world.level().H; r++) cells.push({ ...screen(c, r), pen: inside(c, r)?.id || null, taken: barredAt(world.level(), c, r) || !!state.paths[c + "," + r] || state.objs.some((o) => o.c === c && o.r === r) || (state.deco || []).some((d) => d.c === c && d.r === r) });
+  const ground = Object.keys(state.landCells || {}).map((at) => at.split(",").map(Number)).filter(([c, r]) => c < 0 || r < 0 || c >= world.level().W || r >= world.level().H);
+  for (let c = 0; c < world.level().W; c++) for (let r = 0; r < world.level().H; r++) ground.push([c, r]);
+  for (const [c, r] of ground) cells.push({ ...screen(c, r), pen: inside(c, r)?.id || null, taken: barredAt(world.level(), c, r) || !!state.paths[c + "," + r] || state.objs.some((o) => o.c === c && o.r === r) || (state.deco || []).some((d) => d.c === c && d.r === r) });
   return {
     dialog: open ? { text: words(dialog), buttons: buttons(dialog), crew: [...dialog.querySelectorAll(".zk-stepper")].filter((el) => words(el.querySelector("output")) === "0").map((el) => ({ role: (el.getAttribute("aria-label") || "").toLowerCase(), ...spot([...el.querySelectorAll("button")].at(-1)) })) } : null,
     coach: seen(coach) ? { text: words(coach), buttons: buttons(coach).filter((b) => b.id !== "guideSkip") } : null,
@@ -48,6 +50,7 @@ confirm: [...document.querySelectorAll("button")].filter((el) => (el.id === "cfO
     fringe: (state.deco || []).filter((d) => state.encs.some((e) => d.c >= e.c0 - 1 && d.c <= e.c0 + e.w && d.r >= e.r0 - 1 && d.r <= e.r0 + e.h)).map((d) => screen(d.c, d.r)).filter((d) => d.clear),
     toast: words(document.querySelector("#toast, .zu-toast, .zk-toast")),
     tool: world.tool() || "",
+    marks: world.marks().map(String),
     ready: [...document.querySelectorAll("body *")].some((el) => !el.children.length && /^¡Listo! \d+\/10$/.test(el.textContent.trim()) && seen(el)),
     cells: cells.filter((cell) => cell.clear),
     room: (() => { let n = 0; for (let c = 0; c < world.level().W; c++) for (let r = 0; r < world.level().H; r++) if (world.penPlan(c, r, 3, 3).ok) n++; return n; })(),
@@ -111,6 +114,8 @@ async function play(browser, n) {
     return view.pens.find((pen) => pen.animals.some((sp) => view.moods.some((g) => g.key === sp && g.mood !== "feliz")) && text) || view.pens.at(-1);
   };
   const useTool = async (view) => {
+    const marked = view.cells.filter((cell) => view.marks.includes(cell.c + "," + cell.r));
+    if (view.tool === "borrar" && marked.length) return tap(any(marked));
     if (view.tool === "borrar" && /valla/i.test(recalled) && view.fringe.length) return tap(any(view.fringe));
     const lawn = view.cells.filter((cell) => !cell.pen && !cell.taken);
     if (view.tool === "recinto") {
