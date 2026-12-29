@@ -49,3 +49,20 @@ Ocho críticos de oficio, en la versión `475a791`.
 
 - Los edificios siguen ocupando una casilla: agrandarlos rompería los zoos guardados.
 - La cinta de título en todas las ventanas queda para más adelante.
+
+## Ronda 3 · 29/12/2026
+
+Cuatro jugadores en el mismo escenario (primeriza de 60, adolescente, experto, celular chico) y los agentes de copy, coherencia, menús, 3D, tutorial, sonido y seguridad.
+
+**Arreglado**
+- El tilde verde festejaba compras que empeoraban las cosas: ahora el color sale de comparar antes y después (`look-test/outcome.js`).
+- La ayuda ofrecía pasos que no se podían pagar (`look-test/afford.js`).
+- Las fugas no pasaban en los niveles comunes desde el 18/12. Ahora sí, desde el segundo día, y la multa no toca la estrella de presupuesto.
+- Mensajes que se contradecían entre visitantes, guía, corral y ventanas (`look-test/one-voice.js`).
+- Niveles 1 a 10 como tutorial, una necesidad por vez.
+- Cartel de ayuda de una línea, textos más cortos, menús Zoo y Ajustes, 14 mundos del mapa con forma propia.
+
+**Queda**
+- "¡Tu primera entrada vendida!" puede tapar el botón de deshacer si cae en el mismo momento.
+- El robot principiante no llega a la tercera estrella en los niveles 8 y 9, y no hay corrida válida en el 28.
+- Nadie probó sonido ni rendimiento en un teléfono real.
