@@ -136,3 +136,10 @@
   flex: none;
   color: var(--toy-ink-2);
 }
+.zu-list:has(.zk-facts) > li {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.zu-list > li > span:has(> .zk-facts) {
+  flex: 1 1 calc(var(--tap) * 3.5);
+}
