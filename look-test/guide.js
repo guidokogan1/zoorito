@@ -1,4 +1,4 @@
-import { stepAt, guideState, lessonDue, lessonsBehind, pathOf, deepest, worldTarget, gestureShare, SHORTCUT_S, PRAISE_MS } from "./guide-steps.js";
+import { stepAt, guideState, lessonDue, lessonsBehind, pathOf, deepest, worldTarget, helpInHand, gestureShare, SHORTCUT_S, PRAISE_MS } from "./guide-steps.js";
 
 const LOOK_EVERY = 160;
 const EDGE = 44;
@@ -112,8 +112,8 @@ export function createGuide(view) {
     if (step.point === "pan") return view.covered() ? null : { sweep: view.sweep() };
     const tool = view.tool();
     if (step.fix) {
-      const leftover = now.steps.slice(0, now.i).some((one) => one.tool === tool);
-      if (tool && !leftover) return null;
+      const using = tool && helpInHand(step, tool, view.asks(step.look));
+      if (using) return { world: worldTarget(using, view.state(), view) };
       const fix = view.openPen() && shown(".zk-pen-issue button");
       if (!tool && fix && reach(fix)) return { el: fix };
     }
@@ -193,7 +193,7 @@ export function createGuide(view) {
       return at ? pointer.at(at[0], at[1], "tap") : pointer.hide();
     }
     const { world } = target;
-    if (!world) return hide();
+    if (!world || !inView(world)) return hide();
     if (world.cells.length) cells.show(world.cells);
     else cells.hide();
     if (view.busy()) return pointer.hide();
@@ -253,7 +253,7 @@ export function createGuide(view) {
     }
     if (target.sweep) return { from: target.sweep[0], to: target.sweep[1] };
     if (target.beast) return { from: view.beastAt(target.beast) };
-    if (!target.world) return null;
+    if (!target.world || !inView(target.world)) return null;
     const [from, to] = spots(target.world);
     return { from, to: target.world.gesture === "drag" ? to : null };
   };

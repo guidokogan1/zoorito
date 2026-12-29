@@ -30,6 +30,12 @@ export function caseStore(zoo, levels) {
   };
 }
 
+const backTo = ({ search, hash }) => {
+  const query = new URLSearchParams(search);
+  query.delete("informe");
+  return (query.size ? "?" + query : "") + hash;
+};
+
 export function caseSign({ zoo, opened, page = document }) {
   const sign = page.createElement("div");
   sign.className = "zk-case";
@@ -41,7 +47,7 @@ export function caseSign({ zoo, opened, page = document }) {
   back.className = "zu-mat zk-btn";
   back.dataset.role = "surface";
   back.dataset.size = "s";
-  back.href = "buzon.html" + page.defaultView.location.search.replace(/[?&]informe\b/, "").replace(/^&/, "?");
+  back.href = "buzon.html" + backTo(page.defaultView.location);
   back.textContent = words.back;
   sign.append(text, back);
   page.body.append(sign);

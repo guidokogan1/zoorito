@@ -2,10 +2,11 @@ import { bedsFor, BEDS, createAmbience } from "./ambience.js";
 import { restSeconds } from "./sound-plan.js";
 
 export const SAMPLES = {
-  porton: { file: "m/sfx/porton.mp3", volume: 0.55, parts: [{ from: 0.06, length: 0.65 }, { from: 2.5, length: 0.32, at: 0.75 }] },
-  pasto: { file: "m/sfx/pasto.mp3", volume: 0.6, takes: [0.74, 1.24, 2.02], length: 0.4, gap: 0.6 },
-  logro: { file: "m/sfx/logro.mp3", volume: 0.2, gap: 0.25, ducks: true },
-  aplausos: { file: "m/sfx/aplausos.mp3", volume: 0.5, ducks: true },
+  moneda: { file: "m/sfx/moneda.mp3", volume: 0.12, gap: 0.25 },
+  porton: { file: "m/sfx/porton.mp3", volume: 0.19, parts: [{ from: 0.06, length: 0.65 }, { from: 2.5, length: 0.32, at: 0.75 }] },
+  pasto: { file: "m/sfx/pasto.mp3", volume: 0.3, takes: [0.74, 1.24, 2.02], length: 0.4, gap: 0.6 },
+  logro: { file: "m/sfx/logro.mp3", volume: 0.11, gap: 0.25, ducks: true },
+  aplausos: { file: "m/sfx/aplausos.mp3", volume: 0.26, ducks: true },
 };
 
 export const TRACKS = {
@@ -103,7 +104,7 @@ export function createAudio({ context, renew = () => {}, soundOn, musicOn, level
     return buffers.get(file);
   };
 
-  const play = async (name) => {
+  const play = async (name, share = 1) => {
     const sample = SAMPLES[name];
     if (!sample || !soundOn() || !ready()) return;
     const now = performance.now() / 1000;
@@ -113,6 +114,7 @@ export function createAudio({ context, renew = () => {}, soundOn, musicOn, level
     if (!buffer) return;
     const ac = context();
     if (ac.state !== "running") await ac.resume().catch(() => {});
+    const volume = sample.volume * share;
     const take = sample.takes && { from: sample.takes[Math.floor(Math.random() * sample.takes.length)], length: sample.length };
     const rate = 1 + (Math.random() * 2 - 1) * DETUNE;
     for (const { from = 0, length, at = 0 } of sample.parts || [take || {}]) {
@@ -121,10 +123,10 @@ export function createAudio({ context, renew = () => {}, soundOn, musicOn, level
       const start = ac.currentTime + at;
       source.buffer = buffer;
       source.playbackRate.value = rate;
-      gain.gain.setValueAtTime(length ? 0.0001 : sample.volume, start);
+      gain.gain.setValueAtTime(length ? 0.0001 : volume, start);
       if (length) {
-        gain.gain.linearRampToValueAtTime(sample.volume, start + 0.008);
-        gain.gain.setValueAtTime(sample.volume, start + length * 0.6);
+        gain.gain.linearRampToValueAtTime(volume, start + 0.012);
+        gain.gain.setValueAtTime(volume, start + length * 0.6);
         gain.gain.linearRampToValueAtTime(0.0001, start + length);
       }
       source.connect(gain).connect(busOf("effects"));
@@ -143,7 +145,8 @@ export function createAudio({ context, renew = () => {}, soundOn, musicOn, level
     const gain = ac.createGain();
     source.buffer = buffer;
     source.playbackRate.value = rate;
-    gain.gain.value = volume;
+    gain.gain.setValueAtTime(0.0001, ac.currentTime);
+    gain.gain.linearRampToValueAtTime(volume, ac.currentTime + 0.12);
     source.connect(gain).connect(busOf("effects"));
     source.start();
     return buffer.duration / rate;

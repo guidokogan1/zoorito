@@ -167,7 +167,7 @@ async function play(browser, n) {
         continue;
       }
       const go = view.dialog.buttons.filter((b) => !/reiniciar|cerrar|vender|trasladar|volver|atrás/i.test(b.text));
-      await tap(go.find((b) => /seguir jugando/i.test(b.text)) || go.find((b) => b.role === "primary") || any(go.length ? go : view.dialog.buttons) || { x: 195, y: 20 });
+      await tap(go.find((b) => /seguir jugando|cancelar/i.test(b.text)) || go.find((b) => b.role === "primary") || any(go.length ? go : view.dialog.buttons) || { x: 195, y: 20 });
     } else if (view.confirm.length) {
       await tap(view.confirm.find((b) => /listo|confirm|poner|comprar|construir/i.test(b.text)) || view.confirm.at(-1));
     } else if (view.tool && same < 4) {
@@ -180,7 +180,9 @@ async function play(browser, n) {
         await tap(button);
       } else await page.waitForTimeout(700);
     } else {
-      const choice = view.tray.length && Math.random() < 0.6 ? any(view.tray) : null;
+      const close = view.tray.find((b) => /^cerrar/i.test(b.text));
+      const safe = view.tray.filter((b) => !/quitar/i.test(b.text));
+      const choice = close || (safe.length && Math.random() < 0.6 ? any(safe) : null);
       if (choice) await tap(choice);
       else await page.waitForTimeout(900);
     }

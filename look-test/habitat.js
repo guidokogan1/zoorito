@@ -1314,7 +1314,7 @@ const biomes = {
     },
   },
   mountain: {
-    ground: { pasto: "#7fa35a", tierra: "#8a8478", roca: "#8c8f94" },
+    ground: { pasto: "#7fa35a", tierra: "#766a5b", roca: "#8c8f94" },
     landmarks: [
       { make: () => cached("ledge", ledge), per: 12, scale: 1.1, wide: true },
       { make: () => cached("fir", fir), per: 16, scale: 1 },
@@ -1344,7 +1344,7 @@ const biomes = {
     },
   },
   jungle: {
-    ground: { pasto: "#3f6e30", tierra: "#4a3a26", arena: "#6b5a3a" },
+    ground: { pasto: "#3f6e30", tierra: "#4a3a26", arena: "#8a754c" },
     water: [0.02, 0.12, 0.09, 0.45],
     landmarks: [
       { make: () => cached("buttress-tree", buttressTree), per: 12, scale: 1 },
@@ -1358,7 +1358,7 @@ const biomes = {
     },
   },
   arctic: {
-    ground: { pasto: "#a9c493", tierra: "#a3998e", roca: "#8fa3b3", arena: "#d9dccb" },
+    ground: { pasto: "#a9c493", tierra: "#8f8071", roca: "#8fa3b3", arena: "#d9dccb" },
     water: [0.015, 0.045, 0.08, 0.8],
     landmarks: [
       { make: () => cached("ice-spire", iceSpire), per: 14, scale: 1 },

@@ -73,6 +73,11 @@ export function penOf(step, S) {
   return S.encs.find((pen) => pen.id === who) || null;
 }
 
+export function helpInHand(step, tool, asks) {
+  const ask = asks.find((one) => one.tool === tool);
+  return ask ? { tool, pen: step.look, left: ask.left } : null;
+}
+
 const tapAt = (cell) => cell && { gesture: "tap", cells: [cell], from: cell };
 const dragOver = (cells) => (cells?.length ? { gesture: "drag", cells, from: cells[0], to: cells.at(-1) } : null);
 
@@ -83,7 +88,7 @@ function floorTarget(step, S, pen) {
   const kind = step.tool.slice(2);
   const rows = step.rows || pen.h;
   const left = boxCells(pen.c0, pen.r0, pen.w, rows).filter(([c, r]) => (S.terr[c + "," + r] || "tierra") !== kind);
-  return dragOver(left);
+  return dragOver(left.slice(0, step.left));
 }
 
 export function worldTarget(step, S, { freeSpot, fits, besidePath }) {

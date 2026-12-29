@@ -104,6 +104,8 @@ export function createDesk({ flight, witness, game, view, toast, post = postHere
       toggle.setAttribute("aria-checked", String(draft.shot));
       toggle.closest(".zk-tell-shot").toggleAttribute("data-off", !draft.shot);
     });
+    const what = box.querySelector(".zk-tell-what");
+    what.addEventListener("toggle", () => what.open && what.scrollIntoView({ block: "nearest" }));
     box.querySelector("#tellBack").addEventListener("click", () => {
       view.click();
       choose();

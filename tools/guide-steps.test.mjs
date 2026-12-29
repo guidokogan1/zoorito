@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { stepAt, guideState, pathOf, deepest, worldTarget, lessonDue, lessonsBehind, staleSave, gestureShare, menuPath } from "../look-test/guide-steps.js";
+import { stepAt, guideState, pathOf, deepest, worldTarget, helpInHand, lessonDue, lessonsBehind, staleSave, gestureShare, menuPath } from "../look-test/guide-steps.js";
 import { createLevels } from "../look-test/content/levels.js";
 import { createLessons } from "../look-test/content/lessons.js";
 
@@ -43,6 +43,12 @@ test("la mano señala la casilla o el arrastre que toca", () => {
   assert.equal(floor.cells.length, 8);
   assert.equal(floor.gesture, "drag");
   assert.equal(worldTarget({ tool: "a:lobo", pen: "lobo" }, zoo(), helpers), null);
+});
+
+test("con la ayuda en la mano señala solo lo que falta, y nada si ya no hace falta", () => {
+  const asks = [{ tool: "p:pasto", left: 3 }];
+  assert.equal(worldTarget(helpInHand({ look: 1 }, "p:pasto", asks), zoo(), helpers).cells.length, 3);
+  assert.equal(helpInHand({ look: 1 }, "a:oveja", asks), null);
 });
 
 test("un camino en dos tramos muestra el que falta", () => {

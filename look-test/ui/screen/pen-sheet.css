@@ -417,3 +417,13 @@ button.zk-pen-row:not(.zu-mat):active {
   width: auto;
   padding-inline: var(--space-4);
 }
+.bigtext[data-device="compact"] .zk-pen-foot {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.bigtext[data-device="compact"] .zk-pen-tool {
+  min-height: var(--tap);
+}
+.bigtext .zk-pen-row-text > .zu-1line {
+  white-space: normal;
+}

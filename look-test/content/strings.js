@@ -865,6 +865,7 @@ export const strings = {
     emptyHint: "Primero, el suelo que les gusta.",
     readyHint: "Falta traer animales.",
     outside: "El suelo se pinta dentro de un corral.",
+    same: (floor) => "Ahí ya hay " + floor + ".",
     undo: "Deshacer",
   },
   tutorial: {

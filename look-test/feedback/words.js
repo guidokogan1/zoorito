@@ -42,7 +42,7 @@ export const words = {
   },
   play: "Seguir jugando",
   retry: "Volver al mensaje",
-  offer: "¿Algo no sale? Cuéntanos.",
+  offer: "¿Algo no sale?",
   tell: "Contar",
   notNow: "Ahora no",
   mailbox: {

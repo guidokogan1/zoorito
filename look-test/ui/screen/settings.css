@@ -17,6 +17,7 @@
   font-weight: 700;
   text-align: left;
 }
+.zu-set > .zk-range + *,
 .zu-set-row + .zu-set-row,
 .zu-set-row + .zu-credits {
   border-top: var(--mat-outline) solid var(--toy-line);

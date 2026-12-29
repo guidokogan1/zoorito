@@ -104,7 +104,7 @@ Todo está en `look-test/m/`. Conectado al juego: la tapa (pantalla de carga), l
 
 | Sonido | Cuándo |
 |---|---|
-| Moneda (hecha con código, `sound-plan.js`) | Vendes un animal, un visitante te paga un pedido, o termina un día en que entró más de lo que gastaste y todos están bien. `moneda.mp3` ya no se usa: casi toda su energía está por encima de 8 kHz |
+| `moneda` | Vendes un animal, un visitante te paga un pedido, o termina un día en que entró más de lo que gastaste y todos están bien. Los pagos seguidos suenan como mucho cada 1,5 s y más bajo |
 | `porton` | Vuelves al mapa y se abrió un nivel o un mundo nuevo: primero el chirrido, después el golpe del pestillo cuando cae el candado |
 | `pasto` | Pintas piso de pasto: una de tres mordidas al azar, no más de una vez cada 0,6 s |
 | `logro` | Ganas una estrella en un nivel, o subes de categoría en el modo libre. Dos estrellas juntas suenan una sola vez |
@@ -116,6 +116,6 @@ Con Sonido y Música en cero no se abre el audio ni se baja nada. En el iPhone, 
 
 ### Lo que falta: voces de animales
 
-Hoy tienen voz el oso pardo, el oso polar y el pavo real. Hay cuatro más listas (oveja, camello, pingüino y gorila) a la espera de confirmar su licencia original: ver [sonidos.md](sonidos.md). No se inventan con código: una especie sin grabación queda callada.
+Hoy tienen voz la oveja, el camello, el pingüino, el gorila, el oso pardo, el oso polar y el pavo real: ver [sonidos.md](sonidos.md). No se inventan con código: una especie sin grabación queda callada.
 
 Sin grabación real de uso libre en OpenGameArt: león, elefante, tigre, lobo, caballo, vaca, cerdo, cabra, cebra, babuino, hipopótamo, rinoceronte, flamenco, lobo marino, gallina y el resto de las especies. Sirven grabaciones propias o de [Freesound](https://freesound.org) con el filtro Creative Commons 0.

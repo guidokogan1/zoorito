@@ -112,7 +112,7 @@ const helpers = {
     return decorate(world, say.crowdBeauty(world.beauty, beautyFor(goal.n, world)));
   },
   staff: () => ({ text: say.team, move: { kind: "staff" } }),
-  beauty: (goal, world) => goal.kinds > world.adorned ? decorate(world, say.adorn(goal.kinds - world.adorned)) : decorate(world, say.beauty(Math.max(1, goal.n - world.beauty))),
+  beauty: (goal, world) => goal.kinds > world.adorned ? { text: say.adorn(goal.kinds - world.adorned), move: world.newDeco?.() ? toolMove(world.newDeco()) : decorate(world, "").move } : decorate(world, say.beauty(Math.max(1, goal.n - world.beauty))),
   light: (goal, world) => lamps(world),
   height(goal, world) {
     const home = world.groups.find((group) => group.k === goal.sp);

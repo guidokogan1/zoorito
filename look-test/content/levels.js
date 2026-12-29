@@ -341,9 +341,11 @@ export function createLevels(ALL, game) {
       steps: [
         { t: "Los burros primero. Dibuja su corral.", tool: "recinto", box: [2, 5, 3, 3], keep: true, done: (S) => game.count(S, "burro") > 0 || homeWithout(S, "ciervo") },
         { t: "Trae dos burros.", tool: "a:burro", pen: "new", keep: true, done: (S) => game.count(S, "burro") >= 2 },
+        { t: "Mira qué les falta y dáselo.", look: "burro", fix: true, keep: true, done: (S) => game.happy(S, "burro") >= 2 },
         { t: "Los ciervos son tímidos: van aparte.", tool: "recinto", box: [7, 5, 3, 3], keep: true, done: (S) => S.encs.length > 1 },
         { t: "Trae dos ciervos.", tool: "a:ciervo", pen: "new", keep: true, done: (S) => game.count(S, "ciervo") >= 2 },
         { t: "Un arbusto les da dónde esconderse.", tool: "d:arbusto", pen: "ciervo", keep: true, done: (S) => (S.deco || []).some((d) => d.t === "arbusto") },
+        { t: "Mira qué más piden los ciervos.", look: "ciervo", fix: true, keep: true, done: (S) => game.happy(S, "ciervo") >= 2 },
         { t: "¿Algo te tapa? Gira la vista.", point: "rotate", hold: 8000, done: (S) => !!S.did?.rotate },
         { t: "Las flores dan belleza y traen gente.", tool: "d:flores", keep: true, done: (S) => (S.deco || []).some((d) => d.t === "flores") },
       ],

@@ -489,16 +489,27 @@
     display: none;
   }
 
-  .bigtext .zk-build .zk-tool-label {
-    letter-spacing: -0.05em;
+  .bigtext :is(.zk-build .zk-tool-label, .zk-nav-label) {
+    font: 800 var(--bar-label) / 1.1 var(--ui);
+    letter-spacing: -0.03em;
   }
 
   .zu-shop-bar .zk-tab {
     font-size: var(--body-m);
   }
 
+  .bigtext .zu-shop-bar .zk-tabs {
+    flex-wrap: wrap;
+    row-gap: var(--space-3);
+  }
+
   .bigtext .zu-shop-bar .zk-tab {
+    flex-basis: 40%;
     font-size: var(--body-s);
+  }
+
+  .bigtext .zu-staff-row .zu-staff-ic {
+    display: none;
   }
 
   .bigtext .zk-save .zk-btn {

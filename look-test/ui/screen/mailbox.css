@@ -1,0 +1,270 @@
+.zk-mail {
+  --mail-list: 24rem;
+  --mail-read: 44rem;
+  margin: 0;
+  background: var(--toy-cream);
+  color: var(--toy-ink);
+  font: var(--font-body-m);
+}
+.zk-mail * {
+  box-sizing: border-box;
+}
+.zk-mail :where(h1, h2, h3, p, ul, ol, dl, dd, blockquote) {
+  margin: 0;
+  padding: 0;
+}
+.zk-mail main {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+.zk-mail .zk-btn[data-size="s"] {
+  font: var(--font-title-s);
+}
+.zk-mail-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: var(--mat-outline) solid var(--toy-line);
+}
+.zk-mail-bar > h1 {
+  margin-right: auto;
+  font: var(--font-title-l);
+}
+.zk-mail-desk {
+  display: grid;
+  grid-template-columns: var(--mail-list) minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+.zk-mail-list,
+.zk-mail-paper {
+  min-width: 0;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-5) var(--space-6);
+}
+.zk-mail-list {
+  border-right: var(--mat-outline) solid var(--toy-line);
+}
+.zk-mail-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.zk-mail-group {
+  margin-top: var(--space-5);
+}
+.zk-mail-group > h2 {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-1);
+  font: var(--font-title-s);
+}
+.zk-mail-count {
+  font: var(--font-num-s);
+  color: var(--toy-ink-2);
+}
+.zk-mail-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: calc(100% + var(--space-3) * 2);
+  min-height: var(--tap);
+  margin: 0 calc(-1 * var(--space-3));
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--r-button);
+  background: transparent;
+  color: var(--toy-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.zk-mail-row:hover {
+  background: var(--toy-cream-3);
+}
+.zk-mail-row[aria-current] {
+  background: var(--toy-cream-3);
+  box-shadow: inset var(--space-1) 0 0 var(--reward-base);
+}
+.zk-mail :is(button, h2):focus-visible {
+  outline: var(--toy-3) solid var(--secondary-base);
+  outline-offset: var(--toy-2);
+}
+.zk-mail-head h2:focus {
+  outline: none;
+}
+.zk-mail-row-text {
+  display: grid;
+  min-width: 0;
+}
+.zk-mail-row-text > b {
+  overflow: hidden;
+  font: var(--font-body-m);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zk-mail-row-text > small {
+  overflow: hidden;
+  color: var(--toy-ink-2);
+  font: var(--font-body-s);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zk-mail .zk-tell-mark[data-size="s"] {
+  width: var(--space-6);
+  height: var(--space-6);
+}
+.zk-mail-paper > * {
+  max-width: var(--mail-read);
+}
+.zk-mail-paper > * + * {
+  margin-top: var(--space-4);
+}
+.zk-mail-paper > h3 {
+  margin-top: var(--space-5);
+  font: var(--font-title-s);
+}
+.zk-mail-paper > h3 + * {
+  margin-top: var(--space-2);
+}
+.zk-mail-back {
+  display: none;
+}
+.zk-mail-pick,
+.zk-mail-foot {
+  color: var(--toy-ink-2);
+}
+.zk-mail-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.zk-mail-head h2 {
+  font: var(--font-title-m);
+}
+.zk-mail-head p,
+.zk-mail-tags {
+  color: var(--toy-ink-2);
+}
+.zk-mail-text {
+  font: var(--font-body-l);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.zk-mail-text[data-empty] {
+  color: var(--toy-ink-2);
+}
+.zk-mail-paper > .zk-mail-tags {
+  margin-top: var(--space-1);
+}
+.zk-mail-acts,
+.zk-mail-remove {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.zk-mail-shot {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 60vh;
+  border: var(--mat-outline) solid var(--toy-line);
+  border-radius: var(--r-card);
+}
+.zk-mail-goals,
+.zk-mail-steps {
+  list-style: none;
+}
+.zk-mail-goals > li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+}
+.zk-mail-goals > li[data-done="true"] {
+  color: var(--text-good);
+}
+.zk-mail-goals small {
+  color: var(--toy-ink-2);
+  font: var(--font-body-s);
+}
+.zk-mail-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+}
+.zk-mail-facts dt {
+  color: var(--toy-ink-2);
+  font: var(--font-body-s);
+}
+.zk-mail-steps > li {
+  display: grid;
+  grid-template-columns: var(--space-7) minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+}
+.zk-mail-steps time {
+  color: var(--toy-ink-2);
+  font: var(--font-num-s);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.zk-mail-steps > li[data-tone="bad"] > span {
+  color: var(--text-bad);
+}
+.zk-mail-steps > li[data-tone="star"] > span {
+  color: var(--text-good);
+}
+.zk-mail-steps > li[data-tone="note"] > span {
+  color: var(--toy-ink-2);
+}
+.zk-mail-steps > li[data-tone="place"] > span {
+  font-weight: 900;
+}
+.zk-mail-door {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  margin: auto;
+  padding: var(--space-5);
+  max-width: var(--mail-list);
+  text-align: center;
+  text-wrap: balance;
+}
+.zk-mail-door > h2 {
+  font: var(--font-title-l);
+}
+.zk-mail-code {
+  max-width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--r-chip);
+  background: var(--toy-cream-3);
+  font-size: var(--body-m);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+@media (max-width: 560px) {
+  .zk-mail-bar,
+  .zk-mail-list,
+  .zk-mail-paper {
+    padding-inline: var(--space-4);
+  }
+  .zk-mail-desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .zk-mail-list {
+    border-right: 0;
+  }
+  .zk-mail-desk:not([data-reading]) > .zk-mail-paper,
+  .zk-mail-desk[data-reading] > .zk-mail-list {
+    display: none;
+  }
+  .zk-mail-back {
+    display: inline-flex;
+    margin-left: calc(-1 * var(--space-3));
+  }
+}

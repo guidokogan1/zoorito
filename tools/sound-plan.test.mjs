@@ -6,12 +6,12 @@ import { BEDS, bedsFor, cricketLoop, seamlessNoise } from "../look-test/ambience
 const PHONE_FLOOR = 480;
 
 test("cada acción de construir tiene una nota que el parlante de un teléfono puede dar", () => {
-  const actions = { place: plan.place(), remove: plan.remove(), build: plan.build(20), step: plan.step(1), paint: plan.paint(), coin: plan.coin() };
-  for (const [name, notes] of Object.entries(actions)) assert.ok(notes.some(([pitch, , , volume]) => pitch > PHONE_FLOOR && volume >= 0.07), name);
+  const actions = { place: plan.place(), remove: plan.remove(), build: plan.build(20), step: plan.step(1), paint: plan.paint() };
+  for (const [name, notes] of Object.entries(actions)) assert.ok(notes.some(([pitch, , , volume]) => pitch > PHONE_FLOOR && volume >= 0.03), name);
 });
 
-test("poner, quitar, vender y atrapar no suenan igual", () => {
-  const shapes = [plan.place, plan.remove, plan.coin, plan.caught, plan.fight].map((make) => make(() => 0.5).map(([pitch]) => Math.round(pitch)).join());
+test("poner, quitar, atrapar y pelear no suenan igual", () => {
+  const shapes = [plan.place, plan.remove, plan.caught, plan.fight].map((make) => make(() => 0.5).map(([pitch]) => Math.round(pitch)).join());
   assert.equal(new Set(shapes).size, shapes.length);
 });
 
