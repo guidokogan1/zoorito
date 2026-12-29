@@ -51,6 +51,7 @@ export function repair(group, world) {
   if (dry(group, world)) return share(group, world);
   const stray = CLASH.has(problem.k) && world.stray?.(group.e);
   if (stray) return sendBack(group.e, stray, world.count(stray));
+  if (group.full && CARE[problem.k] && world.canUse("borrar")) return { text: say.full, move: { ...toolMove("borrar", group.e), label: say.clearFence } };
   const pinned = problem.k === "space" && !group.climbs && ((group.fenced && say.fenced) || (group.walled && (group.alone ? say.walledAlone : say.walled)));
   const parting = CLASH.has(problem.k) && world.parting?.(group.e);
   const text = pinned || say.scene[problem.k] || named(group.k, group.cnt, (name) => capital(name) + " " + stateOf(group.k, problem));

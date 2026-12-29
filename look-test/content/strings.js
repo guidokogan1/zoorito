@@ -670,6 +670,7 @@ export const strings = {
     peakNote: "a la vez en el zoo",
   },
   help: {
+    full: "Corral lleno: quita algo",
     drainHere: "Quita el agua marcada",
     dropHere: "Toca «Traer aquí»",
     stray: (n, name) => (n > 1 ? "Aquí no van: " : "Aquí no va: ") + name,

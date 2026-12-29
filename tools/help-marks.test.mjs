@@ -72,3 +72,11 @@ test("si se pelean dos pedidos, la ayuda muda al que entra en otro corral, o pid
   assert.deepEqual([help({ sp: "cabra" }).kind, help({ sp: "cabra" }).label], ["move", "Mover"]);
   assert.equal(help({ build: true }).tool, "recinto");
 });
+
+test("con el corral lleno, la ayuda manda a despejar y no a poner más cosas", () => {
+  const group = { k: "burro", e: pen, cnt: 1, P: [{ k: "bebedero" }] };
+  const world = { groups: [group], canUse: () => true, drinkers: 1, puddles: 0 };
+  assert.equal(repair(group, world).move.kind, "care");
+  const { text, move } = repair({ ...group, full: true }, world);
+  assert.deepEqual([text, move.tool, move.label], ["Corral lleno: quita algo", "borrar", "Despejar"]);
+});
