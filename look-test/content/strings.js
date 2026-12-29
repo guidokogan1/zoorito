@@ -1,3 +1,4 @@
+import { freeTexts } from "./free-texts.js";
 import { tilesFor } from "../scale.js";
 import { tally } from "../ui/figures.js";
 
@@ -333,7 +334,7 @@ export const strings = {
     moneyNet: "en el último minuto",
     noIncome: { empty: "Todavía no hay animales", path: "No hay camino a los corrales", soon: "Ya vienen los visitantes" },
     income: "Ingresos",
-    moneySource: { animals: "Animales", tickets: "Entradas", stands: "Puestos", other: "Premios y ventas", food: "Alimento", crew: "Equipo", upkeep: "Puestos y baños", fines: "Multas" },
+    moneySource: { animals: "Animales", tickets: "Entradas", stands: "Puestos", other: "Premios y ventas", food: "Alimento", crew: "Equipo", upkeep: "Puestos y baños", experts: "Especialistas", fines: "Multas" },
     moneyAgo: (seconds) => (seconds < 90 ? "Hace " + seconds + "\u00a0s" : "Hace " + Math.round(seconds / 60) + "\u00a0min"),
     moneyNow: "Ahora",
     moneyFrom: "De dónde viene el dinero",
@@ -442,6 +443,7 @@ export const strings = {
     hireVet: "Contratar veterinario",
   },
   free: {
+    ...freeTexts,
     catUpTitle: "Subió la fama del zoo",
     catUp: (name, species) => "Ahora eres " + name.toLowerCase() + "." + (species.length ? " Ya puedes traer " + (species.length > 1 ? species.slice(0, -1).join(", ") + " y " + species[species.length - 1] : species[0]) + "." : ""),
     menu: "Fama",
@@ -684,6 +686,7 @@ export const strings = {
     },
     floor: { pasto: "con poco pasto", tierra: "con poca tierra", arena: "con poca arena", roca: "con poca roca", agua: "con poca agua" },
     scene: { reponerA: "Sin agua: falta cuidador", reponer: "Sin comida: falta cuidador", sucio: "Sucio: falta limpiador", enfermo: "Enfermo: falta veterinario" },
+    moreCrew: { reponerA: "Falta otro cuidador", reponer: "Falta otro cuidador", sucio: "Falta otro limpiador", enfermo: "Falta otro veterinario" },
     coming: { reponerA: "El cuidador va en camino", reponer: "El cuidador va en camino", sucio: "El limpiador va en camino", enfermo: "El veterinario va en camino" },
     lack: (name, what) => name + ": " + what,
     brief: {

@@ -2,7 +2,7 @@ const SPAN = 60;
 const LEAST = 6;
 
 export const INCOME = ["animals", "tickets", "stands", "other"];
-export const COSTS = ["food", "crew", "upkeep", "ground", "fines"];
+export const COSTS = ["food", "crew", "upkeep", "ground", "experts", "fines"];
 
 const tenths = (rate) => Math.round(rate * 10);
 

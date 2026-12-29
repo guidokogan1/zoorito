@@ -1,13 +1,17 @@
+import { SP } from "./animal-catalog.js";
 import { DAY } from "./content/freeplay.js";
 
 export const CROWDED = 4;
 export const BLEND = DAY * 5;
 export const SETTLE = DAY * 2;
 export const EXPERTS_FROM = 3;
-const FIRST = { feliz: 5, regular: 2 };
-const EXTRA = { feliz: 1, regular: 0 };
-const EXPERT_SHARE = 0.05;
-const MOST_OF_REST = 0.5;
+const BY_HEAD = { feliz: 5, regular: 2 };
+const MODEST = 5;
+const FAMOUS = 12;
+const EXTRA = 1;
+const HALF_HAPPY = 0.4;
+const EXPERT_SHARE = 0.0125;
+const MOST_OF_REST = 0.1;
 
 const blended = (since, gt) => Math.min(1, Math.max(0, (gt - since) / BLEND));
 
@@ -21,15 +25,17 @@ const headcount = (groups) => {
   return kinds;
 };
 
-const byHead = ({ feliz, regular }) => feliz * FIRST.feliz + regular * FIRST.regular;
+export const pullOf = (sp) => Math.min(FAMOUS, Math.max(MODEST, MODEST + (SP[sp].price - 200) / 120));
 
-function byVariety({ feliz, regular }) {
+const byHead = (_, { feliz, regular }) => feliz * BY_HEAD.feliz + regular * BY_HEAD.regular;
+
+function byVariety(sp, { feliz, regular }) {
   const stars = Math.min(feliz, CROWDED);
   const fair = Math.min(regular, CROWDED - stars);
-  return stars * FIRST.feliz + (feliz - stars) * EXTRA.feliz + fair * FIRST.regular + (regular - fair) * EXTRA.regular;
+  return (stars + fair * HALF_HAPPY) * pullOf(sp) + (feliz - stars) * EXTRA;
 }
 
-const total = (kinds, worth) => [...kinds.values()].reduce((people, kind) => people + worth(kind), 0);
+const total = (kinds, worth) => [...kinds].reduce((people, [sp, kind]) => people + worth(sp, kind), 0);
 
 export function beginFairPull(S, isNew) {
   if (S.fairPull != null) return false;
@@ -54,7 +60,7 @@ export function trackArrivals(S, present) {
   S.arrived = Object.fromEntries([...present].map((sp) => [sp, before[sp] ?? (S.gt || 0)]));
 }
 
-export function expertsCost(S, SP, { step, left }) {
+export function expertsCost(S, { step, left }) {
   if (step < EXPERTS_FROM) return 0;
   S.experts ??= S.gt || 0;
   const settled = Object.entries(S.arrived || {}).filter(([, since]) => S.gt - since >= SETTLE);

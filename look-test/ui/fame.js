@@ -22,13 +22,13 @@ function Carousel(cats, cat) {
   return `<div class="fm-carousel">${slot(cat - 1, "prev")}${slot(cat, "now")}${slot(cat + 1, "next")}</div>`;
 }
 
-function Progress({ cats, cat, renown }) {
+function Progress({ cats, cat, renown, waits }) {
   const cur = cats[cat];
   const nx = cats[cat + 1];
   const pct = nx ? Math.max(0, Math.min(100, Math.round(((renown - cur.at) / (nx.at - cur.at)) * 100))) : 100;
   const left = nx ? Math.max(0, Math.ceil(nx.at - renown)) : 0;
   const steps = cats.map((_, i) => `<i data-on="${i <= cat}"></i>`).join("");
-  return `<div class="fm-progress"><div class="fm-progress-row"><span>${nx ? "Hasta <b>" + escapeHtml(nx.n) + "</b>" : "Llegaste a lo más alto"}</span><b>${nx ? "faltan " + left.toLocaleString("es-AR") : ""}</b></div><div class="fm-track" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Fama hasta la próxima categoría"><i data-w="${pct}"></i></div><div class="fm-steps" aria-hidden="true">${steps}</div></div>`;
+  return `<div class="fm-progress"><div class="fm-progress-row"><span>${nx ? "Hasta <b>" + escapeHtml(nx.n) + "</b>" : "Llegaste a lo más alto"}</span><b>${waits ? "Falta el encargo" : nx ? "faltan " + left.toLocaleString("es-AR") : ""}</b></div><div class="fm-track" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Fama hasta la próxima categoría"><i data-w="${pct}"></i></div><div class="fm-steps" aria-hidden="true">${steps}</div></div>`;
 }
 
 function Ways(tiles) {
@@ -37,7 +37,7 @@ function Ways(tiles) {
     .join("")}</ul>`;
 }
 
-const Step = (step) => (step ? `<div class="fm-next"><p>${escapeHtml(step.text)}</p>${step.actionHtml || ""}</div>` : "");
+const Step = (step) => (step ? `<div class="fm-next"><p>${step.detail ? `<b>${escapeHtml(step.detail)}</b> ` : ""}${escapeHtml(step.text)}</p>${step.actionHtml || ""}</div>` : "");
 
 const DRAW_ICON = { new: "star", classic: "check", needs: "miedo" };
 
@@ -59,8 +59,8 @@ function Ladder(cats, cat) {
     .join("")}</ol></section>`;
 }
 
-export function FameScreen({ cats, cat, renown, tiles, draw, step }) {
-  return `<div class="fm" role="dialog" aria-modal="true" aria-label="Fama del zoo"><div class="fm-in"><header class="fm-top"><span>Fama del zoo</span><button class="fm-x" type="button" aria-label="Cerrar">×</button></header>${Carousel(cats, cat)}<h2 class="fm-name">${escapeHtml(cats[cat].n)}</h2><p class="fm-of">${cat + 1} de ${cats.length}</p>${Progress({ cats, cat, renown })}<section class="fm-sec"><h3>Cómo ganar fama</h3>${Ways(tiles)}${Step(step)}</section>${Draw(draw)}${Ladder(cats, cat)}</div></div>`;
+export function FameScreen({ cats, cat, renown, tiles, draw, step, waits }) {
+  return `<div class="fm" role="dialog" aria-modal="true" aria-label="Fama del zoo"><div class="fm-in"><header class="fm-top"><span>Fama del zoo</span><button class="fm-x" type="button" aria-label="Cerrar">×</button></header>${Carousel(cats, cat)}<h2 class="fm-name">${escapeHtml(cats[cat].n)}</h2><p class="fm-of">${cat + 1} de ${cats.length}</p>${Progress({ cats, cat, renown, waits })}${step?.task ? `<section class="fm-sec"><h3>Encargo para subir</h3>${Step(step)}</section>` : ""}<section class="fm-sec"><h3>Cómo ganar fama</h3>${Ways(tiles)}${step?.task ? "" : Step(step)}</section>${Draw(draw)}${Ladder(cats, cat)}</div></div>`;
 }
 
 export function FameCeremony({ cats, cat, species }) {

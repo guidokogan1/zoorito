@@ -41,6 +41,7 @@ const unhappy = (world, only) => world.groups.filter((group) => group.P.length &
 const stateOf = (sp, problem) => (problem.k === "piso" ? say.floor[problem.floor] : say.state[problem.k === "miedo" && SP[sp].predator ? "solo" : problem.k]);
 export function repair(group, world) {
   const [problem] = group.P;
+  if (problem.hired && world.swamped?.(problem.k)) return { text: say.moreCrew[problem.k], move: { kind: "staff" } };
   if (problem.hired) return { text: say.coming[problem.k], move: null };
   const text = say.scene[problem.k] || named(group.k, group.cnt, (name) => capital(name) + " " + stateOf(group.k, problem));
   return { text, move: fixFor(group, world.canUse) };

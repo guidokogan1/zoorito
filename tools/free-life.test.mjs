@@ -1,18 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { SP } from "../look-test/animal-catalog.js";
-import { CATS, DAY } from "../look-test/content/freeplay.js";
+import { CATS } from "../look-test/content/freeplay.js";
 import { freeTexts } from "../look-test/content/free-texts.js";
-import { BLEND, SETTLE, beginFairPull, expertsCost, hasEnough, peoplePulled, trackArrivals, worthOf } from "../look-test/species-pull.js";
+import { BLEND, SETTLE, beginFairPull, expertsCost, hasEnough, peoplePulled, pullOf, trackArrivals, worthOf } from "../look-test/species-pull.js";
 import { pensInSight } from "../look-test/pens-in-sight.js";
-import { TASKS, TRIAL, fameCeiling, fameWaits, progressOf, settleTasks, startTrial, taskOf, tendTask } from "../look-test/free-tasks.js";
-import { closeDay, dayReport } from "../look-test/day-report.js";
-import { PRIZE, STAY, TASTES, dateKey, isGranted, stamped, surpriseFor, welcomeBack } from "../look-test/comeback.js";
+import { GROVE, TASKS, bestGrove, bestZone, earnFame, fameCeiling, fameWaits, finishTask, settleTasks, taskNow, taskOf } from "../look-test/free-tasks.js";
+import { closeDay } from "../look-test/day-balance.js";
+import { COMFY, TASTES, dateKey, isGranted, surpriseFor, welcomeBack } from "../look-test/comeback.js";
 
 const herd = (k, cnt, mood = "feliz", id = 1) => ({ k, cnt, mood, e: { id } });
 const isDoor = (c, r) => r === 10 && (c === 4 || c === 5);
 const road = (...cells) => Object.fromEntries(cells.map((cell) => [cell, "arena"]));
-const quiet = { happyKinds: 0, bestPair: 0, mess: 0, happy: 0, animals: 0 };
 
 test("la variedad trae al menos el doble que repetir", () => {
   const S = { gt: 0 };
@@ -21,6 +20,11 @@ test("la variedad trae al menos el doble que repetir", () => {
   const mixed = peoplePulled(S, ["gallina", "vaca", "oveja", "cerdo", "cabra", "burro"].map((k) => herd(k, 5)));
   assert.equal(same, 46);
   assert.ok(mixed >= same * 2, mixed + " y " + same);
+});
+
+test("los leones atraen más que las gallinas y nadie baja de cinco", () => {
+  assert.ok(pullOf("leon") > pullOf("gallina") * 1.8);
+  for (const sp of Object.keys(SP)) assert.ok(pullOf(sp) >= 5 && pullOf(sp) <= 12, sp);
 });
 
 test("dos corrales de la misma especie cuentan juntos", () => {
@@ -67,29 +71,35 @@ test("sólo cuenta el corral al que llega el camino", () => {
 test("los especialistas entran tarde, de a poco y nunca ahogan", () => {
   const S = { gt: 0, arrived: {} };
   trackArrivals(S, new Set(["elefante", "gallina"]));
-  assert.equal(expertsCost(S, SP, { step: 2, left: 1e6 }), 0);
-  assert.equal(expertsCost(S, SP, { step: 3, left: 1e6 }), 0);
+  assert.equal(expertsCost(S, { step: 2, left: 1e6 }), 0);
+  assert.equal(expertsCost(S, { step: 3, left: 1e6 }), 0);
   S.gt = SETTLE - 1;
-  assert.equal(expertsCost(S, SP, { step: 3, left: 1e6 }), 0);
+  assert.equal(expertsCost(S, { step: 3, left: 1e6 }), 0);
   S.gt = BLEND;
-  assert.equal(expertsCost(S, SP, { step: 3, left: 1e6 }), (SP.elefante.price + SP.gallina.price) * 0.05);
-  assert.equal(expertsCost(S, SP, { step: 3, left: 20 }), 10);
-  assert.equal(expertsCost(S, SP, { step: 3, left: -5 }), 0);
+  assert.equal(expertsCost(S, { step: 3, left: 1e6 }), (SP.elefante.price + SP.gallina.price) * 0.0125);
+  assert.equal(expertsCost(S, { step: 3, left: 20 }), 2);
+  assert.equal(expertsCost(S, { step: 3, left: -5 }), 0);
   trackArrivals(S, new Set(["gallina"]));
   assert.deepEqual(Object.keys(S.arrived), ["gallina"]);
 });
 
+const zooWith = (groups, extra = {}) => ({ groups, pairOf: () => null, groveOf: () => ({ trees: 0, bench: false }), ...extra });
+const near = (k, id, c0) => ({ ...herd(k, 3), e: { id, c0, r0: 0, w: 4, h: 4 } });
+
 test("sin el encargo no se sube, y con el encargo se sube una vez", () => {
   const S = { gt: 0, renown: 0 };
   settleTasks(S);
-  assert.equal(taskOf(S).id, "variety");
-  S.renown = fameCeiling(S);
+  assert.equal(taskOf(S), "variety");
+  assert.equal(earnFame(S, 80), null);
   assert.equal(S.renown, CATS[1].at - 1);
   assert.ok(fameWaits(S));
-  assert.equal(tendTask(S, { ...quiet, happyKinds: 2 }), null);
-  assert.deepEqual(tendTask(S, { ...quiet, happyKinds: 3 }), { id: "variety", done: true });
-  assert.equal(tendTask(S, { ...quiet, happyKinds: 3 }), null);
-  assert.equal(fameCeiling(S), Infinity);
+  assert.ok(!taskNow(S, zooWith([herd("vaca", 9), herd("oveja", 2)])).done);
+  assert.ok(taskNow(S, zooWith([herd("vaca", 9), herd("oveja", 2), herd("cerdo", 2)])).done);
+  finishTask(S, "variety");
+  assert.equal(earnFame(S, 1), 1);
+  assert.equal(S.renown, 81);
+  assert.equal(earnFame(S, 1e4), null);
+  assert.equal(S.renown, fameCeiling(S));
 });
 
 test("los escalones ya alcanzados se dan por cumplidos", () => {
@@ -101,39 +111,23 @@ test("los escalones ya alcanzados se dan por cumplidos", () => {
   }
 });
 
-test("ningún encargo es esperar: todos tienen botón o lugar adonde ir", () => {
-  TASKS.forEach((task, step) => {
-    const S = { gt: 0, renown: CATS[step].at };
-    settleTasks(S);
-    const seen = progressOf(S, quiet);
-    assert.ok(seen.start || seen.act, task.id);
-    assert.equal(seen.have, 0);
-    assert.ok(freeTexts.tasks[task.id]);
-  });
+test("una zona son tres especies de la misma tierra, cerca", () => {
+  assert.equal(bestZone([near("zorro", 1, 0), near("lobo", 2, 6), near("mapache", 3, 13)]).kinds, 3);
+  assert.equal(bestZone([near("zorro", 1, 0), near("lobo", 2, 6), near("mapache", 3, 40)]).kinds, 2);
+  assert.equal(bestZone([near("zorro", 1, 0), near("zorro", 2, 6), near("vaca", 3, 12)]).kinds, 1);
 });
 
-test("la prueba de limpieza se gana limpiando y fallar no cuesta nada", () => {
-  const S = { gt: 100, renown: CATS[2].at };
-  settleTasks(S);
-  assert.equal(tendTask(S, quiet), null);
-  assert.ok(startTrial(S, { mess: 2 }));
-  assert.equal(startTrial(S, { mess: 2 }), null);
-  assert.equal(tendTask(S, { ...quiet, mess: 1 }), null);
-  assert.equal(progressOf(S, { ...quiet, mess: 1 }).have, 1);
-  S.gt += TRIAL;
-  assert.deepEqual(tendTask(S, { ...quiet, mess: 1 }), { id: "clean", done: false });
-  assert.equal(S.renown, CATS[2].at);
-  startTrial(S, { mess: 2 });
-  assert.deepEqual(tendTask(S, quiet), { id: "clean", done: true });
-});
-
-test("el calor se gana con 8 de cada 10 felices", () => {
-  const S = { gt: 0, renown: CATS[3].at };
-  settleTasks(S);
-  startTrial(S);
-  assert.equal(tendTask(S, { ...quiet, happy: 7, animals: 10 }), null);
-  assert.equal(tendTask(S, quiet), null);
-  assert.deepEqual(tendTask(S, { ...quiet, happy: 8, animals: 10 }), { id: "heat", done: true });
+test("el bosque se cuenta fuera de los corrales y con su banco", () => {
+  const trees = Array.from({ length: GROVE }, (_, i) => ({ t: "pino", c: i % 3, r: Math.floor(i / 3) }));
+  const { at, ...grove } = bestGrove(trees, () => false);
+  assert.deepEqual(grove, { trees: GROVE, bench: false, worth: GROVE });
+  assert.equal(at.length, 2);
+  assert.ok(bestGrove([...trees, { t: "banco", c: 3, r: 3 }], () => false).bench);
+  assert.equal(bestGrove(trees, () => true).trees, 0);
+  const forest = Array.from({ length: 4000 }, (_, i) => ({ t: "pino", c: (i % 200) * 6, r: Math.floor(i / 200) * 6 }));
+  const start = performance.now();
+  bestGrove(forest, () => false);
+  assert.ok(performance.now() - start < 2000);
 });
 
 test("la suma de los días es lo ganado menos lo gastado", () => {
@@ -147,15 +141,6 @@ test("la suma de los días es lo ganado menos lo gastado", () => {
     sum += closeDay(S);
   }
   assert.equal(sum, S.earned - 500 - (S.run - 40) - S.fined);
-});
-
-test("el informe tiene tres renglones como mucho y un solo consejo", () => {
-  const urgent = { text: "Los osos tienen calor", act: "enc:4" };
-  const call = { text: "2 propuestas de otros zoos", act: "zoos" };
-  const full = dayReport({ balance: 12400.4, event: "Nació una cría de cebra", mostSeen: "las cebras", urgent, call }, freeTexts.report);
-  assert.deepEqual(full, { lines: ["Hoy ganaste $12.400", "Nació una cría de cebra", urgent.text], act: "enc:4" });
-  assert.deepEqual(dayReport({ balance: -30, mostSeen: "las cebras", call }, freeTexts.report), { lines: ["Hoy perdiste $30", "Lo más visto: las cebras", call.text], act: "zoos" });
-  assert.deepEqual(dayReport({ balance: null }, freeTexts.report), { lines: [], act: "" });
 });
 
 const zoo = { step: 3, kinds: ["vaca", "cebra"], happy: ["vaca"], roomy: ["vaca"] };
@@ -172,33 +157,30 @@ test("misma fecha, misma sorpresa, y los tres tipos aparecen", () => {
 });
 
 test("faltar no castiga y atrasar el reloj no regala", () => {
-  const first = welcomeBack(undefined, "2027-01-05", zoo);
-  assert.equal(first.surprise, null);
-  assert.equal(welcomeBack(first.visits, "2027-01-05", zoo).surprise, null);
-  assert.equal(welcomeBack(first.visits, "2027-01-04", zoo).surprise, null);
-  const month = welcomeBack(first.visits, "2027-02-09", zoo);
-  assert.equal(month.surprise.day, "2027-02-09");
-  const paid = stamped(month.visits, month.surprise);
-  assert.equal(paid.tickets, PRIZE);
-  assert.equal(stamped(paid.visits, month.surprise).tickets, 0);
-  assert.equal(welcomeBack(paid.visits, "2027-02-01", zoo).surprise, null);
+  const first = welcomeBack(null, "2027-01-05", zoo);
+  assert.deepEqual(first, { last: "2027-01-05", surprise: null });
+  assert.equal(welcomeBack(first.last, "2027-01-05", zoo).surprise, null);
+  assert.equal(welcomeBack(first.last, "2027-01-04", zoo).surprise, null);
+  assert.equal(welcomeBack(first.last, "2027-01-04", zoo).last, "2027-01-05");
+  assert.equal(welcomeBack(first.last, "2027-02-09", zoo).surprise.day, "2027-02-09");
 });
 
 test("cada sorpresa se cumple jugando", () => {
   assert.ok(isGranted({ kind: "photo", sp: "vaca" }, { photo: "vaca" }));
   assert.ok(!isGranted({ kind: "photo", sp: "vaca" }, { photo: "cebra" }));
   assert.ok(isGranted({ kind: "taste", taste: "birds" }, { happy: ["gallina"] }));
-  assert.ok(!isGranted({ kind: "rescue", sp: "vaca" }, { gt: 1e9 }));
-  assert.ok(isGranted({ kind: "rescue", sp: "vaca", until: STAY }, { gt: STAY }));
+  assert.ok(!isGranted({ kind: "rescue", sp: "vaca" }, { guest: COMFY - 1 }));
+  assert.ok(isGranted({ kind: "rescue", sp: "vaca" }, { guest: COMFY }));
   assert.equal(surpriseFor("2027-01-01", { step: 0, kinds: [], happy: Object.values(TASTES).flat(), roomy: [] }), null);
   for (const taste of Object.values(TASTES)) for (const sp of taste) assert.ok(SP[sp], sp);
-  assert.equal(DAY * 2, STAY);
 });
 
 test("los textos entran en su lugar", () => {
   const herds = Object.values(SP).map((s) => (s.art === "una" ? "las " : "los ") + s.pl.toLowerCase());
   const one = Object.values(SP).map((s) => s.art + " " + s.name.toLowerCase());
-  const { tasks, report, pull, comeback } = freeTexts;
-  const texts = [...Object.values(tasks).filter((text) => typeof text === "string"), pull.variety, pull.unseen, pull.unseenSoon(12), comeback.title, comeback.rescued, ...Object.values(comeback.taste), ...herds.flatMap((names) => [report.mostSeen(names), pull.enough(names)]), ...one.flatMap((name) => [comeback.rescue(name), comeback.photo(name)])];
-  assert.deepEqual(texts.filter((text) => [...text].length > 60), []);
+  const { tasks, report, pull, comeback, wish } = freeTexts;
+  const within = (limit, texts) => assert.deepEqual(texts.filter((text) => [...text].length > limit), []);
+  within(28, [tasks.noPair, ...Object.values(tasks.forCub), tasks.wildLot, tasks.bench, tasks.trees(5), ...Object.values(tasks.closer), ...Object.values(wish), ...Object.values(comeback.tasteNow), ...Object.values(SP).map((s) => comeback.photoNow(s.pl.toLowerCase()))]);
+  within(48, [...Object.values(tasks.goal), ...herds.map(report.mostSeen), pull.variety, pull.enough, pull.unseen, pull.unseenSoon(12), comeback.title, ...Object.values(comeback.taste)]);
+  within(60, [...one.map(comeback.rescue), ...herds.map(comeback.photo)]);
 });

@@ -1,6 +1,6 @@
 # Plan del modo libre: que cada fama traiga algo nuevo
 
-Es un plan para la próxima versión: nada de esto está hecho. Los números marcados (ajustar) salen de un modelo y el robot tiene que confirmarlos.
+Los pasos 1 a 3 del orden están hechos; del 4 en adelante es plan. Los números marcados (ajustar) salen de un modelo y el robot tiene que confirmarlos.
 Un día de juego son 6 minutos. «Escalón» es cada una de las 12 categorías de fama.
 
 ## Qué falla hoy, medido
@@ -26,8 +26,8 @@ Un día de juego son 6 minutos. «Escalón» es cada una de las 12 categorías d
 |---|---|---|---|
 | 1 Granjita | Especies, corrales | 3 especies felices a la vez | Ten 3 especies felices |
 | 2 Granja escuela | Nacimientos | Una pareja con 8 de 10; la cría nace en el momento | Dale 8 de 10 a una pareja: nacerá una cría |
-| 3 Zoo de barrio | Suciedad y equipo | «Empezar»: una escuela ensucia 3 corrales y hay 1 minuto para limpiarlos | Vino una escuela: limpia 3 corrales en 1 minuto |
-| 4 Zoo del pueblo | Calor y sombra | «Empezar»: llega el calor y hay 1 minuto para tener 8 de cada 10 felices | Llega el calor: ponles sombra a todos |
+| 3 Zoo de barrio | Terreno y especies | Una zona: 3 especies felices de la misma tierra, a 6 casillas o menos | Una zona: 3 especies vecinas del bosque |
+| 4 Zoo del pueblo | Terreno y árboles | Un bosque: 6 árboles juntos, fuera de los corrales, y un banco | Un bosque de 6 árboles con un banco |
 | 5 Zoo municipal | Noche y faroles | Una noche con 70% del camino iluminado (`LIT_ENOUGH`) | Abre de noche con el camino iluminado |
 | 6 Parque de fauna | Ruido y especies asustadizas | 2 especies asustadizas felices, lejos del ruido | Busca un lugar callado para 2 especies |
 | 7 Zoo regional | Escapes y vallas | «Empezar»: un simulacro de escape, y atraparlo antes de la salida | Simulacro: atrapa al que se escapa |
@@ -38,7 +38,9 @@ Un día de juego son 6 minutos. «Escalón» es cada una de las 12 categorías d
 | 12 Renombre mundial | Refugio | Ver la sección 6 | Prepara la primera vuelta a casa |
 
 Detalles que evitan sorpresas:
-- **Limpieza, calor, noche, simulacro y feriado se eligen.** Un botón «Empezar» en Fama los arranca; los de los escalones 3 y 4 duran un minuto. Fallar no cuesta nada y se repiten cuando quieras.
+- **El encargo siguiente se ve apenas cumples uno**, aunque falte fama: siempre hay algo para hacer. Si todavía no hay 3 especies de una misma tierra, el bosque va antes que la zona.
+- **Se ve en la barra de abajo y en Fama.** Un animal que está mal o un corral sin camino van primero.
+- **Noche, simulacro y feriado se eligen.** Un botón «Empezar» en Fama los arranca. Fallar no cuesta nada y se repiten cuando quieras.
 - **El ruido** queda activo en el modo libre desde el escalón 6, sólo para corrales nuevos. En los ya puestos se avisa y no molesta hasta que los muevas.
 - **El escalón 6 usa otra marca.** Hoy el ruido molesta sólo a okapi, pangolín y lince, que llegan por canje más tarde. En modo libre valdría también para las asustadizas (`shy`), como el ciervo.
 
@@ -48,11 +50,11 @@ Detalles que evitan sorpresas:
 
 ## 2. Visitantes por especie, no por cabeza
 
-**Regla:** en modo libre, los primeros 4 animales felices de cada especie traen 5 visitantes cada uno; del quinto en adelante, 1. Los que están a medias traen 2 y después 0. En los niveles no cambia nada.
+**Regla:** en modo libre, los primeros 4 animales felices de cada especie traen entre 5 y 12 visitantes cada uno, según su precio (`pullOf`: gallina 5, león 11); del quinto en adelante, 1. Los que están a medias traen el 40% y después 0. En los niveles no cambia nada.
 
 - Con 4 de cada una, la variedad gana sola: 6 gallinas más dejan de traer 30 visitantes y traen 6.
 - En el modelo, a los 30 minutos, repetir gallinas pasa de $853 a $394 por segundo, y sumar especies, de $1.338 a $850.
-- La ficha del corral lo dice sólo cuando pasa: «Ya vienen por ellas: trae otra especie».
+- La ficha del corral lo dice sólo cuando pasa: «Otra especie traerá más gente».
 
 **Esfuerzo:** S. **Riesgo:** medio. Una partida con cientos de animales ganaría menos de golpe. Se avisa una vez, «Ahora la variedad trae más gente», y durante 5 días de juego se pasa de la cuenta vieja a la nueva.
 **Prueba:** comparar el ingreso de 30 gallinas contra 6 especies de 5. Debe ganar la variedad por el doble o más.
@@ -95,11 +97,11 @@ Texto: «Cuida a la pareja 3 días y nacerá una cría».
 **Prueba:** un programa interrumpido no se pierde, sigue cuando vuelven a estar felices; no se cobra dos veces.
 
 ### Costo por especie
-**Regla:** desde el escalón 4, cada especie presente suma 5% de su precio por segundo en especialistas, tenga 1 animal o 20 (ajustar). Una gallina cuesta $3 y un elefante $55 por segundo.
+**Regla:** desde el escalón 4, cada especie presente suma 1,25% de su precio por segundo en especialistas, tenga 1 animal o 20.
 Tener todas deja de ser gratis y conviene elegir. Se cobra a partir de dos días de juego después de llegar.
 Texto en Dinero: «Especialistas», con su monto. Ningún aviso más.
 
-**Esfuerzo:** S. **Riesgo:** medio: una partida grande gasta más de golpe. Entra en 5 días de juego y nunca se lleva más de la mitad de lo que queda.
+**Esfuerzo:** S. **Riesgo:** medio: una partida grande gasta más de golpe. Entra en 5 días de juego y nunca se lleva más del 10% de lo que queda. Medido en el juego, con todos los corrales conectados: 3 especies, 0%; 12, −8%; 25, −13% del ingreso neto a los 5 días.
 **Prueba:** ninguna partida de ejemplo queda perdiendo dinero al actualizar.
 
 ## 4. Volver al otro día
@@ -108,12 +110,12 @@ Texto en Dinero: «Especialistas», con su monto. Ningún aviso más.
 
 | Día | Qué espera |
 |---|---|
-| Uno de cada tres | Un animal rescatado que se queda 2 días de juego y luego vuelve a casa |
+| Uno de cada tres | Un animal rescatado que se queda hasta estar en 8 de 10 y vuelve a casa |
 | Uno de cada tres | Una foto para sacar: «Hoy: una cebra corriendo» |
 | Uno de cada tres | Una visita con un gusto: «Hoy viene quien ama las aves» |
 
 - **No castiga faltar.** No hay racha, ni cuenta regresiva, ni animales con hambre: el zoo se detiene cuando te vas. Lo de hoy no se acumula ni se anuncia como perdido.
-- Premio: 15 tickets y un sello con la fecha en el álbum.
+- Premio: 15 tickets.
 
 Texto: «Mientras no estabas, llegó alguien».
 
@@ -123,8 +125,8 @@ Texto: «Mientras no estabas, llegó alguien».
 ## 5. Informe del día
 
 **Regla:** al terminar cada día de juego, un aviso chico, y el detalle en Dinero si lo tocas. Tres renglones como mucho:
-1. Lo que quedó: «Hoy: $12.400 a favor».
-2. Lo mejor: «Lo más visto: las cebras».
+1. Lo que quedó: «Hoy ganaste $12.400».
+2. Lo que pasó, o lo mejor: «Lo más visto: las cebras».
 3. Una sola cosa por hacer, la más urgente, con su botón: «Los osos tienen calor».
 
 Si no hay nada urgente, el tercero no aparece. Reemplaza al aviso de día de hoy, no se suma.

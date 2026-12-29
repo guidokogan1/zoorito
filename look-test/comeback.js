@@ -1,6 +1,6 @@
-import { DAY, unlocked } from "./content/freeplay.js";
+import { unlocked } from "./content/freeplay.js";
 
-export const STAY = DAY * 2;
+export const COMFY = 8;
 export const PRIZE = 15;
 
 export const TASTES = {
@@ -37,19 +37,13 @@ export function surpriseFor(today, { step, kinds, happy, roomy }) {
   return chosen ? { day: today, ...chosen() } : null;
 }
 
-export function welcomeBack(visits, today, zoo) {
-  const last = visits?.last;
-  if (last && today <= last) return { visits, surprise: null };
-  return { visits: { last: today, stamps: visits?.stamps || [] }, surprise: last ? surpriseFor(today, zoo) : null };
+export function welcomeBack(last, today, zoo) {
+  if (last && today <= last) return { last, surprise: null };
+  return { last: today, surprise: last ? surpriseFor(today, zoo) : null };
 }
 
-export function isGranted(surprise, { photo = "", happy = [], gt = 0 }) {
+export function isGranted(surprise, { photo = "", happy = [], guest = 0 }) {
   if (surprise.kind === "photo") return photo === surprise.sp;
   if (surprise.kind === "taste") return TASTES[surprise.taste].some((sp) => happy.includes(sp));
-  return surprise.until != null && gt >= surprise.until;
-}
-
-export function stamped(visits, surprise) {
-  if (visits.stamps.includes(surprise.day)) return { visits, tickets: 0 };
-  return { visits: { ...visits, stamps: [...visits.stamps, surprise.day] }, tickets: PRIZE };
+  return guest >= COMFY;
 }

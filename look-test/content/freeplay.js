@@ -136,10 +136,10 @@ export function renownRate(S, { SP, groups, sat }) {
   return gain - loss;
 }
 
-export function tickRenown(S, ctx, gdt) {
+export function tickRenown(S, ctx, gdt, ceiling = Infinity) {
   const before = catIndex(S.renown);
   const floor = CATS[before].at;
-  S.renown = Math.max(floor, (S.renown || 0) + (renownRate(S, ctx) * gdt) / HOUR);
+  S.renown = Math.min(ceiling, Math.max(floor, (S.renown || 0) + (renownRate(S, ctx) * gdt) / HOUR));
   const after = catIndex(S.renown);
   return after > before ? after : null;
 }

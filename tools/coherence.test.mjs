@@ -5,8 +5,9 @@ import * as FP from "../look-test/content/freeplay.js";
 import { GROUP_MIN, SOLO, SP } from "../look-test/animal-catalog.js";
 import { strings } from "../look-test/content/strings.js";
 import { eventCards, schoolDetail } from "../look-test/content/events.js";
-import { dayNews, fameStep, overheard, sayable } from "../look-test/one-voice.js";
+import { dayReport, fameStep, overheard, sayable } from "../look-test/one-voice.js";
 import { helpFor } from "../look-test/goal-help.js";
+import { TASKS, taskNow } from "../look-test/free-tasks.js";
 
 const seeded = (seed) => () => ((seed = (seed * 48271) % 2147483647) / 2147483647);
 const herd = (sp) => (SOLO.has(sp) ? 1 : Math.max(2, GROUP_MIN[sp] || 1));
@@ -124,9 +125,11 @@ test("primero el animal con problemas, y nunca dos llamados a la vez", () => {
   assert.deepEqual(overheard([seat, hungry, love]), [hungry]);
   assert.deepEqual(overheard([seat, love]), [seat]);
   assert.deepEqual(sayable([seat, hungry, wish], { saving: true }), [hungry, wish]);
-  assert.deepEqual(dayNews({ seen: "a", born: ["b"], visit: "c", offers: "d" }), ["a", "c"]);
-  assert.deepEqual(dayNews({ seen: "a", born: ["b"], grew: "c" }), ["a", "b"]);
-  assert.deepEqual(dayNews({ visit: "c", offers: "d", trouble: true }), []);
+  const texts = strings.free.report;
+  const call = { visit: { text: "c", act: "zoos" }, offers: { text: "d", act: "zoos" } };
+  assert.deepEqual(dayReport({ balance: 1200, seen: "a", born: ["b"], ...call }, texts), { heading: "Hoy ganaste $1.200", lines: ["a", "c"], act: "zoos" });
+  assert.deepEqual(dayReport({ balance: -3, mostSeen: "las cebras", trouble: { text: "e", act: "enc:1" }, ...call }, texts), { heading: "Hoy perdiste $3", lines: ["Lo más visto: las cebras", "e"], act: "enc:1" });
+  assert.deepEqual(dayReport({ balance: null }, texts), { heading: "", lines: [], act: "" });
   const all = { trouble: { sp: "lobo" }, losing: true, complaint: { text: "x" }, renewal: { sp: "vaca", how: "toy" }, canAdd: true };
   assert.equal(fameStep(all).kind, "trouble");
   assert.equal(fameStep({ ...all, trouble: null }).kind, "complaint");
@@ -153,4 +156,40 @@ test("los textos nuevos entran en su lugar", () => {
   within(66, herds.map((names) => strings.free.see("Un grupo de turistas", names)));
   within(48, [strings.goals.overOthers, strings.goals.overBudget]);
   assert.equal(eventCards.escuela.ty, "bueno");
+});
+
+const pen = (id, c0) => ({ id, c0, r0: 0, w: 4, h: 4 });
+const group = (k, e, change = {}) => ({ k, e, cnt: 3, mood: "feliz", P: [], score: 7, next: [], ...change });
+
+function worldOf({ groups = [], trees = 0, bench = false, pairRoom = true } = {}) {
+  const pair = groups.find(({ cnt }) => cnt > 1);
+  return {
+    groups, pens: groups.length, total: groups.reduce((sum, { cnt }) => sum + cnt, 0), kinds: new Set(groups.map(({ k }) => k)).size,
+    count: (sp) => groups.filter(({ k }) => k === sp).reduce((sum, { cnt }) => sum + cnt, 0), canUse: (id) => !id.startsWith("a:") || FP.unlocked(id.slice(2), 3), fits: () => false,
+    hasTab: () => true, penOf: () => null, pairOf: () => pair && { ...pair, room: pairRoom, lacks: pairRoom ? [] : [{ k: pair.k, lack: { k: "space" } }] }, groveOf: () => ({ trees, bench }),
+  };
+}
+
+test("cada encargo dice una sola cosa y se puede empezar ya", () => {
+  const farm = [group("vaca", pen(1, 0)), group("oveja", pen(2, 5)), group("cerdo", pen(3, 10))];
+  const forest = [group("zorro", pen(4, 20)), group("lobo", pen(5, 25))];
+  const worlds = [{}, { groups: farm.slice(0, 1) }, { groups: farm }, { groups: farm, pairRoom: false }, { groups: [...farm, ...forest] }, { groups: [group("zorro", pen(4, 0)), group("lobo", pen(5, 40))] }, { trees: 4 }, { trees: 6 }];
+  TASKS.forEach((id, step) => {
+    for (const parts of worlds) {
+      const S = { renown: FP.CATS[step].at, asks: TASKS.slice(0, step) };
+      const task = taskNow(S, worldOf(parts));
+      if (task.done) continue;
+      const { text, move } = task.help();
+      assert.ok(move, id + ": " + text);
+      assert.ok([...text].length <= 28, id + ": " + text);
+      assert.doesNotMatch(text, /esper/i);
+    }
+  });
+});
+
+test("el encargo nunca pide lo que un aviso manda sacar", () => {
+  const sad = { sp: "lobo", act: "enc:5" };
+  assert.equal(fameStep({ trouble: sad, canAdd: true }).kind, "trouble");
+  const zone = taskNow({ renown: FP.CATS[2].at, asks: TASKS.slice(0, 2) }, worldOf({ groups: [group("zorro", pen(4, 0), { P: [{ k: "comida" }], mood: "regular" })] }));
+  assert.equal(zone.help().move.item, "comida");
 });

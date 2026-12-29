@@ -1,55 +1,162 @@
-import { CATS, catIndex } from "./content/freeplay.js";
+import { CATS, catIndex, unlocked } from "./content/freeplay.js";
+import { freeTexts } from "./content/free-texts.js";
+import { isTree } from "./content/greens.js";
+import { helpFor, repair } from "./goal-help.js";
 
-export const TRIAL = 60;
+const say = freeTexts.tasks;
 export const PROUD = 8;
-export const COOL_SHARE = 0.8;
-export const MESS = 3;
+export const FAME = 15;
+export const NEAR = 6;
+export const GROVE = 6;
+const GROVE_REACH = 4;
 
-const coolShare = ({ happy, animals }) => (animals ? happy / animals : 0);
+export const ZONES = {
+  forest: ["ciervo", "zorro", "mapache", "lobo", "oso", "puma", "bisonte"],
+  savanna: ["cebra", "gacela", "nu", "jirafa", "leon", "guepardo", "elefante", "rinoceronte", "avestruz"],
+  desert: ["camello", "suricata", "tortuga"],
+  jungle: ["mono", "lemur", "gorila", "tigre", "jaguar", "komodo"],
+  ice: ["osopolar", "pinguino", "reno", "lobomarino"],
+  swamp: ["carpincho", "tapir", "ciervopantano", "flamenco", "cocodrilo", "hipopotamo"],
+};
 
-export const TASKS = [
-  { id: "variety", need: 3, have: (zoo) => zoo.happyKinds, act: "tab:animales" },
-  { id: "cub", need: PROUD, have: (zoo) => zoo.bestPair, act: "pair" },
-  { id: "clean", trial: true, need: MESS, have: (zoo, trial) => trial.mess - zoo.mess },
-  { id: "heat", trial: true, need: 10, have: (zoo) => coolShare(zoo) * 10, pass: (zoo) => coolShare(zoo) >= COOL_SHARE },
+const apart = (a, b) => Math.max(a.c0 - (b.c0 + b.w), b.c0 - (a.c0 + a.w), a.r0 - (b.r0 + b.h), b.r0 - (a.r0 + a.h));
+
+function neighbourhoods(homes) {
+  const left = [...homes];
+  const out = [];
+  while (left.length) {
+    const area = [left.shift()];
+    for (const home of area)
+      for (let i = left.length - 1; i >= 0; i--) if (apart(home.pen, left[i].pen) <= NEAR) area.push(...left.splice(i, 1));
+    out.push(area);
+  }
+  return out;
+}
+
+const kindsIn = (area) => new Set(area.map(({ sp }) => sp)).size;
+
+export function bestZone(groups) {
+  const areas = Object.entries(ZONES).flatMap(([zone, kinds]) =>
+    neighbourhoods(groups.filter(({ k }) => kinds.includes(k)).map((group) => ({ sp: group.k, pen: group.e, group }))).map((area) => ({ zone, area, kinds: kindsIn(area) })),
+  );
+  return areas.sort((a, b) => b.kinds - a.kinds || b.area.length - a.area.length)[0] || { zone: "forest", area: [], kinds: 0 };
+}
+
+export function bestGrove(deco, penAt) {
+  const wild = deco.filter((item) => !penAt(item.c, item.r));
+  const trees = new Set(wild.filter((item) => isTree(item.t)).map(({ c, r }) => c + "," + r));
+  const benches = new Set(wild.filter((item) => item.t === "banco").map(({ c, r }) => c + "," + r));
+  let best = { trees: 0, bench: false, worth: 0 };
+  for (const cell of trees) {
+    const [c, r] = cell.split(",").map(Number);
+    let count = 0, bench = false;
+    for (let a = c - GROVE_REACH; a <= c + GROVE_REACH; a++)
+      for (let b = r - GROVE_REACH; b <= r + GROVE_REACH; b++) {
+        count += trees.has(a + "," + b);
+        bench ||= benches.has(a + "," + b);
+      }
+    const worth = Math.min(count, GROVE) + bench;
+    if (worth > best.worth) best = { trees: count, bench, worth, at: [c, r] };
+    if (worth > GROVE) break;
+  }
+  return best;
+}
+
+const well = (groups) => groups.filter(({ mood }) => mood === "feliz");
+const tool = (id, pen) => ({ kind: "tool", tool: id, pen });
+
+export const wellFor = (group, n, zoo) => helpFor({ asks: "well", kinds: [group.k], n, min: PROUD }, Object.assign(Object.create(zoo), { groups: [group] }));
+
+const TASKS_BY_STEP = [
+  { id: "variety", icon: "feliz", need: 3, have: (zoo) => new Set(well(zoo.groups).map(({ k }) => k)).size, help: (zoo) => helpFor({ asks: "species", n: 3 }, zoo) },
+  {
+    id: "cub",
+    icon: "heart",
+    need: PROUD,
+    have: (zoo) => zoo.pairOf()?.score || 0,
+    done: (zoo) => zoo.pairOf()?.score >= PROUD && zoo.pairOf().room,
+    help(zoo) {
+      const pair = zoo.pairOf();
+      if (!pair) return { text: say.noPair, move: { kind: "tab", tab: "animales" } };
+      const [first] = pair.lacks || [];
+      if (pair.score >= PROUD && first) {
+        const fix = repair({ ...pair, k: first.k, P: [first.lack] }, zoo);
+        return { ...fix, text: say.forCub[first.lack.k] || fix.text };
+      }
+      return wellFor(pair, 2, zoo);
+    },
+  },
+  {
+    id: "zone",
+    icon: "pino",
+    need: 3,
+    have: (zoo) => bestZone(well(zoo.groups)).kinds,
+    help(zoo) {
+      const { zone, area } = bestZone(zoo.groups);
+      const kinds = ZONES[zone].filter((sp) => zoo.canUse("a:" + sp));
+      const sad = area.find(({ group }) => group.P.length);
+      if (sad) return helpFor({ wants: { [sad.sp]: 1 } }, zoo);
+      const here = new Set(area.map(({ sp }) => sp));
+      const lonely = zoo.groups.find(({ k }) => ZONES[zone].includes(k) && !here.has(k));
+      if (lonely) return { text: say.closer[zone], move: { kind: "pen", pen: lonely.e } };
+      const next = kinds.find((sp) => !here.has(sp));
+      return next ? { ...helpFor({ wants: { [next]: 2 } }, zoo), focus: next } : { text: say.closer[zone], move: { kind: "tab", tab: "animales" } };
+    },
+  },
+  {
+    id: "grove",
+    icon: "arbol",
+    need: GROVE,
+    have: (zoo) => zoo.groveOf().trees,
+    done: (zoo) => zoo.groveOf().trees >= GROVE && zoo.groveOf().bench,
+    help(zoo) {
+      const { trees, at } = zoo.groveOf();
+      if (trees >= GROVE) return { text: say.bench, move: { ...tool("d:banco"), at } };
+      return trees < 3 ? { text: say.wildLot, move: { kind: "land", label: say.seeLots } } : { text: say.trees(GROVE - trees), move: { ...tool("d:pino"), at } };
+    },
+  },
 ];
+export const TASKS = TASKS_BY_STEP.map(({ id }) => id);
+
+const byId = (id) => TASKS_BY_STEP.find((task) => task.id === id);
 
 export function settleTasks(S) {
-  if (!Array.isArray(S.asks)) S.asks = TASKS.slice(0, catIndex(S.renown)).map((task) => task.id);
+  if (!Array.isArray(S.asks)) S.asks = TASKS.slice(0, catIndex(S.renown));
 }
+
+const waitsForSpecies = (id, step) => id === "zone" && !Object.values(ZONES).some((kinds) => kinds.filter((sp) => unlocked(sp, step)).length >= 3);
 
 export function taskOf(S) {
-  const task = TASKS[catIndex(S.renown)];
-  return task && !S.asks?.includes(task.id) ? task : null;
+  const step = catIndex(S.renown);
+  return TASKS.find((id) => !S.asks?.includes(id) && !waitsForSpecies(id, step)) || null;
 }
 
-export const fameCeiling = (S) => (taskOf(S) ? CATS[catIndex(S.renown) + 1].at - 1 : Infinity);
+const owes = (S) => {
+  const id = TASKS[catIndex(S.renown)];
+  return !!id && !S.asks?.includes(id);
+};
 
-export const fameWaits = (S) => !!taskOf(S) && S.renown >= fameCeiling(S);
+export const fameCeiling = (S) => (owes(S) ? CATS[catIndex(S.renown) + 1].at - 1 : Infinity);
+export const fameWaits = (S) => owes(S) && S.renown >= fameCeiling(S);
 
-export function progressOf(S, zoo) {
-  const task = taskOf(S);
-  if (!task) return null;
-  const running = S.trial?.id === task.id ? S.trial : null;
-  const need = running?.mess || task.need;
-  const have = task.trial && !running ? 0 : Math.max(0, Math.min(need, Math.floor(task.have(zoo, running))));
-  return { id: task.id, have, need, act: task.act || "", start: !!task.trial && !running, left: running ? Math.max(0, Math.ceil(running.until - S.gt)) : 0 };
+export function earnFame(S, gained) {
+  const before = catIndex(S.renown);
+  const total = (S.renown || 0) + (S.fameKept || 0) + gained;
+  S.renown = Math.min(total, fameCeiling(S));
+  if (catIndex(S.renown) > before) S.renown = Math.min(S.renown, fameCeiling(S));
+  S.fameKept = total - S.renown;
+  const after = catIndex(S.renown);
+  return after > before ? after : null;
 }
 
-export function startTrial(S, { mess = 0 } = {}) {
-  const task = taskOf(S);
-  if (!task?.trial || S.trial) return null;
-  S.trial = { id: task.id, until: (S.gt || 0) + TRIAL, ...(mess && { mess }) };
-  return S.trial;
+export function taskNow(S, zoo) {
+  const id = taskOf(S);
+  if (!id) return null;
+  const task = byId(id);
+  const have = Math.min(task.need, Math.floor(task.have(zoo)));
+  return { id, icon: task.icon, have, need: task.need, done: task.done ? task.done(zoo) : have >= task.need, help: () => task.help(zoo) };
 }
 
-export function tendTask(S, zoo) {
-  const task = taskOf(S);
-  if (S.trial && S.trial.id !== task?.id) S.trial = null;
-  if (!task || (task.trial && !S.trial)) return null;
-  const passed = task.pass ? task.pass(zoo) : task.have(zoo, S.trial) >= (S.trial?.mess || task.need);
-  if (!passed && (!task.trial || S.gt < S.trial.until)) return null;
-  if (passed) S.asks.push(task.id);
-  S.trial = null;
-  return { id: task.id, done: passed };
+export function finishTask(S, id) {
+  S.asks = [...S.asks, id];
 }
