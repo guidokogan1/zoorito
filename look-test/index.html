@@ -2188,7 +2188,7 @@ if(S&&!hubOpen){
  if(accI>.25){
   accI=0;renderHud();renderDeck();
   if(!S.won||S.got.includes(false))checkGoals();stageTick();cubTick();trackStuck();dayTick();
-  if(S.lv!=='free'&&!guide.on()&&!S.failed){renderCoachLite();refreshHint();}
+  if(S.lv!=='free'&&!guide.on()&&!S.failed){if(!tool&&!openEnc&&!openGroup&&modal.style.display!=='grid'&&guide.due())renderCoach();else renderCoachLite();refreshHint();}
   refreshPurse();
  }
  placeBubbles(speed?dt:0);

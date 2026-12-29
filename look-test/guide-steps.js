@@ -116,11 +116,12 @@ function lineCells([c0, r0], [c1, r1]) {
 }
 
 const onlyTells = ({ tool, point, beast, look }) => !(tool || point || beast || look);
-const waitsForCalm = ({ when, steps }) => !!when && onlyTells(steps[0]);
-export function lessonDue(lessons, { learned, passed, key, state, game, trouble }) {
+export const waitsForCalm = ({ when, steps }, i) => onlyTells(steps[i]) && (!!when || i > 0);
+
+export function lessonDue(lessons, { learned, passed, key, state, game }) {
   const fits = ({ at }) => !at || (at === key && !passed(at));
   const called = ({ id, when }) => !when || when(state, game) || !!state.lessons?.[id];
-  return lessons.find((lesson) => !learned[lesson.id] && fits(lesson) && called(lesson) && !(trouble && waitsForCalm(lesson))) || null;
+  return lessons.find((lesson) => !learned[lesson.id] && fits(lesson) && called(lesson)) || null;
 }
 
 const GESTURE_MS = 2200;
