@@ -279,13 +279,13 @@ export function createPeople(scene, count) {
     set("eyes", "#2a1a18");
     set("mouth", ["#a86b45", "#6e4429"].includes(p.skin) ? "#6b2a26" : "#9c4a3c");
     set("phone", "#23262f");
+    set("canopy", UMBRELLAS[(i * 5 + 2) % UMBRELLAS.length]);
+    set("shaft", "#4a3a34");
     p.tone["brow-1"] = p.tone.brow1 = darker(p.hair, 0.72);
     const young = p.hair === GREY ? new THREE.Color(HAIRS[i % 2]) : p.tone.short;
     p.tones = [p.tone, { ...p.tone, "brow-1": young, brow1: young, ...Object.fromEntries(STYLES.map((name) => [name, young])) }];
     p.fits = [faceFit(i, false), faceFit(i, true)];
     p.fit = p.fits[0];
-    set("canopy", UMBRELLAS[(i * 5 + 2) % UMBRELLAS.length]);
-    set("shaft", "#4a3a34");
   });
   const coverOf = (i) => {
     const t = Math.max(0, people[i].cover);
