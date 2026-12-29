@@ -115,8 +115,12 @@ function lineCells([c0, r0], [c1, r1]) {
   return Array.from({ length: count + 1 }, (_, i) => [c0 + Math.sign(c1 - c0) * i, r0 + Math.sign(r1 - r0) * i]);
 }
 
-export function lessonDue(lessons, { learned, passed, key, state, game }) {
-  return lessons.find(({ id, at, when }) => !learned[id] && (!at || (at === key && !passed(at))) && (!when || when(state, game) || !!state.lessons?.[id])) || null;
+const onlyTells = ({ tool, point, beast, look }) => !(tool || point || beast || look);
+const waitsForCalm = ({ when, steps }) => !!when && onlyTells(steps[0]);
+export function lessonDue(lessons, { learned, passed, key, state, game, trouble }) {
+  const fits = ({ at }) => !at || (at === key && !passed(at));
+  const called = ({ id, when }) => !when || when(state, game) || !!state.lessons?.[id];
+  return lessons.find((lesson) => !learned[lesson.id] && fits(lesson) && called(lesson) && !(trouble && waitsForCalm(lesson))) || null;
 }
 
 const GESTURE_MS = 2200;

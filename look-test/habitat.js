@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { rng } from "./rng.js";
 import { AUTHORED_SCALE } from "./scale.js";
 import { boulder, breeze, foliage, grassTuft, skirt } from "./nature.js";
+import { FACE, FORMS } from "./people.js";
 import { snowy } from "./snow.js";
 import { RAINBOW } from "./content/skins.js";
 import { garden as greenhouse } from "./garden.js";
@@ -219,6 +220,46 @@ function cached(name, draw) {
     primitives.set(name, m.mesh());
   }
   return primitives.get(name).clone();
+}
+const WAVE_EVERY = 23;
+const CLERK = { y: 0.63, z: -0.12, arm: [0.335, 0.86, 0.02] };
+function withClerk(stand, name, { shirt, apron, skin, hair, style, hat = null, turn = 0 }) {
+  const body = cached("clerk-" + name, (m) => {
+    m.add(FORMS.torso, shirt, 0, 0.5, 0, 1.12, 1, 1.04);
+    m.block(apron, 0, 0.42, 0.235, 0.36, 0.62, 0.05);
+    for (const s of sides) m.block(apron, s * 0.13, 0.8, 0.19, 0.05, 0.3, 0.05, -0.2, 0, 0);
+    m.add(FORMS.head, skin, 0, 1.28, 0);
+    m.add(FACE.eyes, "#2a1a18", 0, 1.28, 0);
+    m.add(FACE.smile, "#9c4a3c", 0, 1.268, 0.024);
+    m.add(FORMS[hat ? "tuck" : style], hair, 0, 1.3, 0);
+    if (hat) m.add(FORMS.visor, hat, 0, 1.33, 0);
+    m.add(FORMS.upper, shirt, -0.345, 0.86, 0.02, 1, 1, 1, -0.35, 0, -0.13);
+    m.add(FORMS.fore, skin, -0.4, 0.49, 0.17, 1, 0.9, 1, -1.35, 0.35, 0);
+    m.add(FORMS.hand, skin, -0.4, 0.49, 0.17, 1, 0.9, 1, -1.35, 0.35, 0);
+  });
+  const arm = cached("clerk-arm-" + name, (m) => {
+    m.add(FORMS.upper, shirt, 0, 0, 0);
+    m.add(FORMS.fore, skin, 0, -0.38, 0, 1, 0.9, 1, -1.15, 0, 0);
+    m.add(FORMS.hand, skin, 0, -0.38, 0, 1, 0.9, 1, -1.15, 0, 0);
+  });
+  const clerk = new THREE.Group(),
+    whole = new THREE.Group();
+  arm.position.set(...CLERK.arm);
+  arm.rotation.set(-0.35, 0, 0.13);
+  clerk.position.set(0, CLERK.y, CLERK.z);
+  clerk.scale.setScalar(0.85);
+  clerk.add(body, arm);
+  whole.add(stand, clerk);
+  const offset = name.length * 5.3;
+  whole.userData.greet = (t) => {
+    const now = (t + offset) % WAVE_EVERY,
+      up = Math.min(1, Math.max(0, Math.min(now, 2.6 - now) * 3)),
+      lift = up * up * (3 - 2 * up);
+    clerk.rotation.y = turn + 0.3 * Math.sin((t + offset) * 0.35);
+    arm.rotation.set(-0.35 - 1.75 * lift, 0, 0.13 + lift * (0.35 + 0.22 * Math.sin(t * 9)));
+  };
+  whole.userData.greet(WAVE_EVERY - offset + 8);
+  return whole;
 }
 const bark = "#875537",
   timber = "#c08850",
@@ -998,7 +1039,7 @@ const reedGreen = ["#a2b562", "#8fa456", "#b9c66f"];
 function reeds(m, x, y, z, k) {
   for (let i = 0; i < 16; i++) {
     const a = hash(i, k, 1) * tau,
-      d = hash(i, k, 2) * 0.5,
+      d = hash(i, k, 2) * 0.36,
       h = 0.9 + hash(i, k, 3) * 0.75,
       px = x + Math.cos(a) * d,
       pz = z + Math.sin(a) * d;
@@ -1402,7 +1443,7 @@ const biomes = {
         return;
       }
       if (!tile.shore) return;
-      for (const [dc, dr] of tile.shore) reeds(m, tile.x + dc * 0.6, tile.y, tile.z + dr * 0.6, tile.c * 13 + tile.r * 7 + dc * 3 + dr);
+      for (const [dc, dr] of tile.shore) if (hash(tile.c + dc, tile.r + dr, 4) < 0.55) reeds(m, tile.x + dc * 0.74, tile.y, tile.z + dr * 0.74, tile.c * 13 + tile.r * 7 + dc * 3 + dr);
     },
     extra(tiles, near) {
       const spot = tiles.find((t) => t.wet && t.landNext);
@@ -1996,7 +2037,7 @@ Object.assign(props, {
       m.block(cream, 0, 0.55, 0.26, 0.16, 0.16, 0.01);
     }),
   tiendaRegalos: () =>
-    cached("gift-shop", (m) => {
+    withClerk(cached("gift-shop", (m) => {
       booth(m, { wall: "#f6f1e4", trim: "#2f9a98", awning: "#2a8a8a" });
       teddy(m, -0.6, 1.2, 0.56, "#b8763e");
       teddy(m, -0.32, 1.2, 0.54, "#e9a7b6");
@@ -2016,7 +2057,7 @@ Object.assign(props, {
         rod(m, "#8a7a66", [0.86, 1.2, 0.62], [x, y - 0.2, z], 0.008);
         m.oval(tone, x, y, z, 0.16, 0.2, 0.16);
       }
-    }),
+    }), "gift", { shirt: "#2f9a98", apron: "#f6f1e4", skin: "#d9a27a", hair: "#5a3a1e", style: "long" }),
   paraguas: () =>
     cached("umbrella-stand", (base) => {
       const m = scaled(base, 1.15);
@@ -2085,7 +2126,7 @@ Object.assign(props, {
       }
     }),
   cafe: () =>
-    cached("cafe", (m) => {
+    withClerk(cached("cafe", (m) => {
       booth(m, { wall: "#f7efdc", trim: "#3d8a6a", awning: "#d8583c" });
       m.block("#4b5a60", -0.5, 1.4, 0.5, 0.42, 0.4, 0.28);
       m.block("#c9d3d3", -0.5, 1.62, 0.5, 0.46, 0.05, 0.32);
@@ -2113,9 +2154,9 @@ Object.assign(props, {
       m.pole("#d8583c", 0, 3.29, -0.13, 0.266, 0.1, 0.266);
       m.pole("#5a3a2e", 0, 3.49, -0.13, 0.265, 0.03, 0.265);
       m.add(new THREE.TorusGeometry(0.12, 0.035, 6, 12), "#fffaf0", 0.32, 3.3, -0.13);
-    }),
+    }), "coffee", { shirt: "#f3ede0", apron: "#3d8a6a", skin: "#a86b45", hair: "#1a1a1a", style: "bun" }),
   estacionCuidadores: () =>
-    cached("keeper-station", (m) => {
+    withClerk(cached("keeper-station", (m) => {
       booth(m, { wall: "#e7e2c4", trim: "#5f8f5a", awning: "#3f7048" });
       m.block("#a9713f", -0.46, 1.3, 0.54, 0.44, 0.2, 0.3);
       for (let i = 0; i < 5; i++) m.add(new THREE.ConeGeometry(0.045, 0.26, 6), "#f08a3c", -0.62 + i * 0.08, 1.42, 0.52 + (i % 2) * 0.06, 1, 1, 1, 1.3, i, 0);
@@ -2133,7 +2174,7 @@ Object.assign(props, {
       for (let i = 0; i < 4; i++) m.block(["#c98a4a", "#e0533a", "#5f8f5a", "#e2c15a"][i], -0.5 + i * 0.34, i % 2 ? 1.65 : 2.08, -0.66, 0.24, 0.22, 0.16);
       m.pole(bark, 0, 3.06, -0.13, 0.05, 0.3, 0.05);
       pawSign(m, 3.42, -0.13);
-    }),
+    }), "keepers", { shirt: "#2f7d3a", apron: "#c9a45c", skin: "#f1c8a5", hair: "#8a3a1e", style: "short", hat: "#25632e" }),
   estatua: () =>
     cached("statue", (m) => {
       m.block("#b3ad9f", 0, 0.35, 0, 1.2, 0.7, 1);

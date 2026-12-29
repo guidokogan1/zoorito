@@ -279,10 +279,10 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 
 ## Cómo se aplica (fase 4.2, barra de construir, 21/12)
 
-- **Una fila crema abajo al centro con botones de 64** (R19): ícono arriba y nombre abajo en todos, también Deshacer y Quitar. No queda ningún botón de sólo ícono.
+- **Una fila crema abajo al centro con botones de 64** (R19): ícono arriba y nombre abajo en todos, también Quitar y Zoo. No queda ningún botón de sólo ícono.
 - **Un solo color para todas las categorías.** Antes cada una tenía el suyo (naranja, verde, celeste, rosa…), y eso choca con R14: el color dice qué hace el botón, no a qué categoría pertenece. Ahora los íconos van en tinta y el nombre los distingue.
 - **La categoría abierta va en dorado**, igual que la velocidad elegida: dorado quiere decir "esto está prendido". La que pide la guía lleva un aro dorado que late sin moverse (R27).
-- **Deshacer, las categorías y Quitar van separados por dos rayitas.** Deshacer sin nada para deshacer queda apagado en la compu y desaparece en el celu.
+- **Deshacer no ocupa lugar fijo.** Con una herramienta en la mano está en la pastilla de colocar. Sin herramienta, el aviso de lo último que se construyó o compró lo ofrece unos 6 segundos, en el celu y en la compu. (29/12)
 - **Deshacer sólo toca lo construido.** La plata que entró después, el reloj, el personal y el precio de la entrada quedan como están (`look-test/undo-rules.js`). Aceptar una oferta de otro zoo vacía la lista: no se puede deshacer para atrás de un canje.
 - **Entra entera de 761 a 1440 sin cortar nombres:** el aire entre botones se achica con el ancho de la pantalla (`clamp` sobre el relleno), nunca el texto.
 - **Celu** (R21): la misma barra pasa a grilla de cuatro y se abre con la pestaña Construir. Abajo, cuatro pestañas con ícono y texto: Construir (verde, la más ancha, hundida cuando está abierta), Animales, Zoo y Ajustes. En la compu, Zoo es el último botón de la barra de construir (`#zooT`).
@@ -297,7 +297,8 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Tarjeta del kit para todo** (`ItemCard`): arte arriba en una caja crema, nombre en una línea, y abajo el precio. Lo que antes se cortaba se partió en dos renglones: "Comida" arriba y "Dos aguas" abajo, más chico. El puesto "Techo a dos aguas" pasó a llamarse "Dos aguas" para entrar en la tarjeta de 120 del celu.
 - **El precio dice cómo se cobra:** "desde 160" en los corrales, "30 c/100 m²" en el piso, "c/u" en caminos. Sin plata, el precio y la moneda van en rojo.
 - **Piso con arte de verdad:** la tarjeta muestra el piso entero con su textura (pasto, tierra, arena, olas, piedras), en vez de un cuadradito perdido en la caja.
-- **Filtros como chips** (`Chip`): Todos en dorado, el resto crema, y "Me alcanza" con moneda. Nunca se cortan: si no entran al lado de la pista, bajan de renglón. En el celu van en su propio renglón, se deslizan, y Deshacer queda al final de ese mismo renglón.
+- **Filtros como chips** (`Chip`): Todos en dorado, el resto crema, y "Me alcanza" con moneda. Nunca se cortan: si no entran al lado de la pista, bajan de renglón. En el celu van en su propio renglón y se deslizan. Con tres cosas o menos no hay filtros.
+- **En el celu el panel de construir mide 230 px o menos** en una pantalla de 392x674, con la guía encima. Para eso la tarjeta va acostada: dibujo a la izquierda; nombre, dato y precio a la derecha. Lo mide `tools/mobile.cjs`; si algo nuevo no entra, se achica la tarjeta, no se sube el límite. (29/12)
 - **La tira avisa que sigue:** la última tarjeta asoma y el borde que tiene más para ver se esfuma (`wireCatalogStrip` marca `data-edge`). La rueda del mouse la desliza de costado.
 - **Vacío sin saltos:** si "Me alcanza" deja la tira vacía, el mensaje aparece centrado y el panel conserva el alto (235 contra 234).
 - **Para un corral:** desde la hoja del corral, la cinta dice "Traer a este corral", cada toque suma uno y la tarjeta lleva un globito azul con cuántos hay.

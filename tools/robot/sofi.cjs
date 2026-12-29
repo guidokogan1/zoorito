@@ -36,7 +36,7 @@ const eyes = () => {
   const cells = [];
   for (let c = 0; c < world.level().W; c++) for (let r = 0; r < world.level().H; r++) cells.push({ ...screen(c, r), pen: inside(c, r)?.id || null, taken: !!state.paths[c + "," + r] || state.objs.some((o) => o.c === c && o.r === r) || (state.deco || []).some((d) => d.c === c && d.r === r) });
   return {
-    dialog: open ? { text: words(dialog), buttons: buttons(dialog) } : null,
+    dialog: open ? { text: words(dialog), buttons: buttons(dialog), crew: [...dialog.querySelectorAll(".zk-stepper")].filter((el) => words(el.querySelector("output")) === "0").map((el) => ({ role: (el.getAttribute("aria-label") || "").toLowerCase(), ...spot([...el.querySelectorAll("button")].at(-1)) })) } : null,
     coach: seen(coach) ? { text: words(coach), buttons: buttons(coach).filter((b) => b.id !== "guideSkip") } : null,
     hand: world.guide?.aim() || null,
     guided: coach?.dataset.guide === "on",
@@ -44,6 +44,7 @@ const eyes = () => {
 confirm: [...document.querySelectorAll("button")].filter((el) => /^(confirmar|listo|comprar)/i.test(words(el)) && !el.closest(".zu-dialog, #coach") && seen(el)).map(spot),
     toast: words(document.querySelector("#toast, .zu-toast, .zk-toast")),
     tool: world.tool() || "",
+    ready: [...document.querySelectorAll("body *")].some((el) => !el.children.length && /^¡Listo! \d+\/10$/.test(el.textContent.trim()) && seen(el)),
     cells: cells.filter((cell) => cell.clear),
     pens: state.encs.map((e) => ({ id: e.id, animals: state.anims.filter((a) => a.enc === e.id).map((a) => a.sp) })),
     money: Math.round(state.money),
@@ -92,8 +93,9 @@ async function play(browser, n) {
     await page.waitForTimeout(260);
   };
 
+  let recalled = "";
   const wanted = (view) => {
-    const text = (view.coach?.text || "").toLowerCase();
+    const text = (view.coach?.text || recalled).toLowerCase();
     return view.pens.find((pen) => pen.animals.some((sp) => view.moods.some((g) => g.key === sp && g.mood !== "feliz")) && text) || view.pens.at(-1);
   };
   const useTool = async (view) => {
@@ -122,12 +124,14 @@ async function play(browser, n) {
   const started = Date.now();
   let last = null;
   let same = 0;
+  let shelf = false;
   let quietSince = 0;
   let quietMark = "";
   const said = [];
   while (Date.now() - started < limit) {
     const view = await page.evaluate(eyes);
     if (shots && report.taps % 8 === 0) await page.screenshot({ path: `${shots}/n${n}-${String(report.taps).padStart(3, "0")}.png` });
+    recalled = view.coach?.text || recalled;
     const everything = [view.dialog?.text, view.coach?.text, view.toast].filter(Boolean).join(" | ");
     if (/undefined|NaN|\[object/.test(everything)) report.undefined.push(everything.slice(0, 160));
     if (view.toast) said.push(view.toast);
@@ -150,7 +154,7 @@ async function play(browser, n) {
     }
     if (view.failed) { report.end = "perdió: " + view.failed; break; }
     if (view.won && view.got.every(Boolean) && (view.dialog || view.coach)) { report.won = true; report.end = (view.dialog || view.coach).text.slice(0, 200); break; }
-    const placed = last && view.tool.startsWith("d:") && !view.hand && view.mark !== last.mark && view.tray.find((b) => /^cerrar/i.test(b.text));
+    const placed = last && last.tool === view.tool && /^([ad]:|recinto$)/.test(view.tool) && !view.hand && view.mark !== last.mark && view.tray.find((b) => /^cerrar/i.test(b.text));
     last = view;
     if (placed) {
       await tap(placed);
@@ -165,16 +169,26 @@ async function play(browser, n) {
     } else if (view.guided && !view.dialog && !view.tool && same < 3) {
       await page.waitForTimeout(900);
     } else if (view.dialog) {
-      const lost = /^(más|ajustes|guarda tu|usar un archivo|tu avatar)/i.test(view.dialog.text) && view.dialog.buttons.find((b) => /cerrar/i.test(b.text));
+      const lost = (/^(más|ajustes|guarda tu|usar un archivo|tu avatar|especies)/i.test(view.dialog.text) || view.dialog.buttons.some((b) => /^todas las especies/i.test(b.text))) && view.dialog.buttons.find((b) => /cerrar/i.test(b.text));
       if (lost) {
         await tap(lost);
         same = 0;
         continue;
       }
+      const role = recalled.match(/cuidador|limpiador|veterinario/i)?.[0].toLowerCase();
+      const missing = role && /^equipo/i.test(view.dialog.text) && view.dialog.crew.find((one) => one.role.includes(role));
+      if (missing) {
+        await tap(missing);
+        continue;
+      }
       const go = view.dialog.buttons.filter((b) => !/reiniciar|cerrar|vender|trasladar|volver|atrás/i.test(b.text));
       await tap(go.find((b) => /seguir jugando|cancelar/i.test(b.text)) || go.find((b) => b.role === "primary") || any(go.length ? go : view.dialog.buttons) || { x: 195, y: 20 });
+    } else if (same > 2 && view.tool && view.tray.some((b) => /^cerrar/i.test(b.text))) {
+      await tap(view.tray.find((b) => /^cerrar/i.test(b.text)));
     } else if (view.confirm.length) {
       await tap(view.confirm.find((b) => /listo|confirm|poner|comprar|construir/i.test(b.text)) || view.confirm.at(-1));
+    } else if (view.tool && view.ready && view.tray.some((b) => /^cerrar/i.test(b.text))) {
+      await tap(view.tray.find((b) => /^cerrar/i.test(b.text)));
     } else if (view.tool && same < 4) {
       await useTool(view);
     } else if (view.coach?.buttons.length) {
@@ -183,11 +197,16 @@ async function play(browser, n) {
         const key = view.coach.text.slice(0, 110);
         report.advice[key] = (report.advice[key] || 0) + 1;
         await tap(button);
+        shelf = true;
       } else await page.waitForTimeout(700);
+    } else if (/te faltan \$|en camino|ya llegan/i.test(view.coach?.text || "")) {
+      await page.waitForTimeout(900);
     } else {
       const close = view.tray.find((b) => /^cerrar/i.test(b.text));
       const safe = view.tray.filter((b) => !/quitar/i.test(b.text));
-      const choice = close || (safe.length && Math.random() < 0.6 ? any(safe) : null);
+      const cards = shelf ? view.tray.filter((b) => b.tool) : [];
+      shelf = false;
+      const choice = any(cards) || close || (safe.length && Math.random() < 0.6 ? any(safe) : null);
       if (choice) await tap(choice);
       else await page.waitForTimeout(900);
     }

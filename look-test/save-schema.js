@@ -167,7 +167,7 @@ const isListOfRecords = (most) => absentOr((list) => Array.isArray(list) && list
 const hasSoundExtras = (save, most) =>
   isList(save.got) &&
   ["crew", "dung", "deco", "offers"].every((field) => isListOfRecords(most)(save[field])) &&
-  ["hgt", "landCells", "shots", "did", "cand", "gifts", "litters", "hunt", "outerRemoved"].every((field) => absentOr(isRecord)(save[field]));
+  ["hgt", "landCells", "shots", "did", "cand", "gifts", "litters", "hunt", "outerRemoved", "lent"].every((field) => absentOr(isRecord)(save[field]));
 
 export const isPlayable = (save, most = MAX_THINGS) =>
   isRecord(save) &&

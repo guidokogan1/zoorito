@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { FORMS } from "./people.js";
+import { closeUpHead, FACE, FORMS } from "./people.js";
 
 const LOOKS = {
   rosa: { skin: "#f1c8a5", hair: "#e6e1d8", style: "bun", shirt: "#b8608f", glasses: "#5a3a1e", scarf: "#efe8da" },
@@ -18,11 +18,6 @@ const LOOKS = {
   aurora: { skin: "#d9a27a", hair: "#4a2a1c", style: "bun", shirt: "#3f7d63", glasses: "#8a5a36", scarf: "#f3ead6" },
 };
 
-const HEAD = [
-  [0, 0.02, 0, 0.3, 0.315, 0.3], [0, -0.085, 0.022, 0.262, 0.222, 0.262], [0, -0.03, 0.305, 0.04, 0.043, 0.05],
-  [0.298, -0.02, -0.01, 0.045, 0.075, 0.055], [-0.298, -0.02, -0.01, 0.045, 0.075, 0.055],
-];
-
 export const CHARACTERS = Object.keys(LOOKS);
 
 export function buildCharacter(id) {
@@ -38,14 +33,10 @@ export function buildCharacter(id) {
   head.position.y = 1.28;
   root.add(head);
   add(FORMS.torso, look.shirt, root).position.y = 0.5;
-  for (const [x, y, z, w, h, d] of HEAD) {
-    const mass = add(new THREE.SphereGeometry(1, 40, 28), look.skin);
-    mass.scale.set(w, h, d);
-    mass.position.set(x, y, z);
-  }
+  add(closeUpHead(), look.skin);
   add(new THREE.CylinderGeometry(0.115, 0.125, 0.3, 20), look.skin).position.set(0, -0.32, 0);
-  add(FORMS.eyes, "#2a1a18", head, 0.25);
-  add(FORMS.smile, "#9c4a3c");
+  add(FACE.eyes, "#2a1a18", head, 0.25);
+  add(FACE.smile, "#9c4a3c").position.z = 0.015;
   add(FORMS[look.hat || look.beanie ? "tuck" : look.style], look.hair).position.y = 0.02;
   for (const side of [-1, 1]) {
     const arm = add(FORMS.upper, look.shirt, root);

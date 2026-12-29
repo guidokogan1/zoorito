@@ -98,6 +98,7 @@ export const eventCards = {
   },
 };
 
+export const schoolDetail = (names) => "Vienen a ver " + names + ". Ganas 50% más.";
 export const cubTitle = (name) => "¡Nació una cría de " + name + "!";
 export const warningSeconds = 15;
 export const cardGapSeconds = 60;
