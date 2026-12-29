@@ -823,15 +823,23 @@ export const strings = {
     noPen: "Aquí no cabe un corral.",
     done: "Listo",
     undo: "Deshacer",
+    gives: {
+      rio: "Toca el río: no necesita bebedero.",
+      laguna: "Toca la laguna: no necesita bebedero.",
+      risco: "Toca el risco: ya tiene sombra.",
+      bosque: "Toca el bosque: ya tiene sombra.",
+    },
     blocked: {
       land: "Tiene que ser dentro del terreno del zoo.",
       pen: "Choca con otro corral.",
       thing: "Ahí hay algo construido.",
       cut: "Cortaría el camino.",
+      fixed: "Eso no se puede mover.",
     },
     why: {
       land: "fuera del terreno",
       pen: "choca con otro corral",
+      fixed: "eso no se mueve",
       thing: "hay algo construido",
       cut: "corta el camino",
     },

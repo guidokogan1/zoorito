@@ -1070,6 +1070,11 @@ export function createLevels(ALL, game) {
     },
     {
       key: "eltigre",
+      rev: 1,
+      fixed: [
+        { kind: "rio", at: [[3, -14, 2, 38]] },
+        { kind: "puente", at: [[3, 5, 2, 1]] },
+      ],
       name: "El tigre",
       W: 14,
       H: 10,
@@ -1081,6 +1086,7 @@ export function createLevels(ALL, game) {
       eventGap: 45,
       news: "Vive solo, nada y se escapa si puede.",
       start: (S) => {
+        lane(S, 3, 5, 5);
         avenue(S, 14, 10, 5);
       },
       goals: [
