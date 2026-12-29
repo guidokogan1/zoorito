@@ -10,11 +10,19 @@ export const sidesOf = ({ c0, r0, w, h }) => ({
   right: cells(r0, h).map((r) => [c0 + w - 1, r, 1, 0]),
 });
 
-export function noisySides(pen, { paved, stand }) {
-  const loud = ([c, r, dc, dr]) => paved(c + dc, r + dr) || cells(1, STAND_REACH).some((step) => stand(c + dc * step, r + dr * step));
-  return Object.entries(sidesOf(pen))
-    .filter(([, edge]) => edge.some(loud))
+function noiseAt([c, r, dc, dr], { paved, stand }) {
+  const near = cells(1, STAND_REACH).map((step) => [c + dc * step, r + dr * step]);
+  return near.filter(([x, y], i) => (!i && paved(x, y)) || stand(x, y));
+}
+
+export const noisySides = (pen, zoo) =>
+  Object.entries(sidesOf(pen))
+    .filter(([, edge]) => edge.some((spot) => noiseAt(spot, zoo).length))
     .map(([side]) => side);
+
+export function noiseCells(pen, zoo) {
+  const found = Object.values(sidesOf(pen)).flatMap((edge) => edge.flatMap((spot) => noiseAt(spot, zoo)));
+  return [...new Map(found.map((spot) => [spot.join(), spot])).values()];
 }
 
 export const quietSides = (pen, zoo) => 4 - noisySides(pen, zoo).length;

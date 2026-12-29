@@ -276,6 +276,7 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Un solo color para todas las categorías.** Antes cada una tenía el suyo (naranja, verde, celeste, rosa…), y eso choca con R14: el color dice qué hace el botón, no a qué categoría pertenece. Ahora los íconos van en tinta y el nombre los distingue.
 - **La categoría abierta va en dorado**, igual que la velocidad elegida: dorado quiere decir "esto está prendido". La que pide la guía lleva un aro dorado que late sin moverse (R27).
 - **Deshacer, las categorías y Quitar van separados por dos rayitas.** Deshacer sin nada para deshacer queda apagado en la compu y desaparece en el celu.
+- **Deshacer sólo toca lo construido.** La plata que entró después, el reloj, el personal y el precio de la entrada quedan como están (`look-test/undo-rules.js`). Aceptar una oferta de otro zoo vacía la lista: no se puede deshacer para atrás de un canje.
 - **Entra entera de 761 a 1440 sin cortar nombres:** el aire entre botones se achica con el ancho de la pantalla (`clamp` sobre el relleno), nunca el texto.
 - **Celu** (R21): la misma barra pasa a grilla de cuatro y se abre con la pestaña Construir. Abajo, cuatro pestañas con ícono y texto: Construir (verde, la más ancha, hundida cuando está abierta), Animales, Zoo y Más. "Resumen" pasó a llamarse "Zoo". El globito de avisos sigue en Más.
 - **Orden de las pestañas:** Construir, Animales, Zoo, Más, con Construir primera, más ancha y en verde (Guido, 21/12: "Construir primera").

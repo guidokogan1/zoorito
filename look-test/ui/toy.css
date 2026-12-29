@@ -1620,3 +1620,16 @@ body.party :is(.dock, .zk-top, .zk-view, #tags, #fx, .deck, .catch, .santaB, #ne
 .zu-set > .zu-set-row:not(:focus-visible) {
   border-radius: 0;
 }
+
+@media (max-height: 500px) {
+  .coach:has(.zk-coach-text) {
+    flex-wrap: nowrap;
+    padding-block: var(--space-2);
+  }
+  [data-device="compact"] .coach:has(#coachMove) .zk-coach-text {
+    flex: 1 1 0;
+  }
+  [data-device="compact"] .coach:has(#coachMove):has(#coachNext) > .zk-btn {
+    flex: none;
+  }
+}

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { littersDue, noisySides, quietSides } from "../look-test/calm-rules.js";
+import { littersDue, noiseCells, noisySides, quietSides } from "../look-test/calm-rules.js";
 
 const pen = { id: 1, c0: 4, r0: 4, w: 3, h: 3 };
 const zoo = (paths = [], stands = []) => ({
@@ -20,6 +20,11 @@ test("un camino pegado hace ruido de ese lado y la esquina no cuenta", () => {
 test("un puesto molesta hasta a dos cuadraditos", () => {
   assert.deepEqual(noisySides(pen, zoo([], ["8,5"])), ["right"]);
   assert.deepEqual(noisySides(pen, zoo([], ["9,5"])), []);
+});
+
+test("el juego señala el pedazo de camino y el puesto que hacen ruido, y nada más", () => {
+  assert.deepEqual(noiseCells(pen, zoo(["4,7", "3,7", "5,8"], ["8,5"])), [[4, 7], [8, 5]]);
+  assert.deepEqual(noiseCells(pen, zoo()), []);
 });
 
 test("nace una sola camada por especie, con dos adultos en 10/10", () => {
