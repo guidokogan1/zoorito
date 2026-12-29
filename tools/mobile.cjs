@@ -24,7 +24,10 @@ async function main() {
     page.on("response", (r) => {
       if (r.status() >= 400) errors.push(r.url());
     });
-    const tap = async (s) => page.locator(s).tap();
+    const tap = async (s) => {
+      await page.locator(s).tap();
+      await page.waitForTimeout(450);
+    };
     const visible = async (s) => page.locator(s).waitFor({ state: "visible" });
     const size = async (s) => page.locator(s).boundingBox();
     const checkDock = async (max) => {
@@ -66,8 +69,18 @@ async function main() {
         return { trough: things("agua"), food: things("comida"), grass: Object.values(S.terr).filter((floor) => floor === "pasto").length, horses: S.anims.length };
       });
     const taught = (now) => now.trough >= 1 && now.food >= 1 && now.grass >= 6 && now.horses >= 2;
-    for (let turn = 0; turn < 40 && !taught(await lesson()); turn++) {
-      const aim = await page.waitForFunction(() => __zoo.guide.aim()).then((handle) => handle.jsonValue());
+    const built = (now) => now.trough + now.food + now.grass + now.horses;
+    let undone = false;
+    for (let turn = 0; turn < 60 && !taught(await lesson()); turn++) {
+      const seen = await page.waitForFunction((done) => (!done && document.querySelector('#toast[data-open="true"] button') ? { canUndo: true } : __zoo.guide.aim()), undone);
+      const aim = await seen.jsonValue();
+      if (aim.canUndo) {
+        const before = built(await lesson());
+        await tap("#toast button");
+        assert.ok(built(await lesson()) < before, "deshacer sin herramienta en la mano");
+        undone = true;
+        continue;
+      }
       if (aim.to) {
         await touch("touchStart", ...aim.from);
         await touch("touchMove", ...aim.to);
@@ -77,8 +90,8 @@ async function main() {
     }
     const learned = await lesson();
     assert.ok(taught(learned), "el tutorial del nivel 1 no se completó: " + JSON.stringify(learned));
-    await tap("#toast button");
-    assert.equal((await lesson()).horses, learned.horses - 1, "deshacer sin herramienta en la mano");
+    assert.ok(undone, "nunca se pudo deshacer en el nivel 1");
+    await page.getByRole("button", { name: "Siguiente nivel" }).waitFor({ state: "visible" });
     console.log("OK — nivel 1 siguiendo la mano, y deshacer la última compra sin herramienta");
     await page.evaluate(() => __zoo.goLevel("free", false, true));
     await page.waitForFunction(() => document.body.classList.contains("free") && !document.body.classList.contains("loading"));

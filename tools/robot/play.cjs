@@ -12,6 +12,8 @@ const key=await p.evaluate(()=>__zoo.level().key);
 const built=await p.evaluate(async({spec})=>{
  const {SP,needM2,goodAreaM2,bestAreaM2}=await import('/animal-catalog.js');const care=await import('/content/care.js');const {TILE_M2,tilesFor}=await import('/scale.js');const {noisySides,sidesOf,STAND_REACH}=await import('/calm-rules.js');const STANDS=['puesto','bebidas','banos','paraguas'];
  const z=__zoo,S=()=>z.S(),P=z.play,log=[];let L=z.level();window.__say=[];
+  const NEEDS={paint:a=>(['subir','bajar'].includes(a[4])?'h:':'p:')+a[4],obj:a=>'o:'+a[2],deco:a=>'d:'+a[2],path:()=>'camino',erase:()=>'borrar',pen:()=>'recinto',animal:a=>'a:'+a[1],grow:()=>'grow',resize:()=>'grow'};window.__refused={};
+  for(const [name,tool] of Object.entries(NEEDS)){const real=P[name];P[name]=(...args)=>{const k=tool(args);if(z.canUse(k))return real(...args);__refused[k]=(__refused[k]||0)+1;return false;};}
  const has=t=>L.tools.includes(t);
  new MutationObserver(ms=>{for(const m of ms)for(const x of m.addedNodes){const t=(x.textContent||'').trim();if(t&&t.length<220&&x.nodeType===1&&!x.classList?.contains('plus')&&!x.classList?.contains('tag'))__say.push(t);}}).observe(document.body,{childList:true,subtree:false});
  for(let i=0;i<(spec.lots||0);i++){P.speed(0);const touch=(a,b)=>(a.r0===b.r0&&(a.c0+a.w===b.c0||b.c0+b.w===a.c0))||(a.c0===b.c0&&(a.r0+a.h===b.r0||b.r0+b.h===a.r0));const l=P.lots().filter(l=>l.state==='buy').sort((a,b)=>(b.last&&0)||(window.__l0?touch(window.__l0,b)-touch(window.__l0,a):0)||a.cost-b.cost);window.__l0=l[0];let ok=false;if(l.length){z.lotSel(l[0].id);const own=S().money;z.buyLot();ok=S().money<own;}log.push('lote '+ok+' '+(l[0]?.cost));}
@@ -75,7 +77,7 @@ await p.evaluate(()=>{const z=__zoo,L=z.level();z.play.speed(24);window.__t=setI
 const t0=Date.now();let st;do{await p.waitForTimeout(1500);st=await p.evaluate(()=>{const S=__zoo.S();document.querySelector('#mKeep')?.click();return {gt:Math.round(S.gt),got:S.got,failed:S.failed||null,won:S.won};});}while(!(st.won&&st.got.every(Boolean))&&!st.failed&&st.gt<MAXG&&Date.now()-t0<+(process.env.WALL||240000));
 await p.waitForTimeout(1200);
 const end=await p.evaluate(()=>{const S=__zoo.S(),L=__zoo.level();return {peak:S.peak,bel:document.getElementById('bel').textContent,sc:__zoo.groups().map(g=>g.k+g.cnt+':'+g.score).join(' '),at:window.__at,money:Math.round(S.money),spent:Math.round(S.spent),earned:Math.round(S.earned),prog:L.goals.map((g,i)=>S.got[i]?'ok':(g.t.slice(0,45)+' -> '+(g.budget?S.spent+'/'+g.budget:g.prog?g.prog(S):''))),sad:__zoo.groups().filter(g=>g.mood!=='feliz').map(g=>g.k+g.cnt+':'+g.P.join('/')),seen:window.__seen,coach:window.__coach,say:[...new Set(window.__say)].slice(0,30)};});
-console.log(JSON.stringify({n,key,ok:st.won&&st.got.every(Boolean),parts:await p.evaluate(()=>window.__parts||{}),at:await p.evaluate(()=>__zoo.stage()?.prog(__zoo.S())),failed:st.failed,gt:st.gt,built,end,errs:[...new Set(errs)]}));
+console.log(JSON.stringify({n,key,ok:st.won&&st.got.every(Boolean),parts:await p.evaluate(()=>window.__parts||{}),at:await p.evaluate(()=>__zoo.stage()?.prog(__zoo.S())),failed:st.failed,gt:st.gt,built,end,refused:await p.evaluate(()=>window.__refused||{}),errs:[...new Set(errs)]}));
 }catch(e){console.log(JSON.stringify({n,crash:e.message.slice(0,300),errs}));}
 await p.close();}
 await b.close();})();

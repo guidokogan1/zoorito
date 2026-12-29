@@ -118,6 +118,11 @@ async function play(browser, n) {
       if (!cells.length) return tap(any(view.cells));
       return view.tool.startsWith("p:") ? drag(any(cells), any(cells)) : tap(any(cells));
     }
+    if (/al lado de un camino/i.test(view.toast || "")) {
+      const paved = new Set(await page.evaluate(() => Object.keys(window.__zoo.S().paths || {})));
+      const beside = lawn.filter(({ c, r }) => !paved.has(c + "," + r) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dc, dr]) => paved.has(c + dc + "," + (r + dr))));
+      if (beside.length) return tap(any(beside));
+    }
     return lawn.length ? tap(any(lawn)) : tap({ x: 195, y: 330 });
   };
 
@@ -130,6 +135,12 @@ async function play(browser, n) {
   let quietMark = "";
   const said = [];
   while (Date.now() - started < limit) {
+    const moved = (await page.evaluate(() => window.__zoo.S()?.lv)) !== n - 1;
+    if (moved) {
+      report.won = !!last?.won;
+      report.end = "pasó al nivel siguiente, estrellas al salir: " + (last?.got.filter(Boolean).length ?? 0);
+      break;
+    }
     const view = await page.evaluate(eyes);
     if (shots && report.taps % 8 === 0) await page.screenshot({ path: `${shots}/n${n}-${String(report.taps).padStart(3, "0")}.png` });
     recalled = view.coach?.text || recalled;
