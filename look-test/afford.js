@@ -16,6 +16,7 @@ const COST = {
   grow: ({ move }, prices) => prices.grow(move.pen),
   land: (_, prices) => prices.land(),
   tab: ({ move }, prices) => prices.cheapest(move.tab, move.need),
+  road: ({ move }) => move.cost,
   go: ({ move }, prices) => (move.act.startsWith("k:") ? prices.tool(move.act.slice(2)) : move.act.startsWith("tab:") ? prices.cheapest(move.act.slice(4)) : 0),
 };
 export const costOf = (step, prices) => COST[step.move?.kind]?.(step, prices) || 0;

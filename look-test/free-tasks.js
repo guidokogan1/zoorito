@@ -211,8 +211,10 @@ export function taskNow(S, zoo) {
   const id = taskOf(S);
   if (!id) return null;
   const task = byId(id);
-  const have = Math.min(task.need, Math.floor(task.have(zoo)));
-  return { id, ...(id === "zone" ? { zone: bestZone(zoo.groups).zone } : {}), icon: task.icon, have, need: task.need, done: task.done ? task.done(zoo) : have >= task.need, help: () => task.help(zoo) };
+  const counted = Math.min(task.need, Math.floor(task.have(zoo)));
+  const done = task.done ? task.done(zoo) : counted >= task.need;
+  const short = !done && counted >= task.need;
+  return { id, ...(id === "zone" ? { zone: bestZone(zoo.groups).zone } : {}), icon: task.icon, have: short ? 0 : counted, need: short ? 1 : task.need, done, help: () => task.help(zoo) };
 }
 
 export function finishTask(S, id) {

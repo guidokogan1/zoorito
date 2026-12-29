@@ -40,6 +40,7 @@ const total = (kinds, worth) => [...kinds].reduce((people, [sp, kind]) => people
 export function beginFairPull(S, isNew) {
   if (S.fairPull != null) return false;
   S.fairPull = isNew ? (S.gt || 0) - BLEND : S.gt || 0;
+  if (isNew) S.moodPull = S.fairPull;
   return !isNew;
 }
 
@@ -54,6 +55,20 @@ export function peoplePulled(S, groups, seen) {
 }
 
 export const hasEnough = (groups, sp) => (headcount(groups).get(sp)?.feliz || 0) > CROWDED;
+
+const FULL_PAY = 0.75;
+const LEAST_PAY = 0.4;
+const BIG_ZOO = 30;
+
+export function moodPay(S, groups) {
+  const all = groups.reduce((sum, { cnt }) => sum + cnt, 0);
+  if (!all) return 1;
+  const happy = groups.reduce((sum, { cnt, mood }) => sum + (mood === "feliz" ? cnt : 0), 0) / all;
+  const lost = (1 - LEAST_PAY) * (1 - Math.min(1, happy / FULL_PAY)) * Math.min(1, all / BIG_ZOO);
+  return 1 - lost * blended((S.moodPull ??= S.gt || 0), S.gt || 0);
+}
+
+export const paidByMood = (before, costs, share) => Math.max(before * share, Math.min(before, costs + 1));
 
 export function trackArrivals(S, present) {
   const before = S.arrived || {};

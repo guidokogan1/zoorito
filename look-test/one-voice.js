@@ -10,8 +10,8 @@ export function overheard(opinions, context) {
   return voices.some(isTrouble) ? voices.filter((voice) => !voice.neg || isTrouble(voice)) : voices;
 }
 
-export function dayReport({ balance, seen, born = [], grew = "", mostSeen = "", visit = null, offers = null }, say) {
-  const [first] = [seen && { text: seen }, visit, ...[...born, grew].filter(Boolean).map((text) => ({ text })), offers, mostSeen && { text: say.mostSeen(mostSeen) }].filter(Boolean);
+export function dayReport({ balance, seen, born = [], grew = "", mostSeen = "", visit = null, offers = null, noRoad = 0 }, say) {
+  const [first] = [noRoad && { text: say.noRoad(noRoad) }, seen && { text: seen }, visit, ...[...born, grew].filter(Boolean).map((text) => ({ text })), offers, mostSeen && { text: say.mostSeen(mostSeen) }].filter(Boolean);
   return { heading: balance == null ? "" : say.balance(Math.round(balance)), line: first?.text || "", act: first?.act || "" };
 }
 

@@ -1,5 +1,3 @@
-import { unlocked } from "./content/freeplay.js";
-
 export const COMFY = 8;
 export const PRIZE = 15;
 
@@ -23,14 +21,14 @@ function drawsFrom(text) {
   };
 }
 
-export function surpriseFor(today, { step, kinds, happy, roomy }) {
+export function surpriseFor(today, { step, kinds, roomy }) {
   const draw = drawsFrom(today + "/" + step);
   const pick = (list) => list[Math.floor(draw() * list.length)];
-  const tastes = Object.keys(TASTES).filter((taste) => !TASTES[taste].some((sp) => happy.includes(sp)) && TASTES[taste].some((sp) => unlocked(sp, step)));
+  const liked = roomy.filter((sp) => Object.values(TASTES).some((kinds) => kinds.includes(sp)));
   const options = [
     roomy.length && (() => ({ kind: "rescue", sp: pick([...roomy].sort()) })),
     kinds.length && (() => ({ kind: "photo", sp: pick([...kinds].sort()) })),
-    tastes.length && (() => ({ kind: "taste", taste: pick(tastes) })),
+    liked.length && (() => ({ kind: "fan", sp: pick([...liked].sort()) })),
   ];
   const first = Math.floor(draw() * options.length);
   const chosen = options.map((_, turn) => options[(first + turn) % options.length]).find(Boolean);
@@ -42,8 +40,9 @@ export function welcomeBack(last, today, zoo) {
   return { last: today, surprise: last ? surpriseFor(today, zoo) : null };
 }
 
-export function isGranted(surprise, { photo = "", happy = [], guest = 0 }) {
+export function isGranted(surprise, { photo = "", happy = [], guest = 0, score = 0 }) {
   if (surprise.kind === "photo") return photo === surprise.sp;
+  if (surprise.kind === "fan") return score >= COMFY;
   if (surprise.kind === "taste") return TASTES[surprise.taste].some((sp) => happy.includes(sp));
   return guest >= COMFY;
 }

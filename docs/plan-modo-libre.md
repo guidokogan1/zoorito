@@ -100,6 +100,10 @@ Texto en Dinero: «Especialistas», con su monto. Ningún aviso más.
 **Esfuerzo:** S. **Riesgo:** medio: una partida grande gasta más de golpe. Entra en 5 días de juego y nunca se lleva más del 10% de lo que queda. Medido en el juego, con todos los corrales conectados: 3 especies, 0%; 12, −9%; 25, −13% del ingreso neto a los 5 días.
 **Prueba:** ninguna partida de ejemplo queda perdiendo dinero al actualizar.
 
+### La alegría paga
+
+**Regla:** con menos del 75% de los animales felices, el zoo cobra menos, hasta un 40% de lo normal. Pesa poco en un zoo chico y todo desde 30 animales. En partidas guardadas entra de a poco, en 5 días, y nunca deja a nadie perdiendo dinero.
+
 ## 4. Volver al otro día
 
 **Regla:** cada día real, al entrar, espera una cosa sola. Se elige con la fecha y el escalón, así que es la misma si recargas.
@@ -122,7 +126,7 @@ Texto: «Mientras no estabas, llegó alguien».
 
 **Regla:** al terminar cada día de juego, un aviso chico, y el detalle en Dinero si lo tocas. Dos renglones:
 1. Lo que quedó: «Hoy ganaste $12.400».
-2. Una sola cosa que pasó: la visita, una cría, una propuesta o «Lo más visto: las cebras». Lo que está mal ya lo dice la barra de abajo y no se repite.
+2. Una sola cosa que pasó: la visita, una cría, una propuesta o «Lo más visto: las cebras». Lo que está mal ya lo dice la barra de abajo y no se repite. Una excepción: si el dinero bajó y hay corrales sin camino, el informe lo dice primero.
 
 Reemplaza al aviso de día de hoy, no se suma.
 «Lo más visto» usa el mismo cálculo que la fama, para que nunca diga que cansan los que vienen a ver.

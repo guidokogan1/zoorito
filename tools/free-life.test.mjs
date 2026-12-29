@@ -144,7 +144,7 @@ test("la suma de los días es lo ganado menos lo gastado", () => {
   assert.equal(sum, S.earned - 500 - (S.run - 40) - S.fined);
 });
 
-const zoo = { step: 3, kinds: ["vaca", "cebra"], happy: ["vaca"], roomy: ["vaca"] };
+const zoo = { step: 3, kinds: ["vaca", "cebra"], roomy: ["vaca", "cebra"] };
 
 test("misma fecha, misma sorpresa, y los tres tipos aparecen", () => {
   const kinds = {};
@@ -154,7 +154,7 @@ test("misma fecha, misma sorpresa, y los tres tipos aparecen", () => {
     assert.deepEqual(surpriseFor(today, zoo), surprise);
     kinds[surprise.kind] = (kinds[surprise.kind] || 0) + 1;
   }
-  assert.ok(["rescue", "photo", "taste"].every((kind) => kinds[kind] > 60), JSON.stringify(kinds));
+  assert.ok(["rescue", "photo", "fan"].every((kind) => kinds[kind] > 60), JSON.stringify(kinds));
 });
 
 test("faltar no castiga y atrasar el reloj no regala", () => {
@@ -172,7 +172,8 @@ test("cada sorpresa se cumple jugando", () => {
   assert.ok(isGranted({ kind: "taste", taste: "birds" }, { happy: ["gallina"] }));
   assert.ok(!isGranted({ kind: "rescue", sp: "vaca" }, { guest: COMFY - 1 }));
   assert.ok(isGranted({ kind: "rescue", sp: "vaca" }, { guest: COMFY }));
-  assert.equal(surpriseFor("2027-01-01", { step: 0, kinds: [], happy: Object.values(TASTES).flat(), roomy: [] }), null);
+  assert.ok(isGranted({ kind: "fan", sp: "gallina" }, { score: COMFY }) && !isGranted({ kind: "fan", sp: "gallina" }, { score: COMFY - 1 }));
+  assert.equal(surpriseFor("2027-01-01", { step: 0, kinds: [], roomy: [] }), null);
   for (const taste of Object.values(TASTES)) for (const sp of taste) assert.ok(SP[sp], sp);
 });
 
@@ -181,11 +182,13 @@ test("los textos entran en su lugar", () => {
   const one = Object.values(SP).map((s) => s.art + " " + s.name.toLowerCase());
   const { tasks, report, pull, comeback, wish, works } = freeTexts;
   const within = (limit, texts) => assert.deepEqual(texts.filter((text) => [...text].length > limit), []);
-  within(28, [tasks.noPair, ...Object.values(tasks.forCub), tasks.full, tasks.wildLot, tasks.bench, tasks.trees(5), ...Object.keys(ZONES).map(tasks.closer), ...TASKS.map((id) => tasks.short(id, "savanna")), ...Object.values(wish), ...Object.values(comeback.tasteNow), ...Object.values(SP).map((s) => comeback.photoNow(s.pl.toLowerCase()))]);
-  within(48, [...TASKS.map((id) => tasks.goal(id, "savanna")), ...herds.map(report.mostSeen), pull.variety, pull.enough, pull.unseen, pull.unseenSoon(12), comeback.title, ...Object.values(comeback.taste)]);
+  within(28, [tasks.noPair, ...Object.values(tasks.forCub), tasks.full, tasks.wildLot, tasks.bench, tasks.trees(5), ...Object.keys(ZONES).map(tasks.closer), ...TASKS.map((id) => tasks.short(id, "savanna")), ...Object.values(wish).filter((text) => typeof text === "string"), ...Object.values(comeback.tasteNow), comeback.fanShort, comeback.gives(15, true), pull.short(9), ...Object.values(SP).map((s) => comeback.photoNow(s.pl.toLowerCase()))]);
+  within(48, [...TASKS.map((id) => tasks.goal(id, "savanna")), ...herds.map(report.mostSeen), pull.variety, pull.enough, pull.unseen, pull.unseenSoon(12), ...herds.map(comeback.fan)]);
   within(28, WORKS.flatMap(({ id, part }) => [works.gives(id), works.short(id), works.next(id, part)]));
   within(16, WORKS.map(({ part }) => works.pay(part)));
   within(48, WORKS.map(({ id }) => works.open(id)));
+  within(16, [pull.lay(9999)]);
+  within(48, [report.noRoad(12), ...herds.map((names) => wish.fame(names, 5))]);
   within(60, [...one.map(comeback.rescue), ...herds.map(comeback.photo)]);
 });
 
