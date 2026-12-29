@@ -949,6 +949,17 @@
   border-radius: var(--r-pill);
 }
 
+#hub .isle-pin .zk-stars {
+  position: absolute;
+  bottom: var(--toy-3);
+  left: calc(100% + var(--toy-2));
+}
+
+#hub .isle-pin:nth-child(5n) .zk-stars {
+  right: calc(100% + var(--toy-2));
+  left: auto;
+}
+
 #hub .isle-pin .zk-node-name {
   font: var(--font-title-s);
 }

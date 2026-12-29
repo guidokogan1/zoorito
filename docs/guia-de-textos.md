@@ -71,6 +71,7 @@ Medidos a 390 px de ancho: 39 letras por línea en el globo y 36 en el dato.
 | Ficha de objeto | 50 | 2 | Para quién es o cuánto vale. El precio y el tamaño ya se ven |
 | Problema en la ficha del corral | 50 | 2 | Qué le pasa y cuánto falta. La solución es el botón |
 | Meta | 45 | 2 | Número primero |
+| Visita o propuesta de otro zoo | 26 | 1 | Título corto y una línea de íconos: fama, dinero, plazo |
 | Fila con botón | 26 | 1 | «Hay basura en el suelo», no dos líneas para «tirados» |
 | Confirmación, detalle | 90 | 2 | Qué se pierde y qué no |
 | Carta de evento | 58 | 2 | Qué cambia y por cuánto tiempo |
@@ -217,9 +218,9 @@ Medidos a 390 px de ancho: 39 letras por línea en el globo y 36 en el dato.
 | Se guarda solo. En Mis zoológicos podés crear otra partida. | Se guarda solo. |  |
 | Siempre naranja, como en abril. | Siempre naranja, como en otoño. | En abril es otoño solo en el sur |
 | Va afuera o adentro del corral. | *(ícono o una sola vez en la pestaña)* | La misma frase en cada ficha |
-| La Sociedad Protectora del Ciervo Real te confía uno, rarísimo. Va a ser… | Te confían un ciervo real. Atrae como seis animales, pero es exigente. |  |
-| En un minuto llega el inspector: todos los animales tienen que estar felices. Si está todo bien, premio. Si no, multa. | Llega en un minuto. Si todos están felices, hay premio; si no, multa. |  |
-| …bailando y explotó en redes: el doble de recaudación por 30 segundos. | Un video de tu zoo es viral. Ganas el doble por 30 segundos. |  |
+| La Sociedad Protectora del Ciervo Real te confía uno, rarísimo. Va a ser… | Te confían un ciervo real. Es exigente. |  |
+| En un minuto llega el inspector: todos los animales tienen que estar felices. Si está todo bien, premio. Si no, multa. | En un minuto: todos felices y hay premio. Si no, multa. |  |
+| …bailando y explotó en redes: el doble de recaudación por 30 segundos. | Ganas el doble por 30 segundos. |  |
 | ¡Genial! | Entendido |  |
 
 ## 5. Moldes para las metas

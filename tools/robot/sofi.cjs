@@ -158,7 +158,7 @@ async function play(browser, n) {
     }
     if (view.failed) { report.end = "perdió: " + view.failed; break; }
     if (view.won && view.got.every(Boolean) && (view.dialog || view.coach)) { report.won = true; report.end = (view.dialog || view.coach).text.slice(0, 200); break; }
-    const placed = last && /^([ad]:|recinto$)/.test(view.tool) && !view.hand && view.mark !== last.mark && view.tray.find((b) => /^cerrar/i.test(b.text));
+    const placed = last && last.tool === view.tool && /^([ad]:|recinto$)/.test(view.tool) && !view.hand && view.mark !== last.mark && view.tray.find((b) => /^cerrar/i.test(b.text));
     last = view;
     if (placed) {
       await tap(placed);
