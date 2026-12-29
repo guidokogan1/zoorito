@@ -4,6 +4,7 @@ export const PARTS = 3;
 export const PART_TIME = DAY / PARTS;
 export const WORKS_FROM = 1;
 export const SPARE = 1.2;
+export const RICH = 2;
 export const TRAIN_CROWD = 1.2;
 export const CREW_PACE = 2;
 export const WORKS = [

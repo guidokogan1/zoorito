@@ -167,7 +167,7 @@ function worldOf({ groups = [], trees = 0, bench = false, pairRoom = true } = {}
     groups, pens: groups.length, total: groups.reduce((sum, { cnt }) => sum + cnt, 0), kinds: new Set(groups.map(({ k }) => k)).size,
     count: (sp) => groups.filter(({ k }) => k === sp).reduce((sum, { cnt }) => sum + cnt, 0), canUse: (id) => !id.startsWith("a:") || FP.unlocked(id.slice(2), 3), fits: () => false,
     hasTab: () => true, penOf: () => null, pairOf: () => pair && { ...pair, room: pairRoom, lacks: pairRoom ? [] : [{ k: pair.k, lack: { k: "space" } }] }, groveOf: () => ({ trees, bench }),
-    served: () => false, stepsFor: () => 0, shots: {}, offered: FP.CATS.slice(0, 4).flatMap(({ sp }) => sp),
+    served: () => false, stepsFor: () => 0, shots: {}, joins: () => true, offered: FP.CATS.slice(0, 4).flatMap(({ sp }) => sp),
   };
 }
 

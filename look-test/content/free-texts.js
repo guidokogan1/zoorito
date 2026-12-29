@@ -24,6 +24,7 @@ export const freeTexts = {
     full: "Falta lugar en el corral",
     wildLot: "Falta un lote con árboles",
     seeLots: "Ver lotes",
+    movePen: "Mover corral",
     bench: "Al bosque le falta un banco",
     trees: (n) => (n === 1 ? "Falta 1 árbol cerca" : "Faltan " + n + " árboles cerca"),
     join: (names, herd) => names[4].toUpperCase() + names.slice(5) + " con " + herd,

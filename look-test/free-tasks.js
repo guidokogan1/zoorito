@@ -68,12 +68,13 @@ export function bestGrove(deco, penAt) {
 
 const svcs = ["comida", "bebida", "bano"];
 
-export function bestMix(groups) {
+export function mixes(groups) {
   const pens = new Map();
   for (const group of groups) pens.set(group.e, [...(pens.get(group.e) || []), group]);
   const homes = [...pens].map(([pen, herd]) => ({ pen, herd, happy: kindsIn(herd.filter(({ mood }) => mood === "feliz").map(({ k }) => ({ sp: k }))) }));
-  return homes.sort((a, b) => b.happy - a.happy || b.herd.length - a.herd.length)[0] || { pen: null, herd: [], happy: 0 };
+  return homes.sort((a, b) => b.happy - a.happy || b.herd.length - a.herd.length);
 }
+export const bestMix = (groups) => mixes(groups)[0] || { pen: null, herd: [], happy: 0 };
 
 const unshot = (zoo) => zoo.groups.filter(({ k }) => !zoo.shots[k]).sort((a, b) => a.P.length - b.P.length);
 const joining = (sp, herd) => {
@@ -145,12 +146,14 @@ const TASKS_BY_STEP = [
     have: (zoo) => bestMix(zoo.groups).happy,
     help(zoo) {
       const social = zoo.groups.filter(({ k }) => !SOLO.has(k) && companionsOf(k, zoo.offered).length > 1);
-      const { pen, herd } = bestMix(social);
-      if (!pen) return moreKinds(zoo);
-      const sad = herd.find(({ P }) => P.length);
+      const homes = mixes(social);
+      const sad = homes[0]?.herd.find(({ P }) => P.length);
       if (sad) return repair(sad, zoo);
-      const next = zoo.offered.find((sp) => !SOLO.has(sp) && herd.every(({ k }) => k !== sp && getsAlong(sp, k)));
-      return next ? { text: joining(next, herd[0].k), move: tool("a:" + next, pen) } : moreKinds(zoo);
+      for (const { pen, herd } of homes) {
+        const next = zoo.offered.find((sp) => !SOLO.has(sp) && herd.every(({ k }) => k !== sp && getsAlong(sp, k)) && zoo.joins(pen, sp));
+        if (next) return { text: joining(next, herd[0].k), move: tool("a:" + next, pen) };
+      }
+      return moreKinds(zoo);
     },
   },
   {
