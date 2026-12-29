@@ -90,7 +90,7 @@ test("los nueve primeros niveles enseñan paso a paso", () => {
 });
 
 test("cada línea de la guía es corta y todo paso termina o se puede hacer", () => {
-  const wrong = guided.flatMap(({ where, steps }) => steps.filter((step) => !step.t || step.t.length > 60 || (step.desk || "").length > 60 || !(step.done || step.hold)).map((step) => where + ": " + step.t));
+  const wrong = guided.flatMap(({ where, steps }) => steps.filter((step) => !step.t || step.t.length > 28 || (step.desk || "").length > 28 || !(step.done || step.hold)).map((step) => where + ": " + step.t));
   assert.deepEqual(wrong, []);
 });
 

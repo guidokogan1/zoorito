@@ -56,12 +56,29 @@
 .zk-mail-group {
   margin-top: var(--space-5);
 }
-.zk-mail-group > h2 {
+.zk-mail-group-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.zk-mail-group-top > h2 {
+  flex: 1;
   display: flex;
   justify-content: space-between;
   gap: var(--space-3);
   margin-bottom: var(--space-1);
   font: var(--font-title-s);
+}
+.zk-mail-doom {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-2) 0 var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-radius: var(--r-button);
+  background: var(--toy-cream-3);
+}
+.zk-mail-list > .zk-mail-foot {
+  margin-top: var(--space-5);
 }
 .zk-mail-count {
   font: var(--font-num-s);

@@ -43,7 +43,7 @@ const eyes = () => {
     tray: [...document.querySelectorAll("button")].filter((el) => !el.closest(".zu-dialog, #coach") && el.getBoundingClientRect().y > innerHeight * 0.45 && seen(el)).map((el) => ({ ...spot(el), id: el.id, tool: el.dataset.k || el.dataset.tool || "", on: el.getAttribute("aria-pressed") === "true" })),
 confirm: [...document.querySelectorAll("button")].filter((el) => /^(confirmar|listo|comprar)/i.test(words(el)) && !el.closest(".zu-dialog, #coach") && seen(el)).map(spot),
     toast: words(document.querySelector("#toast, .zu-toast, .zk-toast")),
-    tool: world.tool(),
+    tool: world.tool() || "",
     cells: cells.filter((cell) => cell.clear),
     pens: state.encs.map((e) => ({ id: e.id, animals: state.anims.filter((a) => a.enc === e.id).map((a) => a.sp) })),
     money: Math.round(state.money),
@@ -149,8 +149,13 @@ async function play(browser, n) {
       }
     }
     if (view.failed) { report.end = "perdió: " + view.failed; break; }
-    if (view.won && view.dialog && view.got.every(Boolean)) { report.won = true; report.end = view.dialog.text.slice(0, 200); break; }
+    if (view.won && view.got.every(Boolean) && (view.dialog || view.coach)) { report.won = true; report.end = (view.dialog || view.coach).text.slice(0, 200); break; }
+    const placed = last && view.tool.startsWith("d:") && !view.hand && view.mark !== last.mark && view.tray.find((b) => /^cerrar/i.test(b.text));
     last = view;
+    if (placed) {
+      await tap(placed);
+      continue;
+    }
 
     const signature = JSON.stringify([view.mark, view.tool, view.dialog?.text, view.coach?.text, view.money]);
     if (view.hand && same < 3) {
@@ -173,7 +178,7 @@ async function play(browser, n) {
     } else if (view.tool && same < 4) {
       await useTool(view);
     } else if (view.coach?.buttons.length) {
-      const button = view.coach.buttons.find((b) => !/ir al nivel|ver el mapa/i.test(b.text));
+      const button = view.coach.buttons.find((b) => !/^nivel \d|ir al nivel|ver el mapa/i.test(b.text));
       if (button) {
         const key = view.coach.text.slice(0, 110);
         report.advice[key] = (report.advice[key] || 0) + 1;

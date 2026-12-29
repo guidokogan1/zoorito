@@ -9,6 +9,9 @@ import { createOutbox } from "../look-test/feedback/outbox.js";
 import { createLocalPost } from "../look-test/feedback/local-post.js";
 import { caseStore, openCase, packCase } from "../look-test/feedback/case.js";
 import { timelineOf } from "../look-test/feedback/timeline.js";
+import { boardOf, readRow } from "../look-test/feedback/board.js";
+import { nameOfLevel } from "../look-test/feedback/level-names.js";
+import { windowName } from "../look-test/feedback/witness.js";
 import { describeDevice } from "../look-test/feedback/device.js";
 import { feedbackConfig } from "../look-test/feedback/config.js";
 import { postHere } from "../look-test/feedback/desk.js";
@@ -67,6 +70,52 @@ test("la grabadora no guarda el nombre del zoo, correos ni código", () => {
   assert.match(told, /¿Eliminar Mi zoo\?/);
   assert.match(told, /game\.js/);
   assert.equal(plain("x".repeat(200)).length, 90);
+});
+
+test("los nombres de los zoos se tapan enteros, del más largo al más corto", () => {
+  const told = (words, names) => plain(words, { names });
+  assert.equal(told("¿Eliminar Sofi Perez?", ["Sofi", "Sofi Perez"]), "¿Eliminar Mi zoo?");
+  assert.equal(told("Sofi y Sofi Perez", ["Sofi", "Sofi Perez"]), "Mi zoo y Mi zoo");
+  assert.equal(told("Eliminar Sofi ana@x.com", ["Sofi ana@x.com"]), "Eliminar Mi zoo");
+  assert.equal(told("Eliminar Sofi ana@x.com", ["Sofi"]), "Eliminar Mi zoo …");
+  assert.equal(told("Camino a la salida, zoo a.", ["a"]), "Camino Mi zoo la salida, zoo Mi zoo.");
+  assert.equal(told("Mi zoo de (Ana)", ["zoo", "(Ana)"]), "Mi Mi zoo de Mi zoo");
+  assert.equal(told("Eliminar Zoo", ["  ", ""]), "Eliminar Zoo");
+});
+
+test("un zoo eliminado o con otro nombre sigue tapado", () => {
+  let names = ["Sofi"];
+  const flight = createFlight({ now: () => 0, names: () => names });
+  flight.note("open", "Más");
+  names = ["Otro"];
+  flight.note("open", "Sofi, eliminado");
+  assert.deepEqual(flight.steps().map(({ w }) => w), ["Más", "Mi zoo, eliminado"]);
+});
+
+test("las direcciones pierden su consulta aunque no tengan ruta", () => {
+  const flight = createFlight({ now: () => 0 });
+  for (const at of ["https://zoorito.vercel.app?correo=ana", "https://zoorito.vercel.app#ana", "https://zoorito.vercel.app/?ana=1", "blob:https://zoorito.vercel.app/x.js?ana#ana"]) flight.broke("Falla en " + at);
+  assert.doesNotMatch(JSON.stringify(flight.steps()), /ana/);
+});
+
+test("las ventanas de los zoos se anotan con un nombre fijo", () => {
+  const zoos = { rename: "Cambiar nombre", remove: "Eliminar zoo", fresh: "Nuevo zoo" };
+  const box = (found) => ({ querySelector: (query) => found[query] || null });
+  const named = (found, title) => windowName(box(found), { title, zoos, versions: "Versiones" });
+  assert.equal(named({ "#versionsBack": {} }, "Sofi"), "Versiones");
+  assert.equal(named({ "#zooRename": {} }, "Sofi"), "Cambiar nombre");
+  assert.equal(named({ "#zooRename": {} }, "Nuevo zoo"), "Nuevo zoo");
+  assert.equal(named({ "#confirmAction": { textContent: "Eliminar zoo" } }, "¿Eliminar Sofi?"), "Eliminar zoo");
+  assert.equal(named({ "#confirmAction": { textContent: "Reiniciar" } }, "¿Reiniciar el nivel?"), "¿Reiniciar el nivel?");
+});
+
+test("el lector usa el nombre de nivel del juego y nunca el del mensaje", () => {
+  assert.equal(nameOfLevel("1"), "Primer corral");
+  assert.equal(nameOfLevel("999"), "");
+  assert.equal(nameOfLevel("constructor"), "");
+  const row = readRow({ id: "a".repeat(20), kind: "like", level: "12", about: "pens", often: "always", text: "x", name: "<b>", at: 5 });
+  assert.deepEqual(row, { id: "a".repeat(20), kind: "like", level: "12", about: "", often: "", text: "x", at: 5 });
+  assert.deepEqual(Object.keys(boardOf([row]).groups[0]).sort(), ["kinds", "level", "rows"]);
 });
 
 test("los cambios del zoo se cuentan por tipo, con su casilla", () => {
@@ -167,7 +216,7 @@ test("un mensaje hostil se rechaza o queda sin código", () => {
   assert.doesNotMatch(JSON.stringify([back.steps, back.state]), /[<>]/);
   assert.equal(back.state.money, null);
   for (const text of ["", "{", "[]", "null", "[[[", '{"lv":11}', JSON.stringify(zoo({ lv: 3 })), JSON.stringify(zoo({ encs: 5 })), JSON.stringify(zoo({ W: 9999 })), JSON.stringify(zoo({ v: 99 }))]) assert.equal(readReport({ ...made, save: text }).zoo, null, text.slice(0, 40));
-  const odd = readReport({ ...made, save: JSON.stringify(zoo({ crew: [{ name: evil }], deco: [{ t: "arbol", c: 1, r: 1 }, { t: evil, c: "1", r: 1 }, 4], anims: [{ id: 1, sp: "constructor", enc: 11 }] })) }).zoo;
+  const odd = readReport({ ...made, save: JSON.stringify(zoo({ crew: [{ name: evil }], deco: [{ t: "arbol", c: 1, r: 1 }, { t: evil, c: "1", r: 1 }], anims: [{ id: 1, sp: "constructor", enc: 11 }] })) }).zoo;
   assert.doesNotMatch(JSON.stringify(odd), /[<>"]{2,}img|onerror="/);
   assert.equal(odd.deco.length, 1);
   assert.equal(odd.anims.length, 0);
@@ -227,12 +276,25 @@ test("la entrega de prueba lista, lee y elimina", async () => {
   const made = report();
   await post.send(made);
   await post.send(made);
-  const [row, ...rest] = await post.list();
+  const [row, ...rest] = (await post.list()).rows;
   assert.equal(rest.length, 0);
-  assert.deepEqual([row.id, row.level, row.name, row.at, row.save], [made.id, "12", "La sabana", 7, undefined]);
+  assert.deepEqual([row.id, row.level, row.at, row.save], [made.id, "12", 7, undefined]);
   assert.deepEqual((await post.read(made.id)).report, made);
-  await post.remove(made.id);
-  assert.deepEqual(await post.list(), []);
+  let clock = 0;
+  const paged = createLocalPost({ storage: shelf(), page: 2, now: () => ++clock });
+  for (let i = 0; i < 5; i++) await paged.send(report());
+  const seen = [];
+  let next = null;
+  do {
+    const found = await paged.list(next);
+    seen.push(...found.rows.map(({ id }) => id));
+    next = found.next;
+  } while (next);
+  assert.equal(new Set(seen).size, 5);
+  await paged.remove(seen.slice(0, 4));
+  assert.equal((await paged.list()).rows.length, 1);
+  await post.remove([made.id]);
+  assert.deepEqual(await post.list(), { rows: [], next: null });
 });
 
 test("el dispositivo se cuenta sin datos de más", () => {

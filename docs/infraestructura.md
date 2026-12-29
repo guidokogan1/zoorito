@@ -93,7 +93,9 @@ El formulario "Contar algo" y su lector. **Está apagado** mientras `look-test/f
 - **"Abrir este zoo"** abre el juego con `?informe`: la partida vive en memoria, sin nube y sin tocar las partidas guardadas. Todo lo que llega se trata como hostil: texto plano, y el zoo pasa por la misma revisión que un archivo de copia.
 - **Probarlo sin crear nada:** `127.0.0.1:5420/?buzon` y `127.0.0.1:5420/buzon.html?buzon`. Los mensajes quedan en ese navegador.
 - **Probar las reglas:** con el emulador de Firestore abierto, `node tools/seguridad/reports.mjs http://127.0.0.1:<puerto>`.
-- **Si lo inundan:** cambiar `allow create` a `if false;` en las reglas y publicar. El juego sigue y el formulario dice que no se pudo enviar. El plan gratis guarda 1 GB: unos 5.000 mensajes del tamaño máximo.
+- **Uno por envío:** cada mensaje va junto con una marca (`gate/last`) que las reglas comparan, así un solo pedido no puede crear cientos. No hay tope por persona ni por hora: las reglas no ven la dirección IP.
+- **Limpiarlo:** el lector muestra de a 200, con "Ver anteriores", y elimina de una vez todo lo cargado de un tipo o de un nivel.
+- **Si lo inundan:** en las reglas, dentro de `reports`, dejar `allow create: if false;` y publicar. El juego sigue y el formulario dice que no se pudo enviar. El plan gratis guarda 1 GB: unos 5.000 mensajes del tamaño máximo.
 
 Por qué no una función de Vercel: también necesita una base donde guardar, una clave secreta y código de servidor para mantener. Lo que suma es un tope por dirección IP, que acá no protege nada valioso porque el proyecto está aparte. Si aparece abuso, primero App Check: pide sumar su SDK al juego y mandar su código en `firestore-post.js`.
 

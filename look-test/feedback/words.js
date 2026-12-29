@@ -48,6 +48,7 @@ export const words = {
   mailbox: {
     case: "Zoo de un mensaje. Nada se guarda.",
     caseChanged: "Este nivel cambió después del mensaje: se abrió de cero.",
+    caseBroken: "Este zoo no se puede abrir.",
     caseEmpty: "No hay ningún zoo para abrir.",
     back: "Volver al buzón",
   },

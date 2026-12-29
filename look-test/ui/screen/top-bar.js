@@ -4,7 +4,7 @@ import { IconButton, Panel, Stars } from "../kit/index.js";
 export function TopBar() {
   const menu =
     '<span class="zk-top-menu">' +
-    IconButton({ kind: "more", label: "Menú", id: "masB" }) +
+    IconButton({ kind: "settings", id: "setB" }) +
     "</span>";
   const level = Panel({
     label: "Nivel 1",

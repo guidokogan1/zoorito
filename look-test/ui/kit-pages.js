@@ -234,7 +234,7 @@ export const kitStories = {
   ],
   "kit-icono": [
     story("pausa", "Pausa", "El único ícono suelto de la barra de velocidad.", { kind: "pause" }),
-    story("mas", "Más", "Abre el menú de tres puntos.", { kind: "more" }),
+    story("ajustes", "Ajustes", "Abre la ventana de ajustes.", { kind: "settings" }),
     story("cerrar", "Cerrar", "Igual al CloseButton, en neutro.", { kind: "close" }),
   ],
   "kit-contador": [

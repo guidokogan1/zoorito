@@ -1,5 +1,6 @@
 import { FINE_GRID, tilesFor, downscaleState } from "./scale.js";
-import { minAreaM2, SP } from "./animal-catalog.js";
+import { LEGENDS, minAreaM2, SP } from "./animal-catalog.js";
+import { eventCards } from "./content/events.js";
 import { defaultGate, isValidGate } from "./pens.js";
 
 export const SAVE_VERSION = 5;
@@ -157,20 +158,36 @@ const isCell = (at) => Number.isInteger(at) && Math.abs(at) <= MAX_SIDE;
 const isPen = (pen) => isCell(pen.c0) && isCell(pen.r0) && isSide(pen.w) && isSide(pen.h);
 const fitsPlot = (save) => ["W", "H"].every((side) => save[side] == null || isSide(save[side]));
 
+const absentOr = (check) => (value) => value == null || check(value);
+const isList = absentOr((list) => Array.isArray(list) && list.length <= MAX_THINGS);
+const isListOfRecords = absentOr((list) => isList(list) && list.every(isRecord));
+const hasSoundExtras = (save) =>
+  isList(save.got) &&
+  ["crew", "dung", "deco", "offers"].every((field) => isListOfRecords(save[field])) &&
+  ["hgt", "landCells", "shots", "did", "cand", "gifts", "litters", "hunt", "outerRemoved"].every((field) => absentOr(isRecord)(save[field]));
+
 export const isPlayable = (save) =>
   isRecord(save) &&
   ["encs", "anims", "objs"].every((field) => Array.isArray(save[field]) && save[field].length <= MAX_THINGS && save[field].every(isRecord)) &&
   save.encs.every(isPen) &&
   fitsPlot(save) &&
+  hasSoundExtras(save) &&
   isRecord(save.terr) &&
   isRecord(save.paths) &&
   ["money", "spent", "earned"].every((field) => Number.isFinite(save[field]));
+
+const isEvent = (event) => isRecord(event) && Object.hasOwn(eventCards, event.k) && Number.isFinite(event.left);
+const isEventClock = (clock) => isRecord(clock) && Number.isFinite(clock.t) && isList(clock.bag) && (clock.bag || []).every((kind) => Object.hasOwn(eventCards, kind)) && (!clock.warn || (Number.isFinite(clock.warn.left) && isRecord(clock.warn.dr) && Object.hasOwn(eventCards, clock.warn.dr.k)));
+
+function withoutUnknownEvents({ ev, gift, cd, ...save }) {
+  return { ...save, ...(isEvent(ev) && { ev }), ...(LEGENDS.includes(gift) && { gift }), ...(isEventClock(cd) && { cd }) };
+}
 
 function onlyKnown(save, { things }) {
   const pens = new Set(save.encs.map((pen) => pen.id));
   const anims = save.anims.filter((animal) => Object.hasOwn(SP, animal.sp) && pens.has(animal.enc));
   const objs = things ? save.objs.filter((thing) => things(thing.t)) : save.objs;
-  return { ...save, anims, objs };
+  return { ...withoutUnknownEvents(save), anims, objs };
 }
 
 export const isNewer = (save) => isRecord(save) && Number.isInteger(save.v) && save.v > SAVE_VERSION;

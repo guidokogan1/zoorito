@@ -1,6 +1,7 @@
 const HOST = "https://firestore.googleapis.com";
-const LIST_MAX = 200;
-const LIST_FIELDS = ["kind", "about", "often", "level", "text", "name", "at"];
+const PAGE = 200;
+const DELETE_AT_ONCE = 20;
+const LIST_FIELDS = ["kind", "about", "often", "level", "text", "at"];
 const WAIT_MS = 20000;
 
 const trouble = (code, status = 0) => Object.assign(new Error(code), { code, status });
@@ -8,15 +9,9 @@ const codeFor = (status) => (status === 401 || status === 403 ? "refused" : stat
 const wrap = (value) => (typeof value === "number" ? { integerValue: String(value) } : { stringValue: value });
 const unwrap = (value) => (value.integerValue !== undefined ? Number(value.integerValue) : value.timestampValue !== undefined ? Date.parse(value.timestampValue) : (value.stringValue ?? ""));
 const plainOf = (fields = {}) => Object.fromEntries(Object.entries(fields).map(([field, value]) => [field, unwrap(value)]));
-const nameIn = (state) => {
-  try {
-    return String(JSON.parse(state).name || "").slice(0, 40);
-  } catch {
-    return "";
-  }
-};
+const reasonIn = async (answer) => (await answer.json().catch(() => null))?.error?.status || "";
 
-export function createFirestorePost({ projectId, apiKey = "", host = HOST, token = async () => "", ask = (...args) => fetch(...args) }) {
+export function createFirestorePost({ projectId, apiKey = "", host = HOST, token = async () => "", page = PAGE, ask = (...args) => fetch(...args) }) {
   const root = `projects/${projectId}/databases/(default)/documents`;
   const call = async (path, { method = "POST", body, signed = false } = {}) => {
     const pass = signed ? await token() : "";
@@ -31,40 +26,51 @@ export function createFirestorePost({ projectId, apiKey = "", host = HOST, token
     } catch {
       throw trouble("waiting");
     }
-    if (!answer.ok) throw trouble(codeFor(answer.status), answer.status);
+    if (!answer.ok) throw Object.assign(trouble(codeFor(answer.status), answer.status), { already: (await reasonIn(answer)) === "ALREADY_EXISTS" });
     return answer.json();
   };
 
   return {
     async send(report) {
       const { id, ...rest } = report;
-      const fields = Object.fromEntries(Object.entries({ ...rest, name: nameIn(report.state) }).map(([field, value]) => [field, wrap(value)]));
+      const fields = Object.fromEntries(Object.entries(rest).map(([field, value]) => [field, wrap(value)]));
+      const stamp = [{ fieldPath: "at", setToServerValue: "REQUEST_TIME" }];
+      const gate = { update: { name: `${root}/gate/last`, fields: { id: wrap(id) } }, updateTransforms: stamp };
       const write = {
         update: { name: `${root}/reports/${id}`, fields },
-        updateTransforms: [{ fieldPath: "at", setToServerValue: "REQUEST_TIME" }],
+        updateTransforms: stamp,
         currentDocument: { exists: false },
       };
-      await call(":commit", { body: { writes: [write] } }).catch((error) => {
-        if (error.status !== 409) throw error;
+      await call(":commit", { body: { writes: [write, gate] } }).catch((error) => {
+        if (!error.already) throw error;
       });
     },
-    async list() {
+    async list(after = null) {
       const structuredQuery = {
         from: [{ collectionId: "reports" }],
         select: { fields: LIST_FIELDS.map((fieldPath) => ({ fieldPath })) },
-        orderBy: [{ field: { fieldPath: "at" }, direction: "DESCENDING" }],
-        limit: LIST_MAX,
+        orderBy: ["at", "__name__"].map((fieldPath) => ({ field: { fieldPath }, direction: "DESCENDING" })),
+        limit: page,
+        ...(after && { startAt: { values: [{ timestampValue: after.at }, { referenceValue: after.name }], before: false } }),
       };
-      const rows = await call(":runQuery", { body: { structuredQuery }, signed: true });
-      return rows.filter(({ document }) => document).map(({ document }) => ({ id: document.name.split("/").at(-1), ...plainOf(document.fields) }));
+      const found = (await call(":runQuery", { body: { structuredQuery }, signed: true })).map(({ document }) => document).filter(Boolean);
+      const last = found.length === page && found.at(-1);
+      return {
+        rows: found.map(({ name, fields }) => ({ id: name.split("/").at(-1), ...plainOf(fields) })),
+        next: last ? { at: last.fields.at.timestampValue, name: last.name } : null,
+      };
     },
     async read(id) {
       const { fields } = await call("/reports/" + encodeURIComponent(id), { method: "GET", signed: true });
-      const { at, name, ...report } = plainOf(fields);
+      const { at, ...report } = plainOf(fields);
       return { report: { ...report, id }, at };
     },
-    async remove(id) {
-      await call("/reports/" + encodeURIComponent(id), { method: "DELETE", signed: true });
+    async remove(ids, done = () => {}) {
+      for (let from = 0; from < ids.length; from += DELETE_AT_ONCE) {
+        const some = ids.slice(from, from + DELETE_AT_ONCE);
+        await call(":commit", { body: { writes: some.map((id) => ({ delete: `${root}/reports/${id}` })) }, signed: true });
+        done(some);
+      }
     },
   };
 }

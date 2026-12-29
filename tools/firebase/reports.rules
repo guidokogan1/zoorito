@@ -9,29 +9,49 @@ service cloud.firestore {
     function text(value, bytes) {
       return value is string && value.toUtf8().size() <= bytes;
     }
+    function topics() {
+      return {
+        'broken': ['', 'pens', 'animals', 'paths', 'money', 'other'],
+        'lost': ['', 'goals', 'animals', 'money', 'buttons', 'other'],
+        'idea': ['', 'animals', 'build', 'levels', 'free', 'other'],
+        'like': ['', 'animals', 'build', 'looks', 'music', 'other']
+      };
+    }
+    function gate() {
+      return /databases/$(database)/documents/gate/last;
+    }
+    function isAlone(id) {
+      return getAfter(gate()).data.id == id && getAfter(gate()).data.at == request.time;
+    }
     function hasTheFields(report) {
-      let fields = ['v', 'kind', 'about', 'often', 'level', 'text', 'state', 'log', 'save', 'shot', 'name', 'at'];
+      let fields = ['v', 'kind', 'about', 'often', 'level', 'text', 'state', 'log', 'save', 'shot', 'at'];
       return report.keys().hasOnly(fields) && report.keys().hasAll(fields);
     }
     function isReport(report) {
       return hasTheFields(report)
         && report.v == 1
         && report.kind in ['broken', 'lost', 'idea', 'like']
-        && report.about in ['', 'pens', 'animals', 'paths', 'money', 'goals', 'buttons', 'build', 'levels', 'free', 'looks', 'music', 'other']
-        && report.often in ['', 'always', 'sometimes', 'once']
+        && report.about in topics()[report.kind]
+        && report.often in (report.kind == 'broken' ? ['', 'always', 'sometimes', 'once'] : [''])
         && report.level is string && report.level.matches('^(free|[1-9][0-9]{0,2})$')
         && text(report.text, 6000)
         && text(report.state, 4000)
         && text(report.log, 14000)
         && text(report.save, 92000)
         && text(report.shot, 82000)
-        && (report.shot == '' || report.shot.matches('^data:image/(jpeg|webp);base64,.*$'))
-        && text(report.name, 160)
+        && (report.shot == '' || report.shot.matches('^data:image/(jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$'))
         && report.at == request.time;
     }
     match /reports/{id} {
-      allow create: if id.matches('^[a-z0-9]{20}$') && isReport(request.resource.data);
+      allow create: if id.matches('^[a-z0-9]{20}$') && isReport(request.resource.data) && isAlone(id);
       allow read, delete: if isOwner();
+    }
+    match /gate/last {
+      allow create, update: if request.resource.data.keys().hasOnly(['id', 'at'])
+        && request.resource.data.id is string
+        && request.resource.data.id.matches('^[a-z0-9]{20}$')
+        && request.resource.data.at == request.time
+        && existsAfter(/databases/$(database)/documents/reports/$(request.resource.data.id));
     }
   }
 }

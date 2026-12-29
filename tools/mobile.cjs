@@ -39,11 +39,11 @@ async function main() {
     await page.goto(url.href);
     await tap("#mNext1");
     await tap("#mGo");
-    await tap("[data-mn=mas]");
-    await tap("[data-mrow=gearB]");
+    await tap("[data-mn=set]");
+    await visible("#tSnd");
     await tap("#modal .dx");
-    await tap("[data-mn=mas]");
-    await tap("[data-mrow=reB]");
+    await tap("[data-mn=set]");
+    await tap("#setAgain");
     await tap("#modal .zu-dialog-actions .dx");
     await tap("[data-mn=build]");
     await tap("[data-t=piso]");
@@ -105,9 +105,12 @@ async function main() {
       [844, 390],
     ]) {
       await page.setViewportSize({ width, height });
-      await tap("[data-mn=mas]");
-      const more = await size(".zk-list");
-      assert.ok(more.x >= 0 && more.x + more.width <= width);
+      for (const [tab, list] of [["zoo", ".zk-list"], ["set", ".zu-set"]]) {
+        await tap("[data-mn=" + tab + "]");
+        const rect = await size(list);
+        assert.ok(rect.x >= 0 && rect.x + rect.width <= width);
+        if (tab === "zoo") await tap("#modal .dx");
+      }
       await tap("#modal .dx");
       for (const selector of [".zk-nav", "#hudTop", "#goal", "#speedSeg"]) {
         const rect = await size(selector);

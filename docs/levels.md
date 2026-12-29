@@ -209,7 +209,7 @@ Los niveles 1 a 9 enseñan jugando: una línea corta, una mano que señala el bo
 
 **Partidas viejas.** Un nivel rehecho lleva `rev`. Una partida a medias con otra `rev` empieza de nuevo; las estrellas ganadas no bajan nunca.
 
-**En el código.** `guide-steps.js` decide el paso, el camino del menú y la casilla, sin tocar la pantalla (`tools/guide-steps.test.mjs`); `guide.js` lo muestra; `guide-cells.js` enciende las casillas; `ui/kit/pointer.js` es la mano. Un paso nuevo se escribe en `content/levels.js` o `content/lessons.js`: `t` (hasta 60 letras), `tool` o `point`, dónde (`pen`, `box`, `cells`, `legs`) y `done`.
+**En el código.** `guide-steps.js` decide el paso, el camino del menú y la casilla, sin tocar la pantalla (`tools/guide-steps.test.mjs`); `guide.js` lo muestra; `guide-cells.js` enciende las casillas; `ui/kit/pointer.js` es la mano. Un paso nuevo se escribe en `content/levels.js` o `content/lessons.js`: `t` (hasta 28 letras, dice el porqué y no repite el botón), `tool` o `point`, dónde (`pen`, `box`, `cells`, `legs`) y `done`.
 
 `tools/robot/sofi.cjs` juega como alguien que nunca lo vio: sigue la mano y no toca "Ya lo sé".
 

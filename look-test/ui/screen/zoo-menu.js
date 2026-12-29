@@ -16,7 +16,7 @@ export const MenuRow = ({ id, icon, tone = "none", label, hint = "", value = "",
   "</b>" +
   (hint ? "<small>" + esc(hint) + "</small>" : "") +
   "</span>" +
-  (value !== "" && value !== "0" ? '<span class="zk-list-value zu-num">' + esc(value) + "</span>" : "") +
+  (value !== "" ? '<span class="zk-list-value zu-num">' + esc(value) + "</span>" : "") +
   '<span class="zk-list-go">' +
   svgI("caret", 14) +
   "</span></button>";

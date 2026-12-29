@@ -1,38 +1,41 @@
 .coach:has(.zk-coach-text) {
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-2) var(--space-3);
-  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  gap: var(--space-2);
+  padding: var(--toy-6) var(--space-2) var(--toy-6) var(--space-3);
 }
-.zk-coach-text {
+.zk-coach-goal {
   display: grid;
-  flex: 1 1 calc(var(--space-7) * 4);
-  gap: var(--toy-2);
-  min-width: 0;
-}
-.zk-coach-text small {
+  flex: none;
+  justify-items: center;
   color: var(--toy-ink-2);
-  font: var(--font-body-s);
-  text-wrap: balance;
 }
-.zk-coach-text small[hidden] {
-  display: none;
+.zk-coach-goal > .zu-num {
+  font: var(--font-body-s);
+  font-weight: 800;
+  line-height: 1;
+}
+.coach .zk-coach-text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  line-height: 1.2;
 }
 .coach .zk-coach-text b {
+  display: block;
   color: var(--toy-ink);
   font: var(--font-body-m);
   font-weight: 800;
+  line-height: 1.2;
   text-wrap: balance;
 }
 .coach:has(.zk-coach-text) > .zk-btn {
   flex: none;
 }
-.coach:has(#coachMove):has(#coachNext) .zk-coach-text {
-  flex-basis: 100%;
-}
-[data-device="compact"] .coach:has(#coachMove):has(#coachNext) > .zk-btn {
-  flex: 1 1 0;
+.zk-coach-lack {
+  flex: none;
+  color: var(--text-warn);
+  font: var(--font-body-s);
+  font-weight: 800;
 }
 .coach:has(.zk-hint-text) {
   align-items: center;

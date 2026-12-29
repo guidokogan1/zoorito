@@ -63,3 +63,9 @@ const wordsIn = (node) => {
 export function hintIn(coach) {
   return coach.style.display === "none" ? "" : wordsIn(coach).filter(Boolean).join(" ");
 }
+
+export function windowName(box, { title, zoos, versions }) {
+  if (box.querySelector("#versionsBack")) return versions;
+  if (box.querySelector("#zooRename")) return title === zoos.fresh ? zoos.fresh : zoos.rename;
+  return box.querySelector("#confirmAction")?.textContent.trim() === zoos.remove ? zoos.remove : title;
+}

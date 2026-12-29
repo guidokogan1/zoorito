@@ -247,3 +247,27 @@ test("lo que el juego no conoce se saltea y el resto del zoo se abre", () => {
   assert.deepEqual(opened.anims.map((animal) => animal.id), [2]);
   assert.deepEqual(opened.objs.map((thing) => thing.t), ["agua"]);
 });
+
+const playable = (more) => ({ v: SAVE_VERSION, lv: "free", money: 1, spent: 0, earned: 0, encs: [], anims: [], objs: [], terr: {}, paths: {}, ...more });
+
+test("una partida con listas o fichas de otro tipo no se abre", () => {
+  assert.ok(openSave(playable()));
+  assert.ok(openSave(playable({ crew: [{ id: 1, role: "keeper" }], got: [true, false], dung: [{ e: 1, x: 0, z: 0 }], hgt: { "1,1": 1 }, crewless: null })));
+  for (const bad of [{ crew: 5 }, { got: 5 }, { dung: 5 }, { crew: [null] }, { dung: ["x"] }, { got: { length: 2 } }, { deco: "x" }, { hgt: [] }, { landCells: 5 }, { offers: {} }])
+    assert.equal(openSave(playable(bad)), null, JSON.stringify(bad));
+});
+
+test("un evento o un regalo desconocido se quita y la partida se abre", () => {
+  for (const bad of [{ ev: { k: "nope", left: 5 } }, { ev: { k: "constructor", left: 5 } }, { ev: { k: "calor" } }, { ev: 5 }, { gift: "nope" }, { gift: {} }, { cd: 5 }, { cd: { t: 1, warn: { left: 1, dr: { k: "nope" } } } }, { cd: { t: 1, bag: ["nope"] } }]) {
+    const opened = openSave(playable(bad));
+    assert.ok(opened, JSON.stringify(bad));
+    for (const field of ["ev", "gift", "cd"]) assert.equal(opened[field], undefined);
+  }
+});
+
+test("los eventos y regalos del juego se conservan", () => {
+  const good = { ev: { k: "lluvia", left: 5 }, gift: "nessie", cd: { t: 3, T: 9, bag: ["calor"], warn: { left: 2, dr: { k: "calor" } } } };
+  const opened = openSave(playable(good));
+  assert.deepEqual({ ev: opened.ev, gift: opened.gift, cd: opened.cd }, good);
+  assert.ok(openSave(playable({ cd: { t: 25, T: 25 } })).cd);
+});

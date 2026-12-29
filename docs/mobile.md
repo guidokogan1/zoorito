@@ -25,7 +25,7 @@ Las estructuras automáticas se reservan para corrales de al menos 4 × 4. El es
 
 ## Reglas para nuevas acciones
 
-- La barra inferior organiza **Construir**, **Animales**, **Resumen** y **Más**. Mi zoo en el mapa abre el parque libre. Resumen muestra los datos de la partida actual.
+- La barra inferior organiza **Construir**, **Animales**, **Zoo** y **Ajustes**. Mi zoo en el mapa abre el parque libre. Zoo tiene todo lo de tu zoo y Ajustes todo lo del juego.
 - Al abrir el catálogo se ocultan la guía y las barras inferiores. Una opción única se muestra en una fila con el precio, sin filtros. Si la compra se aplica directamente a un corral, el título lo indica.
 - Mientras se dibuja, el precio sigue visible aunque el dedo se quede quieto. Agregar un segundo dedo cancela el dibujo y permite girar o acercar la vista.
 - Tocar una herramienta de la guía la selecciona sin gastar. En el primer nivel se desactiva al completar su paso. En el resto se puede colocar varias veces. El nombre de la herramienta abre el selector cuando hay alternativas. **Listo** cierra la herramienta.

@@ -1,6 +1,6 @@
 const SHELF = "zoorito-buzon-prueba";
 
-export function createLocalPost({ storage = localStorage, now = () => Date.now() } = {}) {
+export function createLocalPost({ storage = localStorage, page = 200, now = () => Date.now() } = {}) {
   const all = () => JSON.parse(storage.getItem(SHELF) || "[]");
   const put = (list) => storage.setItem(SHELF, JSON.stringify(list));
   return {
@@ -8,10 +8,12 @@ export function createLocalPost({ storage = localStorage, now = () => Date.now()
       const list = all();
       if (!list.some(({ id }) => id === report.id)) put([...list, { ...report, at: now() }]);
     },
-    async list() {
-      return all()
-        .map(({ save, shot, log, state, ...row }) => ({ ...row, name: JSON.parse(state).name || "" }))
-        .sort((a, b) => b.at - a.at);
+    async list(after = Infinity) {
+      const rows = all()
+        .map(({ save, shot, log, state, ...row }) => row)
+        .sort((a, b) => b.at - a.at)
+        .filter(({ at }) => at < (after ?? Infinity));
+      return { rows: rows.slice(0, page), next: rows.length > page ? rows[page - 1].at : null };
     },
     async read(id) {
       const found = all().find((one) => one.id === id);
@@ -19,8 +21,9 @@ export function createLocalPost({ storage = localStorage, now = () => Date.now()
       const { at, ...report } = found;
       return { report, at };
     },
-    async remove(id) {
-      put(all().filter((one) => one.id !== id));
+    async remove(ids, done = () => {}) {
+      put(all().filter(({ id }) => !ids.includes(id)));
+      done(ids);
     },
   };
 }

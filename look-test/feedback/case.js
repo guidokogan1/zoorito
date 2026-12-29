@@ -36,13 +36,12 @@ const backTo = ({ search, hash }) => {
   return (query.size ? "?" + query : "") + hash;
 };
 
-export function caseSign({ zoo, opened, page = document }) {
+export function caseSign({ zoo, page = document }) {
   const sign = page.createElement("div");
   sign.className = "zk-case";
   sign.setAttribute("role", "status");
-  const lost = zoo && (opened.lv !== zoo.lv || opened.spent !== zoo.spent);
   const text = page.createElement("span");
-  text.textContent = !zoo ? words.caseEmpty : lost ? words.caseChanged : words.case;
+  text.textContent = zoo ? words.case : words.caseEmpty;
   const back = page.createElement("a");
   back.className = "zu-mat zk-btn";
   back.dataset.role = "surface";
@@ -51,4 +50,10 @@ export function caseSign({ zoo, opened, page = document }) {
   back.textContent = words.back;
   sign.append(text, back);
   page.body.append(sign);
+  return {
+    opened(state) {
+      if (zoo && (state.lv !== zoo.lv || state.spent !== zoo.spent)) text.textContent = words.caseChanged;
+    },
+    failed: () => (text.textContent = words.caseBroken),
+  };
 }

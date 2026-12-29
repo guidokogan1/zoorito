@@ -14,7 +14,6 @@ export function readRow(row) {
     about: about.includes(row.about) ? row.about : "",
     often: often?.includes(row.often) ? row.often : "",
     text: short(row.text, 1500),
-    name: short(row.name, 40),
     at: Number.isFinite(row.at) ? row.at : 0,
   };
 }
@@ -28,7 +27,7 @@ export function boardOf(rows, only = "") {
     if (!levels.has(row.level)) levels.set(row.level, []);
     levels.get(row.level).push(row);
   }
-  const groups = [...levels].map(([level, list]) => ({ level, name: list.find(({ name }) => name)?.name || "", rows: list.sort((a, b) => b.at - a.at), kinds: tally(list) }));
+  const groups = [...levels].map(([level, list]) => ({ level, rows: list.sort((a, b) => b.at - a.at), kinds: tally(list) }));
   return { total: rows.length, kinds: tally(rows), groups: groups.sort((a, b) => b.rows.length - a.rows.length || b.rows[0].at - a.rows[0].at) };
 }
 

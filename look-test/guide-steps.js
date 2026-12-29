@@ -13,13 +13,13 @@ const ROUTES = {
   goals: ["#goal"],
   undo: ["#guideUndo", "#undoP"],
   speed: ['.zk-speed [data-sp="3"]', ".zk-speed [data-sp]"],
-  rotate: ["#rr", '[data-mrow="rot"]', '[data-mn="mas"]'],
+  rotate: ["#rr"],
   camera: ['#pNear[aria-pressed="false"]', "#pShot", "#fotoB"],
   erase: ["#eraseB", "#changeTool", "#catBack", '[data-mn="build"]'],
-  keeper: ['[data-hire="keeper"]', '[data-mrow="staff"]', "#staffB", '[data-mn="zoo"]'],
-  cleaner: ['[data-hire="cleaner"]', '[data-mrow="staff"]', "#staffB", '[data-mn="zoo"]'],
-  visitors: ['[data-mrow="visB"]', "#visB", '[data-mn="zoo"]'],
-  price: ["#pPlus", '[data-mrow="visB"]', "#visB", '[data-mn="zoo"]'],
+  keeper: ['[data-hire="keeper"]', '[data-mrow="staff"]', "#zooT", '[data-mn="zoo"]'],
+  cleaner: ['[data-hire="cleaner"]', '[data-mrow="staff"]', "#zooT", '[data-mn="zoo"]'],
+  visitors: ['[data-mrow="visB"]', "#zooT", '[data-mn="zoo"]'],
+  price: ["#pPlus", '[data-mrow="visB"]', "#zooT", '[data-mn="zoo"]'],
   move: [".dest button", '[data-move="{sp}"]', '[data-pentab="animales"]'],
 };
 
