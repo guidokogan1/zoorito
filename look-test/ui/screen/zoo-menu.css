@@ -121,3 +121,18 @@
 .bigtext .zk-list-text > .zu-1line {
   white-space: normal;
 }
+.zk-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+.zk-facts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+.zk-facts svg {
+  flex: none;
+  color: var(--toy-ink-2);
+}

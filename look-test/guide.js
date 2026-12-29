@@ -64,7 +64,7 @@ export function createGuide(view) {
     };
     const own = L.steps?.length ? open(L.steps, null) : null;
     if (own) return own;
-    const lesson = lessonDue(lessons, { learned: learned(), passed: view.passed, key: L.key, state: S, game: view.game });
+    const lesson = lessonDue(lessons, { learned: learned(), passed: view.passed, key: L.key, state: S, game: view.game, trouble: view.trouble() });
     if (!lesson) return null;
     const now = open(lesson.steps, lesson);
     if (now) return now;

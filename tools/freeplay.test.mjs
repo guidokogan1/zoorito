@@ -105,7 +105,7 @@ test("servicios: el de más nivel atiende a más gente, rinde más y cuesta más
   assert.equal(FP.serviceLoad(big, 40).comida.queue, 0);
   assert.ok(FP.serviceIncome(big, 20) > FP.serviceIncome(small, 20) * 2);
   assert.equal(FP.serviceIncome(small, 0), 0);
-  assert.deepEqual(FP.serviceLoad(big, 10).comida.joys, ["Comimos riquísimo en el restaurante"]);
+  assert.deepEqual(FP.serviceLoad(big, 10).comida.joys, ["¡Comimos muy bien!"]);
 });
 
 test("candidatos: tres distintos, el aprendiz mejora con los días y el experto cobra más", () => {

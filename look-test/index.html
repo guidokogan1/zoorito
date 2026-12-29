@@ -76,7 +76,7 @@ import * as UI from './ui/game.js';
 import {TopBar,moodFor,FACE_FOR} from './ui/screen/top-bar.js';
 import {BuildBar,BottomNav} from './ui/screen/build-bar.js';
 import {PlaceBar} from './ui/screen/place-bar.js';
-import {MenuRows,MenuRow,AlertRows} from './ui/screen/zoo-menu.js';
+import {MenuRows,MenuRow,AlertRows,FactRow} from './ui/screen/zoo-menu.js';
 import {Progress,IconButton as KitIconButton,installTooltip,refreshTooltip,trackTooltip,tipAt,SpeedControl,Stars,ItemCard,Chip,Swatch,Menu,LevelNode,Tabs,wireTabs,createCounter,reserveRoom,shortMoney,flyTo,bump,soundKindOf,SOUNDS,spread,Button as KitButton,createPointer} from './ui/kit/index.js';
 import {PenSheet,PenScores,PenFooter,PenAnimals,PenIssue,PenRows} from './ui/screen/pen-sheet.js';
 import {BuildCatalog,wireCatalogStrip} from './ui/screen/build-catalog.js';
@@ -1138,7 +1138,7 @@ let quietUntil=0,reactAt=null;const prevSc=new Map();
 const sayFace=(b,m,delay)=>setTimeout(()=>{if(!b.root.parent||hubOpen)return;const [sx,sy]=toScreen(b.root.position.x,b.root.position.y+SP[b.sp].size*.9+.3,b.root.position.z);if(sx<0||sy<0||sx>innerWidth||sy>innerHeight)return;const el=document.createElement('div');el.className='say';el.innerHTML=faceSvg(m);el.style.left=sx+'px';el.style.top=sy+'px';$('fx').appendChild(el);if(performance.now()-faceAt>600){faceAt=performance.now();tone(m==='feliz'?880+Math.random()*120:m==='enojado'?330:520,.07,'sine',.03);}setTimeout(()=>el.remove(),1600);},delay);
 const react=()=>{const at=reactAt;reactAt=null;let n=0;const seen=new Set();for(const g of groupsCache){const key=g.e.id+'|'+g.k;seen.add(key);const was=prevSc.get(key);const here=at&&inEnc(g.e,at[0],at[1]);let m=null;if(was===undefined)m=g.mood;else if(g.sc<was-1e-6)m=g.mood==='feliz'?'feliz':'regular';else if(g.sc>was+1e-6)m='enojado';else if(here)m='regular';if(!m)continue;const bs=beasts.filter(b=>b.enc===g.e&&b.sp===g.k);const take=m==='regular'?1:Math.min(4,bs.length);for(let i=0;i<take;i++)sayFace(bs[i],m,n++*120+R(0,60));}if(n)quietUntil=performance.now()+1500+n*120;};
 const noteSc=()=>{prevSc.clear();for(const g of groupsCache)prevSc.set(g.e.id+'|'+g.k,g.sc);};
-const goIcon=a=>a.startsWith('offer:')||a.startsWith('pick:')?'check':a.startsWith('fire:')?'x':a.startsWith('enc:')?'recinto':a==='tab:animales'?'caballo':a==='tab:deco'?'flores':a==='tab:caminos'?'camino':a.startsWith('k:')&&TOOLS[a.slice(2)]?TOOLS[a.slice(2)].i:'plus';
+const goIcon=a=>a.startsWith('offer:')||a.startsWith('pick:')?'check':a.startsWith('fire:')?'x':a.startsWith('enc:')?'recinto':a==='tab:animales'?'pata':a==='tab:deco'?'flores':a==='tab:caminos'?'camino':a.startsWith('k:')&&TOOLS[a.slice(2)]?TOOLS[a.slice(2)].i:'plus';
 const goBtn=(act,label)=>KitButton({label,icon:goIcon(act),role:'surface',size:'s',data:{go:act}});
 const inbox=createInbox();
 const attention=()=>groupsCache.filter(g=>g.mood!=='feliz');
@@ -1253,10 +1253,11 @@ const reqCheck=gdt=>{const q=S.req;if(!tendVisit(q,groupsCache.some(g=>g.k===q?.
 const takeAnimals=(sp,n)=>{const {enc}=FP.surplusOf(S,sp),own=S.anims.filter(a=>a.sp===sp&&!a.baby&&a.enc===enc);if(own.length<n)return false;const gone=new Set(own.slice(0,n).map(a=>a.id));S.anims=S.anims.filter(a=>!gone.has(a.id));return true;};
 const acceptOffer=id=>{const o=(S.offers||[]).find(q=>q.id===id);if(!o)return;if(o.pay&&!affords(o.pay))return;if(!FP.offerStands(S,o)||!takeAnimals(o.give,o.n)){sMiss();say(STR.free.noAnimals);return;}undoStack=[];S.offers=S.offers.filter(q=>q!==o);if(o.kind==='sell'){S.money+=o.money;S.earned+=o.money;say(STR.free.sold(o.n,spName(o.give,o.n),fmt(o.money)),3600);addRenown(o.renown);}else{S.gifts=S.gifts||{};S.gifts[o.get]=giftN(o.get)+o.getN;S.money-=o.pay;S.spent+=o.pay;S.lent=S.lent||{};S.lent[o.get]=(S.lent[o.get]||0)+o.getN;say(STR.free.gifted(o.getN,spName(o.get,o.getN)),4200);}sHappy();refresh();renderHud();if(openGroup==='cat')renderCat();showOtherZoos();};
 const showOtherZoos=()=>{const cat=FP.catIndex(S.renown),offers=openOffers(),q=S.req&&!S.req.done?S.req:null;const face=sp=>'<img src="sprites/'+sp+'.webp" alt="">';
-const spare=o=>'<br>'+STR.free.spare(FP.surplusOf(S,o.give).n);const rows=offers.map(o=>({media:face(o.kind==='sell'?o.give:o.get),html:(o.kind==='sell'?STR.free.sell(o.zoo,o.n,spName(o.give,o.n))+'<br><small>'+STR.free.sellGet(fmt(o.money),o.renown)+spare(o)+'</small>':STR.free.swap(o.zoo,o.getN,spName(o.get,o.getN))+'<br><small>'+STR.free.swapGet(o.n,spName(o.give,o.n),o.pay?fmt(o.pay):'')+spare(o)+'</small>'),actionHtml:goBtn('offer:'+o.id,STR.free.accept)}));
-const ask=!q?[]:[q.see?{media:face(q.sp),html:STR.free.see(q.who,herdName(q.sp))+'<br><small>'+STR.free.seeGet(q.renown,fmt(q.money))+'</small>',actionHtml:happyKinds().includes(q.sp)?'':goBtn('enc:'+groupsCache.find(g=>g.k===q.sp&&g.mood!=='feliz')?.e.id,STR.dialogs.seePen)}:{media:face(q.sp),html:STR.free.ask(q.who,spName(q.sp,2),Math.ceil((q.until-S.gt)/FP.DAY))+'<br><small>'+STR.free.askGet(q.renown,fmt(q.money),q.stay>0)+'</small>',actionHtml:lockedA('a:'+q.sp)||count(S,q.sp)?'':goBtn('tab:animales',STR.help.tab.animales)}];
+const rows=offers.map(o=>{const sell=o.kind==='sell',left={text:STR.free.spare(FP.surplusOf(S,o.give).n)};return {media:face(sell?o.give:o.get),html:FactRow(sell?STR.free.sell(o.n,spName(o.give,o.n)):STR.free.swap(o.getN,spName(o.get,o.getN)),sell?[{icon:'fama',text:o.renown,spoken:STR.free.fame},{icon:'coin',text:'$'+fmt(o.money)},left]:[{text:STR.free.swapGet(o.n,spName(o.give,o.n),o.pay?fmt(o.pay):'')},left]),actionHtml:goBtn('offer:'+o.id,STR.free.accept)};});
+const prize=q&&[{icon:'fama',text:q.renown,spoken:STR.free.fame},{icon:'coin',text:'$'+fmt(q.money)}],own=q&&count(S,q.sp)>0,days=q&&Math.ceil((q.until-S.gt)/FP.DAY);
+const ask=!q?[]:[q.see?{media:face(q.sp),html:FactRow(STR.free.seeToday(spName(q.sp,2)),[...prize,{icon:'feliz',text:STR.free.ifHappy}]),actionHtml:happyKinds().includes(q.sp)?'':goBtn('enc:'+groupsCache.find(g=>g.k===q.sp&&g.mood!=='feliz')?.e.id,STR.dialogs.seePen)}:{media:face(q.sp),html:FactRow(STR.free.ask(spName(q.sp,2)),[...prize,own?{icon:'feliz',text:STR.free.happyDay}:{icon:'clock',text:STR.free.days(days)}]),actionHtml:lockedA('a:'+q.sp)||own?'':goBtn('tab:animales',STR.help.tab.animales)}];
 const none=cat<1?STR.free.zoosNoneYet:STR.free.zoosNone;
-showModal(UI.Dialog({title:STR.free.zoos,size:'m',sections:[ask.length&&{title:'Visita',body:UI.DialogList(ask)},{title:'Propuestas de hoy',body:rows.length?UI.DialogList(rows)+'<p class="zu-staff-lead">'+STR.free.refuse+'</p>':'<p class="zu-staff-lead">'+none+'</p>'}]}));bindDlg();};
+showModal(UI.Dialog({title:STR.free.zoos,size:'m',sections:[ask.length&&{title:'Visita',body:UI.DialogList(ask)},{title:'Propuestas de hoy',body:rows.length?UI.DialogList(rows):'<p class="zu-staff-lead">'+none+'</p>'}]}));bindDlg();};
 const freeTick=gdt=>{if(S.renown==null)S.renown=FP.CATS[[0,4,7,10][S.tierU||0]].at;freeDay();reqCheck(gdt);FP.updateNovelty(S,new Set(S.anims.map(a=>a.sp)));const up=FP.tickRenown(S,{SP,groups:groupsCache,sat:satCache},gdt);if(up==null)return;sHappy();fameCeremony(up,FP.CATS[up].sp);if(openGroup==='cat')renderCat();};
 const peepTick=(gdt,dt)=>{accP+=dt;if(accP>1){accP=0;peepCalc();if(S.lv==='free'){for(const [sp] of Object.entries(S.lent||{}))if(!count(S,sp)&&!giftN(sp))delete S.lent[sp];const [again]=FP.renewByCare(S).filter(sp=>happyKinds().includes(sp));if(again)say(STR.free.renewed(herdName(again)),3600,'good');}}
 if(S.lv==='free')freeTick(gdt);
@@ -2225,7 +2226,7 @@ const pullSide=b=>({e:[1,0],w:[-1,0],s:[0,1],n:[0,-1]})[b.dataset.d];
 const cellOnScreen=(c,r)=>{const [x,z]=tw(c,r);return toScreen(x,topOf(c,r),z);};
 const guideCells=createGuideCells({THREE,size:T,ink:palette['action-ink'],light:'#ffffff',spotOf:(c,r)=>{const [x,z]=tw(c,r);return [x,topOf(c,r),z];}});scene.add(guideCells.group);
 const guide=createGuide({
- state:()=>S,level:()=>L,game:levelGame,lessons:createLessons(levelGame),store,
+ state:()=>S,level:()=>L,trouble:()=>attention().length>0,game:levelGame,lessons:createLessons(levelGame),store,
  pointer:createPointer(document.body),cells:guideCells,
  passed:at=>{const i=LEVELS.findIndex(l=>l.key===at),p=prog();return !!(p.pass[i]||p.stars[i]);},
  tool:()=>tool,groupOf:k=>TOOLS[k].g,openPen:()=>openEnc,render:()=>renderCoach(),chime:()=>sHappy(),

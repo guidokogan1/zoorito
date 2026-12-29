@@ -60,7 +60,7 @@ function Ladder(cats, cat) {
 }
 
 export function FameScreen({ cats, cat, renown, tiles, draw, step }) {
-  return `<div class="fm" role="dialog" aria-modal="true" aria-label="Fama del zoo"><div class="fm-in"><header class="fm-top"><span>Fama del zoo</span><button class="fm-x" type="button" aria-label="Cerrar">×</button></header>${Carousel(cats, cat)}<h2 class="fm-name">${escapeHtml(cats[cat].n)}</h2><p class="fm-of">${cat + 1} de ${cats.length}</p>${Progress({ cats, cat, renown })}<section class="fm-sec"><h3>Cómo sumar fama</h3>${Ways(tiles)}${Step(step)}</section>${Draw(draw)}${Ladder(cats, cat)}</div></div>`;
+  return `<div class="fm" role="dialog" aria-modal="true" aria-label="Fama del zoo"><div class="fm-in"><header class="fm-top"><span>Fama del zoo</span><button class="fm-x" type="button" aria-label="Cerrar">×</button></header>${Carousel(cats, cat)}<h2 class="fm-name">${escapeHtml(cats[cat].n)}</h2><p class="fm-of">${cat + 1} de ${cats.length}</p>${Progress({ cats, cat, renown })}<section class="fm-sec"><h3>Cómo ganar fama</h3>${Ways(tiles)}${Step(step)}</section>${Draw(draw)}${Ladder(cats, cat)}</div></div>`;
 }
 
 export function FameCeremony({ cats, cat, species }) {

@@ -285,14 +285,14 @@ export const SERVICES = {
     tiers: {
       clasico: { n: "Carrito de comida", cost: 200, cap: 14, inc: 5, up: 0.15, cat: 0 },
       mercado: { n: "Heladería", cost: 480, cap: 28, inc: 12, up: 0.3, cat: 3, joy: "¡Qué rico el helado!" },
-      moderno: { n: "Restaurante", cost: 1100, cap: 50, inc: 24, up: 0.6, cat: 6, joy: "Comimos riquísimo en el restaurante" },
+      moderno: { n: "Restaurante", cost: 1100, cap: 50, inc: 24, up: 0.6, cat: 6, joy: "¡Comimos muy bien!" },
     },
   },
   bebidas: {
     svc: "bebida",
     tiers: {
       clasico: { n: "Puesto de jugos", cost: 180, cap: 14, inc: 4, up: 0.15, cat: 0 },
-      mercado: { n: "Kiosco", cost: 420, cap: 28, inc: 10, up: 0.3, cat: 3, joy: "Había de todo para tomar" },
+      mercado: { n: "Kiosco", cost: 420, cap: 28, inc: 10, up: 0.3, cat: 3, joy: "¡Qué rico el jugo!" },
       moderno: { n: "Cafetería", cost: 950, cap: 50, inc: 20, up: 0.55, cat: 6, joy: "Qué rico el café" },
     },
   },
