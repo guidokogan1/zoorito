@@ -166,6 +166,7 @@ export const strings = {
     eraseNothing: "Aquí no hay nada que quitar.",
     grow: (cost) => "Agrandar (" + cost + ")",
     growFull: "Agrandar",
+    inTheWay: "Hay algo pegado a la valla. Quítalo, o mueve el corral a un lugar libre.",
     noRoom: "No queda espacio: mueve algo o compra terreno.",
     growAgain: "Toca de nuevo para agrandarlo.",
     growSide: "Una fila más. Con las flechas eliges el lado.",
@@ -636,6 +637,8 @@ export const strings = {
   },
   help: {
     problem: (name, problem) => name + ": " + problem[0].toLowerCase() + problem.slice(1).replace(/\.*$/, "."),
+    drained: (name) => name + ": hay sed y ya usaste toda el agua. Borra la que sobra en otro lado y píntala aquí.",
+    drain: "Borrar agua",
     dry: (name) => name + ": hay sed y no quedan bebederos. Traslada algunos animales o mueve un bebedero.",
     score: (name, score, to, lack) => name + " " + score + "/10. Para " + to + "/10 falta" + (/^\d/.test(lack) && !/^1\D/.test(lack) ? "n " : " ") + lack + ".",
     overspent: (extra) => "Te pasaste por $" + extra + ". Vende algo que no uses para volver.",
@@ -751,7 +754,7 @@ export const strings = {
     full: "Ya compraste todo el terreno.",
     guide: {
       goal: (area, who) => "Corral de " + area + " para " + who,
-      open: "Aquí no cabe. Compra terreno para agrandar tu zoo.",
+      open: "Aquí no cabe. Compra terreno, o junta corrales para hacer sitio.",
       more: "Falta espacio: compra otro lote pegado al anterior.",
       pick: "Toca un cartel con precio.",
       pickNext: "Ahora toca otro cartel, pegado al anterior.",

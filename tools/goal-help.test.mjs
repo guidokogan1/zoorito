@@ -121,5 +121,7 @@ test("sin bebederos ni agua para pintar, la ayuda no manda a poner otro", () => 
   assert.equal(helpFor(level.goals[0], worldOf(level, thirsty, { drinkers: 1, puddles: 0 })).move.item, "agua");
   const oasis = levels.find(({ key }) => key === "eloasis");
   assert.equal(helpFor(oasis.goals[0], worldOf(oasis, thirsty, { drinkers: 0, puddles: 2 })).move.tool, "p:agua");
-  assert.equal(helpFor(oasis.goals[0], worldOf(oasis, thirsty, { drinkers: 0, puddles: 0 })).move.kind, "pen");
+  const drained = helpFor(oasis.goals[0], worldOf(oasis, thirsty, { drinkers: 0, puddles: 0 }));
+  assert.equal(drained.move.tool, "borrar");
+  assert.match(drained.text, /ya usaste toda el agua/);
 });
