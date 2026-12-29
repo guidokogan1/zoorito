@@ -43,16 +43,16 @@ test("la fama es larga: nadie llega arriba en un mes y quien no cambia sus anima
   assert.ok(play("quieto", 120) <= play("rota", 120) - 3);
 });
 
-test("la novedad se gasta y vuelve si la especie se va un tiempo", () => {
+test("la novedad pasa y queda un clásico, aunque la especie se vaya y vuelva", () => {
   const S = { gt: 0 };
   FP.updateNovelty(S, new Set(["vaca"]));
   assert.equal(FP.novelty(S, "vaca"), 1);
   S.gt = FP.DAY * 6;
-  assert.ok(FP.novelty(S, "vaca") < 0.4);
+  assert.equal(FP.novelty(S, "vaca"), FP.CLASSIC_WORTH);
   FP.updateNovelty(S, new Set());
   S.gt = FP.DAY * 9;
   FP.updateNovelty(S, new Set(["vaca"]));
-  assert.ok(FP.novelty(S, "vaca") > 0.7);
+  assert.equal(FP.novelty(S, "vaca"), FP.CLASSIC_WORTH);
 });
 
 test("la fama no baja de la categoría alcanzada", () => {
