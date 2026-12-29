@@ -117,7 +117,7 @@ export const HATS = {
   },
 };
 const strap = (s) =>
-  new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.2, -0.2, 0.5], [0.2, -0.04, 0.535], [0.2, 0.16, 0.538], [0.2, 0.31, 0.5], [0.195, 0.42, 0.36], [0.185, 0.36, 0.17], [0.17, 0.22, 0.08]].map(([x, y, z]) => new THREE.Vector3(s * x, y, z))), 9, 0.03, 4);
+  new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.15, -0.19, 0.02], [0.3, -0.2, 0.17], [0.322, -0.17, 0.31], [0.285, -0.1, 0.45], [0.23, 0.02, 0.53], [0.205, 0.17, 0.54], [0.2, 0.31, 0.5], [0.195, 0.42, 0.36], [0.185, 0.36, 0.17], [0.15, 0.2, 0.02]].map(([x, y, z]) => new THREE.Vector3(s * x, y, z))), 14, 0.03, 4);
 const EYES = both((s) => ball(s * 0.112, 0.03, 0.281, 0.034, 0.046, 0.022, 8, 6));
 export const FACE = {
   eyes: join(...EYES, ...both((s) => ball(s * 0.115, 0.118, 0.277, 0.052, 0.013, 0.02, 7, 5))),

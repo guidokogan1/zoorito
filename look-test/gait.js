@@ -93,6 +93,7 @@ export function rig(root, beast, bone, sp, R, { head = 1, young = false } = {}) 
 }
 const STRETCH = 0.2;
 const KNEEL = 0.36;
+const PALM = { turn: 2.2, x: 0.02, y: 0.01, in: 0.6 };
 function reach(a, b, size) {
   const N = b.bones[b.byName.get("neck")].at,
     P = b.bones[b.byName.get("nape")]?.at || N,
@@ -153,13 +154,14 @@ function plant(l, x, y, X, Y, tilt) {
   l.knee.rotation.z = lower - upper - (l.a2 - l.a1);
   l.foot.rotation.z = -tilt - l.hip.rotation.z - l.knee.rotation.z;
 }
-function elbowDown(l, x, y, X, Y, tilt, k) {
+function handToMouth(l, x, y, X, Y, tilt, k) {
   const hip = l.hip.rotation.z,
-    knee = l.knee.rotation.z;
+    knee = l.knee.rotation.z,
+    foot = l.foot.rotation.z;
   plant({ ...l, bend: -l.bend }, x, y, X, Y, tilt);
   l.hip.rotation.z = hip + Math.atan2(Math.sin(l.hip.rotation.z - hip), Math.cos(l.hip.rotation.z - hip)) * k;
-  l.knee.rotation.z = knee + Math.atan2(Math.sin(l.knee.rotation.z - knee), Math.cos(l.knee.rotation.z - knee)) * k;
-  l.foot.rotation.z = 0.2 * k;
+  l.knee.rotation.z = knee + wave((l.knee.rotation.z - knee) / TAU) * TAU * k;
+  l.foot.rotation.z = mix(foot, PALM.turn, k);
 }
 function pace(a, dt, dist, stride, cap) {
   const most = cap * a.brisk * dt,
@@ -341,18 +343,20 @@ function four(a, dt, dist) {
         const [mx, my] = l.bite > 0.01 ? [probe.x, probe.y] : [0, 0];
         const restX = mix(sx + arm * 0.34, sx + arm * 0.04, planted),
           restY = mix(sy - arm * 0.72, 0, planted);
-        x = mix(x, mix(restX, mx + arm * (st.tripod ? 0.16 : -0.02), l.bite), sit);
-        y = mix(y, mix(restY, my + arm * (st.tripod ? 0.08 : -0.12), l.bite), sit);
+        const lift = st.tripod ? 0 : l.bite;
+        l.lips = [mx + arm * PALM.x, my + arm * PALM.y];
+        x = mix(x, mix(restX, mx - arm * 0.02, lift), sit);
+        y = mix(y, mix(restY, my - arm * 0.12, lift), sit);
       } else {
         x = mix(x, X + a.rump[0] + a.top * 1.15, sit);
         y = mix(y, a.top * 0.12, sit);
       }
     }
     plant(l, x, y, X, Y, tilt);
-    if (st.tripod && l.front && l.bite * sit > 0.01) elbowDown(l, x, y, X, Y, tilt, l.bite * sit);
+    if (st.tripod && l.front && l.bite * sit > 0.01) handToMouth(l, ...l.lips, X, Y, tilt, l.bite * sit);
     l.foot.rotation.z += curl;
     l.hip.rotation.x = sit && !l.front ? -l.side * 0.42 * sit : 0;
-    l.hip.rotation.y = sit && l.front ? l.side * (st.tripod ? 0.5 : 0.34) * l.bite * sit : 0;
+    l.hip.rotation.y = sit && l.front ? l.side * (st.tripod ? PALM.in : 0.34) * l.bite * sit : 0;
     if (lie > 0.001) foldLeg(a, l, ease(lie));
     else l.hip.scale.setScalar(1);
   }
