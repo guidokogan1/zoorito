@@ -276,7 +276,6 @@ function baobab() {
 
 function waterwheel() {
   const group = new THREE.Group();
-  group.add(mesh(new THREE.BoxGeometry(4.2, 0.07, 1.0), tone("#5fb3c4"), 0.2, 0.04, 0.4));
   const wall = tone("#d9cdb4");
   group.add(mesh(new THREE.BoxGeometry(1.4, 1.2, 1.1), wall, -0.6, 0.6, -0.6));
   const roof = mesh(new THREE.ConeGeometry(1.1, 0.7, 4), tone("#8a4a32"), -0.6, 1.55, -0.6);
@@ -285,7 +284,7 @@ function waterwheel() {
   group.add(roof);
   group.add(mesh(new THREE.BoxGeometry(0.3, 0.5, 0.04), tone("#6b4a3a"), -0.6, 0.25, -0.04));
   const wheel = new THREE.Group();
-  wheel.position.set(0.55, 0.95, 0.35);
+  wheel.position.set(0.55, 0.72, 0.42);
   const wood = tone("#8a5a36");
   for (const dz of [-0.2, 0.2]) wheel.add(mesh(new THREE.TorusGeometry(0.85, 0.05, 4, 18), wood, 0, 0, dz));
   for (let k = 0; k < 8; k++) {
