@@ -49,7 +49,7 @@ test("los escalones cuentan sólo en el corral de los íbices", () => {
   steps.ibice = 0;
   const world = { groups: [], pens: 0, canUse: () => true, count: () => 0, fits: () => false, hasTab: () => true, stepsFor: () => 4 };
   assert.match(helpFor(goal, world).text, /íbice/);
-  assert.equal(helpFor(goal, { ...world, groups: [{ k: "ibice", P: [], e: {} }] }).text, "Faltan 8 escalones en el corral de los íbices. Toca Subir y pasa el dedo por su suelo.");
+  assert.equal(helpFor(goal, { ...world, groups: [{ k: "ibice", P: [], e: {} }] }).text, "Faltan 8 escalones");
 });
 
 test("el ruido molesta sólo en el nivel que lo enseña, y ahí empieza molestando a todos", () => {
@@ -67,7 +67,7 @@ test("el juego espera mientras una carta tapa el zoo", () => {
 test("el estante vacío dice por qué está vacío", () => {
   const { outOfReach } = strings.shop;
   assert.match(outOfReach("300", false, false), /más de \$300/);
-  assert.match(outOfReach("300", true, false), /bloqueado/);
+  assert.match(outOfReach("300", true, false), /bloqueado/i);
   assert.doesNotMatch(outOfReach("300", true, true), /\$/);
 });
 

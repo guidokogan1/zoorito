@@ -109,7 +109,7 @@ const note = (...row) => { results.push(row); console.log(row.map((v) => (typeof
     if (opened) await Promise.race([page.waitForTimeout(700), new Promise((r) => setTimeout(r, 6000))]);
     const limit = (job, ms = 9000) => Promise.race([job.catch((e) => "err " + e.message.slice(0, 40)), new Promise((r) => setTimeout(r, ms, "HUNG"))]);
     const alive = await limit(page.evaluate(() => new Promise((ok) => { const from = window.__zoo?.S()?.gt; setTimeout(() => ok({ map: !!document.querySelector(".open .isle-gl, .open #isleGl"), level: window.__zoo?.S()?.lv ?? null, clock: [from ?? null, window.__zoo?.S()?.gt ?? null], frames: window.__zoo?.renderInfo ? "ok" : "no" }), 1500); })));
-    const canReachSettings = await limit(page.evaluate(() => { const b = document.getElementById("masB"); b?.click(); return !!document.querySelector("[data-mrow],.zu-dialog") || document.body.innerText.includes("Ajustes"); }));
+    const canReachSettings = await limit(page.evaluate(() => { const b = document.getElementById("setB"); b?.click(); return !!document.querySelector("[data-mrow],.zu-dialog") || document.body.innerText.includes("Ajustes"); }));
     await limit(page.screenshot({ path: path.join(OUT, name + ".png"), timeout: 8000 }));
     note("save:" + name, took, { alive, canReachSettings }, opened ? "curtain opens" : "NEVER OPENS", ((Date.now() - start) / 1000).toFixed(1) + "s", [...new Set(page.troubles)].slice(0, 2));
     await Promise.race([page.context().close().catch(() => {}), new Promise((r) => setTimeout(r, 4000))]);

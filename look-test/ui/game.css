@@ -573,10 +573,6 @@ body.modal-on #needs,body.photoing #needs,body.loading #needs{display:none}
 .zu-flow-step[data-tone="sky"] .zu-flow-icon{background:var(--toy-blue)}
 .zu-flow-step[data-tone="gold"] .zu-flow-icon{background:var(--toy-gold)}
 .zu-flow-arrow{flex:none;color:var(--toy-ink-3)}
-.zu-flow-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2);margin:var(--space-3) 0 0;padding:0;list-style:none}
-.zu-flow-chip{display:inline-flex;align-items:center;gap:var(--toy-5);padding:var(--toy-3) var(--space-2);border-radius:var(--r-pill);background:var(--toy-cream-2);font:var(--font-body-s);color:var(--toy-ink-2)}
-.zu-flow-chip b{color:var(--text-good)}
-.zu-flow-chip[data-up="0"] b{color:var(--text-bad)}
 
 .dest {
   position: absolute;

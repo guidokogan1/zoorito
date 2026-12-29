@@ -13,13 +13,13 @@ const ROUTES = {
   goals: ["#goal"],
   undo: ["#guideUndo", "#undoP"],
   speed: ['.zk-speed [data-sp="3"]', ".zk-speed [data-sp]"],
-  rotate: ["#rr", '[data-mrow="rot"]', '[data-mn="mas"]'],
+  rotate: ["#rr"],
   camera: ['#pNear[aria-pressed="false"]', "#pShot", "#fotoB"],
   erase: ["#eraseB", "#changeTool", "#catBack", '[data-mn="build"]'],
-  keeper: ['[data-hire="keeper"]', '[data-mrow="staff"]', "#staffB", '[data-mn="zoo"]'],
-  cleaner: ['[data-hire="cleaner"]', '[data-mrow="staff"]', "#staffB", '[data-mn="zoo"]'],
-  visitors: ['[data-mrow="visB"]', "#visB", '[data-mn="zoo"]'],
-  price: ["#pPlus", '[data-mrow="visB"]', "#visB", '[data-mn="zoo"]'],
+  keeper: ['[data-hire="keeper"]', '[data-mrow="staff"]', "#zooT", '[data-mn="zoo"]'],
+  cleaner: ['[data-hire="cleaner"]', '[data-mrow="staff"]', "#zooT", '[data-mn="zoo"]'],
+  visitors: ['[data-mrow="visB"]', "#zooT", '[data-mn="zoo"]'],
+  price: ["#pPlus", '[data-mrow="visB"]', "#zooT", '[data-mn="zoo"]'],
   move: [".dest button", '[data-move="{sp}"]', '[data-pentab="animales"]'],
 };
 
@@ -73,6 +73,11 @@ export function penOf(step, S) {
   return S.encs.find((pen) => pen.id === who) || null;
 }
 
+export function helpInHand(step, tool, asks) {
+  const ask = asks.find((one) => one.tool === tool);
+  return ask ? { tool, pen: step.look, left: ask.left } : null;
+}
+
 const tapAt = (cell) => cell && { gesture: "tap", cells: [cell], from: cell };
 const dragOver = (cells) => (cells?.length ? { gesture: "drag", cells, from: cells[0], to: cells.at(-1) } : null);
 
@@ -83,7 +88,7 @@ function floorTarget(step, S, pen) {
   const kind = step.tool.slice(2);
   const rows = step.rows || pen.h;
   const left = boxCells(pen.c0, pen.r0, pen.w, rows).filter(([c, r]) => (S.terr[c + "," + r] || "tierra") !== kind);
-  return dragOver(left);
+  return dragOver(left.slice(0, step.left));
 }
 
 export function worldTarget(step, S, { freeSpot, fits, besidePath }) {
@@ -110,8 +115,12 @@ function lineCells([c0, r0], [c1, r1]) {
   return Array.from({ length: count + 1 }, (_, i) => [c0 + Math.sign(c1 - c0) * i, r0 + Math.sign(r1 - r0) * i]);
 }
 
-export function lessonDue(lessons, { learned, passed, key, state, game }) {
-  return lessons.find(({ id, at, when }) => !learned[id] && (!at || (at === key && !passed(at))) && (!when || when(state, game) || !!state.lessons?.[id])) || null;
+const onlyTells = ({ tool, point, beast, look }) => !(tool || point || beast || look);
+const waitsForCalm = ({ when, steps }) => !!when && onlyTells(steps[0]);
+export function lessonDue(lessons, { learned, passed, key, state, game, trouble }) {
+  const fits = ({ at }) => !at || (at === key && !passed(at));
+  const called = ({ id, when }) => !when || when(state, game) || !!state.lessons?.[id];
+  return lessons.find((lesson) => !learned[lesson.id] && fits(lesson) && called(lesson) && !(trouble && waitsForCalm(lesson))) || null;
 }
 
 const GESTURE_MS = 2200;

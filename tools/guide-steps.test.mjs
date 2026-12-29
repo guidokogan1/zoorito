@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { stepAt, guideState, pathOf, deepest, worldTarget, lessonDue, lessonsBehind, staleSave, gestureShare, menuPath } from "../look-test/guide-steps.js";
+import { stepAt, guideState, pathOf, deepest, worldTarget, helpInHand, lessonDue, lessonsBehind, staleSave, gestureShare, menuPath } from "../look-test/guide-steps.js";
 import { createLevels } from "../look-test/content/levels.js";
 import { createLessons } from "../look-test/content/lessons.js";
 
@@ -45,6 +45,12 @@ test("la mano señala la casilla o el arrastre que toca", () => {
   assert.equal(worldTarget({ tool: "a:lobo", pen: "lobo" }, zoo(), helpers), null);
 });
 
+test("con la ayuda en la mano señala solo lo que falta, y nada si ya no hace falta", () => {
+  const asks = [{ tool: "p:pasto", left: 3 }];
+  assert.equal(worldTarget(helpInHand({ look: 1 }, "p:pasto", asks), zoo(), helpers).cells.length, 3);
+  assert.equal(helpInHand({ look: 1 }, "a:oveja", asks), null);
+});
+
 test("un camino en dos tramos muestra el que falta", () => {
   const step = { tool: "camino", legs: [[[5, 5], [7, 5]], [[7, 5], [7, 4]]] };
   assert.deepEqual(worldTarget(step, zoo(), helpers).cells, [[5, 5], [6, 5], [7, 5]]);
@@ -60,6 +66,15 @@ test("cada lección sale una sola vez y no a quien ya pasó ese nivel", () => {
   assert.equal(at({ passed: () => true, state: { rain: true } }), "b");
   assert.equal(at({ key: "dos", state: { lessons: { b: { step: 1 } } } }), "b");
   assert.deepEqual(lessonsBehind(list, (key) => key === "uno"), ["a", "b"]);
+});
+
+test("una noticia espera si un animal está mal, y una lección que lo ayuda no", () => {
+  const news = { id: "lluvia", when: () => true, steps: [{ t: "Llueve.", hold: 1 }] };
+  const rescue = { id: "fuga", when: () => true, steps: [{ t: "Tócalo.", beast: "suelto" }] };
+  const base = { learned: {}, passed: () => false, key: "", state: {}, game };
+  assert.equal(lessonDue([news], { ...base, trouble: true }), null);
+  assert.equal(lessonDue([news], { ...base, trouble: false }), news);
+  assert.equal(lessonDue([news, rescue], { ...base, trouble: true }), rescue);
 });
 
 test("una partida a medias de un nivel rehecho empieza de nuevo y las demás no", () => {
@@ -84,7 +99,7 @@ test("los nueve primeros niveles enseñan paso a paso", () => {
 });
 
 test("cada línea de la guía es corta y todo paso termina o se puede hacer", () => {
-  const wrong = guided.flatMap(({ where, steps }) => steps.filter((step) => !step.t || step.t.length > 60 || (step.desk || "").length > 60 || !(step.done || step.hold)).map((step) => where + ": " + step.t));
+  const wrong = guided.flatMap(({ where, steps }) => steps.filter((step) => !step.t || step.t.length > 28 || (step.desk || "").length > 28 || !(step.done || step.hold)).map((step) => where + ": " + step.t));
   assert.deepEqual(wrong, []);
 });
 

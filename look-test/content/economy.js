@@ -1,7 +1,7 @@
 // Los comandos llaman a esta función dentro de la transacción de deshacer del juego.
 export function charge(state, price) {
   if (!Number.isFinite(price) || price < 0) throw new RangeError("Precio inválido");
-  if (state.money < price) return "No alcanza el dinero. Espera a juntar más o deshaz algo.";
+  if (state.money < price) return "No alcanza el dinero.";
   state.money -= price;
   state.spent += price;
   return "";

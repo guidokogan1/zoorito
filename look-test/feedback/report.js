@@ -108,7 +108,6 @@ export function readState(text) {
   const state = readJson(text);
   if (!isPlain(state)) return {};
   return {
-    name: words(state.name, 40),
     money: count(state.money),
     part: count(state.part, 99),
     screen: words(state.screen, 24),

@@ -2,13 +2,14 @@
 
 Español neutro de Latinoamérica, que también suene natural en España. Alcance: lo que lee el jugador. El catálogo interno (`system.html`) sigue las mismas palabras.
 
-La controla `tools/neutral-spanish.test.mjs`: falla si un texto del juego tiene voseo o una palabra de la tabla 4.2.
+La controlan tres pruebas: `tools/neutral-spanish.test.mjs` (voseo y palabras de la tabla 4.2), `tools/help-lines.test.mjs` (cada línea del cartel de ayuda en los 70 niveles) y `tools/text-limits.test.mjs` (historias, datos, cartas y objetos). Con `LISTA=1 node tools/help-lines.test.mjs` se ven todas las líneas del cartel.
 
 ## 1. La voz
 - **Tú, siempre.** Toca, elige, tienes, puedes. Nunca vos ni usted. Al grupo, *ustedes* o una frase sin persona.
-- **El juego habla corto y en presente.** Primero qué pasa, después qué hacer: «Falta agua. Pon un bebedero».
+- **El juego habla corto y en presente.** El texto dice qué pasa y el botón, qué hacer: «Falta dónde comer» y «Poner puesto».
 - **Los personajes cuentan; el juego explica.** El globo del personaje no dice reglas ni botones. El dato no cuenta historias.
 - **Una idea por texto.** Si hay dos, la segunda va en otro paso o se borra.
+- **Primero borra, después reescribe.** Ningún texto explica lo que ya dicen un ícono, un número o un botón.
 - **Humor por un detalle, no por un chiste.** «Se lavó la cara y se escondió otra vez».
 - **Sin regaños ni festejos vacíos.** Ni «Ojo:», ni «¡Genial!», ni «planea antes de gastar» en cada nivel.
 - **Un personaje no suena a su país.** Cambia lo que mira cada uno, no su dialecto.
@@ -59,15 +60,20 @@ Medidos a 390 px de ancho: 39 letras por línea en el globo y 36 en el dato.
 |---|---|---|---|
 | Botón | 16 | 1 | Verbo y, si hace falta, un sustantivo: «Poner comida» |
 | Título del nivel | 21 | 1 | Sin punto |
-| Globo del personaje (pide, partes, cierre) | 74 | 2 | Dos frases |
-| Dato de la tarjeta | 68 | 2 | Una regla, un número |
+| Globo del personaje (pide, partes, cierre) | 58 | 2 | Una o dos frases cortas |
+| Dato de la tarjeta | 52 | 2 | Una regla, un número |
 | «Nuevo: …» en la tarjeta | 60 | 2 | Qué le gusta y una restricción |
-| Guía de abajo, con botón al lado | 60 | 2 | Una acción. La segunda es otro paso |
-| Aviso breve | 60 | 2 | Qué pasó. Sin «Listo» delante |
+| Cartel de ayuda | 28 | 1 | Solo lo que falta. Sin punto y sin repetir palabras del botón |
+| Botón del cartel | 16 | 1 | La acción: «Poner puesto» |
+| Meta en el cartel | | | Un ícono y su avance: 30/70. La meta completa vive en Metas y en el lector de pantalla |
+| Queja de un visitante | 28 | 1 | Sirve igual en el globo y en el cartel |
+| Aviso breve | 48 | 2 | Qué pasó. Sin «Listo» delante |
+| Ficha de objeto | 50 | 2 | Para quién es o cuánto vale. El precio y el tamaño ya se ven |
+| Problema en la ficha del corral | 50 | 2 | Qué le pasa y cuánto falta. La solución es el botón |
 | Meta | 45 | 2 | Número primero |
 | Fila con botón | 26 | 1 | «Hay basura en el suelo», no dos líneas para «tirados» |
 | Confirmación, detalle | 90 | 2 | Qué se pierde y qué no |
-| Carta de evento | 110 | 3 | Única superficie con tres líneas |
+| Carta de evento | 58 | 2 | Qué cambia y por cuánto tiempo |
 
 ### Sin palabras solas
 - Las frases cortas de varias líneas y los títulos llevan `text-wrap: balance`: `pretty` dejaba una palabra sola en algunos niveles.

@@ -64,7 +64,7 @@ const ICON = {
     '<rect x="3" y="7" width="18" height="12" rx="3" fill="#ead59a"/><circle cx="8" cy="12" r=".9" fill="#c9ad66"/><circle cx="14" cy="15" r=".9" fill="#c9ad66"/><circle cx="16" cy="10" r=".9" fill="#c9ad66"/>',
   agua: '<rect x="3" y="7" width="18" height="12" rx="3" fill="#3f9fc9"/><path d="M6 12q2-2 4 0t4 0 4 0M6 15.5q2-2 4 0t4 0 4 0" stroke="#d8f0ff" stroke-width="1.4" fill="none"/>',
   roca: '<rect x="3" y="7" width="18" height="12" rx="3" fill="#9a968a"/><path d="M7 16l3-5 3 3 2-2 3 4z" fill="#6f6c62"/>',
-  tierra: '<rect x="3" y="7" width="18" height="12" rx="3" fill="#b58a4e"/>',
+  tierra: '<rect x="3" y="7" width="18" height="12" rx="3" fill="#8d6a47"/>',
   sombra:
     '<path d="M12 11v10" stroke="#6b4a2e" stroke-width="2.2" stroke-linecap="round"/><path d="M2.5 12a9.5 8 0 0 1 19 0z" fill="#ff8a3d"/><path d="M9 12a3 6 0 0 1 6 0z" fill="#fff4e6"/>',
   bebedero:

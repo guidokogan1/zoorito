@@ -489,16 +489,27 @@
     display: none;
   }
 
-  .bigtext .zk-build .zk-tool-label {
-    letter-spacing: -0.05em;
+  .bigtext :is(.zk-build .zk-tool-label, .zk-nav-label) {
+    font: 800 var(--bar-label) / 1.1 var(--ui);
+    letter-spacing: -0.03em;
   }
 
   .zu-shop-bar .zk-tab {
     font-size: var(--body-m);
   }
 
+  .bigtext .zu-shop-bar .zk-tabs {
+    flex-wrap: wrap;
+    row-gap: var(--space-3);
+  }
+
   .bigtext .zu-shop-bar .zk-tab {
+    flex-basis: 40%;
     font-size: var(--body-s);
+  }
+
+  .bigtext .zu-staff-row .zu-staff-ic {
+    display: none;
   }
 
   .bigtext .zk-save .zk-btn {
@@ -1555,6 +1566,10 @@ body.party :is(.dock, .zk-top, .zk-view, #tags, #fx, .deck, .catch, .santaB, #ne
   padding: var(--space-3) var(--space-4);
   border-radius: var(--r-card);
   background: var(--toy-cream-2);
+}
+
+.zu-dialog-body[data-sectioned] > .zu-banner {
+  margin: var(--space-3) var(--space-5) 0;
 }
 
 .zu-dialog-body:not([data-sectioned]) > .zu-stat {

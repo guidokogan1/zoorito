@@ -60,7 +60,7 @@ export function SavePanel({ summary, where, avatarSrc, undo = false, join = fals
         ? '<p class="lead zk-save-lead">' + esc(outside ? strings.account.outside : fragile ? text.keepFragile : text.keepLead) + "</p>"
         : status(where === "device" && fragile ? "fragile" : where)) +
       (join ? GoogleButton({ outside }) : "") +
-      (email ? MenuRows([{ id: "saveAccount", icon: "gente", tone: "good", label: strings.account.row, hint: email }]) : "") +
+      MenuRows([{ id: "saveAvatar", icon: "pata", label: strings.avatar.row }, email && { id: "saveAccount", icon: "gente", tone: "good", label: strings.account.row, hint: email }].filter(Boolean)) +
       (onlyFiles ? fileRows(undo) : '<p class="zk-account-have">' + Button({ label: text.file, role: "ghost", size: "s", id: "saveFile" }) + "</p>") +
       "</div>",
   });

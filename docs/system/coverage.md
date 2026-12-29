@@ -9,7 +9,7 @@ Este mapa agrupa el alcance por entregas. La fase 0 lo expande a una fila por us
 | ID | Origen actual o flujo | Destino y piezas reutilizables | Verificación de salida |
 |---|---|---|---|
 | U01 | Carga, indicadores, `renderHud`, `renderSpeed` | AppShell, SafeArea, ResourceStat, GoalProgress, SpeedControl, PauseButton, LoadingState | Valores grandes, pausa que conserva velocidad, recursos lentos y error recuperable |
-| U02 | `mnav`, `menuZoo`, `menuMas`, atajos y menú contextual | NavigationBar, ActionList, MenuItem, KeyHint, ContextMenu | Misma intención desde teclado, teléfono o escritorio |
+| U02 | `mnav`, `menuZoo`, `showSettings`, atajos y menú contextual | NavigationBar, ActionList, MenuItem, KeyHint, ContextMenu | Misma intención desde teclado, teléfono o escritorio |
 | U03 | `renderTray`, `renderCat`, `tileHtml`, filtros y terreno | ToolTray, FilterBar, ItemTile, Price, LockBadge, PlacementBar, UndoButton | Una opción, catálogo largo, bloqueado, saldo insuficiente, deshacer |
 | U04 | `renderSheet`, necesidades, alertas sobre animales, editar y mover | CorralSheet, NeedRow, AnimalGroup, StatMeter, EditActions, WorldMarker | Ficha, selección y objeto concuerdan. Confirmación fuera del corral en móvil |
 | U05 | `showModal`, `dHead`, `confirmAction`, avisos y ayuda | Dialog, BottomSheet, DialogHeader, ActionBar, Toast, Tooltip, EmptyState, ErrorState | Cierre, foco de retorno, confirmación, scroll y estados simultáneos |

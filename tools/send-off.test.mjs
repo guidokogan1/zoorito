@@ -24,6 +24,6 @@ test("a velocidad alta no se saltea la salida ni se cuelga con puntos repetidos"
 
 test("la despedida pasa sola, una vez por parte, y dice cuánto devuelve", () => {
   assert.match(index, /if\(!part\?\.out\|\|S\.gone===S\.stage\)return;S\.gone=S\.stage;/);
-  assert.equal(strings.stages.gone("ovejas", true, "110"), "Se fueron las ovejas. Te devuelven $110 y te queda el corral.");
+  assert.equal(strings.stages.gone("ovejas", true, "110"), "Se fueron las ovejas. Te devuelven $110.");
   assert.equal(strings.stages.goodbye("jaguares", false), "Se van los jaguares");
 });

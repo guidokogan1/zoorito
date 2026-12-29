@@ -54,3 +54,18 @@ export function createWitness({ flight, state, nameOf }) {
     },
   };
 }
+
+const wordsIn = (node) => {
+  if (node.nodeType === 3) return [node.textContent.trim()];
+  return node.matches?.("button, .n, svg") ? [] : [...node.childNodes].flatMap(wordsIn);
+};
+
+export function hintIn(coach) {
+  return coach.style.display === "none" ? "" : wordsIn(coach).filter(Boolean).join(" ");
+}
+
+export function windowName(box, { title, zoos, versions }) {
+  if (box.querySelector("#versionsBack")) return versions;
+  if (box.querySelector("#zooRename")) return title === zoos.fresh ? zoos.fresh : zoos.rename;
+  return box.querySelector("#confirmAction")?.textContent.trim() === zoos.remove ? zoos.remove : title;
+}

@@ -5,16 +5,28 @@ const LONGEST = 90;
 const SAME_WITHIN = 4;
 const SERIOUS = ["warn", "bad", "error"];
 const ADDS_UP = ["put", "take", "paint"];
+const SHORT_NAME = 3;
+const HIDDEN = "\u0000";
 const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/g;
 
+const literal = (name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const wherever = (name) => new RegExp(name.length < SHORT_NAME ? `(?<![\\p{L}\\p{N}])${literal(name)}(?![\\p{L}\\p{N}])` : literal(name), "gu");
+
+function hideNames(text, names) {
+  const longestFirst = names.map((name) => String(name).trim()).filter(Boolean).sort((a, b) => b.length - a.length);
+  return longestFirst.reduce((told, name) => told.replace(wherever(name), HIDDEN), text).replaceAll(HIDDEN, "Mi zoo");
+}
+
 export function plain(words, { names = [], longest = LONGEST } = {}) {
-  let text = String(words ?? "").replace(EMAIL, "…");
-  for (const name of names) if (name) text = text.replaceAll(name, "Mi zoo");
-  text = text.replace(/[<>"`]/g, "").replace(/\s+/g, " ").trim();
+  const text = hideNames(String(words ?? "").replaceAll(HIDDEN, ""), names)
+    .replace(EMAIL, "…")
+    .replace(/[<>"`]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
   return text.length > longest ? text.slice(0, longest - 1) + "…" : text;
 }
 
-const place = (reason) => String(reason ?? "").replace(/\bhttps?:\/\/[^\s)]*\/([^\s/?#)]+)[^\s):]*/g, "$1");
+const place = (reason) => String(reason ?? "").replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s)]*/gi, (address) => address.split(/[?#]/)[0].split("/").filter(Boolean).at(-1));
 
 export function createFlight({ now = () => performance.now(), max = MAX_STEPS, names = () => [], where = () => null } = {}) {
   let steps = [];
@@ -22,11 +34,16 @@ export function createFlight({ now = () => performance.now(), max = MAX_STEPS, n
   let before = () => {};
   let refusals = 0;
   let hushed = false;
+  const known = new Set();
+  const everyName = () => {
+    for (const name of names()) known.add(name);
+    return [...known];
+  };
   const seconds = () => Math.max(0, Math.round(now() / 1000));
 
   const add = (kind, words = "", { cell = null, why = "", count = 1 } = {}) => {
-    const step = { t: seconds(), k: kind, w: plain(words, { names: names() }) };
-    if (why) step.q = plain(why, { names: names() });
+    const step = { t: seconds(), k: kind, w: plain(words, { names: everyName() }) };
+    if (why) step.q = plain(why, { names: everyName() });
     if (cell) [step.c, step.r] = cell;
     if (count > 1) step.n = count;
     const last = steps.at(-1);

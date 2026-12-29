@@ -2,6 +2,17 @@
   display: flex;
   flex-direction: column;
 }
+.zu-set-quick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+.zu-set-tile.zk-btn {
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+}
 .zu-set-row {
   display: flex;
   align-items: center;
@@ -17,6 +28,7 @@
   font-weight: 700;
   text-align: left;
 }
+.zu-set > .zk-range + *,
 .zu-set-row + .zu-set-row,
 .zu-set-row + .zu-credits {
   border-top: var(--mat-outline) solid var(--toy-line);
@@ -40,13 +52,6 @@ button.zu-set-row:focus-visible {
 .zu-set-row > span:first-child {
   flex: 1;
   min-width: 0;
-}
-.zu-set-media {
-  width: var(--btn-height-s);
-  height: var(--btn-height-s);
-  border-radius: var(--r-pill);
-  background: var(--toy-cream-2);
-  object-fit: cover;
 }
 .zu-set-go {
   display: grid;

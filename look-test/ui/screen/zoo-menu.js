@@ -16,7 +16,7 @@ export const MenuRow = ({ id, icon, tone = "none", label, hint = "", value = "",
   "</b>" +
   (hint ? "<small>" + esc(hint) + "</small>" : "") +
   "</span>" +
-  (value !== "" && value !== "0" ? '<span class="zk-list-value zu-num">' + esc(value) + "</span>" : "") +
+  (value !== "" ? '<span class="zk-list-value zu-num">' + esc(value) + "</span>" : "") +
   '<span class="zk-list-go">' +
   svgI("caret", 14) +
   "</span></button>";
@@ -39,4 +39,9 @@ const alertRow = ({ mediaHtml = "", heading = "", text = "", action = null, stat
 
 export function AlertRows(rows) {
   return '<ul class="zk-alerts">' + rows.map(alertRow).join("") + "</ul>";
+}
+
+export function FactRow(title, facts) {
+  const items = facts.map(({ icon, text, spoken = "" }) => "<span>" + (icon ? svgI(icon, 16) : "") + esc(text) + (spoken ? '<span class="zk-sr"> ' + esc(spoken) + "</span>" : "") + "</span>");
+  return "<b>" + esc(title) + '</b><small class="zk-facts">' + items.join("") + "</small>";
 }

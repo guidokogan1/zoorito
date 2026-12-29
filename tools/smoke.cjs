@@ -2,6 +2,8 @@
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 async function main() {
+  const { createLevels } = await import("../look-test/content/levels.js");
+  const levelName = (number) => createLevels([])[number - 1].name;
   const url = new URL(process.argv[2] || "http://127.0.0.1:3000/");
   assert.ok(["localhost", "127.0.0.1"].includes(url.hostname), "Use a local server");
   const browser = await chromium.launch({
@@ -260,7 +262,7 @@ async function main() {
       return { goals, fail, species };
     });
     assert.deepEqual(others, {
-      goals: ["done:3:false", "lost:900:false", "open:60:true"],
+      goals: ["done:3:false", "lost:$900:false", "open:60:true"],
       fail: ["$3", "$1", "fMap", "fRe"],
       species: { text: true, held: true, icons: true },
     });
@@ -299,7 +301,7 @@ async function main() {
     assert.deepEqual(map.first, {
       world: "Mundo 1",
       pins: ["done", "done", "current:elegido", "done", "done"],
-      play: "Jugar nivel 3 · Necesitan lugar",
+      play: "Jugar nivel 3 · " + levelName(3),
     });
     assert.ok(map.canvas && map.inside, "las islas se dibujan y los niveles entran en pantalla");
     assert.match(map.picked.pins[0], /^done:elegido$/);
@@ -307,7 +309,7 @@ async function main() {
     assert.match(map.picked.play, /^Jugar nivel 1 · .+/);
     assert.equal(map.next.world, "Mundo 2");
     assert.deepEqual(map.next.pins.slice(1), ["locked", "locked", "locked", "gate"]);
-    assert.match(map.next.play, /^Jugar nivel 6 · Cada uno en su casa$/);
+    assert.equal(map.next.play, "Jugar nivel 6 · " + levelName(6));
     await page.click("#hubPlay");
     await page.waitForFunction(() => !document.getElementById("hub").classList.contains("open"), null, { timeout: 15000 });
     assert.ok(await page.evaluate(() => !!document.querySelector("#c canvas")), "el juego vuelve a dibujarse en su lugar");
@@ -325,7 +327,7 @@ async function main() {
     assert.deepEqual(resume, { back: false, world: "Mundo 2", play: "Seguir nivel 6" });
     await page.click("#hubPlay");
     await page.waitForFunction(() => !document.getElementById("hub").classList.contains("open"), null, { timeout: 5000 });
-    assert.equal(await page.evaluate(() => __zoo.level().name), "Cada uno en su casa");
+    assert.equal(await page.evaluate(() => __zoo.level().name), levelName(6));
     console.log("OK — mapa de islas: un mundo por isla, niveles en sus corrales y jugar desde el mapa");
     await page.waitForFunction(() => document.getElementById("load").style.display === "none");
     await page.waitForTimeout(800);

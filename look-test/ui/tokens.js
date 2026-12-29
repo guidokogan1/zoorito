@@ -68,7 +68,6 @@ export const tokens = {
     "fm-hair": "2px",
     "fm-line": "3px",
     "fm-step": "4px",
-    "fm-fresh-h": "5px",
     "fm-land": "8px",
     "fm-track": "14px",
     "fm-line-x": "23px",
@@ -78,7 +77,6 @@ export const tokens = {
     "fm-rail": "48px",
     "fm-sprite-s": "36px",
     "fm-sprite-m": "56px",
-    "fm-fresh-w": "56px",
     "fm-sprite-l": "72px",
     "fm-card": "88px",
     "fm-max": "560px",
@@ -118,6 +116,7 @@ export const tokens = {
     "body-l": "17px",
     "body-m": "15px",
     "body-s": "13px",
+    "bar-label": "16px",
   },
   "font-relative": {
     "text-halo": "0.12em",

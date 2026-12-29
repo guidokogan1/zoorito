@@ -157,11 +157,11 @@ export function createLevels(ALL, game) {
         photoGoal("caballo"),
       ],
       steps: [
-        { t: "Tu caballo tiene sed. Ponle un bebedero.", tool: "o:agua", pen: 1, keep: true, done: (S) => game.objs(S, 1, "agua") >= 1 },
-        { t: "También tiene hambre. Dale de comer.", tool: "o:comida", pen: 1, keep: true, done: (S) => game.objs(S, 1, "comida") >= 1 },
-        { t: "Le gusta el pasto. Arrastra para pintarlo.", tool: "p:pasto", pen: 1, keep: true, done: (S) => game.frac(S, 1, "pasto") >= 0.6 },
-        { t: "Solo se aburre. Tráele compañía.", tool: "a:caballo", pen: 1, keep: true, done: (S) => game.count(S, "caballo") >= 2 },
-        { t: "¡Felices! Aquí ves tus metas.", point: "goals", hold: 8000, done: (S) => !!S.did?.goals },
+        { t: "Tu caballo tiene sed.", tool: "o:agua", pen: 1, keep: true, done: (S) => game.objs(S, 1, "agua") >= 1 },
+        { t: "También tiene hambre.", tool: "o:comida", pen: 1, keep: true, done: (S) => game.objs(S, 1, "comida") >= 1 },
+        { t: "Le gusta pisar pasto.", tool: "p:pasto", pen: 1, keep: true, done: (S) => game.frac(S, 1, "pasto") >= 0.6 },
+        { t: "Solo se aburre.", tool: "a:caballo", pen: 1, keep: true, done: (S) => game.count(S, "caballo") >= 2 },
+        { t: "Aquí están tus metas.", point: "goals", hold: 8000, done: (S) => !!S.did?.goals },
       ],
     },
     {
@@ -187,11 +187,11 @@ export function createLevels(ALL, game) {
         photoGoal("alpaca"),
       ],
       steps: [
-        { t: "Algo les falta. Toca su corral.", look: 1, done: (S) => !!S.did?.sheet },
-        { t: "Aquí ves siempre lo que necesitan.", hold: 3500 },
-        { t: "Roca ya tienen. Píntales algo de pasto.", tool: "p:pasto", pen: 1, rows: 2, keep: true, done: (S) => game.frac(S, 1, "pasto") >= 0.4 },
-        { t: "Aún les falta algo. Mira su corral.", look: 1, fix: true, keep: true, done: (S) => game.happy(S, "alpaca") >= 3 },
-        { t: "Están felices. Hazles una foto.", point: "camera", done: (S) => !!S.shots?.alpaca },
+        { t: "Algo les falta.", look: 1, done: (S) => !!S.did?.sheet },
+        { t: "Aquí dice qué necesitan.", hold: 3500 },
+        { t: "Roca y también pasto.", tool: "p:pasto", pen: 1, rows: 2, keep: true, done: (S) => game.frac(S, 1, "pasto") >= 0.4 },
+        { t: "Aún les falta algo.", look: 1, fix: true, keep: true, done: (S) => game.happy(S, "alpaca") >= 3 },
+        { t: "¡Una foto de recuerdo!", point: "camera", done: (S) => !!S.shots?.alpaca },
       ],
     },
     {
@@ -217,11 +217,11 @@ export function createLevels(ALL, game) {
         cozyGoal("oveja", 4, game),
       ],
       steps: [
-        { t: "Mueve el mapa con un dedo. Con dos, acércalo.", desk: "Arrastra el mapa. Con la rueda te acercas.", point: "pan", hold: 12000, done: (S) => !!(S.did?.pan || S.did?.zoom) },
-        { t: "Están apretadas. Toca el corral.", look: 1, done: (S) => !!S.did?.sheet || S.encs[0].w * S.encs[0].h >= 7 },
-        { t: "Tira de una flecha para agrandarlo.", grow: 1, keep: true, done: (S) => S.encs[0].w * S.encs[0].h >= 7 },
-        { t: "¿Te equivocaste? Este botón deshace.", point: "undo", hold: 7000, done: (S) => !!S.did?.undo },
-        { t: "Un bebedero alcanza para tres. Son cuatro.", tool: "o:agua", pen: 1, keep: true, done: (S) => game.objs(S, 1, "agua") >= 2 },
+        { t: "Arrastra para mirar.", point: "pan", hold: 12000, done: (S) => !!(S.did?.pan || S.did?.zoom) },
+        { t: "Están muy apretadas.", look: 1, done: (S) => !!S.did?.sheet || S.encs[0].w * S.encs[0].h >= 7 },
+        { t: "Dales más espacio.", grow: 1, keep: true, done: (S) => S.encs[0].w * S.encs[0].h >= 7 },
+        { t: "Todo se puede deshacer.", point: "undo", hold: 7000, done: (S) => !!S.did?.undo },
+        { t: "Son cuatro: falta agua.", tool: "o:agua", pen: 1, keep: true, done: (S) => game.objs(S, 1, "agua") >= 2 },
       ],
     },
     {
@@ -250,12 +250,12 @@ export function createLevels(ALL, game) {
         crowdGoal(48, game),
       ],
       steps: [
-        { t: "La gente solo pisa caminos. Haz uno.", tool: "camino", legs: [[[5, 8], [5, 5]]], keep: true, done: (S) => game.reachEnc(S) >= 1 },
-        { t: "Ahora llévala hasta las ovejas.", tool: "camino", legs: [[[5, 5], [9, 5]], [[9, 5], [9, 4]]], show: 2, keep: true, done: (S) => game.reachEnc(S) >= 2 },
-        { t: "Cada visita paga. Acelera y míralas llegar.", point: "speed", hold: 9000, done: (S) => !!S.did?.speed },
-        { t: "Llegan con hambre. Pon un puesto al lado.", tool: "d:puesto", keep: true, done: (S) => (S.deco || []).some((d) => d.t === "puesto") },
-        { t: "Más animales, más gente. Trae tres ovejas.", tool: "a:oveja", pen: 2, keep: true, done: (S) => game.count(S, "oveja") >= 6 },
-        { t: "Ahora son seis. Mira qué les falta.", look: 2, fix: true, keep: true, done: (S) => game.happy(S, "oveja") >= 6 },
+        { t: "La gente pide un camino.", tool: "camino", legs: [[[5, 8], [5, 5]]], keep: true, done: (S) => game.reachEnc(S) >= 1 },
+        { t: "Ahora, hasta las ovejas.", tool: "camino", legs: [[[5, 5], [9, 5]], [[9, 5], [9, 4]]], show: 2, keep: true, done: (S) => game.reachEnc(S) >= 2 },
+        { t: "Cada visita te paga.", point: "speed", hold: 9000, done: (S) => !!S.did?.speed },
+        { t: "Llegan con hambre.", tool: "d:puesto", keep: true, done: (S) => (S.deco || []).some((d) => d.t === "puesto") },
+        { t: "Más ovejas, más gente.", tool: "a:oveja", pen: 2, keep: true, done: (S) => game.count(S, "oveja") >= 6 },
+        { t: "Seis comen y beben más.", look: 2, fix: true, keep: true, done: (S) => game.happy(S, "oveja") >= 6 },
       ],
     },
     {
@@ -283,10 +283,10 @@ export function createLevels(ALL, game) {
         photoGoal("cerdo"),
       ],
       steps: [
-        { t: "Este puesto viejo estorba. Quítalo.", tool: "borrar", cell: [7, 2], done: (S) => S.encs.length > 1 || !S.deco.some((d) => d.t === "puesto") },
-        { t: "Dibuja un corral, de esquina a esquina.", tool: "recinto", box: [7, 1, 4, 3], keep: true, done: (S) => S.encs.length > 1 },
-        { t: "Ya es tuyo. Trae tres cerdos.", tool: "a:cerdo", pen: "new", keep: true, done: (S) => game.count(S, "cerdo") >= 3 },
-        { t: "Mira qué les falta. Ya sabes ayudarlos.", look: "cerdo", fix: true, keep: true, done: (S) => game.happy(S, "cerdo") >= 3 },
+        { t: "Este puesto estorba.", tool: "borrar", cell: [7, 2], done: (S) => S.encs.length > 1 || !S.deco.some((d) => d.t === "puesto") },
+        { t: "De esquina a esquina.", tool: "recinto", box: [7, 1, 4, 3], keep: true, done: (S) => S.encs.length > 1 },
+        { t: "Aquí vivirán 3 cerdos.", tool: "a:cerdo", pen: "new", keep: true, done: (S) => game.count(S, "cerdo") >= 3 },
+        { t: "Mira qué les falta.", look: "cerdo", fix: true, keep: true, done: (S) => game.happy(S, "cerdo") >= 3 },
       ],
     },
     {
@@ -310,13 +310,15 @@ export function createLevels(ALL, game) {
         beautyGoal(50, game, { kinds: 3 }),
       ],
       steps: [
-        { t: "Los burros primero. Dibuja su corral.", tool: "recinto", box: [2, 5, 3, 3], keep: true, done: (S) => game.count(S, "burro") > 0 || homeWithout(S, "ciervo") },
-        { t: "Trae dos burros.", tool: "a:burro", pen: "new", keep: true, done: (S) => game.count(S, "burro") >= 2 },
-        { t: "Los ciervos son tímidos: van aparte.", tool: "recinto", box: [7, 5, 3, 3], keep: true, done: (S) => S.encs.length > 1 },
-        { t: "Trae dos ciervos.", tool: "a:ciervo", pen: "new", keep: true, done: (S) => game.count(S, "ciervo") >= 2 },
-        { t: "Un arbusto les da dónde esconderse.", tool: "d:arbusto", pen: "ciervo", keep: true, done: (S) => (S.deco || []).some((d) => d.t === "arbusto") },
-        { t: "¿Algo te tapa? Gira la vista.", point: "rotate", hold: 8000, done: (S) => !!S.did?.rotate },
-        { t: "Las flores dan belleza y traen gente.", tool: "d:flores", keep: true, done: (S) => (S.deco || []).some((d) => d.t === "flores") },
+        { t: "Una casa para los burros.", tool: "recinto", box: [2, 5, 3, 3], keep: true, done: (S) => game.count(S, "burro") > 0 || homeWithout(S, "ciervo") },
+        { t: "Entran dos burros.", tool: "a:burro", pen: "new", keep: true, done: (S) => game.count(S, "burro") >= 2 },
+        { t: "Mira qué les falta.", look: "burro", fix: true, keep: true, done: (S) => game.happy(S, "burro") >= 2 },
+        { t: "Los ciervos van aparte.", tool: "recinto", box: [7, 5, 3, 3], keep: true, done: (S) => S.encs.length > 1 },
+        { t: "Entran dos ciervos.", tool: "a:ciervo", pen: "new", keep: true, done: (S) => game.count(S, "ciervo") >= 2 },
+        { t: "Son tímidos: un escondite.", tool: "d:arbusto", pen: "ciervo", keep: true, done: (S) => (S.deco || []).some((d) => d.t === "arbusto") },
+        { t: "Mira qué más piden.", look: "ciervo", fix: true, keep: true, done: (S) => game.happy(S, "ciervo") >= 2 },
+        { t: "Mira desde otro lado.", point: "rotate", hold: 8000, done: (S) => !!S.did?.rotate },
+        { t: "Un zoo bello atrae gente.", tool: "d:flores", keep: true, done: (S) => (S.deco || []).some((d) => d.t === "flores") },
       ],
     },
     {
@@ -345,9 +347,9 @@ export function createLevels(ALL, game) {
         cozyGoal("lobo", 2, game),
       ],
       steps: [
-        { t: "Entró un lobo. Hazle un corral aparte.", tool: "recinto", box: [8, 1, 5, 3], keep: true, done: (S) => S.encs.length > 1 },
-        { t: "Toca al lobo y muévelo a su corral.", point: "move", sp: "lobo", beast: "lobo", keep: true, done: (S) => !S.anims.some((a) => a.sp === "lobo" && a.enc === 1) },
-        { t: "Los caballos ya respiran. Cuida al lobo.", look: "lobo", fix: true, keep: true, done: (S) => game.happy(S, "lobo") >= 2 && game.happy(S, "caballo") >= 2 },
+        { t: "El lobo necesita su casa.", tool: "recinto", box: [8, 1, 5, 3], keep: true, done: (S) => S.encs.length > 1 },
+        { t: "Llévalo a su corral.", point: "move", sp: "lobo", beast: "lobo", keep: true, done: (S) => !S.anims.some((a) => a.sp === "lobo" && a.enc === 1) },
+        { t: "Ahora, cuida al lobo.", look: "lobo", fix: true, keep: true, done: (S) => game.happy(S, "lobo") >= 2 && game.happy(S, "caballo") >= 2 },
       ],
     },
     {
@@ -375,10 +377,10 @@ export function createLevels(ALL, game) {
         comfyGoal(`Los cuatro cómodos: pasto, tierra y ${tilesFor(goodAreaM2("caballo", 2) + goodAreaM2("burro", 2))}\u00a0casillas`, ["caballo", "burro"], 4, game),
       ],
       steps: [
-        { t: "Una laguna nunca se vacía. Píntala.", tool: "p:agua", cells: [[3, 1], [4, 1]], keep: true, done: (S) => game.frac(S, 1, "agua") > 0 },
-        { t: "La comida sí se acaba. Queda poca.", cell: [7, 3], hold: 4000 },
-        { t: "Un cuidador la repone. Contrátalo.", point: "keeper", keep: true, done: (S) => (S.keepers || 0) > 0 },
-        { t: "Y un limpiador, para que no enfermen.", point: "cleaner", keep: true, done: (S) => (S.cleaners || 0) > 0 },
+        { t: "Una laguna no se vacía.", tool: "p:agua", cells: [[3, 1], [4, 1]], keep: true, done: (S) => game.frac(S, 1, "agua") > 0 },
+        { t: "La comida sí se acaba.", cell: [7, 3], hold: 4000 },
+        { t: "Un cuidador la repone.", point: "keeper", keep: true, done: (S) => (S.keepers || 0) > 0 },
+        { t: "Limpio, nadie enferma.", point: "cleaner", keep: true, done: (S) => (S.cleaners || 0) > 0 },
       ],
     },
     {
@@ -417,10 +419,10 @@ export function createLevels(ALL, game) {
         beautyGoal(50, game, { kinds: 4 }),
       ],
       steps: [
-        { t: "La gente también se queja. Mira qué pide.", point: "visitors", done: (S) => !!S.did?.visitors },
-        { t: "Tienen sed. Pon bebidas junto al camino.", tool: "d:bebidas", keep: true, done: () => game.svcHave("bebida") },
-        { t: "También tienen hambre. Pon un puesto.", tool: "d:puesto", keep: true, done: () => game.svcHave("comida") },
-        { t: "Y falta un baño. Ponlo a mano.", tool: "d:banos", keep: true, done: () => game.svcHave("bano") },
+        { t: "Escucha a la gente.", point: "visitors", done: (S) => !!S.did?.visitors },
+        { t: "La gente tiene sed.", tool: "d:bebidas", keep: true, done: () => game.svcHave("bebida") },
+        { t: "También tiene hambre.", tool: "d:puesto", keep: true, done: () => game.svcHave("comida") },
+        { t: "Y no encuentra baño.", tool: "d:banos", keep: true, done: () => game.svcHave("bano") },
       ],
     },
     {
@@ -496,7 +498,7 @@ export function createLevels(ALL, game) {
       limits: { agua: 1, laguna: 0 },
       events: ["hambre", "donacion"],
       eventGap: 75,
-      news: "Un solo bebedero en todo el zoo. A tres camellos les basta.",
+      news: "Tres camellos y un solo bebedero.",
       start: (S) => {
         pen(S, 1, 7, 1, 4, 3, sided("roca", "pasto", 0.5));
         avenue(S, 12, 9, 4);
@@ -530,7 +532,7 @@ export function createLevels(ALL, game) {
       limits: { agua: 2, laguna: 0 },
       events: ["hambre", "escuela"],
       eventGap: 70,
-      news: "Necesitan sombra y roca, y solo queda un bebedero libre.",
+      news: "Quieren sombra y roca. Queda un bebedero.",
       start: (S) => {
         pen(S, 1, 3, 0, 9, 7, sided("arena", "roca", 0.7));
         care(S, 3, 0, 9, 7, ["agua", "comida"]);
@@ -588,7 +590,7 @@ export function createLevels(ALL, game) {
       limits: { agua: 2, laguna: 0 },
       events: ["hambre", "donacion", "escuela"],
       eventGap: 70,
-      news: "Dos bebederos para ocho animales. Elige a los que beben poco.",
+      news: "Dos bebederos: elige a los que beben poco.",
       start: (S) => {
         garden(S, [["fuente", 3, 2], ["fuente", 10, 7]]);
         avenue(S, 14, 10, 3);
@@ -642,7 +644,7 @@ export function createLevels(ALL, game) {
       limits: { agua: 0, laguna: 3 },
       events: ["hambre", "donacion", "escuela"],
       eventGap: 70,
-      news: "Tres especies, tres corrales y solo tres casillas de agua.",
+      news: "Tres corrales y tres casillas de agua.",
       start: (S) => {
         pen(S, 1, 1, 1, 5, 4, sided("roca", "pasto", 0.4));
         pen(S, 2, 8, 1, 4, 3, () => "arena");
@@ -707,7 +709,7 @@ export function createLevels(ALL, game) {
       limits: { agua: 2, laguna: 2 },
       events: ["hambre", "escape", "inspector", "viral"],
       eventGap: 60,
-      news: "Doce animales con dos bebederos y dos casillas de agua.",
+      news: "Dos bebederos y dos casillas de agua.",
       start: (S) => {
         pen(S, 1, 5, 2, 7, 4, sided("arena", "roca", 0.75));
         care(S, 5, 2, 7, 4, ["agua", "comida"]);
@@ -741,7 +743,7 @@ export function createLevels(ALL, game) {
       edit: true,
       events: ["escape", "lluvia", "escuela", "cria", "donacion"],
       eventGap: 65,
-      news: "Cinco cebras y tres gacelas. Pueden compartir corral si caben.",
+      news: "Pueden compartir corral, si caben.",
       start: (S) => {
         pen(S, 1, 2, 1, 4, 4, sided("pasto", "arena", 0.7));
         care(S, 2, 1, 4, 4, ["agua", "comida"]);
@@ -776,7 +778,7 @@ export function createLevels(ALL, game) {
       edit: true,
       events: ["escape", "lluvia", "escuela", "cria", "donacion"],
       eventGap: 65,
-      news: "Pueden vivir juntos, pero las casillas de cada especie se suman.",
+      news: "Viven juntos, pero sus casillas se suman.",
       start: (S) => {
         pen(S, 1, 6, 3, 4, 4, sided("pasto", "arena", 0.7));
         care(S, 6, 3, 4, 4, ["agua", "comida"]);
@@ -817,7 +819,7 @@ export function createLevels(ALL, game) {
       eventGap: 65,
       tools: ["recinto", "camino", "c:piedra", "p:roca", "p:pasto", "p:tierra", "p:agua", "o:agua", "o:comida", "a:elefante", "d:arbol", "borrar"],
       edit: true,
-      news: `Necesitan ${room({ elefante: 2 })} y aquí no caben. Compra terreno, o junta corrales.`,
+      news: `Necesitan ${room({ elefante: 2 })}: compra o junta.`,
       start: (S) => {
         const pens = [
           [1, 1, 4, 3, "caballo", 2],
@@ -863,7 +865,7 @@ export function createLevels(ALL, game) {
       eventGap: 65,
       tools: ["recinto", "p:roca", "p:pasto", "p:arena", "p:tierra", "o:agua", "o:comida", "a:leon", "a:cebra", "d:arbol", "d:arbusto", "borrar"],
       edit: true,
-      news: `Son cazadores: ${room({ leon: 2 })} propias, lejos de las cebras.`,
+      news: `Cazan: ${room({ leon: 2 })}, lejos de las cebras.`,
       start: (S) => {
         pen(S, 1, 5, 2, 6, 4, sided("arena", "pasto", 0.5));
         care(S, 5, 2, 6, 4, ["agua", "comida"]);
@@ -930,7 +932,7 @@ export function createLevels(ALL, game) {
       events: ["escape", "inspector", "hambre", "viral", "apagon"],
       eventGap: 40,
       cast: ["leon", "cebra", "jirafa"],
-      news: "Doce animales de cuatro especies. Y los leones se escapan.",
+      news: "Los leones se escapan.",
       start: (S) => {
         pen(S, 1, 1, 0, 7, 5, sided("pasto", "arena", 0.7));
         care(S, 1, 0, 7, 5, ["agua", "comida"]);
@@ -975,7 +977,7 @@ export function createLevels(ALL, game) {
       eventGap: 60,
       tools: ["recinto", "p:pasto", "p:agua", "p:tierra", "o:comida", "o:sombra", "a:hipopotamo", "d:arbol", "d:arbusto", "d:flores", "d:banco", "d:fuente", "borrar"],
       edit: true,
-      news: `Dos hipopótamos necesitan ${room({ hipopotamo: 2 })}, mucha agua y sombra.`,
+      news: `${room({ hipopotamo: 2 })}, mucha agua y sombra.`,
       start: (S) => {
         avenue(S, 14, 10, 5);
       },
@@ -1005,7 +1007,7 @@ export function createLevels(ALL, game) {
       edit: true,
       events: ["lluvia", "escuela"],
       eventGap: 35,
-      news: "Llueve a menudo y, cuando llueve, viene la mitad de la gente.",
+      news: "Con lluvia viene la mitad de la gente.",
       start: (S) => {
         pen(S, 1, 3, 1, 4, 4, sided("agua", "pasto", 0.5));
         care(S, 3, 1, 4, 4, ["comida"]);
@@ -1047,7 +1049,7 @@ export function createLevels(ALL, game) {
       edit: true,
       events: ["lluvia", "escuela", "cria"],
       eventGap: 60,
-      news: `Vive solo: ${room({ oso: 1 })} de pasto y roca, y agua para nadar.`,
+      news: `Vive solo: ${room({ oso: 1 })}, pasto, roca y agua.`,
       start: (S) => {
         avenue(S, 16, 11, 6);
       },
@@ -1077,7 +1079,7 @@ export function createLevels(ALL, game) {
       edit: true,
       events: ["escape", "lluvia", "cria"],
       eventGap: 45,
-      news: "Vive solo, quiere agua para nadar y se escapa si puede.",
+      news: "Vive solo, nada y se escapa si puede.",
       start: (S) => {
         avenue(S, 14, 10, 5);
       },
@@ -1133,7 +1135,7 @@ export function createLevels(ALL, game) {
       edit: true,
       events: ["lluvia", "escape", "hambre", "inspector"],
       eventGap: 40,
-      news: "Cuatro gigantes, un corral para cada especie y el dinero justo.",
+      news: "Un corral por especie y el dinero justo.",
       start: (S) => {
         pen(S, 1, 4, 1, 4, 4, sided("agua", "pasto", 0.5));
         care(S, 4, 1, 4, 4, ["comida"]);
@@ -1164,7 +1166,7 @@ export function createLevels(ALL, game) {
       eventGap: 60,
       tools: ["recinto", "p:pasto", "p:roca", "p:arena", "o:agua", "o:comida", "o:juguete", "a:mono", "d:arbol", "d:piedra", "d:flores", "borrar"],
       edit: true,
-      news: `Corral propio: ${room({ mono: 4 })} con roca, arena y un juguete.`,
+      news: "Corral propio con roca, arena y un juguete.",
       start: (S) => {
         avenue(S, 14, 10, 1);
         pen(S, 1, 3, 1, 3, 3, grass);
@@ -1200,7 +1202,7 @@ export function createLevels(ALL, game) {
       edit: true,
       events: ["escape", "viral", "influencer", "cria"],
       eventGap: 60,
-      news: `Es grande y caro: ${room({ rinoceronte: 1 })} y mucha tierra para revolcarse.`,
+      news: `${room({ rinoceronte: 1 })} y mucha tierra.`,
       start: (S) => {
         avenue(S, 14, 10, 5);
       },
@@ -1232,7 +1234,7 @@ export function createLevels(ALL, game) {
       tools: ["camino", "c:piedra", "c:ladrillo", "d:puesto", "d:bebidas", "d:banos", "d:banco", "d:farol", "d:flores", "d:arbol", "d:fuente", "borrar"],
       edit: true,
       cast: ["oveja", "caballo", "cabra"],
-      news: "La gente paga entrada y opina. Resuelve sus quejas antes de subirla.",
+      news: "La gente paga entrada, y opina.",
       start: (S) => {
         pen(S, 1, 2, 1, 4, 3, grass);
         pen(S, 2, 8, 1, 3, 3, grass);
@@ -1271,7 +1273,7 @@ export function createLevels(ALL, game) {
       edit: true,
       events: ["escape", "viral", "influencer", "inspector"],
       eventGap: 60,
-      news: `Quiere ${room({ real: 1 })} para él solo y un zoo de belleza 70.`,
+      news: `${room({ real: 1 })} para él solo y belleza 70.`,
       start: (S) => {
         pen(S, 1, 2, 1, 4, 3, grass);
         care(S, 2, 1, 4, 3, ["agua", "comida"]);
@@ -1314,7 +1316,7 @@ export function createLevels(ALL, game) {
       tools: ALL.filter((k) => k !== "a:real" && mainland(k)),
       edit: true,
       cast: ["panda", "elefante", "leon"],
-      news: "El panda pide un 10/10. Y los corrales grandes cuestan más por segundo.",
+      news: "Un corral grande cuesta más por segundo.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -1342,7 +1344,7 @@ export function createLevels(ALL, game) {
       eventGap: 60,
       tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "o:comida", "a:carpincho", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: true,
-      news: "Viven en grupo y pasan medio día en el agua: pinta una laguna.",
+      news: "Viven en grupo y en el agua.",
       start: (S) => {
         avenue(S, 14, 10, 5);
       },
@@ -1368,7 +1370,7 @@ export function createLevels(ALL, game) {
       eventGap: 55,
       tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "o:comida", "a:carpincho", "a:ciervopantano", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: true,
-      news: "Puede vivir con los capibaras si el corral alcanza para todos.",
+      news: "Puede vivir con los capibaras, si caben.",
       start: (S) => {
         avenue(S, 14, 10, 1);
         pen(S, 1, 2, 1, 4, 4, sided("agua", "pasto", 0.4));
@@ -1396,7 +1398,7 @@ export function createLevels(ALL, game) {
       eventGap: 55,
       tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "o:comida", "a:tapir", "d:arbol", "d:arbusto", "d:pino", "d:flores", "borrar"],
       edit: true,
-      news: "Pide un 10/10: 17 casillas, agua, tierra y dos árboles.",
+      news: "17 casillas, agua, tierra y dos árboles.",
       start: (S) => {
         avenue(S, 14, 10, 5);
       },
@@ -1422,7 +1424,7 @@ export function createLevels(ALL, game) {
       tools: ["recinto", "camino", "p:pasto", "p:agua", "p:roca", "p:tierra", "o:agua", "o:comida", "a:cabra", "a:carpincho", "d:arbol", "d:arbusto", "d:piedra", "borrar"],
       edit: true,
       limits: { agua: 2, laguna: 1 },
-      news: "Cabras en roca seca, capibaras en su laguna. Solo hay dos bebederos.",
+      news: "Cabras en roca; capibaras, en el agua.",
       start: (S) => {
         avenue(S, 14, 10, 1);
         pen(S, 1, 2, 1, 4, 4, sided("agua", "pasto", 0.5));
@@ -1456,7 +1458,7 @@ export function createLevels(ALL, game) {
       eventGap: 45,
       tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "p:roca", "o:agua", "o:comida", "o:juguete", "a:carpincho", "a:ciervopantano", "a:tapir", "a:hipopotamo", "d:arbol", "d:arbusto", "d:pino", "d:flores", "d:banco", "d:farol", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
-      news: "Cuatro especies de agua. Decide dónde va cada laguna antes de gastar.",
+      news: "Cuatro especies de agua en poco espacio.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -1481,7 +1483,7 @@ export function createLevels(ALL, game) {
       eventGap: 55,
       tools: ["recinto", "camino", "p:pasto", "p:roca", "p:tierra", "o:agua", "o:comida", "a:reno", "d:pino", "d:piedra", "d:arbusto", "d:banco", "borrar"],
       edit: true,
-      news: "Cuatro renos, con pasto y roca.",
+      news: "Quieren pasto y roca.",
       start: (S) => {
         avenue(S, 14, 10, 5);
       },
@@ -1506,7 +1508,7 @@ export function createLevels(ALL, game) {
       eventGap: 50,
       tools: ["recinto", "camino", "p:pasto", "p:roca", "p:tierra", "o:agua", "o:comida", "a:reno", "a:lobo", "d:pino", "d:piedra", "d:arbusto", "borrar"],
       edit: true,
-      news: "Si los renos ven un lobo de cerca, se asustan. Sepáralos bien.",
+      news: "Si un reno ve un lobo de cerca, se asusta.",
       start: (S) => {
         avenue(S, 16, 11, 1);
         pen(S, 1, 2, 1, 5, 4, sided("pasto", "roca", 0.6));
@@ -1534,7 +1536,7 @@ export function createLevels(ALL, game) {
       eventGap: 55,
       tools: ["recinto", "camino", "p:agua", "p:roca", "p:pasto", "o:agua", "o:comida", "a:osopolar", "d:pino", "d:piedra", "d:banco", "d:farol", "borrar"],
       edit: true,
-      news: "Pide un 10/10: 30 casillas, agua para nadar y roca.",
+      news: "30 casillas, agua para nadar y roca.",
       start: (S) => {
         avenue(S, 16, 11, 6);
       },
@@ -1559,7 +1561,7 @@ export function createLevels(ALL, game) {
       eventGap: 45,
       tools: ["recinto", "camino", "p:agua", "p:roca", "p:pasto", "o:agua", "o:comida", "o:sombra", "a:reno", "a:osopolar", "d:pino", "d:arbol", "d:piedra", "d:fuente", "borrar"],
       edit: true,
-      news: "Con calor, los renos y el oso necesitan sombra y agua.",
+      news: "Con calor quieren sombra y agua.",
       start: (S) => {
         avenue(S, 16, 11, 1);
         pen(S, 1, 2, 1, 5, 4, sided("pasto", "roca", 0.6));
@@ -1595,7 +1597,7 @@ export function createLevels(ALL, game) {
       eventGap: 40,
       tools: ["recinto", "camino", "p:agua", "p:roca", "p:pasto", "p:tierra", "o:agua", "o:comida", "o:sombra", "a:reno", "a:osopolar", "a:lobo", "a:bisonte", "d:pino", "d:arbol", "d:piedra", "d:banco", "d:farol", "d:fuente", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
-      news: "Los lobos, lejos de renos y bisontes. El oso, con su laguna.",
+      news: "Los lobos, lejos de renos y bisontes.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -1620,7 +1622,7 @@ export function createLevels(ALL, game) {
       eventGap: 55,
       tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "o:agua", "o:comida", "o:sombra", "a:jaguar", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: true,
-      news: "Vive solo. Quiere agua para nadar y sombra: aquí hace calor.",
+      news: "Vive solo, con agua para nadar y sombra.",
       start: (S) => {
         avenue(S, 14, 10, 5);
       },
@@ -1645,7 +1647,7 @@ export function createLevels(ALL, game) {
       eventGap: 55,
       tools: ["recinto", "camino", "p:pasto", "p:tierra", "o:agua", "o:comida", "o:sombra", "o:juguete", "a:gorila", "d:arbol", "d:arbusto", "d:flores", "borrar"],
       edit: true,
-      news: "Una familia en su propio corral, con árboles y algo para jugar.",
+      news: "Quieren árboles y un juguete.",
       start: (S) => {
         avenue(S, 14, 10, 5);
       },
@@ -1670,7 +1672,7 @@ export function createLevels(ALL, game) {
       eventGap: 35,
       tools: ["recinto", "camino", "p:pasto", "p:roca", "p:arena", "p:agua", "o:agua", "o:comida", "o:sombra", "o:juguete", "a:mono", "a:jaguar", "d:arbol", "d:arbusto", "d:piedra", "borrar"],
       edit: true,
-      news: "Habrá muchas fugas. Quien está cómodo se escapa menos.",
+      news: "Quien está cómodo se escapa menos.",
       start: (S) => {
         avenue(S, 16, 11, 1);
         pen(S, 1, 3, 1, 4, 4, sided("pasto", "agua", 0.7));
@@ -1697,7 +1699,7 @@ export function createLevels(ALL, game) {
       eventGap: 45,
       tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "o:agua", "o:comida", "o:sombra", "a:tigre", "a:tapir", "d:arbol", "d:arbusto", "d:flores", "d:fuente", "borrar"],
       edit: true,
-      news: "El tigre caza tapires: dos corrales, lejos uno del otro.",
+      news: "El tigre caza tapires: sepáralos bien.",
       start: (S) => {
         avenue(S, 16, 11, 6);
       },
@@ -1728,7 +1730,7 @@ export function createLevels(ALL, game) {
       eventGap: 40,
       tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "p:roca", "p:arena", "o:agua", "o:comida", "o:sombra", "o:juguete", "a:jaguar", "a:tigre", "a:gorila", "a:tapir", "a:mono", "d:arbol", "d:arbusto", "d:flores", "d:fuente", "d:banco", "d:farol", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
-      news: "Cinco especies y ninguna comparte corral. Hace calor y se escapan.",
+      news: "Ninguna especie comparte corral.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -1755,7 +1757,7 @@ export function createLevels(ALL, game) {
       tools: ALL.filter((k) => k !== "a:real" && k !== "a:panda" && mainland(k)),
       edit: true,
       cast: ["carpincho", "reno", "jaguar"],
-      news: "Seis especies distintas, todas felices y en el mismo terreno.",
+      news: "Seis especies en un mismo terreno.",
       start: (S) => {
         avenue(S, 16, 11, 6);
       },
@@ -1779,7 +1781,7 @@ export function createLevels(ALL, game) {
       tools: ["camino", "c:piedra", "c:ladrillo", "c:madera", "d:puesto", "d:bebidas", "d:banos", "d:banco", "d:farol", "d:flores", "d:arbol", "d:fuente", "borrar"],
       edit: true,
       cast: ["reno", "carpincho", "cebra"],
-      news: "Sube la entrada a $30 poco a poco, sin que se vayan descontentos.",
+      news: "Sube la entrada poco a poco.",
       start: (S) => {
         pen(S, 1, 3, 1, 4, 4, sided("agua", "pasto", 0.4));
         care(S, 3, 1, 4, 4, ["comida", "comida"]);
@@ -1812,7 +1814,7 @@ export function createLevels(ALL, game) {
       tools: ["recinto", "camino", "c:piedra", "c:ladrillo", "p:pasto", "p:agua", "p:roca", "o:agua", "o:comida", "a:carpincho", "a:reno", "a:cebra", "d:puesto", "d:bebidas", "d:banos", "d:banco", "d:farol", "d:flores", "d:arbol", "d:fuente", "borrar"],
       edit: true,
       cast: ["cebra", "carpincho", "reno"],
-      news: "Con tanta gente hay filas: harán falta más puestos y baños.",
+      news: "Con filas, faltan puestos y baños.",
       start: (S) => {
         pen(S, 1, 3, 1, 4, 4, sided("agua", "pasto", 0.4));
         care(S, 3, 1, 4, 4, ["comida", "comida"]);
@@ -1844,7 +1846,7 @@ export function createLevels(ALL, game) {
       tools: ALL.filter((k) => k !== "a:real" && mainland(k)),
       edit: true,
       cast: ["jirafa", "elefante", "panda"],
-      news: "Veinte animales felices, belleza 85 y el zoo lleno.",
+      news: "Animales, belleza y gente a la vez.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -1873,7 +1875,7 @@ export function createLevels(ALL, game) {
       tools: ALL.filter((k) => k !== "a:real" && mainland(k)),
       edit: true,
       cast: ["elefante", "panda", "jaguar"],
-      news: "Treinta animales de diez especies. Lo grande cuesta más por segundo.",
+      news: "Lo grande cuesta más por segundo.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -1898,7 +1900,7 @@ export function createLevels(ALL, game) {
       eventGap: 60,
       tools: ["recinto", "camino", "p:pasto", "p:arena", "p:roca", "o:agua", "o:comida", "o:sombra", "a:tortuga", "d:arbol", "d:arbusto", "d:piedra", "d:banco", "borrar"],
       edit: true,
-      news: "Tres tortugas gigantes necesitan pasto, arena y espacio.",
+      news: "Quieren pasto, arena y espacio.",
       start: (S) => {
         avenue(S, 16, 11, 6);
       },
@@ -1923,7 +1925,7 @@ export function createLevels(ALL, game) {
       eventGap: 55,
       tools: ["recinto", "camino", "p:pasto", "p:arena", "p:agua", "o:agua", "o:comida", "a:flamenco", "a:avestruz", "a:tortuga", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: true,
-      news: "Los flamencos, con laguna. Los avestruces, aparte y con mucho espacio.",
+      news: "Flamencos con laguna; avestruces, aparte.",
       start: (S) => {
         avenue(S, 16, 11, 6);
       },
@@ -1948,7 +1950,7 @@ export function createLevels(ALL, game) {
       eventGap: 45,
       tools: ["recinto", "camino", "p:agua", "p:roca", "p:arena", "o:agua", "o:comida", "o:sombra", "a:pinguino", "a:flamenco", "d:piedra", "d:arbusto", "d:fuente", "borrar"],
       edit: true,
-      news: "Aquí hace calor: quieren agua para nadar, roca y sombra.",
+      news: "Hace calor: agua, roca y sombra.",
       start: (S) => {
         avenue(S, 16, 11, 6);
       },
@@ -1973,7 +1975,7 @@ export function createLevels(ALL, game) {
       eventGap: 45,
       tools: ["recinto", "camino", "p:agua", "p:arena", "p:tierra", "p:pasto", "o:agua", "o:comida", "a:cocodrilo", "a:komodo", "a:tortuga", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:banco", "borrar"],
       edit: true,
-      news: "Dos cazadores: un corral para cada uno, lejos de las tortugas.",
+      news: "Cazan: un corral para cada uno.",
       start: (S) => {
         avenue(S, 16, 11, 1);
         pen(S, 1, 3, 1, 4, 4, sided("pasto", "arena", 0.6));
@@ -2008,7 +2010,7 @@ export function createLevels(ALL, game) {
       eventGap: 40,
       tools: ["recinto", "camino", "p:pasto", "p:agua", "p:arena", "p:roca", "p:tierra", "o:agua", "o:comida", "o:sombra", "a:tortuga", "a:flamenco", "a:avestruz", "a:pinguino", "a:cocodrilo", "a:komodo", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "d:farol", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
-      news: "Seis especies en seis corrales, con calor y fugas.",
+      news: "Seis corrales, con calor y fugas.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -2034,7 +2036,7 @@ export function createLevels(ALL, game) {
       eventGap: 60,
       tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "o:agua", "o:comida", "a:mapache", "d:farol", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: true,
-      news: "La gente solo camina donde hay luz. Pon faroles junto al camino.",
+      news: "Sin luz, la gente no camina.",
       start: (S) => {
         avenue(S, 16, 11, 6);
       },
@@ -2061,7 +2063,7 @@ export function createLevels(ALL, game) {
       eventGap: 55,
       tools: ["recinto", "camino", "p:pasto", "p:roca", "p:agua", "o:agua", "o:comida", "o:juguete", "a:pandarojo", "a:mapache", "d:farol", "d:faroColor", "d:arbol", "d:arbusto", "d:flores", "d:fuente", "d:banco", "borrar"],
       edit: true,
-      news: "Es tímido y trepador: árbol, arbusto y algo para jugar.",
+      news: "Es tímido: árbol, arbusto y un juguete.",
       start: (S) => {
         avenue(S, 16, 11, 6);
       },
@@ -2087,7 +2089,7 @@ export function createLevels(ALL, game) {
       eventGap: 45,
       tools: ["recinto", "camino", "p:pasto", "p:tierra", "p:agua", "p:roca", "o:agua", "o:comida", "o:juguete", "a:koala", "a:mapache", "d:farol", "d:faroColor", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: true,
-      news: "Koalas y mapaches van aparte, con árboles. Sin faroles no viene nadie.",
+      news: "Koalas y mapaches viven aparte.",
       start: (S) => {
         avenue(S, 16, 11, 6);
       },
@@ -2114,7 +2116,7 @@ export function createLevels(ALL, game) {
       eventGap: 45,
       tools: ["recinto", "camino", "c:piedra", "c:ladrillo", "p:pasto", "p:roca", "p:tierra", "p:agua", "o:agua", "o:comida", "o:juguete", "a:lemur", "a:zorro", "a:mapache", "d:farol", "d:faroColor", "d:puesto", "d:bebidas", "d:banos", "d:banco", "d:arbol", "d:arbusto", "d:flores", "d:fuente", "borrar"],
       edit: true,
-      news: "Casi todo el camino con luz, y la gente contenta: escucha qué pide.",
+      news: "Luz en casi todo el camino.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -2148,7 +2150,7 @@ export function createLevels(ALL, game) {
       tools: ["recinto", "camino", "c:piedra", "c:ladrillo", "p:pasto", "p:agua", "p:tierra", "p:roca", "o:agua", "o:comida", "o:juguete", "a:mapache", "a:pandarojo", "a:koala", "a:lemur", "a:zorro", "a:lobo", "d:farol", "d:faroColor", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
       cast: ["pandarojo", "koala", "lobo"],
-      news: "Seis especies en seis corrales, y luz en cada camino.",
+      news: "Seis corrales, y luz en cada camino.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -2174,7 +2176,7 @@ export function createLevels(ALL, game) {
       eventGap: 60,
       tools: ["recinto", "camino", "p:pasto", "p:roca", "p:agua", "h:subir", "h:bajar", "o:agua", "o:comida", "a:ibice", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: true,
-      news: "Con Subir, el suelo se eleva hasta 3 escalones. Los íbices lo piden.",
+      news: "Con Subir levantas el suelo.",
       start: (S) => {
         avenue(S, 12, 9, 5);
       },
@@ -2200,7 +2202,7 @@ export function createLevels(ALL, game) {
       eventGap: 55,
       tools: ["recinto", "camino", "p:pasto", "p:roca", "p:agua", "h:subir", "h:bajar", "o:agua", "o:comida", "o:juguete", "a:irbis", "a:alpaca", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "borrar"],
       edit: true,
-      news: "Quiere una casilla a 3 escalones, roca y un arbusto.",
+      news: "Una casilla a 3 escalones, y roca.",
       start: (S) => {
         avenue(S, 12, 9, 5);
       },
@@ -2226,7 +2228,7 @@ export function createLevels(ALL, game) {
       tools: ["camino", "p:pasto", "p:roca", "p:tierra", "h:subir", "h:bajar", "o:agua", "o:comida", "o:juguete", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: false,
       cast: ["alpaca", "llama", "cabra"],
-      news: "Los corrales no se agrandan. Cada 3 escalones valen una casilla.",
+      news: "3 escalones valen una casilla.",
       start: (S) => {
         avenue(S, 12, 9, 1);
         pen(S, 1, 1, 1, 4, 2, sided("roca", "pasto", 0.5));
@@ -2262,7 +2264,7 @@ export function createLevels(ALL, game) {
       tools: ["recinto", "camino", "c:piedra", "c:madera", "p:pasto", "p:roca", "p:agua", "h:subir", "h:bajar", "o:agua", "o:comida", "o:juguete", "a:ibice", "a:irbis", "a:llama", "d:puesto", "d:bebidas", "d:banos", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "borrar"],
       edit: true,
       cast: ["ibice", "irbis", "llama"],
-      news: "Íbices con 10/10, el leopardo aparte y servicios para la gente.",
+      news: "El leopardo va aparte de los íbices.",
       start: (S) => {
         avenue(S, 14, 9, 1);
       },
@@ -2295,7 +2297,7 @@ export function createLevels(ALL, game) {
       tools: ["recinto", "camino", "c:piedra", "c:madera", "p:pasto", "p:agua", "p:tierra", "p:roca", "h:subir", "h:bajar", "o:agua", "o:comida", "o:juguete", "a:ibice", "a:irbis", "a:alpaca", "a:cabra", "a:puma", "a:pandarojo", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
       cast: ["ibice", "irbis", "puma"],
-      news: "Seis especies. La casilla cuesta por segundo; el escalón, una sola vez.",
+      news: "El escalón se paga una sola vez.",
       start: (S) => {
         avenue(S, 14, 10, 1);
       },
@@ -2320,7 +2322,7 @@ export function createLevels(ALL, game) {
       eventGap: 55,
       tools: ["recinto", "camino", "p:pasto", "p:tierra", "o:agua", "o:comida", "a:pangolin", "d:arbol", "d:arbusto", "d:flores", "d:tronco", "d:banco", "borrar"],
       edit: true,
-      news: "Caminos y puestos hacen ruido: que toquen un solo lado del corral.",
+      news: "Caminos y puestos hacen ruido.",
       start: (S) => {
         avenue(S, 12, 9, 3);
         lane(S, 1, 10, 3);
@@ -2346,7 +2348,7 @@ export function createLevels(ALL, game) {
       eventGap: 50,
       tools: ["recinto", "camino", "p:pasto", "p:arena", "p:tierra", "o:agua", "o:comida", "a:okapi", "a:cebra", "a:pangolin", "d:arbol", "d:arbusto", "d:flores", "d:fuente", "d:banco", "borrar"],
       edit: true,
-      news: "Silencio, un arbusto y un corral aparte de las cebras.",
+      news: "Quieren silencio, lejos de las cebras.",
       start: (S) => {
         avenue(S, 14, 9, 1);
         lane(S, 1, 5, 5);
@@ -2376,7 +2378,7 @@ export function createLevels(ALL, game) {
       eventGap: 45,
       tools: ["recinto", "camino", "c:piedra", "c:madera", "p:pasto", "p:roca", "p:tierra", "o:agua", "o:comida", "a:lince", "a:conejo", "a:okapi", "d:puesto", "d:bebidas", "d:banos", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "borrar"],
       edit: true,
-      news: "Dos linces juntos, los dos con 10/10, tienen una cría.",
+      news: "Dos linces con 10/10 tienen una cría.",
       start: (S) => {
         avenue(S, 14, 10, 1);
         lane(S, 1, 12, 5);
@@ -2407,7 +2409,7 @@ export function createLevels(ALL, game) {
       tools: ["camino", "p:pasto", "p:tierra", "p:roca", "o:agua", "o:comida", "d:puesto", "d:bebidas", "d:banos", "d:arbol", "d:arbusto", "d:flores", "d:piedra", "d:banco", "d:fuente", "borrar"],
       edit: false,
       loud: true,
-      news: "Quita los caminos y puestos que sobran, pero deja por dónde pasar.",
+      news: "Quita ruido, pero deja por dónde pasar.",
       start: (S) => {
         avenue(S, 14, 10, 1);
         lane(S, 0, 13, 5);
@@ -2453,7 +2455,7 @@ export function createLevels(ALL, game) {
       tools: ["recinto", "camino", "c:piedra", "c:madera", "p:pasto", "p:agua", "p:tierra", "p:roca", "h:subir", "h:bajar", "o:agua", "o:comida", "o:juguete", "a:okapi", "a:pangolin", "a:lince", "a:gorila", "a:pandarojo", "a:conejo", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
       cast: ["okapi", "pangolin", "lince"],
-      news: "Tres parejas necesitan silencio, y tú necesitas visitas.",
+      news: "Tres parejas necesitan silencio.",
       start: (S) => {
         avenue(S, 14, 10, 1);
         lane(S, 1, 12, 5);

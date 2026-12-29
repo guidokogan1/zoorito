@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { createVoices, VOICES } from "../look-test/voices.js";
+import { createVoices, nearness, VOICES } from "../look-test/voices.js";
 import { SP } from "../look-test/animal-catalog.js";
 
 function zoo(random = () => 0.5) {
@@ -52,4 +52,11 @@ test("sin tocar nada, una voz suena cada tanto", async () => {
   voices.alone(animals);
   voices.alone(animals);
   assert.equal(sung.length, 1);
+});
+
+test("lejos de la cámara la voz se oye menos, sin apagarse de golpe", () => {
+  assert.equal(nearness(0, 10), 1);
+  assert.ok(nearness(10, 10) < nearness(4, 10));
+  assert.ok(nearness(0, 40) < nearness(0, 14));
+  assert.ok(nearness(500, 10) > 0);
 });

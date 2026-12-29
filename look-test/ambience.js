@@ -3,9 +3,9 @@ const NOISE_SECONDS = 6;
 const JOIN_SECONDS = 0.5;
 
 export const BEDS = {
-  rain: { volume: 0.026, bus: "effects" },
-  crickets: { volume: 0.022, bus: "effects" },
-  wind: { volume: 0.085, bus: "music" },
+  rain: { volume: 0.019, bus: "effects" },
+  crickets: { volume: 0.017, bus: "effects" },
+  wind: { volume: 0.07, bus: "music" },
 };
 
 export function bedsFor({ raining = false, night = false, snowy = false, resting = false } = {}) {

@@ -1,9 +1,9 @@
-import { stepAt, guideState, lessonDue, lessonsBehind, pathOf, deepest, worldTarget, gestureShare, SHORTCUT_S, PRAISE_MS } from "./guide-steps.js";
+import { stepAt, guideState, lessonDue, lessonsBehind, pathOf, deepest, worldTarget, helpInHand, gestureShare, SHORTCUT_S, PRAISE_MS } from "./guide-steps.js";
 
 const LOOK_EVERY = 160;
 const EDGE = 44;
 const FRAME_MAX = 400;
-const LOST_AFTER = 2500;
+const LOST_AFTER = 1200;
 
 const onTop = (el) => {
   const box = el.getBoundingClientRect();
@@ -64,7 +64,7 @@ export function createGuide(view) {
     };
     const own = L.steps?.length ? open(L.steps, null) : null;
     if (own) return own;
-    const lesson = lessonDue(lessons, { learned: learned(), passed: view.passed, key: L.key, state: S, game: view.game });
+    const lesson = lessonDue(lessons, { learned: learned(), passed: view.passed, key: L.key, state: S, game: view.game, trouble: view.trouble() });
     if (!lesson) return null;
     const now = open(lesson.steps, lesson);
     if (now) return now;
@@ -112,8 +112,8 @@ export function createGuide(view) {
     if (step.point === "pan") return view.covered() ? null : { sweep: view.sweep() };
     const tool = view.tool();
     if (step.fix) {
-      const leftover = now.steps.slice(0, now.i).some((one) => one.tool === tool);
-      if (tool && !leftover) return null;
+      const using = tool && helpInHand(step, tool, view.asks(step.look));
+      if (using) return { world: worldTarget(using, view.state(), view) };
       const fix = view.openPen() && shown(".zk-pen-issue button");
       if (!tool && fix && reach(fix)) return { el: fix };
     }
@@ -161,6 +161,19 @@ export function createGuide(view) {
     return spots(world).some(([x, y]) => x > left && x < right && y > top && y < bottom);
   };
 
+  const pointsOf = () => {
+    if (target.beast) return [view.beastAt(target.beast)].filter(Boolean);
+    return target.world ? spots(target.world).slice(0, target.world.to ? 2 : 1) : [];
+  };
+
+  const covered = () => pointsOf().find(([x, y]) => !document.elementFromPoint(x, y)?.closest("#c, #tags, #fx"));
+
+  const uncover = () => {
+    const [x, y] = covered();
+    const { left, right, top, bottom } = view.room();
+    view.pan((left + right) / 2 - x, (top + bottom) / 2 - y);
+  };
+
   const penWorld = (id) => {
     const { c0, r0, w, h } = view.state().encs.find((pen) => pen.id === id) || { c0: 0, r0: 0, w: 1, h: 1 };
     const cells = [[c0, r0], [c0 + w - 1, r0], [c0, r0 + h - 1], [c0 + w - 1, r0 + h - 1]];
@@ -193,7 +206,7 @@ export function createGuide(view) {
       return at ? pointer.at(at[0], at[1], "tap") : pointer.hide();
     }
     const { world } = target;
-    if (!world) return hide();
+    if (!world || !inView(world)) return hide();
     if (world.cells.length) cells.show(world.cells);
     else cells.hide();
     if (view.busy()) return pointer.hide();
@@ -222,11 +235,14 @@ export function createGuide(view) {
     if (now.step.show && framed !== now.id) keepInView(penWorld(now.step.show), now.id);
     if (!target) return hide();
     place(ms);
-    if (!target.world || view.busy() || inView(target.world)) seenAt = ms;
-    else if (ms - seenAt > LOST_AFTER) {
-      framed = "";
+    if (view.busy() || view.covered() || !covered()) {
       seenAt = ms;
+      return;
     }
+    if (target.beast) pointer.hide();
+    if (ms - seenAt < LOST_AFTER) return;
+    seenAt = ms;
+    uncover();
   };
 
   const gate = (k) => {
@@ -252,8 +268,8 @@ export function createGuide(view) {
       return { from, to: pull ? [from[0] + pull[0], from[1] + pull[1]] : null };
     }
     if (target.sweep) return { from: target.sweep[0], to: target.sweep[1] };
-    if (target.beast) return { from: view.beastAt(target.beast) };
-    if (!target.world) return null;
+    if (target.beast) return covered() ? null : { from: view.beastAt(target.beast), to: null };
+    if (!target.world || !inView(target.world)) return null;
     const [from, to] = spots(target.world);
     return { from, to: target.world.gesture === "drag" ? to : null };
   };

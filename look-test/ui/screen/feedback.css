@@ -192,6 +192,22 @@
   font-weight: 800;
   transform: translateX(-50%);
 }
+:root:not([data-device="compact"]) .zu-dialog-body:has(.zk-tell) {
+  max-height: calc(100dvh - var(--toy-74) * 3);
+}
+body:has(.zk-tell-kinds, .zk-tell, .zk-tell-end) > .zk-hand {
+  display: none;
+}
+.zk-case > a {
+  flex: none;
+  white-space: nowrap;
+  text-decoration: none;
+}
+@media (max-height: 560px) {
+  .zk-tell-kinds {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .zk-tell-what > summary > svg {
     transition: none;

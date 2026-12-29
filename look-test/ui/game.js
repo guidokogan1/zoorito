@@ -54,22 +54,21 @@ export function Confirm({ title, detail, label }) {
 export function Toggle({ label, checked, id }) {
   return `<div class="zu-set-row"><span>${text(label)}</span><button class="zu-switch" id="${text(id)}" role="switch" aria-label="${text(label)}" aria-checked="${!!checked}"></button></div>`;
 }
-const settingRow = ({ label, id = "", image = "", tone = "", fresh = false }) =>
-  `<button type="button" class="zu-set-row"${id ? ` id="${id}"` : ""}${tone ? ` data-tone="${tone}"` : ""}${fresh ? ' data-new="1"' : ""}><span>${text(label)}</span>${image ? `<img class="zu-set-media" src="${text(image)}" alt="">` : ""}<span class="zu-set-go">${svgI("caret", 14)}</span></button>`;
-export function Settings({ effects, music, big, still = false, zoomButtons = null, saved, zoos, lab = false, avatar = null, game = false, tell = false }) {
+const settingRow = ({ label, id = "", tone = "", fresh = false }) =>
+  `<button type="button" class="zu-set-row"${id ? ` id="${id}"` : ""}${tone ? ` data-tone="${tone}"` : ""}${fresh ? ' data-new="1"' : ""}><span>${text(label)}</span><span class="zu-set-go">${svgI("caret", 14)}</span></button>`;
+export function Settings({ effects, music, big, still = false, zoomButtons = null, quick = [], saved = false, lab = false, game = false, tell = false }) {
   const rows = [
+    quick.length && '<div class="zu-set-quick">' + quick.map(({ id, icon, label }) => KitButton({ id, icon, label, role: "surface", size: "l", className: "zu-set-tile" })).join("") + "</div>",
     Range({ label: strings.settings.music, value: music * 100, id: "tMus" }),
     Range({ label: strings.settings.effects, value: effects * 100, id: "tSnd" }),
     Toggle({ label: strings.settings.big, checked: big, id: "tBig" }),
     still !== null && Toggle({ label: strings.settings.still, checked: still, id: "tStill" }),
     zoomButtons !== null && Toggle({ label: strings.settings.zoom, checked: zoomButtons, id: "tZoom" }),
-    avatar && settingRow({ label: strings.avatar.row, image: avatar.src, id: "avatarB" }),
     game && settingRow({ label: strings.save.row, id: "myGame" }),
-    zoos && settingRow({ label: strings.dialogs.zoos, id: "manageZoos" }),
-    !zoos && saved && settingRow({ label: "Empezar mi zoo de cero", tone: "danger", fresh: true }),
     tell && settingRow({ label: tellWords.open, id: "tellB" }),
+    saved && settingRow({ label: "Empezar mi zoo de cero", tone: "danger", fresh: true }),
     lab && settingRow({ label: "Laboratorio", id: "openLab" }),
-    '<details class="zu-credits"><summary><span>Créditos</span>' + svgI("caret", 14) + '</summary><ul><li>Animales, gente y objetos: hechos con código para Zoorito.</li><li>3D: Three.js (MIT). Cuentas: Firebase (Apache 2.0).</li><li>Íconos: <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a>, de Lorc, Delapouite y otros (<a href="https://creativecommons.org/licenses/by/3.0/deed.es" target="_blank" rel="noopener">CC BY 3.0</a>, con otro tamaño y color), y Phosphor (MIT).</li><li>Letras: Lilita One y Nunito (SIL OFL).</li><li>Música: «Apple Cider» de Zane Little Music y «Bluebonnet» de Kistol, en OpenGameArt (CC0).</li><li>Efectos de sonido: <a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>.</li><li>Voces de animales: qubodup y AntumDeluge, en <a href="https://opengameart.org" target="_blank" rel="noopener">OpenGameArt</a> (CC0).</li><li>Espacios basados en normas alemanas de bienestar animal.</li></ul></details>',
+    '<details class="zu-credits"><summary><span>Créditos</span>' + svgI("caret", 14) + '</summary><ul><li>Animales, gente y objetos: hechos con código para Zoorito.</li><li>3D: Three.js (MIT). Cuentas: Firebase (Apache 2.0).</li><li>Íconos: <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a>, de Lorc, Delapouite y otros (<a href="https://creativecommons.org/licenses/by/3.0/deed.es" target="_blank" rel="noopener">CC BY 3.0</a>, con otro tamaño y color), y Phosphor (MIT).</li><li>Letras: Lilita One y Nunito (SIL OFL).</li><li>Música: «Apple Cider» de Zane Little Music y «Bluebonnet» de Kistol, en OpenGameArt (CC0).</li><li>Efectos de sonido: <a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>.</li><li>Voces de animales: AntumDeluge, Bidone, craigsmith, J0ck0, mikewest y qubodup, en <a href="https://opengameart.org" target="_blank" rel="noopener">OpenGameArt</a> y <a href="https://freesound.org" target="_blank" rel="noopener">Freesound</a> (CC0).</li><li>Espacios basados en normas alemanas de bienestar animal.</li></ul></details>',
   ];
   return Dialog({ title: "Ajustes", size: "s", body: '<div class="zu-set">' + rows.filter(Boolean).join("") + "</div>" });
 }

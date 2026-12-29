@@ -303,3 +303,15 @@ body:has(#hub.open) .zk-top {
   box-shadow: 0 var(--toy-2) 0 var(--primary-lip);
   transform: translateY(80%);
 }
+.bigtext .zk-top[data-fit="mini"] .zk-top-name,
+.bigtext .zk-top[data-fit="mini"] .zk-top-cta {
+  font: var(--font-title-s);
+}
+.bigtext .zk-top[data-fit="mini"] .zk-top-stat .zk-top-badge {
+  width: var(--space-5);
+  height: var(--space-5);
+}
+.bigtext .zk-top[data-fit="mini"] .zk-top-stat .zk-top-badge svg {
+  width: var(--space-4);
+  height: var(--space-4);
+}
