@@ -8,7 +8,6 @@ export { googleFace, copiedFace, AccountInvite, AccountPanel, AccountConfirm, Ne
 import { HaveGameLink } from "./screen/account.js";
 export { Dialog, DialogSection, DialogStat, DialogList } from "./dialog.js";
 export { Badge, Meter, Banner, Chip, paintMeters } from "./primitives.js";
-import { Banner } from "./primitives.js";
 import { GoalLine } from "./screen/goal-list.js";
 import { ItemCard, Button as KitButton, IconButton as KitIconButton, CloseButton, Stepper as KitStepper, Range } from "./kit/index.js";
 import { strings } from "../content/strings.js";
@@ -284,7 +283,7 @@ const titleRibbon = (title, role) => `<div class="zk-ribbon zu-story-ribbon" dat
 export function LevelStage({ who, level, part, parts, goal, out = null, grant, night = false, cast = [], crowd = [] }) {
   const facts = [
     ...(out ? [{ sprite: out.sprite, label: strings.stages.goodbye(out.name, out.feminine), detail: strings.stages.goodbyeWhy }] : []),
-    { icon: "coin", label: strings.stages.grant(grant), detail: strings.stages.grantWhy },
+    { icon: "coin", label: strings.stages.grant(grant) },
   ];
   return `<div class="zu-dialog zu-intro" data-tone="calm" data-size="m" data-step="1">
 ${storyScene({ who, cast, crowd, night })}
@@ -299,15 +298,13 @@ export function LevelIntro({ free = false, title, level, hard, night = false, de
       kicker: "Modo libre",
       title: "Mi zoo",
       closable: false,
-      body: '<p class="lead">Empieza con animales de granja. Con más fama llegan especies nuevas.</p>' + Banner({ text: "Se guarda solo.", icon: "check" }),
+      body: '<p class="lead">Con más fama llegan especies nuevas.</p>',
       actions: [{ id: "mGo", label: "Empezar", tone: "primary" }],
     });
   const NEW_ROWS = 2;
-  const extra = tools.length - NEW_ROWS;
   const facts = [
-    { icon: "info", label: level > 5 ? strings.intro.hard : strings.intro.clue, detail },
+    ...(detail ? [{ icon: "info", label: level > 5 ? strings.intro.hard : strings.intro.clue, detail }] : []),
     ...tools.slice(0, NEW_ROWS).map(({ icon, sprite, label, detail: use }) => ({ icon, sprite, label: strings.intro.fresh(label), detail: use })),
-    ...(extra > 0 ? [{ icon: "mas", label: strings.intro.newMore(extra), id: "introMore" }] : []),
   ];
   const rows = goals.map((goal, i) => goalRow(goal, i)).join("");
   return `<div class="zu-dialog zu-intro" data-tone="${hard ? "warn" : "calm"}" data-size="m" data-step="1">
@@ -340,9 +337,9 @@ function winActions({ next, gated, missing }) {
 }
 function winTally(tally) {
   if (!tally) return "";
-  const cell = (kind, icon, label, value, note) =>
-    `<div data-kind="${kind}"><small>${text(label)}</small><b class="zu-num" id="${kind === "happy" ? "winHappy" : "winPeak"}">${svgI(icon, 26)}<span>${text(value)}</span></b><span>${text(note)}</span></div>`;
-  return `<div class="zu-win-tally">${cell("happy", "pata", strings.win.happy, tally.happy, strings.win.happyNote)}${cell("people", "gente", strings.win.peak, tally.peak, strings.win.peakNote)}</div>`;
+  const cell = (kind, icon, label, value) =>
+    `<div data-kind="${kind}"><small>${text(label)}</small><b class="zu-num" id="${kind === "happy" ? "winHappy" : "winPeak"}">${svgI(icon, 26)}<span>${text(value)}</span></b></div>`;
+  return `<div class="zu-win-tally">${cell("happy", "pata", strings.win.happy, tally.happy)}${cell("people", "gente", strings.win.peak, tally.peak)}</div>`;
 }
 export function LevelWin({ title, level, goals, next = true, gated = null, missing = null, tally = null, who = null }) {
   const count = goals.filter((g) => g.done).length;
@@ -361,7 +358,7 @@ export function LevelWin({ title, level, goals, next = true, gated = null, missi
   });
 }
 export function LevelFail({ level, title, out, income, tip }) {
-  const flow = (kind, label, amount) => `<div data-kind="${kind}"><small>${text(label)}</small><b class="zu-num">${text(amount)}</b><span>${text(strings.fail.perSecond)}</span></div>`;
+  const flow = (kind, label, amount) => `<div data-kind="${kind}"><small>${text(label)}</small><b class="zu-num">${text(amount)}</b></div>`;
   return Dialog({
     tone: "warn",
     kicker: `Nivel ${level} · ${title}`,

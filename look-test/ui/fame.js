@@ -60,12 +60,12 @@ function Ladder(cats, cat) {
 }
 
 export function FameScreen({ cats, cat, renown, tiles, draw, step }) {
-  return `<div class="fm" role="dialog" aria-modal="true" aria-label="Fama del zoo"><div class="fm-in"><header class="fm-top"><span>Fama del zoo</span><button class="fm-x" type="button" aria-label="Cerrar">×</button></header>${Carousel(cats, cat)}<h2 class="fm-name">${escapeHtml(cats[cat].n)}</h2><p class="fm-of">${cat + 1} de ${cats.length}</p>${Progress({ cats, cat, renown })}<section class="fm-sec"><h3>Cómo ganar fama</h3>${Ways(tiles)}${Step(step)}</section>${Draw(draw)}${Ladder(cats, cat)}</div></div>`;
+  return `<div class="fm" role="dialog" aria-modal="true" aria-label="Fama del zoo"><div class="fm-in"><header class="fm-top"><span>Fama del zoo</span><button class="fm-x" type="button" aria-label="Cerrar">×</button></header>${Carousel(cats, cat)}<h2 class="fm-name">${escapeHtml(cats[cat].n)}</h2>${Progress({ cats, cat, renown })}<section class="fm-sec"><h3>Cómo ganar fama</h3>${Ways(tiles)}${Step(step)}</section>${Draw(draw)}${Ladder(cats, cat)}</div></div>`;
 }
 
 export function FameCeremony({ cats, cat, species }) {
   const sp = (species || []).slice(0, 6).map((s) => sprite(s)).join("");
-  return `<div class="fm-cer" role="status" aria-live="polite"><div class="fm-cer-in"><span class="fm-cer-medal">${Rosette(cat, { size: 170 })}</span><p class="fm-cer-kick">Subió la fama del zoo</p><h2 class="fm-name">${escapeHtml(cats[cat].n)}</h2>${sp ? `<p class="fm-cer-sub">Ya puedes traer</p><div class="fm-cer-sp">${sp}</div>` : ""}<p class="fm-cer-tap">Toca para seguir</p></div></div>`;
+  return `<div class="fm-cer" role="status" aria-live="polite"><div class="fm-cer-in"><span class="fm-cer-medal">${Rosette(cat, { size: 170 })}</span><p class="fm-cer-kick">Subió la fama del zoo</p><h2 class="fm-name">${escapeHtml(cats[cat].n)}</h2>${sp ? `<p class="fm-cer-sub">Ya puedes traer</p><div class="fm-cer-sp">${sp}</div>` : ""}</div></div>`;
 }
 
 export function paintFame(root) {

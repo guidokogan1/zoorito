@@ -79,12 +79,6 @@
   gap: var(--space-3);
   min-width: 0;
 }
-.sp-habitat {
-  margin: 0;
-  font: var(--font-body-l);
-  font-weight: 800;
-  text-wrap: balance;
-}
 .sp-tags {
   display: flex;
   flex-direction: column;
@@ -125,7 +119,6 @@
   text-wrap: pretty;
 }
 
-.sp-want,
 .sp-alert {
   display: flex;
   align-items: flex-start;
@@ -133,7 +126,6 @@
   margin: 0;
   font: var(--font-body-m);
 }
-.sp-want > svg,
 .sp-alert > svg {
   flex: none;
 }

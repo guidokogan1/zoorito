@@ -24,8 +24,8 @@ const tally = ({ levels, stars, zoos }) =>
 const fileRows = (undo) =>
   MenuRows(
     [
-      { id: "saveOut", icon: "gift", tone: "good", label: text.out, hint: text.outHint },
-      { id: "saveIn", icon: "back", tone: "reward", label: text.bring, hint: text.bringHint },
+      { id: "saveOut", icon: "gift", tone: "good", label: text.out },
+      { id: "saveIn", icon: "back", tone: "reward", label: text.bring },
       undo && { id: "saveUndo", icon: "undo", label: text.undo, hint: text.undoHint },
     ].filter(Boolean),
   );

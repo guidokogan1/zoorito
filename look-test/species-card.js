@@ -80,7 +80,7 @@ function ladder(id, score) {
     animal.star && 'belleza 30',
   ].filter(Boolean);
   const steps = [
-    [6, 'Lo básico', 'Comida, agua, espacio mínimo, limpieza y convivencia segura.' + (animal.heat ? ' Con calor, sombra.' : '')],
+    [6, 'Lo básico', 'Comida, agua, espacio y limpieza.' + (animal.heat ? ' Con calor, sombra.' : '')],
     [7, 'Cómodo', listEs(comfort).replace(/^./, (c) => c.toUpperCase()) + '.'],
     [8, 'Con lugar', 'Un 50% más de espacio que el mínimo.'],
     [9, 'Como en casa', ideal.label.replace(/^./, (c) => c.toUpperCase()) + ': ' + idealAmount(ideal.kind, ideal.nine) + '.'],
@@ -99,10 +99,8 @@ export function speciesCard(id, { score = null } = {}) {
     [ 'comida', facts.food.replace(/\.$/, '') ],
   ].filter(Boolean);
   return `<div class="sp" data-hab="${HAB_TONE[animal.hab] || 'green'}">
-    <div class="sp-hero"><span class="sp-art"><img src="sprites/${id}.webp" alt=""></span><div class="sp-hero-text"><p class="sp-habitat">${facts.habitat}</p>
-    <ul class="sp-tags">${tags.map(([icon, text]) => `<li>${svgI(icon, 18)}<span>${text}</span></li>`).join('')}</ul></div></div>
+    <div class="sp-hero"><span class="sp-art"><img src="sprites/${id}.webp" alt=""></span><div class="sp-hero-text"><ul class="sp-tags">${tags.map(([icon, text]) => `<li>${svgI(icon, 18)}<span>${text}</span></li>`).join('')}</ul></div></div>
     <figure class="sp-fact"><figcaption>¿Sabías?</figcaption><blockquote>${facts.fact}</blockquote></figure>
-    <p class="sp-want">${svgI('feliz', 22)}<span>${animal.d}</span></p>
     ${alerts.map((text) => `<p class="sp-alert">${svgI('miss', 20)}<span>${text}</span></p>`).join('')}
     <section class="sp-block"><h4>${home}</h4>${rangeMap(id, home)}</section>
     ${ladder(id, score)}

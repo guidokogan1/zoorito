@@ -891,11 +891,6 @@
   color: var(--text-good);
 }
 
-.zu-fail-flow span {
-  color: var(--toy-ink-3);
-  font-size: var(--text-s);
-}
-
 .zu-fail-tip {
   display: flex;
   gap: var(--space-3);

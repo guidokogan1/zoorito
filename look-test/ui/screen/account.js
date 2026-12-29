@@ -97,7 +97,7 @@ export function AccountPanel({ email }) {
       "</p>" +
       MenuRows([
         { id: "accountOut", icon: "back", label: text.out, hint: text.outHint },
-        { id: "accountErase", icon: "tacho", tone: "bad", label: text.erase, hint: text.eraseHint },
+        { id: "accountErase", icon: "tacho", tone: "bad", label: text.erase },
       ]) +
       "</div>",
   });

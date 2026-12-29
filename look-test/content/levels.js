@@ -503,7 +503,7 @@ export function createLevels(ALL, game) {
       edit: true,
       events: ["escuela", "lluvia", "escape", "donacion"],
       eventGap: 50,
-      news: "Nueve animales de tres especies. Y desde hoy hay lluvia y fugas.",
+      news: "Desde hoy hay lluvia y fugas.",
       start: (S) => {
         pen(S, 1, 3, 1, 4, 3, grass);
         care(S, 3, 1, 4, 3, ["agua", "comida"]);
@@ -536,7 +536,7 @@ export function createLevels(ALL, game) {
       limits: { agua: 1, laguna: 0 },
       events: ["hambre", "donacion"],
       eventGap: 75,
-      news: "Tres camellos y un solo bebedero.",
+      news: "Un solo bebedero.",
       start: (S) => {
         avenue(S, 12, 9, 5);
       },
@@ -1405,7 +1405,6 @@ export function createLevels(ALL, game) {
       eventGap: 55,
       tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "o:comida", "a:tapir", "d:arbol", "d:arbusto", "d:pino", "d:flores", "borrar"],
       edit: true,
-      news: "17 casillas, agua, tierra y dos árboles.",
       start: (S) => {
         avenue(S, 14, 10, 5);
       },
@@ -1543,7 +1542,6 @@ export function createLevels(ALL, game) {
       eventGap: 55,
       tools: ["recinto", "camino", "p:agua", "p:roca", "p:pasto", "o:agua", "o:comida", "a:osopolar", "d:pino", "d:piedra", "d:banco", "d:farol", "borrar"],
       edit: true,
-      news: "30 casillas, agua para nadar y roca.",
       start: (S) => {
         avenue(S, 16, 11, 6);
       },
@@ -1764,7 +1762,6 @@ export function createLevels(ALL, game) {
       tools: ALL.filter((k) => k !== "a:real" && k !== "a:panda" && mainland(k)),
       edit: true,
       cast: ["carpincho", "reno", "jaguar"],
-      news: "Seis especies en un mismo terreno.",
       start: (S) => {
         avenue(S, 16, 11, 6);
       },
@@ -1853,7 +1850,6 @@ export function createLevels(ALL, game) {
       tools: ALL.filter((k) => k !== "a:real" && mainland(k)),
       edit: true,
       cast: ["jirafa", "elefante", "panda"],
-      news: "Animales, belleza y gente a la vez.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },

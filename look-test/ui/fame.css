@@ -71,13 +71,6 @@
   color: var(--tx);
 }
 
-.fm-of {
-  margin: var(--space-1) 0 0;
-  text-align: center;
-  color: var(--tx2);
-  font-size: var(--text-s);
-}
-
 .fm-progress {
   margin-top: var(--space-5);
 }
@@ -382,10 +375,6 @@
 .fm-cer .fm-name,
 .fm-cer-sub,
 .fm-cer-sp,
-.fm-cer-tap {
-  animation: fm-land 0.35s var(--ease-out) 1.2s both;
-}
-
 .fm-cer-sub {
   margin: var(--space-4) 0 var(--space-1);
   color: var(--tx2);
@@ -401,12 +390,6 @@
   width: var(--fm-sprite-m);
   height: var(--fm-sprite-m);
   object-fit: contain;
-}
-
-.fm-cer-tap {
-  margin-top: var(--space-5);
-  color: var(--tx2);
-  font-size: var(--text-s);
 }
 
 @keyframes fm-in {
@@ -459,7 +442,6 @@
   .fm-cer .fm-name,
   .fm-cer-sub,
   .fm-cer-sp,
-  .fm-cer-tap,
   .fm-slot[data-where="now"] .fm-rosette {
     animation: none;
   }
