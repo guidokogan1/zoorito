@@ -15,6 +15,7 @@ function groundTexture(pixels, width, height) {
   map.magFilter = THREE.LinearFilter;
   map.minFilter = THREE.LinearMipmapLinearFilter;
   map.generateMipmaps = true;
+  map.wrapS = map.wrapT = THREE.MirroredRepeatWrapping;
   map.anisotropy = 4;
   map.needsUpdate = true;
   return map;
