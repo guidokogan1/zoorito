@@ -6,6 +6,7 @@ export function owned(w, h, cells, c, r) {
 }
 
 export function limits(w, h, land) {
+  if (land.reach) return land.reach;
   const extraW = Math.max(0, land.mw - w);
   return { minC: -Math.floor(extraW / 2), maxC: w + Math.ceil(extraW / 2) - 1,
     minR: h - land.mh, maxR: h - 1 };
@@ -56,9 +57,11 @@ export function plotBounds(w, h, cells) {
 export const LOT_SIDE = 4;
 export const LAND_PRICE_M2 = 20 / 36;
 export const LAND_RISE_M2 = 0.02 / 36;
+export const LAND_RISE_ENDS_M2 = 3120 * 36;
 
 export function lotPrice(m2, boughtM2 = 0) {
-  const price = m2 * LAND_PRICE_M2 * (1 + LAND_RISE_M2 * (boughtM2 + m2 / 2));
+  const rising = Math.max(0, Math.min(m2, LAND_RISE_ENDS_M2 - boughtM2));
+  const price = rising * LAND_PRICE_M2 * (1 + LAND_RISE_M2 * (boughtM2 + rising / 2)) + (m2 - rising) * LAND_PRICE_M2 * (1 + LAND_RISE_M2 * LAND_RISE_ENDS_M2);
   return Math.max(5, Math.round(price / 5) * 5);
 }
 
@@ -72,7 +75,7 @@ function lotSpan(v, min, max, side) {
   return { id: start, from: Math.max(min, start), to: Math.min(max, start + side - 1) };
 }
 
-export function lotAt(w, h, land, c, r, side = LOT_SIDE) {
+export function lotAt(w, h, land, c, r, side = land?.side || LOT_SIDE) {
   if (!land) return null;
   const b = limits(w, h, land);
   if (c < b.minC || c > b.maxC || r < b.minR || r > b.maxR) return null;
@@ -92,7 +95,7 @@ export function lotState(w, h, land, cells, lot) {
   return { free, state: !free.length ? "owned" : open ? "buy" : "locked" };
 }
 
-export function lots(w, h, land, cells, side = LOT_SIDE) {
+export function lots(w, h, land, cells, side = land?.side || LOT_SIDE) {
   if (!land) return [];
   const b = limits(w, h, land);
   const out = [];

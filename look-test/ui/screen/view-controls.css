@@ -28,6 +28,9 @@
 .zk-view-btn svg {
   pointer-events: none;
 }
+body:not(.free) #wholeB {
+  display: none;
+}
 body.photoing .zk-view,
 body.modal-on .zk-view,
 body:has(.zk-pen.open, .zu-land) .zk-view,

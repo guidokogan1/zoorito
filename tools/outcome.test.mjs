@@ -52,7 +52,7 @@ const calls = [...source.matchAll(/(?<![\w.$])(say|sayUndo|sayShort|toast\.show)
 
 test("todo aviso en verde escrito a mano cuenta algo bueno", () => {
   const green = calls.filter(({ args }) => /'good'/.test(args)).map(({ args }) => args);
-  const allowed = /^(text,4200|news\.join|STR\.free\.(asked|renewed)|g\.t\+|done,3200|STR\.day\.detail\(.*status:sad\?'warn')/;
+  const allowed = /^(text,4200|news\.join|STR\.free\.(asked|renewed)|g\.t\+|done,3200|report\.line|STR\.free\.works\.gives|STR\.free\.wish\.fame|at\.gives,|id==='cub'|text,\{ms:8000,heading:STR\.free\.comeback|STR\.free\.comeback\.prize|STR\.day\.detail\(.*status:sad\?'warn')/;
   assert.ok(calls.length > 90);
   assert.deepEqual(green.filter((args) => !allowed.test(args)), []);
 });

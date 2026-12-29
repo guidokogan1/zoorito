@@ -35,12 +35,16 @@ export function reaches(start, isWalk, isAnchor, limit = 20000) {
 const PAVE = 400;
 const BEND = 1;
 
-function route(start, walk, isAnchor, canPave, limit) {
-  const first = key(...start) + ",-1";
-  const cost = new Map([[first, walk(...start) ? 0 : PAVE]]);
+function route(starts, walk, isEnd, canPave, limit) {
+  const cost = new Map();
   const prev = new Map();
-  const buckets = new Map([[cost.get(first), [first]]]);
-  let pending = 1;
+  const buckets = new Map([[0, []], [PAVE, []]]);
+  for (const start of starts) {
+    const first = key(...start) + ",-1";
+    cost.set(first, walk(...start) ? 0 : PAVE);
+    buckets.get(cost.get(first)).push(first);
+  }
+  let pending = starts.length;
   for (let at = 0; pending; at++) {
     const bucket = buckets.get(at);
     if (!bucket) continue;
@@ -49,7 +53,7 @@ function route(start, walk, isAnchor, canPave, limit) {
       const state = bucket[i];
       if (cost.get(state) !== at) continue;
       const [c, r, heading] = parse(state);
-      if (walk(c, r) && isAnchor(c, r)) {
+      if (isEnd(c, r)) {
         const cells = [];
         for (let k = state; k; k = prev.get(k)) cells.push(parse(k).slice(0, 2));
         return cells;
@@ -74,11 +78,13 @@ function route(start, walk, isAnchor, canPave, limit) {
   return null;
 }
 
+export const shortestLink = ({ starts, isWalk, isEnd, canPave, limit = 20000 }) => route(starts, isWalk, isEnd, canPave, limit);
+
 export function reconnect({ seeds, isWalk, isAnchor, canPave, limit = 20000 }) {
   const added = new Set();
   const walk = (c, r) => isWalk(c, r) || added.has(key(c, r));
   for (const seed of seeds) {
-    const found = route(seed, walk, isAnchor, canPave, limit);
+    const found = route([seed], walk, (c, r) => walk(c, r) && isAnchor(c, r), canPave, limit);
     if (!found) return { ok: false, add: [] };
     for (const cell of found) if (!walk(...cell)) added.add(key(...cell));
   }

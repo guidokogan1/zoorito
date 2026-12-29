@@ -70,7 +70,7 @@ test("todos los botones tienen nombre", () => {
 test("si no entra con los que ya están, manda a hacer otro corral", () => {
   const level = levels[6];
   const { text, move } = helpFor(level.goals[0], worldOf(level, { caballo: { n: 2 } }, { fits: () => false }));
-  assert.match(text, /2 lobos, en otro corral/);
+  assert.match(text, /Falta corral para 2 lobos/);
   assert.equal(move.tool, "recinto");
 });
 

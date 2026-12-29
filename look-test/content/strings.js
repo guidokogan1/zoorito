@@ -1,3 +1,4 @@
+import { freeTexts } from "./free-texts.js";
 import { tilesFor } from "../scale.js";
 import { tally } from "../ui/figures.js";
 
@@ -326,7 +327,7 @@ export const strings = {
     moneyNet: "en el último minuto",
     noIncome: { empty: "Todavía no hay animales", path: "No hay camino a los corrales", soon: "Ya vienen los visitantes" },
     income: "Ingresos",
-    moneySource: { animals: "Animales", tickets: "Entradas", stands: "Puestos", other: "Premios y ventas", food: "Alimento", crew: "Equipo", upkeep: "Puestos y baños", fines: "Multas" },
+    moneySource: { animals: "Animales", tickets: "Entradas", stands: "Puestos", other: "Premios y ventas", food: "Alimento", crew: "Equipo", upkeep: "Puestos y baños", experts: "Especialistas", fines: "Multas" },
     moneyAgo: (seconds) => (seconds < 90 ? "Hace " + seconds + "\u00a0s" : "Hace " + Math.round(seconds / 60) + "\u00a0min"),
     moneyNow: "Ahora",
     moneyFrom: "De dónde viene el dinero",
@@ -357,6 +358,7 @@ export const strings = {
     basicNeeds: "Les falta algo",
     nextStep: "El próximo paso",
     speciesGuide: "Conocer las especies",
+    allPens: "Todos los corrales",
     photo: "¡Buena foto!",
     photoGoal: "¡Meta cumplida!",
     photoGo: "Seguir",
@@ -412,7 +414,7 @@ export const strings = {
     refillWater: (hired) => "Se acabó el agua. " + (hired ? "El cuidador va en camino." : "La repone un cuidador."),
     refillFood: (hired) => "Se acabó la comida. " + (hired ? "El cuidador va en camino." : "La repone un cuidador."),
     dirty: (hired) => "Corral sucio. " + (hired ? "El limpiador va en camino." : "Hace falta un limpiador."),
-    crew: (hired) => (hired ? "El cuidador va en camino." : "Hace falta un cuidador."),
+    crew: (hired, late) => (hired && late ? "Falta otro cuidador." : hired ? "El cuidador va en camino." : "Hace falta un cuidador."),
     addFood: "Pon más comida en su corral.",
     addWater: "Pon agua en su corral.",
     lakeMade: "Laguna lista. Beben todos y nunca se vacía.",
@@ -426,6 +428,7 @@ export const strings = {
     hireVet: "Contratar veterinario",
   },
   free: {
+    ...freeTexts,
     catUpTitle: "Subió la fama del zoo",
     catUp: (name, species) => "Ahora eres " + name.toLowerCase() + "." + (species.length ? " Ya puedes traer " + (species.length > 1 ? species.slice(0, -1).join(", ") + " y " + species[species.length - 1] : species[0]) + "." : ""),
     menu: "Fama",
@@ -459,8 +462,8 @@ export const strings = {
     ifHappy: "Felices hoy",
     seeToday: (name) => "Vienen a ver " + name,
     fame: "de fama",
-    see: (who, names) => who + " viene hoy a ver " + names,
-    seen: (who, names, renown, money) => who + " disfrutó de " + names + ": +" + renown + " de fama y $" + money,
+    see: (names) => "Vienen a ver " + names,
+    seen: (names, renown) => "Vieron " + names + ": +" + renown + " de fama",
     accept: "Aceptar",
     noAnimals: "Esos animales ya no te sobran",
     sold: (n, name, money) => "Trasladaste " + n + " " + name + ". Donan $" + money + ".",
@@ -483,8 +486,7 @@ export const strings = {
     dayTitle: (d) => "Día " + d + " en el zoo",
     born: (name) => "Nació una cría de " + name,
     grew: (n) => (n > 1 ? n + " crías crecieron" : "Una cría creció"),
-    offers: (n) => n + (n > 1 ? " propuestas" : " propuesta") + " de otros zoos",
-    request: (who) => who + " quiere venir",
+    request: "Alguien pide otra especie",
   },
   postcard: {
     kicker: (n) => (n === 1 ? "Tu primer mundo" : "Mundo " + n + " abierto"),
@@ -665,6 +667,7 @@ export const strings = {
     },
     floor: { pasto: "con poco pasto", tierra: "con poca tierra", arena: "con poca arena", roca: "con poca roca", agua: "con poca agua" },
     scene: { reponerA: "Sin agua: falta cuidador", reponer: "Sin comida: falta cuidador", sucio: "Sucio: falta limpiador", enfermo: "Enfermo: falta veterinario" },
+    moreCrew: { reponerA: "Falta otro cuidador", reponer: "Falta otro cuidador", sucio: "Falta otro limpiador", enfermo: "Falta otro veterinario" },
     coming: { reponerA: "El cuidador va en camino", reponer: "El cuidador va en camino", sucio: "El limpiador va en camino", enfermo: "El veterinario va en camino" },
     lack: (name, what) => name + ": " + what,
     brief: {
@@ -694,7 +697,6 @@ export const strings = {
     needLand: (n, name) => (n === 1 ? "No cabe 1 " : "No caben " + n + " ") + name,
     noRoom: "No cabe otro corral",
     land: "Comprar terreno",
-    ownPen: (what) => what + ", en otro corral",
     otherPen: "Falta otro corral",
     firstAnimals: "Todavía no hay animales",
     more: (n) => (n === 1 ? "Falta 1 animal" : "Faltan " + n + " animales"),
@@ -737,6 +739,7 @@ export const strings = {
     pen: "Ver corral",
     grow: "Agrandar",
     staff: "Contratar",
+    from: (wage) => "Desde " + wage,
     visitors: "Ver visitantes",
     camera: "Abrir cámara",
     go: "Ir",
@@ -806,6 +809,9 @@ export const strings = {
     title: "Terreno",
     hint: "Toca un lote para comprarlo.",
     full: "Ya compraste todo el terreno.",
+    biggest: "¡Tu zoo llegó al tamaño máximo!",
+    nearly: "Tu zoo está cerca del tamaño máximo.",
+    wild: (trees, rocks) => "con " + ([trees && "árboles", rocks && "rocas"].filter(Boolean).join(" y ") || "plantas"),
     guide: {
       open: "No cabe: compra, o junta",
       more: "Falta otro lote al lado",
@@ -929,6 +935,7 @@ export const strings = {
     emptyHint: "Primero, el suelo que les gusta.",
     readyHint: "Falta traer animales.",
     outside: "Pinta dentro de un corral.",
+    decoSpot: { pen: "Va fuera de los corrales.", taken: "Ese lugar ya está ocupado.", path: "Ahí hay un camino.", land: "Va dentro de tu terreno.", beside: "Va al lado de un camino." },
     same: (floor) => "Ahí ya hay " + floor + ".",
     undo: "Deshacer",
   },

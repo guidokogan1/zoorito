@@ -5,7 +5,10 @@ import { closestTo } from "./pen-advice.js";
 
 const say = strings.help;
 const CARE = { comida: "comida", bebedero: "agua" };
-const STAFF = new Set(["enfermo", "sucio", "reponer", "reponerA"]);
+export const CREW_FOR = { reponer: "keeper", reponerA: "keeper", sucio: "cleaner", enfermo: "vet" };
+export const HUNGER = ["bebedero", "comida", "reponerA", "reponer"];
+export const starving = ({ P }) => P.some(({ k, brief }) => HUNGER.includes(k) && !brief);
+export const onlyHunger = (group) => ({ ...group, P: group.P.filter(({ k }) => HUNGER.includes(k)) });
 const BRING = new Set(["compania"]);
 export const CLASH = new Set(["mezcla", "miedo", "solo"]);
 const urgency = ({ k }) => CLASH.has(k) - BRING.has(k);
@@ -33,7 +36,7 @@ export function fixFor(group, canUse) {
   if (problem.k === "space" && group.walled) return group.alone && canUse("recinto") ? toolMove("recinto") : { kind: "pen", pen };
   if (problem.k === "space" && canUse("grow")) return { kind: "grow", pen };
   if (problem.k === "ruido" && canUse("borrar")) return { ...toolMove("borrar", pen), label: say.hush };
-  if (STAFF.has(problem.k)) return { kind: "staff" };
+  if (CREW_FOR[problem.k]) return { kind: "staff", role: CREW_FOR[problem.k] };
   if (BRING.has(problem.k) && canUse("a:" + group.k)) return toolMove("a:" + group.k, pen);
   const tool = careFixes[problem.k];
   return tool && canUse(tool) ? toolMove(tool, pen) : { kind: "pen", pen };
@@ -47,6 +50,7 @@ const part = (pen, { sp, build }, canUse) => (sp ? { kind: "move", pen, sp, labe
 const sendBack = (pen, sp, n) => ({ text: named(sp, n, (name) => say.stray(n, name)), move: { kind: "sellAnimal", sp, pen, label: strings.afford.move } });
 export function repair(group, world) {
   const [problem] = group.P;
+  if (problem.hired && world.swamped?.(problem.k)) return { text: say.moreCrew[problem.k], move: { kind: "staff", role: CREW_FOR[problem.k] } };
   if (problem.hired) return { text: say.coming[problem.k], move: null };
   if (dry(group, world)) return share(group, world);
   const stray = CLASH.has(problem.k) && world.stray?.(group.e);
@@ -65,7 +69,7 @@ function bring(world, wanted) {
   const homeless = !wanted.some(([one]) => world.fits(one));
   if (homeless && world.landFor?.(wanted)) return { text: fit(say.needLand(n, nameOf(sp, n)), say.needLand(n, nickOf(sp, n)), say.noRoom), move: { kind: "land" } };
   if (world.canUse("recinto") && !world.pens) return { text: fit(say.penFor(herd(nameOf(sp, n))), say.pen1), move: toolMove("recinto"), next: wanted };
-  if (world.canUse("recinto") && homeless) return { text: fit(say.ownPen(herd(nameOf(sp, n))), say.ownPen(herd(nickOf(sp, n))), say.otherPen), move: toolMove("recinto"), next: wanted };
+  if (world.canUse("recinto") && homeless) return { text: fit(say.penFor(herd(nameOf(sp, n))), say.penFor(herd(nickOf(sp, n))), say.otherPen), move: toolMove("recinto"), next: wanted };
   const next = wanted.find(([one]) => world.fits(one) && world.canUse("a:" + one));
   const [who, many] = next || wanted[0];
   return { text: named(who, many, (name) => say.missing(many, name)), move: next ? toolMove("a:" + who) : null };
@@ -192,11 +196,12 @@ const SCENERY = new Set(["beauty", "light", "service", "road", "staff"]);
 export function firstZoo(world) {
   if (!world.pens) return { text: strings.coach.freePen, move: toolMove("recinto"), next: "any" };
   if (!world.total) return { text: say.firstAnimals, move: { kind: "tab", tab: "animales", pen: world.emptyPen } };
-  for (const need of ["bebedero", "comida"]) {
+  for (const need of HUNGER) {
     const group = world.groups.find(({ P }) => P.some(({ k }) => k === need));
-    if (group) return repair({ ...group, P: group.P.filter(({ k }) => k === need) }, world);
+    const fix = group && repair({ ...group, P: group.P.filter(({ k }) => k === need) }, world);
+    if (fix?.move) return fix;
   }
-  if (!world.reached) return { text: say.road, move: toolMove("camino") };
+  if (!world.reached) return world.road?.() || { text: say.road, move: toolMove("camino") };
   const sad = unhappy(world);
   return sad ? repair(sad, world) : null;
 }
@@ -207,7 +212,7 @@ export function helpFor(goal, world) {
   const hurt = SCENERY.has(kind) && world.groups.find((group) => !group.P[0]?.hired && URGENT.has(group.P[0]?.k));
   const rescue = hurt && repair(hurt, world);
   if (rescue && (rescue.move.kind !== "pen" || CLASH.has(hurt.P[0].k))) return rescue;
-  if (kind !== "budget" && world.soiled && !world.groups.some((group) => group.P.length)) return { text: say.soiled, move: { kind: "staff" } };
+  if (kind !== "budget" && world.soiled && !world.groups.some((group) => group.P.length)) return { text: say.soiled, move: { kind: "staff", role: "cleaner" } };
   return helpers[kind] ? helpers[kind](goal, world) : null;
 }
 
