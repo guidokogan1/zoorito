@@ -4,8 +4,6 @@ import { tally } from "../ui/figures.js";
 
 const tileCount = (n) => (n === 1 ? "1\u00a0casilla" : Math.round(n).toLocaleString("es-AR") + "\u00a0casillas");
 
-export const wasteCount = (n) => (n === 1 ? "1 residuo" : n + " residuos");
-
 export const strings = {
   legend: {
     lake: "Nessie necesita una laguna de 4×4.",
@@ -84,11 +82,6 @@ export const strings = {
     restart: "Reiniciar",
     hire: (role) => "Contratar " + role,
     seePen: "Ver corral",
-  },
-  care: {
-    clean: "Limpio",
-    cleanAction: (n) => "Limpiar " + wasteCount(n),
-    cleanRow: wasteCount,
   },
   visitors: {
     dearHint: (price) => "Con $" + price + " no se quejan.",

@@ -19,6 +19,13 @@ Creada el 24/12/2026. Todo en cuentas personales y en plan gratis.
 - **Configuración:** Framework Other, Root Directory `look-test`, sin comando de build ni de instalación, producción en `main`.
 - **Publicación:** cada push a `main` actualiza el juego público.
 
+### Cómo se arma al publicar
+
+- En el repo el código sigue separado en archivos chicos, y en la compu se abre `look-test/` tal cual, sin armar nada.
+- Al publicar, Vercel corre `look-test/build/build.mjs` y deja en `b/` un código, un estilo y three. Si el armado falla, sigue en línea la versión anterior.
+- Motivo (29/12/2026): cada apertura pedía 326 archivos. Vercel lo tomó por un ataque, contestó `403` con `x-vercel-mitigated: challenge` y el juego mostró «No se pudo cargar el zoo».
+- Para probar lo mismo que se publica: en `look-test/`, `npm ci` y `npm run build`; queda en `dist/`.
+
 ## Cómo funciona el guardado
 
 - `look-test/account.js`: entrar, salir y borrar la cuenta. Descarga el SDK sólo cuando hace falta. Sólo se activa en `zoorito.vercel.app` y en la compu local.

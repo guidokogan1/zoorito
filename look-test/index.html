@@ -37,9 +37,9 @@
 <body>
 <div id="load" role="progressbar" aria-label="Abriendo el zoo" aria-valuemin="0" aria-valuemax="100"><div class="load-scene"></div><div class="load-foot"><div class="load-trail" id="loadTrail"></div><p>Abriendo el zoo</p></div><div class="load-fail" id="loadFail" role="alert"></div><noscript><div class="load-fail"><b>Zoorito necesita JavaScript.</b><span>Actívalo en tu navegador y recarga la página.</span></div></noscript></div>
 <script>
-window.zooLoad=(()=>{const root=document.getElementById('load'),trail=document.getElementById('loadTrail'),STEPS=9,KEY='zoorito-v5-files',PROBE='sigue-ahi',QUIET=3e4;
+window.zooLoad=(()=>{const root=document.getElementById('load'),trail=document.getElementById('loadTrail'),STEPS=9,KEY='zoorito-v5-files2',PROBE='sigue-ahi',QUIET=3e4;
 trail.innerHTML='<i></i>'.repeat(STEPS);
-let shown=0,known=90;try{known=+localStorage.getItem(KEY)||known;}catch(e){}
+let shown=0,known=24;try{known=+localStorage.getItem(KEY)||known;}catch(e){}
 const files=()=>performance.getEntriesByType('resource').filter(one=>!one.name.includes(PROBE)).length;
 const to=share=>{shown=Math.max(shown,Math.min(1,share));root.setAttribute('aria-valuenow',Math.round(shown*100));[...trail.children].forEach((paw,i)=>paw.classList.toggle('on',i<Math.round(shown*STEPS)));};
 const WHY={gl:['Este navegador no puede mostrar el zoo en 3D.','Prueba con otro, o activa la aceleración gráfica.'],old:['Este navegador es muy antiguo para Zoorito.','Actualízalo o abre el enlace en otro.'],net:['No se pudo cargar el zoo.','Revisa tu conexión y recarga.'],other:['No se pudo abrir el zoo.','Recarga la página para probar de nuevo.']};
@@ -53,7 +53,7 @@ const maps=()=>!!(HTMLScriptElement.supports&&HTMLScriptElement.supports('import
 const check=()=>{if(ready)return;if(why==='net')calmDown();fail(!maps()?'old':!draws()?'gl':lost?'net':'other');};
 const watch=()=>{const now=files();if(now!==seen){seen=now;moved=Date.now();if(why==='net'&&!lost)calmDown();return;}if(why||asking||Date.now()-moved<QUIET)return;asking=true;const from=seen;const settle=alive=>{if(!asking)return;asking=false;clearTimeout(late);moved=Date.now();if(!alive&&files()===from)fail('net');};const late=setTimeout(()=>settle(false),QUIET);fetch('m/huella.svg?'+PROBE+'='+Date.now(),{cache:'no-store'}).then(()=>settle(true),()=>settle(false));};
 addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT')lost=true;},true);
-to(.12);const timer=setInterval(()=>{to(.12+.6*Math.min(1,files()/known));watch();},120);
+to(.12);const since=Date.now(),timer=setInterval(()=>{to(.12+.6*Math.max(Math.min(.5,files()/known/2),1-Math.exp((since-Date.now())/6e3)));watch();},120);
 return {to,check,ready(){ready=true;clearInterval(timer);if(why)calmDown();to(.8);try{localStorage.setItem(KEY,files());}catch(e){}},done(){if(root.classList.contains('open'))return;to(1);root.classList.add('open');const calm='still' in document.documentElement.dataset||matchMedia('(prefers-reduced-motion: reduce)').matches;setTimeout(()=>{root.style.display='none';},calm?180:900);}};})();
 </script>
 <div id="c"></div>
