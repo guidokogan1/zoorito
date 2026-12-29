@@ -12,6 +12,8 @@ const key=await p.evaluate(()=>__zoo.level().key);
 const built=await p.evaluate(async({spec})=>{
  const {SP,needM2,goodAreaM2,bestAreaM2}=await import('/animal-catalog.js');const care=await import('/content/care.js');const {TILE_M2,tilesFor}=await import('/scale.js');const {gives,barredAt}=await import('/fixed-cells.js');const {noisySides,sidesOf,STAND_REACH}=await import('/calm-rules.js');const STANDS=['puesto','bebidas','banos','paraguas'];
  const z=__zoo,S=()=>z.S(),P=z.play,log=[];let L=z.level();window.__say=[];window.__acts=0;
+  const NEEDS={paint:a=>(['subir','bajar'].includes(a[4])?'h:':'p:')+a[4],obj:a=>'o:'+a[2],deco:a=>'d:'+a[2],path:()=>'camino',erase:()=>'borrar',pen:()=>'recinto',animal:a=>'a:'+a[1],grow:()=>'grow',resize:()=>'grow'};window.__refused={};
+  for(const [name,tool] of Object.entries(NEEDS)){const real=P[name];P[name]=(...args)=>{const k=tool(args);if(z.canUse(k))return real(...args);__refused[k]=(__refused[k]||0)+1;return false;};}
  for(const name of ['paint','obj','deco','path','erase','pen','sell','animal','grow','resize','move','send','remove','buyLot']){const real=P[name];P[name]=(...args)=>{const done=real(...args);if(done)window.__acts++;return done;};}
  const penAt=id=>S().encs.findIndex(e=>e.id===id);
  for(const [from,k,to] of spec.send||[])if(!P.send(penAt(from),k,penAt(to)))log.push('no muda '+k);
@@ -47,7 +49,7 @@ const built=await p.evaluate(async({spec})=>{
   const lim=L.limits&&L.limits.laguna!=null;
   for(const [t,q] of Object.entries(floor).sort((a,b)=>(b[0]==='agua')-(a[0]==='agua'))){let need=t==='agua'&&lim?1:Math.ceil(q*cells.length-1e-9);need-=cells.filter(([c,r])=>terr(c,r)===t).length;for(const [c,r] of cells){if(need<=0)break;if(t==='tierra'&&!has('p:tierra'))break;if(taken.has(c+','+r)||terr(c,r)===t||(t!=='tierra'&&!free(c,r))||(terr(c,r)==='agua')||(terr(c,r)!=='tierra'&&terr(c,r) in floor&&t!=='agua'&&cells.filter(([a,b])=>terr(a,b)===terr(c,r)).length<=Math.ceil(floor[terr(c,r)]*cells.length-1e-9)))continue;if(P.paint(c,r,c,r,t)){need--;taken.add(c+','+r);}else{log.push('no pinta '+t);break;}}if(need>0&&t!=='tierra')log.push('falta pintar '+t+' '+need);}
   for(let up=0,lap=0;up<(sp.steps||0)&&lap<3;lap++)for(const [c,r] of cells){if(up>=sp.steps)break;const top=()=>(S().hgt||{})[c+','+r]||0;while(terr(c,r)!=='agua'&&top()<3&&up<sp.steps){if(!P.paint(c,r,c,r,'subir')){log.push('no sube '+c+','+r);break;}up++;}}
-  const offered=k=>z.level().tools.includes(k)||SP[k.slice(2)]||k.startsWith('d:');const put=(kind,t,n)=>{if(n>0&&!offered(kind+':'+t)){log.push('no se ofrece '+t);return;}for(let k=0;k<n;k++){let ok=false;for(const [c,r] of [...cells].reverse()){if(!free(c,r)||terr(c,r)==='agua')continue;ok=kind==='o'?P.obj(c,r,t):P.deco(c,r,t);if(ok)break;break;}if(!ok)log.push('no puso '+t+' $'+Math.round(S().money));}};
+  const put=(kind,t,n)=>{for(let k=0;k<n;k++){let ok=false;for(const [c,r] of [...cells].reverse()){if(!free(c,r)||terr(c,r)==='agua')continue;ok=kind==='o'?P.obj(c,r,t):P.deco(c,r,t);if(ok)break;break;}if(!ok)log.push('no puso '+t+' $'+Math.round(S().money));}};
   for(const [k,v] of Object.entries(sp.animals))for(let j=0;j<v;j++)if(!P.animal(i,k))log.push('no compra '+k+' $'+Math.round(S().money));
   const cnt=t=>S().objs.filter(o=>o.t===t&&o.c>=e.c0&&o.c<e.c0+e.w&&o.r>=e.r0&&o.r<e.r0+e.h).length;
   const near=gives(L,e),hasWater=!!near.water||cells.some(([c,r])=>terr(c,r)==='agua');
@@ -67,12 +69,13 @@ const built=await p.evaluate(async({spec})=>{
  const N=L.night?await import('/night-rules.js'):null;const placeLamp=()=>{const P=Object.keys(S().paths).map(k=>k.split(',').map(Number));const dark=P.filter(([c,r])=>!N.isLit(c,r,N.lampsOf(S().deco)));if(!dark.length)return true;const spots=[];for(let c=-1;c<=L.W;c++)for(let r=-1;r<=L.H;r++)if(free(c,r))spots.push([dark.filter(([a,b])=>Math.hypot(a-c,b-r)<=N.LAMP_REACH).length,c,r]);spots.sort((a,b)=>b[0]-a[0]);return spots.slice(0,60).some(([v,c,r])=>v&&P.length&&z.play.deco(c,r,'farol'));};
  const placeOut=(t,n)=>{for(let k=0;k<n;k++){let ok=false;if(t==='farol'&&N){if(!placeLamp())log.push('sin farol');continue;}for(let c=-1;c<=L.W&&!ok;c++)for(let r=-1;r<=L.H&&!ok;r++)if(free(c,r)&&!(STANDS.includes(t)&&nearCalm(c,r))&&!S().encs.some(e=>c>=e.c0&&c<e.c0+e.w&&r>=e.r0&&r<e.r0+e.h))ok=P.deco(c,r,t);if(!ok)log.push('no puso afuera '+t+' $'+Math.round(S().money));}};
  for(const [t,n] of Object.entries(spec.deco||{}))placeOut(t,n);
- window.__out=placeOut;
+ window.__out=placeOut;window.__later=spec.later;
  return {log,spent:Math.round(S().spent),money:Math.round(S().money),groups:z.groups().filter(g=>g.mood!=='feliz').map(g=>g.k+':'+g.P.join('/')),goals:L.goals.map(g=>[g.t.slice(0,40),!!g.budget])};
 },{spec:(process.env.ALT&&eval('('+process.env.ALT+')'))||builds[key]||{}});
 await p.evaluate(()=>{const z=__zoo,L=z.level();z.play.speed(24);window.__t=setInterval(()=>{const S=z.S();S.objs.forEach(o=>{if(o.f!=null&&o.f<.5)o.f=1;});if(S.dung?.length)S.dung=[];S.anims.forEach(a=>{if(a.sick)a.sick=0;});
  if(/Entrada a/.test(L.goals.map(g=>g.t).join())){const m=+/Entrada a \$(\d+)/.exec(L.goals.map(g=>g.t).join())[1];z.play.price(S.got[L.goals.findIndex(g=>/Entrada a/.test(g.t))]?null:m);}
- const part=z.stage?.();const open=document.querySelector('.modal').style.display==='grid',go=open&&document.querySelector('#mStage,#cGo');if(go){go.click();return;}if(part&&!S.tell){const tag=S.stage+(part.kind==='crowd'||part.kind==='beauty'?'':'|'+Math.floor(S.gt/40));if(window.__tag!==tag){window.__tag=tag;(window.__parts=window.__parts||{})[S.stage+' '+part.t]={gt:Math.round(S.gt),log:__part(part).slice(0,4)};}}
+ if(window.__later&&S.money>4000){const wants=__later;window.__later=null;(window.__parts=window.__parts||{}).later={gt:Math.round(S.gt),log:__part({wants})};}
+  const part=z.stage?.();const open=document.querySelector('.modal').style.display==='grid',go=open&&document.querySelector('#mStage,#cGo');if(go){go.click();return;}if(part&&!S.tell){const tag=S.stage+(part.kind==='crowd'||part.kind==='beauty'?'':'|'+Math.floor(S.gt/40));if(window.__tag!==tag){window.__tag=tag;(window.__parts=window.__parts||{})[S.stage+' '+part.t]={gt:Math.round(S.gt),log:__part(part).slice(0,4)};}}
  const cap=!S.stage&&L.goals.find(g=>g.budget);const room=Math.min(S.money-150,cap?(S.got[L.goals.indexOf(cap)]&&S.won?1e9:cap.budget-S.spent):1e9);
  const snap=part?part.snap:L.goals.find((g,j)=>g.snap&&!S.got[j])?.snap;if(snap&&z.groups().some(g=>g.k===snap&&g.mood==='feliz')){const hit=q=>document.querySelector(q)?.click();hit('#fotoB');hit('#pNear');hit('#pShot');hit('.zu-dialog-actions button:not(#zDl)');hit('#pOut');}
  const i=L.goals.findIndex((g,j)=>!S.got[j]&&(['beauty','crowd'].includes(g.asks)||/contenta|contentos/.test(g.t)));
@@ -83,7 +86,7 @@ await p.evaluate(()=>{const z=__zoo,L=z.level();z.play.speed(24);window.__t=setI
 const t0=Date.now();let st;do{await p.waitForTimeout(1500);st=await p.evaluate(()=>{const S=__zoo.S();document.querySelector('#mKeep')?.click();return {gt:Math.round(S.gt),got:S.got,failed:S.failed||null,won:S.won};});}while(!(st.won&&st.got.every(Boolean))&&!st.failed&&st.gt<MAXG&&Date.now()-t0<+(process.env.WALL||240000));
 await p.waitForTimeout(1200);
 const end=await p.evaluate(()=>{const S=__zoo.S(),L=__zoo.level();return {peak:S.peak,bel:document.getElementById('bel').textContent,sc:__zoo.groups().map(g=>g.k+g.cnt+':'+g.score).join(' '),at:window.__at,first:window.__first,acts:window.__acts,stars:S.got.filter(Boolean).length,rate:__zoo.rates().in,money:Math.round(S.money),spent:Math.round(S.spent),earned:Math.round(S.earned),prog:L.goals.map((g,i)=>S.got[i]?'ok':(g.t.slice(0,45)+' -> '+(g.budget?S.spent+'/'+g.budget:g.prog?g.prog(S):''))),sad:__zoo.groups().filter(g=>g.mood!=='feliz').map(g=>g.k+g.cnt+':'+g.P.join('/')),seen:window.__seen,coach:window.__coach,say:[...new Set(window.__say)].slice(0,30)};});
-console.log(JSON.stringify({n,key,ok:st.won&&st.got.every(Boolean),parts:await p.evaluate(()=>window.__parts||{}),at:await p.evaluate(()=>__zoo.stage()?.prog(__zoo.S())),failed:st.failed,gt:st.gt,built,end,errs:[...new Set(errs)]}));
+console.log(JSON.stringify({n,key,ok:st.won&&st.got.every(Boolean),parts:await p.evaluate(()=>window.__parts||{}),at:await p.evaluate(()=>__zoo.stage()?.prog(__zoo.S())),failed:st.failed,gt:st.gt,built,end,refused:await p.evaluate(()=>window.__refused||{}),errs:[...new Set(errs)]}));
 }catch(e){console.log(JSON.stringify({n,crash:e.message.slice(0,300),errs}));}
 await p.close();}
 await b.close();})();
