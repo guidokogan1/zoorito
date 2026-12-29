@@ -73,7 +73,7 @@ test("el estante vacío dice por qué está vacío", () => {
 
 test("el ánimo concuerda con la especie y la cantidad", () => {
   const { mood } = strings.pen;
-  assert.deepEqual([mood("enojado", 2, true), mood("enojado", 1, true), mood("enojado", 3, false), mood("feliz", 1, true), mood("feliz", 2, true), mood("regular", 2, true)], ["Están enojadas", "Está enojada", "Están enojados", "Está feliz", "Están felices", "Les falta algo"]);
+  assert.deepEqual([mood("enojado", 2), mood("enojado", 1), mood("feliz", 1), mood("feliz", 2), mood("regular", 2)], ["Están tristes", "Está triste", "Está feliz", "Están felices", "Están tristes"]);
   assert.equal(strings.sick.tag(true), "Está enferma");
   assert.match(strings.sick.problem(2, true, true), /2 enfermas/);
 });

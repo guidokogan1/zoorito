@@ -52,9 +52,7 @@
 .zk-pen-status[data-mood="feliz"] {
   color: var(--text-good);
 }
-.zk-pen-status[data-mood="regular"] {
-  color: var(--text-warn);
-}
+.zk-pen-status[data-mood="regular"],
 .zk-pen-status[data-mood="enojado"] {
   color: var(--text-bad);
 }
@@ -139,9 +137,7 @@
   height: 82%;
   object-fit: contain;
 }
-.zk-pen-animal[data-mood="regular"] .zk-pen-portrait {
-  border-color: var(--toy-orange);
-}
+.zk-pen-animal[data-mood="regular"] .zk-pen-portrait,
 .zk-pen-animal[data-mood="enojado"] .zk-pen-portrait {
   border-color: var(--danger-base);
 }

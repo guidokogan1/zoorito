@@ -140,7 +140,7 @@ test("La cara de felicidad sigue la proporción de animales felices", async () =
   const { moodFor } = await import("../look-test/ui/screen/top-bar.js");
   assert.equal(moodFor(0, 0), "none");
   assert.equal(moodFor(4, 4), "good");
-  assert.equal(moodFor(2, 4), "ok");
+  assert.equal(moodFor(2, 4), "bad");
   assert.equal(moodFor(1, 4), "bad");
 });
 

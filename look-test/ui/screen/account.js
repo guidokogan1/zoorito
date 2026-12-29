@@ -3,6 +3,7 @@ import { insideApp } from "../../in-app.js";
 import { SITE } from "../../site.js";
 import { Dialog } from "../dialog.js";
 import { Button } from "../kit/index.js";
+import { svgI } from "../icons.js";
 import { attrs, esc } from "../kit/html.js";
 import { MenuRows } from "./zoo-menu.js";
 
@@ -65,13 +66,18 @@ export const Devices = ({ avatarSrc, state = "alone", phone = onPhone() }) =>
 
 export const HaveGameLink = () => '<p class="zk-account-have">' + Button({ label: text.have, role: "ghost", size: "s", id: "haveGame" }) + "</p>";
 
-export function AccountInvite({ title, lead, avatarSrc, later }) {
+export function AccountInvite({ title, lead, avatarSrc, stars, later }) {
   return Dialog({
     title,
     size: "s",
     body:
       '<div class="zk-save zk-account-invite">' +
-      Devices({ avatarSrc, state: "linked" }) +
+      '<p class="zk-account-mine"><img' +
+      attrs({ src: avatarSrc, alt: "" }) +
+      "><b>" +
+      svgI("star", 22) +
+      Number(stars) +
+      "</b></p>" +
       '<p class="lead">' +
       esc(lead) +
       "</p>" +

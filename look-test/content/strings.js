@@ -114,16 +114,14 @@ export const strings = {
     title: (art, name) => "¡Se escapó " + art + " " + name + "!",
     hud: (art, name) => "Se escapó " + art + " " + name,
     hint: (art, name) => "Toca " + (art === "una" ? "a la " : "al ") + name,
-    detail: (art) => (art === "una" ? "Tócala" : "Tócalo") + " antes de que salga, o pagarás una multa.",
+    detail: (art, upset) => (upset ? "No está a gusto en su corral. " : "") + (art === "una" ? "Tócala" : "Tócalo") + " antes de que salga, o pagarás una multa.",
     catch: (art) => (art === "una" ? "¡Atrápala!" : "¡Atrápalo!"),
     caught: (art, tickets) => (art === "una" ? "¡La" : "¡Lo") + " atrapaste! " + (tickets ? "+" + tickets + " tickets" : "Sin multa."),
     fined: (art, cost) => "Salió a la calle. " + (cost ? "Multa: $" + cost + "." : (art === "una" ? "La" : "Lo") + " trajo el cuidador."),
+    fence: "De un corral con rejas no se escapan.",
   },
   pen: {
-    mood: (mood, count, feminine) => {
-      const [one, many, angry] = count > 1 ? ["Les", "Están", "enojad" + (feminine ? "as" : "os")] : ["Le", "Está", "enojad" + (feminine ? "a" : "o")];
-      return mood === "regular" ? one + " falta algo" : many + " " + (mood === "feliz" ? (count > 1 ? "felices" : "feliz") : angry);
-    },
+    mood: (mood, count) => (count > 1 ? "Están " : "Está ") + (mood === "feliz" ? (count > 1 ? "felices" : "feliz") : count > 1 ? "tristes" : "triste"),
     from: "desde",
     putFor: (price) => "Poner por $" + price,
     careCount: { agua: (have, need) => have + "/" + need + "\u00a0bebederos", comida: (have, need) => have + "/" + need + "\u00a0comidas" },
@@ -133,7 +131,6 @@ export const strings = {
     gate: "Puerta",
     fence: "Valla",
     fenceTitle: "Valla de este corral",
-    penHint: "Elige uno y arrastra.",
     perk: {
       cheap: "Cuesta menos",
       earn: "Ganas 15% más",
@@ -231,7 +228,7 @@ export const strings = {
     hintKeys: "Flechas para caminar, arrastra para mirar.",
     noRoom: "No hay lugar para caminar.",
   },
-  photo: { near: "De cerca", above: "Arriba", hint: "Arrastra para girar alrededor." },
+  photo: { cub: (name) => "Cría de " + name.toLowerCase(), near: "De cerca", above: "Arriba", hint: "Arrastra para girar alrededor." },
   account: {
     google: "Continuar con Google",
     opening: "Abriendo Google…",
@@ -243,7 +240,7 @@ export const strings = {
     haveTitle: "Sigue tu partida",
     haveLead: "Entra con la cuenta que usaste y vuelves a donde estabas.",
     inviteTitle: "Que no se pierda tu zoo",
-    inviteLead: "Sigue en cualquier dispositivo, donde estabas.",
+    inviteLead: "Guárdalo y juega en cualquier dispositivo.",
     outsideInvite: "Aquí no se puede entrar con Google. Abre Zoorito en Safari o Chrome; allí empiezas de nuevo.",
     outsideHave: "Para entrar con Google, abre Zoorito en Safari o Chrome.",
     outside: "Para entrar con Google, abre Zoorito en Safari o Chrome.",
@@ -913,7 +910,7 @@ export const strings = {
     allOfThem: "¡Los tienes todos!",
     outOfReach: (money, someLocked, allLocked) =>
       allLocked ? "Todavía están bloqueados." : someLocked ? "Bloqueados, o cuestan más de $" + money + "." : "Aquí todo cuesta más de $" + money + ".",
-    penSize: (key, n, sp, tiles) => "Para " + n + " " + (n === 1 ? sp.name : sp.pl).toLowerCase() + ": " + tiles + " casillas o más. Arrastra.",
+    penSize: (key, n, sp, tiles) => "Para " + n + " " + (n === 1 ? sp.name : sp.pl).toLowerCase() + ": " + tiles + " casillas o más",
     noRoom: (side) => "No cabe un corral de " + side + "\u00a0×\u00a0" + side + ".",
     enough: (n, sp, more) => "Ya tienes " + (n === 1 ? (sp.art === "una" ? "la " : "el ") + sp.name.toLowerCase() : (sp.art === "una" ? "las " : "los ") + n + " " + sp.pl.toLowerCase()) + "." + (more ? " Faltan los demás." : ""),
     asks: (names) => "El nivel pide " + names,
