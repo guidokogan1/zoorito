@@ -205,7 +205,7 @@ Los niveles 1 a 9 enseñan jugando: una línea corta, una mano que señala el bo
 | 8 | laguna, comida que se acaba, cuidador, limpiador |
 | 9 | qué dice la gente y los tres servicios |
 
-**Lecciones.** Lo que se estrena más adelante usa el mismo mecanismo (`content/lessons.js`) y sale una sola vez por jugador: la nota y los juguetes (10), los eventos la primera vez que pasan (fuga, lluvia, excursión, donación, escasez, apagón), el pozo (11), la sombra (12), las lagunas (14), la manada (16), las hojas (17), los nadadores (21), el solitario (23), la entrada (28), la noche (56), el relieve (61, 62, 63), el silencio (66) y las crías (68). Quien ya pasó ese nivel no la ve.
+**Lecciones.** Lo que se estrena más adelante usa el mismo mecanismo (`content/lessons.js`) y sale una sola vez por jugador: la nota y los juguetes (10), la primera fuga (los demás eventos ya se explican en su carta), el pozo (11), la sombra (12), las lagunas (14), la manada (16), las hojas (17), los nadadores (21), el solitario (23), la entrada (28), la noche (56), el relieve (61, 62, 63), el silencio (66) y las crías (68). Quien ya pasó ese nivel no la ve.
 
 **Partidas viejas.** Un nivel rehecho lleva `rev`. Una partida a medias con otra `rev` empieza de nuevo; las estrellas ganadas no bajan nunca.
 

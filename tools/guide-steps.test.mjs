@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { stepAt, guideState, pathOf, deepest, worldTarget, helpInHand, lessonDue, lessonsBehind, staleSave, gestureShare, menuPath } from "../look-test/guide-steps.js";
+import { stepAt, guideState, pathOf, deepest, worldTarget, helpInHand, lessonDue, lessonsBehind, waitsForCalm, staleSave, gestureShare, menuPath } from "../look-test/guide-steps.js";
 import { createLevels } from "../look-test/content/levels.js";
 import { createLessons } from "../look-test/content/lessons.js";
 
@@ -68,13 +68,13 @@ test("cada lección sale una sola vez y no a quien ya pasó ese nivel", () => {
   assert.deepEqual(lessonsBehind(list, (key) => key === "uno"), ["a", "b"]);
 });
 
-test("una noticia espera si un animal está mal, y una lección que lo ayuda no", () => {
-  const news = { id: "lluvia", when: () => true, steps: [{ t: "Llueve.", hold: 1 }] };
-  const rescue = { id: "fuga", when: () => true, steps: [{ t: "Tócalo.", beast: "suelto" }] };
-  const base = { learned: {}, passed: () => false, key: "", state: {}, game };
-  assert.equal(lessonDue([news], { ...base, trouble: true }), null);
-  assert.equal(lessonDue([news], { ...base, trouble: false }), news);
-  assert.equal(lessonDue([news, rescue], { ...base, trouble: true }), rescue);
+test("un dato espera si un animal está mal, y un paso que se hace con la mano no", () => {
+  const tells = { t: "Con nota 7, están cómodos.", hold: 1 };
+  const does = { t: "Tócalo.", beast: "suelto" };
+  assert.equal(waitsForCalm({ when: () => true, steps: [tells] }, 0), true);
+  assert.equal(waitsForCalm({ when: () => true, steps: [does] }, 0), false);
+  assert.equal(waitsForCalm({ at: "uno", steps: [tells, tells] }, 0), false);
+  assert.equal(waitsForCalm({ at: "uno", steps: [does, tells] }, 1), true);
 });
 
 test("una partida a medias de un nivel rehecho empieza de nuevo y las demás no", () => {

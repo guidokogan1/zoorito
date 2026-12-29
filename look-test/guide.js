@@ -1,4 +1,4 @@
-import { stepAt, guideState, lessonDue, lessonsBehind, pathOf, deepest, worldTarget, helpInHand, gestureShare, SHORTCUT_S, PRAISE_MS } from "./guide-steps.js";
+import { stepAt, guideState, lessonDue, lessonsBehind, waitsForCalm, pathOf, deepest, worldTarget, helpInHand, gestureShare, SHORTCUT_S, PRAISE_MS } from "./guide-steps.js";
 
 const LOOK_EVERY = 160;
 const EDGE = 44;
@@ -64,10 +64,10 @@ export function createGuide(view) {
     };
     const own = L.steps?.length ? open(L.steps, null) : null;
     if (own) return own;
-    const lesson = lessonDue(lessons, { learned: learned(), passed: view.passed, key: L.key, state: S, game: view.game, trouble: view.trouble() });
+    const lesson = lessonDue(lessons, { learned: learned(), passed: view.passed, key: L.key, state: S, game: view.game });
     if (!lesson) return null;
     const now = open(lesson.steps, lesson);
-    if (now) return now;
+    if (now) return view.trouble() && waitsForCalm(lesson, now.i) ? null : now;
     store.set("lessons", { ...learned(), [lesson.id]: 1 });
     return null;
   };
@@ -274,5 +274,5 @@ export function createGuide(view) {
     return { from, to: target.world.gesture === "drag" ? to : null };
   };
 
-  return { sync, pass, aim, frame, gate, later, hide, on: () => !!stamp || !!praise, waited: () => late, reset: () => { stamp = ""; last = null; praise = null; target = null; hide(); } };
+  return { sync, pass, aim, frame, gate, later, hide, on: () => !!stamp || !!praise, due: () => !stamp && !praise && !!read(), waited: () => late, reset: () => { stamp = ""; last = null; praise = null; target = null; hide(); } };
 }
