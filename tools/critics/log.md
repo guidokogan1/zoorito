@@ -66,3 +66,6 @@ Cuatro jugadores en el mismo escenario (primeriza de 60, adolescente, experto, c
 - "¡Tu primera entrada vendida!" puede tapar el botón de deshacer si cae en el mismo momento.
 - El robot principiante no llega a la tercera estrella en los niveles 8 y 9, y no hay corrida válida en el 28.
 - Nadie probó sonido ni rendimiento en un teléfono real.
+
+**Después de publicar**
+- El nivel 11 daba las tres estrellas y se trababa en la segunda parte: las cabras pedían sombra y el nivel no ofrecía sombrilla. El robot no lo vio porque ponía cosas que el nivel no ofrece. Ahora sólo usa lo que hay en el menú, y un test revisa la sombra en todos los niveles con calor.

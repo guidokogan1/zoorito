@@ -51,3 +51,13 @@ test("al pasar de parte se puede traer lo que pide", () => {
   assert.equal(levelAt(dry, 1).limits.agua, dry.limits.agua + 1);
   assert.equal(levelAt(dry, 0), dry);
 });
+
+test("con calor, quien sufre el sol siempre tiene sombrilla en su nivel", () => {
+  for (const level of levels.filter(({ wx }) => wx === "calor")) {
+    for (let stage = 0; stage <= level.stages.length; stage++) {
+      const { tools } = levelAt(level, stage);
+      const hot = tools.filter((tool) => tool.startsWith("a:") && SP[tool.slice(2)].heat);
+      if (hot.length) assert.ok(tools.includes("o:sombra"), level.key + ", parte " + (stage + 1) + ": " + hot);
+    }
+  }
+});
