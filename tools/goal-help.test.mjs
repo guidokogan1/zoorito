@@ -125,3 +125,11 @@ test("sin bebederos ni agua para pintar, la ayuda no manda a poner otro", () => 
   assert.equal(drained.move.tool, "borrar");
   assert.match(drained.text, /usó el agua/);
 });
+
+test("la suciedad avisa con el botón de contratar antes de que baje el ánimo", () => {
+  const level = levels.find(({ key }) => key === "granapertura");
+  const calm = helpFor(level.goals[0], worldOf(level, { caballo: {} }, { soiled: true }));
+  assert.equal(moveLabel(calm.move, String, calm.text), "Contratar");
+  const thirsty = helpFor(level.goals[0], worldOf(level, { caballo: { P: [{ k: "bebedero" }] } }, { soiled: true }));
+  assert.equal(thirsty.move.kind, "care");
+});

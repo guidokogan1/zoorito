@@ -7,15 +7,9 @@ const during = (k) => (S) => S.ev?.k === k;
 const looked = (S) => !!S.did?.sheet;
 
 const inLevel = (id, at, ...steps) => ({ id, at, steps });
-const onEvent = (id, k, ...steps) => ({ id, known: LAST_BASIC, when: during(k), steps });
 
 export const createLessons = (game) => [
-  onEvent("fuga", "escape", { t: "¡Se escapó! Tócalo.", beast: "suelto", done: (S) => S.ev?.k !== "escape" }),
-  onEvent("lluvia", "lluvia", { t: "Llueve: viene menos gente.", hold: 7000 }),
-  onEvent("excursion", "escuela", { t: "¡Excursión! Ganas más.", hold: 7000 }),
-  { id: "donacion", known: LAST_BASIC, when: (S) => !!S.did?.donacion, steps: [{ t: "Donación: a tus metas.", point: "goals", hold: 7000, done: (S) => !!S.did?.goals }] },
-  onEvent("escasez", "hambre", { t: "La comida rinde la mitad.", tool: "o:comida", hold: 12000 }),
-  onEvent("apagon", "apagon", { t: "Con 3 faroles nadie se va.", hold: 9000 }),
+  { id: "fuga", known: LAST_BASIC, when: during("escape"), steps: [{ t: "¡Se escapó! Tócalo.", beast: "suelto", mute: true, done: (S) => S.ev?.k !== "escape" }] },
   {
     id: "nota",
     at: LAST_BASIC,
@@ -37,7 +31,7 @@ export const createLessons = (game) => [
     "manada",
     "lamanada",
     { t: "Las cebras van en manada.", tool: "a:cebra", pen: "cebra", done: (S) => count(S, "cebra") >= 5 },
-    { t: "Las gacelas caben aquí.", hold: 7000, done: (S) => count(S, "gacela") >= 1 },
+    { t: "Las gacelas viven con ellas.", hold: 7000, done: (S) => count(S, "gacela") >= 1 },
   ),
   inLevel(
     "hojas",

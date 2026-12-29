@@ -55,8 +55,17 @@ export const outOfReach = (goals, canUse) =>
     return tools.length > 0 && !tools.some(canUse);
   });
 
+export function wholePlan({ terr, floors, tiles, target }) {
+  if (tiles >= target) return null;
+  const short = Object.entries(terr).map(([kind, share]) => [kind, Math.ceil(share * target - 1e-9)]).filter(([kind, n]) => (floors[kind] || 0) < n);
+  return { area: target, grow: target - tiles, floors: short };
+}
+
+const GOOD = 8;
 export function adviceOf(group, canUse) {
   if (!group || group.P?.length || group.score >= 10) return null;
+  const { plan } = group;
+  if (plan && group.score < GOOD) return { to: GOOD, text: say.whole(plan.area, plan.floors), lack: { kind: "area", n: plan.grow, joined: false }, tool: "grow", doable: true };
   const lacks = lacksOf(group.next);
   if (!lacks.length) return null;
   const tool = lacks.flatMap(({ kind }) => toolsFor(kind, group)).find(canUse) || null;
