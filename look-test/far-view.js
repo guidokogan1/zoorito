@@ -49,7 +49,7 @@ function createFlock(scene, cells) {
         old.mesh.dispose();
       }
       scene.add(mesh);
-      const flock = { mesh, used: old?.used || 0, whole: old ? old.whole : geometry };
+      const flock = { mesh, casts, used: old?.used || 0, whole: old ? old.whole : geometry };
       flocks.set(id, flock);
       return flock;
     },
@@ -71,6 +71,9 @@ function createFlock(scene, cells) {
     },
     show(on) {
       for (const { mesh } of flocks.values()) mesh.visible = on;
+    },
+    shade(on) {
+      for (const { mesh, casts } of flocks.values()) mesh.castShadow = on && casts;
     },
     list: () => [...flocks].map(([id, { mesh, whole }]) => [id, mesh.count, trianglesOf(whole), trianglesOf(mesh.geometry)]),
     get kinds() {
@@ -177,7 +180,7 @@ export function createFarView(scene) {
     touch() {
       stale = true;
     },
-    frame(wanted, { beasts, groups, busy, sees, grand }) {
+    frame(wanted, { beasts, groups, busy, sees, grand, shaded = true }) {
       if (wanted !== on) {
         on = wanted;
         stale = true;
@@ -196,6 +199,8 @@ export function createFarView(scene) {
         stale = busy;
       }
       placeHerd(beasts, sees);
+      herd.shade(shaded);
+      stock.shade(shaded);
       herd.refine(until);
       stock.refine(until);
     },

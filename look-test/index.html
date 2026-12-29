@@ -749,7 +749,7 @@ const P=S.paths||{},pathSkin=k=>P[k]||doorstep.has(k)&&(L.outerPath||'piedra');l
 const joy=createJoy(SP);let joyWhy='';const tellJoy=()=>{const [text]=joy.note(groupsCache);joyWhy=text?' '+text.split('! ')[1]:'';if(text)say(text,4200,'good');};
 const CLOSING_MS=2600,closeLevel=show=>{const at=S;setTimeout(()=>{if(S===at&&!hubOpen)show();},CLOSING_MS);};
 const landView=createLandView(scene),farView=createFarView(scene),herdPace=createHerdPace();let wide=false;
-const FAR_GROUPS=[{group:objG},{group:decoG,kindOf:m=>m.userData.kind},{group:gatesG},{group:dressG}],HERD_CULLS=90,GRAND=150,WIDE_PX=14,ESCAPE_TRIES=6;
+const FAR_GROUPS=[{group:objG},{group:decoG,kindOf:m=>m.userData.kind},{group:gatesG},{group:dressG}],HERD_CULLS=90,GRAND=150,WIDE_PX=14,ESCAPE_TRIES=6,SHADE_PX=6;
 const GRASS=new Set([tuftM,lawnM,bloomM]),GROUND_ROOM=[[tileM,1],[waterM,1],[shore.mesh,1],[rockM,3],[tuftM,5],[cliffM,1],[lipM,2],[ownedGround,1],[curbM,2],[lawnM,1.9],[bloomM,.2],...Object.values(pathMs).map(m=>[m,1])],FENCE_ROOM=[[fenceP,2],[fenceR,1],[fenceGlass,2],[fenceBars,9],[fenceClumps,11]];
 const FAR_FENCE=new Map([[fenceP,new THREE.CylinderGeometry(.12,.13,1.9,4,1,true)],[fenceBars,new THREE.CylinderGeometry(.034,.034,1,3,1,true)],[fenceClumps,new THREE.TetrahedronGeometry(1)]]);
 for(const [m] of [...GROUND_ROOM,...FENCE_ROOM,[outerPathM]])landView.add(m,{far:!GRASS.has(m),light:FAR_FENCE.get(m)});
@@ -757,7 +757,7 @@ const plotSize=()=>W*H+Object.keys(S.landCells||{}).length;
 const makeRoom=()=>{const cells=plotSize(),rim=S.encs.reduce((sum,e)=>sum+2*(e.w+e.h),0);for(const [m,each] of GROUND_ROOM)reserve(m,Math.ceil(cells*each));for(const [m,each] of FENCE_ROOM)reserve(m,rim*each);};
 const pixelsPerUnit=()=>innerHeight/(cam.top-cam.bottom),isGrand=()=>!!L?.land?.endless&&beasts.length+decoG.children.length>GRAND;
 const seenAt=p=>landView.sees(p);
-const lookOver=camera=>{wide=camera===cam&&isGrand()&&!portrait?.hero&&pixelsPerUnit()<WIDE_PX*(wide?1.1:1);landView.look(camera,wide);farView.frame(wide,{beasts,groups:FAR_GROUPS,busy:drops.length+exits.length>0||floorRise.busy,sees:seenAt,grand:isGrand()});const culls=beasts.length>HERD_CULLS;for(const {root} of beasts)root.visible=root.matrixWorldAutoUpdate=!wide&&(!culls||seenAt(root.position));};
+const lookOver=camera=>{wide=camera===cam&&isGrand()&&!portrait?.hero&&pixelsPerUnit()<WIDE_PX*(wide?1.1:1);landView.look(camera,wide);farView.frame(wide,{beasts,groups:FAR_GROUPS,busy:drops.length+exits.length>0||floorRise.busy,sees:seenAt,grand:isGrand(),shaded:pixelsPerUnit()>SHADE_PX});const culls=beasts.length>HERD_CULLS;for(const {root} of beasts)root.visible=root.matrixWorldAutoUpdate=!wide&&(!culls||seenAt(root.position));};
 const groves=createGroves({view:landView,build:k=>ITEM[k](),lighter:lighterOf,isWide:()=>wide,at:tw});
 let grovesKey='';const showGroves=()=>{const reach=L?.land?.endless?L.land.reach:null,mark=reach?LV+'|'+[reach.minC,reach.maxC,reach.minR]+'|'+S.zoo+'|'+plotSize():'';if(mark===grovesKey)return;grovesKey=mark;groves.show(reach?grovesOver(reach).filter(({c,r})=>!inPlot(c,r)):[]);};
 let fillKey='',fillNow=0;const zooFill=()=>{const now=plotSize()+'|'+S.encs.length;if(now!==fillKey){fillKey=now;fillNow=shareOfMost(plotSize(),MOST_CELLS,JSON.stringify(stampSave(S)));}return fillNow;};const spaceLeft=()=>zooFill()>=1?0:landLeft(W,H,S.landCells);const nearlyFull=()=>{if(!L.land.endless||S.nearFull||zooFill()<NEARLY)return false;S.nearFull=true;saveS();return true;};

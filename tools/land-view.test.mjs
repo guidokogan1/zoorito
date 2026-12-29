@@ -120,3 +120,20 @@ test("las arboledas en venta se quitan al comprarlas", () => {
   view.look(eye(60));
   assert.equal(count(), 0);
 });
+
+test("de lejos la cerca usa su versión liviana y de cerca vuelve la entera", () => {
+  const scene = new THREE.Scene();
+  const view = createLandView(scene);
+  const light = new THREE.CylinderGeometry(0.1, 0.1, 1, 4, 1, true);
+  const posts = view.add(new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 12), new THREE.MeshBasicMaterial(), 300), { light });
+  posts.castShadow = true;
+  view.look(eye(60));
+  const full = drawn(scene)[0].geometry.index.count;
+  view.look(eye(60), true);
+  const [far] = drawn(scene);
+  assert.equal(far.geometry.index.count, light.index.count);
+  assert.equal(far.count, 300);
+  assert.equal(far.castShadow, false);
+  view.look(eye(60));
+  assert.equal(drawn(scene)[0].geometry.index.count, full);
+});
