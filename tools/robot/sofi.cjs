@@ -116,7 +116,7 @@ async function play(browser, n) {
       const pen = view.tool.startsWith("a:") ? view.pens.find((q) => q.animals.includes(view.tool.slice(2))) || view.pens.find((q) => !q.animals.length) || wanted(view) : wanted(view);
       const cells = view.cells.filter((cell) => cell.pen === pen?.id && (view.tool.startsWith("p:") || !cell.taken));
       if (!cells.length) return tap(any(view.cells));
-      return tap(any(cells));
+      return view.tool.startsWith("p:") ? drag(any(cells), any(cells)) : tap(any(cells));
     }
     return lawn.length ? tap(any(lawn)) : tap({ x: 195, y: 330 });
   };
@@ -125,6 +125,7 @@ async function play(browser, n) {
   let last = null;
   let same = 0;
   let shelf = false;
+  let strokes = 0;
   let quietSince = 0;
   let quietMark = "";
   const said = [];
@@ -189,7 +190,11 @@ async function play(browser, n) {
       await tap(view.confirm.find((b) => /listo|confirm|poner|comprar|construir/i.test(b.text)) || view.confirm.at(-1));
     } else if (view.tool && view.ready && view.tray.some((b) => /^cerrar/i.test(b.text))) {
       await tap(view.tray.find((b) => /^cerrar/i.test(b.text)));
+    } else if (view.tool?.startsWith("p:") && strokes >= 3 && view.tray.some((b) => /^cerrar/i.test(b.text))) {
+      strokes = 0;
+      await tap(view.tray.find((b) => /^cerrar/i.test(b.text)));
     } else if (view.tool && same < 4) {
+      strokes = view.tool.startsWith("p:") ? strokes + 1 : 0;
       await useTool(view);
     } else if (view.coach?.buttons.length) {
       const button = view.coach.buttons.find((b) => !/^nivel \d|ir al nivel|ver el mapa/i.test(b.text));

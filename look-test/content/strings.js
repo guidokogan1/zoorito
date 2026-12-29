@@ -116,8 +116,8 @@ export const strings = {
     hint: (art, name) => "Toca " + (art === "una" ? "a la " : "al ") + name,
     detail: (art) => (art === "una" ? "Tócala" : "Tócalo") + " antes de que salga, o pagarás una multa.",
     catch: (art) => (art === "una" ? "¡Atrápala!" : "¡Atrápalo!"),
-    caught: (art) => (art === "una" ? "¡La" : "¡Lo") + " atrapaste! +15 tickets",
-    fined: (art, cost) => (art === "una" ? "La" : "Lo") + " trajo el cuidador. Multa de " + cost + ".",
+    caught: (art, tickets) => (art === "una" ? "¡La" : "¡Lo") + " atrapaste! " + (tickets ? "+" + tickets + " tickets" : "Sin multa."),
+    fined: (art, cost) => "Salió a la calle. " + (cost ? "Multa: $" + cost + "." : (art === "una" ? "La" : "Lo") + " trajo el cuidador."),
   },
   pen: {
     mood: (mood, count, feminine) => {
@@ -127,6 +127,7 @@ export const strings = {
     from: "desde",
     putFor: (price) => "Poner por $" + price,
     careCount: { agua: (have, need) => have + "/" + need + "\u00a0bebederos", comida: (have, need) => have + "/" + need + "\u00a0comidas" },
+    made: "Corral nuevo.",
     careDone: { agua: "Ya hay agua para todos.", comida: "Ya hay comida para todos." },
     sold: (art, name, back) => "Trasladaste " + art + " " + name + ". Te devuelven $" + back + ".",
     gate: "Puerta",
@@ -558,6 +559,7 @@ export const strings = {
     worldStars: (have, total) => have + " de " + total + " estrellas en este mundo",
     free: "Ir a Mi zoo",
     locked: (world) => "Mundo " + world + " cerrado",
+    lockedLevel: (level) => "Nivel " + level + " cerrado",
     lockedWhy: (level) => "Se abre al ganar el nivel " + level + ".",
   },
   move: {
@@ -595,14 +597,32 @@ export const strings = {
     well: (share, min) => (share === 0.5 ? "La mitad" : Math.round(share * 100) + "%") + " de los animales con " + min + "/10 o más",
     go: "Vamos",
   },
+  afford: {
+    spare: (what) => "No alcanza: sobra " + what,
+    extra: (what) => "Sobra " + what,
+    pen: "un corral",
+    decor: "No alcanza: hay adornos",
+    unasked: (names) => "El nivel no pide " + names,
+    unaskedShort: "El nivel no lo pide",
+    over: "El dinero ya no alcanza",
+    move: "Trasladar",
+    sell: "Vender",
+    remove: "Quitar",
+    undo: "Deshacer",
+    restart: "Reiniciar",
+    zoos: "Ver mis zoos",
+  },
+  outcome: {
+    space: (n) => "Ahora no caben: " + (n === 1 ? "falta 1 casilla" : "faltan " + n + " casillas"),
+  },
   joy: {
     need: (kind, floor) =>
       ({ space: "más espacio", compania: "compañía", solo: "un corral propio", mezcla: "un corral aparte", miedo: "estar lejos del cazador", bebedero: "agua", comida: "comida", sombra: "sombra", laguna: "una laguna honda", piso: "suelo de " + floor })[kind],
     now: ({ sp, count }, needs) => {
       const feminine = sp.art === "una";
-      const list = needs.length > 1 ? needs.slice(0, -1).join(", ") + " y " + needs.at(-1) : needs[0];
       const who = count === 1 ? (feminine ? "La " : "El ") + sp.name.toLowerCase() + " ya está feliz" : (feminine ? "Las " : "Los ") + sp.pl.toLowerCase() + " ya están felices";
-      return "¡" + who + "! " + (count === 1 ? "Necesitaba " : "Necesitaban ") + list + ".";
+      if (needs.length > 1) return "¡" + who + "!";
+      return "¡" + who + "! " + (count === 1 ? "Necesitaba " : "Necesitaban ") + needs[0] + ".";
     },
   },
   goals: {
@@ -710,6 +730,7 @@ export const strings = {
     beauty: "Lo distinto suma más",
     adorn: (n) => (n === 1 ? "Falta un adorno distinto" : "Faltan " + n + " adornos distintos"),
     team: "Falta personal",
+    soiled: "Se ensucia: falta limpiador",
     pair: (names) => "Junta a dos " + names,
     hush: "Quitar ruido",
     lamps: "Falta luz en el camino",
@@ -753,6 +774,7 @@ export const strings = {
     beauty: (n) => n + " de belleza en el zoo",
     put: (name) => "Poner " + name.toLowerCase(),
     care: "Cuidado",
+    whole: (area, floors) => [tileCount(area), ...floors.map(([kind, n]) => n + " de " + kind)].join(", ").replace(/, ([^,]*)$/, " y $1"),
     toNext: (to, lack) => "Para " + to + "/10: " + lack,
     top: "Es lo máximo en este nivel.",
     reached: (score) => "¡Listo! " + score + "/10",
@@ -893,13 +915,14 @@ export const strings = {
       allLocked ? "Todavía están bloqueados." : someLocked ? "Bloqueados, o cuestan más de $" + money + "." : "Aquí todo cuesta más de $" + money + ".",
     penSize: (key, n, sp, tiles) => "Para " + n + " " + (n === 1 ? sp.name : sp.pl).toLowerCase() + ": " + tiles + " casillas o más. Arrastra.",
     noRoom: (side) => "No cabe un corral de " + side + "\u00a0×\u00a0" + side + ".",
-    enough: (n, sp, more) => "Listo: ya tienes " + (n === 1 ? (sp.art === "una" ? "la " : "el ") + sp.name.toLowerCase() : (sp.art === "una" ? "las " : "los ") + n + " " + sp.pl.toLowerCase()) + " que pide el nivel." + (more ? " Ahora trae los demás." : ""),
+    enough: (n, sp, more) => "Ya tienes " + (n === 1 ? (sp.art === "una" ? "la " : "el ") + sp.name.toLowerCase() : (sp.art === "una" ? "las " : "los ") + n + " " + sp.pl.toLowerCase()) + "." + (more ? " Faltan los demás." : ""),
+    asks: (names) => "El nivel pide " + names,
     forPen: "Traer a este corral",
     added: (art, name, n) => "Llegó " + art + " " + name + " · " + n + " en el corral.",
     inPen: (n) => n + " en este corral",
     quickPen: (design, area) => "Corral " + design + " de " + area + " aquí",
-    withKin: (names) => "Con " + names,
-    withGroup: (group) => "Con los " + group,
+    withKin: (names) => "Puede vivir con " + names,
+    withGroup: (group) => "Puede vivir con los " + group,
     ownPen: "Corral propio",
     clash: (names) => "No va con " + names,
     perTrough: (n) => n + " por bebedero",

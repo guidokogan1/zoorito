@@ -9,7 +9,7 @@ const looked = (S) => !!S.did?.sheet;
 const inLevel = (id, at, ...steps) => ({ id, at, steps });
 
 export const createLessons = (game) => [
-  { id: "fuga", known: LAST_BASIC, when: during("escape"), steps: [{ t: "¡Se escapó! Tócalo.", beast: "suelto", done: (S) => S.ev?.k !== "escape" }] },
+  { id: "fuga", known: LAST_BASIC, when: during("escape"), steps: [{ t: "¡Se escapó! Tócalo.", beast: "suelto", mute: true, done: (S) => S.ev?.k !== "escape" }] },
   {
     id: "nota",
     at: LAST_BASIC,

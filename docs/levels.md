@@ -23,7 +23,7 @@ Pradera verde. Sin eventos, plata de sobra, casi imposible perder.
 
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
-| 1 | Primer corral | corto | Agua, comida, pasto y compañía: empieza con un solo caballo triste y cada acción se ve en él. Muestra las metas. | 2 caballos felices · gasta $600 o menos · foto de cerca de un caballo feliz |
+| 1 | Primer corral | corto | Agua, comida, pasto y compañía: empieza con un solo caballo triste y cada acción se ve en él. Muestra las metas. | agua y comida para tu caballo · 2 caballos felices · gasta $600 o menos |
 | 2 | Un suelo a su medida | corto | Leer un corral: tocarlo dice qué falta. Cada especie pide su suelo. Primera foto. | 3 alpacas felices · gasta $250 o menos · foto de cerca de una alpaca feliz |
 | 3 | Les falta espacio | corto | Mover el mapa, agrandar con las flechas, deshacer y contar bebederos. | 4 ovejas felices · gasta $450 o menos · ovejas cómodas: pasto y 11 casillas |
 | 4 | Abrir las puertas | corto | Camino, gente, dinero y puesto. Acelerar el tiempo. | un camino a los dos corrales · un puesto de comida · 48 visitantes a la vez |
@@ -39,7 +39,7 @@ Pradera con más vida. Cada nivel suma un sistema.
 | 7 | El lobo | medio | El lobo ya está adentro con los caballos: se hace un corral y se lo muda. | 2 lobos felices, sin asustar a los caballos · gasta $1.150 o menos · lobos cómodos: pasto, roca y 13 casillas |
 | 8 | La laguna | medio | La laguna no se vacía, la comida sí: por eso existe el equipo. | 2 caballos y 2 burros felices · un cuidador y un limpiador · los cuatro cómodos: pasto, tierra y 18 casillas |
 | 9 | Día de visitas | medio | La gente también tiene necesidades: comida, bebida y baños. Sin los tres, no pasa de 30 personas. | comida, bebidas y baños · 45 visitantes a la vez · belleza 50 con 4 adornos distintos |
-| 10 | **Nivel complejo: La gran apertura** | largo | Graduación: todo lo aprendido junto y los primeros eventos (lluvia, chicos de escuela, una fuga). | 9 animales felices de 3 especies · 7 animales con 7/10 o más · 38 visitantes a la vez |
+| 10 | **Nivel complejo: La gran apertura** | largo | Graduación: todo lo aprendido junto y los primeros eventos (lluvia, chicos de escuela, una fuga). | 9 animales felices de 3 especies · 5 animales con 7/10 o más · 38 visitantes a la vez |
 
 ## Mundo 3 · El desierto (11–15) · el agua no alcanza
 
@@ -195,7 +195,7 @@ Los niveles 1 a 9 enseñan jugando: una línea corta, una mano que señala el bo
 
 | Nivel | Lo que se aprende |
 |---|---|
-| 1 | poner agua y comida, pintar, traer un animal, abrir las metas |
+| 1 | poner agua y comida, abrir las metas, pintar, traer un animal |
 | 2 | tocar un corral, leer qué falta, resolverlo desde ahí, sacar una foto |
 | 3 | mover y acercar el mapa, agrandar, deshacer |
 | 4 | caminos, visitantes, velocidad, puesto, más animales felices traen más gente |
