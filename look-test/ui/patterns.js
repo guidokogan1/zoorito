@@ -148,7 +148,7 @@ define(
       "El texto advierte qué ocurre con los animales.",
       {
         title: "¿Eliminar el corral?",
-        detail: "Se venden los animales y se quita todo lo que hay en el corral.",
+        detail: "Se trasladan los animales y se quita todo lo que hay en el corral.",
         label: "Eliminar",
       },
     ],

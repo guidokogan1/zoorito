@@ -19,7 +19,7 @@ const told = (who, levels) => Object.entries(levels).map(([key, [ask, end]]) => 
 
 export const STORY = Object.fromEntries([
   ...told("rosa", {
-    primercorral: ["Esta granja fue mi vida y ahora es tuya. Empecemos por mis dos caballos.", "Mira cómo comen. Hacía años que no los veía tan tranquilos."],
+    primercorral: ["Esta granja fue mi vida y ahora es tuya. Empecemos por mi caballo: está solo.", "Mira cómo comen juntos. Hacía años que no lo veía tan tranquilo."],
     alpacasdemontana: ["Mi hermana ya no puede cuidar a sus tres alpacas. Le prometí un hogar.", "Hoy le mando una foto a mi hermana. Va a llorar, la conozco."],
     necesitanlugar: ["Las ovejas nacieron en este corral. Crecieron, y ya no caben.", "Ahora sí. Un corral pequeño entristece a cualquiera."],
     abrirlaspuertas: ["Los vecinos quieren ver los caballos. ¿Les abrimos la puerta?", "¡Vino medio pueblo! Esto ya no es una granja: es un zoo."],
@@ -27,7 +27,7 @@ export const STORY = Object.fromEntries([
   }),
   ...told("tomas", {
     burrosyciervos: ["Mis alumnos nunca han visto un ciervo. ¿Me ayudas a enseñarles uno?", "Los niños dibujaron los dos corrales. Ya están en la pared del aula."],
-    ellobo: ["Hay dos lobos junto al camino. Si no los recibes tú, nadie los querrá.", "Los caballos, tranquilos. Mañana cuento en clase que el lobo no era malo."],
+    ellobo: ["Un lobo se metió con los caballos. No es malo: necesita su propia casa.", "Los caballos, tranquilos. Mañana cuento en clase que el lobo no era malo."],
     lalaguna: ["Se rompió la tubería y no hay bebederos. ¿Y si beben de una laguna?", "Beben todos, ¡y sin cargar un solo cubo!"],
     diadevisitas: ["Mañana traigo a toda la escuela: hambre, sed y ganas de ir al baño.", "Volvieron todos, nadie lloró y ya preguntan cuándo es la próxima."],
     granapertura: ["El domingo viene todo el pueblo. Que haya animales para todos los gustos.", "¡Salimos en el periódico! Y alguien te escribe desde el desierto."],
@@ -49,8 +49,8 @@ export const STORY = Object.fromEntries([
   ...told("beto", {
     elrio: ["Bajó el río y dos hipopótamos quedaron en un charco. Te los llevo.", "Se metieron al agua y no han salido. Buena señal."],
     temporadadelluvias: ["Vienen semanas de lluvia. Haz un zoo que valga la pena con paraguas.", "Llovió todo el mes y tuviste gente todos los días."],
-    eloso: ["Un oso me roba el pescado de la barca. Es buen tipo: necesita casa.", "Pesca, duerme la siesta y vive mejor que yo."],
-    eltigre: ["Un tigre cruzó el río a nado buscando hogar. No hay valla que lo asuste.", "Ni un rasguño en la valla. Se queda porque quiere."],
+    eloso: ["Un oso me roba el pescado. Lo criaron personas: no sabe cazar.", "Pesca, duerme la siesta y vive mejor que yo."],
+    eltigre: ["Un tigre cruzó el río a nado buscando hogar. No hay valla que lo asuste.", "Ni un rasguño en la valla. Duerme junto al agua."],
     granrio: ["Creció el río y se lo llevó todo. Subí a mi barcaza a los más grandes.", "La barcaza está vacía y yo, tranquilo. Una periodista pregunta por ti."],
   }),
   ...told("lina", {
@@ -58,7 +58,7 @@ export const STORY = Object.fromEntries([
     elrinoceronte: ["Quedan muy pocos rinocerontes. Quiero contar cómo se cuida a uno.", "Salió hoy. Hay quien llora al ver la foto del rinoceronte."],
     loquedicelagente: ["Mis lectores no creen que seas tan bueno. Voy a preguntar a la salida.", "Siete de cada diez volverían. Los otros tres seguían mirando las cabras."],
     elciervoreal: ["El ciervo real es portada, pero solo vive en lugares muy bonitos.", "Tengo la portada. El ciervo ni se movió: posó."],
-    elpanda: ["El panda vivirá en un solo zoo del mundo. Les hablé del tuyo.", "El panda se queda. Ya te conocen todos, hasta en el pantano."],
+    elpanda: ["Muy pocos zoos cuidan un panda. Les hablé del tuyo.", "El panda se queda. Ya te conocen todos, hasta en el pantano."],
   }),
   ...told("ramona", {
     loscarpinchos: ["Hicieron casas donde vivían los capibaras. Cuatro andan por la carretera.", "Ya están en el agua, con cara de no deberle nada a nadie."],
@@ -76,7 +76,7 @@ export const STORY = Object.fromEntries([
   }),
   ...told("iara", {
     eljaguar: ["Seguí a este jaguar tres años. Talaron su selva y no tiene adónde ir.", "Se subió al árbol y desapareció. Perfecto: así debe ser."],
-    losgorilas: ["Tres gorilas perdieron su montaña. No los separes: se cuidan entre ellos.", "La más pequeña me tiró una hoja. Creo que ya somos amigas."],
+    losgorilas: ["Tres gorilas perdieron su selva. No los separes: se cuidan entre ellos.", "La más pequeña me tiró una hoja. Creo que ya somos amigas."],
     escapistas: ["Cinco babuinos se escaparon de tres lugares distintos. Algo les faltaba.", "Una semana sin fugas. Solo querían jugar."],
     lasombradelaselva: ["Sin árboles no hay sombra. El tigre y el tapir la buscan todo el día.", "Medí la temperatura: cinco grados menos bajo tus árboles."],
     corazondelaselva: ["Quiero mostrar una selva entera, viva, para que dejen de talar la mía.", "Pararon las máquinas. Una selva pequeña salvó a una grande."],
@@ -97,13 +97,13 @@ export const STORY = Object.fromEntries([
   }),
   ...told("luz", {
     lunallena: ["De noche el zoo queda a oscuras, justo cuando algunos despiertan.", "Tres mapaches bajo un farol. Y la gente, en voz baja."],
-    elpandarojo: ["El panda rojo solo sale de noche, y a su bosque le quedan pocos árboles.", "Salió, se lavó la cara y se escondió otra vez. Valió la noche entera."],
+    elpandarojo: ["El panda rojo sale al anochecer. A su bosque le quedan pocos árboles.", "Salió, se lavó la cara y se escondió otra vez. Valió la noche entera."],
     lasiestadelkoala: ["Los koalas perdieron su bosque en un incendio. Necesitan hojas y sueño.", "Comen, duermen, comen. Su pelo vuelve a ser gris, no negro."],
-    nochedefaroles: ["Cinco lémures vienen de una isla sin árboles. Hagámosles una fiesta.", "Cantaron. Los lémures cantan, ¿lo sabías?"],
+    nochedefaroles: ["Cinco lémures vienen de una isla sin árboles. Hagámosles una fiesta.", "Aullaron. Los lémures aúllan, ¿lo sabías?"],
     lagrannoche: ["Es la noche más larga del año. Que la ciudad vea lo que se pierde.", "Nadie durmió. Al amanecer, alguien te hacía señas desde la montaña."],
   }),
   ...told("inti", {
-    paraarriba: ["Los íbices perdieron sus riscos. Aquí falta sitio a los lados, no arriba.", "Mira hasta dónde subió. Nadie es más feliz a esta altura."],
+    paraarriba: ["Los íbices perdieron sus riscos. Levanta uno nuevo dentro de su corral.", "Mira hasta dónde subió. Nadie es más feliz a esta altura."],
     lacima: ["El leopardo de las nieves pierde su nieve. Dale una cima y un escondite.", "Diez años buscándolo, y hoy me miró él a mí."],
     vecinosapretados: ["Una carretera partió el valle. Alpacas, llamas y cabras apenas caben.", "Donde cabían pocos, ahora caben todos. Hacia arriba, claro."],
     elmirador: ["La gente cuida lo que conoce. Que suba a conocer a los íbices.", "Suben cansados y bajan callados. Lo entendieron."],

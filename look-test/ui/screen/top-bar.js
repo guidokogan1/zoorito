@@ -62,6 +62,8 @@ export function TopBar() {
   return '<header class="zk-top" id="hudTop">' + menu + level + time + '<div class="zk-top-stats">' + money + beauty + happy + "</div></header>";
 }
 
+export const FACE_FOR = { none: "seria", good: "feliz", ok: "seria", bad: "triste" };
+
 export function moodFor(happy, total) {
   if (!total) return "none";
   const ratio = happy / total;

@@ -122,8 +122,9 @@ function cozyGoal(sp, n, game) {
   return { ...comfyGoal(who + ": " + listed(asks), [sp], n, game), cozy: sp };
 }
 
-function heightGoal(n, game) {
-  return { asks: "height", n, t: "Sube " + n + " escalones", ok: () => game.stepsUp >= n, prog: () => Math.min(n, game.stepsUp) + "/" + n };
+function heightGoal(n, sp, game) {
+  const up = () => game.stepsFor(sp);
+  return { asks: "height", n, sp, t: n + " escalones en el corral de los " + SP[sp].pl, ok: () => up() >= n, prog: () => Math.min(n, up()) + "/" + n };
 }
 
 function birthGoal(kinds, game) {
@@ -153,6 +154,7 @@ const keepLearned = (list) => {
   });
 };
 
+const homeWithout = (S, sp) => S.encs.some((pen) => !S.anims.some((one) => one.enc === pen.id && one.sp === sp));
 const PEN_STEP = "Toca su burbuja para ver qué les falta.";
 
 const ISLANDERS = ["a:cocodrilo", "a:tortuga", "a:komodo", "a:avestruz", "a:flamenco", "a:pinguino", "a:pony", "a:llama", "a:canguro", "a:lemur", "a:mapache", "a:nessie", "a:pandarojo", "a:koala", "a:gallina", "a:conejo", "a:puma", "a:suricata", "a:hormiguero", "a:puercoespin", "a:pavoreal", "a:lobomarino", "a:ibice", "a:irbis", "a:okapi", "a:pangolin", "a:lince"];
@@ -217,7 +219,7 @@ export function createLevels(ALL, game) {
         { t: "Algo les falta. Toca su corral.", look: 1, done: (S) => !!S.did?.sheet },
         { t: "Aquí ves siempre lo que necesitan.", hold: 3500 },
         { t: "Roca ya tienen. Píntales algo de pasto.", tool: "p:pasto", pen: 1, rows: 2, keep: true, done: (S) => game.frac(S, 1, "pasto") >= 0.4 },
-        { t: "Aún les falta algo. Mira su corral.", keep: true, done: (S) => game.happy(S, "alpaca") >= 3 },
+        { t: "Aún les falta algo. Mira su corral.", look: 1, fix: true, keep: true, done: (S) => game.happy(S, "alpaca") >= 3 },
         { t: "Están felices. Hazles una foto.", point: "camera", done: (S) => !!S.shots?.alpaca },
       ],
     },
@@ -244,11 +246,11 @@ export function createLevels(ALL, game) {
         cozyGoal("oveja", 4, game),
       ],
       steps: [
-        { t: "Mueve el mapa con un dedo. Con dos, acércalo.", desk: "Arrastra el mapa. Con la rueda te acercas.", hold: 12000, done: (S) => !!(S.did?.pan || S.did?.zoom) },
+        { t: "Mueve el mapa con un dedo. Con dos, acércalo.", desk: "Arrastra el mapa. Con la rueda te acercas.", point: "pan", hold: 12000, done: (S) => !!(S.did?.pan || S.did?.zoom) },
         { t: "Están apretadas. Toca el corral.", look: 1, done: (S) => !!S.did?.sheet || S.encs[0].w * S.encs[0].h >= 7 },
         { t: "Tira de una flecha para agrandarlo.", grow: 1, keep: true, done: (S) => S.encs[0].w * S.encs[0].h >= 7 },
         { t: "¿Te equivocaste? Este botón deshace.", point: "undo", hold: 7000, done: (S) => !!S.did?.undo },
-        { t: "Un bebedero alcanza para tres. Son cuatro.", keep: true, done: (S) => game.objs(S, 1, "agua") >= 2 },
+        { t: "Un bebedero alcanza para tres. Son cuatro.", tool: "o:agua", pen: 1, keep: true, done: (S) => game.objs(S, 1, "agua") >= 2 },
       ],
     },
     {
@@ -277,10 +279,12 @@ export function createLevels(ALL, game) {
         crowdGoal(48, game),
       ],
       steps: [
-        { t: "La gente solo pisa caminos. Haz uno.", tool: "camino", line: [[5, 8], [5, 5]], keep: true, done: (S) => game.reachEnc(S) >= 1 },
-        { t: "Ahora llévala hasta las ovejas.", stay: true, show: 2, keep: true, done: (S) => game.reachEnc(S) >= 2 },
+        { t: "La gente solo pisa caminos. Haz uno.", tool: "camino", legs: [[[5, 8], [5, 5]]], keep: true, done: (S) => game.reachEnc(S) >= 1 },
+        { t: "Ahora llévala hasta las ovejas.", tool: "camino", legs: [[[5, 5], [9, 5]], [[9, 5], [9, 4]]], show: 2, keep: true, done: (S) => game.reachEnc(S) >= 2 },
         { t: "Cada visita paga. Acelera y míralas llegar.", point: "speed", hold: 9000, done: (S) => !!S.did?.speed },
         { t: "Llegan con hambre. Pon un puesto al lado.", tool: "d:puesto", keep: true, done: (S) => (S.deco || []).some((d) => d.t === "puesto") },
+        { t: "Más animales, más gente. Trae tres ovejas.", tool: "a:oveja", pen: 2, keep: true, done: (S) => game.count(S, "oveja") >= 6 },
+        { t: "Ahora son seis. Mira qué les falta.", look: 2, fix: true, keep: true, done: (S) => game.happy(S, "oveja") >= 6 },
       ],
     },
     {
@@ -311,7 +315,7 @@ export function createLevels(ALL, game) {
         { t: "Este puesto viejo estorba. Quítalo.", tool: "borrar", cell: [7, 2], done: (S) => S.encs.length > 1 || !S.deco.some((d) => d.t === "puesto") },
         { t: "Dibuja un corral, de esquina a esquina.", tool: "recinto", box: [7, 1, 4, 3], keep: true, done: (S) => S.encs.length > 1 },
         { t: "Ya es tuyo. Trae tres cerdos.", tool: "a:cerdo", pen: "new", keep: true, done: (S) => game.count(S, "cerdo") >= 3 },
-        { t: "Mira qué les falta. Ya sabes ayudarlos.", keep: true, done: (S) => game.happy(S, "cerdo") >= 3 },
+        { t: "Mira qué les falta. Ya sabes ayudarlos.", look: "cerdo", fix: true, keep: true, done: (S) => game.happy(S, "cerdo") >= 3 },
       ],
     },
     {
@@ -335,7 +339,7 @@ export function createLevels(ALL, game) {
         beautyGoal(50, game, { kinds: 3 }),
       ],
       steps: [
-        { t: "Los burros primero. Dibuja su corral.", tool: "recinto", box: [2, 5, 3, 3], keep: true, done: (S) => S.encs.length > 0 },
+        { t: "Los burros primero. Dibuja su corral.", tool: "recinto", box: [2, 5, 3, 3], keep: true, done: (S) => game.count(S, "burro") > 0 || homeWithout(S, "ciervo") },
         { t: "Trae dos burros.", tool: "a:burro", pen: "new", keep: true, done: (S) => game.count(S, "burro") >= 2 },
         { t: "Los ciervos son tímidos: van aparte.", tool: "recinto", box: [7, 5, 3, 3], keep: true, done: (S) => S.encs.length > 1 },
         { t: "Trae dos ciervos.", tool: "a:ciervo", pen: "new", keep: true, done: (S) => game.count(S, "ciervo") >= 2 },
@@ -372,7 +376,7 @@ export function createLevels(ALL, game) {
       steps: [
         { t: "Entró un lobo. Hazle un corral aparte.", tool: "recinto", box: [8, 1, 5, 3], keep: true, done: (S) => S.encs.length > 1 },
         { t: "Toca al lobo y muévelo a su corral.", point: "move", sp: "lobo", beast: "lobo", keep: true, done: (S) => !S.anims.some((a) => a.sp === "lobo" && a.enc === 1) },
-        { t: "Los caballos ya respiran. Cuida al lobo.", keep: true, done: (S) => game.happy(S, "lobo") >= 2 && game.happy(S, "caballo") >= 2 },
+        { t: "Los caballos ya respiran. Cuida al lobo.", look: "lobo", fix: true, keep: true, done: (S) => game.happy(S, "lobo") >= 2 && game.happy(S, "caballo") >= 2 },
       ],
     },
     {
@@ -397,7 +401,7 @@ export function createLevels(ALL, game) {
       goals: [
         happyGoal("2 caballos y 2 burros felices", { caballo: 2, burro: 2 }, game),
         staffGoal("Un cuidador y un limpiador", ["keeper", "cleaner"]),
-        comfyGoal(`Los cuatro cómodos: pasto, tierra y ${tilesFor(goodAreaM2("caballo", 2) + goodAreaM2("burro", 2))} casillas`, ["caballo", "burro"], 4, game),
+        comfyGoal(`Los cuatro cómodos: pasto, tierra y ${tilesFor(goodAreaM2("caballo", 2) + goodAreaM2("burro", 2))}\u00a0casillas`, ["caballo", "burro"], 4, game),
       ],
       steps: [
         { t: "Una laguna nunca se vacía. Píntala.", tool: "p:agua", cells: [[3, 1], [4, 1]], keep: true, done: (S) => game.frac(S, 1, "agua") > 0 },
@@ -444,7 +448,8 @@ export function createLevels(ALL, game) {
       steps: [
         { t: "La gente también se queja. Mira qué pide.", point: "visitors", done: (S) => !!S.did?.visitors },
         { t: "Tienen sed. Pon bebidas junto al camino.", tool: "d:bebidas", keep: true, done: () => game.svcHave("bebida") },
-        { t: "Resuelve las otras quejas para que entren más.", keep: true, done: () => game.svcHave("comida") && game.svcHave("bano") },
+        { t: "También tienen hambre. Pon un puesto.", tool: "d:puesto", keep: true, done: () => game.svcHave("comida") },
+        { t: "Y falta un baño. Ponlo a mano.", tool: "d:banos", keep: true, done: () => game.svcHave("bano") },
       ],
     },
     {
@@ -619,7 +624,7 @@ export function createLevels(ALL, game) {
           done: (S) => S.encs.length > 0,
         },
         {
-          t: `Los <b>zorros del desierto</b> son pequeños y viven aparte: ${room({ zorro: 2 })} les alcanzan.`,
+          t: `Los <b>zorros</b> son pequeños y viven aparte: ${room({ zorro: 2 })} les alcanzan.`,
           done: (S) => game.count(S, "zorro") >= 2,
         },
         { t: "Llega a ocho animales felices.", done: () => false },
@@ -712,6 +717,7 @@ export function createLevels(ALL, game) {
         "borrar",
       ],
       edit: true,
+      cast: ["camello", "cabra", "zorro"],
       limits: { agua: 2, laguna: 2 },
       events: ["hambre", "escape", "inspector", "viral"],
       eventGap: 60,
@@ -923,6 +929,7 @@ export function createLevels(ALL, game) {
       edit: true,
       events: ["escape", "inspector", "hambre", "viral", "apagon"],
       eventGap: 40,
+      cast: ["leon", "cebra", "jirafa"],
       news: "Doce animales de cuatro especies. Y los leones se escapan.",
       start: (S) => {
         pen(S, 1, 3, 1, 5, 4, sided("pasto", "arena", 0.7));
@@ -1221,6 +1228,7 @@ export function createLevels(ALL, game) {
       tix: true,
       tools: ["camino", "c:piedra", "c:ladrillo", "d:puesto", "d:bebidas", "d:banos", "d:banco", "d:farol", "d:flores", "d:arbol", "d:fuente", "borrar"],
       edit: true,
+      cast: ["oveja", "caballo", "cabra"],
       news: "La gente paga entrada y opina. Resuelve sus quejas antes de subirla.",
       start: (S) => {
         pen(S, 1, 2, 1, 4, 3, grass);
@@ -1302,6 +1310,7 @@ export function createLevels(ALL, game) {
       tix: true,
       tools: ALL.filter((k) => k !== "a:real" && mainland(k)),
       edit: true,
+      cast: ["panda", "elefante", "leon"],
       news: "El panda pide un 10/10. Y los corrales grandes cuestan más por segundo.",
       start: (S) => {
         avenue(S, 16, 11, 1);
@@ -2167,13 +2176,13 @@ export function createLevels(ALL, game) {
         avenue(S, 12, 9, 5);
       },
       goals: [
-        heightGoal(12, game),
+        heightGoal(12, "ibice", game),
         happyGoal("3 íbices felices", { ibice: 3 }, game),
         photoGoal("ibice"),
       ],
       steps: [
         { t: "Un corral con roca y pasto para <b>3 íbices</b>.", tool: "recinto", done: (S) => game.count(S, "ibice") >= 3 },
-        { t: "Toca <b>Subir</b> y pasa el dedo por el suelo del corral. Cada pasada sube un escalón.", tool: "h:subir", done: () => game.stepsUp >= 12 },
+        { t: "Toca <b>Subir</b> y pasa el dedo por el suelo de los íbices. Cada pasada sube un escalón.", tool: "h:subir", done: () => game.stepsFor("ibice") >= 12 },
         { t: PEN_STEP, done: () => false },
       ],
     },
@@ -2213,6 +2222,7 @@ export function createLevels(ALL, game) {
       eventGap: 45,
       tools: ["camino", "p:pasto", "p:roca", "p:tierra", "h:subir", "h:bajar", "o:agua", "o:comida", "o:juguete", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: false,
+      cast: ["alpaca", "llama", "cabra"],
       news: "Los corrales no se agrandan. Cada 3 escalones valen una casilla.",
       start: (S) => {
         avenue(S, 12, 9, 1);
@@ -2248,6 +2258,7 @@ export function createLevels(ALL, game) {
       eventGap: 45,
       tools: ["recinto", "camino", "c:piedra", "c:madera", "p:pasto", "p:roca", "p:agua", "h:subir", "h:bajar", "o:agua", "o:comida", "o:juguete", "a:ibice", "a:irbis", "a:llama", "d:puesto", "d:bebidas", "d:banos", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "borrar"],
       edit: true,
+      cast: ["ibice", "irbis", "llama"],
       news: "Íbices con 10/10, el leopardo aparte y servicios para la gente.",
       start: (S) => {
         avenue(S, 14, 9, 1);
@@ -2392,6 +2403,7 @@ export function createLevels(ALL, game) {
       eventGap: 45,
       tools: ["camino", "p:pasto", "p:tierra", "p:roca", "o:agua", "o:comida", "d:puesto", "d:bebidas", "d:banos", "d:arbol", "d:arbusto", "d:flores", "d:piedra", "d:banco", "d:fuente", "borrar"],
       edit: false,
+      loud: true,
       news: "Quita los caminos y puestos que sobran, pero deja por dónde pasar.",
       start: (S) => {
         avenue(S, 14, 10, 1);

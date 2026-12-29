@@ -3,6 +3,7 @@ import { stepAt, guideState, lessonDue, lessonsBehind, pathOf, deepest, worldTar
 const LOOK_EVERY = 160;
 const EDGE = 44;
 const FRAME_MAX = 400;
+const LOST_AFTER = 2500;
 
 const onTop = (el) => {
   const box = el.getBoundingClientRect();
@@ -36,6 +37,7 @@ export function createGuide(view) {
   let warned = "";
   let late = false;
   let framedAt = 0;
+  let seenAt = 0;
 
   const learned = () => store.get("lessons", null) || {};
   const seed = () => {
@@ -52,7 +54,7 @@ export function createGuide(view) {
   const read = () => {
     const S = view.state();
     const L = view.level();
-    if (!S || !L || S.lv === "free" || S.won || S.failed) return null;
+    if (!S || !L || S.lv === "free" || S.failed || (S.won && S.got.every(Boolean))) return null;
     const holds = (step) => !!step.done?.(S);
     const open = (steps, lesson) => {
       const progress = progressOf(S, lesson);
@@ -106,8 +108,19 @@ export function createGuide(view) {
   const look = (now) => {
     const { step } = now;
     const confirm = shown("#cfm.on #cfOk");
-    if (confirm) return { el: confirm };
+    if (confirm) return view.affords() ? { el: confirm } : null;
+    if (step.point === "pan") return view.covered() ? null : { sweep: view.sweep() };
     const tool = view.tool();
+    if (step.fix) {
+      const leftover = now.steps.slice(0, now.i).some((one) => one.tool === tool);
+      if (tool && !leftover) return null;
+      const fix = view.openPen() && shown(".zk-pen-issue button");
+      if (!tool && fix && reach(fix)) return { el: fix };
+    }
+    if (tool && !step.tool && !step.stay) {
+      const close = ["#catX", "#toolDone"].map(shown).find((el) => el && reach(el));
+      return close ? { el: close } : null;
+    }
     if (step.tool && tool === step.tool) return { world: worldTarget(step, view.state(), view) };
     if (step.grow) {
       const handle = view.handle();
@@ -143,6 +156,11 @@ export function createGuide(view) {
     if (dx || dy) view.pan(dx, dy);
   };
 
+  const inView = (world) => {
+    const { left, right, top, bottom } = view.room();
+    return spots(world).some(([x, y]) => x > left && x < right && y > top && y < bottom);
+  };
+
   const penWorld = (id) => {
     const { c0, r0, w, h } = view.state().encs.find((pen) => pen.id === id) || { c0: 0, r0: 0, w: 1, h: 1 };
     const cells = [[c0, r0], [c0 + w - 1, r0], [c0, r0 + h - 1], [c0 + w - 1, r0 + h - 1]];
@@ -163,6 +181,11 @@ export function createGuide(view) {
       if (!target.pull) return pointer.at(x, y, "tap");
       const [dx, dy] = view.pullOf(target.el, target.pull);
       return pointer.at(x + dx * share, y + dy * share, "drag");
+    }
+    if (target.sweep) {
+      const [from, to] = target.sweep;
+      cells.hide();
+      return pointer.at(from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share, "drag");
     }
     if (target.beast) {
       const at = view.beastAt(target.beast);
@@ -197,8 +220,13 @@ export function createGuide(view) {
       if (target?.world) keepInView(target.world, now.id + (view.tool() || ""));
     }
     if (now.step.show && framed !== now.id) keepInView(penWorld(now.step.show), now.id);
-    if (target) place(ms);
-    else hide();
+    if (!target) return hide();
+    place(ms);
+    if (!target.world || view.busy() || inView(target.world)) seenAt = ms;
+    else if (ms - seenAt > LOST_AFTER) {
+      framed = "";
+      seenAt = ms;
+    }
   };
 
   const gate = (k) => {
@@ -217,12 +245,13 @@ export function createGuide(view) {
   };
 
   const aim = () => {
-    if (!target || praise) return null;
+    if (!target || praise || view.away()) return null;
     if (target.el) {
       const from = middleOf(target.el);
       const pull = target.pull ? view.pullOf(target.el, target.pull) : null;
       return { from, to: pull ? [from[0] + pull[0], from[1] + pull[1]] : null };
     }
+    if (target.sweep) return { from: target.sweep[0], to: target.sweep[1] };
     if (target.beast) return { from: view.beastAt(target.beast) };
     if (!target.world) return null;
     const [from, to] = spots(target.world);

@@ -18,6 +18,7 @@ export { Chip } from "./chip.js";
 export { Swatch } from "./swatch.js";
 export { Menu } from "./menu.js";
 export { Stepper } from "./stepper.js";
+export { Range, wireRange } from "./range.js";
 export { createCounter, flyTo, bump, countValue, arcPoint, coinsFor, easeOutCubic } from "./motion.js";
 export { soundKindOf, SOUNDS, SOUND_KINDS } from "./sound.js";
 export { spread } from "./spread.js";

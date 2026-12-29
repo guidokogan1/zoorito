@@ -172,7 +172,7 @@ export const careExtras = {
     sec: "juguetes",
     as: { juguete: 1 },
     fav: ["mono", "panda"],
-    description: "Les encanta a monos y pandas.",
+    description: "Les encanta a babuinos y pandas.",
   },
   rompecabezas: {
     name: "Rompecabezas de comida",

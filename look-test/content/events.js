@@ -71,7 +71,7 @@ export const eventCards = {
     i: "heart",
     h: "Buena suerte",
     t: "¡Nació una cría!",
-    d: "Una de tus parejas tuvo un bebé. Viene gratis y no necesita más lugar.",
+    d: "Una de tus parejas tuvo un bebé. Crecerá con ellos en el corral.",
   },
   viral: {
     ty: "risa",
@@ -98,6 +98,7 @@ export const eventCards = {
   },
 };
 
+export const cubTitle = (name) => "¡Nació una cría de " + name + "!";
 export const warningSeconds = 15;
 export const cardGapSeconds = 60;
 export const cardIdleSeconds = 2.5;

@@ -494,6 +494,14 @@ export function setSignText(words) {
   signTexture.needsUpdate = true;
 }
 const signMat = new THREE.MeshLambertMaterial({ map: signTexture });
+const ticketTexture = paint(512, (ctx, w) => drawSign(ctx, w, "ENTRADAS"));
+const ticketMat = new THREE.MeshLambertMaterial({ map: ticketTexture });
+const ticketShape = new THREE.PlaneGeometry(2.3, 0.57);
+export const ticketSign = () => {
+  const sign = new THREE.Mesh(ticketShape.clone(), ticketMat);
+  sign.name = "ticket-sign";
+  return sign;
+};
 const OAK_GATE = { c: ["#875537", "#5e3b27", "#aa5731", "#e65532", "#ffc54e"] };
 export function entrance(name = "madera", { c: [post, board, roof, left, right], bloom, rainbow, topper } = OAK_GATE) {
   const g = new THREE.Group();
@@ -1709,6 +1717,25 @@ const FILLINGS = {
       m.oval("#498341", x + 0.04, 0.735, z, 0.07, 0.02, 0.03, 0, 0, 0.5);
     }
     for (const x of [-0.12, 0]) m.oval("#f6cf45", x, 0.62, -0.2, 0.2, 0.045, 0.045, 0, 0.5 + x, 0.12);
+  },
+  leaves(m) {
+    m.block("#4f7a35", 0, 0.38, 0, 1.36, 0.12, 0.76);
+    for (let i = 0; i < 6; i++) m.pole("#8a6238", i * 0.22 - 0.55, 0.5, (i % 2) * 0.24 - 0.12, 0.022, 0.62, 0.022, Math.PI / 2, 0, i * 0.7);
+    for (let i = 0; i < 34; i++) m.oval(["#5f9a3a", "#86b64a", "#a3c96a"][i % 3], r() * 1.2 - 0.6, 0.48 + r() * 0.16, r() * 0.6 - 0.3, 0.15, 0.022, 0.05, 0.5 * (r() - 0.5), r() * 3, 0.4 * (r() - 0.5));
+  },
+  insects(m) {
+    m.block("#8a5a34", 0, 0.38, 0, 1.36, 0.12, 0.76);
+    m.oval("#a06c3f", 0, 0.42, 0, 0.6, 0.12, 0.32);
+    for (let i = 0; i < 44; i++) m.oval(["#3a2318", "#5a3220", "#e8d2a2"][i % 3], r() * 1.2 - 0.6, 0.5 + r() * 0.05, r() * 0.6 - 0.3, 0.05, 0.026, 0.024, 0, r() * 3, 0);
+  },
+  shrimp(m) {
+    m.block("#6fb3c4", 0, 0.38, 0, 1.36, 0.12, 0.76);
+    for (let i = 0; i < 30; i++) m.oval(["#f28f7c", "#f7b3a0", "#7fa653"][i % 3], r() * 1.2 - 0.6, 0.46 + r() * 0.03, r() * 0.6 - 0.3, 0.07, 0.03, 0.03, 0, r() * 3, 0);
+  },
+  grain(m) {
+    m.block("#d9a441", 0, 0.38, 0, 1.36, 0.12, 0.76);
+    m.oval("#e7b951", 0, 0.42, 0, 0.6, 0.12, 0.32);
+    for (let i = 0; i < 44; i++) m.oval(["#ffda74", "#cfa040", "#f3e2b0"][i % 3], r() * 1.2 - 0.6, 0.5 + r() * 0.04, r() * 0.6 - 0.3, 0.04, 0.026, 0.026, 0, r() * 3, 0);
   },
 };
 const fish = (m, x, y, z, a) => {

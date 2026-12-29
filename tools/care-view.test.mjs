@@ -14,5 +14,5 @@ test("every species finds its own food in the feeder", () => {
   assert.equal(dietOf("osopolar", SP.osopolar), "fish");
   assert.equal(dietOf("vaca", SP.vaca), "hay");
   assert.equal(dietOf("mono", SP.mono), "fruit");
-  for (const [id, traits] of Object.entries(SP)) assert.ok(["meat", "fish", "hay", "fruit"].includes(dietOf(id, traits)), id);
+  for (const [id, traits] of Object.entries(SP)) assert.ok(["meat", "fish", "hay", "fruit", "leaves", "insects", "shrimp", "grain"].includes(dietOf(id, traits)), id);
 });

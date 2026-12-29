@@ -52,6 +52,14 @@
   margin-inline: auto;
 }
 
+.zk-snap-hold {
+  text-align: center;
+}
+
+img[data-lost] {
+  visibility: hidden;
+}
+
 .zk-snap-star {
   position: absolute;
   right: calc(-1 * var(--space-4));

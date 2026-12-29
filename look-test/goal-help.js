@@ -1,7 +1,8 @@
 import { strings } from "./content/strings.js";
 import { careFixes } from "./content/care.js";
-import { SP } from "./animal-catalog.js";
+import { GROUP_MIN, SP } from "./animal-catalog.js";
 import { closestTo } from "./pen-advice.js";
+import { getsAlong } from "./company.js";
 
 const say = strings.help;
 const CARE = { comida: "comida", bebedero: "agua" };
@@ -9,7 +10,7 @@ const STAFF = new Set(["enfermo", "sucio", "reponer", "reponerA"]);
 const BRING = new Set(["compania"]);
 export const CLASH = new Set(["mezcla", "miedo", "solo"]);
 export const clashFirst = (problems) => [...problems].sort((a, b) => CLASH.has(b.k) - CLASH.has(a.k));
-const together = (a, b) => a === b || (SP[a].hab === SP[b].hab && !SP[a].predator && !SP[b].predator && !SP[a].star && !SP[b].star);
+const together = (a, b) => a === b || (SP[a].hab === SP[b].hab && getsAlong(a, b) && !SP[a].predator && !SP[b].predator && !SP[a].star && !SP[b].star);
 const SVC_TOOL = { comida: "d:puesto", bebida: "d:bebidas", bano: "d:banos" };
 
 const capital = (word) => word[0].toUpperCase() + word.slice(1);
@@ -26,6 +27,7 @@ export function fixFor(group, canUse) {
   if (problem.k === "piso" && canUse("p:" + problem.floor)) return toolMove("p:" + problem.floor, pen);
   if (problem.k === "space" && group.climbs && (group.boxed || !canUse("grow"))) return toolMove("h:subir", pen);
   if (problem.k === "space" && canUse("grow")) return { kind: "grow", pen };
+  if (problem.k === "ruido" && canUse("borrar")) return { ...toolMove("borrar", pen), label: say.hush };
   if (STAFF.has(problem.k)) return { kind: "staff" };
   if (BRING.has(problem.k) && canUse("a:" + group.k)) return toolMove("a:" + group.k, pen);
   const tool = careFixes[problem.k];
@@ -113,11 +115,11 @@ const helpers = {
   beauty: (goal, world) => goal.kinds > world.adorned ? decorate(world, say.adorn(goal.kinds - world.adorned)) : decorate(world, say.beauty(Math.max(1, goal.n - world.beauty))),
   light: (goal, world) => lamps(world),
   height(goal, world) {
-    const home = world.groups.find((group) => group.climbs) || world.groups[0];
-    if (!home) return moreAnimals(world, say.firstAnimals);
+    const home = world.groups.find((group) => group.k === goal.sp);
+    if (!home) return bring(world, [[goal.sp, GROUP_MIN[goal.sp] || 1]]);
     const sad = unhappy(world);
     if (sad) return repair(sad, world);
-    return { text: say.height(Math.max(1, goal.n - world.steps)), move: toolMove("h:subir", home.e) };
+    return { text: say.height(Math.max(1, goal.n - world.stepsFor(goal.sp)), nameOf(goal.sp, 2)), move: toolMove("h:subir", home.e) };
   },
   budget(goal, world) {
     if (world.spent > world.cap) return { text: say.overspent(world.money(world.spent - world.cap)), short: say.sell, move: world.canUse("borrar") ? toolMove("borrar") : null };

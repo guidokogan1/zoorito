@@ -26,10 +26,6 @@
 #toast.zk-toast[data-open="true"][data-action="true"] {
   pointer-events: auto;
 }
-#toast.zk-toast[data-rich="true"] .zk-toast-text,
-:root.bigtext #toast.zk-toast .zk-toast-text {
-  -webkit-line-clamp: none;
-}
 #toast.zk-toast[data-rich="true"][data-tone="reward"] {
   border-color: var(--reward-line);
   box-shadow: 0 var(--mat-lip) 0 var(--reward-lip);

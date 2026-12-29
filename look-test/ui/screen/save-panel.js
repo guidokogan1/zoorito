@@ -3,6 +3,7 @@ import { Dialog } from "../dialog.js";
 import { svgI } from "../icons.js";
 import { attrs, esc } from "../kit/html.js";
 import { Button } from "../kit/index.js";
+import { insideApp, forgetsVisits } from "../../in-app.js";
 import { Devices, GoogleButton } from "./account.js";
 import { MenuRows } from "./zoo-menu.js";
 
@@ -45,7 +46,7 @@ const status = (where) =>
 
 const joinTitle = { device: text.keep, expired: text.again };
 
-export function SavePanel({ summary, where, avatarSrc, undo = false, join = false, email = "" }) {
+export function SavePanel({ summary, where, avatarSrc, undo = false, join = false, email = "", fragile = forgetsVisits(), outside = insideApp() }) {
   const askToJoin = join && joinTitle[where];
   const onlyFiles = !join && !LINKED[where];
   return Dialog({
@@ -56,9 +57,9 @@ export function SavePanel({ summary, where, avatarSrc, undo = false, join = fals
       Devices({ avatarSrc, state: LINKED[where] || "alone" }) +
       tally(summary) +
       (askToJoin && where === "device"
-        ? '<p class="lead zk-save-lead">' + esc(text.keepLead) + "</p>"
-        : status(where)) +
-      (join ? GoogleButton() : "") +
+        ? '<p class="lead zk-save-lead">' + esc(outside ? strings.account.outside : fragile ? text.keepFragile : text.keepLead) + "</p>"
+        : status(where === "device" && fragile ? "fragile" : where)) +
+      (join ? GoogleButton({ outside }) : "") +
       (email ? MenuRows([{ id: "saveAccount", icon: "gente", tone: "good", label: strings.account.row, hint: email }]) : "") +
       (onlyFiles ? fileRows(undo) : '<p class="zk-account-have">' + Button({ label: text.file, role: "ghost", size: "s", id: "saveFile" }) + "</p>") +
       "</div>",

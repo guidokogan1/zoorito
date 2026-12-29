@@ -36,7 +36,7 @@ La controla `tools/neutral-spanish.test.mjs`: falla si un texto del juego tiene 
 | Quien paga entrada | **visitante**, en grupo **la gente** | familia, persona, visitas | «Contentos» es solo para la gente |
 | Animal que está bien | **feliz** | contento, conforme, bien | «Cómodo» = 8/10 o más |
 | Quitar algo construido | **Quitar** | sacar, borrar, eliminar | Coincide con el botón de Construir |
-| Animal que se va | **Vender** | devolver, sacar | «Devolver» solo para el ciervo real y Nessie |
+| Animal que se va | **Trasladar** | vender, devolver, sacar | «Devolver» solo para el ciervo real y Nessie |
 | Zoo o cuenta | **Eliminar** | borrar | Es lo que no se puede deshacer |
 | Traer un animal | **Traer** | comprar, sumar, agregar, poner | |
 | Colocar un objeto | **Poner** | sumar, agregar, ubicar | |

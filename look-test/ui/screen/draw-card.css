@@ -31,6 +31,10 @@
   color: var(--white);
   transform: rotateY(180deg);
 }
+.zk-draw-side img {
+  width: 84%;
+  object-fit: contain;
+}
 .zk-draw {
   --tone-base: var(--primary-lip);
 }

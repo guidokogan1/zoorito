@@ -243,7 +243,7 @@ export function patternView({ id, stage, status, props, code }) {
     if (b.dataset.mn) p.active = b.dataset.mn;
     else if (b.dataset.st2) p.active = b.dataset.st2;
     else if (b.id === "toggle") p.checked = !p.checked;
-    else if (b.id === "tSnd") p.sound = !p.sound;
+    else if (b.id === "tStill") p.still = !p.still;
     else if (b.id === "tBig") p.big = !p.big;
     else if (b.id === "pMode") p.mode = p.mode === "Día" ? "Atardecer" : "Día";
     else if (b.id === "pMinus" || b.id === "pPlus")

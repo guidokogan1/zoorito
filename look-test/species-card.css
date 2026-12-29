@@ -167,8 +167,17 @@
   stroke-width: 1;
   stroke-linejoin: round;
 }
-.sp-map path[data-on="true"] {
+.sp-map stop {
+  stop-color: color-mix(in srgb, var(--hab) 70%, var(--toy-orange));
+}
+.sp-isle {
   fill: color-mix(in srgb, var(--hab) 70%, var(--toy-orange));
+  stroke: var(--toy-cream);
+  stroke-width: 1.5;
+}
+.sp-map .sp-pin path {
+  fill: var(--surface-line);
+  stroke: none;
 }
 .sp-pin > circle {
   fill: var(--surface-hi);
@@ -237,7 +246,8 @@
 
 .sp-space {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   gap: var(--space-1);
   margin: 0;
   padding: 0;

@@ -212,8 +212,8 @@ async function verify() {
                 break;
               case "ajustes":
                 check(!!q("[data-new]") === props.saved, "partida guardada");
-                q("#tSnd").click();
-                check(q("#tSnd").ariaChecked === String(!props.sound), "sonido");
+                q("#tStill").click();
+                check(q("#tStill").ariaChecked === String(!props.still), "movimiento");
                 break;
               case "interruptor":
                 q("button").click();

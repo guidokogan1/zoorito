@@ -4,25 +4,34 @@ import { createAudio } from "../look-test/audio.js";
 
 const settle = () => new Promise((done) => setTimeout(done, 5));
 
-function world({ broken = 0 } = {}) {
+const param = (value = 1) => ({ value, setValueAtTime() {}, linearRampToValueAtTime() {}, cancelScheduledValues() {}, setTargetAtTime() {} });
+const node = (extra) => ({ connect: (to) => to, ...extra });
+
+function world({ broken = 0, sound = true, music = true, unlocked = true } = {}) {
+  const heard = { sound, music, unlocked, fetched: [] };
   const contexts = [];
   const listeners = {};
   let failures = broken;
   globalThis.document = { hidden: false, addEventListener: (name, fn) => (listeners[name] = fn) };
-  globalThis.fetch = async () => (failures-- > 0 ? Promise.reject(new Error("sin red")) : { ok: true, arrayBuffer: async () => new ArrayBuffer(8) });
+  globalThis.fetch = async (file) => heard.fetched.push(file) && (failures-- > 0 ? Promise.reject(new Error("sin red")) : { ok: true, arrayBuffer: async () => new ArrayBuffer(8) });
   const makeContext = () => {
     const ac = {
       state: "running",
       currentTime: 0,
       sources: [],
-      decodeAudioData: async () => ({}),
+      sampleRate: 1000,
+      decodeAudioData: async () => ({ duration: 100 }),
+      createDynamicsCompressor: () => node({ threshold: param(), knee: param(), ratio: param(), attack: param(), release: param() }),
+      createBiquadFilter: () => node({ frequency: param() }),
+      createOscillator: () => node({ frequency: param(), start() {}, stop() {} }),
+      createBuffer: (_, length) => ({ duration: length / 1000, getChannelData: () => new Float32Array(length) }),
       addEventListener() {},
       resume: async () => { if (!ac.locked) ac.state = "running"; },
       suspend: async () => { ac.state = "suspended"; },
       close: async () => { ac.state = "closed"; },
-      createGain: () => ({ gain: { value: 0.2, setValueAtTime() {}, linearRampToValueAtTime() {}, cancelScheduledValues() {} }, connect: (to) => to }),
+      createGain: () => node({ gain: param(0.2) }),
       createBufferSource: () => {
-        const source = { connect: (to) => to, start: () => (source.playing = true), stop: () => (source.playing = false) };
+        const source = { connect: (to) => to, playbackRate: param(), start: () => (source.playing = true), stop: () => (source.playing = false) };
         ac.sources.push(source);
         return source;
       },
@@ -31,8 +40,9 @@ function world({ broken = 0 } = {}) {
     return ac;
   };
   let ac = null;
-  const audio = createAudio({ context: () => (ac = ac || makeContext()), renew: () => (ac = null), soundOn: () => true, musicOn: () => true });
+  const audio = createAudio({ context: () => (ac = ac || makeContext()), renew: () => (ac = null), soundOn: () => heard.sound, musicOn: () => heard.music, ready: () => heard.unlocked });
   return {
+    heard,
     audio,
     contexts,
     hide: (hidden) => { document.hidden = hidden; listeners.visibilitychange(); },
@@ -94,4 +104,67 @@ test("salir y volver rápido no deja dos temas a la vez", async () => {
   hide(false);
   await settle();
   assert.equal(playing(), 1);
+});
+
+test("con todo apagado, o antes del primer toque, no abre el audio ni baja nada", async () => {
+  for (const setup of [{ sound: false, music: false }, { unlocked: false }]) {
+    const { audio, contexts, heard } = world(setup);
+    audio.music("principal");
+    audio.play("logro");
+    audio.scene({ raining: true, night: true });
+    audio.relevel();
+    await settle();
+    assert.deepEqual(heard.fetched, []);
+    assert.ok(contexts.every((ac) => !ac.sources.some((source) => source.playing)));
+  }
+});
+
+test("dos estrellas en el mismo momento suenan una vez", async () => {
+  const { audio, playing } = world({ music: false });
+  audio.play("logro");
+  audio.play("logro");
+  await settle();
+  assert.equal(playing(), 1);
+});
+
+test("al terminar una vuelta la música descansa con viento y vuelve sola", async () => {
+  const { audio, contexts, heard } = world();
+  audio.music("principal");
+  await settle();
+  const [ac] = contexts;
+  const [song] = ac.sources;
+  ac.currentTime = 100;
+  song.playing = false;
+  song.onended();
+  assert.deepEqual(audio.beds(), ["wind"]);
+  ac.currentTime = 111;
+  audio.tend();
+  await settle();
+  assert.deepEqual(audio.beds(), ["wind"]);
+  ac.currentTime = 119;
+  audio.tend();
+  await settle();
+  assert.deepEqual(audio.beds(), []);
+  assert.equal(heard.fetched.length, 1);
+});
+
+test("la lluvia empieza y termina, y se calla con la pestaña oculta", async () => {
+  const { audio, hide } = world({ music: false });
+  audio.scene({ raining: true });
+  assert.deepEqual(audio.beds(), ["rain"]);
+  hide(true);
+  assert.deepEqual(audio.beds(), []);
+  hide(false);
+  assert.deepEqual(audio.beds(), ["rain"]);
+  audio.scene({});
+  assert.deepEqual(audio.beds(), []);
+});
+
+test("al cambiar de tema suelta el que ya no suena", async () => {
+  const { audio, heard } = world();
+  for (const name of ["principal", "alternativo", "principal"]) {
+    audio.music(name);
+    await settle();
+  }
+  assert.equal(heard.fetched.length, 3);
 });

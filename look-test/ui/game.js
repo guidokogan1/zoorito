@@ -4,14 +4,15 @@ import { ICON, svgI } from "./icons.js";
 import { Dialog } from "./dialog.js";
 export { VersionsLink, VersionsHome, VersionsList } from "./screen/versions.js";
 export { SavePanel, SaveChoice, SaveFile } from "./screen/save-panel.js";
-export { googleFace, AccountInvite, AccountPanel, AccountConfirm, NewerSave, PlayingElsewhere } from "./screen/account.js";
+export { googleFace, copiedFace, AccountInvite, AccountPanel, AccountConfirm, NewerSave, PlayingElsewhere } from "./screen/account.js";
 import { HaveGameLink } from "./screen/account.js";
 export { Dialog, DialogSection, DialogStat, DialogList } from "./dialog.js";
 export { Badge, Meter, Banner, Chip, paintMeters } from "./primitives.js";
 import { Banner } from "./primitives.js";
 import { GoalLine } from "./screen/goal-list.js";
-import { ItemCard, Button as KitButton, IconButton as KitIconButton, CloseButton, Stepper as KitStepper } from "./kit/index.js";
+import { ItemCard, Button as KitButton, IconButton as KitIconButton, CloseButton, Stepper as KitStepper, Range } from "./kit/index.js";
 import { strings } from "../content/strings.js";
+import { words as tellWords } from "../feedback/words.js";
 import { joinFigures } from "./figures.js";
 const text = (value) =>
   String(value)
@@ -55,17 +56,20 @@ export function Toggle({ label, checked, id }) {
 }
 const settingRow = ({ label, id = "", image = "", tone = "", fresh = false }) =>
   `<button type="button" class="zu-set-row"${id ? ` id="${id}"` : ""}${tone ? ` data-tone="${tone}"` : ""}${fresh ? ' data-new="1"' : ""}><span>${text(label)}</span>${image ? `<img class="zu-set-media" src="${text(image)}" alt="">` : ""}<span class="zu-set-go">${svgI("caret", 14)}</span></button>`;
-export function Settings({ sound, music, big, saved, zoos, lab = false, avatar = null, game = false }) {
+export function Settings({ effects, music, big, still = false, zoomButtons = null, saved, zoos, lab = false, avatar = null, game = false, tell = false }) {
   const rows = [
-    Toggle({ label: "Sonido", checked: sound, id: "tSnd" }),
-    Toggle({ label: "Música", checked: music, id: "tMus" }),
-    Toggle({ label: "Texto grande", checked: big, id: "tBig" }),
+    Range({ label: strings.settings.music, value: music * 100, id: "tMus" }),
+    Range({ label: strings.settings.effects, value: effects * 100, id: "tSnd" }),
+    Toggle({ label: strings.settings.big, checked: big, id: "tBig" }),
+    still !== null && Toggle({ label: strings.settings.still, checked: still, id: "tStill" }),
+    zoomButtons !== null && Toggle({ label: strings.settings.zoom, checked: zoomButtons, id: "tZoom" }),
     avatar && settingRow({ label: strings.avatar.row, image: avatar.src, id: "avatarB" }),
     game && settingRow({ label: strings.save.row, id: "myGame" }),
     zoos && settingRow({ label: strings.dialogs.zoos, id: "manageZoos" }),
     !zoos && saved && settingRow({ label: "Empezar mi zoo de cero", tone: "danger", fresh: true }),
+    tell && settingRow({ label: tellWords.open, id: "tellB" }),
     lab && settingRow({ label: "Laboratorio", id: "openLab" }),
-    '<details class="zu-credits"><summary><span>Créditos</span>' + svgI("caret", 14) + '</summary><ul><li>Animales: «Ultimate Animated Animals» de Quaternius (CC0).</li><li>Íconos: game-icons.net, de Lorc, Delapouite y otros (CC BY 3.0).</li><li>Letras: Lilita One y Nunito (SIL OFL).</li><li>Música: «Apple Cider» de Zane Little Music y «Bluebonnet» de Kistol, en OpenGameArt (CC0).</li></ul></details>',
+    '<details class="zu-credits"><summary><span>Créditos</span>' + svgI("caret", 14) + '</summary><ul><li>Animales, gente y objetos: hechos con código para Zoorito.</li><li>3D: Three.js (MIT). Cuentas: Firebase (Apache 2.0).</li><li>Íconos: <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a>, de Lorc, Delapouite y otros (<a href="https://creativecommons.org/licenses/by/3.0/deed.es" target="_blank" rel="noopener">CC BY 3.0</a>, con otro tamaño y color), y Phosphor (MIT).</li><li>Letras: Lilita One y Nunito (SIL OFL).</li><li>Música: «Apple Cider» de Zane Little Music y «Bluebonnet» de Kistol, en OpenGameArt (CC0).</li><li>Efectos de sonido: <a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>.</li><li>Voces de animales: qubodup y AntumDeluge, en <a href="https://opengameart.org" target="_blank" rel="noopener">OpenGameArt</a> (CC0).</li><li>Espacios basados en normas alemanas de bienestar animal.</li></ul></details>',
   ];
   return Dialog({ title: "Ajustes", size: "s", body: '<div class="zu-set">' + rows.filter(Boolean).join("") + "</div>" });
 }
@@ -127,7 +131,7 @@ export function EventBanner({ icon, title, detail = "", time }) {
     text(title) +
     "<small>" +
     text(detail) +
-    '</small></span><span class="tm">' +
+    '</small></span><span class="tm" aria-hidden="true">' +
     text(time) +
     "</span>"
   );
@@ -320,14 +324,14 @@ ${titleRibbon(title, hard ? "danger" : "secondary")}
 <footer>${introStep(2)}${KitIconButton({ kind: "back", id: "mBack1", size: "l", role: "surface" })}${KitButton({ label: "Jugar", icon: "jugar", size: "l", id: "mGo" })}</footer></section>
 </div>`;
 }
-export function LevelGoals({ goals, stage = null, ...level }) {
+export function LevelGoals({ goals, stage = null, tell = false, ...level }) {
   const count = goals.filter((g) => g.done).length;
   const next = stage ? -1 : goals.findIndex((g) => !g.done);
   const line = (goal, i) => GoalLine(goal, i, { open: i === next, split: goal.parts ? (label) => partsSplit(label, goal.parts) : goalSplit, parts: goal.parts ? goalParts(goal.parts, false) : "" });
   return Dialog({
     kicker: levelKicker(level) + " · " + (stage ? strings.stages.part(stage.part, stage.parts) : strings.goals.summary(count, goals.length)),
     title: level.title,
-    body: `<ul class="zu-goals">${stage ? GoalLine(stage, -1, { open: true, split: goalSplit }) : ""}${goals.map(line).join("")}</ul>`,
+    body: `<ul class="zu-goals">${stage ? GoalLine(stage, -1, { open: true, split: goalSplit }) : ""}${goals.map(line).join("")}</ul>${tell ? `<div class="zk-tell-link">${KitButton({ label: tellWords.open, icon: "charla", role: "ghost", size: "s", id: "tellB" })}</div>` : ""}`,
     actions: [
       { id: "mRe", label: strings.goals.restart, icon: "reini", tone: "ghost" },
       { id: "mOk2", label: strings.goals.keep, tone: "primary" },
@@ -377,7 +381,7 @@ export function LevelFail({ level, title, out, income, tip }) {
     ],
   });
 }
-export function EventCard({ type, heading, icon, title, detail, tickets = 0, action = "Ok" }) {
+export function EventCard({ type, heading, icon, sprite = "", title, detail, tickets = 0, action = "Ok" }) {
   const reward =
     tickets > 0
       ? `<p class="zu-event-reward">${svgI("ticket", 22)}<span>+<b class="zu-num" data-tickets>${text(tickets)}</b> tickets</span>${type === "reto" ? " · si lo logras, +15" : ""}</p>`
@@ -388,7 +392,7 @@ export function EventCard({ type, heading, icon, title, detail, tickets = 0, act
     tone: type === "malo" ? "warn" : "calm",
     size: "s",
     closable: false,
-    body: `<div class="zu-event zk-draw" data-type="${text(type)}"><div class="zk-draw-card" aria-hidden="true"><span class="zk-draw-side" data-side="back">${svgI("star", 60)}</span><span class="zk-draw-side" data-side="face">${svgI(icon, 60)}</span></div><p>${prose(detail)}</p>${reward}</div>`,
+    body: `<div class="zu-event zk-draw" data-type="${text(type)}"><div class="zk-draw-card" aria-hidden="true"><span class="zk-draw-side" data-side="back">${svgI("star", 60)}</span><span class="zk-draw-side" data-side="face">${sprite ? `<img src="sprites/${text(sprite)}.webp" alt="">` : svgI(icon, 60)}</span></div><p>${prose(detail)}</p>${reward}</div>`,
     actions: [{ id: "cGo", label: action, tone: "primary" }],
   });
 }

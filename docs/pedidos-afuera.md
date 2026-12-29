@@ -104,9 +104,18 @@ Todo está en `look-test/m/`. Conectado al juego: la tapa (pantalla de carga), l
 
 | Sonido | Cuándo |
 |---|---|
-| `moneda` | Vendés un animal, un visitante te paga un pedido, o termina un día en que entró más de lo que gastaste y todos están bien |
-| `porton` | Volvés al mapa y se abrió un nivel o un mundo nuevo |
-| `pasto` | Pintás piso de pasto (se corta a 0,7 s y no se repite más de una vez cada 0,6 s) |
-| `logro` | Ganás una estrella en un nivel, o subís de categoría en el modo libre |
-| `aplausos` | Ganás el nivel |
-| Música | `tema-principal` en el mapa y en los niveles, `tema-alternativo` en el modo libre. Arranca con el primer toque, entra y sale con fundido, se corta cuando la pestaña queda oculta, y se apaga en Ajustes con el interruptor Música (aparte de Sonido) |
+| Moneda (hecha con código, `sound-plan.js`) | Vendes un animal, un visitante te paga un pedido, o termina un día en que entró más de lo que gastaste y todos están bien. `moneda.mp3` ya no se usa: casi toda su energía está por encima de 8 kHz |
+| `porton` | Vuelves al mapa y se abrió un nivel o un mundo nuevo: primero el chirrido, después el golpe del pestillo cuando cae el candado |
+| `pasto` | Pintas piso de pasto: una de tres mordidas al azar, no más de una vez cada 0,6 s |
+| `logro` | Ganas una estrella en un nivel, o subes de categoría en el modo libre. Dos estrellas juntas suenan una sola vez |
+| `aplausos` | Ganas el nivel, una sola vez |
+| Lluvia, grillos y viento (hechos con código, `ambience.js`) | Mientras llueve; en los niveles de noche sin lluvia ni nieve; y en el descanso entre una vuelta de la música y la siguiente |
+| Música | Los mundos se turnan los dos temas y el modo libre usa `tema-alternativo`; el mapa sigue con el que estaba sonando. Cada vuelta termina con un descanso de 12 a 18 s con viento suave. De noche suena un poco más apagada. Se carga con el primer toque y se corta cuando la pestaña queda oculta |
+
+Con Sonido y Música en cero no se abre el audio ni se baja nada. En el iPhone, la música suena aunque el teléfono esté en silencio; con la música apagada, los efectos respetan el silencio y no cortan otra aplicación.
+
+### Lo que falta: voces de animales
+
+Hoy tienen voz el oso pardo, el oso polar y el pavo real. Hay cuatro más listas (oveja, camello, pingüino y gorila) a la espera de confirmar su licencia original: ver [sonidos.md](sonidos.md). No se inventan con código: una especie sin grabación queda callada.
+
+Sin grabación real de uso libre en OpenGameArt: león, elefante, tigre, lobo, caballo, vaca, cerdo, cabra, cebra, babuino, hipopótamo, rinoceronte, flamenco, lobo marino, gallina y el resto de las especies. Sirven grabaciones propias o de [Freesound](https://freesound.org) con el filtro Creative Commons 0.

@@ -6,7 +6,7 @@ Rediseño de cero pedido por Guido el 21/12: los primeros se sienten tutorial, d
 
 - **Cada nivel tiene un porqué.** Enseña una cosa nueva o pone a prueba una que ya enseñó. Si no se puede decir en una línea, el nivel no va.
 - **Del 1 al 9 no hay eventos.** Del 10 en adelante cada nivel elige qué eventos le tocan y cada cuánto.
-- **Pasos guiados sólo del 1 al 5.** Desde el 6 el nivel muestra la meta y nada más. Si pasan tres horas del zoo sin que cambie nada, o fallan tres acciones seguidas, aparece "¿Te trabaste? Ver pista"; si pasan seis horas, la pista se muestra sola.
+- **Pasos guiados del 1 al 9 (29/12).** Antes eran sólo del 1 al 5. Ver "La guía que enseña". Desde el 10 el nivel muestra la meta, salvo que estrene algo. Si pasan tres horas del zoo sin que cambie nada, o fallan tres acciones seguidas, aparece "¿Te trabaste? Ver pista"; si pasan seis horas, la pista se muestra sola.
 - **Portón de estrellas antes de cada nivel complejo.** El nivel complejo pide estrellas de los cuatro niveles anteriores: 9 de 12 para el 10, 10 de 12 para los demás.
 - **Balance al terminar cada día:** cuánto entró, cuánto gastaste y cuántos animales no están bien.
 - **Tres estrellas, se pasa con dos.** La primera es el objetivo del nivel; las otras dos son el desafío extra (presupuesto, belleza, comodidad, visitantes o una foto).
@@ -23,11 +23,11 @@ Pradera verde. Sin eventos, plata de sobra, casi imposible perder.
 
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
-| 1 | Primer corral | corto | El ciclo básico: piso, agua y comida hacen feliz a un animal. | 2 caballos felices · gastá hasta 850 · foto de cerca: un caballo feliz |
-| 2 | Cada uno su piso | corto | Cada especie quiere su piso: las alpacas piden roca además de pasto. | 3 alpacas felices · gastá hasta 950 · foto de cerca: una alpaca feliz |
-| 3 | Necesitan lugar | corto | El tamaño importa: cuatro ovejas no entran y hay que agrandar el corral. | 4 ovejas felices · gastá hasta 450 · ovejas cómodas: pasto y 11 cuadraditos |
-| 4 | Abrir las puertas | corto | Sin camino no entra gente y sin gente no entra plata. | un camino hasta el corral · un puesto de comida · belleza 30 |
-| 5 | Tu propio corral | medio | Dibujar un corral desde cero, del tamaño justo, para los cerdos. | 3 cerdos felices · gastá hasta 950 · foto de cerca: un cerdo feliz |
+| 1 | Primer corral | corto | Agua, comida, pasto y compañía: empieza con un solo caballo triste y cada acción se ve en él. Muestra las metas. | 2 caballos felices · gasta $600 o menos · foto de cerca de un caballo feliz |
+| 2 | Un suelo a su medida | corto | Leer un corral: tocarlo dice qué falta. Cada especie pide su suelo. Primera foto. | 3 alpacas felices · gasta $250 o menos · foto de cerca de una alpaca feliz |
+| 3 | Les falta espacio | corto | Mover el mapa, agrandar con las flechas, deshacer y contar bebederos. | 4 ovejas felices · gasta $450 o menos · ovejas cómodas: pasto y 11 casillas |
+| 4 | Abrir las puertas | corto | Camino, gente, dinero y puesto. Acelerar el tiempo. | un camino a los dos corrales · un puesto de comida · 48 visitantes a la vez |
+| 5 | Tu propio corral | medio | Quitar lo que estorba y dibujar un corral desde cero. | 3 cerdos felices · gasta $950 o menos · foto de cerca de un cerdo feliz |
 
 ## Mundo 2 · El zoo (6–10) · tutorial avanzado y primer nivel complejo
 
@@ -35,10 +35,10 @@ Pradera con más vida. Cada nivel suma un sistema.
 
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
-| 6 | Cada uno en su casa | medio | Especies distintas no conviven: burros y ciervos van en corrales separados. | 2 burros y 2 ciervos felices · gastá hasta 1.900 · ciervos cómodos: pasto, un arbusto y 9 cuadraditos |
-| 7 | El lobo | medio | Los cazadores asustan: el lobo necesita corral propio, lejos de los caballos. | 2 lobos felices sin asustar a los caballos · gastá hasta 1.450 · lobos cómodos: pasto, roca y 13 cuadraditos |
-| 8 | La laguna | medio | Una laguna da agua a todo el corral y ahorra bebederos. | 2 caballos y 2 burros felices · gastá hasta 1.300 · belleza 35 |
-| 9 | Día de visitas | medio | La gente también tiene necesidades: comida, bebida y baños. | comida, bebidas y baños para la gente · 45 visitantes a la vez · belleza 50 |
+| 6 | Cada uno en su casa | medio | Especies distintas no conviven: burros y ciervos van en corrales separados. | 2 burros y 2 ciervos felices · ciervos cómodos: pasto, un arbusto y 9 casillas · belleza 50 con 3 adornos distintos |
+| 7 | El lobo | medio | El lobo ya está adentro con los caballos: se hace un corral y se lo muda. | 2 lobos felices, sin asustar a los caballos · gasta $1.150 o menos · lobos cómodos: pasto, roca y 13 casillas |
+| 8 | La laguna | medio | La laguna no se vacía, la comida sí: por eso existe el equipo. | 2 caballos y 2 burros felices · un cuidador y un limpiador · los cuatro cómodos: pasto, tierra y 18 casillas |
+| 9 | Día de visitas | medio | La gente también tiene necesidades: comida, bebida y baños. Sin los tres, no pasa de 30 personas. | comida, bebidas y baños · 45 visitantes a la vez · belleza 50 con 4 adornos distintos |
 | 10 | **Nivel complejo: La gran apertura** | largo | Graduación: todo lo aprendido junto y los primeros eventos (lluvia, chicos de escuela, una fuga). | 9 animales felices de 3 especies · 7 animales con 7/10 o más · 38 visitantes a la vez |
 
 ## Mundo 3 · El desierto (11–15) · el agua no alcanza
@@ -175,13 +175,43 @@ Hay poco terreno. A los animales que trepan, levantarles el piso les suma lugar:
 
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
-| 61 | Para arriba | corto | Enseña a subir el piso con un solo corral. | 3 íbices felices · 12 escalones de piso para arriba · foto de cerca: un íbice feliz |
+| 61 | Para arriba | corto | Enseña a subir el piso con un solo corral. | 3 íbices felices · 12 escalones en el corral de los íbices · foto de cerca: un íbice feliz |
 | 62 | La cima | medio | Un animal que vive solo y quiere una loma de 3. | Leopardo de las nieves cómodo: roca, un arbusto, una loma de 3 y 16 cuadraditos · gastá hasta 2.700 · belleza 55 |
 | 63 | Vecinos apretados | medio | Tres corrales que no pueden crecer: la única salida es para arriba. | 3 alpacas, 3 llamas y 5 cabras felices · 11 animales con 8/10 o más · gastá hasta 1.500 |
 | 64 | El mirador | medio | Un corral perfecto y una visita bien atendida. | 3 íbices con 10/10: 14 cuadraditos, roca, pasto y 15 escalones · 1 leopardo de las nieves feliz · 75% de la gente contenta |
 | 65 | **Nivel complejo: La cumbre** | muy largo | Seis especies que trepan, terreno por comprar y corrales que cuestan. | 3 íbices, 1 leopardo de las nieves, 3 alpacas, 5 cabras, 1 puma y 2 pandas rojos felices · 10 animales con 8/10 o más · 130 visitantes a la vez |
 
 La regla vive en `look-test/height-rules.js` y vale en todo el juego, sólo si **todos** los animales del corral trepan. Los mínimos del íbice salen de la norma de la cabra montés y los del leopardo de las nieves de la de felinos grandes, y la ficha lo dice.
+
+## La guía que enseña (29/12)
+
+Los niveles 1 a 9 enseñan jugando: una línea corta, una mano que señala el botón o la casilla de verdad, y las casillas que tocan encendidas. No hay carteles que tapen el zoo ni pasos que lo congelen.
+
+- **La mano sigue el menú real.** Señala el botón más hondo que se ve: la categoría, después la herramienta, después la casilla, después Confirmar. Si hay algo abierto encima, señala cómo cerrarlo. Si no alcanza el dinero, no señala Confirmar.
+- **Nunca atrapa.** "Ya lo sé" salta un paso. Las demás herramientas se ven apagadas y abren con un segundo toque.
+- **Lo importante vuelve.** Un paso con `keep` reaparece si se deshace lo que pedía, por ejemplo al vender el bebedero.
+- **Después de 20 segundos** aparece en celular un atajo que pone la herramienta en la mano.
+- **Movimiento reducido:** la mano queda quieta en su lugar.
+
+| Nivel | Lo que se aprende |
+|---|---|
+| 1 | poner agua y comida, pintar, traer un animal, abrir las metas |
+| 2 | tocar un corral, leer qué falta, resolverlo desde ahí, sacar una foto |
+| 3 | mover y acercar el mapa, agrandar, deshacer |
+| 4 | caminos, visitantes, velocidad, puesto, más animales felices traen más gente |
+| 5 | quitar, dibujar un corral, poblarlo |
+| 6 | separar especies, esconder a los tímidos, girar la vista, belleza |
+| 7 | mudar animales, cazadores y presas |
+| 8 | laguna, comida que se acaba, cuidador, limpiador |
+| 9 | qué dice la gente y los tres servicios |
+
+**Lecciones.** Lo que se estrena más adelante usa el mismo mecanismo (`content/lessons.js`) y sale una sola vez por jugador: la nota y los juguetes (10), los eventos la primera vez que pasan (fuga, lluvia, excursión, donación, escasez, apagón), el pozo (11), la sombra (12), las lagunas (14), la manada (16), las hojas (17), los nadadores (21), el solitario (23), la entrada (28), la noche (56), el relieve (61, 62, 63), el silencio (66) y las crías (68). Quien ya pasó ese nivel no la ve.
+
+**Partidas viejas.** Un nivel rehecho lleva `rev`. Una partida a medias con otra `rev` empieza de nuevo; las estrellas ganadas no bajan nunca.
+
+**En el código.** `guide-steps.js` decide el paso, el camino del menú y la casilla, sin tocar la pantalla (`tools/guide-steps.test.mjs`); `guide.js` lo muestra; `guide-cells.js` enciende las casillas; `ui/kit/pointer.js` es la mano. Un paso nuevo se escribe en `content/levels.js` o `content/lessons.js`: `t` (hasta 60 letras), `tool` o `point`, dónde (`pen`, `box`, `cells`, `legs`) y `done`.
+
+`tools/robot/sofi.cjs` juega como alguien que nunca lo vio: sigue la mano y no toca "Ya lo sé".
 
 ## Las metas se hacen, no se esperan (25/12)
 
@@ -325,4 +355,4 @@ Desde el nivel 11, al juntar las estrellas de una parte la historia sigue y el n
 - **Crías.** Nacen solas cuando hay dos adultos en el mismo corral con 10/10. Una por especie y por nivel, en niveles, no en Mi zoo.
 - **Lo difícil.** La gente necesita caminos y puestos, y estos animales no los quieren cerca. El 69 no deja mover corrales: se gana sacando ruido sin cortar el paso.
 - **Robot.** `tools/robot/play.cjs` elige lugares callados, saca los puestos y caminos que molestan y revisa que la gente siga llegando a todos los corrales.
-- **Cuadraditos.** Los tamaños de estas tres especies son valores de juego, sin norma verificada (`juego-refugio`).
+- **Cuadraditos.** Los tamaños de estas tres especies son valores de juego, sin norma verificada (`juego`).

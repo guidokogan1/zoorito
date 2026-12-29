@@ -83,7 +83,11 @@
   position: relative;
   height: min(var(--toy-190), 25dvh);
   flex: none;
-  background: linear-gradient(var(--toy-sky), var(--toy-sky-2) 68%, var(--toy-grass) 68%, var(--toy-grass-2));
+  --land-sky: var(--toy-sky-2);
+  --land-ground: var(--toy-grass);
+  --stage-top: color-mix(in srgb, var(--land-sky) 55%, var(--toy-sky));
+  --stage-low: color-mix(in srgb, var(--land-ground) 86%, var(--toy-ink));
+  background: linear-gradient(var(--stage-top), var(--land-sky) 68%, var(--land-ground) 68%, var(--stage-low));
   overflow: hidden;
 }
 

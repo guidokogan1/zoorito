@@ -43,7 +43,7 @@ Creada el 24/12/2026. Todo en cuentas personales y en plan gratis.
 
 ## Si el botón de Google no hace nada
 
-1. La ventana se prepara al abrir el cartel (`prepareWindow` en `look-test/account.js`). Necesita `apis.google.com` y `zoorito-b0a57.firebaseapp.com`. Un bloqueador de publicidad puede frenarlos.
+1. Al abrir el cartel se descarga solo el SDK propio; nada de Google se carga hasta que la persona toca el botón (`prepareWindow` en `look-test/account.js`). La ventana necesita `apis.google.com` y `zoorito-b0a57.firebaseapp.com`. Un bloqueador de publicidad puede frenarlos.
 2. La ventana se abre en el mismo toque y recién después carga Google (`look-test/google-window.js`). Si se abre más tarde, el navegador la frena.
 3. Si no están listos en 12 segundos, el cartel lo dice arriba del botón.
 4. Los avisos comunes no se ven con un cartel abierto. Los de error, sí.
@@ -66,6 +66,7 @@ Revisión del 24/12/2026, antes de compartir el juego con más gente, y otra el 
 | Partida de una versión más nueva | No se abre ni se pisa: pide recargar |
 | Dos pestañas o dos dispositivos | La pestaña vieja se frena y avisa. Los tickets gastados y los zoos eliminados no vuelven al juntar |
 | Borrar la cuenta | Se marca `users/{uid}/meta/closed` y las reglas rechazan lo que mande otro dispositivo abierto. Hace falta publicar las reglas nuevas |
+| Navegadores dentro de otra app | Instagram, TikTok y parecidos no pueden entrar con Google: `look-test/in-app.js` los detecta y el cartel ofrece copiar el enlace |
 | Páginas internas | `ui-lab/` no se publica (`look-test/.vercelignore`) |
 | Protecciones del navegador | `look-test/vercel.json`. Nadie puede meter el juego dentro de otra página |
 | Llenar la base | Sólo claves del juego, con tope de tamaño. Una cuenta puede crear muchos zoos: no hay tope total |

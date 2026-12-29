@@ -3,6 +3,7 @@ import { createPacer, MAP_RATIOS, mapRatioFor } from "./quality.js";
 import { whenCompiled } from "./warm.js";
 import { landmarkFor, hasLandmark } from "./landmarks.js";
 import { ISLAND_RADIUS, ISLAND_DEPTH, PEN_RADIUS, PEN_SPOTS, decorSpots, seeded } from "./island-layout.js";
+import { stillness } from "./stillness.js";
 
 export { ISLAND_RADIUS, ISLAND_DEPTH, PEN_RADIUS, PEN_SPOTS, decorSpots };
 
@@ -161,7 +162,7 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
 
   const mixers = [];
   let clock = 0;
-  const stillMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const stillMotion = stillness;
   const bounces = [];
   const arrivals = [];
   const islands = worlds.map((world, w) => buildIsland(world, w));
@@ -303,7 +304,7 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
   function celebrate(level) {
     const pen = penOf(level);
     if (!pen) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (stillness.matches) return;
     setClay(pen.art, true, clay);
     pen.painted = false;
     bounces.push({ pen, t: -0.55 });

@@ -1,4 +1,6 @@
 import { strings } from "../../content/strings.js";
+import { insideApp } from "../../in-app.js";
+import { SITE } from "../../site.js";
 import { Dialog } from "../dialog.js";
 import { Button } from "../kit/index.js";
 import { attrs, esc } from "../kit/html.js";
@@ -6,14 +8,29 @@ import { MenuRows } from "./zoo-menu.js";
 
 const text = strings.account;
 
-export const GoogleButton = () =>
+const CopyLink = () =>
+  '<div class="zk-account-join">' +
+  Button({ label: text.copyLink, size: "l", id: "copyLinkB" }) +
+  "<small>" +
+  esc(SITE) +
+  "</small></div>";
+
+export function copiedFace(button, copied) {
+  button.querySelector(".zu-1line").textContent = copied ? text.linkCopied : text.linkByHand;
+}
+
+const GoogleJoin = () =>
   '<div class="zk-account-join"><p class="zk-account-problem" id="googleWhy" role="alert" hidden></p>' +
   Button({ label: text.google, media: '<img src="m/google.svg" alt="">', role: "surface", size: "l", id: "googleB", className: "zk-google" }) +
   "<small>" +
   esc(text.privacy) +
+  " " +
+  esc(text.young) +
   ' <a href="privacidad.html" target="_blank" rel="noopener">' +
   esc(text.privacyMore) +
   "</a></small></div>";
+
+export const GoogleButton = ({ outside = insideApp() } = {}) => (outside ? CopyLink() : GoogleJoin());
 
 export function googleFace(button) {
   const label = button.querySelector(".zu-1line");

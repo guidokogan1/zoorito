@@ -55,6 +55,37 @@
   scale: 1.12;
 }
 
+.load-fail {
+  position: absolute;
+  inset: auto var(--space-4) max(var(--space-7), 6vh);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  max-width: 26rem;
+  margin-inline: auto;
+  padding: var(--space-4);
+  border-radius: var(--r-card);
+  background: var(--toy-cream);
+  color: var(--toy-ink);
+  font: var(--font-body-l);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.load-fail:empty,
+#load[data-fail] .load-foot {
+  display: none;
+}
+
+.load-fail b {
+  font: var(--font-title-m);
+}
+
+.load-fail a {
+  margin-top: var(--space-2);
+  text-decoration: none;
+}
+
 #load.open {
   pointer-events: none;
   opacity: 0;

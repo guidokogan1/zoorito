@@ -37,7 +37,9 @@ const eyes = () => {
   for (let c = 0; c < world.level().W; c++) for (let r = 0; r < world.level().H; r++) cells.push({ ...screen(c, r), pen: inside(c, r)?.id || null, taken: !!state.paths[c + "," + r] || state.objs.some((o) => o.c === c && o.r === r) || (state.deco || []).some((d) => d.c === c && d.r === r) });
   return {
     dialog: open ? { text: words(dialog), buttons: buttons(dialog) } : null,
-    coach: seen(coach) ? { text: words(coach), buttons: buttons(coach) } : null,
+    coach: seen(coach) ? { text: words(coach), buttons: buttons(coach).filter((b) => b.id !== "guideSkip") } : null,
+    hand: world.guide?.aim() || null,
+    guided: coach?.dataset.guide === "on",
     tray: [...document.querySelectorAll("button")].filter((el) => !el.closest(".zu-dialog, #coach") && el.getBoundingClientRect().y > innerHeight * 0.45 && seen(el)).map((el) => ({ ...spot(el), id: el.id, tool: el.dataset.k || el.dataset.tool || "", on: el.getAttribute("aria-pressed") === "true" })),
 confirm: [...document.querySelectorAll("button")].filter((el) => /^(confirmar|listo|comprar)/i.test(words(el)) && !el.closest(".zu-dialog, #coach") && seen(el)).map(spot),
     toast: words(document.querySelector("#toast, .zu-toast, .zk-toast")),
@@ -74,7 +76,7 @@ async function play(browser, n) {
   await page.waitForTimeout(900);
   await page.evaluate(() => window.__zoo.play.speed(3));
 
-  const report = { n, won: false, taps: 0, dead: {}, stuck: [], silent: [], undefined: [], advice: {}, end: null };
+  const report = { n, won: false, taps: 0, guided: 0, dead: {}, stuck: [], silent: [], undefined: [], advice: {}, end: null };
   const tap = async ({ x, y }) => {
     report.taps++;
     await page.touchscreen.tap(x, y);
@@ -129,6 +131,7 @@ async function play(browser, n) {
     const everything = [view.dialog?.text, view.coach?.text, view.toast].filter(Boolean).join(" | ");
     if (/undefined|NaN|\[object/.test(everything)) report.undefined.push(everything.slice(0, 160));
     if (view.toast) said.push(view.toast);
+    if (view.hand) report.guided++;
     const progress = view.mark + view.got + view.stage + view.moods.map((g) => g.mood);
     if (progress !== quietMark) [quietMark, quietSince] = [progress, view.clock];
     if (view.clock - quietSince > STUCK_S) {
@@ -146,13 +149,25 @@ async function play(browser, n) {
       }
     }
     if (view.failed) { report.end = "perdió: " + view.failed; break; }
-    if (view.won && view.dialog) { report.won = true; report.end = view.dialog.text.slice(0, 200); break; }
+    if (view.won && view.dialog && view.got.every(Boolean)) { report.won = true; report.end = view.dialog.text.slice(0, 200); break; }
     last = view;
 
     const signature = JSON.stringify([view.mark, view.tool, view.dialog?.text, view.coach?.text, view.money]);
-    if (view.dialog) {
-      const go = view.dialog.buttons.filter((b) => !/reiniciar|cerrar|vender|volver|atrás/i.test(b.text));
-      await tap(go.find((b) => b.role === "primary") || any(go.length ? go : view.dialog.buttons) || { x: 195, y: 20 });
+    if (view.hand && same < 3) {
+      const { from, to } = view.hand;
+      const at = ([x, y]) => ({ x, y });
+      await (to ? drag(at(from), at(to)) : tap(at(from)));
+    } else if (view.guided && !view.dialog && !view.tool && same < 3) {
+      await page.waitForTimeout(900);
+    } else if (view.dialog) {
+      const lost = /^(más|ajustes|guarda tu|usar un archivo|tu avatar)/i.test(view.dialog.text) && view.dialog.buttons.find((b) => /cerrar/i.test(b.text));
+      if (lost) {
+        await tap(lost);
+        same = 0;
+        continue;
+      }
+      const go = view.dialog.buttons.filter((b) => !/reiniciar|cerrar|vender|trasladar|volver|atrás/i.test(b.text));
+      await tap(go.find((b) => /seguir jugando/i.test(b.text)) || go.find((b) => b.role === "primary") || any(go.length ? go : view.dialog.buttons) || { x: 195, y: 20 });
     } else if (view.confirm.length) {
       await tap(view.confirm.find((b) => /listo|confirm|poner|comprar|construir/i.test(b.text)) || view.confirm.at(-1));
     } else if (view.tool && same < 4) {

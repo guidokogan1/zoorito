@@ -66,8 +66,27 @@ const TOAST_LOOK = {
   bad: ["danger", "x"],
 };
 
+const READ_BASE = 1500;
+const READ_LETTER = 70;
+const READ_AGAIN = 700;
+export const readingTime = (text, ms) => (ms > 0 ? Math.max(ms, READ_BASE + String(text).length * READ_LETTER) : 0);
+
 export function createToast(element) {
   let timer = null;
+  let span = 0;
+  let mouse = null;
+  const reading = () => {
+    if (!mouse) return false;
+    const { left, right, top, bottom } = element.getBoundingClientRect();
+    return mouse.x >= left && mouse.x <= right && mouse.y >= top && mouse.y <= bottom;
+  };
+  const arm = (wait) => {
+    clearTimeout(timer);
+    timer = wait ? setTimeout(() => (reading() ? arm(READ_AGAIN) : hide()), wait) : null;
+  };
+  globalThis.addEventListener?.("pointermove", (event) => {
+    mouse = event.pointerType === "mouse" ? { x: event.clientX, y: event.clientY } : null;
+  }, { passive: true });
   element.classList.add("zu-toast", "zk-toast");
   function show(text, { ms = 2200, status = "info", action = null, heading = "", icon = "" } = {}) {
     const [tone, mark] = TOAST_LOOK[statusOf(status)];
@@ -86,12 +105,13 @@ export function createToast(element) {
     element.dataset.action = String(!!action);
     element.dataset.status = statusOf(status);
     element.dataset.open = "true";
-    clearTimeout(timer);
-    timer = ms ? setTimeout(hide, ms) : null;
+    span = readingTime(heading + text, ms);
+    arm(span);
   }
   function hide() {
     element.dataset.open = "false";
+    clearTimeout(timer);
     timer = null;
   }
-  return { show, hide, get pinned() { return timer === null && element.dataset.open === "true"; } };
+  return { show, hide, get pinned() { return !span && element.dataset.open === "true"; } };
 }
