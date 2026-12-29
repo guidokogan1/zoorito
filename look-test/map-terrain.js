@@ -174,7 +174,7 @@ function openField({ height }, halfWidth, halfDepth) {
   for (let row = 0; row < rows; row++)
     for (let col = 0; col < columns; col++) {
       const at = row * (columns + 1) + col;
-      quad(faces, at, at + 1, at + columns + 1, at + columns + 2);
+      quad(faces, at, at + columns + 1, at + 1, at + columns + 2);
     }
   return sheet(points, faces);
 }
