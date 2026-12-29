@@ -1,13 +1,16 @@
 import { CATS, catIndex, unlocked } from "./content/freeplay.js";
 import { freeTexts } from "./content/free-texts.js";
 import { isTree } from "./content/greens.js";
-import { helpFor, repair } from "./goal-help.js";
+import { companionsOf, getsAlong } from "./company.js";
+import { SOLO, SP } from "./animal-catalog.js";
+import { LINE_MAX, helpFor, repair } from "./goal-help.js";
 
 const say = freeTexts.tasks;
 export const PROUD = 8;
 export const FAME = 15;
 export const NEAR = 6;
 export const GROVE = 6;
+const HILL = 3;
 const GROVE_REACH = 4;
 
 export const ZONES = {
@@ -63,7 +66,25 @@ export function bestGrove(deco, penAt) {
   return best;
 }
 
+const svcs = ["comida", "bebida", "bano"];
+
+export function bestMix(groups) {
+  const pens = new Map();
+  for (const group of groups) pens.set(group.e, [...(pens.get(group.e) || []), group]);
+  const homes = [...pens].map(([pen, herd]) => ({ pen, herd, happy: kindsIn(herd.filter(({ mood }) => mood === "feliz").map(({ k }) => ({ sp: k }))) }));
+  return homes.sort((a, b) => b.happy - a.happy || b.herd.length - a.herd.length)[0] || { pen: null, herd: [], happy: 0 };
+}
+
+const unshot = (zoo) => zoo.groups.filter(({ k }) => !zoo.shots[k]).sort((a, b) => a.P.length - b.P.length);
+const joining = (sp, herd) => {
+  const [who, home] = [zooName(sp), zooName(herd)];
+  const line = say.join(who, home);
+  return line.length <= LINE_MAX ? line : say.joinAny;
+};
+
 const well = (groups) => groups.filter(({ mood }) => mood === "feliz");
+const zooName = (sp) => (SP[sp].art === "una" ? "las " : "los ") + SP[sp].pl.toLowerCase();
+const moreKinds = (zoo) => helpFor({ asks: "species", n: zoo.kinds + 1 }, zoo);
 const tool = (id, pen) => ({ kind: "tool", tool: id, pen });
 
 export const wellFor = (group, n, zoo) => helpFor({ asks: "well", kinds: [group.k], n, min: PROUD }, Object.assign(Object.create(zoo), { groups: [group] }));
@@ -116,13 +137,46 @@ const TASKS_BY_STEP = [
       return !trees ? { text: say.wildLot, move: { kind: "land", label: say.seeLots } } : { text: say.trees(GROVE - trees), move: { ...tool("d:pino"), at } };
     },
   },
+  { id: "comfort", icon: "puesto", need: svcs.length, have: (zoo) => svcs.filter(zoo.served).length, help: (zoo) => helpFor({ asks: "service", svc: svcs }, zoo) },
+  {
+    id: "friends",
+    icon: "heart",
+    need: 3,
+    have: (zoo) => bestMix(zoo.groups).happy,
+    help(zoo) {
+      const social = zoo.groups.filter(({ k }) => !SOLO.has(k) && companionsOf(k, zoo.offered).length > 1);
+      const { pen, herd } = bestMix(social);
+      if (!pen) return moreKinds(zoo);
+      const sad = herd.find(({ P }) => P.length);
+      if (sad) return repair(sad, zoo);
+      const next = zoo.offered.find((sp) => !SOLO.has(sp) && herd.every(({ k }) => k !== sp && getsAlong(sp, k)));
+      return next ? { text: joining(next, herd[0].k), move: tool("a:" + next, pen) } : moreKinds(zoo);
+    },
+  },
+  {
+    id: "hill",
+    icon: "subir",
+    need: HILL,
+    have: (zoo) => zoo.stepsFor("cabra"),
+    help: (zoo) => helpFor({ asks: "height", sp: "cabra", n: HILL }, zoo),
+  },
+  {
+    id: "photos",
+    icon: "foto",
+    need: 3,
+    have: (zoo) => Object.keys(zoo.shots).length,
+    help(zoo) {
+      const [next] = unshot(zoo);
+      return next ? { ...helpFor({ asks: "photo", snap: next.k }, zoo), focus: next.k } : moreKinds(zoo);
+    },
+  },
 ];
 export const TASKS = TASKS_BY_STEP.map(({ id }) => id);
 
 const byId = (id) => TASKS_BY_STEP.find((task) => task.id === id);
 
 export function settleTasks(S) {
-  if (!Array.isArray(S.asks)) S.asks = TASKS.slice(0, catIndex(S.renown));
+  S.asks = [...new Set([...(Array.isArray(S.asks) ? S.asks : []), ...TASKS.slice(0, catIndex(S.renown))])];
 }
 
 const waitsForSpecies = (id, step) => id === "zone" && !Object.values(ZONES).some((kinds) => kinds.filter((sp) => unlocked(sp, step)).length >= 3);

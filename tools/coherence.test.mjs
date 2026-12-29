@@ -127,9 +127,9 @@ test("primero el animal con problemas, y nunca dos llamados a la vez", () => {
   assert.deepEqual(sayable([seat, hungry, wish], { saving: true }), [hungry, wish]);
   const texts = strings.free.report;
   const call = { visit: { text: "c", act: "zoos" }, offers: { text: "d", act: "zoos" } };
-  assert.deepEqual(dayReport({ balance: 1200, seen: "a", born: ["b"], ...call }, texts), { heading: "Hoy ganaste $1.200", lines: ["a", "c"], act: "zoos" });
-  assert.deepEqual(dayReport({ balance: -3, mostSeen: "las cebras", trouble: { text: "e", act: "enc:1" }, ...call }, texts), { heading: "Hoy perdiste $3", lines: ["Lo más visto: las cebras", "e"], act: "enc:1" });
-  assert.deepEqual(dayReport({ balance: null }, texts), { heading: "", lines: [], act: "" });
+  assert.deepEqual(dayReport({ balance: 1200, seen: "a", born: ["b"], ...call }, texts), { heading: "Hoy ganaste $1.200", line: "a", act: "" });
+  assert.deepEqual(dayReport({ balance: -3, mostSeen: "las cebras", ...call }, texts), { heading: "Hoy perdiste $3", line: "c", act: "zoos" });
+  assert.deepEqual(dayReport({ balance: null }, texts), { heading: "", line: "", act: "" });
   const all = { trouble: { sp: "lobo" }, losing: true, complaint: { text: "x" }, renewal: { sp: "vaca", how: "toy" }, canAdd: true };
   assert.equal(fameStep(all).kind, "trouble");
   assert.equal(fameStep({ ...all, trouble: null }).kind, "complaint");
@@ -153,7 +153,7 @@ test("los textos nuevos entran en su lugar", () => {
   const herds = Object.values(SP).map((s) => (s.art === "una" ? "las " : "los ") + s.pl.toLowerCase());
   const within = (limit, texts) => assert.deepEqual(texts.filter((text) => [...text].length > limit), []);
   within(58, herds.map(schoolDetail));
-  within(66, herds.map((names) => strings.free.see("Un grupo de turistas", names)));
+  within(48, herds.flatMap((names) => [strings.free.see(names), strings.free.seen(names, 146)]));
   within(48, [strings.goals.overOthers, strings.goals.overBudget]);
   assert.equal(eventCards.escuela.ty, "bueno");
 });
@@ -167,6 +167,7 @@ function worldOf({ groups = [], trees = 0, bench = false, pairRoom = true } = {}
     groups, pens: groups.length, total: groups.reduce((sum, { cnt }) => sum + cnt, 0), kinds: new Set(groups.map(({ k }) => k)).size,
     count: (sp) => groups.filter(({ k }) => k === sp).reduce((sum, { cnt }) => sum + cnt, 0), canUse: (id) => !id.startsWith("a:") || FP.unlocked(id.slice(2), 3), fits: () => false,
     hasTab: () => true, penOf: () => null, pairOf: () => pair && { ...pair, room: pairRoom, lacks: pairRoom ? [] : [{ k: pair.k, lack: { k: "space" } }] }, groveOf: () => ({ trees, bench }),
+    served: () => false, stepsFor: () => 0, shots: {}, offered: FP.CATS.slice(0, 4).flatMap(({ sp }) => sp),
   };
 }
 

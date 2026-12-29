@@ -222,7 +222,7 @@ export function offersFor(S, SP, rand) {
 const FORGET = DAY * 10;
 const nextDay = (gt) => (Math.floor(gt / DAY) + 1) * DAY;
 
-export function requestFor(S, SP, rand, happy = []) {
+export function requestFor(S, SP, rand, happy = [], school = false) {
   const cat = catIndex(S.renown);
   if (cat < 1) return null;
   const gt = S.gt || 0;
@@ -231,9 +231,9 @@ export function requestFor(S, SP, rand, happy = []) {
   const givenAway = (sp) => S.nov?.[sp]?.out != null && gt - S.nov[sp].out < FORGET;
   const loved = happy.filter((sp) => owned.has(sp) && sp !== S.saw);
   const missing = Object.keys(SP).filter((sp) => !owned.has(sp) && !S.gifts?.[sp] && unlocked(sp, cat) && SP[sp].price && !givenAway(sp));
-  if (loved.length && (!missing.length || rand() < 0.55)) {
+  if (loved.length && (school || !missing.length || rand() < 0.55)) {
     const sp = pick(loved, rand);
-    const who = pick(["Una escuela", "Un club de fotos", "Un grupo de turistas"], rand);
+    const who = school ? "Una escuela" : pick(["Una escuela", "Un club de fotos", "Un grupo de turistas"], rand);
     return { id, see: true, sp, who, until: nextDay(gt), renown: 8 + cat * 6, money: Math.max(20, Math.round((SP[sp].price || 200) * 0.03) * 10) };
   }
   if (!missing.length) return null;

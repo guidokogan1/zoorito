@@ -5,7 +5,8 @@ import { CATS } from "../look-test/content/freeplay.js";
 import { freeTexts } from "../look-test/content/free-texts.js";
 import { BLEND, SETTLE, beginFairPull, expertsCost, hasEnough, peoplePulled, pullOf, trackArrivals, worthOf } from "../look-test/species-pull.js";
 import { pensInSight } from "../look-test/pens-in-sight.js";
-import { GROVE, TASKS, ZONES, bestGrove, bestZone, earnFame, fameCeiling, fameWaits, finishTask, settleTasks, taskNow, taskOf } from "../look-test/free-tasks.js";
+import { PARTS, PART_TIME, WORKS, canPay, isOpen, layPart, openWork, workNow, worksInSight } from "../look-test/big-works.js";
+import { GROVE, TASKS, ZONES, bestGrove, bestMix, bestZone, earnFame, fameCeiling, fameWaits, finishTask, settleTasks, taskNow, taskOf } from "../look-test/free-tasks.js";
 import { closeDay } from "../look-test/day-balance.js";
 import { COMFY, TASTES, dateKey, isGranted, surpriseFor, welcomeBack } from "../look-test/comeback.js";
 
@@ -178,9 +179,53 @@ test("cada sorpresa se cumple jugando", () => {
 test("los textos entran en su lugar", () => {
   const herds = Object.values(SP).map((s) => (s.art === "una" ? "las " : "los ") + s.pl.toLowerCase());
   const one = Object.values(SP).map((s) => s.art + " " + s.name.toLowerCase());
-  const { tasks, report, pull, comeback, wish } = freeTexts;
+  const { tasks, report, pull, comeback, wish, works } = freeTexts;
   const within = (limit, texts) => assert.deepEqual(texts.filter((text) => [...text].length > limit), []);
   within(28, [tasks.noPair, ...Object.values(tasks.forCub), tasks.full, tasks.wildLot, tasks.bench, tasks.trees(5), ...Object.keys(ZONES).map(tasks.closer), ...TASKS.map((id) => tasks.short(id, "savanna")), ...Object.values(wish), ...Object.values(comeback.tasteNow), ...Object.values(SP).map((s) => comeback.photoNow(s.pl.toLowerCase()))]);
   within(48, [...TASKS.map((id) => tasks.goal(id, "savanna")), ...herds.map(report.mostSeen), pull.variety, pull.enough, pull.unseen, pull.unseenSoon(12), comeback.title, ...Object.values(comeback.taste)]);
+  within(28, WORKS.flatMap(({ id, part }) => [works.gives(id), works.short(id), works.next(id, part)]));
+  within(16, WORKS.map(({ part }) => works.pay(part)));
+  within(48, WORKS.map(({ id }) => works.open(id)));
   within(60, [...one.map(comeback.rescue), ...herds.map(comeback.photo)]);
+});
+
+test("una obra se paga en tres partes, tarda un día y abre una sola vez", () => {
+  const S = { gt: 100, renown: CATS[1].at - 1 };
+  assert.equal(workNow(S), null);
+  S.renown = CATS[1].at;
+  for (const { id } of WORKS) {
+    for (let part = 1; part <= PARTS; part++) {
+      assert.ok(canPay(workNow(S)));
+      assert.equal(workNow(S).id, id);
+      layPart(S, id);
+      assert.ok(!canPay(workNow(S)));
+      assert.equal(openWork(S), null);
+      S.gt += PART_TIME;
+    }
+    assert.ok(!isOpen(S, id));
+    assert.equal(openWork(S), id);
+    assert.ok(isOpen(S, id));
+    assert.equal(openWork(S), null);
+  }
+  assert.equal(workNow(S), null);
+  assert.equal(worksInSight(S).length, WORKS.length);
+});
+
+test("una partida que ya tenía cuatro encargos no pierde fama con los nuevos", () => {
+  for (let step = 0; step < CATS.length; step++) {
+    const S = { gt: 0, renown: CATS[step].at + 5, asks: ["variety", "cub", "zone", "grove"] };
+    settleTasks(S);
+    assert.ok(S.asks.length >= Math.min(step, TASKS.length));
+    assert.equal(new Set(S.asks).size, S.asks.length);
+    const before = S.renown;
+    earnFame(S, 1);
+    assert.ok(S.renown > before);
+  }
+});
+
+test("tres especies juntas cuentan en un mismo corral", () => {
+  const home = { id: 1 };
+  const mates = ["vaca", "oveja", "caballo"].map((k) => ({ ...herd(k, 2), e: home }));
+  assert.equal(bestMix(mates).happy, 3);
+  assert.equal(bestMix([mates[0], herd("oveja", 2, "feliz", 2), herd("cerdo", 2, "feliz", 3)]).happy, 1);
 });

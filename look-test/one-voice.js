@@ -10,10 +10,9 @@ export function overheard(opinions, context) {
   return voices.some(isTrouble) ? voices.filter((voice) => !voice.neg || isTrouble(voice)) : voices;
 }
 
-export function dayReport({ balance, seen, born = [], grew = "", mostSeen = "", trouble = null, visit = null, offers = null }, say) {
-  const call = trouble || visit || offers;
-  const event = [seen, ...born, grew].find(Boolean) || (mostSeen && say.mostSeen(mostSeen));
-  return { heading: balance == null ? "" : say.balance(Math.round(balance)), lines: [event, call?.text].filter(Boolean), act: call?.act || "" };
+export function dayReport({ balance, seen, born = [], grew = "", mostSeen = "", visit = null, offers = null }, say) {
+  const [first] = [seen && { text: seen }, visit, ...[...born, grew].filter(Boolean).map((text) => ({ text })), offers, mostSeen && { text: say.mostSeen(mostSeen) }].filter(Boolean);
+  return { heading: balance == null ? "" : say.balance(Math.round(balance)), line: first?.text || "", act: first?.act || "" };
 }
 
 export function fameStep({ trouble, losing, complaint, renewal, canAdd }) {

@@ -1,6 +1,6 @@
 # Plan del modo libre: que cada fama traiga algo nuevo
 
-Los pasos 1 a 3 del orden están hechos; del 4 en adelante es plan. Los números marcados (ajustar) salen de un modelo y el robot tiene que confirmarlos.
+Están hechos los pasos 1 a 3 del orden, los encargos 5 a 8 y tres obras; el resto es plan. Los números marcados (ajustar) salen de un modelo y el robot tiene que confirmarlos.
 Un día de juego son 6 minutos. «Escalón» es cada una de las 12 categorías de fama.
 
 ## Qué falla hoy, medido
@@ -28,10 +28,10 @@ Un día de juego son 6 minutos. «Escalón» es cada una de las 12 categorías d
 | 2 Granja escuela | Nacimientos | Una pareja con 8 de 10; la cría nace en el momento | Dale 8 de 10 a una pareja: nacerá una cría |
 | 3 Zoo de barrio | Terreno y especies | Una zona: 3 especies felices de la misma tierra, a 6 casillas o menos | Una zona: 3 especies vecinas del bosque |
 | 4 Zoo del pueblo | Terreno y árboles | Un bosque: 6 árboles juntos, fuera de los corrales, y un banco | Un bosque de 6 árboles con un banco |
-| 5 Zoo municipal | Noche y faroles | Una noche con 70% del camino iluminado (`LIT_ENOUGH`) | Abre de noche con el camino iluminado |
-| 6 Parque de fauna | Ruido y especies asustadizas | 2 especies asustadizas felices, lejos del ruido | Busca un lugar callado para 2 especies |
-| 7 Zoo regional | Escapes y vallas | «Empezar»: un simulacro de escape, y atraparlo antes de la salida | Simulacro: atrapa al que se escapa |
-| 8 Reserva | Cría de especies en peligro | Llevar una pareja a 9 de 10 y empezar su programa (ver 3) | Empieza tu primer programa de cría |
+| 5 Zoo municipal | Servicios | Comida, bebida y baño junto al camino | Comida, bebida y baño para la gente |
+| 6 Parque de fauna | Convivencia | 3 especies felices en un mismo corral | 3 especies felices en un mismo corral |
+| 7 Zoo regional | Altura | Una loma de 3 escalones en el corral de las cabras | Una loma de 3 escalones para las cabras |
+| 8 Reserva | Cámara | Foto de cerca de 3 especies felices | Fotos de 3 especies felices |
 | 9 Gran zoo | Inspección | Nota 8 o más en todos los grupos | Que cada animal llegue a 8 de 10 |
 | 10 Zoo nacional | Filas y servicios | Un feriado con el doble de gente y sin filas | Feriado: atiende a todos sin filas |
 | 11 Zoo famoso | Altura y nota 10 | 5 especies con 10 de 10 | Logra 5 especies con 10 de 10 |
@@ -40,11 +40,10 @@ Un día de juego son 6 minutos. «Escalón» es cada una de las 12 categorías d
 Detalles que evitan sorpresas:
 - **El encargo siguiente se ve apenas cumples uno**, aunque falte fama: siempre hay algo para hacer. Si todavía no hay 3 especies de una misma tierra, el bosque va antes que la zona.
 - **Se ve en la barra de abajo y en Fama.** Un animal que está mal o un corral sin camino van primero.
-- **Noche, simulacro y feriado se eligen.** Un botón «Empezar» en Fama los arranca. Fallar no cuesta nada y se repiten cuando quieras.
-- **El ruido** queda activo en el modo libre desde el escalón 6, sólo para corrales nuevos. En los ya puestos se avisa y no molesta hasta que los muevas.
-- **El escalón 6 usa otra marca.** Hoy el ruido molesta sólo a okapi, pangolín y lince, que llegan por canje más tarde. En modo libre valdría también para las asustadizas (`shy`), como el ciervo.
+- **Quedaron afuera** la noche con faroles, el ruido y el simulacro de escape: hoy dependen del nivel (`L.night`, `L.loud`) y prenderlos en modo libre cambiaría zoos ya guardados. El programa de cría espera una lista de especies con fuente.
+- **Feriado se elige.** Un botón «Empezar» en Fama lo arranca. Fallar no cuesta nada y se repite cuando quieras.
 
-**Esfuerzo:** L. El encargo es S; ruido y noche en modo libre son M cada uno, porque hoy dependen del nivel (`L.loud`, `L.night`).
+**Esfuerzo:** hecho del 1 al 8. Ruido y noche en modo libre son M cada uno, porque hoy dependen del nivel.
 **Riesgo para partidas guardadas:** bajo. Los escalones ya alcanzados se dan por cumplidos: `S.asks` arranca en el escalón actual.
 **Prueba:** el robot arma cada escalón y comprueba que con la fama llena y sin encargo no sube, y que con el encargo sube una sola vez.
 
@@ -72,22 +71,19 @@ Detalles que evitan sorpresas:
 ## 3. En qué gastar el dinero
 
 ### Obras grandes
-**Regla:** una por escalón, visible en el mapa, se paga en tres partes y tarda un día de juego. Da una ventaja que cambia cómo se juega.
+**Regla:** de a una, en orden, frente a la entrada. Se paga en tres partes y cada parte tarda un tercio de día en levantarse. Da una ventaja que se nota. La primera aparece en Granja escuela.
 
-| Desde | Obra | Precio (ajustar) | Ventaja |
-|---|---|---|---|
-| 3 | Sendero escuela | $40 mil | Las escuelas avisan dos días antes |
-| 5 | Red de faroles | $400 mil | Un farol ilumina el doble |
-| 7 | Hospital | $2 millones | Los enfermos no contagian |
-| 8 | Centro de cría | $3,5 millones | Dos programas a la vez |
-| 10 | Tren del zoo | $10 millones | Los corrales lejanos se visitan igual |
-| 12 | Gran refugio | $20 millones | Abre la vuelta a casa |
+| Orden | Obra | Cada parte | Total | Ventaja |
+|---|---|---|---|---|
+| 1 | Escuela del zoo | $8.000 | $24.000 | Cada día viene una escuela a ver una especie feliz: fama y dinero |
+| 2 | Casa del equipo | $35.000 | $105.000 | Cuidadores, limpiadores y veterinarios van el doble de rápido |
+| 3 | Tren del zoo | $100.000 | $300.000 | 20% más gente, y los corrales sin camino también se visitan |
 
-Texto: «Paga una parte. La obra sigue mientras juegas.»
-Con pagos de este tamaño en cada escalón, el modelo gasta la mitad de lo ganado en 5 horas. No alcanza solo: por eso van también los costos por especie y los programas.
+La barra de abajo ofrece la parte siguiente cuando el dinero alcanza y sobra un 20%. En Fama se ve siempre cuál es y cuánto falta. Tocar la obra en el mapa abre Fama.
+No hay costo de mantenimiento: ninguna partida guardada pierde dinero.
+Datos en `big-works.js` (`S.works`), modelos en `works-yard.js`.
 
-**Esfuerzo:** L (seis modelos nuevos). Se puede empezar con dos: sendero y centro de cría. **Riesgo:** ninguno, `S.works` es un dato nuevo.
-**Prueba:** el robot juega 3 horas de juego y tiene dinero para como mucho dos obras a la vez en todo momento.
+Después, sin hacer: red de faroles, hospital, centro de cría y gran refugio.
 
 ### Programas de cría
 **Regla:** desde el escalón 8, eliges una especie en peligro. Hace falta una pareja con nota 9 y pagar 20 veces el precio del animal. Dura 3 días felices y termina en una cría asegurada, 150 de fama y una placa en su ficha. Cada especie se hace una vez; repetirla da la cría y nada de fama.
@@ -124,12 +120,11 @@ Texto: «Mientras no estabas, llegó alguien».
 
 ## 5. Informe del día
 
-**Regla:** al terminar cada día de juego, un aviso chico, y el detalle en Dinero si lo tocas. Tres renglones como mucho:
+**Regla:** al terminar cada día de juego, un aviso chico, y el detalle en Dinero si lo tocas. Dos renglones:
 1. Lo que quedó: «Hoy ganaste $12.400».
-2. Lo que pasó, o lo mejor: «Lo más visto: las cebras».
-3. Una sola cosa por hacer, la más urgente, con su botón: «Los osos tienen calor».
+2. Una sola cosa que pasó: la visita, una cría, una propuesta o «Lo más visto: las cebras». Lo que está mal ya lo dice la barra de abajo y no se repite.
 
-Si no hay nada urgente, el tercero no aparece. Reemplaza al aviso de día de hoy, no se suma.
+Reemplaza al aviso de día de hoy, no se suma.
 «Lo más visto» usa el mismo cálculo que la fama, para que nunca diga que cansan los que vienen a ver.
 
 **Esfuerzo:** S. Los niveles ya tienen la mitad (`dayTick`). **Riesgo:** ninguno.
@@ -149,8 +144,8 @@ Texto: «Vuelven a casa. Su lugar queda en el mapa».
 1. Informe del día, visitantes por especie y costo por especie. Chicos, y arreglan la base de todo.
 2. Encargos de los escalones 1 a 4, que usan reglas ya activas.
 3. Volver al otro día.
-4. Noche y ruido en modo libre, y encargos 5 a 7.
-5. Programas de cría, dos obras y encargos 8 a 11.
+4. Tres obras y encargos 5 a 8.
+5. Programas de cría y encargos 9 a 11.
 6. El resto de las obras y la vuelta a casa.
 
 ## Lo que hay que mirar jugando

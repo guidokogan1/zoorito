@@ -185,13 +185,14 @@ export function lean(source, cell) {
   return light;
 }
 
-export function plantSurroundings({ biome, field, box, spread, random, wildProp, forestGeometry }) {
+export function plantSurroundings({ biome, field, box, spread, random, wildProp, forestGeometry, lawn }) {
   const land = landOf(biome);
   const group = new THREE.Group();
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
   const mid = (box.zMin + box.zMax) / 2;
-  const isOpen = (x, z, margin) => field.away(x, z) > margin && !(z > mid && Math.abs(x) < (z < box.zMax + 24 ? 11 : 6.5));
+  const onLawn = (x, z) => !!lawn && z > mid && z < box.zMax + lawn.z && Math.abs(x) < lawn.x;
+  const isOpen = (x, z, margin) => !onLawn(x, z) && field.away(x, z) > margin && !(z > mid && Math.abs(x) < (z < box.zMax + 24 ? 11 : 6.5));
   const area = Math.min(2, (spread / 78) ** 2);
   const wanted = 300 * area * (land.spread || 1);
   const names = Object.keys(land.wild);

@@ -2,8 +2,17 @@ const joined = (sentence) => sentence.replace(/\bde el\b/g, "del").replace(/\ba 
 const money = (amount) => "$" + Math.abs(amount).toLocaleString("es-AR");
 
 const LANDS = { forest: "del bosque", savanna: "de la sabana", desert: "del desierto", jungle: "de la selva", ice: "del hielo", swamp: "del humedal" };
-const GOALS = { variety: "3 especies felices", cub: "Una pareja con 8/10: nacerá una cría", grove: "Un bosque de 6 árboles con un banco" };
-const SHORT = { variety: "3 especies felices", cub: "Una cría", grove: "Un bosque con banco" };
+const GOALS = {
+  variety: "3 especies felices",
+  cub: "Una pareja con 8/10: nacerá una cría",
+  grove: "Un bosque de 6 árboles con un banco",
+  comfort: "Comida, bebida y baño para la gente",
+  friends: "3 especies felices en un mismo corral",
+  hill: "Una loma de 3 escalones para las cabras",
+  photos: "Fotos de 3 especies felices",
+};
+const SHORT = { variety: "3 especies felices", cub: "Una cría", grove: "Un bosque con banco", comfort: "Comida, bebida y baño", friends: "3 especies juntas", hill: "Una loma para las cabras", photos: "3 fotos" };
+const WORKS = { school: ["Escuela del zoo", "Una clase viene cada día", "Una clase cada día"], crew: ["Casa del equipo", "Trabajan el doble de rápido", "El doble de rápido"], train: ["Tren del zoo", "Trae más gente a todo corral", "Trae 20% más gente"] };
 
 export const freeTexts = {
   tasks: {
@@ -17,7 +26,21 @@ export const freeTexts = {
     seeLots: "Ver lotes",
     bench: "Al bosque le falta un banco",
     trees: (n) => (n === 1 ? "Falta 1 árbol cerca" : "Faltan " + n + " árboles cerca"),
+    join: (names, herd) => names[4].toUpperCase() + names.slice(5) + " con " + herd,
+    joinAny: "Falta otra especie ahí",
     done: "¡Encargo cumplido!",
+  },
+  works: {
+    title: "Obras",
+    name: (id) => WORKS[id][0],
+    gives: (id) => WORKS[id][1],
+    short: (id) => WORKS[id][2],
+    pay: (amount) => "Pagar " + money(amount),
+    next: (id, amount) => WORKS[id][0] + ": " + money(amount),
+    building: "En obra",
+    ready: "Lista",
+    lack: (amount) => "Te faltan " + money(amount),
+    open: (id) => "¡Obra lista! " + WORKS[id][0],
   },
   wish: {
     add: "Trae una especie nueva",

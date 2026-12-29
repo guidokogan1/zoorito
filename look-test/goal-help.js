@@ -53,7 +53,7 @@ function bring(world, wanted) {
   const homeless = !wanted.some(([one]) => world.fits(one));
   if (homeless && world.landFor?.(wanted)) return { text: fit(say.needLand(n, nameOf(sp, n)), say.needLand(n, nickOf(sp, n)), say.noRoom), move: { kind: "land" } };
   if (world.canUse("recinto") && !world.pens) return { text: fit(say.penFor(herd(nameOf(sp, n))), say.pen1), move: toolMove("recinto"), next: wanted };
-  if (world.canUse("recinto") && homeless) return { text: fit(say.ownPen(herd(nameOf(sp, n))), say.ownPen(herd(nickOf(sp, n))), say.otherPen), move: toolMove("recinto"), next: wanted };
+  if (world.canUse("recinto") && homeless) return { text: fit(say.penFor(herd(nameOf(sp, n))), say.penFor(herd(nickOf(sp, n))), say.otherPen), move: toolMove("recinto"), next: wanted };
   const next = wanted.find(([one]) => world.fits(one) && world.canUse("a:" + one));
   const [who, many] = next || wanted[0];
   return { text: named(who, many, (name) => say.missing(many, name)), move: next ? toolMove("a:" + who) : null };

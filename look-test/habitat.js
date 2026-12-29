@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { bigWorks } from "./works-yard.js";
 import { rng } from "./rng.js";
 import { AUTHORED_SCALE } from "./scale.js";
 import { boulder, breeze, foliage, grassTuft, skirt } from "./nature.js";
@@ -286,6 +287,10 @@ function petal(m, x, y, z, k, color) {
   }
   m.oval("#ffb435", x, y + 0.03, z, k * 0.82, k * 0.7, k * 0.82);
 }
+export const works = {
+  build: (...order) => (yard ??= bigWorks({ cached, roof, rod, pawSign, bark, timber, cream, metal })).build(...order),
+};
+let yard = null;
 export const props = {
   ...greenhouse({ cached, puff, bark, timber, cream, metal }),
   ...packProps({ cached, metal }),
