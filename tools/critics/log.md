@@ -69,3 +69,5 @@ Cuatro jugadores en el mismo escenario (primeriza de 60, adolescente, experto, c
 
 **Después de publicar**
 - El nivel 11 daba las tres estrellas y se trababa en la segunda parte: las cabras pedían sombra y el nivel no ofrecía sombrilla. El robot no lo vio porque ponía cosas que el nivel no ofrece. Ahora sólo usa lo que hay en el menú, y un test revisa la sombra en todos los niveles con calor.
+- Pepo no podía dibujar un corral en el teléfono: el menú tapaba el mapa. Ahora queda una barra fina mientras se dibuja, y también al trazar un camino. El corral ya no se pierde si el dedo se pasa del terreno: se queda en el borde.
+- «El catálogo sigue abierto mientras se ubica algo» vale para lo que se toca, no para lo que se arrastra en el teléfono.
