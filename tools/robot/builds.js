@@ -57,11 +57,11 @@ module.exports = {
   laexpedicion: {
     pens: [
       { animals: { osopolar: 1 }, lake: true },
-      { animals: { reno: 4 } },
+      { animals: { reno: 7 } },
       { animals: { lobo: 2 } },
       { animals: { bisonte: 3 } },
-      { animals: { cabra: 5 } },
     ],
+    later: { bisonte: 5 },
   },
   eljaguar: { pens: [{ animals: { jaguar: 1 }, lake: true }] },
   losgorilas: { pens: [{ animals: { gorila: 3 }, trees: 2 }] },
