@@ -532,11 +532,11 @@ export function createLevels(ALL, game) {
       eventGap: 70,
       news: "Necesitan sombra y roca, y solo queda un bebedero libre.",
       start: (S) => {
-        pen(S, 1, 1, 0, 10, 6, sided("arena", "roca", 0.7));
-        care(S, 1, 0, 10, 6, ["agua", "comida"]);
-        garden(S, [["arbol", 8, 1], ["arbusto", 2, 4]]);
+        pen(S, 1, 3, 0, 9, 7, sided("arena", "roca", 0.7));
+        care(S, 3, 0, 9, 7, ["agua", "comida"]);
+        garden(S, [["arbol", 10, 1], ["arbusto", 4, 5]]);
         herd(S, "camello", 3, 1);
-        avenue(S, 12, 9, 6);
+        avenue(S, 12, 9, 7);
       },
       goals: [
         happyGoal("4 cabras y 3 camellos felices", { cabra: 4, camello: 3 }, game),
@@ -545,7 +545,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: `Las cabras son de granja: no viven con los camellos. Dibújales un <b>corral aparte</b> de ${room({ cabra: 4 })}.`,
+          t: `Las cabras son de granja: no viven con los camellos. Dibújales un <b>corral aparte</b> de ${room({ cabra: 4 })}. ¿Falta sitio? Achica el de los camellos.`,
           tool: "recinto",
           done: (S) => S.encs.length > 1,
         },
@@ -563,7 +563,7 @@ export function createLevels(ALL, game) {
       name: "Sed",
       W: 14,
       H: 10,
-      money: 2750,
+      money: 2950,
       wx: "calor",
       tools: [
         "recinto",
@@ -591,8 +591,8 @@ export function createLevels(ALL, game) {
       news: "Dos bebederos para ocho animales. Elige a los que beben poco.",
       start: (S) => {
         garden(S, [["fuente", 3, 2], ["fuente", 10, 7]]);
-        avenue(S, 14, 10, 1);
-        lane(S, 1, 12, 5);
+        avenue(S, 14, 10, 3);
+        lane(S, 1, 5, 5);
       },
       goals: [
         { asks: "happy", n: 8, t: "8 animales felices", ok: () => game.happyAll() >= 8, prog: () => Math.min(8, game.happyAll()) + "/8" },

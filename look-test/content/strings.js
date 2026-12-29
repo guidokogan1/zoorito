@@ -636,6 +636,7 @@ export const strings = {
   },
   help: {
     problem: (name, problem) => name + ": " + problem[0].toLowerCase() + problem.slice(1).replace(/\.*$/, "."),
+    dry: (name) => name + ": hay sed y no quedan bebederos. Traslada algunos animales o mueve un bebedero.",
     score: (name, score, to, lack) => name + " " + score + "/10. Para " + to + "/10 falta" + (/^\d/.test(lack) && !/^1\D/.test(lack) ? "n " : " ") + lack + ".",
     overspent: (extra) => "Te pasaste por $" + extra + ". Vende algo que no uses para volver.",
     sell: "Vende algo que no uses: recuperas la mitad y deja de contar.",

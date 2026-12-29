@@ -111,3 +111,15 @@ test("si falta poca gente y no se compran animales, dice hasta cuánto subir la 
   assert.deepEqual(help.move, { kind: "tab", tab: "deco" });
   assert.match(helpFor(goal, worldOf(level, herd, { beauty: 64, crowd: 18, price: 0, fair: 0, raining: true })).text, /Llueve/);
 });
+
+test("sin bebederos ni agua para pintar, la ayuda no manda a poner otro", () => {
+  const level = levels.find(({ key }) => key === "cabrasalsol");
+  const thirsty = { cabra: { n: 8, P: [{ k: "bebedero", txt: "Tienen sed. Falta agua." }] } };
+  const none = helpFor(level.goals[0], worldOf(level, thirsty, { drinkers: 0, puddles: 0 }));
+  assert.equal(none.move.kind, "pen");
+  assert.match(none.text, /no quedan bebederos/);
+  assert.equal(helpFor(level.goals[0], worldOf(level, thirsty, { drinkers: 1, puddles: 0 })).move.item, "agua");
+  const oasis = levels.find(({ key }) => key === "eloasis");
+  assert.equal(helpFor(oasis.goals[0], worldOf(oasis, thirsty, { drinkers: 0, puddles: 2 })).move.tool, "p:agua");
+  assert.equal(helpFor(oasis.goals[0], worldOf(oasis, thirsty, { drinkers: 0, puddles: 0 })).move.kind, "pen");
+});

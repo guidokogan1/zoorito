@@ -35,7 +35,8 @@ export function fixFor(group, canUse) {
 }
 
 const unhappy = (world, only) => world.groups.filter((group) => group.P.length && (!only || only.includes(group.k))).sort((a, b) => CLASH.has(b.P[0].k) - CLASH.has(a.P[0].k) || b.cnt - a.cnt)[0];
-const repair = (group, world) => ({ text: say.problem(capital(nameOf(group.k, group.cnt)), group.P[0].txt), move: fixFor(group, world.canUse) });
+const dry = (group, world) => group.P[0].k === "bebedero" && world.drinkers === 0 && !(world.canUse("p:agua") && world.puddles > 0);
+const repair = (group, world) => dry(group, world) ? { text: say.dry(capital(nameOf(group.k, group.cnt))), move: { kind: "pen", pen: group.e } } : ({ text: say.problem(capital(nameOf(group.k, group.cnt)), group.P[0].txt), move: fixFor(group, world.canUse) });
 
 function bring(world, wanted) {
   const what = listed(wanted.map(([sp, n]) => n + " " + nameOf(sp, n)));

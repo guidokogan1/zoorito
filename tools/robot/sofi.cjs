@@ -63,13 +63,17 @@ async function play(browser, n) {
   const context = await browser.newContext({ ...devices["iPhone 13"], deviceScaleFactor: 1 });
   const page = await context.newPage();
   const errors = [];
-  page.on("pageerror", (e) => errors.push(e.message.slice(0, 160)));
-  await page.addInitScript(() => {
+  page.on("pageerror", (e) => errors.push((e.stack || e.message).replace(/\s+/g, " ").slice(0, 420)));
+  await page.addInitScript((level) => {
     const stars = {};
-    for (let i = 0; i < 70; i++) stars[i] = 3;
+    for (let i = 0; i < level - 1; i++) stars[i] = 3;
     localStorage["zoorito-v5-prog"] = JSON.stringify({ seen: true, stars });
     localStorage["zoorito-v5-news"] = JSON.stringify("2812r");
-  });
+  }, n);
+  if (process.env.BLIND)
+    await page.addInitScript(() => {
+      for (const draw of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) WebGL2RenderingContext.prototype[draw] = () => {};
+    });
   await page.goto(host + "/index.html?dev&calidad=minima", { waitUntil: "commit" });
   await page.waitForFunction(() => window.__zoo && getComputedStyle(document.getElementById("load")).display === "none", null, { timeout: 90000, polling: 200 });
   await page.evaluate((level) => window.__zoo.goLevel(level, true), n - 1);
@@ -152,7 +156,7 @@ async function play(browser, n) {
     if (view.won && view.dialog && view.got.every(Boolean)) { report.won = true; report.end = view.dialog.text.slice(0, 200); break; }
     last = view;
 
-    const signature = JSON.stringify([view.mark, view.tool, view.dialog?.text, view.coach?.text, view.money]);
+    const signature = JSON.stringify([view.mark, view.tool, view.dialog?.text, view.coach?.text]);
     if (view.hand && same < 3) {
       const { from, to } = view.hand;
       const at = ([x, y]) => ({ x, y });
@@ -172,6 +176,8 @@ async function play(browser, n) {
       await tap(view.confirm.find((b) => /listo|confirm|poner|comprar|construir/i.test(b.text)) || view.confirm.at(-1));
     } else if (view.tool && same < 4) {
       await useTool(view);
+    } else if (view.tool && view.tray.some((b) => b.id === "catX")) {
+      await tap(view.tray.find((b) => b.id === "catX"));
     } else if (view.coach?.buttons.length) {
       const button = view.coach.buttons.find((b) => !/ir al nivel|ver el mapa/i.test(b.text));
       if (button) {
@@ -185,7 +191,7 @@ async function play(browser, n) {
       else await page.waitForTimeout(900);
     }
     const after = await page.evaluate(eyes);
-    const next = JSON.stringify([after.mark, after.tool, after.dialog?.text, after.coach?.text, after.money]);
+    const next = JSON.stringify([after.mark, after.tool, after.dialog?.text, after.coach?.text]);
     if (next === signature) {
       same++;
       if (view.tool) report.dead[view.tool] = (report.dead[view.tool] || 0) + 1;
