@@ -16,7 +16,7 @@ Creada el 24/12/2026. Todo en cuentas personales y en plan gratis.
 
 - **Dominio:** https://zoorito.vercel.app
 - **Proyecto:** `zoorito`, conectado a este repo. Ya existía antes de esta fecha; se revisó y no se cambió nada.
-- **Configuración:** Framework Other, Root Directory `look-test`, sin comando de build ni de instalación, producción en `main`.
+- **Configuración:** Framework Other, Root Directory `look-test`, instalación y armado definidos en `look-test/vercel.json`, producción en `main`.
 - **Publicación:** cada push a `main` actualiza el juego público.
 
 ### Cómo se arma al publicar
