@@ -3,7 +3,7 @@ export const artOf = (level, teller) =>
     ? [
         ...new Set([
           ...(teller ? ["cast/" + teller + ".webp"] : []),
-          ...[...(level.cast || []), ...(level.tools || []).filter((tool) => tool.startsWith("a:")).map((tool) => tool.slice(2))].map((name) => "sprites/" + name + ".webp"),
+          ...[...(level.scene || []), ...(level.cast || []), ...(level.tools || []).filter((tool) => tool.startsWith("a:")).map((tool) => tool.slice(2))].map((name) => "sprites/" + name + ".webp"),
         ]),
       ]
     : [];

@@ -112,6 +112,20 @@ test("si falta poca gente y no se compran animales, dice hasta cuánto subir la 
   assert.match(helpFor(goal, worldOf(level, herd, { beauty: 64, crowd: 18, price: 0, fair: 0, raining: true })).text, /Llueve/);
 });
 
+test("sin bebederos ni agua para pintar, la ayuda no manda a poner otro", () => {
+  const level = levels.find(({ key }) => key === "cabrasalsol");
+  const thirsty = { cabra: { n: 8, P: [{ k: "bebedero", txt: "Tienen sed. Falta agua." }] } };
+  const none = helpFor(level.goals[0], worldOf(level, thirsty, { drinkers: 0, puddles: 0 }));
+  assert.equal(none.move.kind, "pen");
+  assert.match(none.text, /^Sin bebederos/);
+  assert.equal(helpFor(level.goals[0], worldOf(level, thirsty, { drinkers: 1, puddles: 0 })).move.item, "agua");
+  const oasis = levels.find(({ key }) => key === "eloasis");
+  assert.equal(helpFor(oasis.goals[0], worldOf(oasis, thirsty, { drinkers: 0, puddles: 2 })).move.tool, "p:agua");
+  const drained = helpFor(oasis.goals[0], worldOf(oasis, thirsty, { drinkers: 0, puddles: 0 }));
+  assert.equal(drained.move.tool, "borrar");
+  assert.match(drained.text, /usó el agua/);
+});
+
 test("la suciedad avisa con el botón de contratar antes de que baje el ánimo", () => {
   const level = levels.find(({ key }) => key === "granapertura");
   const calm = helpFor(level.goals[0], worldOf(level, { caballo: {} }, { soiled: true }));
@@ -127,4 +141,24 @@ test("con la entrada ya cara, la ayuda es decorar", () => {
     assert.doesNotMatch(text, /\d+ de \d+/, where);
     assert.ok(move, where);
   }
+});
+
+test("si algo pegado a la valla no deja agrandar, la ayuda ofrece quitarlo", () => {
+  const level = levels.find(({ key }) => key === "cuelloslargos");
+  const world = worldOf(level, { cebra: { n: 3, P: [{ k: "space", left: 19 }] } });
+  assert.equal(helpFor(level.goals[0], world).move.kind, "grow");
+  world.groups[0].fenced = true;
+  const { text, move } = helpFor(level.goals[0], world);
+  assert.equal(move.tool, "borrar");
+  assert.equal(moveLabel(move, String, text), "Despejar");
+});
+
+test("si el corral no puede crecer, la ayuda manda a mover o a hacer otro", () => {
+  const level = levels.find(({ key }) => key === "lamanada");
+  const world = worldOf(level, { cebra: { n: 5, P: [{ k: "space", left: 2 }] } });
+  world.groups[0].walled = true;
+  assert.equal(helpFor(level.goals[0], world).move.kind, "pen");
+  assert.match(helpFor(level.goals[0], world).text, /Mover/);
+  world.groups[0].alone = true;
+  assert.equal(helpFor(level.goals[0], world).move.tool, "recinto");
 });

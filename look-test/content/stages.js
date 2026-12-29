@@ -2,23 +2,25 @@ import { SP, GROUP_MIN, minAreaM2 } from "../animal-catalog.js";
 import { tilesFor } from "../scale.js";
 import { PEN_TILE_PRICE } from "./economy.js";
 import { strings } from "./strings.js";
+import { allCozy, nearlyPerfect, newPhoto } from "./goals.js";
 
 const say = strings.stages;
 const more = (wants, beat, extra = {}) => ({ kind: "more", wants, beat, ...extra });
 const swap = (out, wants, beat) => ({ kind: "renew", out, wants, beat });
 const people = (n, beat) => ({ kind: "crowd", n, beat });
 const lovely = (n, beat) => ({ kind: "beauty", n, beat });
+const goal = (make, beat) => ({ kind: "goal", make, beat });
 const well = (share, beat, min = 8) => ({ kind: "well", share, min, beat });
 
 export const STAGES = {
   elpozo: [more({ cabra: 3 }, "Tres cabras siguieron a los camellos. Hay otro bebedero.", { water: 1 })],
   cabrasalsol: [more({ zorro: 2 }, "Llegaron dos zorros con sed. Hay otro bebedero.", { water: 1 })],
-  sed: [people(40, "El pueblo quiere ver a sus animales.")],
-  eloasis: [lovely(52, "Ahora, que el oasis parezca un oasis.")],
+  sed: [people(54, "El pueblo quiere ver a sus animales.")],
+  eloasis: [goal(nearlyPerfect("camello", 2), "Ahora, que mis camellos olviden la sed.")],
   gransequia: [lovely(45, "Ya casi llueve. Que la lluvia encuentre algo verde.")],
   lamanada: [more({ nu: 3 }, "Tres ñus seguían a las cebras. Viajan juntos.")],
-  cuelloslargos: [people(46, "Se corrió la voz: vienen autobuses enteros.")],
-  masterreno: [lovely(45, "Aún miran la reja. Dales algo bonito que mirar.")],
+  cuelloslargos: [goal(newPhoto("jirafa"), "El periódico no tiene cámara. ¿Le sacas la foto?")],
+  masterreno: [goal(allCozy({ caballo: 2, burro: 2 }), "Ahora, que caballos y burros vivan igual de bien.")],
   elcazador: [more({ gacela: 4 }, "Cuatro gacelas llegaron corriendo. Lejos de los leones.")],
   reydelasabana: [well(0.6, "La inspección también mira si están bien.")],
 
@@ -78,7 +80,7 @@ export const STAGES = {
 };
 
 const CARE = ["o:agua", "o:comida", "p:pasto", "p:tierra", "p:arena", "p:roca", "recinto", "d:arbusto", "d:arbol", "borrar"];
-const GRANT = { well: 700, crowd: 500, beauty: 500 };
+const GRANT = { well: 700, crowd: 500, beauty: 500, photo: 500, comfy: 700 };
 const nameOf = (sp, n) => (n === 1 ? SP[sp].name : SP[sp].pl).toLowerCase();
 const listed = (wants) => {
   const names = Object.entries(wants).map(([sp, n]) => n + " " + nameOf(sp, n));
@@ -108,6 +110,12 @@ export function buildStage(spec, game) {
       ok: (S) => have(S) >= total && left(S) === 0,
       prog: (S) => have(S) + "/" + total,
     };
+  }
+  if (kind === "goal") {
+    const wanted = spec.make(game);
+    const cast = wanted.snap ? [wanted.snap] : wanted.kinds;
+    const floors = cast.flatMap((sp) => Object.keys(SP[sp].terr)).map((floor) => "p:" + floor);
+    return { ...wanted, kind, beat, water, cast, tools: [...CARE, ...new Set(floors), ...cast.map((sp) => "a:" + sp)], grant: GRANT[wanted.snap ? "photo" : "comfy"] };
   }
   const base = { kind, beat, water, cast: [], tools: kind === "well" ? CARE : [], grant: GRANT[kind], note: "" };
   if (kind === "crowd") return { ...base, asks: "crowd", n: spec.n, t: say.crowd(spec.n), ok: () => game.crowd >= spec.n, prog: () => Math.min(spec.n, game.crowd) + "/" + spec.n };

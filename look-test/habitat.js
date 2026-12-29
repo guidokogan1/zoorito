@@ -650,7 +650,7 @@ const PLOTS = {
 };
 export const kiosksOf = (biome) => KIOSKS[biome] || [["#d9a441", "#f3ead6"], ["#b8432f", "#f3ead6"]];
 export const plotOf = (biome) => PLOTS[biome] || PLOTS.pradera;
-export function garden(hx, hz, biome) {
+export function garden(hx, hz, biome, clear) {
   const { leaf, bloom } = HEDGES[biome] || { leaf: summerLeaf, bloom: ["#ffa423", "#fc7666", "#ffefb1"] };
   const m = new Model();
   const random = rng(71);
@@ -663,6 +663,7 @@ export function garden(hx, hz, biome) {
         const dist = side * (edge + 1.6 + random() * 0.72);
         const x = horizontal ? i : dist,
           z = horizontal ? dist : i;
+        if (clear?.(x, z)) continue;
         const size = 0.29 + random() * 0.48;
         m.add(stone, leaf[0], x, 0.17, z, size * 0.86, size * 0.8, size * 0.86, 0, i, 0);
         m.leaves(leaf, x, 0.17, z, size, size * 0.92, size, 26, 0.2, { floor: -0.1, sway: 0.35 });

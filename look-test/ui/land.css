@@ -31,6 +31,10 @@
     visibility: hidden;
   }
 
+  .zu-lot-sign[data-off]:not([aria-pressed="true"]) {
+    opacity: 0.55;
+  }
+
   .zu-lot-sign[aria-pressed="true"] {
     transform: translate(-50%, -50%) scale(1.1);
   }

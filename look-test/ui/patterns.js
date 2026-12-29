@@ -304,7 +304,7 @@ const campaign = levelData.map(({ name, hard, news, goals }, idx) => ({
   title: name,
   level: idx + 1,
   hard: !!hard,
-  detail: news,
+  detail: news || "",
   goal: goals[0].t,
   extra: goals[1].t,
   bonus: goals[2].t,

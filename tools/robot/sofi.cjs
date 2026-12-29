@@ -6,7 +6,8 @@ const host = process.env.HOST || "http://127.0.0.1:5420";
 const shots = process.env.SHOTS;
 const STUCK_S = 40;
 
-const eyes = () => {
+const eyes = async () => {
+  const { barredAt } = await import("/fixed-cells.js");
   const seen = (el) => {
     if (!el || el.disabled || el.closest("[hidden],[inert]")) return false;
     const box = el.getBoundingClientRect();
@@ -34,18 +35,26 @@ const eyes = () => {
   };
   const inside = (c, r) => state.encs.find((e) => c >= e.c0 && c < e.c0 + e.w && r >= e.r0 && r < e.r0 + e.h);
   const cells = [];
-  for (let c = 0; c < world.level().W; c++) for (let r = 0; r < world.level().H; r++) cells.push({ ...screen(c, r), pen: inside(c, r)?.id || null, taken: !!state.paths[c + "," + r] || state.objs.some((o) => o.c === c && o.r === r) || (state.deco || []).some((d) => d.c === c && d.r === r) });
+  const ground = Object.keys(state.landCells || {}).map((at) => at.split(",").map(Number)).filter(([c, r]) => c < 0 || r < 0 || c >= world.level().W || r >= world.level().H);
+  for (let c = 0; c < world.level().W; c++) for (let r = 0; r < world.level().H; r++) ground.push([c, r]);
+  for (const [c, r] of ground) cells.push({ ...screen(c, r), pen: inside(c, r)?.id || null, taken: barredAt(world.level(), c, r) || !!state.paths[c + "," + r] || state.objs.some((o) => o.c === c && o.r === r) || (state.deco || []).some((d) => d.c === c && d.r === r) });
   return {
     dialog: open ? { text: words(dialog), buttons: buttons(dialog), crew: [...dialog.querySelectorAll(".zk-stepper")].filter((el) => words(el.querySelector("output")) === "0").map((el) => ({ role: (el.getAttribute("aria-label") || "").toLowerCase(), ...spot([...el.querySelectorAll("button")].at(-1)) })) } : null,
     coach: seen(coach) ? { text: words(coach), buttons: buttons(coach).filter((b) => b.id !== "guideSkip") } : null,
     hand: world.guide?.aim() || null,
     guided: coach?.dataset.guide === "on",
     tray: [...document.querySelectorAll("button")].filter((el) => !el.closest(".zu-dialog, #coach") && el.getBoundingClientRect().y > innerHeight * 0.45 && seen(el)).map((el) => ({ ...spot(el), id: el.id, tool: el.dataset.k || el.dataset.tool || "", on: el.getAttribute("aria-pressed") === "true" })),
-confirm: [...document.querySelectorAll("button")].filter((el) => /^(confirmar|listo|comprar)/i.test(words(el)) && !el.closest(".zu-dialog, #coach") && seen(el)).map(spot),
+confirm: [...document.querySelectorAll("button")].filter((el) => (el.id === "cfOk" || /^(confirmar|listo|comprar)/i.test(words(el))) && !el.closest(".zu-dialog, #coach") && seen(el)).map(spot),
+    pins: [...document.querySelectorAll("button")].filter((el) => /^(traer aquí|\$ ?[\d.]+|[\d.]+)$/i.test(words(el)) && !el.closest(".zu-dialog, #coach, .zk-tray, #tray, #sub") && seen(el)).map(spot),
+    fixes: [...document.querySelectorAll("[data-pfix], [data-care=grow], button")].filter((el) => (el.dataset.pfix || el.dataset.care === "grow" || /^mover$/i.test(words(el))) && !el.closest(".zu-dialog, #coach") && seen(el)).map(spot),
+    fringe: (state.deco || []).filter((d) => state.encs.some((e) => d.c >= e.c0 - 1 && d.c <= e.c0 + e.w && d.r >= e.r0 - 1 && d.r <= e.r0 + e.h)).map((d) => screen(d.c, d.r)).filter((d) => d.clear),
     toast: words(document.querySelector("#toast, .zu-toast, .zk-toast")),
     tool: world.tool() || "",
+    marks: world.marks().map(String),
     ready: [...document.querySelectorAll("body *")].some((el) => !el.children.length && /^¡Listo! \d+\/10$/.test(el.textContent.trim()) && seen(el)),
     cells: cells.filter((cell) => cell.clear),
+    room: (() => { let n = 0; for (let c = 0; c < world.level().W; c++) for (let r = 0; r < world.level().H; r++) if (world.penPlan(c, r, 3, 3).ok) n++; return n; })(),
+    plots: state.encs.map((e) => [e.c0, e.r0, e.w, e.h].join(" ")).join(" | "),
     pens: state.encs.map((e) => ({ id: e.id, animals: state.anims.filter((a) => a.enc === e.id).map((a) => a.sp) })),
     money: Math.round(state.money),
     clock: Math.round(state.gt || 0),
@@ -60,17 +69,23 @@ confirm: [...document.querySelectorAll("button")].filter((el) => /^(confirmar|li
 
 const any = (list) => list[Math.floor(Math.random() * list.length)];
 
+const shuts = (b) => b.id === "catX" || /^cerrar/i.test(b.text);
+
 async function play(browser, n) {
   const context = await browser.newContext({ ...devices["iPhone 13"], deviceScaleFactor: 1 });
   const page = await context.newPage();
   const errors = [];
-  page.on("pageerror", (e) => errors.push(e.message.slice(0, 160)));
-  await page.addInitScript(() => {
+  page.on("pageerror", (e) => errors.push((e.stack || e.message).replace(/\s+/g, " ").slice(0, 420)));
+  await page.addInitScript((level) => {
     const stars = {};
-    for (let i = 0; i < 70; i++) stars[i] = 3;
+    for (let i = 0; i < level - 1; i++) stars[i] = 3;
     localStorage["zoorito-v5-prog"] = JSON.stringify({ seen: true, stars });
     localStorage["zoorito-v5-news"] = JSON.stringify("2812r");
-  });
+  }, n);
+  if (process.env.BLIND)
+    await page.addInitScript(() => {
+      for (const draw of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) WebGL2RenderingContext.prototype[draw] = () => {};
+    });
   await page.goto(host + "/index.html?dev&calidad=minima", { waitUntil: "commit" });
   await page.waitForFunction(() => window.__zoo && getComputedStyle(document.getElementById("load")).display === "none", null, { timeout: 90000, polling: 200 });
   await page.evaluate((level) => window.__zoo.goLevel(level, true), n - 1);
@@ -99,6 +114,9 @@ async function play(browser, n) {
     return view.pens.find((pen) => pen.animals.some((sp) => view.moods.some((g) => g.key === sp && g.mood !== "feliz")) && text) || view.pens.at(-1);
   };
   const useTool = async (view) => {
+    const marked = view.cells.filter((cell) => view.marks.includes(cell.c + "," + cell.r));
+    if (view.tool === "borrar" && marked.length) return tap(any(marked));
+    if (view.tool === "borrar" && /valla/i.test(recalled) && view.fringe.length) return tap(any(view.fringe));
     const lawn = view.cells.filter((cell) => !cell.pen && !cell.taken);
     if (view.tool === "recinto") {
       const at = (c, r) => lawn.find((cell) => cell.c === c && cell.r === r);
@@ -151,7 +169,7 @@ async function play(browser, n) {
     const progress = view.mark + view.got + view.stage + view.moods.map((g) => g.mood);
     if (progress !== quietMark) [quietMark, quietSince] = [progress, view.clock];
     if (view.clock - quietSince > STUCK_S) {
-      report.stuck.push({ clock: view.clock, money: view.money, coach: view.coach?.text || "(nada en pantalla)", sad: view.moods.filter((g) => g.mood !== "feliz").map((g) => g.key + ": " + g.why) });
+      report.stuck.push({ clock: view.clock, money: view.money, room: view.room, coach: view.coach?.text || "(nada en pantalla)", sad: view.moods.filter((g) => g.mood !== "feliz").map((g) => g.key + ": " + g.why) });
       quietSince = view.clock;
     }
     if (last) {
@@ -166,14 +184,14 @@ async function play(browser, n) {
     }
     if (view.failed) { report.end = "perdió: " + view.failed; break; }
     if (view.won && view.got.every(Boolean) && (view.dialog || view.coach)) { report.won = true; report.end = (view.dialog || view.coach).text.slice(0, 200); break; }
-    const placed = last && last.tool === view.tool && /^([ad]:|recinto$)/.test(view.tool) && !view.hand && view.mark !== last.mark && view.tray.find((b) => /^cerrar/i.test(b.text));
+    const placed = last && last.tool === view.tool && /^([ad]:|recinto$)/.test(view.tool) && !view.hand && view.mark !== last.mark && view.tray.find(shuts);
     last = view;
     if (placed) {
       await tap(placed);
       continue;
     }
 
-    const signature = JSON.stringify([view.mark, view.tool, view.dialog?.text, view.coach?.text, view.money]);
+    const signature = JSON.stringify([view.mark, view.tool, view.dialog?.text, view.coach?.text]);
     if (view.hand && same < 3) {
       const { from, to } = view.hand;
       const at = ([x, y]) => ({ x, y });
@@ -195,18 +213,24 @@ async function play(browser, n) {
       }
       const go = view.dialog.buttons.filter((b) => !/reiniciar|cerrar|vender|trasladar|volver|atrás/i.test(b.text));
       await tap(go.find((b) => /seguir jugando|cancelar/i.test(b.text)) || go.find((b) => b.role === "primary") || any(go.length ? go : view.dialog.buttons) || { x: 195, y: 20 });
-    } else if (same > 2 && view.tool && view.tray.some((b) => /^cerrar/i.test(b.text))) {
-      await tap(view.tray.find((b) => /^cerrar/i.test(b.text)));
+    } else if (same > 2 && view.tool && view.tray.some(shuts)) {
+      await tap(view.tray.find(shuts));
+    } else if (view.pins.length && !view.tool && (view.pins.some((b) => /traer/i.test(b.text)) || /cartel/i.test(recalled))) {
+      await tap(any(view.pins));
+    } else if (view.fixes.length && !view.tool && view.tray.some((b) => b.id === "cx") && same < 3) {
+      await tap(any(view.fixes));
     } else if (view.confirm.length) {
       await tap(view.confirm.find((b) => /listo|confirm|poner|comprar|construir/i.test(b.text)) || view.confirm.at(-1));
-    } else if (view.tool && view.ready && view.tray.some((b) => /^cerrar/i.test(b.text))) {
-      await tap(view.tray.find((b) => /^cerrar/i.test(b.text)));
-    } else if (view.tool?.startsWith("p:") && strokes >= 3 && view.tray.some((b) => /^cerrar/i.test(b.text))) {
+    } else if (view.tool && view.ready && view.tray.some(shuts)) {
+      await tap(view.tray.find(shuts));
+    } else if (view.tool?.startsWith("p:") && strokes >= 3 && view.tray.some(shuts)) {
       strokes = 0;
-      await tap(view.tray.find((b) => /^cerrar/i.test(b.text)));
+      await tap(view.tray.find(shuts));
     } else if (view.tool && same < 4) {
       strokes = view.tool.startsWith("p:") ? strokes + 1 : 0;
       await useTool(view);
+    } else if (view.tool && view.tray.some((b) => b.id === "catX")) {
+      await tap(view.tray.find((b) => b.id === "catX"));
     } else if (view.coach?.buttons.length) {
       const button = view.coach.buttons.find((b) => !/^nivel \d|ir al nivel|ver el mapa/i.test(b.text));
       if (button) {
@@ -218,7 +242,7 @@ async function play(browser, n) {
     } else if (/te faltan \$|en camino|ya llegan/i.test(view.coach?.text || "")) {
       await page.waitForTimeout(900);
     } else {
-      const close = view.tray.find((b) => /^cerrar/i.test(b.text));
+      const close = view.tray.find(shuts);
       const safe = view.tray.filter((b) => !/quitar/i.test(b.text));
       const cards = shelf ? view.tray.filter((b) => b.tool) : [];
       shelf = false;
@@ -227,7 +251,7 @@ async function play(browser, n) {
       else await page.waitForTimeout(900);
     }
     const after = await page.evaluate(eyes);
-    const next = JSON.stringify([after.mark, after.tool, after.dialog?.text, after.coach?.text, after.money]);
+    const next = JSON.stringify([after.mark, after.tool, after.dialog?.text, after.coach?.text]);
     if (next === signature) {
       same++;
       if (view.tool) report.dead[view.tool] = (report.dead[view.tool] || 0) + 1;
@@ -236,6 +260,8 @@ async function play(browser, n) {
   const end = await page.evaluate(eyes);
   report.got = end.got;
   report.clock = end.clock;
+  report.room = end.room;
+  report.plots = end.plots;
   report.end ||= "se acabó el tiempo: " + (end.coach?.text || "(nada)");
   report.advice = Object.fromEntries(Object.entries(report.advice).filter(([, times]) => times >= 4));
   report.errors = [...new Set(errors)];

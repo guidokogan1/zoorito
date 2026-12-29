@@ -1,7 +1,8 @@
 import { strings } from "./strings.js";
 import { stagesOf } from "./stages.js";
+import { photoGoal, comfyGoal, cozyGoal } from "./goals.js";
 import { SP, goodAreaM2, needM2 } from "../animal-catalog.js";
-import { PEN_MIN_SIDE, tilesFor } from "../scale.js";
+import { tilesFor } from "../scale.js";
 // Presupuesto inclusivo. El texto puede cambiar sin alterar la condición de victoria.
 function budgetGoal(budget) {
   return { budget, t: "Gasta $" + budget.toLocaleString("es-AR") + " o menos", ok: (state) => (state.settled ?? state.spent) <= budget * (1 + 0.1 * (state.ease || 0)) };
@@ -33,6 +34,11 @@ function care(S, c0, r0, w, h, items) {
   items.forEach((t, i) => S.objs.push({ t, c: spots[i][0], r: spots[i][1] }));
 }
 
+const garden = (S, items) => {
+  S.deco ??= [];
+  for (const [t, c, r] of items) S.deco.push({ t, c, r });
+};
+
 const sided = (left, right, share) => (c, r, w) => (c < Math.round(w * share) ? left : right);
 
 const easeShare = (S) => 1 - 0.15 * (S.ease || 0);
@@ -57,16 +63,6 @@ function fedGoal(t, game) {
   return { asks: "fed", t, ok: (S) => served(S) >= 2, prog: (S) => served(S) + "/2" };
 }
 
-function photoGoal(sp) {
-  const one = SP[sp].art + " " + SP[sp].name.toLowerCase();
-  return {
-    asks: "photo",
-    snap: sp,
-    t: "Foto de cerca de " + one + " feliz",
-    ok: (S) => !!S.shots?.[sp],
-  };
-}
-
 function wellGoal(n, game, min = 7) {
   const count = () => game.groupsCache.filter((g) => g.mood === "feliz" && g.score >= min).reduce((t, g) => t + g.cnt, 0);
   return { asks: "well", n, min, t: n + " animales con " + min + "/10 o más", ok: () => count() >= n, prog: () => Math.min(n, count()) + "/" + n };
@@ -80,23 +76,6 @@ function happyGoal(t, wants, game) {
     ok: (S) => Object.entries(wants).every(([sp, n]) => game.happy(S, sp) >= n),
     prog: (S) => Object.entries(wants).reduce((a, [sp, n]) => a + Math.min(n, game.happy(S, sp)), 0) + "/" + total,
     parts: Object.keys(wants).length > 1 ? (S) => Object.entries(wants).map(([sp, need]) => ({ sp, need, have: Math.min(need, game.happy(S, sp)) })) : null,
-  };
-}
-
-const comfyCount = (game, kinds, min) =>
-  game.groupsCache
-    .filter((g) => kinds.includes(g.k) && g.mood === "feliz" && g.score >= min)
-    .reduce((t, g) => t + g.cnt, 0);
-
-function comfyGoal(t, kinds, n, game, min = 8) {
-  return {
-    asks: "well",
-    n,
-    min,
-    kinds,
-    t,
-    ok: () => comfyCount(game, kinds, min) >= n,
-    prog: () => Math.min(n, comfyCount(game, kinds, min)) + "/" + n,
   };
 }
 
@@ -122,14 +101,6 @@ function staffGoal(t, roles) {
 }
 
 const listed = (words) => words.slice(0, -1).join(", ") + (words.length > 1 ? " y " : "") + words.at(-1);
-
-function cozyGoal(sp, n, game) {
-  const { pl, terr, shy, peak, calm } = SP[sp];
-  const tiles = tilesFor(goodAreaM2(sp, n));
-  const who = n > 1 ? pl[0].toUpperCase() + pl.slice(1) + " cómod" + (SP[sp].art === "una" ? "as" : "os") : SP[sp].name + " cómod" + (SP[sp].art === "una" ? "a" : "o");
-  const asks = [...Object.keys(terr), ...(shy ? ["un arbusto"] : []), ...(peak ? ["una loma de " + peak] : []), ...(calm ? ["silencio"] : []), ...(tiles > PEN_MIN_SIDE * PEN_MIN_SIDE ? [tiles + " casillas"] : [])];
-  return { ...comfyGoal(who + ": " + listed(asks), [sp], n, game), cozy: sp };
-}
 
 function heightGoal(n, sp, game) {
   const up = () => game.stepsFor(sp);
@@ -526,40 +497,53 @@ export function createLevels(ALL, game) {
     },
     {
       key: "elpozo",
+      rev: 1,
+      fixed: [
+        { kind: "laguna", at: [[1, 2, 2, 2]] },
+      ],
       name: "El pozo",
       W: 12,
       H: 9,
-      money: 2400,
+      money: 1150,
       wx: "calor",
       tools: ["recinto", "camino", "p:arena", "p:roca", "o:agua", "o:comida", "a:camello", "d:arbusto", "d:piedra", "d:arbol", "borrar"],
       edit: true,
       limits: { agua: 1, laguna: 0 },
       events: ["hambre", "donacion"],
       eventGap: 75,
-      news: "Un solo bebedero.",
+      news: "Un bebedero, y un pozo que no se seca.",
       start: (S) => {
-        avenue(S, 12, 9, 5);
+        pen(S, 1, 7, 1, 5, 3, sided("arena", "roca", 0.6));
+        care(S, 7, 1, 5, 3, ["agua", "comida"]);
+        herd(S, "camello", 2, 1);
+        avenue(S, 12, 9, 4);
+        lane(S, 7, 11, 4);
       },
       goals: [
         happyGoal("3 camellos felices", { camello: 3 }, game),
-        budgetGoal(2400),
+        budgetGoal(1150),
         cozyGoal("camello", 3, game),
       ],
       steps: [
+        { t: "Dos camellos ya tienen agua y comida. Trae el <b>tercero</b>.", tool: "a:camello", done: (S) => game.count(S, "camello") >= 3 },
         {
-          t: "En el <b>desierto</b> el pozo da para <b>un solo bebedero</b>. El camello casi no bebe: uno alcanza para doce.",
-          done: (S) => S.encs.length > 0,
+          t: `Quieren más espacio: ${tilesFor(goodAreaM2("camello", 3))} casillas. Agranda su corral, o dibuja otro <b>junto al pozo</b>.`,
+          done: (S) => S.encs.some((e) => e.w * e.h >= tilesFor(goodAreaM2("camello", 3))),
         },
-        { t: `Dibuja un corral de ${room({ camello: 3 })} y trae <b>3 camellos</b>. Quieren mucha <b>arena</b>.`, done: (S) => game.count(S, "camello") >= 3 },
         { t: PEN_STEP, done: () => false },
       ],
     },
     {
       key: "cabrasalsol",
+      rev: 1,
+      fixed: [
+        { kind: "risco", at: [[0, 0, 3, 1], [0, -2, 4, 2], [-2, -2, 2, 4]] },
+      ],
+      scene: ["cabra", "camello", "sombra"],
       name: "Cabras al sol",
       W: 12,
       H: 9,
-      money: 1450,
+      money: 1300,
       wx: "calor",
       tools: ["recinto", "p:roca", "p:pasto", "p:arena", "o:agua", "o:comida", "o:sombra", "a:cabra", "d:arbusto", "d:piedra", "d:flores", "d:banco", "d:arbol", "borrar"],
       edit: true,
@@ -568,10 +552,11 @@ export function createLevels(ALL, game) {
       eventGap: 70,
       news: "Quieren sombra y roca. Queda un bebedero.",
       start: (S) => {
-        pen(S, 1, 0, 1, 5, 3, sided("arena", "roca", 0.7));
-        care(S, 0, 1, 5, 3, ["agua", "comida"]);
+        pen(S, 1, 3, 0, 9, 7, sided("arena", "roca", 0.7));
+        care(S, 3, 0, 9, 7, ["agua", "comida"]);
+        garden(S, [["arbol", 10, 1], ["arbusto", 4, 5]]);
         herd(S, "camello", 3, 1);
-        avenue(S, 12, 9, 1);
+        avenue(S, 12, 9, 7);
       },
       goals: [
         happyGoal("4 cabras y 3 camellos felices", { cabra: 4, camello: 3 }, game),
@@ -580,7 +565,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: `Las cabras son de granja: no viven con los camellos. Dibújales un <b>corral aparte</b> de ${room({ cabra: 4 })}.`,
+          t: `Las cabras son de granja: no viven con los camellos. Dibújales un <b>corral aparte</b> de ${room({ cabra: 4 })}. ¿Falta sitio? Achica el de los camellos.`,
           tool: "recinto",
           done: (S) => S.encs.length > 1,
         },
@@ -593,10 +578,15 @@ export function createLevels(ALL, game) {
     },
     {
       key: "sed",
+      rev: 1,
+      fixed: [
+        { kind: "risco", at: [[9, 0, 5, 4], [10, -2, 6, 2], [14, 0, 2, 3]] },
+      ],
+      scene: ["fuente", "zorro", "cabra"],
       name: "Sed",
       W: 14,
       H: 10,
-      money: 3300,
+      money: 2950,
       wx: "calor",
       tools: [
         "recinto",
@@ -621,9 +611,11 @@ export function createLevels(ALL, game) {
       limits: { agua: 2, laguna: 0 },
       events: ["hambre", "donacion", "escuela"],
       eventGap: 70,
-      news: "Dos bebederos: elige a los que beben poco.",
+      news: "Dos bebederos. Junto al risco siempre hay sombra.",
       start: (S) => {
-        avenue(S, 14, 10, 5);
+        garden(S, [["fuente", 8, 2], ["fuente", 11, 4]]);
+        avenue(S, 14, 10, 3);
+        lane(S, 1, 5, 5);
       },
       goals: [
         { asks: "happy", n: 8, t: "8 animales felices", ok: () => game.happyAll() >= 8, prog: () => Math.min(8, game.happyAll()) + "/8" },
@@ -644,6 +636,11 @@ export function createLevels(ALL, game) {
     },
     {
       key: "eloasis",
+      rev: 1,
+      fixed: [
+        { kind: "laguna", at: [[2, 5, 3, 4]] },
+        { kind: "bosque", at: [[1, 6, 1, 1], [5, 6, 1, 1], [1, 8, 1, 1], [5, 8, 1, 1]] },
+      ],
       name: "El oasis",
       W: 14,
       H: 10,
@@ -669,12 +666,15 @@ export function createLevels(ALL, game) {
         "borrar",
       ],
       edit: true,
-      limits: { agua: 0, laguna: 3 },
+      limits: { agua: 0, laguna: 2 },
       events: ["hambre", "donacion", "escuela"],
       eventGap: 70,
-      news: "Tres corrales y tres casillas de agua.",
+      news: "El corral que toca la laguna ya tiene agua.",
       start: (S) => {
-        avenue(S, 14, 10, 5);
+        pen(S, 1, 1, 1, 5, 4, sided("roca", "pasto", 0.4));
+        pen(S, 2, 8, 1, 4, 3, () => "arena");
+        pen(S, 3, 8, 6, 3, 3);
+        avenue(S, 14, 10, 1);
       },
       goals: [
         happyGoal("2 camellos, 3 cabras y 2 zorros felices", { camello: 2, cabra: 3, zorro: 2 }, game),
@@ -683,11 +683,11 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "No hay bebederos: pinta <b>lagunas</b>. Alcanza para tres casillas de agua en todo el zoo.",
+          t: "No hay bebederos. El corral que toca la <b>laguna</b> ya bebe: para los otros, dos casillas de agua.",
           done: (S) => S.encs.length > 0,
         },
         {
-          t: "Camellos, cabras y zorros no conviven: son tres corrales, y cada uno necesita <b>una casilla de agua</b> dentro.",
+          t: "Camellos, cabras y zorros no conviven: son tres corrales, y los que no tocan la laguna necesitan <b>una casilla de agua</b>.",
           tool: "p:agua",
           done: (S) => Object.values(S.terr).includes("agua"),
         },
@@ -696,6 +696,11 @@ export function createLevels(ALL, game) {
     },
     {
       key: "gransequia",
+      rev: 1,
+      view: 1,
+      fixed: [
+        { kind: "laguna", at: [[13, -2, 5, 7], [14, -4, 3, 2]] },
+      ],
       name: "La gran sequía",
       boss: true,
       starGate: 10,
@@ -733,12 +738,13 @@ export function createLevels(ALL, game) {
       limits: { agua: 2, laguna: 2 },
       events: ["hambre", "escape", "inspector", "viral"],
       eventGap: 60,
-      news: "Dos bebederos y dos casillas de agua.",
+      news: "La laguna da de beber al corral que la toca.",
       start: (S) => {
-        pen(S, 1, 3, 1, 4, 4, sided("arena", "roca", 0.75));
-        care(S, 3, 1, 4, 4, ["agua", "comida"]);
+        pen(S, 1, 5, 2, 7, 4, sided("arena", "roca", 0.75));
+        care(S, 5, 2, 7, 4, ["agua", "comida"]);
         herd(S, "camello", 3, 1);
-        avenue(S, 16, 11, 1);
+        avenue(S, 16, 11, 6);
+        lane(S, 2, 12, 6);
       },
       goals: [
         { asks: "happy", n: 12, t: "12 animales felices", ok: () => game.happyAll() >= 12, prog: () => Math.min(12, game.happyAll()) + "/12" },
@@ -747,7 +753,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "Nivel complejo del desierto. Los camellos ya usan un bebedero: te queda <b>uno</b>, y <b>dos casillas de agua</b>, para los demás.",
+          t: "Nivel complejo del desierto. Los camellos ya usan un bebedero: te queda <b>uno</b>. El corral que toca la <b>laguna</b> bebe gratis.",
           done: (S) => S.encs.length > 1,
         },
         { t: "Llega a doce animales felices. El hambre y las fugas no avisan.", done: () => game.happyAll() >= 12 },
@@ -756,21 +762,29 @@ export function createLevels(ALL, game) {
     },
     {
       key: "lamanada",
+      rev: 1,
+      fixed: [
+        { kind: "rio", at: [[-16, 6, 46, 2]] },
+        { kind: "puente", at: [[6, 6, 2, 2]] },
+      ],
       name: "La manada",
       W: 14,
-      H: 10,
+      H: 11,
       money: 3500,
       wx: "sol",
       tools: ["recinto", "camino", "p:pasto", "p:arena", "o:agua", "o:comida", "a:cebra", "a:gacela", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: true,
       events: ["escape", "lluvia", "escuela", "cria", "donacion"],
       eventGap: 65,
-      news: "Pueden compartir corral, si caben.",
+      news: "Comparten corral, si caben. El río da de beber.",
       start: (S) => {
-        pen(S, 1, 2, 1, 4, 4, sided("pasto", "arena", 0.7));
-        care(S, 2, 1, 4, 4, ["agua", "comida"]);
+        pen(S, 1, 1, 1, 4, 4, sided("pasto", "arena", 0.7));
+        care(S, 1, 1, 4, 4, ["agua", "comida"]);
         herd(S, "cebra", 2, 1);
-        avenue(S, 14, 10, 1);
+        pen(S, 2, 9, 8, 3, 3, grass);
+        avenue(S, 14, 11, 5);
+        lane(S, 1, 12, 5);
+        lane(S, 8, 8, 9);
       },
       goals: [
         happyGoal("5 cebras y 3 gacelas felices", { cebra: 5, gacela: 3 }, game),
@@ -787,6 +801,12 @@ export function createLevels(ALL, game) {
     },
     {
       key: "cuelloslargos",
+      rev: 1,
+      view: 1,
+      fixed: [
+        { kind: "bosque", at: [[0, -1, 16, 2], [-1, 1, 5, 2], [12, 1, 5, 2], [-1, 3, 2, 3]] },
+      ],
+      scene: ["jirafa", "cebra", "flores"],
       name: "Cuellos largos",
       W: 16,
       H: 11,
@@ -798,10 +818,11 @@ export function createLevels(ALL, game) {
       eventGap: 65,
       news: "Viven juntos, pero sus casillas se suman.",
       start: (S) => {
-        pen(S, 1, 3, 1, 4, 4, sided("pasto", "arena", 0.7));
-        care(S, 3, 1, 4, 4, ["agua", "comida"]);
+        pen(S, 1, 6, 3, 4, 4, sided("pasto", "arena", 0.7));
+        care(S, 6, 3, 4, 4, ["agua", "comida"]);
         herd(S, "cebra", 3, 1);
-        avenue(S, 16, 11, 1);
+        garden(S, [["flores", 5, 3], ["flores", 5, 5], ["flores", 10, 4], ["flores", 10, 6], ["flores", 7, 2], ["flores", 9, 2], ["flores", 6, 7], ["flores", 9, 7]]);
+        avenue(S, 16, 11, 7);
       },
       goals: [
         happyGoal("3 cebras, 3 jirafas y 3 ñus felices", { cebra: 3, jirafa: 3, nu: 3 }, game),
@@ -814,7 +835,7 @@ export function createLevels(ALL, game) {
           done: (S) => S.encs.reduce((tiles, e) => tiles + e.w * e.h, 0) >= 42,
         },
         {
-          t: "Trae <b>3 jirafas</b>. Comen hojas: quieren un <b>árbol</b> dentro del corral.",
+          t: "Trae <b>3 jirafas</b>. Comen hojas: un <b>árbol</b> en el corral, o el bosque al lado.",
           done: (S) => game.count(S, "jirafa") >= 3,
         },
         { t: PEN_STEP, done: () => false },
@@ -822,6 +843,8 @@ export function createLevels(ALL, game) {
     },
     {
       key: "masterreno",
+      rev: 1,
+      view: 1,
       name: "Más terreno",
       hard: true,
       W: 12,
@@ -835,7 +858,7 @@ export function createLevels(ALL, game) {
       eventGap: 65,
       tools: ["recinto", "camino", "c:piedra", "p:roca", "p:pasto", "p:tierra", "p:agua", "o:agua", "o:comida", "a:elefante", "d:arbol", "borrar"],
       edit: true,
-      news: `Necesitan ${room({ elefante: 2 })}. Compra terreno.`,
+      news: `Necesitan ${room({ elefante: 2 })}: compra o junta.`,
       start: (S) => {
         const pens = [
           [1, 1, 4, 3, "caballo", 2],
@@ -857,12 +880,12 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          mobile: `Los elefantes necesitan ${room({ elefante: 2 })} y aquí no caben. Abre <b>Terreno</b> y compra dos lotes pegados.`,
-          t: `Los elefantes necesitan ${room({ elefante: 2 })} y aquí no caben. Abre <b>Terreno</b>, abajo, y compra dos lotes pegados.`,
-          done: (S) => (S.bought || 0) >= 28,
+          mobile: `Los elefantes necesitan ${room({ elefante: 2 })} y aquí no caben. Compra dos lotes pegados en <b>Terreno</b>, o junta corrales.`,
+          t: `Los elefantes necesitan ${room({ elefante: 2 })} y aquí no caben. Compra dos lotes pegados en <b>Terreno</b>, abajo, o junta corrales.`,
+          done: (S) => (S.bought || 0) >= 28 || S.encs.some((e) => e.w * e.h >= 28),
         },
         {
-          t: "Dibuja un <b>corral</b> que ocupe los dos lotes y trae <b>2 elefantes</b>.",
+          t: `Dibuja un <b>corral</b> de ${room({ elefante: 2 })} y trae <b>2 elefantes</b>.`,
           done: (S) => game.count(S, "elefante") >= 2,
         },
         { t: PEN_STEP, done: () => false },
@@ -870,6 +893,9 @@ export function createLevels(ALL, game) {
     },
     {
       key: "elcazador",
+      rev: 2,
+      fixed: [{ kind: "laguna", at: [[14, 5, 5, 5]] }],
+      scene: ["leon", "cebra"],
       name: "El cazador",
       W: 16,
       H: 11,
@@ -881,10 +907,13 @@ export function createLevels(ALL, game) {
       edit: true,
       news: `Cazan: ${room({ leon: 2 })}, lejos de las cebras.`,
       start: (S) => {
-        pen(S, 1, 1, 1, 6, 3, sided("arena", "pasto", 0.3));
-        care(S, 1, 1, 6, 3, ["agua", "comida"]);
+        pen(S, 1, 5, 2, 6, 4, sided("arena", "pasto", 0.5));
+        care(S, 5, 2, 6, 4, ["agua", "comida"]);
         herd(S, "cebra", 3, 1);
-        avenue(S, 16, 11, 1);
+        pen(S, 2, 10, 6, 4, 4, grass);
+        garden(S, [["arbol", 2, 2], ["arbol", 13, 3], ["arbol", 3, 7]]);
+        avenue(S, 16, 11, 6);
+        lane(S, 9, 9, 8);
       },
       goals: [
         happyGoal("2 leones felices, sin asustar a las cebras", { leon: 2, cebra: 3 }, game),
@@ -903,6 +932,8 @@ export function createLevels(ALL, game) {
     },
     {
       key: "reydelasabana",
+      rev: 2,
+      fixed: [{ kind: "risco", at: [[8, -2, 5, 6]] }],
       name: "El rey de la sabana",
       boss: true,
       starGate: 10,
@@ -910,7 +941,7 @@ export function createLevels(ALL, game) {
       W: 18,
       H: 12,
       money: 3600,
-      wx: "sol",
+      wx: "calor",
       tools: [
         "recinto",
         "camino",
@@ -922,6 +953,7 @@ export function createLevels(ALL, game) {
         "p:agua",
         "o:agua",
         "o:comida",
+        "o:sombra",
         "o:juguete",
         "a:cebra",
         "a:jirafa",
@@ -944,13 +976,16 @@ export function createLevels(ALL, game) {
       cast: ["leon", "cebra", "jirafa"],
       news: "Los leones se escapan.",
       start: (S) => {
-        pen(S, 1, 3, 1, 5, 4, sided("pasto", "arena", 0.7));
-        care(S, 3, 1, 5, 4, ["agua", "comida"]);
+        pen(S, 1, 1, 0, 7, 5, sided("pasto", "arena", 0.7));
+        care(S, 1, 0, 7, 5, ["agua", "comida"]);
         herd(S, "cebra", 3, 1);
-        pen(S, 2, 10, 1, 4, 3, sided("arena", "pasto", 0.7));
-        care(S, 10, 1, 4, 3, ["agua", "comida"]);
+        pen(S, 2, 13, 7, 4, 3, sided("arena", "pasto", 0.7));
+        care(S, 13, 7, 4, 3, ["agua", "comida", "sombra"]);
         herd(S, "leon", 2, 2);
-        avenue(S, 18, 12, 1);
+        pen(S, 3, 13, 1, 3, 3, grass);
+        avenue(S, 18, 12, 5);
+        lane(S, 2, 7, 5);
+        lane(S, 10, 12, 8);
       },
       goals: [
         {
@@ -962,7 +997,7 @@ export function createLevels(ALL, game) {
           prog: () => Math.min(12, game.happyAll()) + "/12",
         },
         wellGoal(7, game),
-        crowdGoal(60, game),
+        crowdGoal(70, game),
       ],
       steps: [
         {
@@ -1077,6 +1112,12 @@ export function createLevels(ALL, game) {
     },
     {
       key: "eltigre",
+      rev: 1,
+      fixed: [
+        { kind: "rio", at: [[3, -14, 2, 38]] },
+        { kind: "puente", at: [[3, 5, 2, 1]] },
+        { kind: "bosque", at: [[5, 0, 1, 4]] },
+      ],
       name: "El tigre",
       W: 14,
       H: 10,
@@ -1086,8 +1127,9 @@ export function createLevels(ALL, game) {
       edit: true,
       events: ["escape", "lluvia", "cria"],
       eventGap: 45,
-      news: "Vive solo, nada y se escapa si puede.",
+      news: "Junto al río no hace falta bebedero.",
       start: (S) => {
+        lane(S, 3, 5, 5);
         avenue(S, 14, 10, 5);
       },
       goals: [
