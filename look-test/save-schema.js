@@ -2,6 +2,7 @@ import { FINE_GRID, tilesFor, downscaleState } from "./scale.js";
 import { LEGENDS, minAreaM2, SP } from "./animal-catalog.js";
 import { eventCards } from "./content/events.js";
 import { defaultGate, isValidGate } from "./pens.js";
+import { isBig, isPacked, packBig, unpackBig } from "./big-save.js";
 
 export const SAVE_VERSION = 5;
 
@@ -137,7 +138,7 @@ const migrations = {
 
 export function migrateSave(save, context) {
   if (!save || typeof save !== "object" || Array.isArray(save)) return null;
-  let current = save;
+  let current = isPacked(save) ? unpackBig(save, SAVE_VERSION) : save;
   let version = Number.isInteger(current.v) ? current.v : 0;
   if (version > SAVE_VERSION) return null;
   while (version < SAVE_VERSION) {
@@ -152,26 +153,28 @@ export function migrateSave(save, context) {
 const isRecord = (value) => !!value && typeof value === "object" && !Array.isArray(value);
 
 const MAX_SIDE = 96;
+const MAX_AWAY = 1024;
 const MAX_THINGS = 5000;
+const MOST_THINGS = 100_000;
 const isSide = (size) => Number.isInteger(size) && size > 0 && size <= MAX_SIDE;
-const isCell = (at) => Number.isInteger(at) && Math.abs(at) <= MAX_SIDE;
+const isCell = (at) => Number.isInteger(at) && Math.abs(at) <= MAX_AWAY;
 const isPen = (pen) => isCell(pen.c0) && isCell(pen.r0) && isSide(pen.w) && isSide(pen.h);
 const fitsPlot = (save) => ["W", "H"].every((side) => save[side] == null || isSide(save[side]));
 
 const absentOr = (check) => (value) => value == null || check(value);
 const isList = absentOr((list) => Array.isArray(list) && list.length <= MAX_THINGS);
-const isListOfRecords = absentOr((list) => isList(list) && list.every(isRecord));
-const hasSoundExtras = (save) =>
+const isListOfRecords = (most) => absentOr((list) => Array.isArray(list) && list.length <= most && list.every(isRecord));
+const hasSoundExtras = (save, most) =>
   isList(save.got) &&
-  ["crew", "dung", "deco", "offers"].every((field) => isListOfRecords(save[field])) &&
+  ["crew", "dung", "deco", "offers"].every((field) => isListOfRecords(most)(save[field])) &&
   ["hgt", "landCells", "shots", "did", "cand", "gifts", "litters", "hunt", "outerRemoved"].every((field) => absentOr(isRecord)(save[field]));
 
-export const isPlayable = (save) =>
+export const isPlayable = (save, most = MAX_THINGS) =>
   isRecord(save) &&
-  ["encs", "anims", "objs"].every((field) => Array.isArray(save[field]) && save[field].length <= MAX_THINGS && save[field].every(isRecord)) &&
+  ["encs", "anims", "objs"].every((field) => Array.isArray(save[field]) && isListOfRecords(most)(save[field])) &&
   save.encs.every(isPen) &&
   fitsPlot(save) &&
-  hasSoundExtras(save) &&
+  hasSoundExtras(save, most) &&
   isRecord(save.terr) &&
   isRecord(save.paths) &&
   ["money", "spent", "earned"].every((field) => Number.isFinite(save[field]));
@@ -190,15 +193,15 @@ function onlyKnown(save, { things }) {
   return { ...withoutUnknownEvents(save), anims, objs };
 }
 
-export const isNewer = (save) => isRecord(save) && Number.isInteger(save.v) && save.v > SAVE_VERSION;
+export const isNewer = (save) => isRecord(save) && Number.isInteger(save.v) && save.v > SAVE_VERSION && !isPacked(save);
 
 export function openSave(save, context = {}) {
   try {
     const current = migrateSave(save, context);
-    return isPlayable(current) ? onlyKnown(current, context) : null;
+    return isPlayable(current, isPacked(save) ? MOST_THINGS : MAX_THINGS) ? onlyKnown(current, context) : null;
   } catch {
     return null;
   }
 }
 
-export const stampSave = (save) => ({ ...save, v: SAVE_VERSION });
+export const stampSave = (save) => (isPacked(save) ? save : isBig(save) ? packBig(save) : { ...save, v: SAVE_VERSION });

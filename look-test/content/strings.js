@@ -369,6 +369,7 @@ export const strings = {
     basicNeeds: "Les falta algo",
     nextStep: "El próximo paso",
     speciesGuide: "Conocer las especies",
+    allPens: "Todos los corrales",
     photo: "¡Buena foto!",
     photoGoal: "¡Meta cumplida!",
     photoGo: "Seguir",
@@ -779,6 +780,8 @@ export const strings = {
     title: "Terreno",
     hint: "Toca un lote para comprarlo.",
     full: "Ya compraste todo el terreno.",
+    biggest: "¡Tu zoo llegó al tamaño máximo!",
+    wild: (trees, rocks) => "con " + ([trees && "árboles", rocks && "rocas"].filter(Boolean).join(" y ") || "plantas"),
     guide: {
       open: "Aquí no cabe el corral",
       more: "Falta otro lote al lado",
