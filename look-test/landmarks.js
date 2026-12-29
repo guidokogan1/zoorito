@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { LANDMARK_SPOT } from "./island-layout.js";
+import { planFor } from "./island-layout.js";
 
 
 const tone = (color) => new THREE.MeshLambertMaterial({ color, flatShading: true });
@@ -480,8 +480,9 @@ const LANDMARKS = { pradera: barn, zoo: gate, desierto: oasis, sabana: baobab, r
 export function landmarkFor(biome) {
   const make = LANDMARKS[biome];
   if (!make) return null;
+  const [x, z] = planFor(biome).mark;
   const group = make();
-  group.position.set(LANDMARK_SPOT[0], 0.55, LANDMARK_SPOT[1]);
+  group.position.set(x, 0.55, z);
   group.rotation.y = TURN[biome] || 0;
   group.scale.setScalar(SIZE[biome] || 1);
   return group;
