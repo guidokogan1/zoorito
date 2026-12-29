@@ -7,8 +7,9 @@ const FENCE = {
 };
 
 const q = new URLSearchParams(location.search);
-const dir = q.get("d") || "a";
-const state = q.get("s") || "play";
+const oneOf = (value, known) => (known.includes(value) ? value : known[0]);
+const dir = oneOf(q.get("d"), ["a", "b", "c"]);
+const state = oneOf(q.get("s"), ["play", "intro1", "intro2", "win"]);
 const weight = { a: "fill", b: "bold", c: "duotone" }[dir];
 
 const icon = (name, cls = "") =>
