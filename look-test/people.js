@@ -5,7 +5,9 @@ function shape(rings, sides = 12) {
   const at = [],
     index = [];
   const all = [{ ...rings[0], x: 0.001, d: 0.001 }, ...rings, { ...rings[rings.length - 1], x: 0.001, d: 0.001 }];
-  for (const { y, x, d = x, z = 0, dx = 0 } of all) for (let j = 0; j < sides; j++) at.push(dx + Math.cos((j / sides) * TAU) * x, y, z + Math.sin((j / sides) * TAU) * d);
+  const bulge = (v, boxy) => Math.sign(v) * Math.abs(v) ** boxy;
+  for (const { y, x, d = x, z = 0, dx = 0, boxy = 1 } of all)
+    for (let j = 0; j < sides; j++) at.push(dx + bulge(Math.cos((j / sides) * TAU), boxy) * x, y, z + bulge(Math.sin((j / sides) * TAU), boxy) * d);
   for (let i = 0; i < all.length - 1; i++)
     for (let j = 0; j < sides; j++) {
       const a = i * sides + j,
@@ -114,6 +116,13 @@ export const HATS = {
     tones: (i) => ["#c5ccd8", ["#7be04f", "#ff7ab0", "#ffd84f"][i % 3]],
   },
 };
+const strap = (s) =>
+  new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.2, -0.2, 0.5], [0.2, -0.04, 0.535], [0.2, 0.16, 0.538], [0.2, 0.31, 0.5], [0.195, 0.42, 0.36], [0.185, 0.36, 0.17], [0.17, 0.22, 0.08]].map(([x, y, z]) => new THREE.Vector3(s * x, y, z))), 9, 0.03, 4);
+const EYES = both((s) => ball(s * 0.112, 0.03, 0.281, 0.034, 0.046, 0.022, 8, 6));
+export const FACE = {
+  eyes: join(...EYES, ...both((s) => ball(s * 0.115, 0.118, 0.277, 0.052, 0.013, 0.02, 7, 5))),
+  smile: new THREE.TorusGeometry(0.075, 0.013, 5, 9, Math.PI * 0.72).rotateZ(Math.PI * 1.14).translate(0, -0.075, 0.262),
+};
 export const HIP = 1.05;
 const THIGH = 0.5,
   SHIN = 0.47,
@@ -121,21 +130,24 @@ const THIGH = 0.5,
 export const FORMS = {
   torso: shape([
     { y: -0.55, x: 0.27, d: 0.215 }, { y: -0.4, x: 0.305, d: 0.24 }, { y: -0.16, x: 0.285, d: 0.225, z: 0.01 }, { y: 0.12, x: 0.325, d: 0.235, z: 0.01 },
-    { y: 0.33, x: 0.35, d: 0.215 }, { y: 0.44, x: 0.27, d: 0.17 }, { y: 0.49, x: 0.13, d: 0.12 },
+    { y: 0.3, x: 0.338, d: 0.215 }, { y: 0.39, x: 0.31, d: 0.18 }, { y: 0.45, x: 0.22, d: 0.145 }, { y: 0.49, x: 0.12, d: 0.11 },
   ], 14),
   skirt: shape([{ y: -0.52, x: 0.45, d: 0.4 }, { y: -0.49, x: 0.455, d: 0.405 }, { y: -0.2, x: 0.345, d: 0.29 }, { y: 0.02, x: 0.292, d: 0.232 }], 16),
   thigh: shape([{ y: -THIGH - 0.03, x: 0.098 }, { y: -0.3, x: 0.12, d: 0.125 }, { y: -0.08, x: 0.145, d: 0.155 }, { y: 0.06, x: 0.12, d: 0.13 }], 9),
   shin: shape([{ y: -SHIN + 0.02, x: 0.075 }, { y: -0.3, x: 0.088, z: -0.01 }, { y: -0.14, x: 0.106, d: 0.112, z: -0.012 }, { y: 0.03, x: 0.098 }], 9),
-  upper: shape([{ y: -UPPER - 0.02, x: 0.078 }, { y: -0.2, x: 0.088 }, { y: -0.02, x: 0.105 }, { y: 0.07, x: 0.07 }], 9),
+  upper: shape([{ y: -UPPER - 0.02, x: 0.07 }, { y: -UPPER - 0.015, x: 0.09 }, { y: -UPPER + 0.03, x: 0.092 }, { y: -0.18, x: 0.094 }, { y: -0.02, x: 0.108 }, { y: 0.055, x: 0.088 }, { y: 0.09, x: 0.045 }], 9),
   fore: shape([{ y: -0.36, x: 0.056 }, { y: -0.18, x: 0.07 }, { y: 0.03, x: 0.066 }], 8),
   hand: join(ball(0, -0.43, 0.01, 0.062, 0.088, 0.08, 8, 6), ball(0, -0.4, 0.085, 0.032, 0.055, 0.03, 6, 5)),
   shoe: join(ball(0, -0.03, 0.055, 0.105, 0.085, 0.2), ball(0, 0.0, -0.05, 0.095, 0.1, 0.11)),
   head: join(
-    ball(0, 0.02, 0, 0.3, 0.315, 0.3, 12, 9), ball(0, -0.13, 0.05, 0.215, 0.175, 0.2, 10, 6), ball(0, -0.03, 0.305, 0.04, 0.043, 0.05, 7, 6),
-    ...both((s) => ball(s * 0.298, -0.02, -0.01, 0.045, 0.075, 0.055, 7, 6)), shape([{ y: -0.46, x: 0.125 }, { y: -0.2, x: 0.112 }], 9),
+    shape([
+      { y: -0.46, x: 0.125 }, { y: -0.272, x: 0.112, z: 0.008 }, { y: -0.264, x: 0.15, d: 0.15, z: 0.05 }, { y: -0.232, x: 0.2, d: 0.2, z: 0.055 }, { y: -0.16, x: 0.243, d: 0.24, z: 0.038 }, { y: -0.06, x: 0.278, d: 0.278, z: 0.016 },
+      { y: 0.06, x: 0.299, d: 0.297, z: 0.003 }, { y: 0.18, x: 0.268, d: 0.268 }, { y: 0.28, x: 0.17, d: 0.17 }, { y: 0.33, x: 0.06, d: 0.06 },
+    ], 14),
+    ball(0, -0.035, 0.302, 0.04, 0.043, 0.05, 7, 6), ...both((s) => ball(s * 0.292, -0.02, -0.01, 0.045, 0.075, 0.055, 7, 6)),
   ),
-  eyes: join(...both((s) => ball(s * 0.112, 0.03, 0.281, 0.034, 0.046, 0.022, 8, 6)), ...both((s) => ball(s * 0.115, 0.118, 0.277, 0.052, 0.013, 0.02, 7, 5))),
-  smile: new THREE.TorusGeometry(0.075, 0.013, 5, 9, Math.PI * 0.72).rotateZ(Math.PI * 1.14).translate(0, -0.075, 0.262),
+  eyes: join(...EYES),
+  arc: new THREE.TorusGeometry(0.075, 0.013, 4, 8, Math.PI * 0.72).rotateZ(Math.PI * 1.14),
   short: join(cap(0.335, 0.47, -0.36), ball(-0.05, 0.215, 0.215, 0.18, 0.09, 0.1), ball(0.13, 0.225, 0.19, 0.12, 0.08, 0.1)),
   long: join(
     cap(0.34, 0.5, -0.42), ball(0, -0.12, -0.17, 0.3, 0.38, 0.19, 12, 9), ...both((s) => ball(s * 0.255, -0.1, -0.03, 0.09, 0.28, 0.13)),
@@ -145,7 +157,12 @@ export const FORMS = {
   tuck: join(cap(0.322, 0.46, -0.95), ball(0, -0.14, -0.13, 0.27, 0.2, 0.17, 12, 8)),
   sunhat: join(shape([{ y: 0.12, x: 0.5, d: 0.52 }, { y: 0.145, x: 0.5, d: 0.52 }, { y: 0.17, x: 0.34 }, { y: 0.33, x: 0.29 }, { y: 0.4, x: 0.2 }], 18)),
   visor: join(cap(0.345, 0.42, -0.1), shape([{ y: 0.12, x: 0.22, d: 0.2, z: 0.31 }, { y: 0.15, x: 0.21, d: 0.19, z: 0.3 }], 12)),
-  pack: join(ball(0, 0, 0, 0.235, 0.3, 0.13, 10, 8), ball(0, -0.09, -0.1, 0.16, 0.14, 0.07, 8, 6), ...both((s) => shape([{ y: -0.2, x: 0.028, dx: s * 0.2, z: 0.3 }, { y: 0.17, x: 0.03, dx: s * 0.2, z: 0.33 }, { y: 0.3, x: 0.03, dx: s * 0.17, z: 0.14 }], 5))),
+  pack: join(
+    shape([{ y: -0.27, x: 0.18, d: 0.09 }, { y: -0.24, x: 0.225, d: 0.13 }, { y: 0.02, x: 0.232, d: 0.14 }, { y: 0.19, x: 0.215, d: 0.125 }, { y: 0.27, x: 0.15, d: 0.08 }].map((ring) => ({ ...ring, z: -0.02, boxy: 0.5 })), 12),
+    shape([{ y: -0.2, x: 0.13, d: 0.04 }, { y: -0.18, x: 0.155, d: 0.055 }, { y: -0.04, x: 0.155, d: 0.055 }, { y: -0.015, x: 0.13, d: 0.03 }].map((ring) => ({ ...ring, z: -0.16, boxy: 0.5 })), 8),
+    ...both(strap),
+  ),
+  phone: new THREE.BoxGeometry(0.27, 0.15, 0.03),
   hat: HATS.navidad.hat,
   trim: HATS.navidad.trim,
   canopy: canopy(),
@@ -157,8 +174,13 @@ const SHIRTS = ["#d96c4a", "#4f86a8", "#e3b347", "#6aa35a", "#efe8da", "#b8608f"
   SKINS = ["#f1c8a5", "#d9a27a", "#a86b45", "#6e4429", "#f6d9bf", "#c58c62"],
   HAIRS = ["#2b1d14", "#5a3a1e", "#a8742e", "#e1c27a", "#1a1a1a", "#8a3a1e", "#d8d2c8"],
   UMBRELLAS = ["#d8433b", "#f0b429", "#2f7fb8", "#f3ede0", "#3f9a5b", "#8a5bb0", "#ef7f4d", "#33435c"],
+  GREY = "#d8d2c8",
   PACKS = ["#d38235", "#298583", "#8d4435"];
 
+export const twins = (i, j) => {
+  const [a, b] = [looks(i), looks(j)];
+  return a.shirt === b.shirt || (a.hair === b.hair && a.style === b.style);
+};
 const looks = (i) => {
   const style = ["short", "long", "short", "bun", "long"][i % 5];
   return {
@@ -168,6 +190,28 @@ const looks = (i) => {
   };
 };
 
+const FACES = [
+  { eyes: [1, 1, 0], brow: [0.62, 0.42, 0.122, 0.04], mouth: [1, 0.85] },
+  { eyes: [0.92, 1.28, 0.004], brow: [0.52, 0.6, 0.142, -0.06], mouth: [0.62, 0.8] },
+  { eyes: [1.1, 0.74, 0.004], brow: [0.78, 0.3, 0.106, -0.1], mouth: [1.32, 0.72] },
+  { eyes: [1.02, 1.08, 0], brow: [0.6, 0.72, 0.128, 0.2], mouth: [0.98, 1.22] },
+];
+const KID = { size: 0.69, leg: 0.84, head: 1.2 };
+const matrix = (x, y, z, rx, ry, rz, sx, sy, sz) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
+const faceFit = (i, kid) => {
+  const { eyes, brow, mouth } = FACES[(i + (i >> 2)) % FACES.length],
+    grow = kid ? KID.head : 1,
+    wide = [1, 0.95, 1.05, 0.98, 1.03][(i * 2) % 5];
+  const head = matrix(0, -0.3 * (1 - grow), 0, 0, 0, 0, grow * wide, grow, grow),
+    on = (m) => new THREE.Matrix4().multiplyMatrices(head, m);
+  const fit = Object.fromEntries(["head", ...STYLES, "sunhat", "visor", "hat", "trim"].map((name) => [name, head]));
+  fit.eyes = on(matrix(0, 0.03 * (1 - eyes[1]) + eyes[2], 0, 0, 0, 0, eyes[0], eyes[1], 1));
+  fit.mouth = on(matrix(0, -0.084, 0.294, 0.2, 0, 0, ...mouth, 1));
+  for (const s of [-1, 1]) fit["brow" + s] = on(matrix(s * 0.115, brow[2] - 0.05 * brow[1], 0.27, -0.12, s * 0.38, Math.PI - s * brow[3], brow[0], brow[1], 1));
+  if (kid) fit.thigh = fit.shin = matrix(0, 0, 0, 0, 0, 0, 1, KID.leg, 1);
+  return fit;
+};
+const darker = (hex, k) => new THREE.Color(hex).multiplyScalar(k);
 const STYLES = ["short", "long", "bun", "tuck"];
 const euler = new THREE.Euler();
 const at = (m, x, y, z, rx = 0, ry = 0, rz = 0) => m.makeRotationFromEuler(euler.set(rx, ry, rz)).setPosition(x, y, z);
@@ -202,9 +246,9 @@ export const STRIDE = TAU / (4 * (THIGH + SHIN) * Math.sin(0.42));
 export function createPeople(scene, count) {
   const meshes = {};
   const pairs = new Set(["thigh", "shin", "shoe", "upper", "fore", "hand"]),
-    flat = new Set(["eyes", "smile", "hand", "trim", "fore", "shoe", "shaft"]);
+    flat = new Set(["eyes", "arc", "phone", "hand", "trim", "fore", "shoe", "shaft"]);
   for (const [name, g] of Object.entries(FORMS)) {
-    const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: name === "eyes" ? 0.3 : 0.86, vertexColors: name === "canopy", side: name === "canopy" ? THREE.DoubleSide : THREE.FrontSide }), count * (pairs.has(name) ? 2 : 1));
+    const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: name === "eyes" ? 0.3 : 0.86, vertexColors: name === "canopy", side: name === "canopy" ? THREE.DoubleSide : THREE.FrontSide }), count * (name === "arc" ? 3 : pairs.has(name) ? 2 : 1));
     m.castShadow = !flat.has(name);
     m.frustumCulled = false;
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -227,7 +271,13 @@ export function createPeople(scene, count) {
     set("pack", p.pack);
     set("shoe", p.shoe);
     set("eyes", "#2a1a18");
-    set("smile", "#9c4a3c");
+    set("mouth", ["#a86b45", "#6e4429"].includes(p.skin) ? "#6b2a26" : "#9c4a3c");
+    set("phone", "#23262f");
+    p.tone["brow-1"] = p.tone.brow1 = darker(p.hair, 0.72);
+    const young = p.hair === GREY ? new THREE.Color(HAIRS[i % 2]) : p.tone.short;
+    p.tones = [p.tone, { ...p.tone, "brow-1": young, brow1: young, ...Object.fromEntries(STYLES.map((name) => [name, young])) }];
+    p.fits = [faceFit(i, false), faceFit(i, true)];
+    p.fit = p.fits[0];
     set("canopy", UMBRELLAS[(i * 5 + 2) % UMBRELLAS.length]);
     set("shaft", "#4a3a34");
   });
@@ -242,7 +292,10 @@ export function createPeople(scene, count) {
     const { hat, trim, tones } = HATS[pack];
     meshes.hat.geometry = hat;
     meshes.trim.geometry = trim;
-    people.forEach((p, i) => ([p.tone.hat, p.tone.trim] = tones(i).map((tone) => new THREE.Color(tone))));
+    people.forEach((p, i) => {
+      const [first, second] = tones(i).map((tone) => new THREE.Color(tone));
+      for (const tone of p.tones) Object.assign(tone, { hat: first, trim: second });
+    });
   };
   const base = new THREE.Matrix4(),
     local = new THREE.Matrix4(),
@@ -252,11 +305,14 @@ export function createPeople(scene, count) {
     spot = new THREE.Vector3(),
     size = new THREE.Vector3();
   const used = {};
-  const put = (name, p, ...where) => {
+  const put = (name, p, ...where) => part(name, name, p, ...where);
+  const part = (name, piece, p, ...where) => {
     const n = used[name] || 0;
     used[name] = n + 1;
-    meshes[name].setMatrixAt(n, world.multiplyMatrices(base, at(local, ...where)));
-    meshes[name].setColorAt(n, p.tone[name]);
+    world.multiplyMatrices(base, at(local, ...where));
+    if (p.fit[piece]) world.multiply(p.fit[piece]);
+    meshes[name].setMatrixAt(n, world);
+    meshes[name].setColorAt(n, p.tone[piece]);
   };
   const place = (x, y, z, r, k) => base.compose(spot.set(x, y, z), turn.setFromAxisAngle(up, r), size.set(k, k, k));
   const upper = (p, i, y, z, lean, twist, nod) => {
@@ -264,7 +320,8 @@ export function createPeople(scene, count) {
     const [, , hz] = down(0, 0, 0, -1.28, lean),
       hy = y + 1.28;
     put("head", p, 0, hy, z - hz, nod[0], nod[1], nod[2]);
-    for (const n of ["eyes", "smile"]) put(n, p, 0, hy, z - hz, nod[0], nod[1], nod[2]);
+    put("eyes", p, 0, hy, z - hz, nod[0], nod[1], nod[2]);
+    for (const n of ["mouth", "brow-1", "brow1"]) part("arc", n, p, 0, hy, z - hz, nod[0], nod[1], nod[2]);
     const cut = (festive ? !HATS[festive].loose : p.hat) ? "tuck" : p.style;
     for (const n of STYLES) if (n === cut) put(n, p, 0, hy + 0.03, z - hz, nod[0], nod[1], nod[2]);
     for (const n of ["sunhat", "visor"]) if (!festive && n === p.hat) put(n, p, 0, hy + 0.03, z - hz, nod[0], nod[1], nod[2]);
@@ -272,14 +329,15 @@ export function createPeople(scene, count) {
     if (i % 3 !== 1) put("pack", p, 0, y + 0.55, z - 0.31, lean, twist);
   };
   const limb = (p, side, y, z, swing, bend, out) => {
-    const from = [side * 0.355, y + 0.87, z];
+    const from = [side * 0.335, y + 0.86, z];
     put("upper", p, ...from, swing, 0, side * out);
     const elbow = down(...from, UPPER, swing, side * out);
     put("fore", p, ...elbow, swing - bend, 0, side * out * 0.2);
     put("hand", p, ...elbow, swing - bend, 0, side * out * 0.2);
+    return down(...elbow, 0.47, swing - bend, side * out * 0.2);
   };
   const umbrella = (p, i, y, z, open) => {
-    const shoulder = [0.355, y + 0.87, z],
+    const shoulder = [0.335, y + 0.86, z],
       hold = -0.1 * open,
       elbow = down(...shoulder, UPPER, hold, 0.1),
       hand = down(...elbow, 0.43, hold - 2.2, 0.02);
@@ -306,12 +364,15 @@ export function createPeople(scene, count) {
     },
     walk(i, x, z, r, kid, act = null, dt = 0) {
       const p = people[i],
-        k = kid ? 0.66 : 1;
+        k = kid ? KID.size : 1,
+        leg = kid ? KID.leg : 1;
+      p.fit = p.fits[kid ? 1 : 0];
+      p.tone = p.tones[kid ? 1 : 0];
       const far = p.x === null ? 0 : Math.hypot(x - p.x, z - p.z);
       p.x = x;
       p.z = z;
       p.pace = (p.pace ?? 1) + ((far > 0.0005 ? 1 : 0) - (p.pace ?? 1)) * 0.15;
-      if (far < 1) p.phase += (far / k) * STRIDE;
+      if (far < 1) p.phase += (far / k / leg) * STRIDE;
       const s = stance(p.phase, p.pace);
       p.time = (p.time ?? i) + dt;
       const rest = 1 - p.pace;
@@ -321,29 +382,33 @@ export function createPeople(scene, count) {
       const h = p.hold;
       const breath = 0.012 * Math.sin(p.time * 2.2) * rest;
       place(x, 0.055 + h[8] * rest * 0.16 * Math.abs(Math.sin(p.time * 7)), z, r, k);
-      const y = HIP - s.drop;
+      const y = HIP - (THIGH + SHIN) * (1 - leg) - s.drop * leg;
       s.legs.forEach((l, n) => {
         const side = n ? 1 : -1,
           hip = [side * 0.135, y, 0];
         put("thigh", p, ...hip, l.hip);
-        const knee = down(...hip, THIGH, l.hip);
+        const knee = down(...hip, THIGH * leg, l.hip);
         put("shin", p, ...knee, l.hip + l.knee);
-        put("shoe", p, ...down(...knee, SHIN, l.hip + l.knee), l.foot);
+        put("shoe", p, ...down(...knee, SHIN * leg, l.hip + l.knee), l.foot);
       });
       if (p.skirt) put("skirt", p, 0, y, 0, s.turn * 0.5, s.turn);
       const look = Math.sin(p.phase * 0.21 + i) * 0.35;
       upper(p, i, y, 0, s.lean + breath, -s.turn, [0.02 + h[6] * rest, look * p.pace + (h[7] + 0.22 * Math.sin(p.time * 0.8 + i * 2)) * rest, Math.sin(p.phase) * 0.02]);
       const mix = (a, b) => a * p.pace + b * rest;
-      limb(p, -1, y, 0.02, mix(-s.arm, h[0]), mix(0.28 + Math.max(0, s.arm) * 0.7, h[1]), mix(0.13, h[2]));
+      const handL = limb(p, -1, y, 0.02, mix(-s.arm, h[0]), mix(0.28 + Math.max(0, s.arm) * 0.7, h[1]), mix(0.13, h[2]));
       const open = coverOf(i),
         lift = Math.min(1, open * 3),
         raise = (a, b) => a + (b - a) * lift;
-      limb(p, 1, y, 0.02, raise(mix(s.arm, h[3]), -0.1), raise(mix(0.28 + Math.max(0, -s.arm) * 0.7, h[4]), 2.2), raise(mix(0.13, h[5]), 0.1));
+      const handR = limb(p, 1, y, 0.02, raise(mix(s.arm, h[3]), -0.1), raise(mix(0.28 + Math.max(0, -s.arm) * 0.7, h[4]), 2.2), raise(mix(0.13, h[5]), 0.1));
       if (open > 0.02) umbrella(p, i, y, 0.02, open);
+      else if (act === "photo" && rest > 0.9 && h[0] < -0.95) put("phone", p, (handL[0] + handR[0]) / 2, (handL[1] + handR[1]) / 2 + 0.05, (handL[2] + handR[2]) / 2 + 0.04, -0.06, 0, 0);
     },
     sit(i, x, z, r, kid) {
       const p = people[i],
-        k = kid ? 0.66 : 1;
+        k = kid ? KID.size : 1,
+        leg = kid ? KID.leg : 1;
+      p.fit = p.fits[kid ? 1 : 0];
+      p.tone = p.tones[kid ? 1 : 0];
       p.x = null;
       p.phase += 0.012;
       place(x, 0.75 - 0.74 * k, z, r, k);
@@ -353,9 +418,9 @@ export function createPeople(scene, count) {
         const hip = [side * 0.135, y, 0.02],
           swing = kid ? 0.18 * Math.sin(p.phase * 5 + side) : 0;
         put("thigh", p, ...hip, -1.42);
-        const knee = down(...hip, THIGH, -1.42);
+        const knee = down(...hip, THIGH * leg, -1.42);
         put("shin", p, ...knee, -0.08 + swing);
-        put("shoe", p, ...down(...knee, SHIN, -0.08 + swing), swing);
+        put("shoe", p, ...down(...knee, SHIN * leg, -0.08 + swing), swing);
         if (side > 0 && open > 0.02) limb(p, side, y, 0, -0.1, 2.2, 0.1);
         else limb(p, side, y, 0, -0.42, 0.75, 0.12);
       }
@@ -412,8 +477,8 @@ export function createCrew(role) {
   add(FORMS.torso, cloth, body, 0, 0.5, 0);
   const head = joint(body, 0, 1.28, 0);
   add(FORMS.head, flesh, head);
-  add(FORMS.eyes, paint("#2a1a18", 0.3), head);
-  add(FORMS.smile, paint("#9c4a3c"), head);
+  add(FACE.eyes, paint("#2a1a18", 0.3), head);
+  add(FACE.smile, paint("#9c4a3c"), head, 0, -0.012, 0.024);
   add(FORMS[role !== "vet" ? "tuck" : n % 2 ? "long" : "short"], paint(hair), head, 0, 0.02, 0);
   if (role !== "vet") add(FORMS.visor, trim, head, 0, 0.05, 0).scale.setScalar(1.03);
   add(shape([{ y: 0, x: 0.292, d: 0.236 }, { y: 0.075, x: 0.302, d: 0.243 }], 14), boot, body, 0, -0.02, 0);
@@ -428,7 +493,7 @@ export function createCrew(role) {
     add(FORMS.thigh, legs, hip);
     add(FORMS.shin, role === "vet" ? legs : boot, knee).scale.set(1.12, 1, 1.12);
     add(FORMS.shoe, boot, foot);
-    const arm = joint(body, side * 0.355, 0.87, 0.02),
+    const arm = joint(body, side * 0.335, 0.86, 0.02),
       elbow = joint(arm, 0, -UPPER, 0);
     arm.rotation.z = side * 0.13;
     add(FORMS.upper, cloth, arm);

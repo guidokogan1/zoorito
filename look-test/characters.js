@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { FORMS } from "./people.js";
+import { FACE, FORMS } from "./people.js";
 
 const LOOKS = {
   rosa: { skin: "#f1c8a5", hair: "#e6e1d8", style: "bun", shirt: "#b8608f", glasses: "#5a3a1e", scarf: "#efe8da" },
@@ -44,8 +44,8 @@ export function buildCharacter(id) {
     mass.position.set(x, y, z);
   }
   add(new THREE.CylinderGeometry(0.115, 0.125, 0.3, 20), look.skin).position.set(0, -0.32, 0);
-  add(FORMS.eyes, "#2a1a18", head, 0.25);
-  add(FORMS.smile, "#9c4a3c");
+  add(FACE.eyes, "#2a1a18", head, 0.25);
+  add(FACE.smile, "#9c4a3c");
   add(FORMS[look.hat || look.beanie ? "tuck" : look.style], look.hair).position.y = 0.02;
   for (const side of [-1, 1]) {
     const arm = add(FORMS.upper, look.shirt, root);
