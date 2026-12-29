@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createLevels } from "../look-test/content/levels.js";
 import { helpFor, helpKind, moveLabel } from "../look-test/goal-help.js";
 import { SP } from "../look-test/animal-catalog.js";
+import { levelAt } from "../look-test/content/stages.js";
 
 const zero = () => 0;
 const game = new Proxy({ groupsCache: [], fmt: String, DECO: {} }, { get: (t, k) => (k in t ? t[k] : zero) });
@@ -132,4 +133,34 @@ test("la suciedad avisa con el botón de contratar antes de que baje el ánimo",
   assert.equal(moveLabel(calm.move, String, calm.text), "Contratar");
   const thirsty = helpFor(level.goals[0], worldOf(level, { caballo: { P: [{ k: "bebedero" }] } }, { soiled: true }));
   assert.equal(thirsty.move.kind, "care");
+});
+
+test("con calor, quien sufre el sol siempre tiene sombrilla en su nivel", () => {
+  for (const level of levels.filter(({ wx }) => wx === "calor")) {
+    for (let stage = 0; stage <= (level.stages || []).length; stage++) {
+      const { tools } = levelAt(level, stage);
+      const hot = tools.filter((tool) => tool.startsWith("a:") && SP[tool.slice(2)].heat);
+      if (hot.length) assert.ok(tools.includes("o:sombra"), level.key + ", parte " + (stage + 1) + ": " + hot);
+    }
+  }
+});
+
+test("si algo pegado a la valla no deja agrandar, la ayuda ofrece quitarlo", () => {
+  const level = levels.find(({ key }) => key === "cuelloslargos");
+  const world = worldOf(level, { cebra: { n: 3, P: [{ k: "space", left: 19 }] } });
+  assert.equal(helpFor(level.goals[0], world).move.kind, "grow");
+  world.groups[0].fenced = true;
+  const { text, move } = helpFor(level.goals[0], world);
+  assert.equal(move.tool, "borrar");
+  assert.equal(moveLabel(move, String, text), "Despejar");
+});
+
+test("si el corral no puede crecer, la ayuda manda a mover o a hacer otro", () => {
+  const level = levels.find(({ key }) => key === "lamanada");
+  const world = worldOf(level, { cebra: { n: 5, P: [{ k: "space", left: 2 }] } });
+  world.groups[0].walled = true;
+  assert.equal(helpFor(level.goals[0], world).move.kind, "pen");
+  assert.match(helpFor(level.goals[0], world).text, /Mover/);
+  world.groups[0].alone = true;
+  assert.equal(helpFor(level.goals[0], world).move.tool, "recinto");
 });

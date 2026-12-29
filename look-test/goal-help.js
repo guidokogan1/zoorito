@@ -29,6 +29,8 @@ export function fixFor(group, canUse) {
   if (problem.k === "bebedero" && canUse("p:agua")) return toolMove("p:agua", pen);
   if (problem.k === "piso" && canUse("p:" + problem.floor)) return toolMove("p:" + problem.floor, pen);
   if (problem.k === "space" && group.climbs && (group.boxed || !canUse("grow"))) return toolMove("h:subir", pen);
+  if (problem.k === "space" && group.fenced) return { ...toolMove("borrar", pen), label: say.clearFence };
+  if (problem.k === "space" && group.walled) return group.alone && canUse("recinto") ? toolMove("recinto") : { kind: "pen", pen };
   if (problem.k === "space" && canUse("grow")) return { kind: "grow", pen };
   if (problem.k === "ruido" && canUse("borrar")) return { ...toolMove("borrar", pen), label: say.hush };
   if (STAFF.has(problem.k)) return { kind: "staff" };
@@ -45,7 +47,8 @@ export function repair(group, world) {
   const [problem] = group.P;
   if (problem.hired) return { text: say.coming[problem.k], move: null };
   if (dry(group, world)) return share(group, world);
-  const text = say.scene[problem.k] || named(group.k, group.cnt, (name) => capital(name) + " " + stateOf(group.k, problem));
+  const pinned = problem.k === "space" && !group.climbs && ((group.fenced && say.fenced) || (group.walled && (group.alone ? say.walledAlone : say.walled)));
+  const text = pinned || say.scene[problem.k] || named(group.k, group.cnt, (name) => capital(name) + " " + stateOf(group.k, problem));
   return { text, move: fixFor(group, world.canUse) };
 }
 

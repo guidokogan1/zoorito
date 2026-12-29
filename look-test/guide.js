@@ -108,7 +108,7 @@ export function createGuide(view) {
   const look = (now) => {
     const { step } = now;
     const confirm = shown("#cfm.on #cfOk");
-    if (confirm) return view.affords() ? { el: confirm } : null;
+    if (confirm && !confirm.disabled) return view.affords() ? { el: confirm } : null;
     if (step.point === "pan") return view.covered() ? null : { sweep: view.sweep() };
     const tool = view.tool();
     if (step.fix) {

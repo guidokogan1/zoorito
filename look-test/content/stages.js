@@ -134,6 +134,7 @@ export function levelAt(level, stage) {
   if (!reached.length) return level;
   const water = reached.reduce((sum, part) => sum + part.water, 0);
   const opened = reached.some((part) => part.tools.length);
-  const tools = reached.flatMap((part) => part.tools).filter((tool) => !(tool === "o:agua" && level.limits && !level.limits.agua && !water));
+  const shade = level.wx === "calor" && reached.some((part) => part.cast.some((sp) => SP[sp].heat)) ? ["o:sombra"] : [];
+  const tools = [...reached.flatMap((part) => part.tools), ...shade].filter((tool) => !(tool === "o:agua" && level.limits && !level.limits.agua && !water));
   return { ...level, edit: level.edit || opened, tools: [...new Set([...level.tools, ...tools])], limits: level.limits && { ...level.limits, agua: level.limits.agua + water } };
 }
