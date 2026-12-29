@@ -40,3 +40,8 @@ const alertRow = ({ mediaHtml = "", heading = "", text = "", action = null, stat
 export function AlertRows(rows) {
   return '<ul class="zk-alerts">' + rows.map(alertRow).join("") + "</ul>";
 }
+
+export function FactRow(title, facts) {
+  const items = facts.map(({ icon, text, spoken = "" }) => "<span>" + (icon ? svgI(icon, 16) : "") + esc(text) + (spoken ? '<span class="zk-sr"> ' + esc(spoken) + "</span>" : "") + "</span>");
+  return "<b>" + esc(title) + '</b><small class="zk-facts">' + items.join("") + "</small>";
+}

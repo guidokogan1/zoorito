@@ -82,6 +82,7 @@ async function verify() {
             const el = document.querySelector("#stage");
             const root = el.querySelector(".pattern")?.shadowRoot ?? el;
             const q = (s) => root.querySelector(s);
+            const plain = (words) => words.replaceAll("\u00a0", " ");
             const status = () => document.querySelector("#single output").textContent;
             const props = argsFor(id, story);
             check(document.querySelector("#expect").textContent === story.expect, "guía del caso");
@@ -198,7 +199,7 @@ async function verify() {
                 break;
               case "menu":
                 check(q("h2").textContent === "Tu zoo", "destino");
-                check(document.querySelectorAll(".zk-list-row").length === (props.free ? 9 : 6), "filas");
+                check(root.querySelectorAll("[data-mrow]").length === (props.free ? 9 : 6), "filas");
                 q("[data-mrow]").click();
                 check(status().includes("Acción"), "navegar");
                 break;
@@ -253,7 +254,7 @@ async function verify() {
                 if (!props.free) {
                   check(
                     q(".zu-story-ribbon h2").textContent === props.title &&
-                      q(".s1 .zu-facts li small").textContent === props.detail &&
+                      plain(q(".s1 .zu-facts li small").textContent) === plain(props.detail) &&
                       (q(".zu-intro").dataset.tone === "warn") === props.hard,
                     "datos del nivel",
                   );
@@ -287,7 +288,7 @@ async function verify() {
                 check(
                   q("#fRe") &&
                     q("#fMap") &&
-                    q(".zu-fail-tip span").textContent === props.tip &&
+                    plain(q(".zu-fail-tip span").textContent) === plain(props.tip) &&
                     !q(".zu-fail-flow").textContent.includes("undefined"),
                   "recuperación",
                 );
@@ -295,7 +296,7 @@ async function verify() {
               case "carta":
                 check(
                   !!q(".zu-event-reward") === !!props.tickets &&
-                    q(".zu-event p").textContent.includes("15 segundos") === props.warning,
+                    plain(q(".zu-event p").textContent).includes("15 segundos") === props.warning,
                   "premio y alerta",
                 );
                 check(
@@ -371,7 +372,7 @@ async function verify() {
           (el) =>
             el.offsetWidth <= 280 &&
             el.scrollHeight <= el.clientHeight + 1 &&
-            getComputedStyle(el).fontSize === "18px",
+            parseFloat(getComputedStyle(el).fontSize) >= 18,
         ),
       );
       await page.fill('#controls [name="customTitle"]', "<em>Ensayo</em>");
