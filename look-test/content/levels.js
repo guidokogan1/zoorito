@@ -498,8 +498,9 @@ export function createLevels(ALL, game) {
       eventGap: 75,
       news: "Un solo bebedero en todo el zoo. A tres camellos les basta.",
       start: (S) => {
-        pen(S, 1, 1, 2, 4, 3, sided("roca", "pasto", 0.5));
-        avenue(S, 12, 9, 2);
+        pen(S, 1, 7, 1, 4, 3, sided("roca", "pasto", 0.5));
+        avenue(S, 12, 9, 4);
+        lane(S, 7, 10, 4);
       },
       goals: [
         happyGoal("3 camellos felices", { camello: 3 }, game),
@@ -589,8 +590,9 @@ export function createLevels(ALL, game) {
       eventGap: 70,
       news: "Dos bebederos para ocho animales. Elige a los que beben poco.",
       start: (S) => {
-        garden(S, [["fuente", 3, 5], ["fuente", 10, 5]]);
-        avenue(S, 14, 10, 3);
+        garden(S, [["fuente", 3, 2], ["fuente", 10, 7]]);
+        avenue(S, 14, 10, 1);
+        lane(S, 1, 12, 5);
       },
       goals: [
         { asks: "happy", n: 8, t: "8 animales felices", ok: () => game.happyAll() >= 8, prog: () => Math.min(8, game.happyAll()) + "/8" },
@@ -711,6 +713,7 @@ export function createLevels(ALL, game) {
         care(S, 5, 2, 7, 4, ["agua", "comida"]);
         herd(S, "camello", 3, 1);
         avenue(S, 16, 11, 6);
+        lane(S, 2, 13, 6);
       },
       goals: [
         { asks: "happy", n: 12, t: "12 animales felices", ok: () => game.happyAll() >= 12, prog: () => Math.min(12, game.happyAll()) + "/12" },
@@ -862,12 +865,13 @@ export function createLevels(ALL, game) {
       edit: true,
       news: `Son cazadores: ${room({ leon: 2 })} propias, lejos de las cebras.`,
       start: (S) => {
-        pen(S, 1, 1, 2, 6, 3, sided("arena", "pasto", 0.5));
-        care(S, 1, 2, 6, 3, ["agua", "comida"]);
+        pen(S, 1, 5, 2, 6, 4, sided("arena", "pasto", 0.5));
+        care(S, 5, 2, 6, 4, ["agua", "comida"]);
         herd(S, "cebra", 3, 1);
-        pen(S, 2, 10, 1, 4, 4, grass);
-        avenue(S, 16, 11, 5);
-        lane(S, 1, 13, 5);
+        pen(S, 2, 10, 6, 4, 4, grass);
+        garden(S, [["arbol", 2, 2], ["arbol", 13, 3], ["arbol", 3, 7]]);
+        avenue(S, 16, 11, 6);
+        lane(S, 9, 9, 8);
       },
       goals: [
         happyGoal("2 leones felices, sin asustar a las cebras", { leon: 2, cebra: 3 }, game),
@@ -928,8 +932,8 @@ export function createLevels(ALL, game) {
       cast: ["leon", "cebra", "jirafa"],
       news: "Doce animales de cuatro especies. Y los leones se escapan.",
       start: (S) => {
-        pen(S, 1, 1, 1, 5, 4, sided("pasto", "arena", 0.7));
-        care(S, 1, 1, 5, 4, ["agua", "comida"]);
+        pen(S, 1, 1, 0, 7, 5, sided("pasto", "arena", 0.7));
+        care(S, 1, 0, 7, 5, ["agua", "comida"]);
         herd(S, "cebra", 3, 1);
         pen(S, 2, 13, 7, 4, 3, sided("arena", "pasto", 0.7));
         care(S, 13, 7, 4, 3, ["agua", "comida"]);

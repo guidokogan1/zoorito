@@ -47,11 +47,11 @@ Arena por todos lados, calor siempre. **El pozo da para pocos bebederos** y no s
 
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
-| 11 | El pozo | corto | El agua tiene límite: el pozo da un solo bebedero, y al camello le sobra. | 3 camellos felices · gastá hasta 2.400 · camellos cómodos: arena y 19 cuadraditos |
-| 12 | Cabras al sol | medio | Calor sin pausa: las cabras necesitan sombra y el pozo sigue siendo chico. | 4 cabras y 3 camellos felices · gastá hasta 1.350 · belleza 30 |
-| 13 | Sed | medio | Elegir quién vive en el desierto: con dos bebederos no entran animales sedientos. | 8 animales felices · gastá hasta 3.250 · foto de cerca: un zorro feliz |
-| 14 | El oasis | largo | Sin bebederos: tres charcos de agua tienen que regar tres corrales. | 2 camellos, 3 cabras y 2 zorros felices · belleza 40 · zorros cómodos: pasto y roca |
-| 15 | **Nivel complejo: La gran sequía** | largo | Todo el desierto a la vez: dos bebederos, dos charcos, hambre y fugas. | 12 animales felices · 10 animales con 7/10 o más · 64 visitantes a la vez |
+| 11 | El pozo | corto | El agua tiene límite y el corral viejo queda corto para tres camellos: agrandarlo sale menos hoy, hacer otro lo deja listo para las cabras. | 3 camellos felices · gastá hasta 2.400 · camellos cómodos: arena y 19 cuadraditos |
+| 12 | Cabras al sol | medio | Los camellos ocupan casi todo: achicarlos devuelve plata y da sitio a las cabras, dejarlos anchos los tiene mejor y rinde más. | 4 cabras y 3 camellos felices · gastá hasta 1.350 · belleza 30 |
+| 13 | Sed | medio | Dos fuentes secas en los mejores lugares: venderlas da plata y sitio, dejarlas trae más gente a la segunda parte. | 8 animales felices · gastá hasta 3.250 · foto de cerca: un zorro feliz |
+| 14 | El oasis | largo | Tres corrales viejos, de distinto tamaño y suelo, y tres casillas de agua: quién va en cada uno. | 2 camellos, 3 cabras y 2 zorros felices · belleza 40 · zorros cómodos: pasto y roca |
+| 15 | **Nivel complejo: La gran sequía** | largo | A los camellos les sobra lugar: sumar camellos gasta poca agua y rinde más, traer zorros sale menos y ocupa otro corral. | 12 animales felices · 10 animales con 7/10 o más · 64 visitantes a la vez |
 
 ## Mundo 4 · La sabana (16–20) · espacio y cazadores
 
@@ -61,11 +61,11 @@ León y tigre piden el doble del mínimo real (28/12): con la norma sola, una pa
 
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
-| 16 | La manada | medio | Dos manadas que conviven: juntas en un corral grande o cada una en el suyo. | 5 cebras y 3 gacelas felices · gastá hasta 3.450 · cebras cómodas: pasto, arena y 25 cuadraditos |
-| 17 | Cuellos largos | medio | En un corral compartido los m² se suman, y las jirafas comen de los árboles. | 3 cebras, 3 jirafas y 3 ñus felices · gastá hasta 5.200 · belleza 55 |
-| 18 | Más terreno | largo | Los elefantes no entran en el terreno: hay que comprar lotes. | 2 elefantes felices · gastá hasta 4.700 · foto de cerca: un elefante feliz |
-| 19 | El cazador | medio | Leones y cebras en el mismo zoo, nunca en el mismo corral. | 2 leones felices sin asustar a las cebras · gastá hasta 3.000 · leones cómodos: arena, pasto y 17 cuadraditos |
-| 20 | **Nivel complejo: El rey de la sabana** | largo | Una sabana entera con poco terreno, leones que se escapan y un inspector. | 12 animales felices de 4 especies · 7 animales con 7/10 o más · 60 visitantes a la vez |
+| 16 | La manada | medio | Una sabana grande para todas, que cuesta más y las tiene mejor, o las gacelas en el corral chico. | 5 cebras y 3 gacelas felices · gastá hasta 3.450 · cebras cómodas: pasto, arena y 25 cuadraditos |
+| 17 | Cuellos largos | medio | El corral está rodeado de flores: agrandarlo sale menos y las pierde, hacer otros dos las conserva. | 3 cebras, 3 jirafas y 3 ñus felices · gastá hasta 5.200 · belleza 55 |
+| 18 | Más terreno | largo | Los elefantes no entran: comprar lotes es caro y simple, juntar corrales es barato y hay que pensarlo. | 2 elefantes felices · gastá hasta 4.700 · foto de cerca: un elefante feliz |
+| 19 | El cazador | medio | Las cebras duermen en la arena que quieren los leones: mudarlas sale menos, dejarlas tranquilas rinde más. | 2 leones felices sin asustar a las cebras · gastá hasta 3.000 · leones cómodos: arena, pasto y 17 cuadraditos |
+| 20 | **Nivel complejo: El rey de la sabana** | largo | Cuatro especies: una granja barata al lado de los leones, o jirafas con las cebras, que sale más y rinde más. | 12 animales felices de 4 especies · 7 animales con 7/10 o más · 70 visitantes a la vez |
 
 ## Mundo 5 · El río (21–25) · agua de sobra
 
@@ -340,6 +340,8 @@ Los textos de las metas no cambian: el jugador ve "Gastá hasta $X" y "Y visitan
 Desde el nivel 11, al juntar las estrellas de una parte la historia sigue y el nivel pide algo más.
 
 - Las partes viven en `look-test/content/stages.js`: qué animales llegan, cuáles se van, qué herramientas se suman y cuánta plata trae.
+- Una parte también puede pedir una meta propia (`goal`, con los creadores de `look-test/content/goals.js`): 14 pide 2 camellos con 9/10, 17 una foto nueva de una jirafa y 18 caballos y burros con 8/10.
+- Del 11 al 20 cada nivel tiene dos respuestas que ganan las tres estrellas: `tools/robot/builds.js` y `tools/robot/other-way.js` (se corre con `PLAN=b`).
 - Una parte nunca pide sacar un animal que una estrella necesita, y lo gastado antes no cuenta para el tope de la parte nueva.
 - La historia vive en `look-test/content/story.js`: quién la cuenta, por qué te pide ayuda y qué es lo difícil. Lo difícil tiene que ser lo mismo que hace difícil al nivel.
 - Los retratos salen de los personajes del juego con `tools/cast.cjs`.

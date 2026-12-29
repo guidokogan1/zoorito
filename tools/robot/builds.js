@@ -11,7 +11,7 @@ module.exports = {
   granapertura: { pens: [{ use: 1, animals: { burro: 2 } }, { animals: { cerdo: 5 }, comfy: true }] },
   elpozo: { pens: [{ use: 1, grow: 24, animals: { camello: 3 }, comfy: true }] },
   cabrasalsol: { resize: [[1, 1, 0, 6, 5]], pens: [{ animals: { cabra: 4 } }] },
-  sed: { clear: [[3, 5], [10, 5]], pens: [{ animals: { cabra: 6 } }, { animals: { zorro: 4 } }] },
+  sed: { clear: [[3, 2], [10, 7]], pens: [{ animals: { cabra: 6 } }, { animals: { zorro: 4 } }] },
   eloasis: { pens: [{ use: 1, animals: { camello: 2 }, lake: true }, { use: 3, animals: { cabra: 3 }, lake: true }, { use: 2, animals: { zorro: 2 }, lake: true, comfy: true }] },
   gransequia: { pens: [{ animals: { cabra: 6 }, comfy: true }, { animals: { zorro: 3 }, lake: true, comfy: true }] },
   lamanada: { pens: [{ use: 1, animals: { cebra: 3 }, grow: 28, comfy: true }, { use: 2, animals: { gacela: 3 } }] },

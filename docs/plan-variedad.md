@@ -1,6 +1,6 @@
 # Zoorito: variety plan for levels 11 to 70 (findings 4, 5, 14)
 
-Plan only. Nothing here is built. It goes into the release after this one.
+N3 and levels 11 to 20 are built. The rest is a plan.
 Paths are under /home/user/zoorito/look-test. Numbers marked (tune) are estimates that the robot has to confirm.
 
 ## What is wrong, in numbers
@@ -35,6 +35,34 @@ One twist that makes it a decision: a pen that touches the river gets drinking w
 **N3. Stage kind `goal`** (small). `{ kind: "goal", make: (tools) => photoGoal("tigre") }`. It passes `t`, `ok` and `prog` through and needs a guide action and an intro row per kind. A budget for one part needs `S.partSpent`, reset when the part starts.
 
 **N4. Two island tables** (small). See the last section.
+
+## What changed when batch 1 was built
+Where a pen stands changes nothing in this game: not income, not crowd, not happiness. So "near the door", "distance" and "one loop or two dead ends" were not decisions, and levels 12, 15, 17, 18, 19 and 20 got others. docs/levels.md has the ones that were built. The same trap waits in batches 2 to 6: a decision has to cost money, tiles, water, beauty or comfort.
+Level 14 asks for camels with 9/10, because comfortable foxes were already its third star.
+
+## The smallest test of N1: a river on level 24
+One river, one level, plain water tiles, no new art.
+**Level:** `fixed: [{ kind: "rio", cells }]`, two columns wide (c 3 and 4, r 0 to 9), and `bridge` cells at r 5. `rev: 1`. The door path stays on c 6 and 7, so the first 5x4 pen still fits on the right bank.
+**Files and functions**
+| File | Function | Change |
+|---|---|---|
+| look-test/fixed-cells.js (new) | `fixedAt(level, c, r)`, `bridgeAt`, `touchesRiver(level, pen)` | Pure, with its own test |
+| look-test/index.html | `penBlocker` | Fixed cells block a pen. Placing, moving and growing all pass through `sitePlan` |
+| look-test/index.html | `pathArea`, and the `canPave` given to `reconnect` | No path on water. Bridge cells count as path |
+| look-test/index.html | `placeDeco`, `groundFree`, `roomForPen` | Refuse fixed cells |
+| look-test/index.html | `eraseAt`, `removePath` | A river or a bridge does not go away. One message: "Esto no se puede mover." |
+| look-test/index.html | `escapeRoute` and the keeper's route | Not over water, except on the bridge |
+| look-test/index.html | `surveyFloor` | Draw fixed water cells outside pens with the pen water material |
+| look-test/index.html | `statsOf` | A pen that touches the river has water: the twist that makes it a decision |
+| tools/robot/play.cjs | `placeOut`, `reaches` | Skip fixed cells |
+**What can break**
+- `lagoonLeft` and `limits` count `S.terr`. The river must stay out of `S.terr`, or it eats the water limit and gets saved.
+- `S.landCells` moves the plot when land is bought. Level 24 has no `land`, so the test does not cover that. Levels 18 and 30 would.
+- `reaches` has to treat the bridge as path, or the pen on the far bank never gets visitors.
+- An animal that swims can enter the river when it escapes. The tiger swims.
+- `goal-help.js` asks for a drinker when the pen has no water. It must read the same `statsOf`.
+- Undo and old saves: nothing is stored, so only `rev` matters.
+**It passes if** the robot wins with the tiger on the river (no drinker, a bridge walk) and on the near bank (drinker, short path), and `sofi.cjs` never stays stuck on the far bank. If one side always wins, the river is scenery and gets cut.
 
 ## Rules for every change
 - Two workable answers with different costs. If the robot wins only one way, the obstacle is decoration with extra steps and gets cut.

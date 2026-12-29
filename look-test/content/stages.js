@@ -15,7 +15,7 @@ const well = (share, beat, min = 8) => ({ kind: "well", share, min, beat });
 export const STAGES = {
   elpozo: [more({ cabra: 3 }, "Tres cabras siguieron a los camellos. Ya hay agua para otro bebedero.", { water: 1 })],
   cabrasalsol: [more({ zorro: 2 }, "De noche llegaron dos zorros con sed. Ya hay agua para otro bebedero.", { water: 1 })],
-  sed: [people(48, "El pueblo quiere ver a sus animales. Que vengan todos.")],
+  sed: [people(54, "El pueblo quiere ver a sus animales. Que vengan todos.")],
   eloasis: [goal(nearlyPerfect("camello", 2), "Están vivos, que no es poco. Ahora, que mis camellos olviden la sed.")],
   gransequia: [lovely(45, "Ya casi llueve. Que la lluvia encuentre algo verde.")],
   lamanada: [more({ nu: 3 }, "Tres ñus seguían a las cebras. Siempre viajan juntos.")],

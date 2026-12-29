@@ -136,6 +136,18 @@ test("cada nivel tiene una forma de ganar que la plata inicial paga", () => {
   });
 });
 
+test("del 11 al 20 hay dos respuestas distintas y la plata alcanza para las dos", () => {
+  const second = createRequire(import.meta.url)("./robot/other-way.js");
+  assert.deepEqual(Object.keys(second), levels.slice(10, 20).map((level) => level.key));
+  for (const level of levels.slice(10, 20)) {
+    assert.notDeepEqual(second[level.key], builds[level.key], level.key);
+    const { manual } = costOf(level, second[level.key]);
+    assert.ok(level.money >= manual, level.key + ": la segunda respuesta cuesta " + manual + " y hay " + level.money);
+    const budget = level.goals.find((goal) => goal.budget)?.budget;
+    if (budget) assert.ok(budget >= manual, level.key + ": la segunda respuesta, " + manual + ", rompe el presupuesto");
+  }
+});
+
 test("los corrales que da el nivel no empiezan apretados, salvo el que enseña a agrandar", () => {
   for (const level of levels) {
     const state = initial(level);
