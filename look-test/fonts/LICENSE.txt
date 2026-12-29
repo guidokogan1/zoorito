@@ -1,1 +1,2 @@
 Lilita One and Nunito are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org). Source: Google Fonts.
+LilitaCifras-400.woff2 holds the ten figures of Lilita One with one fixed width, made by tools/figures-font.py under the same licence.

@@ -11,6 +11,7 @@ export { GoalRow } from "./goal-row.js";
 export { LevelNode, NODE_STATES } from "./level-node.js";
 export { Toast, createToaster } from "./toast.js";
 export { Coach } from "./coach.js";
+export { createPointer } from "./pointer.js";
 export { Panel } from "./panel.js";
 export { SpeedControl } from "./speed.js";
 export { Chip } from "./chip.js";

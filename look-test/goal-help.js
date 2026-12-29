@@ -43,9 +43,9 @@ function bring(world, wanted) {
   const tool = wanted.filter(([sp]) => world.fits(sp)).map(([sp]) => "a:" + sp).find(world.canUse);
   return { text: say.bring(what), move: tool ? toolMove(tool) : null };
 }
-function moreAnimals(world, text) {
+function moreAnimals(world, text, need) {
   if (!world.pens && world.canUse("recinto")) return { text: say.firstPen, move: toolMove("recinto") };
-  return { text, move: world.hasTab("animales") ? { kind: "tab", tab: "animales" } : null };
+  return { text, move: world.hasTab("animales") ? { kind: "tab", tab: "animales", ...(need ? { need } : {}) } : null };
 }
 const decorate = (world, text) => ({ text, move: world.hasTab("deco") ? { kind: "tab", tab: "deco" } : null });
 export const beautyFor = (people, { crowd, beauty }) => Math.min(100, Math.max(beauty + 1, Math.ceil(((0.6 + beauty * 0.008) * people / Math.max(1, crowd) - 0.6) / 0.008)));
@@ -67,13 +67,13 @@ const helpers = {
     if (sad) return repair(sad, world);
     const lack = goal.n - world.total;
     const kinds = (goal.kinds || 0) - world.kinds;
-    if (lack > 0) return moreAnimals(world, kinds > 0 ? say.moreKinds(lack, kinds) : say.more(lack));
-    return kinds > 0 ? moreAnimals(world, say.newKinds(kinds)) : { text: say.almost, move: null };
+    if (lack > 0) return moreAnimals(world, kinds > 0 ? say.moreKinds(lack, kinds) : say.more(lack), kinds > 0 && "kinds");
+    return kinds > 0 ? moreAnimals(world, say.newKinds(kinds), "kinds") : { text: say.almost, move: null };
   },
   species(goal, world) {
     const sad = unhappy(world);
     if (sad) return repair(sad, world);
-    return moreAnimals(world, say.newKinds(Math.max(1, goal.n - world.kinds)));
+    return moreAnimals(world, say.newKinds(Math.max(1, goal.n - world.kinds)), "kinds");
   },
   well(goal, world) {
     const groups = world.groups.filter((group) => !goal.kinds || goal.kinds.includes(group.k));
@@ -109,7 +109,8 @@ const helpers = {
     if (world.hasTab("animales")) return moreAnimals(world, say.crowdAnimals);
     return decorate(world, say.crowdBeauty(world.beauty, beautyFor(goal.n, world)));
   },
-  beauty: (goal, world) => decorate(world, say.beauty(Math.max(1, goal.n - world.beauty))),
+  staff: () => ({ text: say.team, move: { kind: "staff" } }),
+  beauty: (goal, world) => goal.kinds > world.adorned ? decorate(world, say.adorn(goal.kinds - world.adorned)) : decorate(world, say.beauty(Math.max(1, goal.n - world.beauty))),
   light: (goal, world) => lamps(world),
   height(goal, world) {
     const home = world.groups.find((group) => group.climbs) || world.groups[0];

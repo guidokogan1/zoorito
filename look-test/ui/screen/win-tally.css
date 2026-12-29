@@ -23,7 +23,7 @@
   align-items: center;
   gap: var(--space-1);
   color: var(--surface-ink);
-  font: var(--font-title-l);
+  font: var(--font-num-l);
   white-space: nowrap;
 }
 .zu-win-tally b > svg {

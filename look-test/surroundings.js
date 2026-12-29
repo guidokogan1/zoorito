@@ -239,7 +239,7 @@ export function plantSurroundings({ biome, field, box, spread, random, wildProp,
     const light = cell && [...plots.values()].some((plot) => !plot.near) ? lean(geometry, cell) : geometry;
     for (const plot of plots.values()) plant(plot.near ? geometry : light, material, plot.spots, lift, tint, plot.near);
   };
-  const paint = (reach) => snowy(breeze(new THREE.MeshLambertMaterial({ vertexColors: true })), reach);
+  const paint = (reach) => snowy(breeze(new THREE.MeshLambertMaterial({ vertexColors: true, shadowSide: THREE.DoubleSide })), reach);
   for (const [name, list] of Object.entries(spots)) {
     if (!TINTED[name]) {
       scatter(wildProp(name).geometry.clone(), paint(0.7), list, 0, null, { close: 11, cell: 0.42 });
@@ -247,7 +247,7 @@ export function plantSurroundings({ biome, field, box, spread, random, wildProp,
     }
     const pine = name === "pine";
     scatter(new THREE.CylinderGeometry(0.18, 0.28, 2, 6), new THREE.MeshLambertMaterial({ color: "#6b4a2e" }), list, 1, null, { close: 16 });
-    scatter(forestGeometry(pine), snowy(new THREE.MeshLambertMaterial({ vertexColors: true }), pine ? 0.8 : 0.75), list, pine ? 3.4 : 2.6, TINTED[name], { close: 16, cell: pine ? 0 : 0.5 });
+    scatter(forestGeometry(pine), snowy(new THREE.MeshLambertMaterial({ vertexColors: true, shadowSide: THREE.DoubleSide }), pine ? 0.8 : 0.75), list, pine ? 3.4 : 2.6, TINTED[name], { close: 16, cell: pine ? 0 : 0.5 });
   }
   for (const [name, count] of Object.entries(land.low)) {
     const list = [];

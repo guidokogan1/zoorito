@@ -56,13 +56,17 @@ Creada el 24/12/2026. Todo en cuentas personales y en plan gratis.
 
 ## Seguridad
 
-Revisión del 24/12/2026, antes de compartir el juego con más gente.
+Revisión del 24/12/2026, antes de compartir el juego con más gente, y otra el 29/12/2026.
 
 | Tema | Cómo está |
 |---|---|
 | Datos de otra persona | Las reglas sólo dejan leer y escribir lo propio. 37 pruebas contra el emulador |
 | Claves en el repo | No hay. La de `firebase-config.js` es pública por diseño |
-| Archivo de copia manipulado | Se limpia al traerlo (`look-test/backup.js`), y la página no ejecuta código metido en el HTML |
+| Archivo de copia manipulado | Se limpia al traerlo (`look-test/backup.js`) y se revisa su forma y su tamaño (`openSave` en `look-test/save-schema.js`). Una partida rota se aparta en `_roto-…` y el juego abre igual |
+| Partida de una versión más nueva | No se abre ni se pisa: pide recargar |
+| Dos pestañas o dos dispositivos | La pestaña vieja se frena y avisa. Los tickets gastados y los zoos eliminados no vuelven al juntar |
+| Borrar la cuenta | Se marca `users/{uid}/meta/closed` y las reglas rechazan lo que mande otro dispositivo abierto. Hace falta publicar las reglas nuevas |
+| Páginas internas | `ui-lab/` no se publica (`look-test/.vercelignore`) |
 | Protecciones del navegador | `look-test/vercel.json`. Nadie puede meter el juego dentro de otra página |
 | Llenar la base | Sólo claves del juego, con tope de tamaño. Una cuenta puede crear muchos zoos: no hay tope total |
 | Factura sorpresa | No hay tarjeta cargada. Si se pasa el tope gratis, el guardado en la nube frena hasta el otro día y el juego sigue en el dispositivo |
@@ -70,6 +74,8 @@ Revisión del 24/12/2026, antes de compartir el juego con más gente.
 Queda pendiente:
 
 - Limitar la clave web a los dominios del juego, en Google Cloud.
+- Publicar en Firebase las reglas de `tools/firebase/firestore.rules` (29/12/2026).
+- Tope de zoos por cuenta: pide ids fijos del 1 al 20 en el juego y en las reglas, y renombrar los zoos que ya existen.
 - App Check, si alguien abusa de la base o el juego se difunde mucho.
 - Cerrar también desde qué sitios se carga código y a cuáles se conecta el juego. Hay que probarlo con la ventana real de Google.
 

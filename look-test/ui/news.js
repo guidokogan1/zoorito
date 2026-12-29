@@ -8,6 +8,6 @@ export function News({ title, groups, shop: canShop = true }) {
   return Dialog({
     title,
     body: `<ul class="zu-news">${rows.join("")}</ul>`,
-    actions: [...(canShop ? [{ id: "newsShop", label: "Ver la tienda", tone: "secondary" }] : []), { id: "newsOk", label: "¡Genial!", tone: "primary", closes: true }],
+    actions: [...(canShop ? [{ id: "newsShop", label: "Ver la tienda", tone: "secondary" }] : []), { id: "newsOk", label: "Entendido", tone: "primary", closes: true }],
   });
 }

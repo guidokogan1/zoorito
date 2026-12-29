@@ -7,6 +7,13 @@ service cloud.firestore {
           && request.auth.uid == uid
           && request.auth.token.firebase.sign_in_provider == 'google.com';
       }
+      function isOpen() {
+        return !exists(/databases/$(database)/documents/users/$(uid)/meta/closed);
+      }
+      match /meta/closed {
+        allow create: if isOwner() && request.resource.data.keys().hasOnly([]);
+        allow delete: if isOwner();
+      }
       match /saves/{key} {
         function isSave() {
           let save = request.resource.data;
@@ -19,8 +26,8 @@ service cloud.firestore {
             && save.t is int;
         }
         allow read, delete: if isOwner();
-        allow create: if isOwner() && isSave() && request.resource.data.rev == 1;
-        allow update: if isOwner() && isSave() && request.resource.data.rev == resource.data.rev + 1;
+        allow create: if isOwner() && isSave() && isOpen() && request.resource.data.rev == 1;
+        allow update: if isOwner() && isSave() && isOpen() && request.resource.data.rev == resource.data.rev + 1;
       }
       match /versions/{id} {
         function isVersion() {
@@ -38,7 +45,7 @@ service cloud.firestore {
             && version.t is int;
         }
         allow read, delete: if isOwner();
-        allow create, update: if isOwner() && isVersion();
+        allow create, update: if isOwner() && isVersion() && isOpen();
       }
     }
   }

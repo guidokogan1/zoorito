@@ -1,4 +1,6 @@
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const { chromium } = require("playwright");
 async function test() {
   const { care, careTools, careFixes, waterCount, placeCare, careIssue } = await import(
@@ -17,7 +19,7 @@ async function test() {
   assert.deepEqual([0, 1, 3, 4, 6, 7].map(waterCount), [0, 1, 1, 2, 2, 3]);
   for (const [id, item] of Object.entries(care)) {
     assert.equal(careTools[careFixes[item.icon]].cost, item.price);
-    assert.ok(iconNames.includes(item.icon));
+    assert.ok(iconNames.includes(item.icon) || fs.existsSync(path.join(__dirname, "../look-test/sprites", item.icon + ".webp")), item.icon);
     const s = {
       money: item.price,
       spent: 10,
@@ -46,7 +48,7 @@ async function test() {
     assert.deepEqual(s.objs, [{ t: id, c: 2, r: 4 }]);
     const after = structuredClone(s);
     assert.match(placeCare(s, 2, 4, id), /ocupado/);
-    assert.match(placeCare(s, 4, 5, id), /plata/);
+    assert.match(placeCare(s, 4, 5, id), /dinero/);
     assert.deepEqual(s, after);
   }
   const url = new URL("system.html", process.argv[2] || "http://127.0.0.1:3000/");
@@ -90,7 +92,7 @@ async function test() {
       await p.fill("[name=money]", "1");
       await tile(1).click();
       await confirm.click();
-      assert.match(await p.innerText("output"), /plata/);
+      assert.match(await p.innerText("output"), /dinero/);
       await click("#reset");
       for (const id of Object.keys(pages)) {
         if (id === "corral") continue;

@@ -213,3 +213,29 @@ test("si la cuenta se eliminó en otro aparato, este no vuelve a subir la partid
   assert.equal(remote.docs.size, 0);
   assert.equal(desk.get("prog").stars[1], 2);
 });
+
+test("los tickets gastados en un aparato no vuelven por el otro", async () => {
+  const remote = cloud();
+  const [phone, desk] = [device(remote), device(remote)];
+  phone.set("tix", 500);
+  await phone.enter();
+  await desk.enter();
+  desk.set("tix", 503);
+  phone.set("tix", 0);
+  await phone.sync.push();
+  await desk.sync.push();
+  assert.equal(desk.get("tix"), 3);
+});
+
+test("un zoo eliminado en un aparato no reaparece por el otro", async () => {
+  const remote = cloud();
+  const [phone, desk] = [device(remote), device(remote)];
+  phone.set("free-slots", [{ id: "a", name: "Uno" }, { id: "b", name: "Dos" }]);
+  await phone.enter();
+  await desk.enter();
+  desk.set("free-slots", [{ id: "a", name: "Otro nombre" }, { id: "b", name: "Dos" }, { id: "c", name: "Tres" }]);
+  phone.set("free-slots", [{ id: "a", name: "Uno" }]);
+  await phone.sync.push();
+  await desk.sync.push();
+  assert.deepEqual(desk.get("free-slots").map((slot) => slot.id).sort(), ["a", "c"]);
+});

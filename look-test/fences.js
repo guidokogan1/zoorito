@@ -15,7 +15,7 @@ export const PEN_DESIGNS = {
   seto: { n: "De arbusto", h: 1.8, post: 1.1, rail: 0.7, rails: [0.5, 1.05], fill: "hedge", natural: true, tile: 5, perk: "beauty" },
   piedra: { n: "De piedra", h: 1.75, post: 1.9, rail: 0.7, rails: [0.5, 1.05], fill: "stone", natural: true, tint: ["#a8a395", "#97917f"], tile: 5, perk: "water" },
   bambu: { n: "De bambú", h: 2.1, post: 1.15, rail: 0.8, rails: [0.42, 1.72], fill: "cane", tint: ["#a98a45", "#c9ad62"], tile: 4, perk: "dirt" },
-  estancia: { n: "Estancia", h: 1.9, post: 1.5, rail: 0.72, rails: [0.4, 0.82, 1.24, 1.66], tile: 3, perk: "grow" },
+  estancia: { n: "De rancho", h: 1.9, post: 1.5, rail: 0.72, rails: [0.4, 0.82, 1.24, 1.66], tile: 3, perk: "grow" },
   alto: { n: "Alto", h: 2.3, post: 1.2, rail: 1.2, rails: [0.58, 1.26, 1.94], tile: 3, perk: "sick" },
 };
 

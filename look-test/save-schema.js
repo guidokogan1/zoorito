@@ -1,5 +1,5 @@
 import { FINE_GRID, tilesFor, downscaleState } from "./scale.js";
-import { minAreaM2 } from "./animal-catalog.js";
+import { minAreaM2, SP } from "./animal-catalog.js";
 import { defaultGate, isValidGate } from "./pens.js";
 
 export const SAVE_VERSION = 5;
@@ -150,19 +150,35 @@ export function migrateSave(save, context) {
 
 const isRecord = (value) => !!value && typeof value === "object" && !Array.isArray(value);
 
+const MAX_SIDE = 96;
+const MAX_THINGS = 5000;
+const isSide = (size) => Number.isInteger(size) && size > 0 && size <= MAX_SIDE;
+const isCell = (at) => Number.isInteger(at) && Math.abs(at) <= MAX_SIDE;
+const isPen = (pen) => isCell(pen.c0) && isCell(pen.r0) && isSide(pen.w) && isSide(pen.h);
+const fitsPlot = (save) => ["W", "H"].every((side) => save[side] == null || isSide(save[side]));
+
 export const isPlayable = (save) =>
   isRecord(save) &&
-  ["encs", "anims", "objs"].every((field) => Array.isArray(save[field]) && save[field].every(isRecord)) &&
+  ["encs", "anims", "objs"].every((field) => Array.isArray(save[field]) && save[field].length <= MAX_THINGS && save[field].every(isRecord)) &&
+  save.encs.every(isPen) &&
+  fitsPlot(save) &&
   isRecord(save.terr) &&
   isRecord(save.paths) &&
   ["money", "spent", "earned"].every((field) => Number.isFinite(save[field]));
 
+function onlyKnown(save, { things }) {
+  const pens = new Set(save.encs.map((pen) => pen.id));
+  const anims = save.anims.filter((animal) => Object.hasOwn(SP, animal.sp) && pens.has(animal.enc));
+  const objs = things ? save.objs.filter((thing) => things(thing.t)) : save.objs;
+  return { ...save, anims, objs };
+}
+
 export const isNewer = (save) => isRecord(save) && Number.isInteger(save.v) && save.v > SAVE_VERSION;
 
-export function openSave(save, context) {
+export function openSave(save, context = {}) {
   try {
     const current = migrateSave(save, context);
-    return isPlayable(current) ? current : null;
+    return isPlayable(current) ? onlyKnown(current, context) : null;
   } catch {
     return null;
   }

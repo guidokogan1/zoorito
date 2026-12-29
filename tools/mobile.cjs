@@ -51,7 +51,7 @@ async function main() {
     await tap('[data-k="p:pasto"]');
     await touch("touchStart", 141, 298);
     await touch("touchMove", 324, 321);
-    await page.waitForFunction(() => document.querySelector("#toast").textContent.includes("9 baldosas"));
+    await page.waitForFunction(() => document.querySelector("#toast").textContent.includes("9 casillas"));
     // Mantener quieto el dedo no debería ocultar la cotización.
     await page.waitForTimeout(1800);
     assert.equal(await page.locator("#toast").evaluate((el) => getComputedStyle(el).opacity), "1");

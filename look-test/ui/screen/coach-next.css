@@ -7,13 +7,14 @@
 }
 .zk-coach-text {
   display: grid;
-  flex: 1 1 calc(var(--space-7) * 5);
+  flex: 1 1 calc(var(--space-7) * 4);
   gap: var(--toy-2);
   min-width: 0;
 }
 .zk-coach-text small {
   color: var(--toy-ink-2);
   font: var(--font-body-s);
+  text-wrap: balance;
 }
 .zk-coach-text small[hidden] {
   display: none;
@@ -22,13 +23,12 @@
   color: var(--toy-ink);
   font: var(--font-body-m);
   font-weight: 800;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 .coach:has(.zk-coach-text) > .zk-btn {
   flex: none;
 }
-.coach:has(#coachMove):has(#coachNext) .zk-coach-text,
-[data-device="compact"] .coach:has(#coachMove) .zk-coach-text {
+.coach:has(#coachMove):has(#coachNext) .zk-coach-text {
   flex-basis: 100%;
 }
 [data-device="compact"] .coach:has(#coachMove):has(#coachNext) > .zk-btn {
@@ -42,6 +42,31 @@
 .zk-hint-text {
   flex: 1;
   min-width: 0;
+}
+.zk-hint-text > span:not(.n) {
+  display: block;
+  text-wrap: balance;
+}
+.coach[data-guide="done"] .zk-hint-text {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.coach[data-guide="done"] .zk-hint-text > svg {
+  flex: none;
+  color: var(--primary-base);
+}
+.zk-hint-text:has(> .n) {
+  position: relative;
+  padding-left: calc(var(--space-6) + var(--space-2));
+}
+.coach .zk-hint-text > .n {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: var(--toy-2) var(--space-1);
+  font: var(--font-body-s);
+  font-weight: 800;
 }
 .coach:has(.zk-hint-text) > :is(.zk-btn, .zk-icon) {
   flex: none;

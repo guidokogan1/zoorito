@@ -38,7 +38,7 @@ test("con el zoo vacío siempre hay un texto y un botón que ese nivel permite",
 
 test("si un animal tiene un problema, lo primero es ese problema", () => {
   for (const { level, goal, where } of openGoals) {
-    if (["beauty", "light", "service", "road"].includes(goal.asks) || goal.ticket) continue;
+    if (["beauty", "light", "service", "road", "staff"].includes(goal.asks) || goal.ticket) continue;
     const sp = goal.snap || (goal.wants && Object.keys(goal.wants)[0]) || goal.kinds?.[0] || speciesOf(level)[0];
     if (!sp) continue;
     const { text, move } = helpFor(goal, worldOf(level, { [sp]: { P: [{ k: "comida", txt: "Tienen hambre." }] } }));
@@ -53,7 +53,7 @@ test("una nota de 6/10 siempre dice cuánto falta y de qué", () => {
     const sp = goal.kinds?.[0] || speciesOf(level)[0] || "cabra";
     const next = [{ kind: Object.keys(SP[sp].terr)[0] || "area", missing: 3, ok: false }];
     const { text, move } = helpFor(goal, worldOf(level, { [sp]: { n: 9, next } }));
-    assert.match(text.replace(/\u00a0/g, " "), /6\/10\. Para 7\/10 faltan 3 cuadraditos/, where);
+    assert.match(text.replace(/\u00a0/g, " "), /6\/10\. Para 7\/10 faltan 3 casillas/, where);
     assert.ok(move, where);
   }
 });

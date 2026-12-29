@@ -48,7 +48,7 @@
     background: var(--bgs); border: 1px solid var(--ln2);
     border-radius: var(--sheet-radius); box-shadow: var(--sh);
   }
-  .br,.bl,.deckB { display: none!important; }
+  .br,.bl { display: none!important; }
   .row,.tray [data-t=animales] { display: none; }
   .row { grid-template-columns: minmax(0,1fr); }
   .row>.tray { grid-column: 1; width: 100%; min-width: 0; }
@@ -57,8 +57,8 @@
   .tray:has(.pen-bar) { width: 100%; }
   .pen-bar { width: 100%;justify-content: space-between; }
   .pen-bar button { min-height: var(--tap); }
-  body.mbuild .coach,.dock:has(.zk-pen.open,.zk-cat.open) .coach { display: none!important; }
-  .coach { padding: 9px 12px; font-size: .9em; border-radius: 15px; line-height: 1.35; }
+  body.mbuild .coach:not([data-guide]),.dock:has(.zk-pen.open,.zk-cat.open) .coach:not([data-guide]) { display: none!important; }
+  .coach { padding: 9px 12px; font-size: var(--body-m); border-radius: 15px; line-height: 1.35; }
   .coach:after { display: none; }
   body:not(.mbuild,.modal-on) .dock:not(:has(.zk-pen.open,.zk-cat.open)) .coach:has(#guideAction) { display: flex!important; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; }
   #guideUndo { flex: none; padding: 0; }
@@ -85,18 +85,8 @@
 
   /* Confirmación táctil: se puede probar otra baldosa sin cerrar la vista previa. */
   .dock:has(#cfm.on) .row,.dock:has(#cfm.on) .coach { display: none!important; }
-  #cfm.on {
-    position: static; transform: none; align-items: center; gap: 6px; padding: 7px;
-    width: min(100%,540px); border-radius: var(--sheet-radius);
-    border: 1px solid var(--ln2); background: var(--bgs); box-shadow: var(--sh);
-  }
-  #cfm .phOnly { display: block; flex: 1; padding-left: 6px; line-height: 1.2; font-weight: 600; }
-  #cfm button { min-width: var(--tap); min-height: 48px; border-radius:var(--r); box-shadow: none; }
-  #cfX { background: var(--bg2); }
-  #cfOk { background: var(--acc); color: var(--ink); padding: 0 12px; }
-  #cfOk[data-label="Quitar"] { background: var(--tom); color: white; }
-  #cfOk svg { display: none; }
-  #cfOk::after { content: attr(data-label); font-weight: 700; }
+  #cfm.on { position: static; transform: none; }
+  #cfm .phOnly { display: flex; }
 
   /* Ficha de corral: el área central tiene su propio desplazamiento. */
   .hdl { width: var(--tap); height: var(--tap); }

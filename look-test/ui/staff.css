@@ -19,4 +19,8 @@
   .zu-staff-lead {
     margin: 0;
   }
+
+  .zu-staff-sum + .zu-staff-lead {
+    margin-top: var(--space-3);
+  }
 }

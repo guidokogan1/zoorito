@@ -32,7 +32,7 @@ const tight = { score: 7, P: [], climbs: true, boxed: true, next: [{ kind: "area
 test("si el corral no puede crecer, el consejo es subir el piso", () => {
   const { text, tool, doable } = adviceOf(tight, () => true);
   assert.equal(tool, "h:subir");
-  assert.equal(text, "subir 12 escalones de piso");
+  assert.equal(text, "subir 12 escalones de suelo");
   assert.ok(doable);
 });
 

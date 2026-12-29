@@ -38,7 +38,7 @@ export function surface(kind) {
         for (const dy of [-w, 0, w]) {
           if (x + dx < -d || x + dx > w + d || y + dy < -d || y + dy > w + d) continue;
           const g = ctx.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, d);
-          g.addColorStop(0, i % 2 ? "#fffadd34" : grass ? "#28522e31" : "#74402826");
+          g.addColorStop(0, i % 2 ? "#fffadd26" : grass ? "#28522e1e" : "#74402826");
           g.addColorStop(1, "#ffffff00");
           ctx.fillStyle = g;
           ctx.fillRect(x + dx - d, y + dy - d, 2 * d, 2 * d);
@@ -146,7 +146,7 @@ export function pond(capacity, tile) {
 
 // Bake props into a single vertex-colored mesh. Identical placements reuse
 // geometry, so adding a flower bed costs one draw, even with all the petals.
-const propMaterial = snowy(breeze(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 })), 0.8);
+const propMaterial = snowy(breeze(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, shadowSide: THREE.DoubleSide })), 0.8);
 const primitives = new Map();
 class Model {
   p = [];
@@ -170,7 +170,7 @@ class Model {
       v.set(v.x / a, v.y / b, v.z / c).normalize();
       if (turned) v.applyQuaternion(turned);
       this.n.push(v.x, v.y, v.z);
-      const k = 0.92 + 0.08 * v.y;
+      const k = (0.92 + 0.08 * v.y) * (g.attributes.color?.getX(i) ?? 1);
       this.color.push(col.r * k, col.g * k, col.b * k);
     }
     for (let i = 0; i < (g.index?.count || p.count); i++)
@@ -321,12 +321,12 @@ export const props = {
 
   arbol: () =>
     cached("oak", (m) => {
-      m.add(new THREE.CylinderGeometry(0.128, 0.256, 2.58, 9), bark, 0, 1.29, 0);
+      m.add(new THREE.CylinderGeometry(0.128, 0.256, 2.88, 9), bark, 0, 1.44, 0);
       for (const s of sides) {
-        m.pole(bark, s * 0.36, 2.06, s * 0.13, 0.095, 1.45, 0.095, 0, 0, -s * 0.61);
-        crown(m, s * 0.72, 2.75 + s * 0.14, s * 0.22, 0.84);
+        m.pole(bark, s * 0.36, 2.36, s * 0.13, 0.095, 1.45, 0.095, 0, 0, -s * 0.61);
+        crown(m, s * 0.68, 3.05 + s * 0.14, s * 0.2, 0.8);
       }
-      crown(m, -0.04, 3.44, 0, 1.06);
+      crown(m, -0.04, 3.7, 0, 1.02);
       for (let i = 0; i < 6; i++)
         m.oval("#629739", Math.cos(i) * 0.31, 0.093, Math.sin(i) * 0.29, 0.19, 0.16, 0.135);
     }),
@@ -334,11 +334,10 @@ export const props = {
     cached("pine", (m) => {
       m.pole(bark, 0, 0.83, 0, 0.185, 1.66, 0.185);
       for (let i = 0; i < 5; i++) {
-        const w = 1.42 - i * 0.225;
+        const w = 1.2 - i * 0.185;
         const color = ["#245c43", "#236b46", "#2d794b", "#3a8c52", "#589e58"][i];
-        m.add(skirt(w, 1.5, 9), color, 0, 1.6 + i * 0.56, 0, 1, 1, 1, 0, i * 0.7, 0);
+        m.add(skirt(w, 1.5, 9), color, 0, 1.72 + i * 0.56, 0, 1, 1, 1, 0, i * 0.7, 0);
       }
-      m.leaves(["#245c43", "#3a8c52", "#7fb866"], 0, 2.2, 0, 1.02, 1.5, 1.02, 60, 0.2, { droop: 0.8, floor: -0.6 });
     }),
   arbusto: () =>
     cached("shrub", (m) => {
@@ -411,32 +410,15 @@ export const props = {
       for (let i = 0; i < 5; i++)
         m.oval("#a0e5ea", r() - 0.5, 0.532, r() * 0.6 - 0.3, 0.07 + r() * 0.12, 0.009, 0.021);
     }),
-  comida: () =>
-    cached("feeder", (m) => {
+  comida: (diet = "fruit") =>
+    cached("feeder-" + diet, (m) => {
       m.block("#915832", 0, 0.164, 0, 1.5, 0.246, 0.92);
       for (const s of sides)
         for (let i = 0; i < 2; i++) {
           m.block(i ? timber : bark, 0, 0.24 + i * 0.214, 0.435 * s, 1.56, 0.18, 0.082);
           m.block(timber, s * 0.72, 0.24 + i * 0.214, 0, 0.082, 0.18, 0.801);
         }
-      for (let i = 0; i < 29; i++)
-        m.block(
-          i % 2 ? "#e7b951" : "#ffda74",
-          r() * 1.18 - 0.59,
-          0.475 + r() * 0.077,
-          r() * 0.66 - 0.33,
-          0.035,
-          0.026,
-          0.52,
-          0.33,
-          r() * 3,
-        );
-      for (let i = 0; i < 5; i++) {
-        const x = (i - 2) * 0.245,
-          z = i % 2 ? 0.17 : -0.112;
-        m.oval(i % 2 ? "#e04d2b" : "#a3c942", x, 0.667, z, 0.149, 0.144, 0.145);
-        m.oval("#498341", x + 0.056, 0.819, z, 0.084, 0.028, 0.036, 0, 0, 0.5);
-      }
+      FILLINGS[diet](m);
     }),
   sombra: () =>
     cached("umbrella", (m) => {
@@ -589,7 +571,38 @@ export function hipRoof(color) {
   return m.mesh().geometry;
 }
 
-export function garden(hx, hz) {
+const HEDGES = {
+  desierto: { leaf: ["#6f6a36", "#8f8443", "#b09f55", "#cdbb70"], bloom: ["#f08a5a", "#f4c25a", "#e86f7c"] },
+  sabana: { leaf: ["#5d6a2e", "#7f8638", "#a59c46", "#cbb75c"], bloom: ["#f2a93a", "#e8693f", "#fff0b8"] },
+  polo: { leaf: ["#2a5a50", "#3f7768", "#6d9d8e", "#b4d0c9"], bloom: ["#ffffff", "#bfe0f2", "#d3433c"] },
+  selva: { leaf: ["#1f5a2f", "#2f7a38", "#4f9c40", "#8cc450"], bloom: ["#f0567a", "#ff9a3c", "#fff0b8"] },
+  jungla: { leaf: ["#1d5632", "#2b743c", "#469646", "#7fbe54"], bloom: ["#ef4f4a", "#ffb03a", "#e873b4"] },
+  pantano: { leaf: ["#44562c", "#5d7436", "#7f9445", "#abb863"], bloom: ["#f4d35e", "#c79be0", "#fff6dc"] },
+  islas: { leaf: ["#2a7048", "#46924c", "#79b957", "#bcdc74"], bloom: ["#ff6f91", "#ffc04a", "#ffffff"] },
+  montana: { leaf: ["#33593f", "#4c7a4c", "#74995a", "#a9bd72"], bloom: ["#8f9ff0", "#fff6dc", "#f4c85a"] },
+  noche: { leaf: ["#23573f", "#35754a", "#559556", "#8ab864"], bloom: ["#cdb8ff", "#fff2c2", "#9fd4ff"] },
+};
+const KIOSKS = {
+  desierto: [["#c96a3e", "#f0dcb4"], ["#2f8f95", "#f0dcb4"]],
+  sabana: [["#c58a3a", "#efe0ba"], ["#9c4a2c", "#efe0ba"]],
+  rio: [["#2f86a8", "#f3ead6"], ["#d9a441", "#f3ead6"]],
+  selva: [["#3f8a4a", "#efe3c4"], ["#d8703a", "#efe3c4"]],
+  jungla: [["#2f7a55", "#ecdfbe"], ["#c9512f", "#ecdfbe"]],
+  pantano: [["#6a7f3c", "#eae0c2"], ["#8a5a86", "#eae0c2"]],
+  polo: [["#3f78b0", "#e9f0f3"], ["#c23f3a", "#e9f0f3"]],
+  islas: [["#ef7f5a", "#fdf3dd"], ["#2f9fb0", "#fdf3dd"]],
+  montana: [["#7a4a35", "#e8dfcc"], ["#4a6f86", "#e8dfcc"]],
+  noche: [["#d9a441", "#efe6d2"], ["#b8583f", "#efe6d2"]],
+  refugio: [["#3f8a6a", "#f1ead8"], ["#d08a3f", "#f1ead8"]],
+};
+const PLOTS = {
+  pradera: "#8bb55b", zoo: "#8bb55b", granzoo: "#89b856", rio: "#83b862", selva: "#74ab4f", jungla: "#69a44c",
+  pantano: "#8aa35a", polo: "#c3d8d2", islas: "#a9c266", montana: "#97b765", refugio: "#86ba6c", noche: "#7cb05e",
+};
+export const kiosksOf = (biome) => KIOSKS[biome] || [["#d9a441", "#f3ead6"], ["#b8432f", "#f3ead6"]];
+export const plotOf = (biome) => PLOTS[biome] || PLOTS.pradera;
+export function garden(hx, hz, biome) {
+  const { leaf, bloom } = HEDGES[biome] || { leaf: summerLeaf, bloom: ["#ffa423", "#fc7666", "#ffefb1"] };
   const m = new Model();
   const random = rng(71);
   for (const side of sides) {
@@ -602,10 +615,10 @@ export function garden(hx, hz) {
         const x = horizontal ? i : dist,
           z = horizontal ? dist : i;
         const size = 0.29 + random() * 0.48;
-        m.add(stone, "#2f6a35", x, 0.17, z, size * 0.86, size * 0.8, size * 0.86, 0, i, 0);
-        m.leaves(summerLeaf, x, 0.17, z, size, size * 0.92, size, 26, 0.2, { floor: -0.1, sway: 0.35 });
+        m.add(stone, leaf[0], x, 0.17, z, size * 0.86, size * 0.8, size * 0.86, 0, i, 0);
+        m.leaves(leaf, x, 0.17, z, size, size * 0.92, size, 26, 0.2, { floor: -0.1, sway: 0.35 });
         if (random() > 0.52)
-          petal(m, x, size + 0.19, z, 0.094, ["#ffa423", "#fc7666", "#ffefb1"][Math.floor(random() * 3)]);
+          petal(m, x, size + 0.19, z, 0.094, bloom[Math.floor(random() * 3)]);
       }
     }
   }
@@ -1155,11 +1168,17 @@ function ripple(m, x, y, z, k) {
 function dryShrub(m, x, y, z) {
   for (let i = 0; i < 4; i++) m.oval(i % 2 ? "#9a8a4a" : "#a89a58", x + Math.cos(i * 1.7) * 0.12, y + 0.12, z + Math.sin(i * 1.7) * 0.12, 0.14, 0.12, 0.14);
 }
+const finShape = new THREE.Shape();
+finShape.moveTo(0, 0);
+finShape.lineTo(1, 0);
+finShape.quadraticCurveTo(0.3, 0.1, 0.1, 1);
+finShape.lineTo(0, 1);
+const rootFin = new THREE.ExtrudeGeometry(finShape, { depth: 0.1, bevelEnabled: false, curveSegments: 6 }).translate(0, 0, -0.05);
 function buttressTree(m) {
   m.add(new THREE.CylinderGeometry(0.22, 0.34, 4.4, 9), "#6b5a45", 0, 2.2, 0);
-  for (let i = 0; i < 4; i++) {
-    const a = (tau * i) / 4 + 0.4;
-    m.block("#5e4e3c", Math.cos(a) * 0.4, 0.45, Math.sin(a) * 0.4, 0.7, 0.9, 0.07, 0, -a, 0);
+  for (let i = 0; i < 5; i++) {
+    const a = (tau * i) / 5 + 0.4;
+    m.add(rootFin, i % 2 ? "#5e4e3c" : "#665542", Math.cos(a) * 0.16, -0.04, Math.sin(a) * 0.16, 0.95 + (i % 3) * 0.12, 1.5 + (i % 2) * 0.35, 1, 0, -a, 0);
   }
   for (let i = 0; i < 7; i++) {
     const a = i * 2.4,
@@ -1216,7 +1235,9 @@ function iceBlocks(m) {
 }
 function floe(m, x, y, z, k) {
   const s = 0.3 + hash(k, 4) * 0.25;
-  m.add(stone, "#eef5fa", x, y, z, s, 0.06, s * 0.8, 0, hash(k, 5) * tau, 0);
+  const turn = hash(k, 5) * tau;
+  m.add(stone, "#7fbcd6", x, y - 0.03, z, s * 1.12, 0.08, s * 0.92, 0, turn, 0);
+  m.add(stone, "#f4f9fc", x, y + 0.05, z, s, 0.07, s * 0.8, 0, turn, 0);
 }
 
 const rims = {
@@ -1315,7 +1336,7 @@ const biomes = {
     },
   },
   jungle: {
-    ground: { pasto: "#2d5a22", tierra: "#4a3a26", arena: "#6b5a3a" },
+    ground: { pasto: "#3f6e30", tierra: "#4a3a26", arena: "#6b5a3a" },
     water: [0.02, 0.12, 0.09, 0.45],
     landmarks: [
       { make: () => cached("buttress-tree", buttressTree), per: 12, scale: 1 },
@@ -1596,8 +1617,99 @@ const ring = (m, color, n, rad, y, size) => {
     m.add(stone, color, Math.cos(a) * rad, y, Math.sin(a) * rad, size, size * 0.6, size * 0.8, 0, a, 0);
   }
 };
-const roof = (m, color, x, y, z, w, d, rise) => {
-  for (const s of sides) m.block(color, x, y + rise / 2, z + (s * d) / 4, w, 0.08, Math.hypot(d / 2, rise) + 0.1, (-s * Math.atan2(rise, d / 2)), 0, 0);
+const wedge = new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-0.5, 0), new THREE.Vector2(0.5, 0), new THREE.Vector2(0, 1)]), { depth: 1, bevelEnabled: false }).translate(0, 0, -0.5).rotateY(Math.PI / 2);
+const roof = (m, color, x, y, z, w, d, rise, gable = cream) => {
+  const slope = Math.atan2(rise, d / 2);
+  m.add(wedge, gable, x, y, z, w - 0.2, rise, d - 0.12);
+  for (const s of sides) m.block(color, x, y + rise / 2 + 0.03, z + (s * d) / 4, w, 0.08, Math.hypot(d / 2, rise) + 0.1, s * slope, 0, 0);
+  m.block("#" + new THREE.Color(color).multiplyScalar(0.78).getHexString(), x, y + rise + 0.05, z, w + 0.05, 0.09, 0.16);
+};
+const skyward = new THREE.Vector3(0, 1, 0);
+const rod = (m, color, from, to, radius) => {
+  const [a, b] = [new THREE.Vector3(...from), new THREE.Vector3(...to)];
+  const along = b.clone().sub(a);
+  const length = along.length();
+  const turn = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(skyward, along.normalize()));
+  a.add(b).multiplyScalar(0.5);
+  m.pole(color, a.x, a.y, a.z, radius, length, radius, turn.x, turn.y, turn.z);
+};
+const EAVE = 2.45;
+const booth = (m, { wall, trim, awning }) => {
+  m.block("#b9ad99", 0, 0.06, -0.12, 1.9, 0.12, 1.6);
+  for (const s of sides) for (const z of [-0.8, 0.5]) m.pole(bark, s * 0.84, EAVE / 2, z, 0.05, EAVE, 0.05);
+  m.block(wall, 0, EAVE / 2 + 0.06, -0.8, 1.64, EAVE - 0.12, 0.08);
+  m.block(trim, 0, 0.3, -0.85, 1.66, 0.4, 0.04);
+  m.block(timber, 0, 1.55, -0.86, 0.94, 0.74, 0.05);
+  m.block("#8fc3d0", 0, 1.55, -0.88, 0.8, 0.6, 0.04);
+  m.block(cream, 0, 1.55, -0.9, 0.05, 0.6, 0.02);
+  m.block(cream, 0, 1.55, -0.9, 0.8, 0.05, 0.02);
+  for (const s of sides) {
+    m.block(wall, s * 0.84, 0.62, -0.15, 0.07, 1, 1.24);
+    m.block(trim, s * 0.87, 0.3, -0.15, 0.04, 0.4, 1.2);
+    m.block(timber, s * 0.84, 1.15, -0.15, 0.13, 0.07, 1.24);
+  }
+  m.block(wall, 0, 0.62, 0.5, 1.64, 1, 0.1);
+  for (let i = 0; i < 6; i++) m.block(i % 2 ? wall : trim, -0.685 + i * 0.274, 0.56, 0.56, 0.262, 0.86, 0.04);
+  m.block(timber, 0, 1.16, 0.56, 1.84, 0.08, 0.38);
+  for (const y of [1.5, 1.95]) m.block(timber, 0, y, -0.66, 1.5, 0.05, 0.22);
+  roof(m, awning, 0, EAVE, -0.13, 1.98, 1.66, 0.52, wall);
+  for (const z of [0.73, -0.99]) for (let i = 0; i < 8; i++) m.block(i % 2 ? cream : awning, -0.858 + i * 0.245, EAVE - 0.08, z, 0.24, 0.22 + (i % 2) * 0.05, 0.035);
+};
+const teddy = (m, x, y, z, tone) => {
+  m.oval(tone, x, y + 0.1, z, 0.1, 0.11, 0.09);
+  m.oval(tone, x, y + 0.26, z, 0.085, 0.08, 0.08);
+  m.oval(cream, x, y + 0.24, z + 0.07, 0.04, 0.03, 0.03);
+  for (const s of sides) m.oval(tone, x + s * 0.07, y + 0.33, z, 0.035, 0.035, 0.03);
+};
+const pawSign = (m, y, z) => {
+  m.pole("#2f6b4a", 0, y, z, 0.36, 0.1, 0.36, Math.PI / 2, 0, 0);
+  for (const s of sides) {
+    m.pole(cream, 0, y, z + s * 0.045, 0.31, 0.03, 0.31, Math.PI / 2, 0, 0);
+    m.oval("#2f6b4a", 0, y - 0.07, z + s * 0.065, 0.12, 0.1, 0.02);
+    for (const [a, b] of [[-0.15, 0.05], [-0.055, 0.13], [0.055, 0.13], [0.15, 0.05]]) m.oval("#2f6b4a", a, y + b, z + s * 0.065, 0.045, 0.055, 0.02);
+  }
+};
+const herring = (m, x, y, z, a, back = "#7f9fb0", k = 1) => {
+  m.oval(back, x, y, z, 0.24 * k, 0.07 * k, 0.09 * k, 0, a, 0);
+  m.oval("#e3ecee", x, y - 0.015, z, 0.21 * k, 0.065 * k, 0.095 * k, 0, a, 0);
+  m.add(new THREE.ConeGeometry(0.09, 0.14, 4), back, x - Math.cos(a) * 0.27 * k, y, z + Math.sin(a) * 0.27 * k, 0.4 * k, k, k, 0, a, -Math.PI / 2);
+  for (const s of sides) m.oval("#22303a", x + Math.cos(a) * 0.15 * k + Math.sin(a) * s * 0.05 * k, y + 0.035 * k, z - Math.sin(a) * 0.15 * k + Math.cos(a) * s * 0.05 * k, 0.018 * k, 0.018 * k, 0.018 * k);
+};
+const FILLINGS = {
+  hay(m) {
+    m.block(hay[0], 0, 0.4, 0, 1.36, 0.16, 0.76);
+    m.oval(hay[1], 0, 0.44, 0, 0.6, 0.2, 0.33);
+    for (let i = 0; i < 40; i++) {
+      const x = r() * 1.24 - 0.62;
+      m.block(["#e7b951", "#ffda74", "#cfa040", "#d9c765"][i % 4], x, 0.5 + r() * 0.05 + 0.13 * (1 - (x / 0.62) ** 2), r() * 0.62 - 0.31, 0.03, 0.024, 0.46, 0.5 * (r() - 0.5), r() * 3, 0);
+    }
+  },
+  meat(m) {
+    m.block("#6a4028", 0, 0.38, 0, 1.36, 0.12, 0.76);
+    for (const [x, z, a, k] of [[-0.42, 0.08, 0.3, 1], [0.02, -0.12, -0.5, 1.1], [0.44, 0.1, 0.8, 0.95], [-0.12, 0.2, 1.7, 0.8]]) {
+      m.oval("#f3d2bd", x, 0.52, z, 0.25 * k, 0.09, 0.19 * k, 0, a, 0);
+      m.oval("#b8392f", x, 0.555, z, 0.215 * k, 0.09, 0.155 * k, 0, a, 0);
+      m.oval("#f7e6d2", x + 0.05 * k, 0.635, z, 0.045, 0.018, 0.04);
+    }
+    for (const [x, z, a] of [[-0.2, -0.2, 0.5], [0.34, -0.2, -0.4]]) {
+      m.pole("#fbf0dc", x, 0.68, z, 0.032, 0.32, 0.032, Math.PI / 2, 0, a);
+      for (const s of sides) for (const t of sides) m.oval("#fbf0dc", x + t * 0.035, 0.68 + t * a * 0.02, z + s * 0.17, 0.045, 0.04, 0.045);
+    }
+  },
+  fish(m) {
+    m.block("#9cc9d6", 0, 0.38, 0, 1.36, 0.12, 0.76);
+    for (let i = 0; i < 9; i++) m.block(i % 2 ? "#e4f4f8" : "#c8e6ef", (i % 5) * 0.27 - 0.54, 0.46, i < 5 ? 0.22 : -0.2, 0.14, 0.12, 0.13, 0.4, i, 0.3);
+    for (const [x, y, z, a, k] of [[-0.36, 0.54, 0.12, 0.25, 1], [0.26, 0.54, 0.16, -0.3, 1.05], [-0.1, 0.55, -0.18, 2.9, 1], [0.42, 0.56, -0.14, 0.5, 0.9], [0, 0.66, 0.02, 0.1, 1.05]]) herring(m, x, y, z, a, k > 1 ? "#5f8aa5" : "#7f9fb0", k);
+  },
+  fruit(m) {
+    m.block("#7f9a45", 0, 0.38, 0, 1.36, 0.12, 0.76);
+    for (let i = 0; i < 12; i++) m.oval(i % 2 ? "#5f9a3a" : "#86b64a", r() * 1.1 - 0.55, 0.47, r() * 0.56 - 0.28, 0.17, 0.05, 0.09, 0.3 * (r() - 0.5), i, 0.2);
+    for (const [x, z, tone] of [[-0.48, 0.12, "#e04d2b"], [-0.24, -0.16, "#a3c942"], [0.02, 0.17, "#e04d2b"], [0.27, -0.14, "#f0a02e"], [0.5, 0.12, "#a3c942"]]) {
+      m.oval(tone, x, 0.6, z, 0.135, 0.13, 0.135);
+      m.oval("#498341", x + 0.04, 0.735, z, 0.07, 0.02, 0.03, 0, 0, 0.5);
+    }
+    for (const x of [-0.12, 0]) m.oval("#f6cf45", x, 0.62, -0.2, 0.2, 0.045, 0.045, 0, 0.5 + x, 0.12);
+  },
 };
 const fish = (m, x, y, z, a) => {
   m.oval("#f08a3c", x, y, z, 0.16, 0.06, 0.05, 0, a, 0);
@@ -1638,15 +1750,18 @@ Object.assign(props, {
       m.block(bark, 0, 0.6, -0.55, 1.8, 1.2, 0.1);
       for (const s of sides) m.block(timber, s * 0.86, 0.6, 0, 0.1, 1.2, 1.2);
       for (let i = 0; i < 4; i++) m.block(i % 2 ? timber : "#a87445", 0, 0.2 + i * 0.3, -0.5, 1.7, 0.04, 0.02);
-      roof(m, "#7a4a2e", 0, 1.2, 0, 2.1, 1.5, 0.55);
+      roof(m, "#7a4a2e", 0, 1.2, 0, 2.1, 1.5, 0.55, timber);
       m.block("#e2c15a", 0, 0.05, -0.1, 1.5, 0.08, 0.8);
     }),
   loma: () =>
     cached("knoll", (m) => {
-      m.oval("#6e9c45", 0, 0, 0, 0.95, 0.55, 0.95);
-      m.oval("#7aa84e", 0.2, 0.25, -0.1, 0.55, 0.42, 0.55);
-      m.add(stone, slate[0], -0.35, 0.4, 0.3, 0.22, 0.14, 0.18, 0.3, 1, 0);
-      m.add(stone, slate[2], 0.4, 0.25, 0.45, 0.16, 0.1, 0.14, 0, 2, 0);
+      m.add(bigStone, "#8d6c44", 0, -0.03, 0, 1, 0.36, 0.98, 0, 0.3, 0);
+      m.add(bigStone, "#6a9a42", 0.02, 0.08, -0.02, 0.9, 0.45, 0.88, 0, 0.9, 0);
+      m.add(bigStone, "#7fb04f", -0.12, 0.38, -0.1, 0.56, 0.33, 0.54, 0, 2.1, 0);
+      for (const [x, y, z, k, a] of [[-0.62, 0.26, 0.42, 0.2, 1], [-0.42, 0.24, 0.6, 0.13, 2], [0.66, 0.22, 0.36, 0.17, 0.4], [0.3, 0.52, 0.2, 0.12, 3]])
+        m.add(stone, slate[Math.round(a) % 3], x, y, z, k, k * 0.7, k * 0.85, 0.2, a, 0);
+      for (const [x, y, z] of [[-0.12, 0.7, -0.1], [0.5, 0.42, -0.35], [-0.5, 0.4, -0.42], [0.18, 0.5, 0.5]]) m.leaves(["#5d9a3a", "#8cc051", "#c1dc66"], x, y, z, 0.1, 0.12, 0.1, 7, 0.17, { droop: -0.4, floor: 0 });
+      for (const [x, y, z, tone] of [[0.12, 0.72, 0.06, "#fff6dc"], [-0.32, 0.66, 0.14, "#ffc94d"], [0.55, 0.46, 0.05, "#fff6dc"]]) petal(m, x, y, z, 0.055, tone);
     }),
   cueva: () =>
     cached("cave", (m) => {
@@ -1667,10 +1782,18 @@ Object.assign(props, {
     }),
   madriguera: () =>
     cached("burrow", (m) => {
-      m.oval("#b8864f", 0, 0, 0, 0.7, 0.32, 0.6);
-      m.oval("#c99a62", 0.15, 0.08, 0.2, 0.4, 0.22, 0.35);
-      m.oval("#3a2a1c", -0.1, 0.18, 0.32, 0.2, 0.14, 0.1, -0.6, 0, 0);
-      m.oval("#3a2a1c", 0.45, 0.06, -0.3, 0.12, 0.06, 0.1);
+      m.add(bigStone, "#a87a48", 0, 0.02, -0.12, 0.82, 0.46, 0.68, 0, 0.7, 0);
+      m.add(bigStone, "#bd8f59", -0.1, 0.24, -0.2, 0.52, 0.3, 0.44, 0, 1.9, 0);
+      m.oval("#c99a62", 0.05, 0.02, 0.66, 0.42, 0.07, 0.28);
+      m.oval("#2a1c12", 0, 0.17, 0.42, 0.21, 0.2, 0.16);
+      for (let i = 0; i < 7; i++) {
+        const a = (Math.PI * i) / 6;
+        m.add(stone, i % 2 ? "#8b6238" : "#9a7043", Math.cos(a) * 0.25, 0.14 + Math.sin(a) * 0.24, 0.52, 0.085, 0.075, 0.1, a, i, 0);
+      }
+      m.oval("#2a1c12", 0.46, 0.33, -0.12, 0.12, 0.08, 0.12, 0, 0, -0.7);
+      for (const [x, y, z, a] of [[-0.36, 0.5, 0, 0.4], [0.16, 0.5, 0.06, -0.3]]) m.pole("#6b4a2e", x, y, z, 0.022, 0.34, 0.022, 1.2, 0, a);
+      for (const [x, y, z] of [[-0.62, 0.22, 0.2], [0.62, 0.2, 0.22], [-0.3, 0.52, -0.4]]) m.leaves(["#8a9a3c", "#b5b955", "#d9d071"], x, y, z, 0.08, 0.1, 0.08, 6, 0.16, { droop: -0.4, floor: 0 });
+      for (const [x, z] of [[-0.42, 0.62], [0.52, 0.6], [0.3, 0.84]]) m.add(stone, "#b98d5a", x, 0.03, z, 0.07, 0.05, 0.06, 0, x * 9, 0);
     }),
   barro: () =>
     cached("mud-wallow", (m) => {
@@ -1692,18 +1815,27 @@ Object.assign(props, {
     }),
   aspersor: () =>
     cached("mister", (m) => {
-      m.pole(metal, 0, 1.1, 0, 0.05, 2.2, 0.05);
-      m.pole(metal, 0, 2.2, 0, 0.04, 1.2, 0.04, 0, 0, Math.PI / 2);
+      m.pole("#8fc6d6", 0, 0.015, 0, 0.8, 0.03, 0.62);
+      m.pole("#b5e0ea", 0.1, 0.022, 0.04, 0.5, 0.03, 0.36);
+      m.pole("#5a7a72", 0, 0.1, 0, 0.19, 0.2, 0.19);
+      m.pole(metal, 0, 1.05, 0, 0.05, 2.1, 0.05);
+      m.add(new THREE.TorusGeometry(0.11, 0.022, 5, 12), "#e0533a", 0, 0.75, 0.09);
       for (const s of sides) {
-        m.oval("#c5d1cc", s * 0.6, 2.15, 0, 0.06, 0.06, 0.06);
-        for (let i = 0; i < 3; i++) m.oval("#eef6f8", s * (0.6 + i * 0.12), 1.9 - i * 0.25, (i - 1) * 0.12, 0.16 + i * 0.06, 0.1 + i * 0.04, 0.16 + i * 0.06);
+        rod(m, metal, [0, 2.06, 0], [s * 0.3, 2.3, 0], 0.036);
+        rod(m, metal, [s * 0.3, 2.3, 0], [s * 0.58, 2.22, 0], 0.036);
+        rod(m, metal, [s * 0.58, 2.22, 0], [s * 0.64, 2.06, 0], 0.036);
+        m.add(new THREE.CylinderGeometry(0.05, 0.17, 0.13, 10), "#c5d1cc", s * 0.65, 2.01, 0);
+        for (let i = 0; i < 18; i++) {
+          const a = i * 2.4, reach = 0.05 + (i % 5) * 0.028, y = 1.84 - (i * 0.37) % 1.62;
+          m.pole(i % 3 ? "#d6eff6" : "#a9dbe8", s * 0.65 + Math.cos(a) * reach * (2.4 - y), y, Math.sin(a) * reach * (2.4 - y), 0.011, 0.15, 0.011, Math.sin(a) * 0.12, 0, -Math.cos(a) * 0.12);
+        }
       }
-      m.pole("#5a7a72", 0, 0.08, 0, 0.18, 0.16, 0.18);
+      for (let i = 0; i < 7; i++) m.add(stone, slate[i % 3], Math.cos(i * 0.9) * 0.82, 0.04, Math.sin(i * 0.9) * 0.62, 0.1, 0.07, 0.09, 0, i, 0);
     }),
   cuarentena: () =>
     cached("quarantine", (m) => {
       m.block("#f4f1e8", 0, 0.55, 0, 1.4, 1.1, 1.1);
-      roof(m, "#3d8a6a", 0, 1.1, 0, 1.6, 1.3, 0.4);
+      roof(m, "#3d8a6a", 0, 1.1, 0, 1.6, 1.3, 0.4, "#f4f1e8");
       m.block("#7a5a3e", 0, 0.4, 0.56, 0.5, 0.8, 0.02);
       m.block("#3d8a6a", 0.45, 0.82, 0.56, 0.08, 0.28, 0.02);
       m.block("#3d8a6a", 0.45, 0.82, 0.56, 0.28, 0.08, 0.02);
@@ -1722,7 +1854,7 @@ Object.assign(props, {
   nido: () =>
     cached("nest-box", (m) => {
       m.block(timber, 0, 0.35, 0, 1.2, 0.7, 0.9);
-      roof(m, "#c4442f", 0, 0.7, 0, 1.4, 1.1, 0.35);
+      roof(m, "#c4442f", 0, 0.7, 0, 1.4, 1.1, 0.35, timber);
       m.oval("#3a2a1c", 0, 0.4, 0.46, 0.25, 0.22, 0.02);
       m.oval("#e2c15a", 0, 0.08, 0.75, 0.55, 0.12, 0.35);
       for (let i = 0; i < 9; i++) m.block("#d6b24b", Math.cos(i) * 0.4, 0.16, 0.75 + Math.sin(i) * 0.25, 0.3, 0.02, 0.03, 0, i, 0);
@@ -1730,7 +1862,7 @@ Object.assign(props, {
   aguaFria: () =>
     cached("ice-water", (m) => {
       m.block("#dfe9f1", 0, 0.05, 0, 1.9, 0.1, 1.9);
-      m.block("#1d4e74", 0, 0.08, 0, 1.6, 0.04, 1.6);
+      m.block("#1d4e74", 0, 0.095, 0, 1.6, 0.04, 1.6);
       for (let i = 0; i < 6; i++) m.add(stone, i % 2 ? "#e8f4fb" : "#cfe7f3", Math.cos(i * 2.1) * 0.5, 0.14, Math.sin(i * 2.1) * 0.45, 0.16, 0.1, 0.14, 0, i, 0);
       fish(m, 0.1, 0.1, 0.2, 1);
     }),
@@ -1761,16 +1893,30 @@ Object.assign(props, {
     cached("rope-hammock", (m) => {
       for (const s of sides) m.pole(bark, s * 0.95, 1.1, 0, 0.08, 2.2, 0.08);
       m.pole(bark, 0, 2.15, 0, 0.06, 1.95, 0.06, 0, 0, Math.PI / 2);
-      for (const x of [-0.4, 0.4]) m.pole("#d9c08a", x, 1.45, 0, 0.02, 1.4, 0.02);
+      m.oval("#c9a548", 0, 1.1, 0, 0.87, 0.04, 0.33);
+      for (const s of sides) for (const z of [-0.2, 0, 0.2]) rod(m, "#d9c08a", [s * 0.92, 1.85, 0], [s * 0.72, 1.14, z], 0.018);
       m.add(new THREE.SphereGeometry(1, 10, 6, 0, tau, Math.PI / 2, Math.PI / 2), "#e2c15a", 0, 1.15, 0, 0.9, 0.3, 0.35);
-      m.pole("#d9c08a", -0.7, 1.4, 0.3, 0.025, 1.2, 0.025, 0.5, 0, 0.2);
     }),
   rompecabezas: () =>
     cached("food-puzzle", (m) => {
-      m.block(timber, 0, 0.35, 0, 0.9, 0.7, 0.9, 0, 0.3, 0);
-      for (const [x, y] of [[-0.2, 0.5], [0.15, 0.3], [0.2, 0.55]]) m.oval("#3a2a1c", x, y, 0.47, 0.08, 0.08, 0.02, 0, 0.3, 0);
-      m.oval("#e64c34", 0.6, 0.1, 0.4, 0.1, 0.1, 0.1);
-      m.oval("#f2c230", 0.45, 0.1, 0.65, 0.08, 0.08, 0.08);
+      m.block("#d09a5e", 0, 0.5, 0, 1.12, 0.78, 0.78);
+      for (const x of sides) for (const z of sides) m.block(bark, x * 0.56, 0.46, z * 0.39, 0.12, 0.92, 0.12);
+      for (const z of sides) for (const y of [0.14, 0.88]) m.block(bark, 0, y, z * 0.4, 1.1, 0.09, 0.07);
+      m.block("#a9713f", 0, 0.95, 0, 1.3, 0.07, 0.96);
+      for (const [x, tone] of [[-0.36, "#e64c34"], [0, "#f2c230"], [0.36, "#2898c0"]]) {
+        m.pole(tone, x, 1.02, 0, 0.13, 0.1, 0.13);
+        m.pole(cream, x, 1.09, 0, 0.05, 0.05, 0.05);
+      }
+      for (const z of sides) {
+        for (const [x, tone] of [[-0.32, "#e04d2b"], [0.02, "#f0a02e"], [0.34, "#a3c942"]]) {
+          m.pole("#3a2618", x, 0.66, z * 0.388, 0.115, 0.03, 0.115, Math.PI / 2, 0, 0);
+          m.oval(tone, x, 0.63, z * 0.39, 0.075, 0.075, 0.06);
+        }
+        m.block("#3a2618", 0, 0.34, z * 0.39, 0.86, 0.07, 0.02);
+        for (const [x, tone] of [[-0.3, "#2898c0"], [0.05, "#e64c34"], [0.26, "#f2c230"]]) m.pole(tone, x, 0.34, z * 0.42, 0.075, 0.08, 0.075, Math.PI / 2, 0, 0);
+      }
+      m.oval("#e04d2b", 0.62, 0.1, 0.62, 0.1, 0.1, 0.1);
+      m.oval("#a3c942", 0.4, 0.09, 0.74, 0.085, 0.085, 0.085);
     }),
   rascador: () =>
     cached("scratch-post", (m) => {
@@ -1787,17 +1933,33 @@ Object.assign(props, {
     }),
   hieloPescado: () =>
     cached("ice-fish", (m) => {
-      m.block("#cfe7f3", 0, 0.35, 0, 0.8, 0.7, 0.7, 0, 0.4, 0);
-      m.block("#e8f4fb", 0, 0.72, 0, 0.82, 0.04, 0.72, 0, 0.4, 0);
-      fish(m, 0.1, 0.77, 0.05, 0.4);
-      fish(m, -0.2, 0.76, -0.15, 2.2);
-      m.oval("#f08a3c", 0.16, 0.4, 0.33, 0.14, 0.06, 0.02, 0, 0.4, 0);
+      m.pole("#9fd0de", 0, 0.012, 0, 0.8, 0.024, 0.68);
+      m.block("#9fd4e8", 0, 0.4, 0, 1.06, 0.74, 0.8);
+      m.block("#c5e8f3", 0, 0.42, 0, 0.98, 0.78, 0.72);
+      for (const x of sides) for (const z of sides) m.block("#f1fbff", x * 0.52, 0.4, z * 0.39, 0.05, 0.76, 0.05);
+      for (const z of sides) m.block("#f1fbff", 0, 0.775, z * 0.39, 1.06, 0.05, 0.05);
+      for (const x of sides) m.block("#f1fbff", x * 0.52, 0.775, 0, 0.05, 0.05, 0.8);
+      for (const s of sides) {
+        for (const [x, y, lean] of [[-0.18, 0.54, 0.2], [0.2, 0.28, -0.15]]) {
+          m.oval("#6fa3bd", x, y, s * 0.392, 0.2, 0.075, 0.02, 0, 0, lean);
+          m.add(new THREE.ConeGeometry(0.08, 0.13, 4), "#6fa3bd", x - 0.2, y - lean * 0.2, s * 0.402, 1, 1, 0.2, 0, 0, -Math.PI / 2 + lean);
+        }
+        for (const [z, y] of [[0.05, 0.46]]) m.oval("#f0a070", s * 0.522, y, z, 0.02, 0.075, 0.2, 0.2, 0, 0);
+      }
+      herring(m, -0.1, 0.87, 0.1, 0.3, "#f08a3c", 1.25);
+      herring(m, 0.16, 0.86, -0.17, 2.7, "#5f8aa5", 1.1);
+      for (const [x, z, k] of [[0.72, 0.4, 0.13], [-0.7, 0.36, 0.1], [0.6, -0.5, 0.09], [-0.5, 0.58, 0.07]]) m.block(k > 0.1 ? "#c5e8f3" : "#e6f6fb", x, k * 0.6, z, k * 1.6, k * 1.3, k * 1.4, 0.2, x * 5, 0.15);
     }),
   heno: () =>
     cached("hay-pile", (m) => {
-      m.oval(hay[0], 0, 0.15, 0, 0.75, 0.35, 0.65);
-      m.oval(hay[1], 0.15, 0.4, -0.05, 0.45, 0.28, 0.4);
-      for (let i = 0; i < 10; i++) m.block(hay[i % 2], Math.cos(i) * 0.6, 0.12, Math.sin(i) * 0.5, 0.35, 0.02, 0.03, 0, i, 0.2);
+      m.add(new THREE.LatheGeometry([[0.86, 0], [0.76, 0.26], [0.54, 0.58], [0.26, 0.84], [0, 0.94]].map(([x, y]) => new THREE.Vector2(x, y)), 12), hay[0], 0, 0, 0, 1, 1, 0.88);
+      for (let i = 0; i < 46; i++) {
+        const t = Math.sqrt((i + 0.5) / 46), a = i * 2.4;
+        m.block(["#e7b951", "#ffda74", "#cfa040", "#f0ca62"][i % 4], Math.cos(a) * t * 0.78, 0.97 - t * t * 0.8, Math.sin(a) * t * 0.68, 0.42, 0.026, 0.034, 0, -a + ((i % 3) - 1) * 0.6, -0.35 - t * 0.7);
+      }
+      rod(m, timber, [0.86, 0.02, 0.32], [0.3, 1.62, 0.06], 0.03);
+      m.block(metal, 0.29, 1.65, 0.055, 0.26, 0.04, 0.04, 0, 0, 0.34);
+      for (const x of [-0.11, 0, 0.11]) rod(m, metal, [0.29 + x, 1.65 + x * 0.35, 0.055], [0.2 + x, 1.93 + x * 0.35, 0.01], 0.014);
     }),
   tacho: () =>
     cached("bin", (m) => {
@@ -1807,19 +1969,26 @@ Object.assign(props, {
       m.block(cream, 0, 0.55, 0.26, 0.16, 0.16, 0.01);
     }),
   tiendaRegalos: () =>
-    cached("gift-shop", (base) => {
-      const m = scaled(base, 1.7);
-      m.block("#f4f1e8", 0, 0.75, 0, 2.2, 1.5, 1.6);
-      roof(m, "#2a8a8a", 0, 1.5, 0, 2.4, 1.8, 0.6);
-      for (let i = 0; i < 8; i++) m.block(i % 2 ? cream : "#2a8a8a", -0.95 + i * 0.27, 1.25, 0.95, 0.27, 0.06, 0.5, 0.4, 0, 0);
-      m.block("#7a5a3e", -0.5, 0.5, 0.81, 0.5, 1, 0.02);
-      m.block("#9fd3e0", 0.45, 0.7, 0.81, 0.8, 0.6, 0.02);
-      m.oval("#e64c34", 0.3, 0.55, 0.85, 0.1, 0.1, 0.06);
-      m.oval("#f2c230", 0.55, 0.55, 0.85, 0.1, 0.12, 0.06);
-      m.block("#e64c34", 0, 2.25, 0.15, 0.6, 0.5, 0.5);
-      m.block("#f2c230", 0, 2.25, 0.15, 0.62, 0.52, 0.1);
-      m.block("#f2c230", 0, 2.25, 0.15, 0.1, 0.52, 0.52);
-      for (const s of sides) m.oval("#f2c230", s * 0.13, 2.56, 0.15, 0.14, 0.08, 0.06, 0, 0, s * 0.5);
+    cached("gift-shop", (m) => {
+      booth(m, { wall: "#f6f1e4", trim: "#2f9a98", awning: "#2a8a8a" });
+      teddy(m, -0.6, 1.2, 0.56, "#b8763e");
+      teddy(m, -0.32, 1.2, 0.54, "#e9a7b6");
+      m.block("#e64c34", 0.1, 1.32, 0.52, 0.24, 0.24, 0.22, 0, 0.3, 0);
+      m.block("#ffd45c", 0.1, 1.32, 0.52, 0.07, 0.25, 0.23, 0, 0.3, 0);
+      for (const [x, tone] of [[0.42, "#f2c230"], [0.6, "#2898c0"]]) {
+        m.pole(tone, x, 1.29, 0.56, 0.065, 0.17, 0.065);
+        m.block(tone, x + 0.08, 1.29, 0.56, 0.05, 0.09, 0.02);
+      }
+      for (const [x, y, tone] of [[-0.5, 1.98, "#7fa85a"], [0, 1.98, "#b8763e"], [0.5, 1.98, "#8f8fd0"], [-0.25, 1.53, "#d8d2c2"], [0.3, 1.53, "#e0703a"]]) teddy(m, x, y, -0.62, tone);
+      m.block("#e2543c", 0, 3.27, -0.13, 0.56, 0.44, 0.5);
+      m.block("#c94330", 0, 3.5, -0.13, 0.62, 0.1, 0.56);
+      m.block("#ffd45c", 0, 3.3, -0.13, 0.13, 0.52, 0.575);
+      m.block("#ffd45c", 0, 3.3, -0.13, 0.635, 0.52, 0.12);
+      for (const s of sides) m.oval("#ffd45c", s * 0.13, 3.64, -0.13, 0.15, 0.09, 0.08, 0, 0, s * 0.5);
+      for (const [x, y, z, tone] of [[0.86, 3.2, 0.72, "#e64c34"], [1, 2.9, 0.78, "#f2c230"], [0.74, 2.86, 0.86, "#5ab0dc"]]) {
+        rod(m, "#8a7a66", [0.86, 1.2, 0.62], [x, y - 0.2, z], 0.008);
+        m.oval(tone, x, y, z, 0.16, 0.2, 0.16);
+      }
     }),
   paraguas: () =>
     cached("umbrella-stand", (base) => {
@@ -1852,59 +2021,91 @@ Object.assign(props, {
       for (const [x, z] of [[-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]]) m.pole(bark, x, 0.9, z, 0.08, 1.8, 0.08);
       m.block(timber, 0, 1.4, 0, 1.7, 0.12, 1.7);
       for (const s of sides) {
+        rod(m, bark, [0.5 + s * 0.27, 0, 1.98], [0.5 + s * 0.27, 1.38, 0.9], 0.05);
+        m.pole(bark, 0.5 + s * 0.27, 0.55, 1.98, 0.035, 1.1, 0.035);
+        rod(m, timber, [0.5 + s * 0.27, 1.06, 1.98], [0.5 + s * 0.27, 1.86, 0.84], 0.035);
+      }
+      for (const s of sides) {
         m.block(timber, 0, 1.85, s * 0.8, 1.7, 0.06, 0.06);
         m.block(timber, s * 0.8, 1.85, 0, 0.06, 0.06, 1.7);
       }
       for (const [x, z] of [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]]) m.pole(bark, x, 1.65, z, 0.04, 0.5, 0.04);
       for (let i = 0; i < 6; i++) m.block("#a87445", 0.5, 0.12 + i * 0.22, 1.05 + (5 - i) * 0.17, 0.5, 0.05, 0.2);
-      roof(m, "#c4442f", 0, 2.3, 0, 1.9, 1.9, 0.5);
-      for (const [x, z] of [[-0.75, -0.75], [0.75, -0.75], [-0.75, 0.75], [0.75, 0.75]]) m.pole(bark, x, 2.05, z, 0.03, 0.5, 0.03);
+      roof(m, "#c4442f", 0, 3.05, 0, 1.9, 1.9, 0.55, timber);
+      for (const [x, z] of [[-0.75, -0.75], [0.75, -0.75], [-0.75, 0.75], [0.75, 0.75]]) m.pole(bark, x, 2.25, z, 0.045, 1.6, 0.045);
     }),
   juegos: () =>
-    cached("playground", (base) => {
-      const m = scaled(base, 1.3);
-      for (const s of sides) m.pole("#e64c34", -0.5, 0.7, s * 0.35, 0.05, 1.4, 0.05);
-      m.block("#f2c230", -0.5, 1.35, 0, 0.5, 0.06, 0.8);
-      m.block("#2898c0", 0.25, 0.75, 0, 1.6, 0.06, 0.5, 0, 0, -0.65);
-      for (const s of sides) m.block("#1f7aa0", 0.25, 0.82, s * 0.25, 1.6, 0.1, 0.03, 0, 0, -0.65);
-      for (let i = 0; i < 4; i++) m.block("#e64c34", -0.85 - i * 0.04, 0.25 + i * 0.32, 0, 0.04, 0.04, 0.6);
-      for (const s of sides) m.pole(metal, 0.4, 0.75, -0.9 + s * 0.5, 0.04, 1.5, 0.04);
-      m.pole(metal, 0.4, 1.5, -0.9, 0.035, 1.05, 0.035, Math.PI / 2, 0, 0);
-      m.block("#f2c230", 0.4, 0.45, -0.9, 0.3, 0.05, 0.2);
-      for (const s of sides) m.pole("#9c978a", 0.4, 0.97, -0.9 + s * 0.12, 0.01, 1.05, 0.01);
+    cached("playground", (m) => {
+      const [red, yellow, blue] = ["#e64c34", "#f2c230", "#2898c0"];
+      m.block("#d9bb82", 0, 0.02, 0, 1.96, 0.04, 1.96);
+      for (const x of sides) for (const z of sides) m.pole(red, -0.52 + x * 0.32, 1.48, 0.46 + z * 0.36, 0.045, 2.96, 0.045);
+      m.block(timber, -0.52, 1.24, 0.46, 0.74, 0.08, 0.82);
+      roof(m, blue, -0.52, 2.86, 0.46, 0.94, 1, 0.42, yellow);
+      for (const z of sides) {
+        m.block(yellow, -0.52, 1.78, 0.46 + z * 0.36, 0.64, 0.06, 0.05);
+        m.block(yellow, -0.52, 1.5, 0.46 + z * 0.36, 0.6, 0.34, 0.03);
+      }
+      m.block(blue, 0.35, 0.69, 0.46, 1.62, 0.05, 0.46, 0, 0, -0.81);
+      for (const z of sides) m.block("#1f7aa0", 0.39, 0.74, 0.46 + z * 0.24, 1.62, 0.16, 0.04, 0, 0, -0.81);
+      m.block(blue, 0.93, 0.1, 0.46, 0.16, 0.05, 0.5);
+      for (const z of sides) rod(m, red, [-0.99, 0, 0.46 + z * 0.22], [-0.87, 1.72, 0.46 + z * 0.22], 0.03);
+      for (let i = 0; i < 5; i++) m.pole(yellow, -0.975 + i * 0.016, 0.22 + i * 0.23, 0.46, 0.025, 0.46, 0.025, Math.PI / 2, 0, 0);
+      for (const x of sides) for (const z of sides) rod(m, red, [x * 0.9, 0, -0.52 + z * 0.4], [x * 0.84, 2.3, -0.52], 0.045);
+      m.pole(red, 0, 2.3, -0.52, 0.05, 1.8, 0.05, 0, 0, Math.PI / 2);
+      for (const [x, tone] of [[-0.4, blue], [0.4, yellow]]) {
+        m.block(tone, x, 0.56, -0.52, 0.4, 0.05, 0.22);
+        for (const s of sides) m.pole("#8a8578", x + s * 0.17, 1.43, -0.52, 0.012, 1.72, 0.012);
+      }
     }),
   cafe: () =>
-    cached("cafe", (base) => {
-      const m = scaled(base, 1.6);
-      m.block("#f4f1e8", -0.4, 0.6, -0.5, 1.6, 1.2, 0.9);
-      for (let i = 0; i < 7; i++) m.block(i % 2 ? cream : "#3d8a6a", -1.1 + i * 0.23, 1.2, -0.02, 0.23, 0.05, 0.4, 0.45, 0, 0);
-      m.block("#7a5a3e", -0.4, 0.5, -0.04, 1.4, 0.08, 0.2);
-      for (const [x, z] of [[0.7, 0.5], [-0.5, 0.75]]) {
-        m.pole(metal, x, 0.4, z, 0.03, 0.8, 0.03);
-        m.pole(timber, x, 0.8, z, 0.3, 0.04, 0.3);
-        m.pole(bark, x, 1.1, z, 0.02, 0.6, 0.02);
-        m.add(new THREE.ConeGeometry(0.5, 0.25, 8), "#e64c34", x, 1.45, z);
-        for (const s of sides) m.block(timber, x + s * 0.42, 0.25, z, 0.22, 0.04, 0.22);
+    cached("cafe", (m) => {
+      booth(m, { wall: "#f7efdc", trim: "#3d8a6a", awning: "#d8583c" });
+      m.block("#4b5a60", -0.5, 1.4, 0.5, 0.42, 0.4, 0.28);
+      m.block("#c9d3d3", -0.5, 1.62, 0.5, 0.46, 0.05, 0.32);
+      m.block("#22303a", -0.5, 1.33, 0.65, 0.3, 0.14, 0.02);
+      for (const x of [-0.08, 0.1]) {
+        m.pole("#fffaf0", x, 1.27, 0.6, 0.06, 0.13, 0.06);
+        m.pole("#5a3a2e", x, 1.335, 0.6, 0.05, 0.01, 0.05);
       }
-      m.pole("#f4f1e8", -0.4, 1.55, -0.5, 0.26, 0.4, 0.22);
-      m.pole("#5a3a2e", -0.4, 1.76, -0.5, 0.22, 0.02, 0.18);
-      m.oval("#f4f1e8", -0.12, 1.55, -0.5, 0.09, 0.12, 0.04);
-      m.oval("#f4f1e8", -0.4, 1.36, -0.5, 0.36, 0.04, 0.3);
+      m.pole("#fffaf0", 0.5, 1.22, 0.54, 0.24, 0.03, 0.24);
+      m.pole("#8a5232", 0.5, 1.31, 0.54, 0.18, 0.15, 0.18);
+      m.pole("#fbd9c8", 0.5, 1.4, 0.54, 0.185, 0.05, 0.185);
+      m.oval("#d8332e", 0.5, 1.46, 0.54, 0.05, 0.05, 0.05);
+      for (let i = 0; i < 6; i++) m.pole(["#3d8a6a", "#fffaf0", "#d8583c"][i % 3], -0.62 + i * 0.25, i % 2 ? 1.6 : 2.05, -0.66, 0.07, 0.16, 0.07);
+      m.pole(metal, 0, 0.02, 0.98, 0.16, 0.04, 0.16);
+      m.pole(metal, 0, 0.46, 0.98, 0.03, 0.9, 0.03);
+      m.pole("#fffaf0", 0, 0.93, 0.98, 0.27, 0.05, 0.27);
+      m.pole("#3d8a6a", 0.08, 1, 1, 0.05, 0.1, 0.05);
+      for (const x of [-0.56, 0.56]) {
+        m.pole(metal, x, 0.02, 0.88, 0.15, 0.04, 0.15);
+        m.pole(metal, x, 0.36, 0.88, 0.03, 0.7, 0.03);
+        m.pole("#c9512f", x, 0.73, 0.88, 0.17, 0.08, 0.17);
+      }
+      m.pole("#fffaf0", 0, 3.06, -0.13, 0.42, 0.05, 0.36);
+      m.add(new THREE.CylinderGeometry(0.3, 0.2, 0.42, 14), "#fffaf0", 0, 3.29, -0.13);
+      m.pole("#d8583c", 0, 3.29, -0.13, 0.266, 0.1, 0.266);
+      m.pole("#5a3a2e", 0, 3.49, -0.13, 0.265, 0.03, 0.265);
+      m.add(new THREE.TorusGeometry(0.12, 0.035, 6, 12), "#fffaf0", 0.32, 3.3, -0.13);
     }),
   estacionCuidadores: () =>
-    cached("keeper-station", (base) => {
-      const m = scaled(base, 1.6);
-      m.block("#5f8f5a", 0, 0.65, 0, 1.6, 1.3, 1.2);
-      roof(m, "#3a5a3a", 0, 1.3, 0, 1.8, 1.4, 0.45);
-      m.block("#7a5a3e", -0.35, 0.45, 0.61, 0.5, 0.9, 0.02);
-      m.block(cream, 0.4, 0.9, 0.61, 0.5, 0.35, 0.02);
-      m.pole("#9fb3ad", 0.95, 0.18, 0.5, 0.16, 0.36, 0.16);
-      m.pole(metal, 0.95, 0.38, 0.5, 0.17, 0.04, 0.17);
-      m.pole("#e2c15a", -0.95, 0.25, 0.4, 0.25, 0.5, 0.25);
-      m.pole(bark, 0, 2.05, 0.2, 0.04, 0.5, 0.04);
-      m.block("#2f6b4a", 0, 2.45, 0.2, 0.8, 0.5, 0.06);
-      m.oval(cream, 0, 2.4, 0.24, 0.12, 0.1, 0.02);
-      for (const [x, y] of [[-0.14, 2.54], [-0.05, 2.6], [0.05, 2.6], [0.14, 2.54]]) m.oval(cream, x, y, 0.24, 0.045, 0.05, 0.02);
+    cached("keeper-station", (m) => {
+      booth(m, { wall: "#e7e2c4", trim: "#5f8f5a", awning: "#3f7048" });
+      m.block("#a9713f", -0.46, 1.3, 0.54, 0.44, 0.2, 0.3);
+      for (let i = 0; i < 5; i++) m.add(new THREE.ConeGeometry(0.045, 0.26, 6), "#f08a3c", -0.62 + i * 0.08, 1.42, 0.52 + (i % 2) * 0.06, 1, 1, 1, 1.3, i, 0);
+      m.block(cream, 0.16, 1.21, 0.56, 0.24, 0.02, 0.3, 0, 0.2, 0);
+      m.pole("#e0533a", 0.52, 1.3, 0.54, 0.09, 0.2, 0.09);
+      m.pole(cream, 0.52, 1.3, 0.54, 0.092, 0.07, 0.092);
+      m.add(new THREE.CylinderGeometry(0.2, 0.15, 0.34, 12), "#9fb3ad", 0.6, 0.17, 0.88);
+      m.pole("#5fa8c4", 0.6, 0.325, 0.88, 0.175, 0.02, 0.175);
+      m.block(hay[0], -0.55, 0.2, 0.86, 0.6, 0.38, 0.26);
+      for (const x of [-0.72, -0.38]) m.block("#b5523c", x, 0.2, 0.86, 0.03, 0.39, 0.27);
+      rod(m, timber, [0.97, 0.04, 0.24], [0.93, 1.75, 0.02], 0.024);
+      m.block("#d9b04a", 0.975, 0.14, 0.24, 0.08, 0.26, 0.3);
+      rod(m, timber, [-0.98, 0.3, -0.36], [-0.93, 1.7, -0.2], 0.024);
+      m.block(metal, -0.985, 0.2, -0.38, 0.03, 0.32, 0.24);
+      for (let i = 0; i < 4; i++) m.block(["#c98a4a", "#e0533a", "#5f8f5a", "#e2c15a"][i], -0.5 + i * 0.34, i % 2 ? 1.65 : 2.08, -0.66, 0.24, 0.22, 0.16);
+      m.pole(bark, 0, 3.06, -0.13, 0.05, 0.3, 0.05);
+      pawSign(m, 3.42, -0.13);
     }),
   estatua: () =>
     cached("statue", (m) => {
@@ -1915,7 +2116,7 @@ Object.assign(props, {
       for (const [x, z] of [[-0.35, -0.17], [0.25, -0.17], [-0.35, 0.17], [0.25, 0.17]]) m.pole(st, x, 0.98, z, 0.1, 0.5, 0.1);
       m.oval(st, 0.45, 1.55, 0, 0.26, 0.26, 0.24);
       for (const s of sides) m.oval("#c9c3b4", 0.4, 1.55, s * 0.27, 0.2, 0.24, 0.05, 0, 0, 0);
-      for (let i = 0; i < 4; i++) m.pole(st, 0.68 + i * 0.03, 1.4 - i * 0.16, 0, 0.07 - i * 0.008, 0.2, 0.07 - i * 0.008, 0, 0, 0.15 + i * 0.12);
+      m.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.58, 1.55, 0], [0.76, 1.36, 0], [0.8, 1.08, 0], [0.88, 0.92, 0], [1.02, 0.98, 0]].map((p) => new THREE.Vector3(...p))), 12, 0.07, 8), st, 0, 0, 0);
       for (const s of sides) m.pole(cream, 0.62, 1.42, s * 0.1, 0.025, 0.18, 0.025, 0, 0, 1.3);
     }),
   arco: () =>
@@ -1950,3 +2151,38 @@ Object.assign(props, {
       m.pole("#5a7a72", 0, 0.06, 0, 0.16, 0.12, 0.16);
     }),
 });
+
+const lampPool = paint(64, (ctx) => {
+  const gradient = ctx.createRadialGradient(32, 32, 2, 32, 32, 32);
+  gradient.addColorStop(0, "#fff");
+  gradient.addColorStop(0.45, "#777");
+  gradient.addColorStop(1, "#000");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 64, 64);
+});
+const poolMat = new THREE.MeshBasicMaterial({ color: "#ffb45a", map: lampPool, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+export const glowing = new THREE.MeshLambertMaterial({ color: metal, emissive: "#ffc56b", emissiveIntensity: 0.05 });
+export function lampLight(lamp) {
+  const dusk = Math.max(0, Math.min(1, (lamp - 0.5) / 1.1));
+  glowing.emissiveIntensity = 0.05 + dusk * 0.85;
+  poolMat.opacity = dusk * 0.34;
+  poolMat.visible = dusk > 0.02;
+}
+export function lightPool(size) {
+  const m = new THREE.Mesh(shadowShape, poolMat);
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = 0.12;
+  m.scale.set(size, size, 1);
+  return m;
+}
+export const lampPost = () =>
+  cached("lamp-post", (m) => {
+    m.add(new THREE.CylinderGeometry(0.08, 0.12, 3.4, 8), "#3a3f44", 0, 1.7, 0);
+    m.add(new THREE.CylinderGeometry(0.2, 0.26, 0.12, 8), "#3a3f44", 0, 0.06, 0);
+    m.add(new THREE.ConeGeometry(0.36, 0.3, 4), "#3a3f44", 0, 4, 0, 1, 1, 1, 0, Math.PI / 4, 0);
+  });
+export const gateLanterns = () => {
+  const m = new Model();
+  for (const x of sides) for (const z of sides) m.block("#fff2c2", x * 2.36, 2.72, z * 0.42, 0.24, 0.36, 0.22);
+  return m.mesh().geometry;
+};

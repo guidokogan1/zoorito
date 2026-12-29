@@ -1,0 +1,233 @@
+import { stepAt, guideState, lessonDue, lessonsBehind, pathOf, deepest, worldTarget, gestureShare, SHORTCUT_S, PRAISE_MS } from "./guide-steps.js";
+
+const LOOK_EVERY = 160;
+const EDGE = 44;
+const FRAME_MAX = 400;
+
+const onTop = (el) => {
+  const box = el.getBoundingClientRect();
+  if (!box.width || !box.height) return false;
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false;
+  const top = document.elementFromPoint(x, y);
+  return !!top && (el === top || el.contains(top) || top.contains(el));
+};
+
+const shown = (selector) => [...document.querySelectorAll(selector)].find((el) => el.getClientRects().length);
+const middleOf = (el) => {
+  const box = el.getBoundingClientRect();
+  return [box.left + box.width / 2, box.top + box.height / 2];
+};
+const LABELLED = 72;
+const besideLabel = (el) => {
+  const box = el.getBoundingClientRect();
+  return box.width < LABELLED ? middleOf(el) : [box.right - box.width / 5, box.top + box.height * 0.55];
+};
+
+export function createGuide(view) {
+  const { lessons, store, pointer, cells } = view;
+  let since = 0;
+  let stamp = "";
+  let praise = null;
+  let target = null;
+  let lookedAt = 0;
+  let framed = "";
+  let warned = "";
+  let late = false;
+  let framedAt = 0;
+
+  const learned = () => store.get("lessons", null) || {};
+  const seed = () => {
+    if (store.get("lessons", null)) return;
+    store.set("lessons", Object.fromEntries(lessonsBehind(lessons, view.passed).map((id) => [id, 1])));
+  };
+
+  const progressOf = (S, lesson) => {
+    if (!lesson) return (S.guide = guideState(S.guide));
+    const all = (S.lessons = S.lessons && typeof S.lessons === "object" ? S.lessons : {});
+    return (all[lesson.id] = guideState(all[lesson.id]));
+  };
+
+  const read = () => {
+    const S = view.state();
+    const L = view.level();
+    if (!S || !L || S.lv === "free" || S.won || S.failed) return null;
+    const holds = (step) => !!step.done?.(S);
+    const open = (steps, lesson) => {
+      const progress = progressOf(S, lesson);
+      const i = stepAt(steps, progress, holds);
+      progress.step = i;
+      return i < steps.length ? { steps, step: steps[i], i, progress, id: (lesson?.id || L.key) + ":" + i } : null;
+    };
+    const own = L.steps?.length ? open(L.steps, null) : null;
+    if (own) return own;
+    const lesson = lessonDue(lessons, { learned: learned(), passed: view.passed, key: L.key, state: S, game: view.game });
+    if (!lesson) return null;
+    const now = open(lesson.steps, lesson);
+    if (now) return now;
+    store.set("lessons", { ...learned(), [lesson.id]: 1 });
+    return null;
+  };
+
+  const sync = () => {
+    seed();
+    const was = praise?.of || last;
+    const now = read();
+    if (praise && performance.now() < praise.until) return { ...praise.of, praise: true };
+    praise = null;
+    const id = now?.id || "";
+    if (id !== stamp) {
+      const S = view.state();
+      const earned = was && stamp && was.key === view.level()?.key && was.step.done?.(S) && !was.progress.skipped.includes(was.i);
+      stamp = id;
+      since = 0;
+      late = false;
+      target = null;
+      framed = "";
+      last = now && { ...now, key: view.level().key };
+      if (earned) {
+        praise = { of: was, until: performance.now() + PRAISE_MS };
+        view.chime();
+        return { ...was, praise: true };
+      }
+    }
+    return now;
+  };
+  let last = null;
+
+  const pass = () => {
+    const now = read();
+    if (!now) return;
+    now.progress.skipped.push(now.i);
+    view.render();
+  };
+
+  const look = (now) => {
+    const { step } = now;
+    const confirm = shown("#cfm.on #cfOk");
+    if (confirm) return { el: confirm };
+    const tool = view.tool();
+    if (step.tool && tool === step.tool) return { world: worldTarget(step, view.state(), view) };
+    if (step.grow) {
+      const handle = view.handle();
+      if (handle) return { el: handle, pull: 2 };
+      return view.openPen() ? null : { world: worldTarget({ look: step.grow }, view.state(), view) };
+    }
+    const button = deepest(pathOf(step, view.groupOf).filter((one) => shown(one)), (one) => reach(shown(one)));
+    if (button) return { el: shown(button) };
+    if (step.beast && !view.openPen()) return { beast: step.beast };
+    if ((step.look && !view.openPen()) || (step.cell && !step.tool)) return { world: worldTarget(step, view.state(), view) };
+    return null;
+  };
+
+  const reach = (el) => {
+    if (onTop(el)) return true;
+    if (!el.closest(".zk-cat-strip")) return false;
+    el.scrollIntoView({ block: "nearest", inline: "center" });
+    return onTop(el);
+  };
+
+  const spots = (world) => [world.from, world.to || world.from].map(([c, r]) => view.cellAt(c, r));
+
+  const keepInView = (world, id) => {
+    if (framed === id) return;
+    framed = id;
+    const { left, right, top, bottom } = view.room();
+    const all = (world.cells.length ? world.cells : [world.from]).map(([c, r]) => view.cellAt(c, r));
+    const xs = all.map(([x]) => x);
+    const ys = all.map(([, y]) => y);
+    const push = (low, high, from, to) => (low < from + EDGE ? from + EDGE - low : high > to - EDGE ? to - EDGE - high : 0);
+    const dx = push(Math.min(...xs), Math.max(...xs), left, right);
+    const dy = push(Math.min(...ys), Math.max(...ys), top, bottom);
+    if (dx || dy) view.pan(dx, dy);
+  };
+
+  const penWorld = (id) => {
+    const { c0, r0, w, h } = view.state().encs.find((pen) => pen.id === id) || { c0: 0, r0: 0, w: 1, h: 1 };
+    const cells = [[c0, r0], [c0 + w - 1, r0], [c0, r0 + h - 1], [c0 + w - 1, r0 + h - 1]];
+    return { cells, from: cells[0] };
+  };
+
+  const hide = () => {
+    pointer.hide();
+    cells.hide();
+  };
+
+  const place = (ms) => {
+    const share = gestureShare(ms, view.still());
+    if (target.el) {
+      if (!target.el.isConnected) return pointer.hide();
+      const [x, y] = target.pull ? middleOf(target.el) : besideLabel(target.el);
+      cells.hide();
+      if (!target.pull) return pointer.at(x, y, "tap");
+      const [dx, dy] = view.pullOf(target.el, target.pull);
+      return pointer.at(x + dx * share, y + dy * share, "drag");
+    }
+    if (target.beast) {
+      const at = view.beastAt(target.beast);
+      cells.hide();
+      return at ? pointer.at(at[0], at[1], "tap") : pointer.hide();
+    }
+    const { world } = target;
+    if (!world) return hide();
+    if (world.cells.length) cells.show(world.cells);
+    else cells.hide();
+    if (view.busy()) return pointer.hide();
+    const [from, to] = spots(world);
+    pointer.at(from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share, world.gesture);
+  };
+
+  const frame = (ms) => {
+    const passedMs = Math.min(FRAME_MAX, ms - framedAt);
+    framedAt = ms;
+    if (praise && ms >= praise.until) view.render();
+    if (!stamp || view.away()) return hide();
+    const now = last;
+    if (!now || praise) return hide();
+    if (!view.covered()) since += passedMs;
+    if (now.step.hold && since >= now.step.hold) return pass();
+    if (!late && since > SHORTCUT_S * 1000) {
+      late = true;
+      view.render();
+    }
+    if (ms - lookedAt > LOOK_EVERY || !target) {
+      lookedAt = ms;
+      target = look(now);
+      if (target?.world) keepInView(target.world, now.id + (view.tool() || ""));
+    }
+    if (now.step.show && framed !== now.id) keepInView(penWorld(now.step.show), now.id);
+    if (target) place(ms);
+    else hide();
+  };
+
+  const gate = (k) => {
+    const now = read();
+    const wanted = now?.step.tool;
+    if (!wanted || wanted === k || wanted === "borrar" || k === "borrar" || view.openPen()) return null;
+    const id = now.id + k;
+    if (warned === id) return null;
+    warned = id;
+    return wanted;
+  };
+
+  const later = (k) => {
+    const wanted = last?.step.tool;
+    return !!stamp && !!wanted && wanted !== "borrar" && wanted !== k && k !== "borrar";
+  };
+
+  const aim = () => {
+    if (!target || praise) return null;
+    if (target.el) {
+      const from = middleOf(target.el);
+      const pull = target.pull ? view.pullOf(target.el, target.pull) : null;
+      return { from, to: pull ? [from[0] + pull[0], from[1] + pull[1]] : null };
+    }
+    if (target.beast) return { from: view.beastAt(target.beast) };
+    if (!target.world) return null;
+    const [from, to] = spots(target.world);
+    return { from, to: target.world.gesture === "drag" ? to : null };
+  };
+
+  return { sync, pass, aim, frame, gate, later, hide, on: () => !!stamp || !!praise, waited: () => late, reset: () => { stamp = ""; last = null; praise = null; target = null; hide(); } };
+}

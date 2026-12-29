@@ -38,6 +38,8 @@
       sun.position.set(6, 10, 4);
       sun.castShadow = true;
       sun.shadow.mapSize.set(1024, 1024);
+      sun.shadow.bias = -0.00024;
+      sun.shadow.normalBias = 0.036;
       Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 });
       scene.add(sun);
       const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshLambertMaterial({ color: "#7aa84e" }));

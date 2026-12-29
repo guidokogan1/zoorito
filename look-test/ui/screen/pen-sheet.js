@@ -45,7 +45,7 @@ export function PenAnimals(animals, { move = "" } = {}) {
           '</span></span><span class="zk-pen-animal-name zu-1line">' +
           esc(name) +
           "</span></button>" +
-          (move ? Button({ label: move, role: "secondary", size: "s", data: { move: id }, className: "zk-pen-move" }) : "") +
+          (move ? Button({ label: move, role: "surface", size: "s", data: { move: id }, className: "zk-pen-move" }) : "") +
           "</li>",
       )
       .join("") +
@@ -53,9 +53,9 @@ export function PenAnimals(animals, { move = "" } = {}) {
   );
 }
 
-export function PenIssue({ text, action = "", mood = "regular" }) {
+export function PenIssue({ text, action = "", mood = "regular", count = "" }) {
   if (!text) return "";
-  return '<div class="zk-pen-issue" data-mood="' + safeMood(mood) + '"><p>' + esc(text) + "</p>" + action + "</div>";
+  return '<div class="zk-pen-issue" data-mood="' + safeMood(mood) + '">' + "<p>" + esc(text) + (count ? '<b class="zk-pen-issue-count">' + esc(count) + "</b>" : "") + "</p>" + action + "</div>";
 }
 
 export function PenScores(rows) {

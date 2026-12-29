@@ -44,7 +44,7 @@ test("el salto pasa por encima de la altura del cerco justo sobre el cerco", () 
   const fenceX = 2.5 * TILE;
   const over = samples.filter((s) => Math.abs(s.x - fenceX) < 0.12 * TILE);
   assert.ok(over.length > 0);
-  for (const s of over) assert.ok(s.y >= height, "atraviesa el cerco a y=" + s.y);
+  for (const s of over) assert.ok(s.y >= height, "atraviesa la valla a y=" + s.y);
   assert.ok(hopApex(height, SP.leon.size) >= height + 0.45);
 });
 

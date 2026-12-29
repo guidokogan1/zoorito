@@ -28,7 +28,7 @@ test("IconButton sólo acepta los íconos permitidos sin texto", () => {
   const html = IconButton({ kind: "pause" });
   assert.match(html, /aria-label="Pausa"/);
   assert.match(html, /data-tip="Pausa"/);
-  assert.throws(() => IconButton({ kind: "caballo" }), /Sólo/);
+  assert.throws(() => IconButton({ kind: "caballo" }), /Solo/);
 });
 
 test("CloseButton es rojo y único en su forma", () => {
@@ -91,7 +91,7 @@ test("ItemCard cubre los cinco estados", () => {
   assert.match(locked, /aria-disabled="true"/);
   assert.match(locked, /Nivel 6/);
   assert.doesNotMatch(locked, /zu-num/);
-  assert.match(ItemCard({ name: "Cebra", price: 5, icon: "cebra", state: "poor" }), /no alcanza la plata/);
+  assert.match(ItemCard({ name: "Cebra", price: 5, icon: "cebra", state: "poor" }), /no alcanza el dinero/);
   assert.match(ItemCard({ name: "Cebra", price: 5, icon: "cebra", state: "new" }), /zk-card-new">Nuevo/);
 });
 

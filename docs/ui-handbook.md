@@ -38,7 +38,12 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 ## Letra
 
 **R4. Dos fuentes y siete tamaños: títulos 40/28/20/16 en Lilita One, texto 17/15/13 en Nunito.**
-- **Fuentes:** Lilita One para títulos, números y botones; Nunito para el texto.
+- **Fuentes:** Lilita One para títulos y botones; Nunito para el texto. Las cifras vivas van en Lilita Cifras (R15).
+- **Los tokens viejos `--text-*` son alias de estos siete.** `--text-xs/s/m` son texto 13/15/17 y `--text-l/xl/display` son títulos 20/28/40. Una letra Lilita usa `--title-*`, nunca `--text-*`.
+- **Texto grande** (Ajustes) cambia los tokens, no cada pantalla: títulos 40/30/23/19 y texto 20/18/15. Vive en `largeText`, al final de `ui/tokens.js`, y `tools/tokens.mjs` lo escribe en `:root.bigtext`.
+- **Contorno de la letra:** `--text-halo` es relativo, 0,12 em, así pesa igual en 13 px y en 28.
+- **Una sola palabra colgada:** las frases cortas llevan `text-wrap: balance`, y `joinFigures` (`ui/figures.js`) une cada número con su vecino.
+- **Pendiente:** los tamaños en `em` de `ui/game.css`. Se pasan a la escala cuando se toca y se mira esa pantalla.
 - **Por qué:** "muchas tipografías, muchos tamaños". Hoy hay 59 tamaños.
 - **Estado:** Guido, 21/12. Eligió "Sí, esas dos y 7 tamaños".
 - **Chequeo:** `ds-check` falla con un tamaño fuera de la escala.
@@ -106,11 +111,13 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Estado:** Guido, 21/12. Eligió "Verde, azul, rojo, dorado".
 - **Chequeo:** cada botón declara una variante (`primary`, `secondary`, `danger`, `reward`, `neutral`). No hay colores sueltos.
 
-**R15. Los números van en Lilita One, con cifras de ancho fijo.**
+**R15. Las cifras vivas (dinero, reloj, contadores) van en Lilita, con cifras de ancho fijo.**
+- **Cómo:** Lilita One trae cifras de anchos distintos (el 1 mide 406 y el 0, 639) y el dinero bailaba al contar. `tools/figures-font.py` arma `LilitaCifras-400.woff2`: los diez dígitos de Lilita, todos de 580.
+- **Formato:** sale de `ui/figures.js` y de ningún otro lado: "$3.450", "+$3/s", "0/8". Con la moneda dibujada al lado, sin "$".
 - **Dónde:** plata, visitantes, metas y precios.
 - **Por qué:** los números son protagonistas, y un contador no tiene que saltar de ancho cuando cambia.
-- **Estado:** Guido, 21/12. Eligió "Lilita, cifras fijas".
-- **Chequeo:** el token `--num` trae `font-variant-numeric: tabular-nums`. Se revisa en la galería.
+- **Estado:** Guido, 21/12, eligió "Lilita, cifras fijas". Cumplido del todo desde el 29/12.
+- **Chequeo:** el token `--num` y `font-variant-numeric: tabular-nums`; `tools/figures.test.mjs` cuida el formato.
 
 **R16. Redondeado firme: 4 radios.**
 - **Los radios:** 8 (chip), 14 (botón), 20 (tarjeta) y 28 (ventana). La forma de píldora queda sólo para chips y contadores.
@@ -315,7 +322,7 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 
 - **El título es el animal.** Guido, 21/12: *"está muy hecho con IA [...] tiene que ser mucho más visual, mucho más interesante. El mapa también [...] es horrible"*. El modal se llama "Jirafa", no "Guía de especie, jirafa". Abierta desde un corral, arriba dice cómo está en ese corral y qué le falta; abierta desde la guía, un botón fantasma vuelve a todas las especies.
 - **Arriba, el animal en su ambiente:** el sprite grande sobre una sombra de piso, en una caja del color de su hábitat (lima para granja y bambú, verde para bosque y selva, arena para sabana y desierto, celeste para río). Al lado, el hábitat en una frase y tres datos con ícono: dónde vive, con quién, qué come.
-- **El dato curioso es la pieza destacada:** "¿Sabías?" en naranja, la frase en la tipografía de títulos, en una tarjeta crema con borde.
+- **El dato curioso es la pieza destacada:** "¿Sabías?" en `--text-warn`, la frase en la tipografía de títulos, en una tarjeta crema con borde.
 - **Lo que pide y lo que no se mezcla** van en una línea cada uno: la carita con lo que quiere, y en rojo con quién no puede compartir corral.
 - **Mapa del mundo de verdad:** costas de Natural Earth (dominio público), tomadas del paquete `world-atlas` 2.0.2 (licencia ISC, Mike Bostock), proyectadas con Natural Earth 1 y simplificadas a unos 15 KB en `content/world-land.js`. Cada polígono va al continente de su centro, así la Guayana Francesa es Sudamérica y no Europa. El continente donde vive se pinta del color de su hábitat y lleva un solo pin con el animal. Marca regiones amplias, y una nota lo dice.
 - **Cómo hacerlo feliz, en cinco escalones** (6 a 10), con lo que pide cada uno. Abierta desde un corral, los escalones logrados se tildan en verde y el próximo lleva un aro dorado: es la respuesta a "¿qué le falta?".
@@ -392,7 +399,7 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
   - contraste: 4,5 a 1 para texto común y 3 a 1 para texto grande, contra el peor color del degradé de atrás. Cuenta el contorno del texto (`-webkit-text-stroke`) cuando lo hay. No mide texto sobre una imagen ni sobre el 3D: eso queda para la ronda de críticos.
 - **Falla sólo con lo nuevo.** Las excepciones aceptadas viven en `tools/qa-accept.json`, cada una con su porqué. Hoy queda una, del mundo 3D: los carteles de lotes que quedan fuera de cuadro. Si una excepción deja de hacer falta, el comando falla hasta que se borra.
 - **Lo que encontró y se arregló:**
-  - **Texto blanco sobre verde, rojo y gris.** El blanco sobre esos rellenos daba 1,7 a 3,8. Ahora todo texto blanco sobre un material lleva un contorno del color de su borde (token nuevo `--text-halo`, 3 px, que se ve 1,5 afuera): botones principales y de peligro, pestañas de panel, la pestaña Construir, los nodos del mapa, el cartel del nivel en la intro y los globos de avisos (estos con 2 px).
+  - **Texto blanco sobre verde, rojo y gris.** El blanco sobre esos rellenos daba 1,7 a 3,8. Ahora todo texto blanco sobre un material lleva un contorno del color de su borde (token nuevo `--text-halo`, 0,12 em, que se ve 1,5 afuera): botones principales y de peligro, pestañas de panel, la pestaña Construir, los nodos del mapa, el cartel del nivel en la intro y los globos de avisos (estos con 2 px).
   - **Colores de texto nuevos.** Para palabras en color hay cuatro tokens que pasan sobre la crema más oscura: `--text-good`, `--text-warn`, `--text-bad` y `--text-reward`. Los usan el ánimo del corral, lo que entra por segundo, la plata mientras cuenta, lo que gastabas y entraba al perder, el subtítulo naranja de las ventanas y el menú del corral.
   - **El gris de texto secundario** (`--toy-ink-3`) bajó de `#6a7880` a `#5f6d75`: daba 3,9 sobre la crema de las fichas y ahora da 4,6.
   - **Nodos bloqueados del mapa:** fondo más claro y número en `--toy-ink-2`.

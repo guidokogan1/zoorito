@@ -212,7 +212,7 @@ const person = async ({ spec, skill, pace }) => {
       const e = S().encs.find((pen) => pen.id === g.pen);
       for (const label of g.next) {
         let ok = false;
-        if (/^Piso de/.test(label)) ok = paintSome(e, terrainOf(label), Math.ceil(between(1, 4))) || play.grow(S().encs.indexOf(e));
+        if (/^Suelo de/.test(label)) ok = paintSome(e, terrainOf(label), Math.ceil(between(1, 4))) || play.grow(S().encs.indexOf(e));
         else if (/rbol/.test(label) && has("d:arbol")) ok = putInside(e, "d", "arbol");
         else if (/Juguete/.test(label) && has("o:juguete")) ok = putInside(e, "o", "juguete");
         else if (/Cobertura/.test(label)) ok = putInside(e, "d", has("d:arbusto") ? "arbusto" : "arbol");

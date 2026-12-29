@@ -35,6 +35,7 @@ export function ItemCard({
   tip = "",
   label = "",
   attention = false,
+  later = false,
   data = {},
   currency = "coin",
   note = "",
@@ -57,7 +58,7 @@ export function ItemCard({
   const spoken =
     (label || name + (variant ? ", " + variant : "")) +
     (locked ? ", " + (unlock || "bloqueado") : note || cost ? ", " + (note || cost) : "") +
-    (safeState === "poor" || short ? (currency === "ticket" ? ", no alcanzan los tickets" : ", no alcanza la plata") : "") +
+    (safeState === "poor" || short ? (currency === "ticket" ? ", no alcanzan los tickets" : ", no alcanza el dinero") : "") +
     (count && countLabel ? ", " + countLabel : "") +
     (tip ? ". " + tip : "");
   const dataAttrs = Object.fromEntries(Object.entries(data).map(([key, value]) => ["data-" + key, value]));
@@ -74,6 +75,7 @@ export function ItemCard({
       "data-clay": clay || undefined,
       "data-wide": wide || undefined,
       "data-attention": attention || undefined,
+      "data-later": later || undefined,
       "aria-pressed": safeState === "selected" ? "true" : "false",
       "aria-disabled": locked ? "true" : undefined,
       "aria-label": spoken,

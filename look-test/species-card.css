@@ -116,7 +116,7 @@
 }
 .sp-fact > figcaption {
   font: var(--font-title-s);
-  color: var(--toy-orange-ink);
+  color: var(--text-warn);
 }
 .sp-fact > blockquote {
   margin: var(--space-1) 0 0;
@@ -141,7 +141,7 @@
   padding: var(--space-2) var(--space-3);
   border-radius: var(--r-button);
   background: color-mix(in srgb, var(--danger-base) 12%, var(--toy-cream));
-  color: var(--danger-base);
+  color: var(--danger-lip);
 }
 
 .sp-block > h4 {

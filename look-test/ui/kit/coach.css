@@ -18,7 +18,7 @@
   border-radius: var(--r-chip);
   background: linear-gradient(var(--secondary-hi), var(--secondary-base));
   color: var(--white);
-  font: var(--font-title-s);
+  font: var(--font-num-s);
 }
 .zk-coach-text {
   margin: 0;

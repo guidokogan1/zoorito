@@ -240,7 +240,7 @@ async function main() {
         level: 5,
         goals: [
           { label: "3 cerdos felices", done: true, progress: null },
-          { label: "Gastá hasta 900", done: false, progress: { budget: true, lost: true, text: "Te pasaste: llevás 1.200" } },
+          { label: "Gasta $900 o menos", done: false, progress: { budget: true, lost: true, text: "Te pasaste: llevás 1.200" } },
           { label: "60 visitantes a la vez", done: false, progress: { value: 10, max: 60, text: "10 de 60" } },
         ],
       });

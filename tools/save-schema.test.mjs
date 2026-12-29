@@ -232,3 +232,18 @@ test("una partida de una versión más nueva se distingue de una rota", () => {
   assert.equal(isNewer(whole), false);
   assert.equal(isNewer(null), false);
 });
+
+test("una partida armada para trabar el juego no se abre", () => {
+  assert.equal(openSave({ ...whole, W: 4000, H: 4000 }), null);
+  assert.equal(openSave({ ...whole, encs: [{ id: 1, c0: 0, r0: 0, w: 3000, h: 3000 }] }), null);
+  assert.equal(openSave({ ...whole, objs: Array(6000).fill({ t: "agua", c: 0, r: 0 }) }), null);
+});
+
+test("lo que el juego no conoce se saltea y el resto del zoo se abre", () => {
+  const pen = { id: 1, c0: 0, r0: 0, w: 3, h: 3 };
+  const anims = [{ id: 2, enc: 1, sp: "vaca" }, { id: 3, enc: 1, sp: "constructor" }, { id: 4, enc: 9, sp: "vaca" }];
+  const objs = [{ t: "agua", c: 0, r: 0 }, { t: "nada", c: 1, r: 0 }];
+  const opened = openSave({ ...whole, encs: [pen], anims, objs }, { things: (kind) => kind === "agua" });
+  assert.deepEqual(opened.anims.map((animal) => animal.id), [2]);
+  assert.deepEqual(opened.objs.map((thing) => thing.t), ["agua"]);
+});

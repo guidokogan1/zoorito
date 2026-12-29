@@ -42,8 +42,8 @@ function companionship(id) {
 function ladder(id, score) {
   const animal = SP[id], ideal = IDEALS[id];
   const comfort = [
-    'piso cómodo (' + Object.entries(animal.terr).map(([t, n]) => Math.round(n * 100) + '% ' + t).join(', ') + ')',
-    animal.browse && 'un árbol adentro',
+    'suelo cómodo (' + Object.entries(animal.terr).map(([t, n]) => Math.round(n * 100) + '% ' + t).join(', ') + ')',
+    animal.browse && 'un árbol dentro',
     (animal.toy || animal.star) && 'un juguete',
     animal.shy && 'plantas para esconderse',
     animal.calm && 'poco ruido: gente de un solo lado',

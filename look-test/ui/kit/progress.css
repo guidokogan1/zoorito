@@ -33,6 +33,6 @@
 }
 .zk-progress-text {
   flex: none;
-  font: var(--font-title-s);
+  font: var(--font-num-s);
   color: var(--surface-ink);
 }

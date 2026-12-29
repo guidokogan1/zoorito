@@ -61,12 +61,12 @@ export function patternView({ id, stage, status, props, code }) {
           ? [
               { id: "hapB", icon: "feliz", tone: "good", label: "Animales", hint: "Todos están bien", value: "6/6" },
               { id: "staff", icon: "cuidar", tone: "good", label: "Equipo", hint: "1 cuidador · 1 limpiador", value: "2" },
-              { id: "zooB", icon: "coin", tone: "reward", label: "Plata", hint: "Entran $4,3 por segundo", value: "$1.400" },
+              { id: "zooB", icon: "coin", tone: "reward", label: "Dinero", hint: "Entran $4,3 por segundo", value: "$1.400" },
               { id: "belB", icon: "flor", tone: "beauty", label: "Belleza", hint: "Plantas, flores y bancos la suben", value: "36" },
               { id: "visB", icon: "gente", label: "Visitantes", hint: "Entrada y qué opinan", value: "26" },
             ]
           : [
-              { id: "menuB", icon: "map", label: "Mapa de niveles", hint: "Elegí otro nivel" },
+              { id: "menuB", icon: "map", label: "Mapa de niveles", hint: "Elige otro nivel" },
               { id: "reB", icon: "reini", label: "Reiniciar nivel", hint: "Empieza de cero" },
               { id: "gearB", icon: "gear", label: "Ajustes", hint: "Sonido, texto grande y tu partida" },
             ];

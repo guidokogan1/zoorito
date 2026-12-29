@@ -3,13 +3,13 @@ export const PACKS = {
   navidad: {
     n: "Navidad",
     p: 60,
-    d: "Todo nevado, con caramelo y gorritos rojos.",
-    hats: "Gorritos de Papá Noel para la gente",
+    d: "Todo nevado, con caramelo y gorros rojos.",
+    hats: "Gorros de Papá Noel para la gente",
     wears: { cerco: "baston", toldo: "navidad", entrada: "nevada" },
     items: {
       xmas: item("Árbol de Navidad", 60, 6, "any", "árboles de Navidad", "Con bolas, luces y estrella."),
       regalos: item("Regalos", 30, 3, "out", "regalos", "Una pila de paquetes con moño."),
-      muneco: item("Muñeco de nieve", 40, 4, "out", "muñecos de nieve", "Con bufanda, galera y zanahoria."),
+      muneco: item("Muñeco de nieve", 40, 4, "out", "muñecos de nieve", "Con bufanda, sombrero de copa y zanahoria."),
     },
   },
   piratas: {
@@ -51,11 +51,11 @@ export const PACKS = {
   cumple: {
     n: "Cumpleaños",
     p: 60,
-    d: "Torta de tres pisos, globos y bonetes de colores.",
-    hats: "Bonetes de colores para la gente",
+    d: "Pastel de tres pisos, globos y gorros de colores.",
+    hats: "Gorros de fiesta para la gente",
     wears: { cerco: "confeti", toldo: "cumple", entrada: "cumple" },
     items: {
-      torta: item("Torta gigante", 110, 9, "out", "tortas gigantes", "Tres pisos y cinco velitas."),
+      torta: item("Pastel gigante", 110, 9, "out", "pasteles gigantes", "Tres pisos y cinco velas."),
       globos: item("Ramo de globos", 30, 4, "out", "ramos de globos", "Nueve globos atados a un regalo."),
       pinata: item("Piñata", 50, 5, "out", "piñatas", "Una estrella llena de caramelos."),
     },
@@ -68,7 +68,7 @@ export const PACKS = {
     wears: { cerco: "galactico", toldo: "espacio", entrada: "espacio" },
     items: {
       cohete: item("Cohete", 170, 12, "out", "cohetes", "Listo para despegar."),
-      platillo: item("Plato volador", 140, 10, "out", "platos voladores", "Adentro hay alguien que saluda."),
+      platillo: item("Plato volador", 140, 10, "out", "platos voladores", "Dentro hay alguien que saluda."),
       planeta: item("Planeta con anillos", 70, 6, "out", "planetas con anillos", "Con dos lunas y estrellas."),
     },
   },

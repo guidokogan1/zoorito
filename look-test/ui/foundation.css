@@ -6,7 +6,11 @@
   --font-body-l: 700 var(--body-l) / 1.35 var(--ui);
   --font-body-m: 700 var(--body-m) / 1.35 var(--ui);
   --font-body-s: 700 var(--body-s) / 1.3 var(--ui);
-  --num: var(--disp);
+  --num: "Lilita Cifras", var(--disp);
+  --font-num-l: 400 var(--title-l) / 1.1 var(--num);
+  --font-num-m: 400 var(--title-m) / 1.15 var(--num);
+  --font-num-s: 400 var(--title-s) / 1.2 var(--num);
+  font-synthesis-weight: none;
 }
 
 .zu-title-xl { font: var(--font-title-xl); letter-spacing: 0.01em; }

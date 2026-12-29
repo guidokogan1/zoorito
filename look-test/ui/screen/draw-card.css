@@ -1,0 +1,61 @@
+.zk-draw-card {
+  --card-w: 120px;
+  position: relative;
+  width: var(--card-w);
+  aspect-ratio: 3 / 4;
+  transform-style: preserve-3d;
+  animation: zk-draw-flip var(--motion-draw) var(--ease-out) both;
+}
+.zk-draw-side {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: var(--toy-3) solid var(--surface-line);
+  border-radius: var(--r-card);
+  background: var(--white);
+  color: var(--tone-base);
+  box-shadow: 0 var(--toy-3) 0 var(--surface-lip);
+  backface-visibility: hidden;
+}
+.zk-draw-side::before {
+  content: "";
+  position: absolute;
+  inset: var(--space-1);
+  border: var(--mat-outline) solid currentColor;
+  border-radius: var(--r-button);
+}
+.zk-draw-side[data-side="back"] {
+  border-color: var(--reward-line);
+  background: var(--reward-base);
+  color: var(--white);
+  transform: rotateY(180deg);
+}
+.zk-draw {
+  --tone-base: var(--primary-lip);
+}
+.zk-draw[data-type="malo"] {
+  --tone-base: var(--danger-lip);
+}
+.zk-draw[data-type="reto"] {
+  --tone-base: var(--secondary-lip);
+}
+.zk-draw[data-type="risa"] {
+  --tone-base: var(--rose-lip);
+}
+@keyframes zk-draw-flip {
+  from {
+    transform: translateY(var(--space-5)) rotateY(180deg);
+  }
+  35% {
+    transform: rotateY(180deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zk-draw-card {
+    animation: none;
+  }
+}
+[data-device="compact"] .deckB:not(.ready) {
+  display: none;
+}

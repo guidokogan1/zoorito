@@ -5,7 +5,7 @@ export const eventCards = {
     i: "real",
     h: "Desafío",
     t: "Te eligió el comité",
-    d: "La Sociedad Protectora del Ciervo Real te confía uno, rarísimo. Va a ser la estrella del zoo y recauda como seis, pero es exigente: corral propio, pasto, un juguete y un zoo lindo.",
+    d: "Te confían un ciervo real. Atrae como seis animales, pero es exigente.",
     go: "Ubicarlo",
   },
   nessie: {
@@ -13,7 +13,7 @@ export const eventCards = {
     i: "nessie",
     h: "Leyenda",
     t: "¡Vieron algo en el lago!",
-    d: "Nessie busca un lugar tranquilo. Necesita una laguna de 4×4 o más para ella sola, y árboles cerca. Va a ser la estrella del zoo.",
+    d: "Nessie busca un lugar tranquilo. Necesita una laguna de 4×4 o más para ella sola, y árboles cerca. Será la estrella del zoo.",
     go: "Darle un lago",
   },
   escape: {
@@ -21,7 +21,7 @@ export const eventCards = {
     i: "run",
     h: "Mala suerte",
     t: "¡Se escapó un animal!",
-    d: "Saltó el cerco y anda suelto por el zoo. La gente se asusta y corre, y mientras más tardás más visitantes se van. Tocalo rápido o te cobran multa.",
+    d: "Anda suelto y la gente se asusta. Tócalo rápido o pagarás una multa.",
     go: "¡Vamos!",
   },
   hambre: {
@@ -29,7 +29,7 @@ export const eventCards = {
     i: "comida",
     h: "Mala suerte",
     t: "Escasea la comida",
-    d: "El proveedor se atrasó: por un minuto cada comida rinde la mitad y los animales se enojan. Sumá comida o aguantá.",
+    d: "El camión se retrasó: por un minuto cada comida rinde la mitad.",
   },
   calor: {
     ty: "malo",
@@ -42,7 +42,7 @@ export const eventCards = {
     ty: "malo",
     i: "cloud",
     h: "Mala suerte",
-    t: "Se largó a llover",
+    t: "Empezó a llover",
     d: "Durante 45 segundos viene la mitad de la gente.",
   },
   apagon: {
@@ -50,21 +50,21 @@ export const eventCards = {
     i: "bolt",
     h: "Mala suerte",
     t: "Apagón",
-    d: "Se cortó la luz y se hizo de noche por 40 segundos. Con 3 faroles o más la gente se queda igual.",
+    d: "Se fue la luz por 40 segundos. Con 3 faroles o más, la gente se queda.",
   },
   escuela: {
     ty: "bueno",
     i: "bus",
     h: "Buena suerte",
     t: "Excursión escolar",
-    d: "Llegó un micro lleno de chicos: recaudás 50% más durante un minuto.",
+    d: "Llegó un autobús lleno de niños: ganas 50% más durante un minuto.",
   },
   donacion: {
     ty: "bueno",
     i: "coin",
     h: "Buena suerte",
     t: "Una donación",
-    d: "Una vecina que viene todos los domingos dejó plata para el zoo.",
+    d: "Una vecina que viene todos los domingos dejó dinero para el zoo.",
   },
   cria: {
     ty: "bueno",
@@ -78,22 +78,22 @@ export const eventCards = {
     i: "note",
     h: "Qué risa",
     t: "¡Se hizo viral!",
-    d: "Alguien filmó a uno de tus animales bailando y explotó en redes: el doble de recaudación por 30 segundos.",
+    d: "Un video de tu zoo es viral. Ganas el doble por 30 segundos.",
   },
   influencer: {
     ty: "reto",
     i: "cam",
     h: "Desafío",
     t: "Viene una influencer",
-    d: "Sacale una foto linda al zoo en el próximo minuto: botón Foto y después Sacar foto.",
-    go: "Dale",
+    d: "Tómale una foto bonita al zoo en el próximo minuto.",
+    go: "Vamos",
   },
   inspector: {
     ty: "reto",
     i: "clip",
     h: "Desafío",
     t: "Inspección sorpresa",
-    d: "En un minuto llega el inspector: todos los animales tienen que estar felices. Si está todo bien, premio. Si no, multa.",
+    d: "Llega en un minuto. Si todos están felices, hay premio; si no, multa.",
     go: "Aceptar",
   },
 };
@@ -102,9 +102,9 @@ export const warningSeconds = 15;
 export const cardGapSeconds = 60;
 export const cardIdleSeconds = 2.5;
 export const counterActions = {
-  calor: ["o:sombra", "Poné sombrillas en los corrales."],
+  calor: ["o:sombra", "Pon sombrillas en los corrales."],
   apagon: ["d:farol", "Con 3 faroles la gente se queda."],
-  hambre: ["o:comida", "Sumá comida en los corrales."],
+  hambre: ["o:comida", "Pon comida en los corrales."],
 };
 export function eventMessage(detail, warning) {
   return warning ? detail + " Llega en " + warningSeconds + " segundos." : detail;

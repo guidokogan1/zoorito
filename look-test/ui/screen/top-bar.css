@@ -37,7 +37,7 @@ body.photoing .zk-top {
   color: var(--white);
   font: var(--font-body-s);
   line-height: 1;
-  -webkit-text-stroke: var(--toy-2) var(--danger-lip);
+  -webkit-text-stroke: var(--text-halo) var(--danger-lip);
   paint-order: stroke fill;
   text-align: center;
   pointer-events: none;
@@ -91,9 +91,19 @@ body.free .zk-top[data-fit="mini"] .zk-top-name {
   margin-left: var(--space-2);
   padding: var(--toy-2) var(--space-2);
   border-radius: var(--r-pill);
-  background: var(--primary-base);
-  color: var(--surface-base);
+  background: var(--primary-lip);
+  color: var(--white);
   font: var(--font-title-s);
+}
+body.free .zk-top-cta {
+  background: var(--neutral-base);
+}
+body.free .zk-top[data-fit="mini"] .zk-top-cta {
+  right: auto;
+  min-width: 100%;
+  padding-inline: var(--space-2);
+  border-color: var(--neutral-line);
+  box-shadow: 0 var(--toy-2) 0 var(--neutral-lip);
 }
 .zk-top-cta > svg {
   flex: none;
@@ -144,7 +154,7 @@ body.free .zk-top[data-fit="mini"] .zk-top-name {
   line-height: 1.05;
 }
 .zk-top-figure b {
-  font: var(--font-title-m);
+  font: var(--font-num-m);
 }
 .zk-top-figure small {
   font: var(--font-body-s);
@@ -166,7 +176,7 @@ body.free .zk-top[data-fit="mini"] .zk-top-name {
 }
 .zk-top-clock {
   min-width: 5ch;
-  font: var(--font-title-m);
+  font: var(--font-num-m);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -235,7 +245,7 @@ body:has(#hub.open) .zk-top {
   height: var(--space-6);
 }
 .zk-top[data-fit="mini"] .zk-top-figure b {
-  font: var(--font-title-s);
+  font: var(--font-num-s);
 }
 .zk-top[data-fit="mini"] .zk-speed-step[aria-pressed="false"] {
   display: none;

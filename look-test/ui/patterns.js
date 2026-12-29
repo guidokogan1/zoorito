@@ -90,15 +90,15 @@ define(
   "guia",
   "Guía del tutorial",
   "note",
-  { step: 3, total: 5, detail: "Tu caballo tiene sed. Poné un bebedero en el corral." },
+  { step: 3, total: 5, detail: "Tu caballo tiene sed. Pon un bebedero en el corral." },
   "Una indicación corta explica qué hacer en el mapa.",
   [
-    ["agua", "Sed", "Usá el número de paso para mostrar el avance."],
+    ["agua", "Sed", "Usa el número de paso para mostrar el avance."],
     [
       "unico",
       "Paso único",
       "Una instrucción aislada omite el contador.",
-      { step: 1, total: 1, detail: "Elegí una baldosa libre." },
+      { step: 1, total: 1, detail: "Elige una casilla libre." },
     ],
   ],
 );
@@ -106,7 +106,7 @@ define(
   "aviso",
   "Aviso temporal",
   "note",
-  { detail: "12 baldosas · 120" },
+  { detail: "12 casillas · 120" },
   "Confirmaciones breves que dejan libre el tablero.",
   [
     ["costo", "Precio", "El costo se mantiene visible mientras dura el gesto."],
@@ -114,7 +114,7 @@ define(
       "ocupado",
       "Lugar ocupado",
       "El aviso explica cómo continuar.",
-      { detail: "Ese lugar ya está ocupado. Elegí otra baldosa." },
+      { detail: "Ese lugar ya está ocupado. Elige otra casilla." },
     ],
   ],
 );
@@ -126,7 +126,7 @@ define(
   { section: { more: "Más", summary: "Resumen" } },
   "Agrupá destinos secundarios y datos de contexto.",
   [
-    ["mas", "Más", "Mostrá el destino y el atajo disponibles."],
+    ["mas", "Más", "Muestra el destino y el atajo disponibles."],
     ["resumen", "Tu zoo", "Cada fila dice qué es, cómo viene y su número; Equipo se pone en rojo si falta alguien.", { section: "summary" }],
   ],
 );
@@ -136,7 +136,7 @@ define(
   "borrar",
   {
     title: "¿Reiniciar el nivel?",
-    detail: "Perdés el avance de esta partida. Los demás niveles se conservan.",
+    detail: "Pierdes el avance de esta partida. Los demás niveles se conservan.",
     label: "Reiniciar",
   },
   "La acción destructiva explica qué se pierde y ofrece una salida.",
@@ -168,7 +168,7 @@ define(
       "La opción de empezar de cero aparece solo si hay partida.",
       { saved: true, sound: false },
     ],
-    ["grande", "Lectura grande", "Revisá el espacio entre acciones.", { big: true }],
+    ["grande", "Lectura grande", "Revisa el espacio entre acciones.", { big: true }],
   ],
 );
 define(
@@ -206,7 +206,7 @@ define(
   "El gesto y el símbolo indican cómo está el animal.",
   [
     ["bien", "Feliz", "La expresión positiva se reconoce sin color."],
-    ["regular", "Con hambre", "Revisá el ícono secundario.", { mood: "regular", badge: "comida" }],
+    ["regular", "Con hambre", "Revisa el ícono secundario.", { mood: "regular", badge: "comida" }],
     ["sed", "Con sed", "El gesto de enojo debe seguir visible.", { mood: "enojado", badge: "agua" }],
   ],
 );
@@ -234,7 +234,7 @@ define(
   { price: 60, balance: 120 },
   "La tienda indica si alcanzan los tickets disponibles.",
   [
-    ["ok", "Disponible", "Usá el símbolo de tickets para distinguir la moneda."],
+    ["ok", "Disponible", "Usa el símbolo de tickets para distinguir la moneda."],
     ["falta", "Sin tickets", "El precio se destaca cuando falta saldo.", { balance: 0 }],
   ],
 );
@@ -244,7 +244,7 @@ define(
   "bolt",
   {
     title: "Ola de calor",
-    detail: "Agregá sombra al corral",
+    detail: "Agrega sombra al corral",
     time: "00:45",
     toneEvent: { malo: "Adverso", bueno: "Favorable", reto: "Desafío" },
   },
@@ -318,7 +318,7 @@ define(
     ...campaign.map((level, index) => [
       levelData[index].key,
       level.level + " · " + level.title,
-      "Revisá la dificultad, la introducción y las tres metas.",
+      "Revisa la dificultad, la introducción y las tres metas.",
       level,
     ]),
     [
@@ -343,7 +343,7 @@ define(
   { ...baseLevel, ...targets, ...completed, progressText: "1/2" },
   "Cada estrella corresponde a un objetivo concreto.",
   [
-    ["curso", "En curso", "Verificá el avance de la primera meta."],
+    ["curso", "En curso", "Verifica el avance de la primera meta."],
     [
       "extra",
       "Extra primero",
@@ -380,10 +380,10 @@ define(
   "derrota",
   "Fin de partida",
   "coin",
-  { ...baseLevel, out: 12, income: 4, tip: "Juntá animales felices antes de sumar gastos." },
-  "Explicá la causa y ofrecé un camino de recuperación.",
+  { ...baseLevel, out: 12, income: 4, tip: "Junta animales felices antes de sumar gastos." },
+  "Explica la causa y ofrecé un camino de recuperación.",
   [
-    ["saldo", "Sin plata", "Reiniciar es la acción principal."],
+    ["saldo", "Sin dinero", "Reiniciar es la acción principal."],
     [
       "costos",
       "Costos altos",
@@ -392,7 +392,7 @@ define(
         hard: true,
         out: 37,
         income: 9,
-        tip: "Cada cuidador cobra 5 por segundo. Contratalo cuando tus animales ya ganen más que eso.",
+        tip: "Cada cuidador cobra 5 por segundo. Contrátalo cuando tus animales ya ganen más que eso.",
       },
     ],
   ],
@@ -409,14 +409,14 @@ define(
     customDetail: "",
     action: "",
   },
-  "Probá los textos del mazo, la recompensa y el botón de cada carta.",
+  "Prueba los textos del mazo, la recompensa y el botón de cada carta.",
   [
     ...Object.entries(eventCards).map(([key, c]) => [
       key,
       c.t,
       c.ty === "reto"
-        ? "Mostrá el premio adicional al cumplir el desafío."
-        : "Comprobá el mensaje y la acción al cerrar.",
+        ? "Muestra el premio adicional al cumplir el desafío."
+        : "Comprueba el mensaje y la acción al cerrar.",
       { eventKey: key, tickets: c.ty === "malo" ? 5 : 3 },
     ]),
     [
@@ -434,7 +434,7 @@ define(
         tickets: 0,
         customTitle: "Escándalo en el zoo",
         customDetail:
-          "Un león cazó una cebra y salió en los diarios. La mitad de la gente se fue, por 90 segundos entra la mitad de la plata y el inspector cobró una multa. Los predadores van en un corral propio.",
+          "Un león cazó una cebra y salió en los periódicos. La mitad de la gente se fue, por 90 segundos entra la mitad del dinero y el inspector cobró una multa. Los predadores van en un corral propio.",
         action: "Entendido",
       },
     ],
@@ -447,11 +447,11 @@ define(
   "Visor de animales",
   "caballo",
   { species },
-  "Elegí cualquiera de las 22 especies y abrí el modelo interactivo.",
+  "Elige cualquiera de las 22 especies y abre el modelo interactivo.",
   [
     ["caballo", "Caballo", "La ficha comparte miniatura y nombre con el laboratorio."],
-    ["vaca", "Vaca", "Girá la cámara para inspeccionar la silueta.", { species: "vaca" }],
-    ["jirafa", "Jirafa", "Revisá especies con proporciones extremas.", { species: "jirafa" }],
+    ["vaca", "Vaca", "Gira la cámara para inspeccionar la silueta.", { species: "vaca" }],
+    ["jirafa", "Jirafa", "Revisa especies con proporciones extremas.", { species: "jirafa" }],
   ],
 );
 define(
@@ -461,11 +461,11 @@ define(
   { object: objects },
   "El mismo identificador conecta la tarjeta y el recurso del mundo.",
   [
-    ["agua", "Bebedero", "Revisá la vista previa antes de abrir la galería."],
+    ["agua", "Bebedero", "Revisa la vista previa antes de abrir la galería."],
     ["refugio", "Refugio", "Compará cómo ocupa espacio un refugio.", { object: "refugio" }],
     ["mirador", "Servicio", "El mirador conserva el modelo de la galería.", { object: "mirador" }],
     ["arbol", "Vegetación", "Los recursos de paisaje conservan su ID.", { object: "arbol" }],
-    ["juguete", "Juguete", "Comprobá los elementos de cuidado.", { object: "juguete" }],
+    ["juguete", "Juguete", "Comprueba los elementos de cuidado.", { object: "juguete" }],
   ],
 );
 
@@ -474,10 +474,10 @@ define(
   "Corrales en 3D",
   "recinto",
   { species: Object.fromEntries(Object.entries(SP).map(([k, s]) => [k, s.name])) },
-  "Abrí el conjunto de corrales con la cámara centrada en la especie.",
+  "Abre el conjunto de corrales con la cámara centrada en la especie.",
   [
     ["jirafa", "Sabana", "El visor permite cambiar de corral después de abrirlo."],
-    ["vaca", "Granja", "Probá el encuadre del corral de vacas.", { species: "vaca" }],
-    ["oso", "Bosque", "Revisá el entorno del oso.", { species: "oso" }],
+    ["vaca", "Granja", "Prueba el encuadre del corral de vacas.", { species: "vaca" }],
+    ["oso", "Bosque", "Revisa el entorno del oso.", { species: "oso" }],
   ],
 );

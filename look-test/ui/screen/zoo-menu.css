@@ -55,7 +55,7 @@
 }
 .zk-list-value {
   flex: none;
-  font: var(--font-title-m);
+  font: var(--font-num-m);
   color: var(--toy-ink);
 }
 .zk-list-go {

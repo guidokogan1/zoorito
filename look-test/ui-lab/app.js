@@ -23,7 +23,7 @@ const LV = {
   goals: [
     { ic: "paw-print", big: "8", txt: "animales felices", tone: "g1" },
     { ic: "clock", big: "5 h", txt: "todos felices seguidas", tone: "g2" },
-    { ic: "coins", big: "4.000", txt: "de recaudación", tone: "g3" },
+    { ic: "coins", big: "4.000", txt: "de ganancia", tone: "g3" },
   ],
 };
 

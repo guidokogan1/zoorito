@@ -33,7 +33,7 @@
   color: var(--white);
 }
 .zk-goal-count {
-  font: var(--font-title-m);
+  font: var(--font-num-m);
   color: var(--surface-ink);
 }
 .zk-goal-text {

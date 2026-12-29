@@ -35,8 +35,12 @@ export const mottled = (material, strength = 1) =>
       "#include <color_fragment>",
       `#include <color_fragment>
       {float broad=groundNoise(vSpot.xz*.13),fine=groundNoise(vSpot.xz*.9+11.);
-      vec3 warm=vec3(1.1,1.03,.82),cool=vec3(.84,.95,.88);
-      diffuseColor.rgb*=mix(vec3(1.),mix(cool,warm,smoothstep(.25,.75,broad))*(.93+.14*fine),${strength.toFixed(2)});}`,
+      vec3 warm=vec3(1.05,1.02,.9),cool=vec3(.93,.98,.93);
+      #ifdef USE_MAP
+      vec3 again=texture2D(map,mat2(.8,-.6,.6,.8)*vMapUv*.73+.37).rgb;
+      diffuseColor.rgb*=mix(vec3(1.),again/max(sampledDiffuseColor.rgb,vec3(.2)),smoothstep(.4,.6,groundNoise(vSpot.xz*.31+4.)));
+      #endif
+      diffuseColor.rgb*=mix(vec3(1.),mix(cool,warm,smoothstep(.2,.8,broad))*(.95+.1*fine),${strength.toFixed(2)});}`,
     );
   });
 
@@ -61,7 +65,11 @@ export function blendable(mesh, capacity) {
         float torn=groundNoise(vGround.xz*1.9)*.62+cellNoise(floor(vGround.xz*22.))*.1-.36;
         vec4 toward=vec4(vInside.x,-vInside.x,vInside.y,-vInside.y);
         vec4 pull=smoothstep(vec4(.42),vec4(1.58),toward+torn)*step(.5,vInside.z);
-        pull*=vec4(vBeside0.a,vBeside1.a,vBeside2.a,vBeside3.a);
+        vec4 weight=vec4(vBeside0.a,vBeside1.a,vBeside2.a,vBeside3.a);
+        vec4 rim=toward*step(weight,vec4(-.5));
+        if(length(max(vec2(max(rim.x,rim.y),max(rim.z,rim.w))-.56,0.))>.44)discard;
+        pull*=max(weight,0.);
+        mixed*=mix(1.18,1.,step(.5,vInside.z));
         mixed=mix(mixed,vBeside0.rgb,pull.x);mixed=mix(mixed,vBeside1.rgb,pull.y);mixed=mix(mixed,vBeside2.rgb,pull.z);mixed=mix(mixed,vBeside3.rgb,pull.w);
         float broad=groundNoise(vGround.xz*.33),fine=groundNoise(vGround.xz*1.7+5.);
         mixed*=(.88+.2*broad)*(.94+.12*fine);
@@ -72,7 +80,7 @@ export function blendable(mesh, capacity) {
   return {
     set(index, side, tone, weight) {
       if (tone) color.set(tone);
-      attributes[side].setXYZW(index, color.r, color.g, color.b, tone ? weight : 0);
+      attributes[side].setXYZW(index, color.r, color.g, color.b, tone ? weight : Math.min(weight, 0));
     },
     flush() {
       for (const attribute of attributes) attribute.needsUpdate = true;

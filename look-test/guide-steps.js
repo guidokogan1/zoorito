@@ -1,0 +1,115 @@
+export const SHORTCUT_S = 20;
+export const PRAISE_MS = 700;
+
+export function stepAt(steps, { step = 0, skipped = [] } = {}, holds) {
+  const passed = (i) => skipped.includes(i) || holds(steps[i]);
+  const broken = steps.findIndex((one, i) => i < step && one.keep && !passed(i));
+  let at = broken < 0 ? Math.min(step, steps.length) : broken;
+  while (at < steps.length && passed(at)) at++;
+  return at;
+}
+
+const ROUTES = {
+  goals: ["#goal"],
+  undo: ["#guideUndo", "#undoP"],
+  speed: ['.zk-speed [data-sp="3"]', ".zk-speed [data-sp]"],
+  rotate: ["#rr", '[data-mrow="rot"]', '[data-mn="mas"]'],
+  camera: ["#pShot", "#pNear", "#fotoB"],
+  erase: ["#eraseB", "#changeTool", "#catBack", '[data-mn="build"]'],
+  keeper: ['[data-hire="keeper"]', '[data-mrow="staff"]', "#staffB", '[data-mn="zoo"]'],
+  cleaner: ['[data-hire="cleaner"]', '[data-mrow="staff"]', "#staffB", '[data-mn="zoo"]'],
+  visitors: ['[data-mrow="visB"]', "#visB", '[data-mn="zoo"]'],
+  price: ["#pPlus", '[data-mrow="visB"]', "#visB", '[data-mn="zoo"]'],
+  move: [".dest button", '[data-move="{sp}"]', '[data-pentab="animales"]'],
+};
+
+const WAY_OUT = ["#modal .dx", "#cx", "#catX"];
+
+export const menuPath = (tool, group) => [
+  `[data-go="k:${tool}"]`,
+  `.zk-card[data-k="${tool}"]`,
+  `[data-pentab="${group}"]`,
+  `#tray [data-t="${group}"]`,
+  "#changeTool",
+  "#catBack",
+  group === "animales" ? '[data-mn="anim"]' : '[data-mn="build"]',
+];
+
+export function pathOf(step, groupOf) {
+  const route = routeOf(step, groupOf);
+  return route.length ? [...route, ...WAY_OUT] : [];
+}
+
+function routeOf(step, groupOf) {
+  if (step.point) return (ROUTES[step.point] || []).map((one) => one.replace("{sp}", step.sp || ""));
+  if (step.tool === "borrar") return ROUTES.erase;
+  return step.tool ? menuPath(step.tool, groupOf(step.tool)) : [];
+}
+
+export const deepest = (path, visible) => path.find(visible) || null;
+
+export const staleSave = (save, level) => (level.rev || 0) > (save?.rev || 0);
+
+export const lessonsBehind = (lessons, passed) => lessons.filter(({ at, known = at }) => known && passed(known)).map(({ id }) => id);
+
+export function guideState(raw) {
+  const step = Number.isInteger(raw?.step) && raw.step > 0 ? raw.step : 0;
+  const skipped = Array.isArray(raw?.skipped) ? raw.skipped.filter(Number.isInteger) : [];
+  return { step, skipped };
+}
+
+const boxCells = (c0, r0, w, h) => Array.from({ length: w * h }, (_, i) => [c0 + (i % w), r0 + Math.floor(i / w)]);
+
+export function penOf(step, S) {
+  const who = step.pen ?? step.look ?? step.grow;
+  if (who === "new") return S.encs.at(-1) || null;
+  if (who === "first") return S.encs[0] || null;
+  if (typeof who === "string") return S.encs.find((pen) => S.anims.some((one) => one.sp === who && one.enc === pen.id)) || null;
+  return S.encs.find((pen) => pen.id === who) || null;
+}
+
+const tapAt = (cell) => cell && { gesture: "tap", cells: [cell], from: cell };
+const dragOver = (cells) => (cells?.length ? { gesture: "drag", cells, from: cells[0], to: cells.at(-1) } : null);
+
+function floorTarget(step, S, pen) {
+  if (step.cells) return dragOver(step.cells);
+  if (!pen) return null;
+  if (step.tool.startsWith("h:")) return dragOver(boxCells(pen.c0, pen.r0, pen.w, pen.h));
+  const kind = step.tool.slice(2);
+  const rows = step.rows || pen.h;
+  const left = boxCells(pen.c0, pen.r0, pen.w, rows).filter(([c, r]) => (S.terr[c + "," + r] || "tierra") !== kind);
+  return dragOver(left);
+}
+
+export function worldTarget(step, S, { freeSpot, fits, besidePath }) {
+  const pen = penOf(step, S);
+  const middle = pen && [pen.c0 + (pen.w - 1) / 2, pen.r0 + (pen.h - 1) / 2];
+  if (step.cell) return tapAt(step.cell);
+  if (step.look) return tapAt(middle);
+  if (!step.tool) return null;
+  if (step.tool === "recinto") return step.box && fits(...step.box) ? dragOver(boxCells(...step.box)) : null;
+  if (step.tool === "camino") return step.line ? dragOver(lineCells(...step.line)) : null;
+  if (/^[ph]:/.test(step.tool)) return floorTarget(step, S, pen);
+  if (step.tool.startsWith("a:")) return middle && { ...tapAt(middle), cells: [] };
+  if (step.tool.startsWith("o:")) return tapAt(pen && freeSpot(pen, step.tool.slice(2)));
+  if (step.tool.startsWith("d:")) return tapAt(pen ? freeSpot(pen, step.tool.slice(2)) : besidePath(step.tool.slice(2)));
+  return null;
+}
+
+function lineCells([c0, r0], [c1, r1]) {
+  const count = Math.max(Math.abs(c1 - c0), Math.abs(r1 - r0));
+  return Array.from({ length: count + 1 }, (_, i) => [c0 + Math.sign(c1 - c0) * i, r0 + Math.sign(r1 - r0) * i]);
+}
+
+export function lessonDue(lessons, { learned, passed, key, state, game }) {
+  return lessons.find(({ id, at, when }) => !learned[id] && (!at || (at === key && !passed(at))) && (!when || when(state, game) || !!state.lessons?.[id])) || null;
+}
+
+const GESTURE_MS = 2200;
+const HOLD = 0.18;
+export function gestureShare(ms, still) {
+  if (still) return 1;
+  const share = (ms % GESTURE_MS) / GESTURE_MS;
+  const eased = Math.max(0, Math.min(1, (share - HOLD) / (1 - 2 * HOLD)));
+  return eased * eased * (3 - 2 * eased);
+}

@@ -21,22 +21,22 @@ export const pages = {
     group: "Juego",
     title: "Cuidado del corral",
     icon: "caballo",
-    desc: "Elegí un objeto y tocá una baldosa para probar la compra.",
+    desc: "Elige un objeto y toca una casilla para probar la compra.",
     fields: { item: names, money: 180 },
     guide:
       "La vista previa consulta el terreno. Al confirmar, placeCare vuelve a validar la casilla y el saldo antes de cobrar. El corral de prueba usa datos aislados y sprites 2D.",
-    check: "Probá el agua, el árbol y un saldo insuficiente. Cambiar el saldo reinicia la prueba.",
+    check: "Prueba el agua, el árbol y un saldo insuficiente. Cambiar el saldo reinicia la prueba.",
   },
   velocidad: {
     group: "Juego",
     title: "Pausa y velocidad",
     icon: "pause",
-    desc: "Probá cómo se detiene y se reanuda el reloj del zoo.",
+    desc: "Prueba cómo se detiene y se reanuda el reloj del zoo.",
     fields: { speed: { 0: "Pausa", 1: "1×", 3: "3×" }, resumeSpeed: { 1: "1×", 3: "3×" } },
     defaults: { speed: "1" },
     guide:
       "SpeedControl utiliza la última velocidad activa al reanudar. El evento onChange entrega la velocidad y el valor de reanudación.",
-    check: "Probá 3×, pausa y reanudar con el teclado. Solo un botón debe quedar seleccionado.",
+    check: "Prueba 3×, pausa y reanudar con el teclado. Solo un botón debe quedar seleccionado.",
   },
   barra: {
     group: "Juego",
@@ -45,7 +45,7 @@ export const pages = {
     desc: "Una decisión por vez, con el costo a la vista.",
     fields: { label: "Bebedero · " + care.agua.price, valid: true, remove: false },
     guide:
-      "Usá PlacementBar al elegir una posición en el mapa. Conectá onCancel y onConfirm al controlador y llamá a update al cambiar la selección.",
+      "Usa PlacementBar al elegir una posición en el mapa. Conecta onCancel y onConfirm al controlador y llama a update al cambiar la selección.",
     check: "Con una posición inválida se puede cancelar. Quitar cambia el texto y el color de confirmación.",
   },
   boton: {
@@ -56,9 +56,9 @@ export const pages = {
     desc: "Una acción con texto y un ícono opcional.",
     fields: { label: "Agregar animales", icon: { "": "Sin ícono", ...icons }, ...actions },
     guide:
-      "Usá un verbo corto y reservá el tono principal para el siguiente paso. El botón compacto conserva el área táctil en dispositivos de puntero grueso.",
+      "Usa un verbo corto y reserva el tono principal para el siguiente paso. El botón compacto conserva el área táctil en dispositivos de puntero grueso.",
     check:
-      "Probá teclado, texto largo y el estado deshabilitado. El callback onClick recibe el evento nativo.",
+      "Prueba teclado, texto largo y el estado deshabilitado. El callback onClick recibe el evento nativo.",
   },
   icono: {
     defaults: { icon: "undo" },
@@ -68,8 +68,8 @@ export const pages = {
     desc: "Acciones conocidas en espacios reducidos.",
     fields: { label: "Deshacer", icon: icons, ...actions },
     guide:
-      "Usá IconButton cuando el símbolo tenga un significado claro. La etiqueta da nombre al control para lectores de pantalla.",
-    check: "Verificá el nombre accesible y el foco. Evitá depender de un tooltip en pantallas táctiles.",
+      "Usa IconButton cuando el símbolo tenga un significado claro. La etiqueta da nombre al control para lectores de pantalla.",
+    check: "Verifica el nombre accesible y el foco. Evita depender de un tooltip en pantallas táctiles.",
   },
   grupo: {
     group: "Controles",
@@ -87,7 +87,7 @@ export const pages = {
     },
     guide:
       "ButtonGroup agrupa acciones independientes. Cada entrada tiene un id estable y acepta las propiedades de Button. onSelect recibe el id y el evento.",
-    check: "Probá que cada acción tenga su propio foco y que el grupo se adapte al ancho disponible.",
+    check: "Prueba que cada acción tenga su propio foco y que el grupo se adapte al ancho disponible.",
   },
   precio: {
     group: "Controles",
@@ -96,8 +96,8 @@ export const pages = {
     desc: "El importe que aparece en el catálogo de construcción.",
     fields: { amount: care.agua.price, from: false, perUnit: false },
     guide:
-      "Usá from para un mínimo y perUnit para el valor de cada tramo. El monto llega desde el catálogo y se formatea en español de Argentina.",
-    check: "Comprobá cómo se ven cero, miles y los calificadores con texto grande.",
+      "Usa from para un mínimo y perUnit para el valor de cada casilla. El monto llega desde el catálogo y se formatea en español de Argentina.",
+    check: "Comprueba cómo se ven cero, miles y los calificadores con texto grande.",
   },
   barras: {
     group: "Gráficos",
@@ -106,8 +106,8 @@ export const pages = {
     desc: "Compará importes por turno, incluidas las pérdidas.",
     fields: series,
     guide:
-      "BarChart ancla las barras en cero. Pasá números en orden cronológico y explicá la unidad con label.",
-    check: "Probá números negativos, todos ceros y una serie vacía. El nombre accesible incluye los valores.",
+      "BarChart ancla las barras en cero. Pasa números en orden cronológico y explica la unidad con label.",
+    check: "Prueba números negativos, todos ceros y una serie vacía. El nombre accesible incluye los valores.",
   },
   linea: {
     group: "Gráficos",
@@ -116,18 +116,18 @@ export const pages = {
     desc: "El mismo gráfico que resume la caja del zoo.",
     fields: series,
     guide:
-      "Sparkline escala la línea entre el mínimo y el máximo. Usalo para mostrar la evolución de una sola métrica.",
+      "Sparkline escala la línea entre el mínimo y el máximo. Úsalo para mostrar la evolución de una sola métrica.",
     check: "Una muestra se ve como punto. Una serie constante queda centrada.",
   },
   iconos: {
     group: "Fundamentos",
     title: "Íconos",
     icon: "star",
-    desc: iconNames.length + " símbolos del juego. Tocá uno para ver cómo se usa.",
+    desc: iconNames.length + " símbolos del juego. Toca uno para ver cómo se usa.",
     fields: { search: "", pixels: { 24: "24 px", 32: "32 px", 44: "44 px" } },
     guide:
-      "Usá el ID del registro en la prop icon. El SVG suelto es decorativo y necesita texto asociado si transmite información.",
-    check: "Revisá el contraste y la escala. Los nombres desconocidos no generan HTML.",
+      "Usa el ID del registro en la prop icon. El SVG suelto es decorativo y necesita texto asociado si transmite información.",
+    check: "Revisa el contraste y la escala. Los nombres desconocidos no generan HTML.",
   },
   material: {
     group: "Fundamentos",
@@ -146,7 +146,7 @@ export const pages = {
       label: "Construir",
     },
     guide:
-      "Usá la clase zu-mat con data-role para cualquier control con relieve. El color dice qué hace: verde avanza, azul consulta, rojo cierra o borra, dorado es premio y pizarra es neutro. La letra sale de las clases zu-title-* y zu-body-*; las cifras llevan zu-num.",
+      "Usa la clase zu-mat con data-role para cualquier control con relieve. El color dice qué hace: verde avanza, azul consulta, rojo cierra o borra, dorado es premio y pizarra es neutro. La letra sale de las clases zu-title-* y zu-body-*; las cifras llevan zu-num.",
     check: "Contorno de 2 px en el tono oscuro, degradé corto del mismo color, brillo arriba y labio de 4 px. Al apretar baja 3 px. Deshabilitado pierde el color.",
   },
   tokens: {
@@ -156,8 +156,8 @@ export const pages = {
     desc: "Variables compartidas del tema de Zoorito.",
     fields: { search: "" },
     guide:
-      "Elegí una variable por su función. Cambiá el valor en ui/tokens.js, ejecutá node tools/tokens.mjs y revisá tanto el juego como el catálogo.",
-    check: "Tocá un valor para obtener su referencia CSS. Los alias muestran su valor resuelto.",
+      "Elige una variable por su función. Cambia el valor en ui/tokens.js, ejecuta node tools/tokens.mjs y revisa tanto el juego como el catálogo.",
+    check: "Toca un valor para obtener su referencia CSS. Los alias muestran su valor resuelto.",
   },
   ...kitPages,
 };

@@ -48,10 +48,11 @@ export function PlacementBar({ onCancel, onConfirm, onTurn }) {
     onClick: onConfirm,
   });
   element.append(summary, cancel, turn, confirm);
-  /** @param {{label:string,valid?:boolean,remove?:boolean,turnable?:boolean}} selection */
-  function update({ label, valid = true, remove = false, turnable = false }) {
+  /** @param {{label:string,price?:string,valid?:boolean,remove?:boolean,turnable?:boolean}} selection */
+  function update({ label, price = "", valid = true, remove = false, turnable = false }) {
     turn.hidden = !turnable || !valid;
-    summary.textContent = valid ? label : "Elegí otro lugar";
+    summary.replaceChildren(Object.assign(document.createElement("b"), { textContent: valid ? label : "Elige otro lugar" }));
+    if (valid && price) summary.append(Object.assign(document.createElement("i"), { className: "zk-confirm-price", innerHTML: svgI("coin", 18) + price }));
     confirm.disabled = !valid;
     confirm.dataset.label = remove ? "Quitar" : "Confirmar";
     confirm.dataset.tone = remove ? "danger" : "primary";

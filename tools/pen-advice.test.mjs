@@ -12,12 +12,12 @@ test("dice cuántos cuadraditos faltan y con qué se arregla", () => {
   const advice = adviceOf({ score: 6, P: [], next: [floor("roca", 3)] }, all);
   assert.equal(advice.to, 7);
   assert.equal(advice.tool, "p:roca");
-  assert.equal(plain(advice.text), "3 cuadraditos de roca");
+  assert.equal(plain(advice.text), "3 casillas de roca");
 });
 
 test("junta todo lo que falta para el punto siguiente", () => {
   const advice = adviceOf({ score: 6, P: [], next: [floor("pasto", 1), { kind: "browse", missing: 1, ok: false }] }, all);
-  assert.equal(plain(advice.text), "1 cuadradito de pasto y un árbol adentro");
+  assert.equal(plain(advice.text), "1 casilla de pasto y un árbol dentro");
 });
 
 test("si la herramienta no está en el nivel prueba con otra o no ofrece botón", () => {
@@ -52,7 +52,7 @@ test("propone el grupo que está más cerca y se puede arreglar", () => {
   assert.equal(closestTo([easy], 6, all), null);
 });
 
-test("cada nivel ofrece lo que sus animales piden para llegar al 10, salvo el tercero, que enseña el espacio", async () => {
+test("cada nivel ofrece lo que sus animales piden para llegar al 10, salvo el tercero y el cuarto, que enseñan el espacio y los caminos", async () => {
   const { createLevels } = await import("../look-test/content/levels.js");
   const { IDEALS } = await import("../look-test/welfare.js");
   const { outOfReach } = await import("../look-test/pen-advice.js");
@@ -64,5 +64,5 @@ test("cada nivel ofrece lo que sus animales piden para llegar al 10, salvo el te
       .filter((kind) => outOfReach([{ kind: IDEALS[kind].kind }, { kind: IDEALS[kind].extra[0] }], (tool) => level.tools.includes(tool)))
       .map((kind) => level.key + ":" + kind);
   });
-  assert.deepEqual(missing, ["necesitanlugar:oveja"]);
+  assert.deepEqual(missing, ["necesitanlugar:oveja", "abrirlaspuertas:oveja"]);
 });

@@ -9,7 +9,7 @@ test("cuando un animal queda feliz se cuenta todo lo que le faltaba", () => {
   const joy = createJoy(SP);
   assert.deepEqual(joy.note([group("real", 1, { k: "bebedero" }, { k: "comida" })]), []);
   assert.deepEqual(joy.note([group("real", 1, { k: "piso", floor: "pasto" })]), []);
-  assert.deepEqual(joy.note([group("real", 1)]), ["¡El ciervo real ya está feliz! Necesitaba agua, comida y piso de pasto."]);
+  assert.deepEqual(joy.note([group("real", 1)]), ["¡El ciervo real ya está feliz! Necesitaba agua, comida y suelo de pasto."]);
   assert.deepEqual(joy.note([group("real", 1)]), []);
 });
 
@@ -22,7 +22,7 @@ test("reponer comida o limpiar no se festeja", () => {
 test("habla en plural y olvida los corrales que ya no están", () => {
   const joy = createJoy(SP);
   joy.note([group("jirafa", 2, { k: "space" })]);
-  assert.deepEqual(joy.note([group("jirafa", 2)]), ["¡Las jirafas ya están felices! Necesitaban más lugar."]);
+  assert.deepEqual(joy.note([group("jirafa", 2)]), ["¡Las jirafas ya están felices! Necesitaban más espacio."]);
   joy.note([group("jirafa", 2, { k: "space" })]);
   joy.note([]);
   assert.deepEqual(joy.note([group("jirafa", 2)]), []);

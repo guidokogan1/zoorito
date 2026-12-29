@@ -60,7 +60,7 @@
   filter: drop-shadow(0 var(--toy-2) 0 var(--pill-lip));
 }
 .zk-pill-value {
-  font: var(--font-title-m);
+  font: var(--font-num-m);
   text-align: right;
 }
 .zk-pill-value[data-digits="3"] { min-width: 3ch; }

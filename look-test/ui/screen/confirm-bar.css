@@ -1,0 +1,62 @@
+[data-device="compact"] #cfm.on {
+  --confirm-max: 540px;
+  align-items: center;
+  gap: var(--space-2);
+  width: min(100%, var(--confirm-max));
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border: var(--mat-outline) solid var(--surface-line);
+  border-radius: var(--r-card);
+  background: var(--surface-hi);
+  color: var(--surface-ink);
+  box-shadow: 0 var(--toy-3) 0 var(--surface-lip);
+}
+[data-device="compact"] .dock:has(.zk-cat.open) > #cfm.on {
+  position: absolute;
+  right: var(--right);
+  bottom: calc(100% - var(--space-5));
+  left: var(--left);
+  width: auto;
+  max-width: var(--confirm-max);
+  margin-inline: auto;
+}
+[data-device="compact"] .dock:has(> #cfm.on) :is(#catX, #catBack, .zk-cat > .zk-panel-tab) {
+  visibility: hidden;
+}
+[data-device="compact"] #cfm > span {
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  font: var(--font-title-s);
+}
+.zk-confirm-price {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.zk-confirm-price > svg {
+  color: var(--reward-base);
+}
+[data-device="compact"] #cfm > .zu-button {
+  min-width: var(--tap);
+  min-height: var(--tap);
+}
+[data-device="compact"] #cfm > .zu-button:not(#cfOk) {
+  border: var(--mat-outline) solid var(--surface-line);
+  border-radius: var(--r-pill);
+  background: var(--surface-base);
+  color: var(--surface-ink);
+  box-shadow: 0 var(--toy-2) 0 var(--surface-lip);
+}
+[data-device="compact"] #cfOk {
+  padding-inline: var(--space-4);
+}
+[data-device="compact"] #cfOk > svg {
+  display: none;
+}
+[data-device="compact"] #cfOk::after {
+  content: attr(data-label);
+}

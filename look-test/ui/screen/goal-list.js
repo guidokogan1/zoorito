@@ -1,6 +1,7 @@
 import { Button, Progress } from "../kit/index.js";
 import { esc } from "../kit/html.js";
 import { svgI } from "../icons.js";
+import { joinFigures } from "../figures.js";
 
 const starSvg = (on, size) => svgI(on ? "star" : "stare", size);
 
@@ -9,12 +10,12 @@ const barOf = ({ label, progress }) =>
 
 const helpOf = ({ help }, i) =>
   help?.text
-    ? `<span class="zu-goal-help"><span>${esc(help.short || help.text)}</span>${help.label ? Button({ label: help.label, role: "primary", size: "s", data: { "move-goal": i } }) : ""}</span>`
+    ? `<span class="zu-goal-help"><span>${esc(joinFigures(help.short || help.text))}</span>${help.label ? Button({ label: help.label, role: "primary", size: "s", data: { "move-goal": i } }) : ""}</span>`
     : "";
 
 function nameOf(label, split) {
-  const spend = /^(Gastá hasta )(.+)$/.exec(label);
-  if (spend) return `${esc(spend[1])}<b>${esc(spend[2])}</b>`;
+  const spend = /^(Gasta )(\$[\d.]+)( o menos)$/.exec(label);
+  if (spend) return `${esc(spend[1])}<b>${esc(spend[2])}</b>${esc(spend[3])}`;
   const { big, small } = split(label);
   return big ? `<b>${esc(big)}</b>${/^\d/.test(big) ? " " : ": "}${esc(small)}` : esc(label);
 }

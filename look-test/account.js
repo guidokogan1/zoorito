@@ -156,8 +156,15 @@ export function createAccount() {
         });
       await session();
       const { sdk } = kit;
-      for (const shelf of [versions(), saves()]) await eraseAll((await sdk.getDocs(shelf)).docs.map((one) => one.ref));
-      await sdk.deleteUser(user);
+      const closed = sdk.doc(kit.db, "users", user.uid, "meta", "closed");
+      await sdk.setDoc(closed, {}).catch(() => {});
+      try {
+        for (const shelf of [versions(), saves()]) await eraseAll((await sdk.getDocs(shelf)).docs.map((one) => one.ref));
+        await sdk.deleteUser(user);
+      } catch (error) {
+        await eraseAll([closed]).catch(() => {});
+        throw error;
+      }
       user = null;
     },
     versions: {

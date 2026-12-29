@@ -45,3 +45,40 @@
   top: max(var(--space-3), env(safe-area-inset-top));
   right: max(var(--space-3), env(safe-area-inset-right));
 }
+
+.zk-snap {
+  position: relative;
+  width: fit-content;
+  margin-inline: auto;
+}
+
+.zk-snap-star {
+  position: absolute;
+  right: calc(-1 * var(--space-4));
+  bottom: calc(-1 * var(--space-2));
+  display: grid;
+  place-items: center;
+  width: var(--control-xl);
+  height: var(--control-xl);
+  border: var(--toy-3) solid var(--white);
+  border-radius: var(--r-pill);
+  background: var(--reward-base);
+  color: var(--white);
+  box-shadow: 0 var(--toy-3) 0 var(--reward-line);
+  rotate: 12deg;
+  animation: zk-snap-stamp var(--motion-base) var(--ease-pop) both;
+  animation-delay: var(--motion-slow);
+}
+
+@keyframes zk-snap-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zk-snap-star {
+    animation: none;
+  }
+}

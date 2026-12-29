@@ -157,7 +157,7 @@ const overviewPage = {
     Object.keys(pages).length +
     " fichas · " +
     count +
-    " casos. Elegí una ficha para cambiar sus propiedades y comparar estados.",
+    " casos. Elige una ficha para cambiar sus propiedades y comparar estados.",
 };
 
 function screenGallery() {
@@ -223,7 +223,7 @@ function open() {
     ? {
         title: "Pantallas del juego",
         group: "Recorridos",
-        desc: "Elegí una captura para abrir la pantalla en una demo independiente. Los cambios duran hasta que recargues.",
+        desc: "Elige una captura para abrir la pantalla en una demo independiente. Los cambios duran hasta que recargues.",
       }
     : overview
       ? overviewPage
@@ -285,7 +285,7 @@ async function copy(value, button) {
     await navigator.clipboard.writeText(value);
     button.textContent = "Copiado";
   } catch {
-    window.prompt("Copiá este texto", value);
+    window.prompt("Copia este texto", value);
   }
 }
 $("#copy").onclick = () => copy($("code").textContent, $("#copy"));

@@ -113,10 +113,16 @@
 #catBack {
   display: none;
 }
-.zk-card-dot {
-  width: var(--space-2);
-  height: var(--space-2);
-  box-shadow: inset 0 0 0 var(--mat-outline) var(--toy-shade);
+.zk-card-floors {
+  display: flex;
+  flex-basis: 100%;
+  justify-content: center;
+  gap: var(--space-1);
+}
+.zk-card-floors > .zk-card-scene {
+  width: var(--space-6);
+  height: var(--space-5);
+  border: var(--mat-outline) solid var(--surface-line);
   border-radius: var(--r-chip);
 }
 

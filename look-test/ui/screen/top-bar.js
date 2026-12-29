@@ -20,11 +20,11 @@ export function TopBar() {
       '<span class="zk-top-cta"><span class="zk-top-cta-text">Metas</span>' + svgI("caret", 14) + "</span>",
   });
   const money = Panel({
-    label: "Plata",
+    label: "Dinero",
     id: "zooB",
     className: "zk-top-stat zk-top-money",
-    ariaLabel: "Plata del zoo",
-    tip: "Plata",
+    ariaLabel: "Dinero del zoo",
+    tip: "Dinero",
     body:
       '<span class="zk-top-badge" data-tone="reward">' +
       svgI("coin", 22) +

@@ -12,6 +12,7 @@ import { Banner } from "./primitives.js";
 import { GoalLine } from "./screen/goal-list.js";
 import { ItemCard, Button as KitButton, IconButton as KitIconButton, CloseButton, Stepper as KitStepper } from "./kit/index.js";
 import { strings } from "../content/strings.js";
+import { joinFigures } from "./figures.js";
 const text = (value) =>
   String(value)
     .replaceAll("&", "&amp;")
@@ -19,6 +20,7 @@ const text = (value) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
+const prose = (value) => text(joinFigures(value));
 const percent = (value) => Math.round(Math.max(0, Math.min(1, value)) * 100);
 export function Menu({ title, rows }) {
   const list = rows
@@ -41,7 +43,7 @@ export function Confirm({ title, detail, label }) {
   return Dialog({
     title,
     size: "s",
-    body: `<p>${text(detail)}</p>`,
+    body: `<p>${prose(detail)}</p>`,
     actions: [
       { label: "Cancelar", tone: "ghost", closes: true },
       { id: "confirmAction", label, tone: "danger" },
@@ -197,7 +199,7 @@ export const faceSvg = (m, badge) => {
 export const starSvg = (on, sz) => svgI(on ? "star" : "stare", sz);
 
 const levelKicker = ({ level, hard }) => `Nivel ${level}${hard ? " · " + hardLabel(hard) : ""}`;
-const PAST = { Juntá: "Juntaste", Gastá: "Gastaste", Ganá: "Ganaste", Traé: "Trajiste", Poné: "Pusiste", Tené: "Tuviste", Usá: "Usaste", Llegá: "Llegaste", Hacé: "Hiciste", Conseguí: "Conseguiste", Mantené: "Mantuviste" };
+const PAST = { Junta: "Juntaste", Gasta: "Gastaste", Gana: "Ganaste", Trae: "Trajiste", Pon: "Pusiste", Ten: "Tuviste", Usa: "Usaste", Llega: "Llegaste", Haz: "Hiciste", Consigue: "Conseguiste", Mantén: "Mantuviste", Sube: "Subiste" };
 const pastGoal = (label) => label.replace(/^(\S+)/, (verb) => (verb in PAST ? PAST[verb] : verb));
 function goalList(goals, intro = false, past = false, missing = null) {
   const pending = goals.findIndex(({ done }) => !done);
@@ -221,8 +223,8 @@ const GOAL_ICON = [
   [/visitantes/i, "gente"],
   [/hora|\d\s?h\b|seguid/i, "clock"],
   [/feli|animal|cómod|10\/10/i, "pata"],
-  [/recaud|juntá|ganá|plata/i, "coin"],
-  [/gastá/i, "precio"],
+  [/\b(gana|junta|dinero)\b/i, "coin"],
+  [/\bgasta\b/i, "precio"],
   [/visit|gente/i, "gente"],
   [/bell/i, "deco"],
 ];
@@ -237,9 +239,9 @@ const goalSplit = (label) => {
   const match = String(label).match(/^(\D*?)(\$?\d[\d.,]*\s?h?)(?:\s+(.*))?$/);
   if (!match) return { big: "", small: label };
   const [, head, big, rest = ""] = match;
-  if (/gastá hasta/i.test(head)) return { big, small: rest || "de gasto, como máximo" };
+  if (/^gasta\s*$/i.test(head)) return { big, small: "de gasto, como máximo" };
   if (/^belleza\s*$/i.test(head.trim()) && !rest) return { big, small: "de belleza" };
-  const lead = head.replace(/^juntá\s*/i, "").trim();
+  const lead = head.replace(/^junta\s*/i, "").trim();
   if (!lead) return { big, small: rest };
   if (/\bh$/.test(big)) return { big, small: rest + " con " + lead.toLowerCase() };
   if (!rest) return { big, small: "de " + lead.toLowerCase() };
@@ -254,15 +256,19 @@ const goalParts = (parts, intro) =>
     })
     .join("") +
   "</span>";
-const partsSplit = (label, parts) => ({ big: String(parts.reduce((sum, { need }) => sum + need, 0)), small: "animales felices" + (label.split(/\sfelices/)[1] || "") });
+const partsSplit = (label, parts) => {
+  const hunters = /^(\d+ .+) (felices, .+)$/.exec(label);
+  if (hunters) return { big: hunters[1], small: hunters[2] };
+  return { big: String(parts.reduce((sum, { need }) => sum + need, 0)), small: "animales felices" + (label.split(/\sfelices/)[1] || "") };
+};
 function goalRow({ label, parts = null, sprite = "" }, i, star = true) {
   const { big, small } = parts ? partsSplit(label, parts) : goalSplit(label);
-  return `<li class="${i ? "extra" : "main"}">${sprite ? `<span class="gi" data-i="animal"><img src="sprites/${text(sprite)}.webp" alt=""></span>` : `<span class="gi" data-i="${goalIcon(label)}">${svgI(goalIcon(label), 30)}</span>`}<span class="gt">${big ? `<b${big.length > 12 ? ' class="long"' : ""}>${text(big)}</b><small>${text(small)}</small>` : `<b class="long">${text(label)}</b>`}${parts ? goalParts(parts, true) : ""}</span>${star ? `<span class="gs" aria-label="${i ? "Estrella extra" : "Objetivo del nivel"}">${starSvg(false, 26)}</span>` : ""}</li>`;
+  return `<li class="${i ? "extra" : "main"}">${sprite ? `<span class="gi" data-i="animal"><img src="sprites/${text(sprite)}.webp" alt=""></span>` : `<span class="gi" data-i="${goalIcon(label)}">${svgI(goalIcon(label), 30)}</span>`}<span class="gt">${big ? `<b${big.length > 12 ? ' class="long"' : ""}>${text(big)}</b><small>${prose(small)}</small>` : `<b class="long">${prose(label)}</b>`}${parts ? goalParts(parts, true) : ""}</span>${star ? `<span class="gs" aria-label="${i ? "Estrella extra" : "Objetivo del nivel"}">${starSvg(false, 26)}</span>` : ""}</li>`;
 }
 const speech = (who) =>
-  who ? `<figure class="zu-say"><img src="cast/${text(who.id)}.webp" alt=""><figcaption><small>${text(who.name)}, ${text(who.role)}</small><p>${text(who.text)}</p></figcaption></figure>` : "";
+  who ? `<figure class="zu-say"><img src="cast/${text(who.id)}.webp" alt=""><figcaption><small>${text(who.name)}, ${text(who.role)}</small><p>${prose(who.text)}</p></figcaption></figure>` : "";
 const factRow = (fact) =>
-  `<li${fact.id ? ` id="${fact.id}"` : ""}><span class="zu-fact-mark" data-i="${fact.sprite ? "animal" : fact.icon}">${fact.sprite ? `<img src="sprites/${text(fact.sprite)}.webp" alt="">` : svgI(fact.icon, 26)}</span><span class="zu-fact-text"><b>${text(fact.label)}</b>${fact.detail ? `<small>${text(fact.detail)}</small>` : ""}</span></li>`;
+  `<li${fact.id ? ` id="${fact.id}"` : ""}><span class="zu-fact-mark" data-i="${fact.sprite ? "animal" : fact.icon}">${fact.sprite ? `<img src="sprites/${text(fact.sprite)}.webp" alt="">` : svgI(fact.icon, 26)}</span><span class="zu-fact-text"><b>${prose(fact.label)}</b>${fact.detail ? `<small>${prose(fact.detail)}</small>` : ""}</span></li>`;
 const factList = (facts) => (facts.length ? `<ul class="zu-facts">${facts.map(factRow).join("")}</ul>` : "");
 const introStep = (step) => `<span class="zu-pips" aria-hidden="true"><i${step === 1 ? ' class="on"' : ""}></i><i${step === 2 ? ' class="on"' : ""}></i></span>`;
 const storyScene = ({ who, cast = [], crowd = [], night = false }) => {
@@ -274,7 +280,7 @@ const storyScene = ({ who, cast = [], crowd = [], night = false }) => {
 const talk = (who, badge, crown = false) =>
   !who
     ? ""
-    : `<figure class="zu-talk"><figcaption><b>${text(who.name)}</b>${text(who.role)}</figcaption><span class="zu-intro-badge">${crown ? svgI("corona", 16) : ""}${text(badge)}</span><p>${text(who.text)}</p></figure>`;
+    : `<figure class="zu-talk"><figcaption><b>${text(who.name)}</b>${text(who.role)}</figcaption><span class="zu-intro-badge">${crown ? svgI("corona", 16) : ""}${text(badge)}</span><p>${prose(who.text)}</p></figure>`;
 const titleRibbon = (title, role) => `<div class="zk-ribbon zu-story-ribbon" data-role="${role}"><h2 class="zk-ribbon-title zu-1line">${text(title)}</h2></div>`;
 export function LevelStage({ who, level, part, parts, goal, out = null, grant, night = false, cast = [], crowd = [] }) {
   const facts = [
@@ -294,7 +300,7 @@ export function LevelIntro({ free = false, title, level, hard, night = false, de
       kicker: "Modo libre",
       title: "Mi zoo",
       closable: false,
-      body: '<p class="lead">Tu zoo, a tu ritmo. Arrancás con animales de granja y cada vez que sube tu fama llegan especies nuevas.</p>' + Banner({ text: "Se guarda solo. En Mis zoológicos podés crear otra partida.", icon: "check" }),
+      body: '<p class="lead">Empieza con animales de granja. Con más fama llegan especies nuevas.</p>' + Banner({ text: "Se guarda solo.", icon: "check" }),
       actions: [{ id: "mGo", label: "Empezar", tone: "primary" }],
     });
   const NEW_ROWS = 2;
@@ -310,7 +316,7 @@ ${storyScene({ who, cast, night })}
 ${titleRibbon(title, hard ? "danger" : "secondary")}
 <section class="zu-intro-step s1">${talk(who, hard ? hardLabel(hard) : `Nivel ${level}`, !!hard)}${factList(facts)}
 <footer>${introStep(1)}${KitButton({ label: "Siguiente", icon: "flechaDer", size: "l", id: "mNext1" })}</footer>${haveGame ? HaveGameLink() : ""}</section>
-<section class="zu-intro-step s2"><div class="zk-ribbon" data-role="secondary"><h2 class="zk-ribbon-title zu-1line">Para ganar</h2></div><ul class="zu-intro-goals">${rows}</ul>${parts > 1 ? `<p class="zu-intro-parts">${text(strings.stages.of(parts))}</p>` : ""}
+<section class="zu-intro-step s2"><div class="zk-ribbon" data-role="secondary"><h2 class="zk-ribbon-title zu-1line">Para ganar</h2></div><ul class="zu-intro-goals">${rows}</ul>${goals.length > 2 ? `<p class="zu-intro-parts">${text(strings.intro.twoStars)}</p>` : ""}${parts > 1 ? `<p class="zu-intro-parts">${text(strings.stages.of(parts))}</p>` : ""}
 <footer>${introStep(2)}${KitIconButton({ kind: "back", id: "mBack1", size: "l", role: "surface" })}${KitButton({ label: "Jugar", icon: "jugar", size: "l", id: "mGo" })}</footer></section>
 </div>`;
 }
@@ -374,7 +380,7 @@ export function LevelFail({ level, title, out, income, tip }) {
 export function EventCard({ type, heading, icon, title, detail, tickets = 0, action = "Ok" }) {
   const reward =
     tickets > 0
-      ? `<p class="zu-event-reward">${svgI("ticket", 22)}+${text(tickets)} tickets${type === "reto" ? " · si lo lográs, +15" : ""}</p>`
+      ? `<p class="zu-event-reward">${svgI("ticket", 22)}<span>+<b class="zu-num" data-tickets>${text(tickets)}</b> tickets</span>${type === "reto" ? " · si lo logras, +15" : ""}</p>`
       : "";
   return Dialog({
     kicker: heading,
@@ -382,7 +388,7 @@ export function EventCard({ type, heading, icon, title, detail, tickets = 0, act
     tone: type === "malo" ? "warn" : "calm",
     size: "s",
     closable: false,
-    body: `<div class="zu-event" data-type="${text(type)}"><span class="zu-event-art">${svgI(icon, 60)}</span><p>${text(detail)}</p>${reward}</div>`,
+    body: `<div class="zu-event zk-draw" data-type="${text(type)}"><div class="zk-draw-card" aria-hidden="true"><span class="zk-draw-side" data-side="back">${svgI("star", 60)}</span><span class="zk-draw-side" data-side="face">${svgI(icon, 60)}</span></div><p>${prose(detail)}</p>${reward}</div>`,
     actions: [{ id: "cGo", label: action, tone: "primary" }],
   });
 }

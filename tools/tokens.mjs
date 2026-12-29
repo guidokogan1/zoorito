@@ -1,6 +1,6 @@
 import { readFile, writeFile, readdir } from "node:fs/promises";
 import assert from "node:assert/strict";
-import { tokens } from "../look-test/ui/tokens.js";
+import { tokens, largeText } from "../look-test/ui/tokens.js";
 
 const target = new URL("../look-test/ui/tokens.css", import.meta.url);
 const PIXELS = /^\d+(\.\d+)?px$/;
@@ -14,12 +14,13 @@ const SHAPES = {
   space: PIXELS,
   radius: PIXELS,
   "font-size": PIXELS,
+  "font-relative": /^0?\.\d+em$/,
   duration: /^\d+ms$/,
   easing: /^cubic-bezier\(-?[\d.]+(, ?-?[\d.]+){3}\)$/,
   "z-index": /^\d+$/,
 };
 
-function compile(groups) {
+function compile(groups, large = {}) {
   const all = new Map();
   for (const [type, values] of Object.entries(groups)) {
     if (!Object.hasOwn(SHAPES, type)) throw Error("Tipo no soportado " + type);
@@ -35,7 +36,7 @@ function compile(groups) {
     ":root {",
     "  color-scheme: dark;",
   ];
-  for (const [key, { type, value }] of all) {
+  const line = (key, { type, value }) => {
     const visited = new Set([key]);
     let raw = value;
     while (raw.startsWith("@")) {
@@ -47,11 +48,21 @@ function compile(groups) {
       raw = all.get(ref).value;
     }
     if (SHAPES[type] && !SHAPES[type].test(raw)) throw Error("Valor inválido para " + type + ": " + key);
-    lines.push("  --" + key + ": " + (value.startsWith("@") ? "var(--" + value.slice(1) + ")" : value) + ";");
+    return "  --" + key + ": " + (value.startsWith("@") ? "var(--" + value.slice(1) + ")" : value) + ";";
+  };
+  for (const [key, token] of all) lines.push(line(key, token));
+  lines.push("}");
+  if (Object.keys(large).length) {
+    lines.push(":root.bigtext {");
+    for (const [key, value] of Object.entries(large)) {
+      if (!all.has(key)) throw Error("Falta " + key);
+      lines.push(line(key, { type: all.get(key).type, value }));
+    }
+    lines.push("}");
   }
-  return lines.concat("}", "").join("\n");
+  return lines.concat("").join("\n");
 }
-const css = compile(tokens);
+const css = compile(tokens, largeText);
 if (process.argv.includes("--check")) {
   const dir = new URL("../look-test/ui/", import.meta.url);
   const files = [
@@ -78,6 +89,7 @@ if (process.argv.includes("--check")) {
   assert.throws(() => compile({ color: { a: "@b", b: "@a" } }), /Ciclo/);
   assert.throws(() => compile({ color: { a: "@b" } }), /Falta/);
   assert.throws(() => compile({ color: { a: "@b" }, width: { b: "2px" } }), /incompatible/);
+  assert.throws(() => compile({ width: { b: "2px" } }, { c: "3px" }), /Falta/);
   assert.equal(css, await readFile(target, "utf8"), "Regenerá el CSS con node tools/tokens.mjs");
 } else if (
   css !==

@@ -33,7 +33,7 @@ const sizes = { m: "M · 44", l: "L · 56", s: "S · 36" };
 const kinds = Object.fromEntries(Object.entries(ICON_ONLY).map(([kind, { label }]) => [kind, label]));
 const BUILD_TABS = [
   ["corral", "Corrales", "recinto"],
-  ["piso", "Piso", "piso"],
+  ["piso", "Suelo", "piso"],
   ["cuidado", "Cuidado", "cuidar"],
   ["animales", "Animales", "pata"],
   ["caminos", "Caminos", "camino"],
@@ -42,7 +42,7 @@ const BUILD_TABS = [
   ["terreno", "Terreno", "tierras"],
 ];
 const buildTabs = { none: "Ninguna", ...Object.fromEntries(BUILD_TABS.map(([kind, label]) => [kind, label])) };
-const tones = { reward: "Plata", danger: "Felicidad", secondary: "Visitantes", primary: "Comida" };
+const tones = { reward: "Dinero", danger: "Felicidad", secondary: "Visitantes", primary: "Comida" };
 const toneIcons = { reward: "coin", danger: "heart", secondary: "gente", primary: "comida" };
 
 export const kitPages = {
@@ -50,19 +50,19 @@ export const kitPages = {
     group: "Pantallas",
     title: "Barra de arriba",
     icon: "star",
-    desc: "Nivel, plata, felicidad y velocidad: lo único que vive arriba mientras jugás.",
+    desc: "Nivel, dinero, felicidad y velocidad: lo único que vive arriba mientras juegas.",
     fields: { level: 1, cash: 1000, income: 12, happy: 3, animals: 4, free: false, mini: false },
-    guide: "TopBar() arma tres paneles con pestaña y el reloj. Si no entra en una fila, o en el celu, pasa a la versión chica (data-fit=mini). El juego sólo cambia textos por id: qtab, qh, qs, qt, qp, money, inc, hap, hapFace, day, clk. Visitantes y belleza están en Resumen del zoo.",
+    guide: "TopBar() arma tres paneles con pestaña y el reloj. Si no entra en una fila, o en el teléfono, pasa a la versión chica (data-fit=mini). El juego solo cambia textos por id: qtab, qh, qs, qt, qp, money, inc, hap, hapFace, day, clk. Visitantes y belleza están en Resumen del zoo.",
     check: "Nada se parte en dos líneas a 390. Todo lo tocable mide 44. Nada necesita pasar el mouse para entenderse.",
   },
   "pantalla-construir": {
     group: "Pantallas",
     title: "Barra de construir",
     icon: "recinto",
-    desc: "Las categorías para construir y, en el celu, las cuatro pestañas de abajo.",
+    desc: "Las categorías para construir y, en el teléfono, las cuatro pestañas de abajo.",
     fields: { active: buildTabs, canUndo: true, erase: true, pulse: false, phone: false },
-    guide: "BuildBar({ tabs, active, pulse, canUndo, canErase }) arma la fila de botones de 64 con ícono y nombre. En el celu la misma barra es un panel con título y cerrar que toma el lugar de BottomNav() al tocar Construir. El juego escucha data-t, #undo y #eraseB.",
-    check: "Ningún botón de sólo ícono. Ningún nombre cortado a 1024 ni en la grilla de 390. Lo elegido va en dorado, como la velocidad.",
+    guide: "BuildBar({ tabs, active, pulse, canUndo, canErase }) arma la fila de botones de 64 con ícono y nombre. En el teléfono la misma barra es un panel con título y cerrar que toma el lugar de BottomNav() al tocar Construir. El juego escucha data-t, #undo y #eraseB.",
+    check: "Ningún botón de solo ícono. Ningún nombre cortado a 1024 ni en la grilla de 390. Lo elegido va en dorado, como la velocidad.",
   },
   "pantalla-catalogo": {
     group: "Pantallas",
@@ -70,7 +70,7 @@ export const kitPages = {
     icon: "deco",
     desc: "La tira de tarjetas que se abre sobre la barra al elegir una categoría.",
     fields: { chips: true, fences: false, placing: false, poor: false, empty: false, phone: false },
-    guide: "BuildCatalog({ title, hint, chips, cards, empty, back }) arma la cinta, la pista, los filtros Chip() y la tira de ItemCard. wireCatalogStrip(root) esfuma el borde que tiene más para ver y pasa la rueda del mouse a desplazamiento de costado. El juego escucha .zk-card[data-k], .zk-chip[data-f], [data-aff], #catBack y #catX. Swatch({ label, colors, pressed }) es el círculo de color de los cercos: marcado en verde y con su nombre para quien no lo ve. Al elegir una tarjeta el menú queda abierto con data-placing: más bajo, la elegida marcada y la pista de qué tocar.",
+    guide: "BuildCatalog({ title, hint, chips, cards, empty, back }) arma la cinta, la pista, los filtros Chip() y la tira de ItemCard. wireCatalogStrip(root) esfuma el borde que tiene más para ver y pasa la rueda del mouse a desplazamiento de costado. El juego escucha .zk-card[data-k], .zk-chip[data-f], [data-aff], #catBack y #catX. Swatch({ label, colors, pressed }) es el círculo de color de los vallas: marcado en verde y con su nombre para quien no lo ve. Al elegir una tarjeta el menú queda abierto con data-placing: más bajo, la elegida marcada y la pista de qué tocar.",
     check: "Una sola fila de tarjetas, el mapa se sigue viendo. Ningún filtro cortado: si no entran al lado de la pista, bajan de renglón. El panel no cambia de alto cuando el filtro deja la tira vacía.",
   },
   "pantalla-corral": {
@@ -79,8 +79,8 @@ export const kitPages = {
     icon: "recinto",
     desc: "Lo que se abre al tocar un corral: cómo están, quiénes viven ahí y lo único que conviene arreglar.",
     fields: { mood: { feliz: "Felices", regular: "Les falta algo", enojado: "Enojados" }, mixed: false, phone: false },
-    guide: "PenSheet({ title, face, mood, status, income, body, footer }) arma la cinta, la cara, el ánimo y la plata. PenAnimals() pone un retrato por especie con su cara; al tocarlo se abre la ficha de la especie, donde viven Mover y Vender. PenIssue() es una sola línea con lo más urgente y, si tiene arreglo, su botón. El lápiz entra al modo de edición, que cambia el cuerpo por PenFooter({ tools }).",
-    check: "Nada de construir en la ficha salvo el arreglo del problema principal. Sin barras, porcentajes ni puntajes escritos. El equipo no aparece acá: vive en Resumen del zoo.",
+    guide: "PenSheet({ title, face, mood, status, income, body, footer }) arma la cinta, la cara, el ánimo y el dinero. PenAnimals() pone un retrato por especie con su cara; al tocarlo se abre la ficha de la especie, donde viven Mover y Vender. PenIssue() es una sola línea con lo más urgente y, si tiene arreglo, su botón. El lápiz entra al modo de edición, que cambia el cuerpo por PenFooter({ tools }).",
+    check: "Nada de construir en la ficha salvo el arreglo del problema principal. Sin barras, porcentajes ni puntajes escritos. El equipo no aparece aquí: vive en Resumen del zoo.",
   },
   "kit-boton": {
     group: "Kit",
@@ -95,16 +95,16 @@ export const kitPages = {
     group: "Kit",
     title: "Botón de ícono",
     icon: "gear",
-    desc: "Redondo y sin texto, sólo para siete acciones universales. Incluye el cerrar rojo.",
+    desc: "Redondo y sin texto, solo para siete acciones universales. Incluye el cerrar rojo.",
     fields: { kind: kinds },
     guide: "IconButton({ kind }) acepta pausa, seguir, cerrar, ajustes, volver, deshacer y más. Cualquier otro tira error. CloseButton() es la X roja única de las ventanas.",
-    check: "Pasá el mouse o llegá con Tab: aparece nuestro cartel con flecha, nunca el nativo.",
+    check: "Pasa el mouse o llega con Tab: aparece nuestro cartel con flecha, nunca el nativo.",
   },
   "kit-contador": {
     group: "Kit",
     title: "Contador de recurso",
     icon: "coin",
-    desc: "Plata, visitantes y felicidad en la barra de arriba.",
+    desc: "Dinero, visitantes y felicidad en la barra de arriba.",
     fields: { tone: tones, value: "1.250", plus: false },
     guide: "ResourcePill({ icon, label, value, tone, plus }). El ancho se reserva por cantidad de cifras, así el número no salta al cambiar.",
     check: "Mide 40 de alto con un ícono de 44 montado a la izquierda. Las cifras son de ancho fijo.",
@@ -116,7 +116,7 @@ export const kitPages = {
     desc: "Ganadas en dorado, pendientes huecas con contorno.",
     fields: { count: 2, size: { m: "Mediana", s: "Chica", l: "Grande" } },
     guide: "Stars({ count, size }). La grande levanta la del medio, como en la pantalla de ganar.",
-    check: "Se lee la cantidad sin color: la pendiente es hueca, no sólo gris.",
+    check: "Se lee la cantidad sin color: la pendiente es hueca, no solo gris.",
   },
   "kit-progreso": {
     group: "Kit",
@@ -153,9 +153,9 @@ Object.assign(kitPages, {
     title: "Tarjeta de catálogo",
     icon: "caballo",
     desc: "Un objeto o animal para comprar: arte en un fondo de color, nombre y precio.",
-    fields: { state: { normal: "Normal", selected: "Elegida", locked: "Bloqueada", poor: "Sin plata", new: "Nueva" }, name: "Caballo" },
-    guide: "ItemCard({ name, price, icon, art, tint, state, unlock, variant, meta, prefix, suffix, count, tip, attention, data }). Bloqueada dice en qué nivel se abre; sin plata pinta el precio de rojo. variant va en un segundo renglón chico, prefix y suffix rodean el precio (desde 160, 30 c/u) y attention pone el aro dorado de la guía.",
-    check: "El nombre no se parte. Cada estado se distingue sin depender sólo del color.",
+    fields: { state: { normal: "Normal", selected: "Elegida", locked: "Bloqueada", poor: "Sin dinero", new: "Nueva" }, name: "Caballo" },
+    guide: "ItemCard({ name, price, icon, art, tint, state, unlock, variant, meta, prefix, suffix, count, tip, attention, data }). Bloqueada dice en qué nivel se abre; sin dinero pinta el precio de rojo. variant va en un segundo renglón chico, prefix y suffix rodean el precio (desde 160, 30 c/u) y attention pone el aro dorado de la guía.",
+    check: "El nombre no se parte. Cada estado se distingue sin depender solo del color.",
   },
   "kit-meta": {
     group: "Kit",
@@ -172,7 +172,7 @@ Object.assign(kitPages, {
     icon: "map",
     desc: "Hecho, actual, bloqueado, complejo y portón de estrellas.",
     fields: { name: "Sabana del León" },
-    guide: "LevelNode({ level, state, stars, name, gateStars }). Sólo el actual muestra el nombre y el pin; el avatar del pin es provisorio.",
+    guide: "LevelNode({ level, state, stars, name, gateStars }). Solo el actual muestra el nombre y el pin; el avatar del pin es provisorio.",
     check: "Los bloqueados muestran el número, no el nombre.",
   },
   "kit-aviso": {
@@ -189,7 +189,7 @@ Object.assign(kitPages, {
     title: "Guía",
     icon: "info",
     desc: "El cartel del tutorial, con el paso y una flecha hacia lo que hay que tocar.",
-    fields: { text: "Ahora traé un caballo desde Animales.", point: { down: "Abajo", up: "Arriba", none: "Sin flecha" } },
+    fields: { text: "Ahora trae un caballo desde Animales.", point: { down: "Abajo", up: "Arriba", none: "Sin flecha" } },
     guide: "Coach({ step, total, text, point }). La flecha se mueve con la variable --coach-arrow.",
     check: "Se lee en una mirada: paso, frase y salida.",
   },
@@ -199,28 +199,28 @@ export const kitStories = {
   "pantalla-barra": [
     story("curso", "Nivel en curso", "Una meta a la vez, con su avance."),
     story("inicio", "Sin animales", "La felicidad dice que no hay a quién medir.", { cash: 1000, income: 0, happy: 0, animals: 0 }),
-    story("deuda", "En pérdida", "La plata y el ingreso en rojo.", { cash: -40, income: -8 }),
+    story("deuda", "En pérdida", "El dinero y el ingreso en rojo.", { cash: -40, income: -8 }),
     story("libre", "Modo libre", "La pestaña dice Mi zoo y no hay estrellas.", { free: true }),
-    story("celu", "Celular", "Una sola fila: nivel y avance, plata, felices y pausa con 1× o 3×.", { mini: true }),
+    story("celu", "Teléfono", "Una sola fila: nivel y avance, dinero, felices y pausa con 1× o 3×.", { mini: true }),
   ],
   "pantalla-construir": [
-    story("compu", "En la compu", "Nada abierto: una fila con ícono y nombre."),
+    story("compu", "En computadora", "Nada abierto: una fila con ícono y nombre."),
     story("abierto", "Categoría abierta", "Corrales en dorado mientras el catálogo está abierto.", { active: "corral" }),
     story("pista", "Con pista", "El botón que pide la guía lleva un aro dorado que late, sin moverse.", { pulse: true }),
     story("inicio", "Sin nada para deshacer", "Deshacer queda apagado.", { canUndo: false }),
-    story("celu", "Celular", "Un solo panel en lugar de las pestañas; la X vuelve.", { phone: true }),
+    story("celu", "Teléfono", "Un solo panel en lugar de las pestañas; la X vuelve.", { phone: true }),
   ],
   "pantalla-catalogo": [
     story("todos", "Todos", "Filtros arriba, tira de animales, la última tarjeta asoma."),
-    story("pobre", "Sin plata", "Los que no alcanzan, con el precio en rojo.", { poor: true }),
+    story("pobre", "Sin dinero", "Los que no alcanzan, con el precio en rojo.", { poor: true }),
     story("vacio", "Me alcanza, sin nada", "Mensaje centrado, mismo alto.", { empty: true }),
-    story("celu", "Celular", "Ancho completo, volver a las categorías y lo elegido marcado mientras lo ponés.", { phone: true, placing: true }),
+    story("celu", "Teléfono", "Ancho completo, volver a las categorías y lo elegido marcado mientras lo pones.", { phone: true, placing: true }),
   ],
   "pantalla-corral": [
     story("feliz", "Felices", "Cara verde, retratos y nada que arreglar."),
     story("falta", "Les falta algo", "Una sola línea con su botón.", { mood: "regular" }),
     story("mixto", "Mixto y enojado", "La especie peor va primero y nombra a quién le pasa.", { mood: "enojado", mixed: true }),
-    story("celu", "Celular", "Ancho completo, tarjeta corta sin scroll.", { mood: "regular", phone: true }),
+    story("celu", "Teléfono", "Ancho completo, tarjeta corta sin scroll.", { mood: "regular", phone: true }),
   ],
   "kit-boton": [
     story("primario", "Primario", "Verde, la acción que avanza."),
@@ -237,7 +237,7 @@ export const kitStories = {
     story("cerrar", "Cerrar", "Igual al CloseButton, en neutro.", { kind: "close" }),
   ],
   "kit-contador": [
-    story("plata", "Plata", "Dorado con moneda."),
+    story("plata", "Dinero", "Dorado con moneda."),
     story("mas", "Con +", "Lleva el botón verde de sumar.", { plus: true }),
     story("felicidad", "Felicidad", "Rojo con corazón.", { tone: "danger", value: "87%" }),
     story("grande", "Número grande", "El ancho acompaña sin saltar.", { value: "1.250.000" }),
@@ -262,7 +262,7 @@ export const kitStories = {
     story("normal", "Normal", "Lista para comprar."),
     story("elegida", "Elegida", "Con el anillo azul.", { state: "selected" }),
     story("bloqueada", "Bloqueada", "Candado y nivel.", { state: "locked", name: "León" }),
-    story("pobre", "Sin plata", "Precio en rojo.", { state: "poor" }),
+    story("pobre", "Sin dinero", "Precio en rojo.", { state: "poor" }),
     story("nueva", "Nueva", "Con la cinta.", { state: "new", name: "Cebra" }),
   ],
   "kit-meta": [
@@ -273,11 +273,11 @@ export const kitStories = {
   "kit-nodo": [story("todos", "Los cinco estados", "Hecho, actual, bloqueado, complejo y portón.")],
   "kit-aviso": [
     story("neutro", "Neutro", "Un dato."),
-    story("problema", "Problema", "Rojo.", { text: "Los visitantes no encuentran baños. Construí uno cerca de la entrada.", tone: "danger" }),
+    story("problema", "Problema", "Rojo.", { text: "Los visitantes no encuentran baños. Construye uno cerca de la entrada.", tone: "danger" }),
   ],
   "kit-guia": [
     story("abajo", "Abajo", "Señala la barra de construir."),
-    story("arriba", "Arriba", "Señala la barra de arriba.", { point: "up", text: "Tocá 3× para que pase más rápido." }),
+    story("arriba", "Arriba", "Señala la barra de arriba.", { point: "up", text: "Toca 3× para que pase más rápido." }),
   ],
   "kit-pestanas": [
     story("animales", "Animales", "La primera elegida."),
@@ -285,7 +285,7 @@ export const kitStories = {
   ],
 };
 
-export const kitLabels = { level: "Nivel", mini: "Versión chica", cash: "Plata", income: "Por segundo", happy: "Felices", animals: "Animales", free: "Modo libre", ribbon: "Cinta", actions: "Botones", state: "Estado", name: "Nombre", target: "Objetivo", point: "Flecha", title: "Título", role: "Rol", kind: "Acción", tone: "Recurso", value: "Valor", plus: "Botón +", count: "Ganadas", max: "Total", text: "Texto", active: "Elegida", canUndo: "Con algo para deshacer", erase: "Quitar", fences: "Colores de cerco", pulse: "Con pista", phone: "Celular", chips: "Filtros", poor: "Poca plata", empty: "Sin nada que alcance", mixed: "Varias especies", editing: "Editando" };
+export const kitLabels = { level: "Nivel", placing: "Ubicando", mini: "Versión chica", cash: "Dinero", income: "Por segundo", happy: "Felices", animals: "Animales", free: "Modo libre", ribbon: "Cinta", actions: "Botones", state: "Estado", name: "Nombre", target: "Objetivo", point: "Flecha", title: "Título", role: "Rol", kind: "Acción", tone: "Recurso", value: "Valor", plus: "Botón +", count: "Ganadas", max: "Total", text: "Texto", active: "Elegida", canUndo: "Con algo para deshacer", erase: "Quitar", fences: "Colores de valla", pulse: "Con pista", phone: "Teléfono", chips: "Filtros", poor: "Poco dinero", empty: "Sin nada que alcance", mixed: "Varias especies", editing: "Editando" };
 
 export function kitView({ id, stage, props, status, code }) {
   installTooltip();
@@ -385,7 +385,7 @@ export function kitView({ id, stage, props, status, code }) {
     const cards = props.empty ? "" : animals.map(([name, icon, price]) => ItemCard({ name, icon, price, tint: "surface", state: props.placing && icon === "burro" ? "selected" : price > cash ? "poor" : "normal", data: { k: "a:" + icon } })).join("");
     const colors = [["Madera", "#7a5436", "#9a6c44"], ["Blanco", "#e9e4d8", "#fbf8f0"], ["Rosa", "#d56b93", "#f5b1c8"]].map(([label, ...pair], index) => Swatch({ label, colors: pair, pressed: index === 1, data: { swatch: label } })).join("");
     const chips = props.fences ? colors + Chip({ label: "Más", icon: "ticket", data: { colors: 1 } }) : props.chips ? ["Todos", "Granja", "Bosque", "Sabana"].map((label, index) => Chip({ label, pressed: index === 0, data: { f: label } })).join("") + Chip({ label: "Me alcanza", icon: "coin", pressed: Boolean(props.empty), data: { aff: 1 } }) : "";
-    const args = { title: "Animales", hint: props.placing ? "Burro: tocá un corral" : "Elegí algo y tocalo en el mapa. Podés poner varios.", chips, cards, empty: "Con $5 todavía no te alcanza para nada de acá. Esperá a juntar un poco más.", back: Boolean(props.phone) };
+    const args = { title: "Animales", hint: props.placing ? "Burro: toca un corral" : "Elige algo y tócalo en el mapa. Puedes poner varios.", chips, cards, empty: "Con $5 todavía no te alcanza para nada de aquí. Espera a juntar un poco más.", back: Boolean(props.phone) };
     html = '<div class="kit-screen ' + (props.phone ? 'kit-phone" data-device="compact"' : 'kit-build"') + '><div class="zk-cat open"' + (props.placing ? " data-placing" : "") + ' role="dialog" aria-label="Animales">' + BuildCatalog(args) + "</div></div>";
     call = "BuildCatalog(" + JSON.stringify({ ...args, chips: "Chip(…)", cards: "ItemCard(…)" }) + ")";
   } else if (id === "pantalla-corral") {
@@ -397,8 +397,8 @@ export function kitView({ id, stage, props, status, code }) {
     const issue =
       mood === "feliz"
         ? ""
-        : PenIssue({ mood, text: props.mixed ? "Jirafa: les falta compañía. Traé 1 más de su especie." : "Tienen sed. Necesitan 2 bebederos.", action: props.mixed ? "" : Button({ label: "Bebedero", icon: "bebedero", size: "s", role: "secondary" }) });
-    const tools = [{ label: "Cuidado", icon: "cuidado" }, { label: "Animales", icon: "pata" }, { label: "Piso", icon: "piso" }, { label: "Puerta", icon: "puerta", detail: "$90" }, { label: "Eliminar", icon: "borrar", danger: true }];
+        : PenIssue({ mood, text: props.mixed ? "Jirafa: les falta compañía. Trae 1 más de su especie." : "Tienen sed. Necesitan 2 bebederos.", action: props.mixed ? "" : Button({ label: "Bebedero", icon: "bebedero", size: "s", role: "secondary" }) });
+    const tools = [{ label: "Cuidado", icon: "cuidado" }, { label: "Animales", icon: "pata" }, { label: "Suelo", icon: "piso" }, { label: "Puerta", icon: "puerta", detail: "$90" }, { label: "Quitar", icon: "borrar", danger: true }];
     const args = { title: props.mixed ? "Corral mixto" : "Corral de hipopótamos", face: faceSvg(mood), mood, status: { feliz: "Están felices", regular: "Les falta algo", enojado: "Están enojados" }[mood], income: "+20,9/s", body: animals + issue, footer: PenFooter({ tools }) };
     html = '<div class="kit-screen ' + (props.phone ? 'kit-phone" data-device="compact"' : 'kit-build"') + '><div class="zk-pen open" role="dialog" aria-label="' + args.title + '">' + PenSheet(args) + "</div></div>";
     call = "PenSheet(" + JSON.stringify({ ...args, face: "faceSvg(…)", body: "PenAnimals(…) + PenIssue(…)", footer: "PenFooter(…)" }) + ")";

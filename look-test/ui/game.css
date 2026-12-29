@@ -1,4 +1,3 @@
-:root.bigtext{--fs:var(--fs-large)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:var(--field);color:var(--ink);font:600 var(--fs)/1.35 Nunito,system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
 canvas{display:block}
@@ -228,7 +227,7 @@ button.danger{background:var(--tom);color:var(--white);border-color:transparent}
 #drop{min-height:56px;padding:0 20px}
 .br{gap:6px}
 .br>.ib{min-height:46px;min-width:46px;padding:0 10px;font-size:.74em;flex-direction:row;gap:7px;background:var(--bg);border-color:var(--ln);box-shadow:var(--sh)}
-.coach{padding:10px 14px;font-weight:500;color:var(--tx);text-align:left;font-size:.95em}
+.coach{padding:10px 14px;font-weight:500;color:var(--tx);text-align:left;font-size:var(--body-m)}
 .coach:after{background:var(--bgs);border-right:1px solid var(--ln);border-bottom:1px solid var(--ln)}
 .coach .n{background:var(--acc);color:var(--action-ink);border-radius:4px;font-family:var(--ui);font-weight:700;padding:1px 6px;font-size:.8em}
 .coach b{color:var(--acc);font-weight:600}
@@ -427,7 +426,7 @@ body:not(.hasland) #landB{display:none}
 .track{position:relative;height:6px;margin:16px 4px 6px;border-radius:3px;background:linear-gradient(90deg,var(--grass-408-a50),var(--amber-304-a50) 50%,var(--red-384-a55))}
 .track i{position:absolute;top:-4px;width:2px;height:14px;margin-left:-1px;background:var(--tx2);border-radius:1px}
 .track b{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--tx);border:3px solid var(--bgs);box-shadow:0 0 0 1px var(--ln2);transition:left .18s}
-.trackl{display:flex;justify-content:space-between;font-size:.76em;color:var(--tx3)}
+.trackl{display:flex;justify-content:space-between;font-size:.75em;color:var(--tx3)}
 .says{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .sayr{display:flex;align-items:center;gap:10px;min-height:40px;padding:6px 6px 6px 12px;border-radius:10px;background:var(--neutral-0-a4)}
 .sayr .q{flex:1;min-width:0;color:var(--tx);font-weight:500}
@@ -450,7 +449,7 @@ button.ghost.warn{color:var(--bad);border-color:var(--red-384-a50)}
 .stack{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;background:var(--neutral-0-a5)}
 .stack i{display:block;min-width:2px}
 .leg{list-style:none;margin:10px 0 0;padding:0}
-.leg li{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:.92em}
+.leg li{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:var(--body-m)}
 .leg li i{width:8px;height:8px;border-radius:2px;flex:none}
 .leg li span{flex:1;color:var(--tx2)}
 .leg li b{font-weight:600;color:var(--tx)}
@@ -558,7 +557,7 @@ body.modal-on #needs,body.photoing #needs,body.loading #needs{display:none}
  .pen-bar{display:flex;align-items:center;gap:9px;padding:5px 6px 5px 10px;border:1px solid var(--ln);border-radius:var(--r);background:var(--bg);box-shadow:var(--sh);color:var(--tx);font-size:.86em;white-space:nowrap}
  .pen-bar>svg{width:22px;height:22px;color:var(--acc);flex:none}
  .pen-bar b{overflow:hidden;text-overflow:ellipsis}
- .pen-bar .pen-price{color:var(--tx2);font-size:.85em;font-weight:700}
+ .pen-bar .pen-price{color:var(--tx2);font-size:.86em;font-weight:700}
  .pen-bar .pen-hint{color:var(--tx2);font-size:.88em}
  .pen-bar button{min-height:34px;padding:4px 9px;font-size:.9em}
  .pen-bar button[aria-pressed="true"]{background:var(--hi);border-color:var(--acc);color:var(--tx)}

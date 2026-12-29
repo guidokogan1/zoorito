@@ -27,7 +27,7 @@ export const stories = {
   ...patternStories,
   ...kitStories,
   corral: [
-    story("libre", "Explorar", "Elegí un lugar libre. El cobro ocurre al confirmar."),
+    story("libre", "Explorar", "Elige un lugar libre. El cobro ocurre al confirmar."),
     story(
       "exacto",
       "Saldo justo",
@@ -44,7 +44,7 @@ export const stories = {
     ),
     story("ocupado", "Casilla ocupada", "El árbol impide confirmar el juguete.", { item: "juguete" }, [3, 0]),
     story("agua", "Sobre el agua", "La sombrilla necesita tierra firme.", { item: "sombra" }, [0, 2]),
-    story("juguete", "Juguete", "Confirmá y volvé a tocar la misma casilla.", { item: "juguete" }, [2, 1]),
+    story("juguete", "Juguete", "Confirma y vuelve a tocar la misma casilla.", { item: "juguete" }, [2, 1]),
   ],
   velocidad: [
     story("normal", "Normal", "La simulación arranca a velocidad normal."),
@@ -111,14 +111,14 @@ export const stories = {
     story("simple", "Importe", "El precio coincide con el catálogo de cuidado."),
     story("gratis", "Cero", "Se sigue mostrando el importe.", { amount: 0 }),
     story("desde", "Desde", "Un mínimo lleva el prefijo desde.", { amount: 160, from: true }),
-    story("tramo", "Por unidad", "Se distinguen miles y costo por tramo.", { amount: 12500, perUnit: true }),
+    story("tramo", "Por unidad", "Se distinguen miles y costo por casilla.", { amount: 12500, perUnit: true }),
   ],
   barras: series(),
   linea: series(),
   iconos: [
-    story("todos", "Colección", "Elegí un ícono para copiar su referencia."),
+    story("todos", "Colección", "Elige un ícono para copiar su referencia."),
     story("animal", "Caballo", "El dibujo usa la escala grande.", { search: "caballo", pixels: "44" }),
-    story("cuidado", "Bebedero", "Revisá el dibujo a 32 píxeles.", { search: "bebedero", pixels: "32" }),
+    story("cuidado", "Bebedero", "Revisa el dibujo a 32 píxeles.", { search: "bebedero", pixels: "32" }),
     story("vacio", "Sin coincidencias", "Una búsqueda desconocida devuelve un estado vacío.", {
       search: "ninguno",
     }),
@@ -132,7 +132,7 @@ export const stories = {
     }),
   ],
   tokens: [
-    story("todos", "Colección", "Elegí una variable para copiarla."),
+    story("todos", "Colección", "Elige una variable para copiarla."),
     story("accion", "Acción", "Se muestra el color resuelto del alias.", { search: "action-primary" }),
     story("tacto", "Área táctil", "La medida define el mínimo de los controles táctiles.", { search: "tap" }),
     story("vacio", "Sin coincidencias", "Una búsqueda desconocida devuelve un estado vacío.", {

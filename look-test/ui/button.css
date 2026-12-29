@@ -19,7 +19,7 @@
     border-radius: var(--radius-m);
     background: var(--btn-bg);
     color: var(--btn-ink);
-    font: 400 var(--btn-text, var(--text-m)) / 1.1 var(--disp);
+    font: 400 var(--btn-text, var(--title-s)) / 1.1 var(--disp);
     letter-spacing: 0;
     box-shadow: 0 var(--btn-depth) 0 var(--btn-lip);
     margin-bottom: var(--btn-depth);
@@ -51,7 +51,7 @@
   :is(.zu-button[data-size="compact"], button.mini) {
     --btn-height: var(--btn-height-s);
     --btn-pad: var(--space-3);
-    --btn-text: var(--text-s);
+    --btn-text: var(--title-s);
   }
 
   :is(.zu-button[data-size="large"], button.go.wide) {
@@ -107,7 +107,7 @@
   :is(.pf, .careAct) button:not(.del) {
     --btn-height: var(--btn-height-s);
     --btn-pad: var(--space-3);
-    --btn-text: var(--text-s);
+    --btn-text: var(--title-s);
   }
 
   .zu-button[data-tip] {
@@ -160,7 +160,7 @@
   }
 
   .pf > .zu-button .zu-price {
-    font: 400 var(--text-s) / 1 var(--disp);
+    font: 900 var(--body-m) / 1 var(--num);
   }
 
   .pf .sp {
@@ -172,7 +172,7 @@
   }
 
   .gact2 .zu-button .gain {
-    font: 400 var(--text-s) / 1 var(--disp);
+    font: 900 var(--body-m) / 1 var(--num);
     color: var(--good);
   }
 }

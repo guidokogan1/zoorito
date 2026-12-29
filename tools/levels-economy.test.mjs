@@ -219,7 +219,7 @@ test("una meta de 10/10 dice cuántos cuadraditos hacen falta y su plan llega a 
       const pen = builds[level.key].pens.find((p) => p.best && p.comfy);
       assert.ok(pen, level.key + ": el plan no llega al 10/10");
       const area = Object.entries(pen.animals).reduce((t, [sp, n]) => t + bestAreaM2(sp, n), 0);
-      assert.ok(goal.t.replace(/\s/g, " ").includes(tilesFor(area) + " cuadraditos"), level.key + ": " + goal.t + " pide " + tilesFor(area));
+      assert.ok(goal.t.replace(/\s/g, " ").includes(tilesFor(area) + " casillas"), level.key + ": " + goal.t + " pide " + tilesFor(area));
     }
 });
 
@@ -241,7 +241,7 @@ test("ninguna meta pide menos animales de los que la especie necesita para no es
     for (const goal of level.goals)
       for (const [sp, n] of Object.entries(goal.wants || {})) if (n < (GROUP_MIN[sp] || 1)) lonely.push(level.key + " pide " + n + " " + sp);
     for (const pen of builds[level.key].pens || [])
-      for (const [sp, n] of Object.entries(pen.animals)) if (!pen.use && n < (GROUP_MIN[sp] || 1)) lonely.push(level.key + " se gana con " + n + " " + sp);
+      for (const [sp, n] of Object.entries(pen.animals)) if (!pen.use && n + (pen.keep?.[sp] || 0) < (GROUP_MIN[sp] || 1)) lonely.push(level.key + " se gana con " + n + " " + sp);
   }
   assert.deepEqual(lonely, []);
 });
@@ -255,7 +255,7 @@ test("si el nivel no vende bebederos ni comida, los corrales arrancan con lo que
       const have = (t) => state.objs.filter((o) => o.t === t && inPen(e, o)).length;
       const lake = Object.entries(state.terr).some(([k, t]) => t === "agua" && inPen(e, { c: +k.split(",")[0], r: +k.split(",")[1] }));
       const food = Object.entries(counts).reduce((t, [sp, n]) => t + Math.ceil(n / SP[sp].food), 0);
-      if (!lake && have("agua") < waterNeed(counts) && !level.tools.includes("o:agua")) short.push(level.key + " agua");
+      if (!lake && have("agua") < waterNeed(counts) && !level.tools.includes("o:agua") && !level.tools.includes("p:agua")) short.push(level.key + " agua");
       if (have("comida") < food && !level.tools.includes("o:comida")) short.push(level.key + " comida");
     }
   }
@@ -264,11 +264,11 @@ test("si el nivel no vende bebederos ni comida, los corrales arrancan con lo que
 
 test("los textos de un nivel no escriben a mano cuántos cuadraditos pide un animal", () => {
   const source = readFileSync(new URL("../look-test/content/levels.js", import.meta.url), "utf8").replace(/\u00a0/g, " ").split("\n");
-  const typed = source.filter((line) => /(necesita|corral|cuadraditos propios|para él solo).*\b\d+ cuadraditos/i.test(line) && !/justo 9|tiene 4|tienen 4|ciervos: 9/.test(line));
+  const typed = source.filter((line) => /(necesita|corral|casillas propias|para él solo).*\b\d+ casillas/i.test(line) && !/justo 9|tiene 4|tienen 4|ciervos: 9/.test(line));
   assert.deepEqual(typed, []);
 });
 
 test("el primer nivel dice el lugar que de verdad piden dos caballos", () => {
   const news = levels.find((level) => level.key === "primercorral").news;
-  assert.ok(news.includes(tilesFor(needM2({ caballo: 2 })) + " cuadraditos"), news);
+  assert.ok(news.includes(tilesFor(needM2({ caballo: 2 })) + " casillas"), news);
 });

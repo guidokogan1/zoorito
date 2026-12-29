@@ -42,11 +42,22 @@ const MERGE = {
   "free-slots": mergeSlots,
 };
 
-export function settle(key, mine, theirs) {
+const SINCE = {
+  tix: (one, two, base) => Math.max(0, two + one - base),
+  "free-slots": (one, two, base) => {
+    const [mineIds, theirIds] = [one, two].map((slots) => new Set(slots.map((slot) => slot.id)));
+    const erased = new Set(base.map((slot) => slot.id).filter((id) => !mineIds.has(id) || !theirIds.has(id)));
+    return mergeSlots(one, two).filter((slot) => !erased.has(slot.id));
+  },
+};
+
+export function settle(key, mine, theirs, last = null) {
   const one = parse(mine.v);
   const two = parse(theirs.v);
   if (one == null) return { v: theirs.v };
   if (two == null) return { v: mine.v };
+  const base = parse(last);
+  if (SINCE[key] && base != null) return { v: JSON.stringify(SINCE[key](one, two, base)) };
   if (MERGE[key]) return { v: JSON.stringify(MERGE[key](one, two)) };
   if (!LEVEL.test(key) && !ZOO.test(key)) return { v: mine.known && mine.t > theirs.t ? mine.v : theirs.v };
   if (mine.known && mine.t - mine.syncedAt <= SHORT_GAP) return { v: theirs.v };
@@ -57,7 +68,7 @@ export function settle(key, mine, theirs) {
 }
 
 export function createCloudSave({ read, write, keys, remote, loadMeta, saveMeta, spareName = (name) => name, now = Date.now }) {
-  const blank = () => ({ uid: null, rev: {}, t: {}, at: {}, dirty: {} });
+  const blank = () => ({ uid: null, rev: {}, t: {}, at: {}, dirty: {}, base: {} });
   let meta = { ...blank(), ...loadMeta() };
   const keep = () => saveMeta(meta);
   const isDirty = (key) => !!meta.dirty[key] || (!(key in meta.rev) && read(key) != null);
@@ -104,13 +115,14 @@ export function createCloudSave({ read, write, keys, remote, loadMeta, saveMeta,
       else if (value == null || !isDirty(key)) accept(key, v, changed);
       else if (base !== rev) {
         const mine = { v: value, t: meta.t[key] || 0, known: base !== undefined, syncedAt: meta.at[key] || 0 };
-        const result = settle(key, mine, { v, t });
+        const result = settle(key, mine, { v, t }, meta.base[key]);
         accept(key, result.v, changed);
         if (result.spare) spares.push({ id: ZOO.exec(key)[1], save: result.spare });
         if (result.v === v) delete meta.dirty[key];
         else meta.dirty[key] = 1;
       }
       meta.rev[key] = rev;
+      if (SINCE[key]) meta.base[key] = v;
       if (!meta.dirty[key]) {
         meta.t[key] = t;
         meta.at[key] = t;
@@ -144,6 +156,7 @@ export function createCloudSave({ read, write, keys, remote, loadMeta, saveMeta,
       for (const { key, v, rev, t } of group) {
         meta.rev[key] = rev;
         meta.at[key] = t;
+        if (SINCE[key]) meta.base[key] = v;
         if (read(key) === v) delete meta.dirty[key];
       }
       keep();

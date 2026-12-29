@@ -48,7 +48,7 @@ function Ladder(cats, cat) {
       const state = i < cat ? "done" : i === cat ? "now" : "ahead";
       const sp = (c.species || []).slice(0, 6).map((s) => sprite(s, i > cat ? "is-clay" : "")).join("");
       const extra = c.staff ? "+1 empleado por puesto" : "";
-      return `<li data-state="${state}"><span class="fm-node">${Rosette(i, { locked: i > cat, size: 40 })}</span><div class="fm-rung"><div class="fm-rung-head"><b>${escapeHtml(c.n)}</b>${state === "now" ? '<em class="fm-here">Estás acá</em>' : ""}</div>${extra ? `<small>${escapeHtml(extra)}</small>` : ""}${sp ? `<div class="fm-rung-sp">${sp}</div>` : ""}</div></li>`;
+      return `<li data-state="${state}"><span class="fm-node">${Rosette(i, { locked: i > cat, size: 40 })}</span><div class="fm-rung"><div class="fm-rung-head"><b>${escapeHtml(c.n)}</b>${state === "now" ? '<em class="fm-here">Estás aquí</em>' : ""}</div>${extra ? `<small>${escapeHtml(extra)}</small>` : ""}${sp ? `<div class="fm-rung-sp">${sp}</div>` : ""}</div></li>`;
     })
     .join("")}</ol></section>`;
 }
@@ -59,7 +59,7 @@ export function FameScreen({ cats, cat, renown, tiles, draw }) {
 
 export function FameCeremony({ cats, cat, species }) {
   const sp = (species || []).slice(0, 6).map((s) => sprite(s)).join("");
-  return `<div class="fm-cer" role="status" aria-live="polite"><div class="fm-cer-in"><span class="fm-cer-medal">${Rosette(cat, { size: 170 })}</span><p class="fm-cer-kick">Subió la fama del zoo</p><h2 class="fm-name">${escapeHtml(cats[cat].n)}</h2>${sp ? `<p class="fm-cer-sub">Ya podés traer</p><div class="fm-cer-sp">${sp}</div>` : ""}<p class="fm-cer-tap">Tocá para seguir</p></div></div>`;
+  return `<div class="fm-cer" role="status" aria-live="polite"><div class="fm-cer-in"><span class="fm-cer-medal">${Rosette(cat, { size: 170 })}</span><p class="fm-cer-kick">Subió la fama del zoo</p><h2 class="fm-name">${escapeHtml(cats[cat].n)}</h2>${sp ? `<p class="fm-cer-sub">Ya puedes traer</p><div class="fm-cer-sp">${sp}</div>` : ""}<p class="fm-cer-tap">Toca para seguir</p></div></div>`;
 }
 
 export function paintFame(root) {

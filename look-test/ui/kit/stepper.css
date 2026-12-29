@@ -7,6 +7,6 @@
 .zk-stepper > output {
   min-width: var(--space-6);
   color: var(--surface-ink);
-  font: var(--font-title-m);
+  font: var(--font-num-m);
   text-align: center;
 }

@@ -148,7 +148,20 @@ export function skirt(radius, height, points, drop = 0.16) {
     const mid = i + columns;
     position.setXYZ(mid, position.getX(mid) * 0.86, position.getY(mid), position.getZ(mid) * 0.86);
   }
-  geometry.computeVertexNormals();
+  const normal = geometry.attributes.normal;
+  const face = new THREE.Vector3();
+  const tone = new Float32Array(position.count * 3);
+  for (let i = 0; i < position.count; i++) {
+    const row = Math.floor(i / columns);
+    const spike = (i % columns) % 2 === 0;
+    const lift = row === 0 ? 0.95 : row === 1 ? 0.84 : spike ? 0.02 : 0.24;
+    const turn = ((i % columns) / (points * 2)) * tau;
+    const out = Math.sqrt(1 - lift * lift);
+    face.set(Math.sin(turn) * out, lift, Math.cos(turn) * out);
+    normal.setXYZ(i, face.x, face.y, face.z);
+    tone.fill(row === 0 ? 0.7 : row === 1 ? 0.72 : spike ? 1.5 : 1.12, i * 3, i * 3 + 3);
+  }
+  geometry.setAttribute("color", new THREE.BufferAttribute(tone, 3));
   return geometry;
 }
 

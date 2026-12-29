@@ -1,0 +1,36 @@
+.zk-hand {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--layer-tip);
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.zk-hand[hidden] { display: none; }
+.zk-hand-art {
+  position: absolute;
+  top: calc(var(--space-1) * -1);
+  left: calc(var(--space-5) * -1);
+  color: var(--white);
+  transform-origin: 44% 6%;
+}
+.zk-hand-art svg {
+  display: block;
+  overflow: visible;
+}
+.zk-hand-art path {
+  fill: var(--white);
+  stroke: var(--toy-ink);
+  stroke-width: 18;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.zk-hand[data-gesture="tap"] .zk-hand-art { animation: zk-hand-tap 1.1s var(--ease-out) infinite; }
+@keyframes zk-hand-tap {
+  0%, 100% { transform: translateY(var(--space-2)) scale(1); }
+  45%, 60% { transform: translateY(0) scale(0.9); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zk-hand[data-gesture="tap"] .zk-hand-art { animation: none; }
+}

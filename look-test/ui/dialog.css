@@ -221,7 +221,7 @@
 
   .zu-dialog-section > h3 {
     margin: 0 0 var(--space-2);
-    font: 400 var(--text-m) / 1.1 var(--disp);
+    font: 400 var(--title-s) / 1.1 var(--disp);
     color: var(--tx);
   }
 
@@ -253,7 +253,7 @@
   }
 
   .zu-stat-main > b {
-    font: 400 var(--text-xl) / 1 var(--disp);
+    font: 900 var(--title-l) / 1 var(--num);
     color: var(--tx);
   }
 
@@ -376,7 +376,7 @@
   }
 
   .zu-figures b {
-    font: 400 var(--text-m) / 1 var(--disp);
+    font: 900 var(--title-s) / 1 var(--num);
     color: var(--tx);
   }
 

@@ -71,7 +71,7 @@ function strictProblems(name, source) {
   for (const [, value] of text.matchAll(/font-size\s*:\s*([^;}]+)/g))
     if (!/^var\(--(title|body)-(xl|l|m|s)\)$/.test(value.trim())) problems.push("font-size fuera de escala: " + value.trim());
   for (const [, value] of text.matchAll(/(?<![\w-])font\s*:\s*([^;}]+)/g))
-    if (!/^var\(--font-(title|body)-(xl|l|m|s)\)$/.test(value.trim()) && !/var\(--(title|body)-(xl|l|m|s)\)/.test(value))
+    if (!/^var\(--font-(title|body|num)-(xl|l|m|s)\)$/.test(value.trim()) && !/var\(--(title|body)-(xl|l|m|s)\)/.test(value))
       problems.push("font fuera de escala: " + value.trim());
   for (const [, value] of text.matchAll(/border-radius\s*:\s*([^;}]+)/g))
     if (!/^var\(--r-(chip|button|card|window|pill)\)$/.test(value.trim())) problems.push("radio fuera de los cuatro: " + value.trim());

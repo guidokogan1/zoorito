@@ -159,7 +159,7 @@
   font: var(--font-body-s);
   line-height: 1.5;
   text-align: center;
-  -webkit-text-stroke: var(--toy-2) var(--danger-lip);
+  -webkit-text-stroke: var(--text-halo) var(--danger-lip);
   paint-order: stroke fill;
 }
 body:has(.deckB.ready) .zk-nav [data-mn="mas"]:not([data-alert]:not([data-alert=""]))::before {
@@ -198,13 +198,16 @@ body:has(.deckB.ready) .zk-nav [data-mn="mas"]:not([data-alert]:not([data-alert=
   padding-left: var(--space-2);
   font: var(--font-title-m);
 }
+.zk-build-head > b {
+  font: var(--font-title-m);
+}
 [data-device="compact"] .zk-build :is(.zk-build-sep, [data-t="animales"]) {
   display: none;
 }
 [data-device="compact"] .zk-tool {
   min-width: 0;
   min-height: var(--btn-height-l);
-  padding: var(--space-1);
+  padding: var(--space-1) 0;
 }
 [data-device="compact"] .dock:has(.zk-pen.open, .zk-cat.open, .placing, .pen-bar, .zk-place) .zk-nav,
 [data-device="compact"] body.mbuild .zk-nav {

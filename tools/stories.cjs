@@ -106,7 +106,7 @@ async function verify() {
                   "saldo",
                 );
                 if (success) check(q('.board img[src$="/' + props.item + '.webp"]'), "objeto");
-                if (story.key === "insuficiente") check(status().includes("plata"), "rechazo");
+                if (story.key === "insuficiente") check(status().includes("dinero"), "rechazo");
                 break;
               }
               case "velocidad": {

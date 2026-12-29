@@ -1,6 +1,6 @@
 # Críticos
 
-Cinco agentes que juegan Zoorito como la gente más dura de Reddit o de Twitter y cuentan qué se rompe, qué se siente raro y qué queda feo. El robot de `tools/robot/play.cjs` dice si un nivel se puede ganar; estos dicen si da gusto.
+Agentes que juegan Zoorito como la gente más dura de Reddit o de Twitter y cuentan qué se rompe, qué se siente raro y qué queda feo. El robot de `tools/robot/play.cjs` dice si un nivel se puede ganar; estos dicen si da gusto.
 
 ## Cómo juega un crítico
 
@@ -26,6 +26,19 @@ shot' http://127.0.0.1:5701/
 | **Primera vez, sin paciencia** | teléfono, partida nueva | Lo que no se entiende, toques que no hacen nada, esperas |
 | **Rompetodo** | teléfono acostado | Tocar rápido, volver, girar, recargar, deshacer, cambiar de idea a la mitad |
 | **Pixel por pixel** | teléfono y compu | Textos, ventanas, tienda, mapa, alineación, palabras repetidas |
+
+Y los de oficio, que además leen el código cuando les toca:
+
+| Crítico | Qué mira |
+|---|---|
+| **Textos e historia** | Español neutro con tú, viudas, tres líneas donde entran dos, historias que no dicen nada |
+| **Diseñador de producto** | Si cada ventana se entiende sola, qué botón pesa más, qué pasa al tocar |
+| **Tipografía** | Tamaños, pesos, interlineado, cortes de línea, números, contraste |
+| **Diseñador de juegos** | Si hay decisiones de verdad, cómo se enseña cada cosa, ritmo y dificultad |
+| **Artista 3D** | Siluetas, materiales, luz, cosas que se atraviesan, animaciones |
+| **Backend** | Guardado, nube, versiones viejas, dos dispositivos, partidas rotas |
+| **Frontend** | Orden del código, repeticiones, foco del teclado, velocidad |
+| **Seguridad** | Páginas y datos armados para romper el juego (`tools/seguridad/`) y las reglas de la base |
 
 ## Reglas
 

@@ -23,6 +23,7 @@ summary.zu-goal-line::-webkit-details-marker {
   display: none;
 }
 .zu-goal-name {
+  text-wrap: balance;
   flex: 1;
   min-width: 0;
 }
@@ -45,7 +46,7 @@ summary.zu-goal-line::-webkit-details-marker {
 .zu-goal-count {
   flex: none;
   color: var(--toy-ink-2);
-  font: var(--font-title-s);
+  font: var(--font-num-s);
 }
 .zu-goals .lost .gs,
 .zu-goals .lost .zu-goal-count {
@@ -81,7 +82,7 @@ details[open] .zu-goal-caret {
   justify-content: space-between;
   color: var(--toy-ink-2);
   font: var(--font-body-m);
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 .zu-goal-help > .zk-btn {
   flex: none;
@@ -94,6 +95,9 @@ details[open] .zu-goal-caret {
   width: auto;
   min-width: 0;
 }
+.zk-top-money[data-left] {
+  z-index: 1;
+}
 .zk-top-money[data-left]::after {
   position: absolute;
   bottom: 0;
@@ -102,10 +106,15 @@ details[open] .zu-goal-caret {
   border-radius: var(--r-pill);
   background: var(--toy-ink);
   color: var(--white);
-  font: var(--font-title-s);
+  font: var(--font-body-s);
+  font-weight: 800;
   white-space: nowrap;
   content: attr(data-left);
   transform: translate(-50%, 80%);
+}
+.zk-top[data-fit="mini"] .zk-top-money[data-left]::after {
+  left: 0;
+  transform: translateY(80%);
 }
 .zk-top-money[data-over]::after {
   background: var(--danger-base);

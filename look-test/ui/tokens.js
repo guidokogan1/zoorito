@@ -55,7 +55,6 @@ export const tokens = {
     "toy-190": "190px",
     "toy-320": "320px",
     "mat-outline": "2px",
-    "text-halo": "3px",
     "mat-shine": "2px",
     "mat-lip": "4px",
     "mat-press": "3px",
@@ -106,12 +105,12 @@ export const tokens = {
     "r-pill": "999px",
   },
   "font-size": {
-    "text-xs": "12px",
-    "text-s": "14px",
-    "text-m": "16px",
-    "text-l": "20px",
-    "text-xl": "28px",
-    "text-display": "40px",
+    "text-xs": "@body-s",
+    "text-s": "@body-m",
+    "text-m": "@body-l",
+    "text-l": "@title-m",
+    "text-xl": "@title-l",
+    "text-display": "@title-xl",
     "title-xl": "40px",
     "title-l": "28px",
     "title-m": "20px",
@@ -120,11 +119,15 @@ export const tokens = {
     "body-m": "15px",
     "body-s": "13px",
   },
+  "font-relative": {
+    "text-halo": "0.12em",
+  },
   duration: {
     "motion-fast": "120ms",
     "motion-base": "200ms",
     "motion-slow": "360ms",
     "motion-pop": "220ms",
+    "motion-draw": "640ms",
   },
   easing: {
     "ease-out": "cubic-bezier(0.2, 0.8, 0.2, 1)",
@@ -335,4 +338,14 @@ export const tokens = {
     "fm-bob": "-4px",
     "fm-lift": "-6px",
   },
+};
+
+export const largeText = {
+  fs: "@fs-large",
+  "title-l": "30px",
+  "title-m": "23px",
+  "title-s": "19px",
+  "body-l": "20px",
+  "body-m": "18px",
+  "body-s": "15px",
 };

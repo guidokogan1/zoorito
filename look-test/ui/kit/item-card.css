@@ -207,6 +207,9 @@
 .zk-card[data-state="selected"] .zk-card-note {
   color: var(--secondary-lip);
 }
+.zk-card[data-later] {
+  opacity: 0.55;
+}
 .zk-card[data-wide] {
   grid-column: 1 / -1;
 }

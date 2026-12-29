@@ -67,7 +67,7 @@
   padding: 0 var(--space-2);
   border-radius: var(--r-pill);
   background: var(--toy-cream-2);
-  font: var(--font-title-s);
+  font: var(--font-num-s);
   color: var(--text-good);
 }
 .zk-pen-animal:focus-visible {
@@ -173,7 +173,7 @@
   border: var(--mat-outline) solid var(--surface-line);
   border-radius: var(--r-pill);
   background: var(--surface-hi);
-  font: var(--font-title-s);
+  font: var(--font-num-s);
   text-align: center;
 }
 .zk-pen-animal-name {
@@ -198,6 +198,18 @@
   font: var(--font-body-m);
   font-weight: 700;
   text-wrap: pretty;
+}
+.zk-pen-issue-count {
+  display: block;
+  font: var(--font-title-m);
+}
+.zk-guide-sell {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-4);
+}
+:root:not([data-device="compact"]) body:has(.zk-pen.open) .zk-build {
+  display: none;
 }
 .zk-pen-issue > .zk-btn {
   flex: none;

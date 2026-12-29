@@ -83,7 +83,7 @@
 
   .zu-land-info b {
     display: block;
-    font: 400 var(--text-m) / 1.2 var(--disp);
+    font: 400 var(--title-s) / 1.2 var(--disp);
   }
 
   .zu-land-info small {

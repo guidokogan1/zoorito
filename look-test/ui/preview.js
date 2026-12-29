@@ -163,7 +163,7 @@ export function mount({ id, story, props, stage, status, code = document.createE
       ["title-s", "Construir"],
       ["body-l", "Los visitantes quieren ver jirafas."],
       ["body-m", "Un recinto más grande hace felices a los animales."],
-      ["body-s", "Desbloqueás el estanque en el nivel 4."],
+      ["body-s", "Desbloqueas el estanque en el nivel 4."],
     ]) {
       const line = node("div", "found-type");
       const size = getComputedStyle(document.documentElement).getPropertyValue("--" + token).trim();
@@ -258,7 +258,7 @@ export function mount({ id, story, props, stage, status, code = document.createE
       stage.querySelector(".hint").textContent = message;
     }
     const bar = PlacementBar({
-      onCancel: () => finish("Cancelado · Elegí otra baldosa"),
+      onCancel: () => finish("Cancelado · Elige otra casilla"),
       onConfirm: () => {
         if (!selected) return;
         const issue = placeCare(state, ...selected, item);

@@ -23,7 +23,7 @@
     border: 0;
     border-radius: var(--radius-pill);
     background: var(--bg2);
-    font: 400 var(--text-l) / 1 var(--disp);
+    font: 900 var(--title-m) / 1 var(--num);
     padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
   }
 
@@ -45,7 +45,7 @@
   }
 
   #hub .chapter b {
-    font: 400 var(--text-m) / 1 var(--disp);
+    font: 400 var(--title-s) / 1 var(--disp);
     color: var(--acc2);
   }
 
@@ -121,7 +121,7 @@
     align-items: center;
     gap: var(--toy-2);
     color: var(--tx2);
-    font: 400 var(--text-s) / 1 var(--disp);
+    font: 900 var(--body-m) / 1 var(--num);
   }
 
   #hub .isle-world .chapter small svg {
