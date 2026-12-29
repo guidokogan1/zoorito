@@ -19,8 +19,8 @@ test("dice cuánto falta para pagar algo", () => {
   assert.equal(shortOf(30, 80), 0);
 });
 
-test("una multa nunca deja la plata en rojo", () => {
+test("una multa se lleva como mucho la mitad de la plata", () => {
   assert.equal(fineFor(250, 1000), 250);
-  assert.equal(fineFor(250, 40), 40);
+  assert.equal(fineFor(250, 40), 20);
   assert.equal(fineFor(250, -10), 0);
 });

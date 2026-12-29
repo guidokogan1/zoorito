@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { LANDMARK_SPOT } from "./island-layout.js";
+import { planFor } from "./island-layout.js";
 
 
 const tone = (color) => new THREE.MeshLambertMaterial({ color, flatShading: true });
@@ -12,9 +12,6 @@ function mesh(geometry, material, x = 0, y = 0, z = 0) {
 
 function dock() {
   const group = new THREE.Group();
-  const pond = mesh(new THREE.CylinderGeometry(2.05, 2.15, 0.08, 9), tone("#6aa9b8"), 0.2, 0.04, 0);
-  pond.rotation.y = 0.3;
-  group.add(pond);
   const plank = tone("#b8864f");
   const post = tone("#7a5232");
   for (let i = 0; i < 6; i++) group.add(mesh(new THREE.BoxGeometry(0.3, 0.07, 0.95), plank, -2.4 + i * 0.36, 0.26, 0.15));
@@ -25,11 +22,11 @@ function dock() {
   boat.add(mesh(new THREE.BoxGeometry(1.1, 0.22, 0.48), tone("#c4553d"), 0, 0.12, 0));
   boat.add(mesh(new THREE.BoxGeometry(0.9, 0.06, 0.34), tone("#8a5a36"), 0, 0.22, 0));
   boat.add(mesh(new THREE.BoxGeometry(0.12, 0.08, 0.46), tone("#efe2c4"), 0.1, 0.26, 0));
-  boat.position.set(0.55, 0.02, 0.95);
+  boat.position.set(0.55, -0.24, 0.95);
   boat.rotation.y = -0.5;
   group.add(boat);
   group.userData.tick = (t) => {
-    boat.position.y = 0.02 + Math.sin(t * 1.6) * 0.035;
+    boat.position.y = -0.24 + Math.sin(t * 1.6) * 0.035;
     boat.rotation.z = Math.sin(t * 1.3) * 0.05;
   };
   return group;
@@ -233,9 +230,6 @@ function palm(x, z, height, lean) {
 
 function oasis() {
   const group = new THREE.Group();
-  const pond = mesh(new THREE.CylinderGeometry(1.25, 1.35, 0.08, 8), tone("#5fb3c4"), 0.2, 0.04, 0.2);
-  group.add(pond);
-  group.add(mesh(new THREE.CylinderGeometry(1.5, 1.6, 0.05, 8), tone("#9cbf5a"), 0.2, 0.02, 0.2));
   group.add(palm(-1.0, -0.6, 2.2, 0.35));
   group.add(palm(1.3, -0.9, 1.8, -0.3));
   group.add(palm(-0.6, 1.35, 1.5, 0.25));
@@ -480,8 +474,9 @@ const LANDMARKS = { pradera: barn, zoo: gate, desierto: oasis, sabana: baobab, r
 export function landmarkFor(biome) {
   const make = LANDMARKS[biome];
   if (!make) return null;
+  const [x, z] = planFor(biome).mark;
   const group = make();
-  group.position.set(LANDMARK_SPOT[0], 0.55, LANDMARK_SPOT[1]);
+  group.position.set(x, 0.55, z);
   group.rotation.y = TURN[biome] || 0;
   group.scale.setScalar(SIZE[biome] || 1);
   return group;

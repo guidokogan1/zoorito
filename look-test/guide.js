@@ -1,4 +1,4 @@
-import { stepAt, guideState, lessonDue, lessonsBehind, pathOf, deepest, worldTarget, helpInHand, gestureShare, SHORTCUT_S, PRAISE_MS } from "./guide-steps.js";
+import { stepAt, guideState, lessonDue, lessonsBehind, waitsForCalm, pathOf, deepest, worldTarget, helpInHand, gestureShare, SHORTCUT_S, PRAISE_MS } from "./guide-steps.js";
 
 const LOOK_EVERY = 160;
 const EDGE = 44;
@@ -63,11 +63,11 @@ export function createGuide(view) {
       return i < steps.length ? { steps, step: steps[i], i, progress, id: (lesson?.id || L.key) + ":" + i } : null;
     };
     const own = L.steps?.length ? open(L.steps, null) : null;
-    if (own) return own;
-    const lesson = lessonDue(lessons, { learned: learned(), passed: view.passed, key: L.key, state: S, game: view.game, trouble: view.trouble() });
+    if (own) return view.short?.(own.step) ? null : own;
+    const lesson = lessonDue(lessons, { learned: learned(), passed: view.passed, key: L.key, state: S, game: view.game });
     if (!lesson) return null;
     const now = open(lesson.steps, lesson);
-    if (now) return now;
+    if (now) return view.trouble() && waitsForCalm(lesson, now.i) ? null : now;
     store.set("lessons", { ...learned(), [lesson.id]: 1 });
     return null;
   };
@@ -81,7 +81,7 @@ export function createGuide(view) {
     const id = now?.id || "";
     if (id !== stamp) {
       const S = view.state();
-      const earned = was && stamp && was.key === view.level()?.key && was.step.done?.(S) && !was.progress.skipped.includes(was.i);
+      const earned = was && stamp && !was.step.mute && was.key === view.level()?.key && was.step.done?.(S) && !was.progress.skipped.includes(was.i);
       stamp = id;
       since = 0;
       late = false;
@@ -127,6 +127,8 @@ export function createGuide(view) {
       if (handle) return { el: handle, pull: 2 };
       return view.openPen() ? null : { world: worldTarget({ look: step.grow }, view.state(), view) };
     }
+    const need = step.tool && !tool && view.openPen() && view.sheetAnswers(step) && shown(".zk-pen-issue button");
+    if (need && reach(need)) return { el: need };
     const button = deepest(pathOf(step, view.groupOf).filter((one) => shown(one)), (one) => reach(shown(one)));
     if (button) return { el: shown(button) };
     if (step.beast && !view.openPen()) return { beast: step.beast };
@@ -274,5 +276,5 @@ export function createGuide(view) {
     return { from, to: target.world.gesture === "drag" ? to : null };
   };
 
-  return { sync, pass, aim, frame, gate, later, hide, on: () => !!stamp || !!praise, waited: () => late, reset: () => { stamp = ""; last = null; praise = null; target = null; hide(); } };
+  return { sync, pass, aim, frame, gate, later, hide, on: () => !!stamp || !!praise, step: () => read()?.step || null, due: () => !stamp && !praise && !!read(), waited: () => late, reset: () => { stamp = ""; last = null; praise = null; target = null; hide(); } };
 }

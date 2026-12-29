@@ -473,7 +473,7 @@ button.ghost.warn{color:var(--bad);border-color:var(--red-384-a50)}
 .svc2 .off{border:1px dashed var(--ln2);background:transparent;color:var(--tx2)}
 .svc2 .off small{color:var(--acc);font-size:.9em}
 .gact{margin-left:auto;display:flex;gap:6px}
-@media(max-width:600px){.dsec,.hero,.dh{padding-left:16px;padding-right:16px}.gl{padding-left:16px;padding-right:16px}.df{padding:10px 16px 14px}.eff{min-width:0}.hv b{font-size:1.7em}}
+@media(max-width:600px){.dsec,.hero,.dh{padding-left:16px;padding-right:16px}.gl{padding-left:16px;padding-right:16px}.df{padding:10px 16px 14px}.eff{min-width:112px}.hv b{font-size:1.7em}}
 .shop .dsec{padding-top:12px}.shop .dnote{border:0;padding:2px 20px 18px;margin:0}
 .tabs2{display:flex;gap:4px;padding:3px;border-radius:9px;background:var(--bg3);margin-bottom:14px}
 .tabs2 button{flex:1;min-height:34px;border:0;border-radius:7px;background:none;box-shadow:none;color:var(--tx2);font-weight:600;font-size:.9em}
