@@ -142,12 +142,18 @@ export function createLand(terrain, tone, halfWidth, halfDepth) {
     wear(paintedGround(terrain, SKETCH, Infinity));
     land.sketched = true;
   };
-  const job = {};
+  let job = {};
+  land.forget = () => {
+    if (!land.sketched) return;
+    wear(groundTexture(new Uint8Array(plain), 1, 1));
+    job = {};
+    land.sketched = land.painted = false;
+  };
   land.paint = (budget) => {
     const map = paintedGround(terrain, 1, budget, job);
     if (!map) return;
     wear(map);
-    job.pixels = null;
+    job = {};
     land.painted = true;
   };
   return land;

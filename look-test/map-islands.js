@@ -15,6 +15,7 @@ const TILT_WIDE = (28 * Math.PI) / 180;
 const TILT_TALL = (62 * Math.PI) / 180;
 export const tiltFor = (aspect) => (aspect >= 1 ? TILT_WIDE : TILT_TALL + (TILT_WIDE - TILT_TALL) * Math.max(0, (aspect - 0.5) / 0.5));
 const SOIL_BUDGET = 6;
+const KEEP_NEAR = 2;
 const CLAY = "#efe9dc";
 const CLAY_GROUND = "#f4efe5";
 const CLAY_DIRT = "#e2dace";
@@ -371,6 +372,7 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
     pacer.rest();
     world = Math.max(0, Math.min(islands.length - 1, w));
     focusGoal.set(islands[world].center.x, 0, 0);
+    islands.forEach(({ land }, i) => Math.abs(i - world) > KEEP_NEAR && land.forget());
     if (instant) focus.copy(focusGoal);
     scene.background = new THREE.Color(islands[world].look.sky);
     return world;
