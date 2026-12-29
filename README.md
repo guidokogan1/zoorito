@@ -1,6 +1,6 @@
 # Zoorito
 
-Juego de gestión de un zoológico en 3D. Construí corrales, cuidá a los animales y descubrí qué necesitan los visitantes a lo largo de 20 niveles o en modo libre.
+Juego de gestión de un zoológico en 3D. Construí corrales, cuidá a los animales y descubrí qué necesitan los visitantes a lo largo de 70 niveles o en modo libre.
 
 ## Cómo jugar en tu compu
 
@@ -78,6 +78,11 @@ El primer script renderiza miniaturas transparentes desde los modelos 3D. Si mod
 
 - Los fondos del laboratorio, `sabana.png` y `pradera.png`, se generaron para Zoorito con la herramienta de imágenes de OpenAI.
 - [Three.js 0.160.0](https://github.com/mrdoob/three.js/tree/r160), [MIT](look-test/lib/LICENSE).
-- [Archivo](https://github.com/Omnibus-Type/Archivo), [SIL Open Font License](look-test/lib/Archivo-OFL.txt).
+- Lilita One y Nunito, de Google Fonts, [SIL Open Font License](look-test/fonts/LICENSE.txt).
+- [Phosphor Icons](https://phosphoricons.com), [MIT](look-test/ui/PHOSPHOR-LICENSE.txt).
+- [Firebase JS SDK 12](https://github.com/firebase/firebase-js-sdk), Apache 2.0.
 - Los animales, la gente y los objetos se modelan con código en este repo.
 - Iconos de Lorc, Delapouite y otros autores de [Game-icons.net](https://game-icons.net/), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Se adaptaron el tamaño y el color.
+- Música: [«Apple Cider»](https://opengameart.org/content/apple-cider-juiced) de Zane Little Music y [«Bluebonnet»](https://opengameart.org/content/bluebonnet) de Kistol, en OpenGameArt, [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+- Voces de animales, CC0: [oso](https://opengameart.org/content/bear-growls), del U.S. Fish & Wildlife Service, subido por AntumDeluge; [pavo real](https://opengameart.org/content/peacock-scream), de popthebubbles4, extraído por qubodup; [oveja](https://freesound.org/people/mikewest/sounds/414342/), de mikewest; [camello](https://freesound.org/people/craigsmith/sounds/437937/), de craigsmith; [pingüino](https://freesound.org/people/Bidone/sounds/66150/), de Bidone; [gorila](https://freesound.org/people/J0ck0/sounds/397054/), de J0ck0. Detalle en [docs/sonidos.md](docs/sonidos.md).
+- Efectos de sonido: [elevenlabs.io](https://elevenlabs.io). La lluvia, los grillos, el viento, el trueno y los sonidos de botones se generan con código.

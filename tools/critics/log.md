@@ -35,3 +35,17 @@ Cinco críticos de Reddit y Twitter, en la versión `fe5b689`.
 ## Ronda 2 · 29/12/2026
 
 Ocho críticos de oficio, en la versión `475a791`.
+
+**Arreglado**
+
+- Un enlace armado podía abrir código ajeno desde una página interna publicada. Ya no se publica.
+- Vender un animal era el botón más grande de su ficha. «Poner bebedero» cobraba sin que cambiara nada en pantalla.
+- La ventana de dinero decía que ganabas mientras el saldo bajaba.
+- «Texto grande» no cambiaba nada. Había siete tamaños de letra que nadie distinguía.
+- Los techos a dos aguas estaban al revés, la cafetería era más baja que la gente y los leones comían manzanas.
+- Todo el texto en español neutro.
+
+**Decidido, no reportar**
+
+- Los edificios siguen ocupando una casilla: agrandarlos rompería los zoos guardados.
+- La cinta de título en todas las ventanas queda para más adelante.

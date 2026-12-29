@@ -24,7 +24,7 @@ test("Button pasa los data y el deshabilitado", () => {
 });
 
 test("IconButton sólo acepta los íconos permitidos sin texto", () => {
-  assert.deepEqual(Object.keys(ICON_ONLY).sort(), ["back", "close", "discard", "done", "erase", "fewer", "gate", "lower", "more", "move", "next", "oneMore", "pause", "play", "prev", "raise", "rename", "settings", "swap", "undo"]);
+  assert.deepEqual(Object.keys(ICON_ONLY).sort(), ["back", "close", "discard", "done", "erase", "fewer", "gate", "lower", "move", "next", "oneMore", "pause", "play", "prev", "raise", "rename", "settings", "swap", "undo"]);
   const html = IconButton({ kind: "pause" });
   assert.match(html, /aria-label="Pausa"/);
   assert.match(html, /data-tip="Pausa"/);
@@ -130,7 +130,7 @@ test("Toast y Coach escapan el texto", () => {
 test("TopBar trae los ids que el juego actualiza, con belleza a la vista y visitantes afuera", async () => {
   const { TopBar } = await import("../look-test/ui/screen/top-bar.js");
   const html = TopBar();
-  for (const id of ["hudTop", "masB", "goal", "qtab", "qh", "qs", "zooB", "money", "inc", "belB", "bel", "hapB", "hap", "hapFace", "day", "clk", "speedSeg"])
+  for (const id of ["hudTop", "setB", "goal", "qtab", "qh", "qs", "zooB", "money", "inc", "belB", "bel", "hapB", "hap", "hapFace", "day", "clk", "speedSeg"])
     assert.ok(html.includes('id="' + id + '"'), id);
   assert.ok(!/id="(vis|visB|menuB|reB|bellB|qt|qp)"/.test(html));
   assert.ok(!/ title=| style=/.test(html));
@@ -154,12 +154,14 @@ test("BuildBar pone nombre a cada botón y marca la categoría abierta", async (
   assert.doesNotMatch(html, /id="undo"/);
   assert.match(html, /id="eraseB"/);
   assert.doesNotMatch(BuildBar({ tabs: [], canErase: false }), /eraseB/);
+  assert.doesNotMatch(html, /zooT/);
+  assert.match(BuildBar({ tabs: [], zoo: true, alert: true }), /id="zooT" data-alert/);
 });
 
-test("BottomNav trae Construir, Animales, Zoo y Más con texto", async () => {
+test("BottomNav trae Construir, Animales, Zoo y Ajustes con texto", async () => {
   const { BottomNav } = await import("../look-test/ui/screen/build-bar.js");
   const html = BottomNav({ active: "build", animals: false });
-  assert.deepEqual([...html.matchAll(/zk-nav-label">([^<]+)/g)].map((m) => m[1]), ["Construir", "Animales", "Zoo", "Más"]);
+  assert.deepEqual([...html.matchAll(/zk-nav-label">([^<]+)/g)].map((m) => m[1]), ["Construir", "Animales", "Zoo", "Ajustes"]);
   assert.match(html, /data-mn="build" aria-pressed="true"/);
   assert.match(html, /data-mn="anim" aria-pressed="false" disabled/);
 });

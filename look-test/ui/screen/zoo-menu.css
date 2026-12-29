@@ -118,3 +118,6 @@
     border-top-color: transparent;
   }
 }
+.bigtext .zk-list-text > .zu-1line {
+  white-space: normal;
+}

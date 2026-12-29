@@ -25,7 +25,7 @@ test('bienestar básico gana con 6 y un corral apenas por debajo de lo cómodo v
 
 test('el 9 y el 10 del caballo piden pista larga además de superficie',()=>{
  assert.equal(horse(4,3).score,9);
- assert.ok(horse(4,3).next.some(goal=>/\/30 m$/.test(goal.text)));
+ assert.ok(horse(4,3).next.some(goal=>/\/5\u00a0casillas$/.test(goal.text)));
  assert.equal(horse(4,4).score,9);
  assert.equal(horse(5,3).score,10);
  assert.equal(horse(7,2).score,10);

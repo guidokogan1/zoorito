@@ -1,5 +1,6 @@
 export const CALM_SIDES = 3;
 export const STAND_REACH = 2;
+export const LOUD_SIDES = 3;
 
 const cells = (from, count) => Array.from({ length: count }, (_, i) => from + i);
 

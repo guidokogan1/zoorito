@@ -121,13 +121,14 @@ define(
 group = "Navegación";
 define(
   "menu",
-  "Menú de acciones",
-  "gear",
-  { section: { more: "Más", summary: "Resumen" } },
-  "Agrupá destinos secundarios y datos de contexto.",
+  "Tu zoo",
+  "feliz",
+  { trouble: false, free: false },
+  "Todo lo del zoo, siempre en el mismo orden y con su número a la derecha.",
   [
-    ["mas", "Más", "Muestra el destino y el atajo disponibles."],
-    ["resumen", "Tu zoo", "Cada fila dice qué es, cómo viene y su número; Equipo se pone en rojo si falta alguien.", { section: "summary" }],
+    ["resumen", "Todo bien", "Cada fila dice qué es y su número."],
+    ["problema", "Algo anda mal", "La fila se pone en rojo y dice qué falta.", { trouble: true }],
+    ["libre", "Modo libre", "Fama, Otros zoos y la carta van juntos después de la línea.", { free: true }],
   ],
 );
 define(
@@ -148,7 +149,7 @@ define(
       "El texto advierte qué ocurre con los animales.",
       {
         title: "¿Eliminar el corral?",
-        detail: "Se venden los animales y se quita todo lo que hay en el corral.",
+        detail: "Se trasladan los animales y se quita todo lo que hay en el corral.",
         label: "Eliminar",
       },
     ],
@@ -158,16 +159,17 @@ define(
   "ajustes",
   "Ajustes",
   "gear",
-  { sound: true, big: false, saved: false },
-  "Sonido, lectura y administración del zoo guardado.",
+  { effects: 0.8, music: 0.6, level: true, big: false, saved: false },
+  "Todo lo del juego: mapa, reinicio, sonido, pantalla y tu partida.",
   [
     ["inicio", "Inicial", "Los cambios de esta muestra son locales."],
     [
       "guardado",
       "Con partida",
       "La opción de empezar de cero aparece solo si hay partida.",
-      { saved: true, sound: false },
+      { saved: true, effects: 0 },
     ],
+    ["mapa", "Desde el mapa", "Sin Mapa ni Reiniciar.", { level: false }],
     ["grande", "Lectura grande", "Revisa el espacio entre acciones.", { big: true }],
   ],
 );

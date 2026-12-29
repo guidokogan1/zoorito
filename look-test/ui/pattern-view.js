@@ -56,21 +56,20 @@ export function patternView({ id, stage, status, props, code }) {
         code.textContent = "say(" + JSON.stringify(p.detail) + ")";
         break;
       case "menu": {
-        const summary = p.section === "summary";
-        const rows = summary
-          ? [
-              { id: "hapB", icon: "feliz", tone: "good", label: "Animales", hint: "Todos están bien", value: "6/6" },
-              { id: "staff", icon: "cuidar", tone: "good", label: "Equipo", hint: "1 cuidador · 1 limpiador", value: "2" },
-              { id: "zooB", icon: "coin", tone: "reward", label: "Dinero", hint: "Entran $4,3 por segundo", value: "$1.400" },
-              { id: "belB", icon: "flor", tone: "beauty", label: "Belleza", hint: "Plantas, flores y bancos la suben", value: "36" },
-              { id: "visB", icon: "gente", label: "Visitantes", hint: "Entrada y qué opinan", value: "26" },
-            ]
-          : [
-              { id: "menuB", icon: "map", label: "Mapa de niveles", hint: "Elige otro nivel" },
-              { id: "reB", icon: "reini", label: "Reiniciar nivel", hint: "Empieza de cero" },
-              { id: "gearB", icon: "gear", label: "Ajustes", hint: "Sonido, texto grande y tu partida" },
-            ];
-        dialog(UI.Dialog({ title: summary ? "Tu zoo" : "Más", size: "s", body: MenuRows(rows) }));
+        const rows = [
+          { id: "hapB", icon: "feliz", tone: p.trouble ? "bad" : "good", label: "Animales", hint: p.trouble ? "2 necesitan algo" : "", value: p.trouble ? "4/6" : "6/6" },
+          { id: "visB", icon: "gente", label: "Visitantes", value: "26" },
+          { id: "zooB", icon: "coin", tone: "reward", label: "Dinero", value: "$1.400" },
+          { id: "belB", icon: "flor", tone: "beauty", label: "Belleza", value: "36" },
+          { id: "staff", icon: "cuidar", tone: p.trouble ? "bad" : "good", label: "Equipo", hint: p.trouble ? "Falta alguien" : "", value: p.trouble ? "0" : "2" },
+          { id: "guide", icon: "note", label: "Especies", value: "12/75" },
+        ];
+        const free = [
+          { id: "fameB", icon: "fama", tone: "reward", label: "Fama", value: "3/12" },
+          { id: "zoosB", icon: "map", label: "Otros zoos", value: "0" },
+          { id: "deckB", icon: "star", tone: "reward", label: "Sacar una carta", value: "Lista" },
+        ];
+        dialog(UI.Dialog({ title: "Tu zoo", size: "s", sections: [{ body: MenuRows(rows) }, p.free && { body: MenuRows(free) }] }));
         break;
       }
       case "confirmar":
@@ -78,7 +77,7 @@ export function patternView({ id, stage, status, props, code }) {
         break;
       case "ajustes":
         frame.classList.toggle("big", p.big);
-        dialog(use("Settings", p));
+        dialog(use("Settings", { ...p, quick: p.level ? [{ id: "setMap", icon: "map", label: "Mapa" }, { id: "setAgain", icon: "reini", label: "Reiniciar" }] : [], game: true, tell: true }));
         break;
       case "interruptor":
         surface(use("Toggle", { ...p, id: "toggle" }));
@@ -243,7 +242,7 @@ export function patternView({ id, stage, status, props, code }) {
     if (b.dataset.mn) p.active = b.dataset.mn;
     else if (b.dataset.st2) p.active = b.dataset.st2;
     else if (b.id === "toggle") p.checked = !p.checked;
-    else if (b.id === "tSnd") p.sound = !p.sound;
+    else if (b.id === "tStill") p.still = !p.still;
     else if (b.id === "tBig") p.big = !p.big;
     else if (b.id === "pMode") p.mode = p.mode === "Día" ? "Atardecer" : "Día";
     else if (b.id === "pMinus" || b.id === "pPlus")

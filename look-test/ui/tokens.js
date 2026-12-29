@@ -3,7 +3,7 @@ import { palette } from "./palette.js";
 export const tokens = {
   width: {
     fs: "15px",
-    "fs-large": "18px",
+    "fs-large": "21px",
     r: "12px",
     compact: "34px",
     tap: "44px",
@@ -118,6 +118,7 @@ export const tokens = {
     "body-l": "17px",
     "body-m": "15px",
     "body-s": "13px",
+    "bar-label": "16px",
   },
   "font-relative": {
     "text-halo": "0.12em",
@@ -185,6 +186,7 @@ export const tokens = {
     "btn-danger-lip": "@red-663",
     "btn-danger-ink": "@white",
     "btn-focus": "@acc2",
+    "focus-ring": "@toy-ink",
     "toy-ink": "#22313a",
     "toy-ink-2": "#4e5d66",
     "toy-ink-3": "#5f6d75",
@@ -332,6 +334,7 @@ export const tokens = {
     "fm-well": "inset 0 2px 0 rgba(0, 0, 0, 0.35)",
   },
   filter: {
+    "focus-halo": "drop-shadow(1.5px 0 0 #ffffff) drop-shadow(-1.5px 0 0 #ffffff) drop-shadow(0 1.5px 0 #ffffff) drop-shadow(0 -1.5px 0 #ffffff)",
     "fm-drop": "drop-shadow(0 6px 0 rgba(0, 0, 0, 0.35))",
   },
   offset: {
@@ -345,7 +348,7 @@ export const largeText = {
   "title-l": "30px",
   "title-m": "23px",
   "title-s": "19px",
-  "body-l": "20px",
-  "body-m": "18px",
-  "body-s": "15px",
+  "body-l": "24px",
+  "body-m": "21px",
+  "body-s": "18px",
 };

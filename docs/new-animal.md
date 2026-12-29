@@ -34,7 +34,7 @@ Si se mueve distinto de los demás, dale su paso en `gait.js`.
 ## 3. Conectarlo al juego
 
 1. `fauna-index.js`: sumar el id.
-2. `animal-catalog.js`: nombre, precio, espacio real (`area`, con su fuente en `AREA_SOURCES`), clima y necesidades.
+2. `animal-catalog.js`: nombre, precio, espacio real (`area`, con su fuente en `AREA_SOURCES`; `proxy` nombra a la especie si la norma es de otra), estado de conservación verificado (`status`, o nada), clima y necesidades.
 3. `body-size.js`: alzada real en `SHOULDER`. Después `node tools/measure.cjs > /dev/null`, que reescribe `body-measures.js`.
 4. `welfare.js`, `movement.js` (`MOVE`), `activities.js`, `save-schema.js`, `fieldguide.js`.
 5. `content/freeplay.js`: en qué escalón de fama aparece, con tres nuevos por escalón como máximo.
@@ -67,3 +67,28 @@ node tools/smoke.cjs http://127.0.0.1:3000/
 ```
 
 Cada animal ronda los 10.000 triángulos en el juego. Si pasa de 15.000, sacale detalle antes de sumarlo.
+
+## Normas de espacio
+
+La ficha dice sólo si Zoorito pide más o menos que la norma alemana. La cita completa vive en `AREA_SOURCES` y acá. Los números se tomaron de extractos: antes de citarlos afuera, revísalos en el documento original.
+
+- `Pferdehaltung`: BMEL (2009), Leitlinien zur Beurteilung von Pferdehaltungen unter Tierschutzgesichtspunkten: 150 m² de corral para 2 caballos. El extra por animal se deriva de ese valor.
+- `§9`: BMEL (2014), Gutachten über Mindestanforderungen an die Haltung von Säugetieren, §9 Elefantes: 2000 m² y 500 m² por animal.
+- `§14.16`: BMEL (2014), Gutachten Säugetiere, §14.16 Papiones: 40 m² para hasta 5, 3 m² por animal extra.
+- `§21.2`: BMEL (2014), Gutachten Säugetiere, §21.2 León y tigre: 200 m² para 1 o una pareja, 100 m² por animal extra.
+- `§21.5`: BMEL (2014), Gutachten Säugetiere, §21.5 Cánidos: lobo 300 m² por pareja (+20), zorro colorado 40 m² por pareja (+15).
+- `§21.6`: BMEL (2014), Gutachten Säugetiere, §21.6 Osos: panda gigante, 200 m² por animal.
+- `§21.6-polar`: BMEL (2014), Gutachten Säugetiere, §21.6 Osos: oso polar, 400 m² para 2 (+150) y un estanque.
+- `§22.1`: BMEL (2014), Gutachten Säugetiere, §22.1 Équidos: cebra de llanura 500 m² para hasta 4 (+80).
+- `§22.3`: BMEL (2014), Gutachten Säugetiere, §22.3 Rinocerontes: 1000 m² para hasta 2 (+150).
+- `§23.1`: BMEL (2014), Gutachten Säugetiere, §23.1 Jabalí: 100 m² para hasta 3 (+10).
+- `§23.2`: BMEL (2014), Gutachten Säugetiere, §23.2 Hipopótamo: 200 m² de tierra para hasta 2 (+50), más 50 m² de estanque.
+- `§23.3`: BMEL (2014), Gutachten Säugetiere, §23.3 Camélidos: camello 300 m² para hasta 3 (+50), alpaca 300 m² para hasta 6 (+25).
+- `§23.6`: BMEL (2014), Gutachten Säugetiere, §23.6 Ciervos: medianos 200 m² para hasta 5 (+10), grandes 400 m² para hasta 5 (+20).
+- `§23.7`: BMEL (2014), Gutachten Säugetiere, §23.7 Bóvidos: bovinos 400 m² para hasta 5 (+30), ovejas y cabras salvajes 250 m² para hasta 5 (+20).
+- `§23.8`: BMEL (2014), Gutachten Säugetiere, §23.8 Jirafa: 1000 m² para hasta 4, 10% más por animal.
+- `Straußenvögel`: BML (1994), Gutachten über Mindestanforderungen an die Haltung von Straußen, Nandus, Emus und Kasuaren: 1000 m² para hasta 3 avestruces adultos y 200 m² por animal extra.
+
+## Mapa de la ficha
+
+`content/ranges.js` guarda dónde vive cada especie, por continente: `[longitud, latitud, radio este-oeste, radio norte-sur]` en grados. Son manchas aproximadas, recortadas a la tierra de ese continente. Con dos números es una isla que el mapa no dibuja y va un punto. La primera mancha lleva el pin.

@@ -21,11 +21,12 @@ import {
   Chip,
   Swatch,
 } from "./kit/index.js";
-import { TopBar, moodFor } from "./screen/top-bar.js";
+import { TopBar, moodFor, FACE_FOR } from "./screen/top-bar.js";
 import { BuildBar, BottomNav } from "./screen/build-bar.js";
 import { BuildCatalog, wireCatalogStrip } from "./screen/build-catalog.js";
 import { PenSheet, PenAnimals, PenIssue, PenFooter } from "./screen/pen-sheet.js";
 import { faceSvg } from "./game.js";
+import { svgI } from "./icons.js";
 
 const story = (key, title, expect, props = {}) => ({ key, title, expect, props });
 const roles = { primary: "Primario", secondary: "Secundario", danger: "Peligro", reward: "Premio", neutral: "Neutro", surface: "Superficie", ghost: "Fantasma" };
@@ -79,7 +80,7 @@ export const kitPages = {
     icon: "recinto",
     desc: "Lo que se abre al tocar un corral: cómo están, quiénes viven ahí y lo único que conviene arreglar.",
     fields: { mood: { feliz: "Felices", regular: "Les falta algo", enojado: "Enojados" }, mixed: false, phone: false },
-    guide: "PenSheet({ title, face, mood, status, income, body, footer }) arma la cinta, la cara, el ánimo y el dinero. PenAnimals() pone un retrato por especie con su cara; al tocarlo se abre la ficha de la especie, donde viven Mover y Vender. PenIssue() es una sola línea con lo más urgente y, si tiene arreglo, su botón. El lápiz entra al modo de edición, que cambia el cuerpo por PenFooter({ tools }).",
+    guide: "PenSheet({ title, face, mood, status, income, body, footer }) arma la cinta, la cara, el ánimo y el dinero. PenAnimals() pone un retrato por especie con su cara; al tocarlo se abre la ficha de la especie, donde viven Mover y Trasladar. PenIssue() es una sola línea con lo más urgente y, si tiene arreglo, su botón. El lápiz entra al modo de edición, que cambia el cuerpo por PenFooter({ tools }).",
     check: "Nada de construir en la ficha salvo el arreglo del problema principal. Sin barras, porcentajes ni puntajes escritos. El equipo no aparece aquí: vive en Resumen del zoo.",
   },
   "kit-boton": {
@@ -225,7 +226,7 @@ export const kitStories = {
   "kit-boton": [
     story("primario", "Primario", "Verde, la acción que avanza."),
     story("premio", "Premio grande", "Dorado y alto, para cobrar.", { label: "Reclamar", icon: "gift", role: "reward", size: "l" }),
-    story("vender", "Vender", "Rojo con ícono.", { label: "Vender", icon: "coin", role: "danger" }),
+    story("vender", "Trasladar", "Rojo con ícono.", { label: "Trasladar", icon: "coin", role: "danger" }),
     story("chico", "Chico", "36 a la vista, 44 al tacto.", { label: "Mover", icon: "move", role: "secondary", size: "s" }),
     story("fantasma", "Fantasma", "La acción menor.", { label: "Ahora no", icon: "", role: "ghost" }),
     story("largo", "Texto largo", "Termina en puntos suspensivos.", { label: "Construir el recinto de los hipopótamos pigmeos del río", role: "primary" }),
@@ -233,7 +234,7 @@ export const kitStories = {
   ],
   "kit-icono": [
     story("pausa", "Pausa", "El único ícono suelto de la barra de velocidad.", { kind: "pause" }),
-    story("mas", "Más", "Abre el menú de tres puntos.", { kind: "more" }),
+    story("ajustes", "Ajustes", "Abre la ventana de ajustes.", { kind: "settings" }),
     story("cerrar", "Cerrar", "Igual al CloseButton, en neutro.", { kind: "close" }),
   ],
   "kit-contador": [
@@ -440,6 +441,7 @@ function fillTopBar(root, props) {
   byId("hapShort").textContent = animals ? Math.min(happy, animals) + "/" + animals : "";
   byId("bel").textContent = "24";
   byId("hapFace").dataset.tone = moodFor(Math.min(happy, animals), animals);
+  byId("hapFace").innerHTML = svgI(FACE_FOR[byId("hapFace").dataset.tone], 22);
   byId("day").textContent = "Día 1";
   byId("clk").textContent = "09:25";
   byId("speedSeg").replaceWith(SpeedControl({ speed: 1 }));

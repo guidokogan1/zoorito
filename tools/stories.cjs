@@ -197,10 +197,8 @@ async function verify() {
                 check(q("#toast").textContent === props.detail, "mensaje");
                 break;
               case "menu":
-                check(
-                  q("h2").textContent === (props.section === "more" ? "Más" : "Tu zoo"),
-                  "destino",
-                );
+                check(q("h2").textContent === "Tu zoo", "destino");
+                check(document.querySelectorAll(".zk-list-row").length === (props.free ? 9 : 6), "filas");
                 q("[data-mrow]").click();
                 check(status().includes("Acción"), "navegar");
                 break;
@@ -212,8 +210,8 @@ async function verify() {
                 break;
               case "ajustes":
                 check(!!q("[data-new]") === props.saved, "partida guardada");
-                q("#tSnd").click();
-                check(q("#tSnd").ariaChecked === String(!props.sound), "sonido");
+                q("#tStill").click();
+                check(q("#tStill").ariaChecked === String(!props.still), "movimiento");
                 break;
               case "interruptor":
                 q("button").click();

@@ -110,6 +110,8 @@ export function couples(anims) {
   return [...grown.values()].filter((group) => group.count >= 2 && !SOLO.has(group.sp));
 }
 
+export const proudPairs = (anims, groups, SP) => couples(anims).filter(({ sp, enc }) => !SP[sp].star && groups.some((g) => g.k === sp && g.e?.id === enc && g.mood === "feliz"));
+
 export function birthsFor(S, SP, groups, rand) {
   const born = [], pairs = couples(S.anims);
   for (const g of groups) {

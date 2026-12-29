@@ -23,7 +23,10 @@ function contentFor(target) {
 }
 
 function fill(target) {
-  const { title, detail, key } = contentFor(target);
+  write(contentFor(target));
+}
+
+function write({ title, detail, key }) {
   const words = JSON.stringify([title, detail, key]);
   if (words === filled) return;
   filled = words;
@@ -56,8 +59,16 @@ export function trackTooltip() {
   }
 }
 
-function place(target) {
-  const box = target.getBoundingClientRect();
+export function tipAt(title, x, y) {
+  if (!tip || (!title && (owner || tip.hidden))) return;
+  hide();
+  if (!title) return;
+  write({ title });
+  tip.hidden = false;
+  place(null, new DOMRect(x, y, 0, 0));
+}
+
+function place(target, box = target.getBoundingClientRect()) {
   const width = tip.offsetWidth;
   const height = tip.offsetHeight;
   const above = box.top - height - GAP >= EDGE;

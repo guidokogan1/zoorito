@@ -2,7 +2,7 @@ import { svgI } from "../icons.js";
 import { attrs, esc } from "../kit/html.js";
 import { IconButton } from "../kit/icon-button.js";
 
-const Tool = ({ id, kind, label, icon, pressed, pulse, disabled }) =>
+const Tool = ({ id, kind, label, icon, pressed, pulse, disabled, alert }) =>
   "<button" +
   attrs({
     type: "button",
@@ -11,6 +11,7 @@ const Tool = ({ id, kind, label, icon, pressed, pulse, disabled }) =>
     "data-t": kind,
     "aria-pressed": pressed === undefined ? undefined : String(pressed),
     "data-pulse": pulse || undefined,
+    "data-alert": alert || undefined,
     disabled,
   }) +
   ">" +
@@ -21,11 +22,12 @@ const Tool = ({ id, kind, label, icon, pressed, pulse, disabled }) =>
 
 const SEPARATOR = '<i class="zk-build-sep" aria-hidden="true"></i>';
 
-export function BuildBar({ tabs = [], active = null, pulse = null, canErase = false } = {}) {
+export function BuildBar({ tabs = [], active = null, pulse = null, canErase = false, zoo = false, alert = false } = {}) {
   const categories = tabs
     .map(([kind, label, icon]) => Tool({ kind, label, icon, pressed: kind === active, pulse: kind === pulse }))
     .join("");
   const erase = canErase ? SEPARATOR + Tool({ id: "eraseB", label: "Quitar", icon: "borrar", pressed: active === "borrar" }) : "";
+  const park = zoo ? SEPARATOR + Tool({ id: "zooT", label: "Zoo", icon: "feliz", alert }) : "";
   const count = tabs.filter(([kind]) => kind !== "animales").length + (canErase ? 1 : 0);
   const columns = count < 5 ? Math.max(count, 1) : Math.ceil(count / 2);
   const head =
@@ -33,7 +35,7 @@ export function BuildBar({ tabs = [], active = null, pulse = null, canErase = fa
     IconButton({ kind: "close", role: "danger", id: "buildX" }) +
     "</div>";
   return (
-    '<div class="zk-build" role="toolbar" aria-label="Construir" data-columns="' + columns + '">' + head + categories + erase + "</div>"
+    '<div class="zk-build" role="toolbar" aria-label="Construir" data-columns="' + columns + '">' + head + categories + erase + park + "</div>"
   );
 }
 
@@ -41,7 +43,7 @@ export const NAV_TABS = [
   ["build", "recinto", "Construir"],
   ["anim", "pata", "Animales"],
   ["zoo", "feliz", "Zoo"],
-  ["mas", "dots", "Más"],
+  ["set", "gear", "Ajustes"],
 ];
 
 export function BottomNav({ active = "", animals = true } = {}) {

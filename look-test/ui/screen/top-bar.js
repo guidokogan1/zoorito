@@ -4,7 +4,7 @@ import { IconButton, Panel, Stars } from "../kit/index.js";
 export function TopBar() {
   const menu =
     '<span class="zk-top-menu">' +
-    IconButton({ kind: "more", label: "Menú", id: "masB" }) +
+    IconButton({ kind: "settings", id: "setB" }) +
     "</span>";
   const level = Panel({
     label: "Nivel 1",
@@ -61,6 +61,8 @@ export function TopBar() {
   });
   return '<header class="zk-top" id="hudTop">' + menu + level + time + '<div class="zk-top-stats">' + money + beauty + happy + "</div></header>";
 }
+
+export const FACE_FOR = { none: "seria", good: "feliz", ok: "seria", bad: "triste" };
 
 export function moodFor(happy, total) {
   if (!total) return "none";

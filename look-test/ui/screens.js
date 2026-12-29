@@ -7,7 +7,6 @@ export const screens = {
   animales: ["Parque", "Animales del corral", "#sheet .zk-pen-animals"],
   terrenos: ["Parque", "Ampliar terreno", ".zu-land"],
   foto: ["Parque", "Modo foto", ".photo .pbar"],
-  mas: ["Parque", "Más opciones", ".zk-list"],
   ajustes: ["Parque", "Ajustes", "#tSnd"],
   resumen: ["Gestión", "Tu zoo", ".zk-list"],
   caja: ["Gestión", "Dinero", ".spark"],

@@ -2,11 +2,11 @@ import { firebaseConfig, googleClientId, returnAllowed } from "./firebase-config
 import { leaveForGoogle, returnFromGoogle } from "./google-visit.js";
 import { openGoogleWindow } from "./google-window.js";
 import { strings } from "./content/strings.js";
+import { SITE } from "./site.js";
 
-const HOME = "zoorito.vercel.app";
 const LOCAL = ["localhost", "127.0.0.1"];
 
-export const accountsHere = () => !window.claude && (location.hostname === HOME || LOCAL.includes(location.hostname));
+export const accountsHere = () => !window.claude && (location.hostname === SITE || LOCAL.includes(location.hostname));
 
 const WINDOW_READY_MAX = 12000;
 const SESSION_SHELF = "firebaseLocalStorageDb";
@@ -118,7 +118,7 @@ export function createAccount() {
       return user && { uid: user.uid, email: user.email || "" };
     },
     visit,
-    warm: () => (goesAndReturns() ? load() : prepareWindow()).catch(() => null),
+    warm: () => import("./lib/firebase.js").catch(() => null),
     restore: () => load().then(() => user),
     async remembered() {
       const shelves = (await indexedDB.databases?.()) || [];

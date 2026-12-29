@@ -9,6 +9,9 @@ const cellsOf = (e) => {
 
 export const stepsIn = (e, height) => cellsOf(e).reduce((total, [c, r]) => total + height(c, r), 0);
 
+export const stepsFor = (sp, { encs, anims }, height) =>
+  encs.filter((e) => anims.some((a) => a.enc === e.id && a.sp === sp)).reduce((total, e) => total + stepsIn(e, height), 0);
+
 export const peakIn = (e, height) => cellsOf(e).reduce((top, [c, r]) => Math.max(top, height(c, r)), 0);
 
 export const summitCells = (e, height) => {

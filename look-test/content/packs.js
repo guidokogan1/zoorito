@@ -63,7 +63,7 @@ export const PACKS = {
   espacio: {
     n: "Espacio",
     p: 80,
-    d: "Un cohete, un visitante de otro planeta y antenas para todos.",
+    d: "Un cohete, un visitante y antenas para todos.",
     hats: "Antenas de marciano para la gente",
     wears: { cerco: "galactico", toldo: "espacio", entrada: "espacio" },
     items: {

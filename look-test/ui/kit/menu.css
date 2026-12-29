@@ -67,5 +67,6 @@
 }
 .zk-menu-item:focus-visible {
   outline: var(--toy-3) solid var(--secondary-base);
-  outline-offset: calc(-1 * var(--toy-3));
+  --ring-gap: calc(-1 * var(--toy-3));
+  outline-offset: var(--ring-gap);
 }

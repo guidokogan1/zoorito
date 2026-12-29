@@ -1,0 +1,15 @@
+:root canvas:focus {
+  outline: none;
+}
+:root canvas:focus-visible {
+  outline: var(--mat-outline) solid var(--focus-ring);
+  outline-offset: calc(-1 * var(--mat-outline));
+}
+.zk-heard {
+  position: absolute;
+  width: var(--mat-outline);
+  height: var(--mat-outline);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -43,7 +43,7 @@ Creada el 24/12/2026. Todo en cuentas personales y en plan gratis.
 
 ## Si el botón de Google no hace nada
 
-1. La ventana se prepara al abrir el cartel (`prepareWindow` en `look-test/account.js`). Necesita `apis.google.com` y `zoorito-b0a57.firebaseapp.com`. Un bloqueador de publicidad puede frenarlos.
+1. Al abrir el cartel se descarga solo el SDK propio; nada de Google se carga hasta que la persona toca el botón (`prepareWindow` en `look-test/account.js`). La ventana necesita `apis.google.com` y `zoorito-b0a57.firebaseapp.com`. Un bloqueador de publicidad puede frenarlos.
 2. La ventana se abre en el mismo toque y recién después carga Google (`look-test/google-window.js`). Si se abre más tarde, el navegador la frena.
 3. Si no están listos en 12 segundos, el cartel lo dice arriba del botón.
 4. Los avisos comunes no se ven con un cartel abierto. Los de error, sí.
@@ -66,6 +66,7 @@ Revisión del 24/12/2026, antes de compartir el juego con más gente, y otra el 
 | Partida de una versión más nueva | No se abre ni se pisa: pide recargar |
 | Dos pestañas o dos dispositivos | La pestaña vieja se frena y avisa. Los tickets gastados y los zoos eliminados no vuelven al juntar |
 | Borrar la cuenta | Se marca `users/{uid}/meta/closed` y las reglas rechazan lo que mande otro dispositivo abierto. Hace falta publicar las reglas nuevas |
+| Navegadores dentro de otra app | Instagram, TikTok y parecidos no pueden entrar con Google: `look-test/in-app.js` los detecta y el cartel ofrece copiar el enlace |
 | Páginas internas | `ui-lab/` no se publica (`look-test/.vercelignore`) |
 | Protecciones del navegador | `look-test/vercel.json`. Nadie puede meter el juego dentro de otra página |
 | Llenar la base | Sólo claves del juego, con tope de tamaño. Una cuenta puede crear muchos zoos: no hay tope total |
@@ -78,6 +79,25 @@ Queda pendiente:
 - Tope de zoos por cuenta: pide ids fijos del 1 al 20 en el juego y en las reglas, y renombrar los zoos que ya existen.
 - App Check, si alguien abusa de la base o el juego se difunde mucho.
 - Cerrar también desde qué sitios se carga código y a cuáles se conecta el juego. Hay que probarlo con la ventana real de Google.
+
+## Buzón de mensajes
+
+El formulario "Contar algo" y su lector. **Está apagado** mientras `look-test/feedback/config.js` tenga `projectId` vacío: no hay botón, ni ofrecimiento, ni pedidos a la red. Para encenderlo: `docs/pedido-buzon.md`.
+
+- **Dónde va:** un proyecto de Firebase aparte, sólo con mensajes. Las 20.000 escrituras por día del plan gratis son por proyecto: si alguien lo inunda, se frena el buzón y las partidas de `zoorito-b0a57` siguen igual.
+- **Qué viaja:** lo escrito (1.500 letras), hasta dos respuestas de un toque, nivel, metas, dinero, dispositivo, calidad, versión, las últimas 60 cosas que pasaron, una copia del zoo sin su nombre y una foto de hasta 60 kB si queda activada. Todo junto, menos de 200 kB. La lista vive en `look-test/feedback/report.js` y se repite en `tools/firebase/reports.rules`: si cambia una, cambia la otra.
+- **La grabadora** (`flight.js`, `witness.js`) guarda en memoria y se pierde al recargar. No anota lo que se escribe ni el nombre de los zoos, y no envía nada sola.
+- **El ofrecimiento** (`stuck.js`): 6 rechazos seguidos sin avanzar, o 200 segundos sin avanzar ni construir. Una vez por nivel y nunca encima de otra ventana. En modo libre, sólo por rechazos.
+- **Sin conexión** quedan hasta 2 mensajes en el dispositivo y salen al volver. Tope de 10 por día y dispositivo.
+- **Leerlos:** `/buzon.html`, con Google. No está enlazado y pide no aparecer en buscadores, pero lo que lo cierra son las reglas: sólo leen y eliminan los códigos que estén en la colección `admins`, que se carga a mano en la consola.
+- **"Abrir este zoo"** abre el juego con `?informe`: la partida vive en memoria, sin nube y sin tocar las partidas guardadas. Todo lo que llega se trata como hostil: texto plano, y el zoo pasa por la misma revisión que un archivo de copia.
+- **Probarlo sin crear nada:** `127.0.0.1:5420/?buzon` y `127.0.0.1:5420/buzon.html?buzon`. Los mensajes quedan en ese navegador.
+- **Probar las reglas:** con el emulador de Firestore abierto, `node tools/seguridad/reports.mjs http://127.0.0.1:<puerto>`.
+- **Uno por envío:** cada mensaje va junto con una marca (`gate/last`) que las reglas comparan, así un solo pedido no puede crear cientos. No hay tope por persona ni por hora: las reglas no ven la dirección IP.
+- **Limpiarlo:** el lector muestra de a 200, con "Ver anteriores", y elimina de una vez todo lo cargado de un tipo o de un nivel.
+- **Si lo inundan:** en las reglas, dentro de `reports`, dejar `allow create: if false;` y publicar. El juego sigue y el formulario dice que no se pudo enviar. El plan gratis guarda 1 GB: unos 5.000 mensajes del tamaño máximo.
+
+Por qué no una función de Vercel: también necesita una base donde guardar, una clave secreta y código de servidor para mantener. Lo que suma es un tope por dirección IP, que acá no protege nada valioso porque el proyecto está aparte. Si aparece abuso, primero App Check: pide sumar su SDK al juego y mandar su código en `firestore-post.js`.
 
 ## Cambiar las reglas
 

@@ -145,24 +145,7 @@
 .zk-nav-tab[data-mn="build"][aria-pressed="true"] > svg {
   color: var(--primary-ink);
 }
-.zk-nav [data-mn="mas"][data-alert]:not([data-alert=""])::before {
-  content: attr(data-alert);
-  position: absolute;
-  top: var(--space-1);
-  left: calc(50% + var(--space-2));
-  min-width: var(--space-5);
-  height: var(--space-5);
-  border: var(--mat-outline) solid var(--danger-line);
-  border-radius: var(--r-pill);
-  background: var(--danger-base);
-  color: var(--white);
-  font: var(--font-body-s);
-  line-height: 1.5;
-  text-align: center;
-  -webkit-text-stroke: var(--text-halo) var(--danger-lip);
-  paint-order: stroke fill;
-}
-body:has(.deckB.ready) .zk-nav [data-mn="mas"]:not([data-alert]:not([data-alert=""]))::before {
+body.free:has(.deckB.ready) .zk-nav [data-mn="zoo"]:not([data-alert])::before {
   content: "";
   position: absolute;
   top: var(--space-1);
@@ -201,7 +184,7 @@ body:has(.deckB.ready) .zk-nav [data-mn="mas"]:not([data-alert]:not([data-alert=
 .zk-build-head > b {
   font: var(--font-title-m);
 }
-[data-device="compact"] .zk-build :is(.zk-build-sep, [data-t="animales"]) {
+[data-device="compact"] .zk-build :is(.zk-build-sep, [data-t="animales"], #zooT) {
   display: none;
 }
 [data-device="compact"] .zk-tool {
@@ -224,7 +207,7 @@ body:has(.deckB.ready) .zk-nav [data-mn="mas"]:not([data-alert]:not([data-alert=
     outline-color: var(--reward-base);
   }
 }
-.zk-nav-tab[data-alert]::after {
+:is(.zk-nav-tab, .zk-tool)[data-alert]::after {
   content: "";
   position: absolute;
   top: var(--space-1);

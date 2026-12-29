@@ -178,7 +178,7 @@ export function createStorm({ calm = () => false, random = Math.random, onStrike
   };
 }
 
-export function playThunder(context, delay = 0.8, volume = 0.5) {
+export function playThunder(context, delay = 0.8, volume = 0.1, output = context.destination) {
   const seconds = 3.6;
   const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * seconds), context.sampleRate);
   const data = buffer.getChannelData(0);
@@ -194,11 +194,11 @@ export function playThunder(context, delay = 0.8, volume = 0.5) {
   const gain = context.createGain();
   source.buffer = buffer;
   muffle.type = "lowpass";
-  muffle.frequency.setValueAtTime(900, start);
+  muffle.frequency.setValueAtTime(480, start);
   muffle.frequency.exponentialRampToValueAtTime(110, start + seconds * 0.8);
   gain.gain.setValueAtTime(0.0001, start);
-  gain.gain.exponentialRampToValueAtTime(volume, start + 0.09);
+  gain.gain.exponentialRampToValueAtTime(volume, start + 0.5);
   gain.gain.exponentialRampToValueAtTime(0.0001, start + seconds);
-  source.connect(muffle).connect(gain).connect(context.destination);
+  source.connect(muffle).connect(gain).connect(output);
   source.start(start);
 }

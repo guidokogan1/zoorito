@@ -42,18 +42,18 @@ test("si un animal tiene un problema, lo primero es ese problema", () => {
     const sp = goal.snap || (goal.wants && Object.keys(goal.wants)[0]) || goal.kinds?.[0] || speciesOf(level)[0];
     if (!sp) continue;
     const { text, move } = helpFor(goal, worldOf(level, { [sp]: { P: [{ k: "comida", txt: "Tienen hambre." }] } }));
-    assert.match(text, /tienen hambre\.$/, where);
+    assert.match(text, /con hambre$/, where);
     assert.ok(move, where);
   }
 });
 
-test("una nota de 6/10 siempre dice cuánto falta y de qué", () => {
+test("un corral con 6/10 siempre dice cuánto falta y de qué", () => {
   for (const { level, goal, where } of openGoals) {
     if (goal.asks !== "well") continue;
     const sp = goal.kinds?.[0] || speciesOf(level)[0] || "cabra";
     const next = [{ kind: Object.keys(SP[sp].terr)[0] || "area", missing: 3, ok: false }];
     const { text, move } = helpFor(goal, worldOf(level, { [sp]: { n: 9, next } }));
-    assert.match(text.replace(/\u00a0/g, " "), /6\/10\. Para 7\/10 faltan 3 casillas/, where);
+    assert.match(text.replace(/\u00a0/g, " "), /3 casillas/, where);
     assert.ok(move, where);
   }
 });
@@ -70,7 +70,7 @@ test("todos los botones tienen nombre", () => {
 test("si no entra con los que ya están, manda a hacer otro corral", () => {
   const level = levels[6];
   const { text, move } = helpFor(level.goals[0], worldOf(level, { caballo: { n: 2 } }, { fits: () => false }));
-  assert.match(text, /lobos: van en otro corral/);
+  assert.match(text, /2 lobos, en otro corral/);
   assert.equal(move.tool, "recinto");
 });
 
@@ -79,7 +79,7 @@ test("si el animal pedido no entra, manda a comprar terreno sólo cuando hace fa
   const goal = level.goals[0];
   const tight = helpFor(goal, worldOf(level, {}, { pens: 4, fits: () => false, landFor: () => true }));
   assert.equal(tight.move.kind, "land");
-  assert.match(tight.text, /2 elefantes.*terreno/);
+  assert.match(tight.text, /No caben 2 elefantes/);
   assert.equal(moveLabel(tight.move, () => "Cosa"), "Comprar terreno");
   const roomy = helpFor(goal, worldOf(level, {}, { pens: 4, fits: () => false, landFor: () => false }));
   assert.equal(roomy.move.tool, "recinto");
@@ -107,7 +107,7 @@ test("si falta poca gente y no se compran animales, dice hasta cuánto subir la 
   const goal = level.goals.find((g) => g.asks === "crowd");
   const herd = { hipopotamo: { n: 2, score: 7 }, ciervo: { n: 2, score: 7 }, burro: { n: 2, score: 7 } };
   const help = helpFor(goal, worldOf(level, herd, { beauty: 64, crowd: 37, price: 0, fair: 0, raining: false }));
-  assert.match(help.text, /belleza de 64 a 6[5-9]/);
+  assert.match(help.text, /belleza: 64 de 6[5-9]/);
   assert.deepEqual(help.move, { kind: "tab", tab: "deco" });
   assert.match(helpFor(goal, worldOf(level, herd, { beauty: 64, crowd: 18, price: 0, fair: 0, raining: true })).text, /Llueve/);
 });

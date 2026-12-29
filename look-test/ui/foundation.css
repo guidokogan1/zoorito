@@ -141,6 +141,14 @@
     0 var(--mat-lip) 0 var(--surface-lip);
 }
 
+:root[data-still] :is(*, #still),
+:root[data-still] :is(*, #still)::before,
+:root[data-still] :is(*, #still)::after {
+  animation-duration: 0.01ms;
+  animation-iteration-count: 1;
+  transition-duration: 0.01ms;
+  scroll-behavior: auto;
+}
 @media (prefers-reduced-motion: reduce) {
   .zu-mat { transition: none; }
 }

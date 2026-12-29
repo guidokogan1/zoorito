@@ -13,13 +13,13 @@ const ROUTES = {
   goals: ["#goal"],
   undo: ["#guideUndo", "#undoP"],
   speed: ['.zk-speed [data-sp="3"]', ".zk-speed [data-sp]"],
-  rotate: ["#rr", '[data-mrow="rot"]', '[data-mn="mas"]'],
-  camera: ["#pShot", "#pNear", "#fotoB"],
+  rotate: ["#rr"],
+  camera: ['#pNear[aria-pressed="false"]', "#pShot", "#fotoB"],
   erase: ["#eraseB", "#changeTool", "#catBack", '[data-mn="build"]'],
-  keeper: ['[data-hire="keeper"]', '[data-mrow="staff"]', "#staffB", '[data-mn="zoo"]'],
-  cleaner: ['[data-hire="cleaner"]', '[data-mrow="staff"]', "#staffB", '[data-mn="zoo"]'],
-  visitors: ['[data-mrow="visB"]', "#visB", '[data-mn="zoo"]'],
-  price: ["#pPlus", '[data-mrow="visB"]', "#visB", '[data-mn="zoo"]'],
+  keeper: ['[data-hire="keeper"]', '[data-mrow="staff"]', "#zooT", '[data-mn="zoo"]'],
+  cleaner: ['[data-hire="cleaner"]', '[data-mrow="staff"]', "#zooT", '[data-mn="zoo"]'],
+  visitors: ['[data-mrow="visB"]', "#zooT", '[data-mn="zoo"]'],
+  price: ["#pPlus", '[data-mrow="visB"]', "#zooT", '[data-mn="zoo"]'],
   move: [".dest button", '[data-move="{sp}"]', '[data-pentab="animales"]'],
 };
 
@@ -60,12 +60,22 @@ export function guideState(raw) {
 
 const boxCells = (c0, r0, w, h) => Array.from({ length: w * h }, (_, i) => [c0 + (i % w), r0 + Math.floor(i / w)]);
 
+function homeFor(sp, S) {
+  const living = (pen) => S.anims.filter((one) => one.enc === pen.id);
+  return (sp && (S.encs.findLast((pen) => living(pen).some((one) => one.sp === sp)) || S.encs.findLast((pen) => !living(pen).length))) || S.encs.at(-1) || null;
+}
+
 export function penOf(step, S) {
   const who = step.pen ?? step.look ?? step.grow;
-  if (who === "new") return S.encs.at(-1) || null;
+  if (who === "new") return homeFor(step.tool?.startsWith("a:") ? step.tool.slice(2) : null, S);
   if (who === "first") return S.encs[0] || null;
   if (typeof who === "string") return S.encs.find((pen) => S.anims.some((one) => one.sp === who && one.enc === pen.id)) || null;
   return S.encs.find((pen) => pen.id === who) || null;
+}
+
+export function helpInHand(step, tool, asks) {
+  const ask = asks.find((one) => one.tool === tool);
+  return ask ? { tool, pen: step.look, left: ask.left } : null;
 }
 
 const tapAt = (cell) => cell && { gesture: "tap", cells: [cell], from: cell };
@@ -78,7 +88,7 @@ function floorTarget(step, S, pen) {
   const kind = step.tool.slice(2);
   const rows = step.rows || pen.h;
   const left = boxCells(pen.c0, pen.r0, pen.w, rows).filter(([c, r]) => (S.terr[c + "," + r] || "tierra") !== kind);
-  return dragOver(left);
+  return dragOver(left.slice(0, step.left));
 }
 
 export function worldTarget(step, S, { freeSpot, fits, besidePath }) {
@@ -88,12 +98,16 @@ export function worldTarget(step, S, { freeSpot, fits, besidePath }) {
   if (step.look) return tapAt(middle);
   if (!step.tool) return null;
   if (step.tool === "recinto") return step.box && fits(...step.box) ? dragOver(boxCells(...step.box)) : null;
-  if (step.tool === "camino") return step.line ? dragOver(lineCells(...step.line)) : null;
+  if (step.tool === "camino") return dragOver(nextLeg(step, S));
   if (/^[ph]:/.test(step.tool)) return floorTarget(step, S, pen);
   if (step.tool.startsWith("a:")) return middle && { ...tapAt(middle), cells: [] };
   if (step.tool.startsWith("o:")) return tapAt(pen && freeSpot(pen, step.tool.slice(2)));
   if (step.tool.startsWith("d:")) return tapAt(pen ? freeSpot(pen, step.tool.slice(2)) : besidePath(step.tool.slice(2)));
   return null;
+}
+
+function nextLeg({ legs = [] }, S) {
+  return legs.map((leg) => lineCells(...leg)).find((cells) => cells.some(([c, r]) => !S.paths[c + "," + r]));
 }
 
 function lineCells([c0, r0], [c1, r1]) {

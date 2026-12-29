@@ -6,6 +6,8 @@ const ICONS = [
   { file: "icon-32.png", size: 32, corner: 0.24 },
   { file: "icon-192.png", size: 192, corner: 0.24 },
   { file: "apple-touch-icon.png", size: 180, corner: 0 },
+  { file: "icon-512.png", size: 512, corner: 0.24 },
+  { file: "icon-maskable-512.png", size: 512, corner: 0, inset: 0.1 },
 ];
 
 async function main() {
@@ -54,7 +56,7 @@ async function main() {
       eye.position.copy(mid).add(new T.Vector3(0, 1.6, 12));
       eye.lookAt(mid);
       renderer.render(scene, eye);
-      return wanted.map(({ file, size, corner }) => {
+      return wanted.map(({ file, size, corner, inset = 0 }) => {
         const canvas = document.createElement("canvas");
         canvas.width = canvas.height = size;
         const ink = canvas.getContext("2d");
@@ -64,7 +66,8 @@ async function main() {
         ink.clip();
         ink.fillStyle = "#3f9b2f";
         ink.fillRect(0, 0, size, size);
-        ink.drawImage(renderer.domElement, 0, 0, size, size);
+        const gap = size * inset;
+        ink.drawImage(renderer.domElement, gap, gap * 2, size - gap * 2, size - gap * 2);
         return { file, data: canvas.toDataURL("image/png").split(",")[1] };
       });
     }, ICONS);

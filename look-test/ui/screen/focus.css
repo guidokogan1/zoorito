@@ -1,0 +1,6 @@
+:root :is(button, [role="button"], a, input, select, summary):focus-visible {
+  outline: var(--toy-3) solid var(--focus-ring);
+  outline-offset: var(--ring-gap, var(--toy-2));
+  filter: var(--focus-halo);
+  animation: none;
+}

@@ -72,7 +72,8 @@
 }
 .zk-pen-animal:focus-visible {
   outline: var(--toy-3) solid var(--secondary-base);
-  outline-offset: calc(-1 * var(--toy-3));
+  --ring-gap: calc(-1 * var(--toy-3));
+  outline-offset: var(--ring-gap);
 }
 .zk-pen-body {
   flex: 1;
@@ -415,4 +416,14 @@ button.zk-pen-row:not(.zu-mat):active {
   flex: none;
   width: auto;
   padding-inline: var(--space-4);
+}
+.bigtext[data-device="compact"] .zk-pen-foot {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.bigtext[data-device="compact"] .zk-pen-tool {
+  min-height: var(--tap);
+}
+.bigtext .zk-pen-row-text > .zu-1line {
+  white-space: normal;
 }

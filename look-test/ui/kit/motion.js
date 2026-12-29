@@ -21,7 +21,7 @@ export const arcPoint = (from, to, t, lift = 80) => {
 
 export const coinsFor = (amount) => Math.max(1, Math.min(6, Math.round(Math.log10(Math.max(1, amount)) * 2)));
 
-const prefersReduced = (win) => !!win.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const prefersReduced = (win) => !!win.document?.documentElement?.hasAttribute?.("data-still") || !!win.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 export function createCounter(el, { format = (value) => String(value), minStep = COUNT_MIN_STEP, duration = COUNT_MS, win = globalThis } = {}) {
   let shown = null;

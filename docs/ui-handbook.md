@@ -59,7 +59,7 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 **R6. Sólo ícono únicamente para lo universal; todo lo demás va con ícono y texto.**
 - **Qué es lo universal:** pausa, velocidad, cerrar, ajustes, volver y deshacer.
 - **Por qué:** "hay algunos botones que sí tienen que ser texto". Las pestañas del mapa sin texto no se entienden.
-- **Estado:** Guido, 21/12. Eligió "Sólo los universales": pausa, velocidad, cerrar, ajustes, volver, deshacer y el "..." de Más. Todo lo demás lleva texto, incluidas las pestañas del mapa y la barra de construir.
+- **Estado:** Guido, 21/12. Eligió "Sólo los universales": pausa, velocidad, cerrar, ajustes, volver y deshacer. El "..." de Más se quitó el 29/12. Todo lo demás lleva texto, incluidas las pestañas del mapa y la barra de construir.
 - **Chequeo:** `ds-check` exige texto visible en todo botón fuera de esa lista.
 
 **R7. Un solo botón cerrar: rojo, redondo, en la esquina de la ventana.**
@@ -148,10 +148,10 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Estado:** Guido, 21/12. Eligió "Tira horizontal".
 - **Chequeo:** en las capturas `cat-*`, el zoo sigue visible por encima de la tira.
 
-**R21. En el celular, la barra de abajo de la partida tiene cuatro pestañas con ícono y texto: Construir, Animales, Zoo y Más.**
+**R21. En el celular, la barra de abajo de la partida tiene cuatro pestañas con ícono y texto: Construir, Animales, Zoo y Ajustes.**
 - **Construir:** la primera, más ancha y en verde (Guido, 21/12: "Construir primera").
-- **Más (los tres puntos):** junta Resumen, Avisos, Equipo y Ajustes.
-- **Estado:** Guido, 21/12. Eligió "Construir, Animales, Zoo, Más".
+- **Regla:** Zoo junta todo lo del zoo y Ajustes (el engranaje) todo lo del juego. Ningún menú abre otro menú.
+- **Estado:** Guido, 29/12: *"El menú zoo y el menú más como que no me cierran, es como random que está en cada uno"*. Reemplaza a "Construir, Animales, Zoo, Más" del 21/12.
 - **Chequeo:** el detector sobre `play` a 390.
 
 **R22. Ganar es el momento grande, y va de a pasos.**
@@ -229,7 +229,7 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - Animales reales.
 - Mapa estilo Candy Crush.
 - Monetización sólo cosmética.
-- Menú "Más" con tres puntos ("con 3 dots me alcanza").
+- Menú "Más" con tres puntos ("con 3 dots me alcanza"). Reemplazado el 29/12 por el engranaje de Ajustes.
 - Dirección visual A, Juguete: "definitivamente A".
 
 ## Cómo se aplica (fase 1, 21/12)
@@ -266,7 +266,7 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 
 - **Tres paneles** (R18): "Nivel N" con el nombre, las estrellas, la meta en curso y su avance; "Plata" con la caja y lo que entra por segundo (en rojo si se pierde); "Felicidad" con "3 de 4 felices" y una cara que pasa de verde a dorado a rojo. En modo libre la pestaña dice "Mi zoo" y no hay estrellas.
 - **Visitantes y belleza salen de la barra.** Están en Resumen del zoo: en el celu es la pestaña Zoo de abajo; en la compu es una fila nueva en el menú.
-- **Un solo botón de menú** (`more`, redondo) reemplaza a Mapa, Reiniciar y Avisos. Lleva el globito rojo con los avisos pendientes. En el celu se esconde y el globito pasa a la pestaña Más.
+- **Un engranaje** (`settings`, redondo, `#setB`) abre Ajustes. En el celu se esconde y ese lugar lo toma la pestaña Ajustes.
 - **El reloj es un panel con pestaña "Día N"** y adentro la hora y las velocidades del kit (pausa, 1×, 3×). La elegida es dorada.
 - **Orden en la compu** (Guido, 21/12): a la izquierda el menú, el nivel y el día; a la derecha plata y felicidad.
 - **Versión chica, una sola fila** (Guido, 21/12: *"en mobile hay que armar una versión más mobile friendly"*): en el celu siempre, y en la compu cuando la barra completa no entra en una fila. Sin pestañas ni textos de apoyo: "Nivel 2 · 0/3" con la barra de avance, la plata, "3/4" con la cara, y un solo botón de velocidad que va pasando por 1×, 3× y pausa (Guido, 21/12; pausar es ocasional en un tycoon). Mide 55 de alto, antes 165.
@@ -285,8 +285,8 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Deshacer, las categorías y Quitar van separados por dos rayitas.** Deshacer sin nada para deshacer queda apagado en la compu y desaparece en el celu.
 - **Deshacer sólo toca lo construido.** La plata que entró después, el reloj, el personal y el precio de la entrada quedan como están (`look-test/undo-rules.js`). Aceptar una oferta de otro zoo vacía la lista: no se puede deshacer para atrás de un canje.
 - **Entra entera de 761 a 1440 sin cortar nombres:** el aire entre botones se achica con el ancho de la pantalla (`clamp` sobre el relleno), nunca el texto.
-- **Celu** (R21): la misma barra pasa a grilla de cuatro y se abre con la pestaña Construir. Abajo, cuatro pestañas con ícono y texto: Construir (verde, la más ancha, hundida cuando está abierta), Animales, Zoo y Más. "Resumen" pasó a llamarse "Zoo". El globito de avisos sigue en Más.
-- **Orden de las pestañas:** Construir, Animales, Zoo, Más, con Construir primera, más ancha y en verde (Guido, 21/12: "Construir primera").
+- **Celu** (R21): la misma barra pasa a grilla de cuatro y se abre con la pestaña Construir. Abajo, cuatro pestañas con ícono y texto: Construir (verde, la más ancha, hundida cuando está abierta), Animales, Zoo y Ajustes. En la compu, Zoo es el último botón de la barra de construir (`#zooT`).
+- **Orden de las pestañas:** Construir, Animales, Zoo, Ajustes, con Construir primera, más ancha y en verde (Guido, 21/12: "Construir primera").
 - **Sin carteles en la barra:** con el nombre a la vista, el cartel viejo que aparecía al pasar el mouse sobre las categorías sobra y se borró (R8). Lo de "te devuelven la mitad" sigue en la ayuda de Quitar al elegirlo.
 - **Se borró:** `.tb`, `.tool`, `.tcat`, `.sep` de la barra, `.mnav`, `Navigation` de `game.js` y la página "Barra inferior" de la galería. Ahora hay una página "Barra de construir" en Pantallas, con la versión de celu.
 - **Chequeo:** sin nombres cortados a 761, 800, 900, 1024, 1440, 390 y 360; todo lo tocable mide 44 o más (64 en la compu, 56 en el celu). Capturas `construir-*` en `docs/ui-fase4/`.
@@ -300,7 +300,7 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Filtros como chips** (`Chip`): Todos en dorado, el resto crema, y "Me alcanza" con moneda. Nunca se cortan: si no entran al lado de la pista, bajan de renglón. En el celu van en su propio renglón, se deslizan, y Deshacer queda al final de ese mismo renglón.
 - **La tira avisa que sigue:** la última tarjeta asoma y el borde que tiene más para ver se esfuma (`wireCatalogStrip` marca `data-edge`). La rueda del mouse la desliza de costado.
 - **Vacío sin saltos:** si "Me alcanza" deja la tira vacía, el mensaje aparece centrado y el panel conserva el alto (235 contra 234).
-- **Para un corral:** desde la hoja del corral, la cinta dice "Comprar para este corral", cada toque suma uno y la tarjeta lleva un globito azul con cuántos hay.
+- **Para un corral:** desde la hoja del corral, la cinta dice "Traer a este corral", cada toque suma uno y la tarjeta lleva un globito azul con cuántos hay.
 - **Pistas por categoría:** corrales "dibujalo en el mapa", piso "arrastrá para pintar el corral", servicios "junto a un camino".
 - **Se borró:** `Tile` de `game.js`, la página "Tarjeta de compra" de la galería y las reglas viejas `.cat`, `#sub`, `.tiles`, `.design-tile`, `.lockd`, `.soon`, `.dots` (unas 90 líneas de CSS). Ahora hay una página "Catálogo de construir" en Pantallas, con sin plata, vacío y celu.
 - **Chequeo:** a 1440, 900, 761, 390 y en la galería, ningún filtro ni nombre cortado; cerrar rojo en la esquina sin pisar la cinta. Capturas `catalogo-*` en `docs/ui-fase4/`.
@@ -311,7 +311,7 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Arriba, el ánimo en palabras:** cara, "Están felices", "Les falta algo" o "Están enojados" en el color del ánimo y la plata por segundo.
 - **Los animales como retratos** (`PenAnimals`): el sprite de cada especie en una caja crema, la cantidad arriba a la izquierda y su cara abajo a la derecha; el borde se pone naranja o rojo si están mal. La especie peor va primero. Sin "2/10" ni "enojada" escritos.
 - **Una sola línea con lo que urge** (`PenIssue`) y, si tiene arreglo, su botón. En un corral mixto nombra a quién le pasa ("Jirafa: …"). Si está todo bien y falta el juguete, lo sugiere; si no, no hay línea.
-- **Lo demás se fue a su lugar.** Mover y Vender viven en la ficha de la especie, que se abre al tocar el retrato y arriba dice cómo está en este corral y qué le falta para subir. El equipo se contrata en Resumen del zoo, ya no desde cada corral. Al pie hay una fila de íconos con nombre (`PenFooter`): Piso, Cuidado, Animales, Puerta si el nivel la permite, y Eliminar, última y en rojo. Guido, 24/12: *"toco en el corral, y no hay nada para hacer, tengo que tocar editar"*: por eso no hay lápiz ni modo de edición.
+- **Lo demás se fue a su lugar.** Mover y Trasladar viven en la ficha de la especie, que se abre al tocar el retrato y arriba dice cómo está en este corral y qué le falta para subir. El equipo se contrata en Resumen del zoo, ya no desde cada corral. Al pie hay una fila de íconos con nombre (`PenFooter`): Piso, Cuidado, Animales, Puerta si el nivel la permite, y Eliminar, última y en rojo. Guido, 24/12: *"toco en el corral, y no hay nada para hacer, tengo que tocar editar"*: por eso no hay lápiz ni modo de edición.
 - **Menú contextual del kit** (`Menu`): panel crema, filas de 44, separadores entre grupos, precio con moneda y lo que devuelve plata con "+" en verde. Los textos ya no se cortan ("Poner co…").
 - **Textos:** "Necesitan compañía de su especie: 1/2" pasó a "Les falta compañía. Traé 1 más de su especie".
 - **Se borró:** los indicadores, las barras del piso, las filas de cuidado, los grupos con acciones y las reglas viejas `.sheet`, `.panel`, `.gauges`, `.grp`, `.terrbar`, `.legend`, `.counts`, `.quick`, `.ctx` (unas 220 líneas). La galería suma "Ficha del corral" en Pantallas, con felices, mixto, editando y celu.
@@ -324,7 +324,7 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Arriba, el animal en su ambiente:** el sprite grande sobre una sombra de piso, en una caja del color de su hábitat (lima para granja y bambú, verde para bosque y selva, arena para sabana y desierto, celeste para río). Al lado, el hábitat en una frase y tres datos con ícono: dónde vive, con quién, qué come.
 - **El dato curioso es la pieza destacada:** "¿Sabías?" en `--text-warn`, la frase en la tipografía de títulos, en una tarjeta crema con borde.
 - **Lo que pide y lo que no se mezcla** van en una línea cada uno: la carita con lo que quiere, y en rojo con quién no puede compartir corral.
-- **Mapa del mundo de verdad:** costas de Natural Earth (dominio público), tomadas del paquete `world-atlas` 2.0.2 (licencia ISC, Mike Bostock), proyectadas con Natural Earth 1 y simplificadas a unos 15 KB en `content/world-land.js`. Cada polígono va al continente de su centro, así la Guayana Francesa es Sudamérica y no Europa. El continente donde vive se pinta del color de su hábitat y lleva un solo pin con el animal. Marca regiones amplias, y una nota lo dice.
+- **Mapa del mundo de verdad:** costas de Natural Earth (dominio público), tomadas del paquete `world-atlas` 2.0.2 (licencia ISC, Mike Bostock), proyectadas con Natural Earth 1 y simplificadas a unos 15 KB en `content/world-land.js`. Cada polígono va al continente de su centro, así la Guayana Francesa es Sudamérica y no Europa. La tierra queda neutra; donde vive va una mancha aproximada del color de su hábitat (`content/ranges.js`), con un solo pin.
 - **Cómo hacerlo feliz, en cinco escalones** (6 a 10), con lo que pide cada uno. Abierta desde un corral, los escalones logrados se tildan en verde y el próximo lleva un aro dorado: es la respuesta a "¿qué le falta?".
 - **El espacio en tres paradas** (mínimo, cómodo, excepcional) en m², con la fuente al pie.
 - **Se borró:** el mapa de cajas, `worldMap` y las filas de datos con etiqueta y valor. El laboratorio (`gen.html`) usa la misma ficha, con el nombre del animal como título.
@@ -447,7 +447,6 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Cómo seguir después de ganar.** El cartel de abajo, con el nivel ganado, trae el botón "Ir al nivel N" (o "Ver el mapa" si el siguiente está cerrado). Antes decía "Abrí el Mapa de niveles" sin decir dónde. Y "Mapa de niveles" va primero en Más, con el ícono de mapa.
 - **La carita del corral.** Ahora flota sobre el centro del corral y no sobre un animal que camina, aparece al pasar por cualquier animal del corral y no se esconde cuando el mouse va hacia ella, así que se puede tocar. El globito de texto la sigue si se mueve.
 - **Intro.** "150 m²" va con espacio que no corta. El cielo de la primera hoja tiene las esquinas redondeadas de la hoja, y en el teléfono la hoja llega al borde de abajo sin esquinas. El texto de la etiqueta "Nivel 1" quedó centrado. Los puntitos van centrados arriba y el botón ocupa el ancho; en el segundo paso la flecha de volver queda a la izquierda.
-- **Más.** Sin "Modo foto", "Girar la vista" ni "Resumen del zoo": los dos primeros están en el riel de la derecha y el resumen es la pestaña Zoo. Las filas son una lista plana con separadores rectos.
 - **Avisos vacío.** En lugar del cartel verde con un tilde, una pantalla vacía con una carita, "Todo tranquilo" y qué va a aparecer ahí, con alto mínimo.
 
 ## La superficie se cuenta en cuadraditos (22/12)
@@ -466,7 +465,7 @@ Guido: *"¿Qué es 150 metros cuadrados? ¿No debería decir bloques tipo cuadra
 - **Corrales.** Al tocar Corrales queda elegido el Clásico, y después de dibujar uno se sigue en modo corral para dibujar otro hasta tocar ✓.
 - **Editar un corral** es tocarlo: en la compu y en el celu aparecen las flechas de los lados (agrandar y achicar) y el ícono del centro (mover), junto con la ficha.
 - **Checks y cruces** son trazos redondeados, nunca un cuadrado con tilde: un tilde en un cuadrado se lee como checkbox.
-- **Avisos tiene su campana** arriba de los controles de vista, con el número encima. Más no lleva número.
+- **Avisos tiene su campana** arriba de los controles de vista, con el número encima.
 - **Filas de avisos sin borde de color a la izquierda.** Llevan la foto del animal con su carita, el nombre, el motivo en chico y un botón chico "Ver". Se separan con una línea fina, no con tarjetas.
 - **La pista** usa botones del kit: "Entendido" del tamaño de un botón de verdad y, junto al "¿Te trabaste?", una X para cerrarlo.
 - **El mundo se pausa** mientras está abierto el mapa de niveles: no corre el día ni salen avisos encima del mapa.
@@ -488,8 +487,8 @@ Guido: *"¿Qué es 150 metros cuadrados? ¿No debería decir bloques tipo cuadra
 
 ## Tu zoo, Más, barra de arriba y Avisos (22/12, tercer playtest)
 
-- **Tu zoo** (pestaña Zoo) dice cómo viene el zoo: Animales, Equipo, Plata, Belleza, Visitantes y Guía de especies. Cada fila tiene un ícono de color, una línea que explica y el número a la derecha. Equipo aparece desde que hay cuidado y se pone en rojo con "Falta alguien" cuando un problema lo resuelve alguien que no contrataste.
-- **Más** queda para el juego: Mapa de niveles, Reiniciar nivel y Ajustes. La guía vive sólo en Tu zoo, así los dos menús no repiten nada.
+- **Tu zoo** (pestaña Zoo; en la compu, el botón Zoo) va siempre en este orden: Animales, Visitantes, Dinero, Belleza, Equipo y Especies. Cada fila tiene su número a la derecha y una línea de ayuda sólo cuando algo anda mal. En modo libre, después de una línea: Fama, Otros zoos y Sacar una carta. (29/12)
+- **Ajustes** va así: Mapa y Reiniciar (en modo libre, Mapa y Mis zoos; desde el mapa no hay fila), sonido, pantalla, Tu partida (con el avatar), Contar algo y Créditos. (29/12)
 - **Filas con texto de lectura**: título a 20 px, explicación a 15 px, el ícono alineado con el título de la ventana. Sin caja alrededor de la lista: separadores finos.
 - **Barra de arriba**: el nivel con sus estrellas (sin la meta ni la barra de avance; tocándolo se ven las metas), la plata, la **belleza** con su flor rosa y la carita. Si no entra, se ajusta sola: primero achica el nivel y los espacios, y en pantallas de 320 px esconde la carita (las caritas siguen sobre los animales).
 - **Avisos**: cada aviso dice quiénes son, qué les pasa y trae un botón que lo resuelve. Si lo arregla alguien del equipo que falta, el botón es "Contratar limpiador / cuidador / veterinario" y abre Equipo; si no, "Ver el corral".

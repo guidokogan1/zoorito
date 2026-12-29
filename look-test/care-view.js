@@ -13,11 +13,19 @@ export function createCareView({ factories, at, height, diet = () => undefined }
 
 const FISHERS = new Set(["osopolar", "pinguino", "lobomarino", "nessie", "oso"]);
 const HUNTERS = new Set(["zorro"]);
-const LEAF_EATERS = new Set(["jirafa", "rinoceronte", "hipopotamo", "elefante", "okapi", "ibice"]);
+const HAY_EATERS = new Set(["rinoceronte", "hipopotamo", "elefante", "ibice"]);
+const MEALS = {
+  leaves: new Set(["jirafa", "okapi", "koala", "panda", "pandarojo"]),
+  insects: new Set(["pangolin", "hormiguero", "suricata"]),
+  shrimp: new Set(["flamenco"]),
+  grain: new Set(["gallina", "pavoreal"]),
+};
 
 export function dietOf(species, traits = {}) {
+  const meal = Object.keys(MEALS).find((name) => MEALS[name].has(species));
+  if (meal) return meal;
   if (FISHERS.has(species)) return "fish";
   if (traits.predator || HUNTERS.has(species)) return "meat";
-  if (traits.graze || LEAF_EATERS.has(species)) return "hay";
+  if (traits.graze || HAY_EATERS.has(species)) return "hay";
   return "fruit";
 }
