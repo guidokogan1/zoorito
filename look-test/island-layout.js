@@ -9,7 +9,7 @@ const PLANS = {
   selva: { pens: [[-1.6, 9.6], [4.4, 5.6], [4.4, -1.8], [2.2, -7.8], [-4.4, -9]], mark: [-5.4, -2.6] },
   pantano: { pens: [[3.6, 8.8], [-2.9, 7.4], [-4.2, 0.6], [2.4, -2.4], [-2, -8.6]], mark: [5.7, 3.4] },
   polo: { pens: [[-3.6, 9.4], [2.8, 7.4], [4, 0.6], [-2.4, -2.2], [1.8, -8.8]], mark: [-5.6, 3.4] },
-  jungla: { pens: [[-3.8, 9.4], [-3.8, 2.4], [3.2, 0.2], [3.8, -6.6], [-3, -9.2]], mark: [4.6, 6.4] },
+  jungla: { pens: [[-3.8, 9.4], [-3.8, 2.4], [3.2, 0.2], [3.8, -6.6], [-3, -9.2]], mark: [5.2, 7.8] },
   granzoo: { pens: [[-3.2, 9], [3.5, 8], [4.6, -0.8], [-4.6, -2.4], [0.4, -8.8]], mark: [0, 2.5] },
   noche: { pens: [[2.2, 9.8], [-3.4, 6.2], [-4.6, -0.6], [-2.8, -7.2], [3.8, -9]], mark: [4.5, 0.6] },
   refugio: { pens: [[-0.6, 10], [-4.6, 5], [-4.2, -2], [4.4, -2.8], [0, -8.8]], mark: [5.6, 3.2] },
@@ -55,4 +55,18 @@ export function segmentDistance(x, z, [ax, az], [bx, bz]) {
   const dz = bz - az;
   const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
   return Math.hypot(ax + dx * t - x, az + dz * t - z);
+}
+
+const PIN = { drop: PEN_RADIUS, stars: [0.8, 3.3], screen: 7.3, clear: 1.5 };
+export function starSide({ pens }, i) {
+  const [x, z] = pens[i];
+  const y = z + PIN.drop;
+  const crowding = (way) => {
+    const [from, to] = PIN.stars.map((reach) => x + way * reach);
+    if (Math.abs(to) > PIN.screen) return Infinity;
+    const nearest = (px) => Math.min(Math.max(px, Math.min(from, to)), Math.max(from, to));
+    const others = pens.filter((_, k) => k !== i).flatMap(([px, pz]) => [[px, pz], [px, pz + PIN.drop]]);
+    return others.filter(([px, pz]) => Math.hypot(nearest(px) - px, y - pz) < PIN.clear).length;
+  };
+  return crowding(-1) < crowding(1) ? "left" : "right";
 }

@@ -955,7 +955,7 @@
   left: calc(100% + var(--toy-2));
 }
 
-#hub .isle-pin:nth-child(5n) .zk-stars {
+#hub .isle-pin[data-stars="left"] .zk-stars {
   right: calc(100% + var(--toy-2));
   left: auto;
 }

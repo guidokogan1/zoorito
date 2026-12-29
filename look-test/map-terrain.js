@@ -7,6 +7,7 @@ const GROUND = 0.55;
 const REACH = { x: 14, z: 24 };
 const PAINT = { width: 392, height: 672 };
 const SKETCH = 4;
+const SWATCH = 24;
 
 export const terrainFor = (biome, plan, spots = []) => (WORLDS[biome] || WORLDS.pradera)(plan, spots);
 
@@ -24,6 +25,11 @@ function paintedGround(terrain, shrink, budget, job = {}) {
       job.pixels[at + 3] = 255;
     }
     job.row++;
+  }
+  if (job.row === height && terrain.skirt) {
+    const wall = new THREE.Color(terrain.skirt).convertLinearToSRGB().toArray();
+    for (let row = 0; row < SWATCH / shrink; row++)
+      for (let col = 0; col < SWATCH / shrink; col++) for (let i = 0; i < 3; i++) job.pixels[(row * width + col) * 4 + i] = wall[i] * 255;
   }
   return job.row < height ? null : groundTexture(job.pixels, width, height);
 }
@@ -50,7 +56,7 @@ function sheet(points, faces) {
 
 const quad = (faces, a, b, c, d) => faces.push(a, b, c, b, d, c);
 
-function islandTop({ rim, height }) {
+function islandTop({ rim, height, skirt }) {
   const rings = 30;
   const around = 100;
   const points = [];
@@ -79,7 +85,13 @@ function islandTop({ rim, height }) {
       quad(faces, ring * around + k, ring * around + next, (ring + 1) * around + k, (ring + 1) * around + next);
     }
   }
-  return sheet(points, faces);
+  const top = sheet(points, faces);
+  if (skirt) {
+    const { uv } = top.attributes;
+    const swatch = SWATCH / 2;
+    for (let i = (rings + 1) * around; i < uv.count; i++) uv.setXY(i, swatch / PAINT.width, swatch / PAINT.height);
+  }
+  return top;
 }
 
 function openField({ height }, halfWidth, halfDepth) {

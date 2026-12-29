@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { LANDMARK_CLEAR, PEN_RADIUS, ISLAND_RADIUS, ISLAND_DEPTH, WORLD_BIOMES, decorSpots, planFor, segmentDistance } from "../look-test/island-layout.js";
+import { LANDMARK_CLEAR, PEN_RADIUS, ISLAND_RADIUS, ISLAND_DEPTH, WORLD_BIOMES, decorSpots, planFor, segmentDistance, starSide } from "../look-test/island-layout.js";
 
 const REACH = 2.2;
 
@@ -37,4 +37,11 @@ test("la decoración deja libre el lugar del ícono", () => {
     const plan = planFor(biome);
     for (const [dx, dz] of decorSpots(w, 9, true, { plan })) assert.ok(Math.hypot(dx - plan.mark[0], dz - plan.mark[1]) >= LANDMARK_CLEAR, biome);
   });
+});
+
+test("las estrellas de cada nivel entran en un celular", () => {
+  for (const biome of WORLD_BIOMES) {
+    const plan = planFor(biome);
+    plan.pens.forEach(([x], i) => assert.ok(Math.abs(x + (starSide(plan, i) === "left" ? -3.3 : 3.3)) <= 7.3, biome + " " + i));
+  }
 });

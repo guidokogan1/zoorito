@@ -19,6 +19,7 @@ function farmland(plan) {
   const open = (x, z) => ease(0.35, 0.75, busy(plan, x, z) + ripple(x, z) * 0.12);
   return {
     ...LEVEL,
+    skirt: "#7d8f46",
     rim: (a) => 1 + 0.025 * swirl(a, 3, 0.6) + 0.02 * swirl(a, 5, 2),
     height: (x, z) => 0.3 * ease(0.42, 0.2, plot(x, z).edge) * open(x, z),
     clear: (x, z) => plot(x, z).edge > 0.9,
@@ -38,6 +39,7 @@ function promenade(plan) {
   const square = (x, z) => Math.min(pathGap(plan, x, z), segmentDistance(x, z, plan.pens.at(-1), plan.pens[0]));
   return {
     ...LEVEL,
+    skirt: "#5a9a50",
     rim: (a) => 0.94 / (Math.abs(Math.cos(a)) ** 5 + Math.abs(Math.sin(a)) ** 5) ** 0.2,
     clear: (x, z) => square(x, z) > 1.5 && beds.every(([bx, bz]) => Math.hypot(bx - x, bz - z) > 1.7),
     tint(x, z) {
@@ -63,12 +65,13 @@ function dunes(plan) {
   };
   const calm = (x, z) => ease(0.1, 1.5, busy(plan, x, z));
   const [mx, mz] = plan.mark;
-  const pool = (x, z) => Math.hypot((x - mx) * 0.9, (z - mz - 1.4) * 1.5) - 2.5 + ripple(x, z) * 0.15;
+  const pool = (x, z) => Math.hypot(x - mx - 0.2, (z - mz - 0.2) * 1.15) - 1.5 + ripple(x, z) * 0.12;
   return {
     faceted: false,
     wet: () => false,
+    skirt: "#cc9d63",
     rim: (a) => 1 / Math.sqrt((Math.cos(a) / 0.8) ** 2 + (Math.sin(a) / 1.02) ** 2) + 0.05 * swirl(a, 2, 0.9) + 0.02 * swirl(a, 7),
-    height: (x, z) => wave(x, z) * calm(x, z) * 1.15 * ease(0.2, 1.4, pool(x, z)),
+    height: (x, z) => wave(x, z) * calm(x, z) * 1.15 * ease(0.2, 1.4, pool(x, z)) - 0.22 * ease(0.1, -0.3, pool(x, z)),
     clear: (x, z) => pool(x, z) > 1,
     tint(x, z) {
       const up = wave(x, z) * calm(x, z);
@@ -88,6 +91,7 @@ function savanna(plan) {
   return {
     wet: () => false,
     faceted: true,
+    skirt: "#b08a48",
     rim: (a) => 1 / Math.sqrt((Math.cos(a) / 1.13) ** 2 + (Math.sin(a) / 0.9) ** 2) + 0.018 * swirl(a, 6, 1),
     height: (x, z) => kopje(x + ripple(x, z) * 0.25, z) - 0.3 * ease(0.1, -0.5, hole(x, z)),
     clear: (x, z) => hole(x, z) > 1.7 && kopje(x, z) < 0.1,
@@ -118,6 +122,7 @@ function cenote(plan) {
   const well = (x, z) => Math.hypot(x + 0.7, (z - 1.7) * 1.04) - 2.35 + ripple(x * 1.1, z * 1.1) * 0.12;
   return {
     wet: (x, z) => well(x, z) < 0,
+    skirt: "#3d7f49",
     rim: (a) => 1.02 + 0.09 * swirl(a, 5, Math.PI / 2 - 0.4) - 0.015 * swirl(a, 10, 1),
     height: (x, z) => -1.5 * ease(0.05, -0.35, well(x, z)) + 0.28 * ease(0.75, 0.3, well(x, z)) * ease(-0.02, 0.2, well(x, z)),
     clear: (x, z) => well(x, z) > 1.5,
@@ -143,13 +148,15 @@ function cenote(plan) {
 function wetland(plan) {
   const [moss, reed, mud, water, deep, pad, padDark, bloom, weed] = ["#6f9a58", "#97b562", "#6b5638", "#3f7f78", "#24555c", "#86c25a", "#5b9a48", "#f7a8c8", "#a9c94e"].map(color);
   const pools = [[1.2, 3, 4.2, 3], [6, -7.6, 4.4, 4.2], [-6.4, -5, 3.4, 3.2], [-7.4, 11.6, 4, 3], [8.6, 7.6, 3.4, 4.6], [0.2, 13.6, 4, 1.7], [-9, 4, 3, 3.4], [-8, -12.4, 4.4, 3], [2.6, -14, 4, 1.8], [9.6, 0.4, 2.6, 2.4]];
+  const [mx, mz] = plan.mark;
   const pond = (x, z) => {
     const wobble = ripple(x * 0.9, z * 0.9) * 0.24;
-    const water = Math.min(...pools.map(([px, pz, w, d]) => (Math.hypot((px - x) / w, (pz - z) / d) - 1) * Math.min(w, d))) + wobble;
-    return Math.max(water, 0.5 - penGap(plan, x, z), 2.1 - markGap(plan, x, z));
+    const water = Math.min(Math.hypot(x - mx - 0.2, z - mz) - 2.5, ...pools.map(([px, pz, w, d]) => (Math.hypot((px - x) / w, (pz - z) / d) - 1) * Math.min(w, d))) + wobble;
+    return Math.max(water, 0.5 - penGap(plan, x, z));
   };
   return {
     wet: (x, z) => pond(x, z) < 0.05,
+    skirt: "#5c6b42",
     rim: (a) => 0.98 + 0.045 * swirl(a, 4, 1.2) + 0.04 * swirl(a, 9, 0.4) + 0.03 * swirl(a, 15, 2),
     height: (x, z) => -0.34 * ease(0.2, -0.25, pond(x, z)),
     clear: (x, z) => pond(x, z) > 0.75,
@@ -179,6 +186,7 @@ function iceFloes(plan) {
   return {
     faceted: true,
     wet: (x, z) => crackAt(x, z) < 0,
+    skirt: "#8fc6de",
     rim(a) {
       const side = TAU / 7;
       return (1.06 * Math.cos(side / 2)) / Math.cos(((a + 0.25) % side) - side / 2);
@@ -201,6 +209,7 @@ function terraces(plan) {
   const flooded = (step, x, z) => chance(step, Math.floor(x * 0.22 + 9) + Math.floor(z * 0.16 + 9) * 7, 4) > 0.6 && step > 0;
   return {
     wet: () => false,
+    skirt: "#6f8a45",
     rim: (a) => 1 / Math.sqrt((Math.cos(a) / 0.86) ** 2 + (Math.sin(a) / 1.05) ** 2) + 0.03 * (Math.floor(((a + 0.3) / TAU) * 9) % 2),
     height(x, z) {
       const t = climb(x, z);
@@ -230,6 +239,7 @@ function mosaic(plan) {
   };
   return {
     ...LEVEL,
+    skirt: "#6aa752",
     rim: (a) => 1 / Math.sqrt((Math.cos(a) / 1.2) ** 2 + (Math.sin(a) / 0.9) ** 2),
     clear: (x, z) => star(x, z) > 1.35,
     tint(x, z) {
@@ -264,6 +274,7 @@ function moonlit(plan) {
   const lamps = plan.pens.slice(1).map(([x, z], i) => [(x + plan.pens[i][0]) / 2, (z + plan.pens[i][1]) / 2]);
   return {
     wet: (x, z) => moon(x, z) < 0.04,
+    skirt: "#2f5a57",
     rim: (a) => 1.03 - 0.34 * bump(a, 0, 0.32) + 0.05 * bump(a, 0.95, 0.12) + 0.05 * bump(a, TAU - 0.95, 0.12) + 0.01 * swirl(a, 6),
     height: (x, z) => -0.32 * ease(0.15, -0.2, moon(x, z)),
     clear: (x, z) => moon(x, z) > 0.8,
@@ -290,6 +301,7 @@ function heartland(plan) {
   const lake = (x, z) => heart(x + 0.1, z - 6, 5);
   return {
     wet: (x, z) => lake(x, z) < 0,
+    skirt: "#569b63",
     rim: (a) => 1.02 + 0.1 * bump(a, Math.PI * 1.27, 0.2) + 0.1 * bump(a, Math.PI * 1.73, 0.2) - 0.16 * bump(a, Math.PI * 1.5, 0.035) + 0.1 * bump(a, Math.PI * 0.5, 0.05) - 0.07 * bump(a, Math.PI * 0.25, 0.09) - 0.07 * bump(a, Math.PI * 0.75, 0.09),
     height: (x, z) => -0.32 * ease(0.1, -0.2, lake(x, z)),
     clear: (x, z) => lake(x, z) > 1.7,
