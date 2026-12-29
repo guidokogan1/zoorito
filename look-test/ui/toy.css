@@ -702,12 +702,6 @@
   margin-top: 0;
 }
 
-.zu-intro-step p.zu-intro-parts {
-  margin-top: var(--space-1);
-  font: 700 var(--text-s) / 1.2 var(--ui);
-  color: var(--toy-ink-2);
-}
-
 .zu-dialog[data-tone="win"] {
   isolation: isolate;
 }

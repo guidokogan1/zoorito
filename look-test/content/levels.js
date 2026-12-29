@@ -48,6 +48,10 @@ function crowdGoal(n, game) {
   };
 }
 
+function salesGoal(n, price) {
+  return { asks: "people", ticket: price, t: n + " familias pagan $" + price, ok: (S) => (S.sold || 0) >= n, prog: (S) => Math.min(n, S.sold || 0) + "/" + n };
+}
+
 function fedGoal(t, game) {
   const served = (S) => ["agua", "comida"].filter((thing) => S.encs.some((pen) => game.objs(S, pen.id, thing) > 0)).length;
   return { asks: "fed", t, ok: (S) => served(S) >= 2, prog: (S) => served(S) + "/2" };
@@ -1252,7 +1256,7 @@ export function createLevels(ALL, game) {
       },
       goals: [
         { asks: "people", t: "70% de visitantes contentos", ok: () => game.satCache >= 70, prog: () => game.satCache + "%/70%" },
-        { asks: "people", ticket: 20, t: "Entrada a $20 y 60% contentos", ok: () => game.priceOf() >= 20 && game.satCache >= 60 },
+        salesGoal(8, 20),
         crowdGoal(52, game),
       ],
       steps: [
@@ -1261,7 +1265,7 @@ export function createLevels(ALL, game) {
           done: (S) => !!S.sawPeople,
         },
         { t: "Resuelve lo que más se repite en las quejas.", done: () => game.satCache >= 70 },
-        { t: "Prueba subir la entrada en el mismo panel, sin que nadie se queje.", done: () => false },
+        { t: "Toca tu dinero, arriba, y prueba subir la entrada.", done: () => false },
       ],
     },
     {
@@ -1798,7 +1802,7 @@ export function createLevels(ALL, game) {
         avenue(S, 16, 11, 1);
       },
       goals: [
-        { asks: "people", ticket: 30, t: "Entrada a $30 y 70% contentos", ok: () => game.priceOf() >= 30 && game.satCache >= 70 },
+        salesGoal(10, 30),
         { asks: "people", t: "80% de visitantes contentos", ok: () => game.satCache >= 80, prog: () => game.satCache + "%/80%" },
         crowdGoal(55, game),
       ],

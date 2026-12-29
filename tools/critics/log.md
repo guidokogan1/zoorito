@@ -74,3 +74,6 @@ Cuatro jugadores en el mismo escenario (primeriza de 60, adolescente, experto, c
 - Las caras: sólo feliz o triste, y enfermo aparte. Nada de neutral, enojado ni dorado. Si algo que se agrega le gusta al animal, cara feliz con flecha hacia arriba; si no, cara triste con flecha hacia abajo. Si no cambia nada, no sale cara.
 - La barra que aparece al elegir algo no explica el gesto («Arrastra para pintar»): sólo nombre, precio y lo que falta.
 - Las crías siempre estuvieron en las fotos, pero al final de la fila y con el nombre del adulto. Ahora dicen «Cría de…» y salen antes que los adultos de su especie.
+- Una meta pide una sola cosa. «Entrada a $30 y 70% contentos» al lado de «80% de visitantes contentos» eran dos porcentajes y dos acciones juntas; ahora son «10 familias pagan $30» y «80% de visitantes contentos».
+- El precio de la entrada está en Dinero. Visitantes sólo cuenta qué opina la gente, y la queja por el precio lleva a Dinero.
+- Ningún texto repite lo que ya se ve: salieron «Con 2 estrellas, pasas», «Son 4 partes» y el dibujo «Cómo ganas dinero».

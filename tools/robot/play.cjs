@@ -65,7 +65,7 @@ const built=await p.evaluate(async({spec})=>{
  return {log,spent:Math.round(S().spent),money:Math.round(S().money),groups:z.groups().filter(g=>g.mood!=='feliz').map(g=>g.k+':'+g.P.join('/')),goals:L.goals.map(g=>[g.t.slice(0,40),!!g.budget])};
 },{spec:(process.env.ALT&&eval('('+process.env.ALT+')'))||builds[key]||{}});
 await p.evaluate(()=>{const z=__zoo,L=z.level();z.play.speed(24);window.__t=setInterval(()=>{const S=z.S();S.objs.forEach(o=>{if(o.f!=null&&o.f<.5)o.f=1;});if(S.dung?.length)S.dung=[];S.anims.forEach(a=>{if(a.sick)a.sick=0;});
- if(/Entrada a/.test(L.goals.map(g=>g.t).join())){const m=+/Entrada a \$(\d+)/.exec(L.goals.map(g=>g.t).join())[1];z.play.price(S.got[L.goals.findIndex(g=>/Entrada a/.test(g.t))]?null:m);}
+ const fee=L.goals.findIndex(g=>g.ticket);if(fee>=0)z.play.price(S.got[fee]?null:L.goals[fee].ticket);
  if(window.__later&&S.money>4000){const wants=__later;window.__later=null;(window.__parts=window.__parts||{}).later={gt:Math.round(S.gt),log:__part({wants})};}
   const part=z.stage?.();const open=document.querySelector('.modal').style.display==='grid',go=open&&document.querySelector('#mStage,#cGo');if(go){go.click();return;}if(part&&!S.tell){const tag=S.stage+(part.kind==='crowd'||part.kind==='beauty'?'':'|'+Math.floor(S.gt/40));if(window.__tag!==tag){window.__tag=tag;(window.__parts=window.__parts||{})[S.stage+' '+part.t]={gt:Math.round(S.gt),log:__part(part).slice(0,4)};}}
  const cap=!S.stage&&L.goals.find(g=>g.budget);const room=Math.min(S.money-150,cap?(S.got[L.goals.indexOf(cap)]&&S.won?1e9:cap.budget-S.spent):1e9);

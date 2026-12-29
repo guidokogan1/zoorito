@@ -19,7 +19,7 @@ const ROUTES = {
   keeper: ['[data-hire="keeper"]', '[data-mrow="staff"]', "#zooT", '[data-mn="zoo"]'],
   cleaner: ['[data-hire="cleaner"]', '[data-mrow="staff"]', "#zooT", '[data-mn="zoo"]'],
   visitors: ['[data-mrow="visB"]', "#zooT", '[data-mn="zoo"]'],
-  price: ["#pPlus", '[data-mrow="visB"]', "#zooT", '[data-mn="zoo"]'],
+  price: ["#pPlus", "#zooB"],
   move: [".dest button", '[data-move="{sp}"]', '[data-pentab="animales"]'],
 };
 

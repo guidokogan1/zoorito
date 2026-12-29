@@ -127,7 +127,7 @@ const helpers = {
     const sad = unhappy(world);
     if (sad) return repair(sad, world);
     if (world.night && world.lit < 0.9) return lamps(world);
-    if (world.price > world.fair) return { text: say.dear(world.price), move: { kind: "visitors", label: say.lower } };
+    if (world.price > world.fair) return { text: say.dear(world.price), move: { kind: "money", label: say.lower } };
     if (world.beauty < 60 && world.hasTab("deco")) return decorate(world, say.crowdDecor);
     if (world.raining) return { text: say.crowdRain, move: null };
     if (world.hasTab("animales")) return moreAnimals(world, say.crowdAnimals);
@@ -160,13 +160,15 @@ const helpers = {
   },
   road: () => ({ text: say.road, move: toolMove("camino") }),
   people(goal, world) {
-    if (goal.ticket && world.price < goal.ticket) return { text: say.raise(world.price, goal.ticket), move: { kind: "visitors", label: say.lift } };
+    if (goal.ticket && world.price < goal.ticket) return { text: say.raise(world.price), move: { kind: "money", label: say.lift } };
     const sad = unhappy(world);
     if (sad) return repair(sad, world);
+    if (goal.ticket && world.price > world.fair) return decorate(world, say.pleaseDecor);
     if (world.polled < world.quorum)
       return world.crowd < world.quorum ? (world.hasTab("animales") ? moreAnimals : decorate)(world, say.fewPeople) : { text: say.crowdComing(world.polled, world.quorum), move: null };
     const loud = world.complaints.find(({ tip }) => tip);
-    if (loud) return { text: loud.t, move: loud.act && (!loud.act.startsWith("tab:") || world.hasTab(loud.act.slice(4))) ? { kind: "go", act: loud.act } : { kind: "visitors", ...(loud.dear ? { label: say.lower } : {}) } };
+    if (loud?.dear) return { text: loud.t, move: { kind: "money", label: say.lower } };
+    if (loud) return { text: loud.t, move: loud.act && (!loud.act.startsWith("tab:") || world.hasTab(loud.act.slice(4))) ? { kind: "go", act: loud.act } : { kind: "visitors" } };
     return world.hasTab("deco") && (world.beauty < 85 || !world.hasTab("animales")) ? decorate(world, say.pleaseDecor) : moreAnimals(world, say.pleaseAnimals);
   },
 };

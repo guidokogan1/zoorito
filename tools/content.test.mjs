@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { COVER, TREES } from "../look-test/content/greens.js";
 import { gardenExtras } from "../look-test/content/extras.js";
+import { createLevels } from "../look-test/content/levels.js";
 import { NEWS } from "../look-test/content/news.js";
 import { PACKS, packItems, wearsAll, wornHats } from "../look-test/content/packs.js";
 import { FREE_SKINS, SKIN } from "../look-test/content/skins.js";
@@ -60,4 +61,12 @@ test("los gorros guardados antes de los paquetes siguen siendo los de Navidad", 
   assert.equal(wornHats("algo-viejo"), "");
   assert.ok(wearsAll({ ...PACKS.dinos.wears, gorros: "dinos" }, "dinos"));
   assert.ok(!wearsAll({ ...PACKS.dinos.wears, gorros: false }, "dinos"));
+});
+
+test("cada meta de visitantes pide una sola cosa", () => {
+  for (const level of createLevels([], new Proxy({}, { get: () => () => 0 }))) {
+    const shares = level.goals.filter(({ t }) => t.includes("contentos"));
+    assert.ok(shares.length < 2, level.key);
+    for (const { t } of shares) assert.match(t, /^\d+% de visitantes contentos$/, level.key);
+  }
 });

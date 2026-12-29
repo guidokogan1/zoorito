@@ -119,3 +119,12 @@ test("la suciedad avisa con el botón de contratar antes de que baje el ánimo",
   const thirsty = helpFor(level.goals[0], worldOf(level, { caballo: { P: [{ k: "bebedero" }] } }, { soiled: true }));
   assert.equal(thirsty.move.kind, "care");
 });
+
+test("con la entrada ya cara, la ayuda es decorar", () => {
+  for (const { level, goal, where } of openGoals.filter(({ goal }) => goal.ticket)) {
+    assert.equal(helpFor(goal, worldOf(level)).move.kind, "money", where);
+    const { text, move } = helpFor(goal, worldOf(level, {}, { price: goal.ticket, fair: goal.ticket - 5 }));
+    assert.doesNotMatch(text, /\d+ de \d+/, where);
+    assert.ok(move, where);
+  }
+});

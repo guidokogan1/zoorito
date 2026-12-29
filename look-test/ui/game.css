@@ -430,7 +430,7 @@ body:not(.hasland) #landB{display:none}
 .track{position:relative;height:6px;margin:16px 4px 6px;border-radius:3px;background:linear-gradient(90deg,var(--grass-408-a50),var(--amber-304-a50) 50%,var(--red-384-a55))}
 .track i{position:absolute;top:-4px;width:2px;height:14px;margin-left:-1px;background:var(--tx2);border-radius:1px}
 .track b{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--tx);border:3px solid var(--bgs);box-shadow:0 0 0 1px var(--ln2);transition:left .18s}
-.trackl{display:flex;justify-content:space-between;font-size:.75em;color:var(--tx3)}
+.trackl{display:flex;justify-content:space-between;align-items:flex-start;margin-top:12px;font-size:.75em;color:var(--tx3)}
 .says{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .sayr{display:flex;align-items:center;gap:10px;min-height:40px;padding:6px 6px 6px 12px;border-radius:10px;background:var(--neutral-0-a4)}
 .sayr .q{flex:1;min-width:0;color:var(--tx);font-weight:500}
@@ -568,15 +568,6 @@ body.modal-on #needs,body.photoing #needs,body.loading #needs{display:none}
  @media(max-width:960px){.pen-bar .pen-hint{display:none}}
  @media(max-width:600px){.pen-bar{gap:5px;padding:4px 5px}.pen-bar button{padding:4px 7px}}
 .face-sick{color:var(--sick)}
-.zu-flow{display:flex;align-items:center;gap:var(--space-1);margin:0;padding:0;list-style:none}
-.zu-flow-step{flex:1;display:grid;justify-items:center;gap:var(--toy-2);min-width:0;text-align:center}
-.zu-flow-step b{font:var(--font-title-s);color:var(--toy-ink)}
-.zu-flow-step small{font:var(--font-body-s);color:var(--toy-ink-2)}
-.zu-flow-icon{display:grid;place-items:center;width:var(--toy-52);height:var(--toy-52);border-radius:var(--r-pill);color:var(--white)}
-.zu-flow-step[data-tone="good"] .zu-flow-icon{background:var(--toy-green)}
-.zu-flow-step[data-tone="sky"] .zu-flow-icon{background:var(--toy-blue)}
-.zu-flow-step[data-tone="gold"] .zu-flow-icon{background:var(--toy-gold)}
-.zu-flow-arrow{flex:none;color:var(--toy-ink-3)}
 
 .dest {
   position: absolute;

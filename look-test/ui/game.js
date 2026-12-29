@@ -214,6 +214,7 @@ function goalList(goals, intro = false, past = false, missing = null) {
   );
 }
 const GOAL_ICON = [
+  [/pagan \$/i, "ticket"],
   [/escalones/i, "subir"],
   [/crías?\b/i, "heart"],
   [/iluminado/i, "farol"],
@@ -292,7 +293,7 @@ ${titleRibbon(strings.stages.part(part, parts), "secondary")}
 <footer data-single>${KitButton({ label: strings.stages.go, icon: "jugar", size: "l", id: "mStage" })}</footer></section>
 </div>`;
 }
-export function LevelIntro({ free = false, title, level, hard, night = false, detail, goals = [], tools = [], cast = [], haveGame = false, who = null, parts = 1 }) {
+export function LevelIntro({ free = false, title, level, hard, night = false, detail, goals = [], tools = [], cast = [], haveGame = false, who = null }) {
   if (free)
     return Dialog({
       kicker: "Modo libre",
@@ -314,16 +315,15 @@ ${storyScene({ who, cast, night })}
 ${titleRibbon(title, hard ? "danger" : "secondary")}
 <section class="zu-intro-step s1">${talk(who, hard ? hardLabel(hard) : `Nivel ${level}`, !!hard)}${factList(facts)}
 <footer>${introStep(1)}${KitButton({ label: "Siguiente", icon: "flechaDer", size: "l", id: "mNext1" })}</footer>${haveGame ? HaveGameLink() : ""}</section>
-<section class="zu-intro-step s2"><div class="zk-ribbon" data-role="secondary"><h2 class="zk-ribbon-title zu-1line">Para ganar</h2></div><ul class="zu-intro-goals">${rows}</ul>${goals.length > 2 ? `<p class="zu-intro-parts">${text(strings.intro.twoStars)}</p>` : ""}${parts > 1 ? `<p class="zu-intro-parts">${text(strings.stages.of(parts))}</p>` : ""}
+<section class="zu-intro-step s2"><div class="zk-ribbon" data-role="secondary"><h2 class="zk-ribbon-title zu-1line">Para ganar</h2></div><ul class="zu-intro-goals">${rows}</ul>
 <footer>${introStep(2)}${KitIconButton({ kind: "back", id: "mBack1", size: "l", role: "surface" })}${KitButton({ label: "Jugar", icon: "jugar", size: "l", id: "mGo" })}</footer></section>
 </div>`;
 }
 export function LevelGoals({ goals, stage = null, tell = false, ...level }) {
-  const count = goals.filter((g) => g.done).length;
   const next = stage ? -1 : goals.findIndex((g) => !g.done);
   const line = (goal, i) => GoalLine(goal, i, { open: i === next, split: goal.parts ? (label) => partsSplit(label, goal.parts) : goalSplit, parts: goal.parts ? goalParts(goal.parts, false) : "" });
   return Dialog({
-    kicker: levelKicker(level) + " · " + (stage ? strings.stages.part(stage.part, stage.parts) : strings.goals.summary(count, goals.length)),
+    kicker: levelKicker(level) + (stage ? " · " + strings.stages.part(stage.part, stage.parts) : ""),
     title: level.title,
     body: `<ul class="zu-goals">${stage ? GoalLine(stage, -1, { open: true, split: goalSplit }) : ""}${goals.map(line).join("")}</ul>${tell ? `<div class="zk-tell-link">${KitButton({ label: tellWords.open, icon: "charla", role: "ghost", size: "s", id: "tellB" })}</div>` : ""}`,
     actions: [
