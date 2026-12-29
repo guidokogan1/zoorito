@@ -55,7 +55,7 @@ function crowdGoal(n, game) {
 }
 
 function salesGoal(n, price) {
-  return { asks: "people", ticket: price, t: n + " familias pagan $" + price, ok: (S) => (S.sold || 0) >= n, prog: (S) => Math.min(n, S.sold || 0) + "/" + n };
+  return { asks: "people", ticket: price, t: n + " familias pagan $" + price, ok: (S) => (S.paid || 0) >= n, prog: (S) => Math.min(n, S.paid || 0) + "/" + n };
 }
 
 function fedGoal(t, game) {

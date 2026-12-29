@@ -1,11 +1,11 @@
 export const NEWS = {
-  id: "2812r",
-  title: "Abrió El refugio",
+  id: "2912",
+  title: "Tu zoo ya no tiene borde",
   shop: false,
-  from: 60,
+  from: 10,
   groups: [
-    { title: "Cinco niveles nuevos", detail: "Animales de los que quedan muy pocos. Del 66 al 70.", sprites: ["okapi", "pangolin", "lince"] },
-    { title: "Se asustan con el ruido", detail: "Los lados con ruido se pintan de rojo.", sprites: [] },
-    { title: "Nacen crías", detail: "Dos adultos juntos, los dos con 10/10.", sprites: [] },
+    { title: "Terreno para todos lados", detail: "En Mi zoo, compra lo que quieras.", sprites: ["elefante", "jirafa", "bisonte"] },
+    { title: "Encargos y obras", detail: "Una escuela, una casa para el equipo y un tren.", sprites: [] },
+    { title: "Niveles 11 a 20, de nuevo", detail: "Cada lugar te hace elegir algo.", sprites: ["camello", "cebra", "leon"] },
   ],
 };

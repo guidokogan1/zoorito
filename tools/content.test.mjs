@@ -70,3 +70,13 @@ test("cada meta de visitantes pide una sola cosa", () => {
     for (const { t } of shares) assert.match(t, /^\d+% de visitantes contentos$/, level.key);
   }
 });
+
+test("las familias que pagan el precio pedido se cuentan una por una", () => {
+  const index = readFileSync(at("index.html"), "utf8");
+  assert.match(index, /S\.paid=\(S\.paid\|\|0\)\+1;/);
+  assert.equal(index.match(/S\.paid\?{0,2}=/g).length, 1);
+  for (const goal of createLevels([]).flatMap(({ goals }) => goals).filter(({ ticket }) => ticket)) {
+    const asked = Number(goal.t.match(/^\d+/)[0]);
+    assert.ok(!goal.ok({ sold: 1, paid: asked - 1 }) && goal.ok({ paid: asked }), goal.t);
+  }
+});

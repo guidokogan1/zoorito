@@ -80,7 +80,7 @@ async function play(browser, n) {
     const stars = {};
     for (let i = 0; i < level - 1; i++) stars[i] = 3;
     localStorage["zoorito-v5-prog"] = JSON.stringify({ seen: true, stars });
-    localStorage["zoorito-v5-news"] = JSON.stringify("2812r");
+    localStorage["zoorito-v5-news"] = JSON.stringify("2912");
   }, n);
   if (process.env.BLIND)
     await page.addInitScript(() => {

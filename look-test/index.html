@@ -1239,7 +1239,7 @@ let crowdAll=4,shownAll=4,peepCache=[],satCache=50,opinionCrowd=0,accP=0,accB=0;
 const crowdWanted=()=>{const all=Math.round((4+(S.lv==='free'?peoplePulled(S,groupsCache,inSight):groupsCache.reduce((t,g)=>t+g.cnt*(g.mood==='feliz'?5:g.mood==='regular'?2:0),0)))*(.6+belCache/100*.8)*evCrowd()*priceMul()*fameMul()*extraCrowd()*trashMul()*(isNight()?nightCrowd(litCache):1));return L.waitsFor&&svcMissing().length?Math.min(all,L.waitsFor):all;};
 const TIX=()=>!!(L&&L.tix);
 const entryFee=()=>Math.max(1,TIX()?priceOf():fairPrice());
-const countSale=()=>{const asked=L.goals.find(g=>g.ticket);if(asked&&TIX()&&priceOf()>=asked.ticket)S.sold=(S.sold||0)+1;};
+const countSale=()=>{const asked=L.goals.find(g=>g.ticket);if(asked&&TIX()&&priceOf()>=asked.ticket)S.paid=(S.paid||0)+1;};
 const payEntry=(x,z)=>{const amount=Math.floor(S.pend||0);sinceEntry=0;if(amount<1)return;S.pend-=amount;countSale();moneyBook.add(shareOut(amount,incomeParts()));S.money+=amount;moneyFlow+=amount;S.earned+=amount;floatText(x,2.4,z,'+$'+fmt(amount));const watched=S.anims.length>0&&(S.lv!=='free'||inSight.size>0);if(watched)S.sold=1;if(watched&&!store.get('taughtEntry',false)){store.set('taughtEntry',true);say(STR.dialogs.firstEntry,6000);}};
 const nSpecies=()=>new Set(S.anims.map(a=>a.sp)).size;
 const fairPrice=()=>Math.round(6+nSpecies()*2+belCache/10+(S.fame||0)*2);

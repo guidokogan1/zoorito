@@ -163,7 +163,7 @@ async function run(line) {
       if (localStorage["zoorito-v5-prog"]) return;
       const stars = Object.fromEntries(Array.from({ length: 69 }, (_, i) => [i, 3]));
       localStorage["zoorito-v5-prog"] = JSON.stringify({ seen: true, stars });
-      localStorage["zoorito-v5-news"] = '"2812r"';
+      localStorage["zoorito-v5-news"] = '"2912"';
     });
   await open();
   let turn = Promise.resolve();

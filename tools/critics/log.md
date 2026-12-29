@@ -77,3 +77,21 @@ Cuatro jugadores en el mismo escenario (primeriza de 60, adolescente, experto, c
 - Una meta pide una sola cosa. «Entrada a $30 y 70% contentos» al lado de «80% de visitantes contentos» eran dos porcentajes y dos acciones juntas; ahora son «10 familias pagan $30» y «80% de visitantes contentos».
 - El precio de la entrada está en Dinero. Visitantes sólo cuenta qué opina la gente, y la queja por el precio lleva a Dinero.
 - Ningún texto repite lo que ya se ve: salieron «Con 2 estrellas, pasas», «Son 4 partes» y el dibujo «Cómo ganas dinero».
+
+## Ronda 4 · 29/12/2026
+
+Un agente de textos con una sola pregunta («¿describe lo obvio?») y dos que rehicieron los niveles 11 a 20 y el modo libre.
+
+**Arreglado**
+- 30 textos que repetían un título, una meta o un dibujo. Un dato del nivel sólo aparece si no lo dice ya la meta: por eso cuatro niveles no tienen «Clave».
+- Niveles 11 a 20: cada terreno pide elegir, y las dos respuestas ganan.
+- Modo libre: terreno sin borde, encargos, tres obras, y un aviso con precio para el corral que no tiene camino.
+- Al unir las ramas, dos partes usaban `S.sold`. Las familias que pagan el precio pedido se cuentan en `S.paid`.
+
+**Decidido, no reportar**
+- «Deshacer» va acompañado de una palabra («Corral nuevo», «Listo»): el botón solo no dice qué deshace.
+- «Ahora» en el gráfico del dinero es el otro extremo de «Hace 14 s».
+
+**Queda**
+- El robot torpe no termina a tiempo los niveles 12 a 16, 18 y 20. Nadie probó el 19 y el 20 a mano.
+- Con la herramienta de agua abierta, el título del panel puede decir «Falta pasto».

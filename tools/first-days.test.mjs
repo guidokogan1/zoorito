@@ -84,6 +84,6 @@ test("nada malo antes de la primera entrada, y lo nuevo se anuncia cerca de su n
   assert.match(index, /CARDS\[k\]\.ty!=='malo'\|\|!!S\.sold/);
   assert.match(index, /const cardFits=k=>cardReady\(k\)/);
   assert.match(index, /watched&&!store\.get\('taughtEntry',false\)/);
-  assert.ok(NEWS.from >= 55 && NEWS.from <= 66);
+  assert.ok(NEWS.from >= 5 && NEWS.from <= 20);
   assert.match(index, /levelsWon\(\)<\(NEWS\.from\|\|0\)/);
 });
