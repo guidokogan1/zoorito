@@ -483,6 +483,7 @@ const inset=(e,b,[x,z])=>{
 };
 const CREW_BODY=.45,crewIn=e=>keepers.filter(k=>{const p=k.g.position;return inEnc(e,...tileOf(p.x,p.z));}).map(({g:{position:p}})=>Array(5).fill([p.x,p.z,CREW_BODY]));
 const penTick=dt=>{for(const b of beasts)if(b.enc&&!b.esc)stayInside(b,penRoom(b.enc),bodyOf(b),dt);};
+const TROUGH=.42,muzzleGap=b=>Math.max(SP[b.sp].size*.42,bodyOf(b).front+TROUGH);
 const nextTo=(b,x,z,gap)=>{
  const from=Math.atan2(b.root.position.z-z,b.root.position.x-x);
  let best=-Infinity;
@@ -533,8 +534,8 @@ if(g?.score===10 && activeMs>=(b.nextHabitatVisit || 0)) {
 }
 const lakeT=tilesIn(e,t=>t==='agua');if(lakeT.length&&(s.swim?rr<.55:(S.wx==='calor'&&rr<.35))){const opts=s.swim?lakeT:lakeT.filter(q=>!deepAt(q[0],q[1]));if(opts.length){const [x,z]=tw(...airiest(e,b,opts));b.spot=null;b.plan={to:[x+R(-.6,.6),z+R(-.6,.6)],act:'Idle',dur:s.swim?R(4,9):R(3,6)};return;}}
 if(S.wx==='calor'&&of('sombra').length&&rr<.4){const [x,z]=pos(pick(of('sombra')));b.spot=null;const q=nextTo(b,x,z,Math.min(1.1,s.size*.3));b.plan={to:q,look:[x,z],act:'Low',dur:R(6,10)};return;}
-const food=openAt(b,of('comida'));if(food.length&&rr<.5){const [x,z]=pos(pick(food));b.spot=null;b.plan={to:nextTo(b,x,z,s.size*.42),look:[x,z],act:'Eating',dur:R(4,7)};return;}
-const water=openAt(b,of('agua'));const lake=tilesIn(e,t=>t==='agua');if((water.length||lake.length)&&rr<.66){let x,z;if(water.length)[x,z]=pos(pick(water));else[x,z]=tw(...airiest(e,b,lake));b.spot=null;b.plan={to:nextTo(b,x,z,s.size*.45),look:[x,z],act:'Eating',dur:R(2.5,4)};return;}
+const food=openAt(b,of('comida'));if(food.length&&rr<.5){const [x,z]=pos(pick(food));b.spot=null;b.plan={to:nextTo(b,x,z,muzzleGap(b)),look:[x,z],act:'Eating',dur:R(4,7)};return;}
+const water=openAt(b,of('agua'));const lake=tilesIn(e,t=>t==='agua');if((water.length||lake.length)&&rr<.66){let x,z;if(water.length)[x,z]=pos(pick(water));else[x,z]=tw(...airiest(e,b,lake));b.spot=null;b.plan={to:nextTo(b,x,z,muzzleGap(b)),look:[x,z],act:'Eating',dur:R(2.5,4)};return;}
 const toy=of('juguete');if(toy.length&&mood==='feliz'&&rr<.74){const [x,z]=pos(pick(toy));b.spot=null;b.plan={to:nextTo(b,x,z,s.size*.4),look:[x,z],act:'Idle_2',dur:R(2,3)};return;}
 if(s.graze&&rr<.86){const gr=tilesIn(e,(t,c,r)=>t==='pasto'&&!decoAt(c,r)&&!habitat.landmarkAt(c,r));if(gr.length){const [x,z]=tw(...airiest(e,b,gr));b.plan={to:[x+R(-.5,.5),z+R(-.5,.5)],act:'Eating',dur:R(4,8)};return;}}
 if(IDEALS[b.sp].kind!=='run'&&mood==='feliz'&&rr<.93&&e.w*e.h>=9){b.plan={to:spotIn(e,undefined,b),run:true,act:'Idle',dur:R(1,2)};return;}
@@ -557,7 +558,7 @@ const swimming=b=>{const [c,r]=tileOf(b.root.position.x,b.root.position.z);retur
 const turnTo=(b,x,z,dt)=>{const want=Math.atan2(x-b.root.position.x,z-b.root.position.z);let df=want-b.root.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));b.root.rotation.y=Math.atan2(Math.sin(b.root.rotation.y+df*Math.min(1,dt*4)),Math.cos(b.root.rotation.y+df*Math.min(1,dt*4)));return Math.abs(df);};
 const wetAt=(c,r)=>(S.terr[key(c,r)]||'tierra')==='agua';
 const landOk=(b,c,r)=>{if(SP[b.sp].lake)return wetAt(c,r);if(SP[b.sp].swim||!deepAt(c,r))return true;const [c0,r0]=tileOf(b.root.position.x,b.root.position.z);return deepAt(c0,r0);};
-const blocksFor=b=>{const out=[];if(!goesThrough(b))for(const o of beasts)if(o!==b&&o.enc===b.enc&&!o.esc&&b.plan?.fight!==o)for(const [x,z,r] of spots(o,reachOf))out.push({id:o.id,x,z,r});const e=b.enc;for(let r=e.r0;r<e.r0+e.h;r++)for(let c=e.c0;c<e.c0+e.w;c++){if(!decoAt(c,r)&&!habitat.landmarkAt(c,r)&&!S.objs.some(o=>o.c===c&&o.r===r))continue;const [x,z]=tw(c,r);if(Math.hypot(x-b.root.position.x,z-b.root.position.z)>.9)out.push({id:'t'+key(c,r),x,z,r:.62});}return out;};
+const blocksFor=b=>{const out=[];if(!goesThrough(b))for(const o of beasts)if(o!==b&&o.enc===b.enc&&!o.esc&&b.plan?.fight!==o)for(const [x,z,r] of spots(o,reachOf))out.push({id:o.id,x,z,r});const e=b.enc;for(let r=e.r0;r<e.r0+e.h;r++)for(let c=e.c0;c<e.c0+e.w;c++){if(!decoAt(c,r)&&!habitat.landmarkAt(c,r)&&!S.objs.some(o=>o.c===c&&o.r===r))continue;const [x,z]=tw(c,r);const goal=b.plan?.look&&Math.hypot(x-b.plan.look[0],z-b.plan.look[1])<.1,r0=goal?.34:.62;if(Math.hypot(x-b.root.position.x,z-b.root.position.z)>r0)out.push({id:'t'+key(c,r),x,z,r:r0});}return out;};
 const roomy=(b,x,z)=>{const [c,r]=tileOf(x,z);if(!inEnc(b.enc,c,r)||!landOk(b,c,r))return false;const [a,d,u,v]=penRoom(b.enc),w=bodyOf(b).side*.8;return x>a+w&&x<u-w&&z>d+w&&z<v-w;};
 const penMates=b=>beasts.filter(o=>o.enc===b.enc&&!o.esc);
 const SIDE_MEMORY=.8,WAVERS=2,ARRIVED=.25,ARRIVED_RUNNING=.6;

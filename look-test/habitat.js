@@ -990,7 +990,7 @@ const reedGreen = ["#a2b562", "#8fa456", "#b9c66f"];
 function reeds(m, x, y, z, k) {
   for (let i = 0; i < 16; i++) {
     const a = hash(i, k, 1) * tau,
-      d = hash(i, k, 2) * 0.5,
+      d = hash(i, k, 2) * 0.36,
       h = 0.9 + hash(i, k, 3) * 0.75,
       px = x + Math.cos(a) * d,
       pz = z + Math.sin(a) * d;
@@ -1394,7 +1394,7 @@ const biomes = {
         return;
       }
       if (!tile.shore) return;
-      for (const [dc, dr] of tile.shore) reeds(m, tile.x + dc * 0.6, tile.y, tile.z + dr * 0.6, tile.c * 13 + tile.r * 7 + dc * 3 + dr);
+      for (const [dc, dr] of tile.shore) if (hash(tile.c + dc, tile.r + dr, 4) < 0.55) reeds(m, tile.x + dc * 0.74, tile.y, tile.z + dr * 0.74, tile.c * 13 + tile.r * 7 + dc * 3 + dr);
     },
     extra(tiles, near) {
       const spot = tiles.find((t) => t.wet && t.landNext);
