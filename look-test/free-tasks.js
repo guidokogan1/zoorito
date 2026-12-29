@@ -112,7 +112,7 @@ const TASKS_BY_STEP = [
     help(zoo) {
       const { trees, at } = zoo.groveOf();
       if (trees >= GROVE) return { text: say.bench, move: { ...tool("d:banco"), at } };
-      return trees < 3 ? { text: say.wildLot, move: { kind: "land", label: say.seeLots } } : { text: say.trees(GROVE - trees), move: { ...tool("d:pino"), at } };
+      return !trees ? { text: say.wildLot, move: { kind: "land", label: say.seeLots } } : { text: say.trees(GROVE - trees), move: { ...tool("d:pino"), at } };
     },
   },
 ];

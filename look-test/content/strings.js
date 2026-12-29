@@ -429,7 +429,7 @@ export const strings = {
     refillWater: (hired) => "Se acabó el agua. " + (hired ? "El cuidador va en camino." : "La repone un cuidador."),
     refillFood: (hired) => "Se acabó la comida. " + (hired ? "El cuidador va en camino." : "La repone un cuidador."),
     dirty: (hired) => "Corral sucio. " + (hired ? "El limpiador va en camino." : "Hace falta un limpiador."),
-    crew: (hired) => (hired ? "El cuidador va en camino." : "Hace falta un cuidador."),
+    crew: (hired, late) => (hired && late ? "Falta otro cuidador." : hired ? "El cuidador va en camino." : "Hace falta un cuidador."),
     addFood: "Pon más comida en su corral.",
     addWater: "Pon agua en su corral.",
     lakeMade: "Laguna lista. Beben todos y nunca se vacía.",
