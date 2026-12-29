@@ -1,4 +1,5 @@
 import { CLIMBABLE_MAX_FENCE } from "./movement.js";
+import { createCheapestFirst } from "./cheapest-first.js";
 
 const NEIGHBORS = [
   [1, 0],
@@ -53,11 +54,10 @@ export function findRoute({ start, goals, bounds, pens, gateOf, fenceHeightOf, i
   const startKey = cellKey(start[0], start[1]);
   const best = new Map([[startKey, 0]]);
   const came = new Map();
-  const open = [[0, start[0], start[1]]];
-  while (open.length) {
-    let pick = 0;
-    for (let i = 1; i < open.length; i++) if (open[i][0] < open[pick][0]) pick = i;
-    const [cost, c, r] = open.splice(pick, 1)[0];
+  const open = createCheapestFirst();
+  open.put(0, start[0], start[1]);
+  while (open.size) {
+    const { cost, c, r } = open.take();
     const key = cellKey(c, r);
     if (cost > best.get(key)) continue;
     if (goalSet.has(key)) return rebuild(came, key, start);
@@ -76,7 +76,7 @@ export function findRoute({ start, goals, bounds, pens, gateOf, fenceHeightOf, i
       if (next < (best.get(nk) ?? Infinity)) {
         best.set(nk, next);
         came.set(nk, { from: key, kind: crossing.kind, height: crossing.height });
-        open.push([next, nc, nr]);
+        open.put(next, nc, nr);
       }
     }
   }
