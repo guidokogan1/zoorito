@@ -889,7 +889,8 @@ export function createLevels(ALL, game) {
     },
     {
       key: "elcazador",
-      rev: 1,
+      rev: 2,
+      fixed: [{ kind: "laguna", at: [[14, 5, 5, 5]] }],
       scene: ["leon", "cebra"],
       name: "El cazador",
       W: 16,
@@ -927,7 +928,8 @@ export function createLevels(ALL, game) {
     },
     {
       key: "reydelasabana",
-      rev: 1,
+      rev: 2,
+      fixed: [{ kind: "risco", at: [[8, -2, 5, 6]] }],
       name: "El rey de la sabana",
       boss: true,
       starGate: 10,
@@ -935,7 +937,7 @@ export function createLevels(ALL, game) {
       W: 18,
       H: 12,
       money: 3600,
-      wx: "sol",
+      wx: "calor",
       tools: [
         "recinto",
         "camino",
@@ -947,6 +949,7 @@ export function createLevels(ALL, game) {
         "p:agua",
         "o:agua",
         "o:comida",
+        "o:sombra",
         "o:juguete",
         "a:cebra",
         "a:jirafa",
@@ -973,7 +976,7 @@ export function createLevels(ALL, game) {
         care(S, 1, 0, 7, 5, ["agua", "comida"]);
         herd(S, "cebra", 3, 1);
         pen(S, 2, 13, 7, 4, 3, sided("arena", "pasto", 0.7));
-        care(S, 13, 7, 4, 3, ["agua", "comida"]);
+        care(S, 13, 7, 4, 3, ["agua", "comida", "sombra"]);
         herd(S, "leon", 2, 2);
         pen(S, 3, 13, 1, 3, 3, grass);
         avenue(S, 18, 12, 5);

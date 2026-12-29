@@ -41,12 +41,15 @@ export function fixFor(group, canUse) {
 
 const unhappy = (world, only) => world.groups.filter((group) => group.P.length && (!only || only.includes(group.k))).sort((a, b) => CLASH.has(b.P[0].k) - CLASH.has(a.P[0].k) || b.cnt - a.cnt)[0];
 const dry = (group, world) => group.P[0].k === "bebedero" && world.drinkers === 0 && !(world.canUse("p:agua") && world.puddles > 0);
-const share = (group, world) => (world.canUse("p:agua") && world.canUse("borrar") ? { text: say.drained, move: { ...toolMove("borrar"), label: say.drain } } : { text: say.dry, move: { kind: "pen", pen: group.e } });
+const share = (group, world) => (world.canUse("p:agua") && world.canUse("borrar") ? { text: say.drained, busyText: say.drainHere, move: { ...toolMove("borrar", world.pool?.(group.e)?.pen), label: say.drain }, cells: world.pool?.(group.e)?.cells } : { text: say.dry, move: { kind: "pen", pen: group.e } });
 const stateOf = (sp, problem) => (problem.k === "piso" ? say.floor[problem.floor] : say.state[problem.k === "miedo" && SP[sp].predator ? "solo" : problem.k]);
+const sendBack = (pen, sp, n) => ({ text: named(sp, n, (name) => say.stray(n, name)), move: { kind: "sellAnimal", sp, pen, label: strings.afford.move } });
 export function repair(group, world) {
   const [problem] = group.P;
   if (problem.hired) return { text: say.coming[problem.k], move: null };
   if (dry(group, world)) return share(group, world);
+  const stray = CLASH.has(problem.k) && world.stray?.(group.e);
+  if (stray) return sendBack(group.e, stray, world.count(stray));
   const pinned = problem.k === "space" && !group.climbs && ((group.fenced && say.fenced) || (group.walled && (group.alone ? say.walledAlone : say.walled)));
   const text = pinned || say.scene[problem.k] || named(group.k, group.cnt, (name) => capital(name) + " " + stateOf(group.k, problem));
   return { text, move: fixFor(group, world.canUse) };

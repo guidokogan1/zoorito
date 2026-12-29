@@ -43,8 +43,8 @@ export const STORY = Object.fromEntries([
     lamanada: ["Dos cebras perdidas. ¿Todas juntas, o alguien cruza?", "Mira: duermen de pie, cuidándose una a la otra."],
     cuelloslargos: ["¿Agrandas el corral y pierdes mis flores, o haces otro?", "Una sabana pequeña, pero de verdad."],
     masterreno: ["Vienen dos elefantes. ¿Compramos terreno, o juntamos?", "Hoy se echaron tierra encima. Lloré un poco."],
-    elcazador: ["Los leones quieren esa arena, y ahí duermen las cebras.", "Los leones duermen y las cebras pastan. Nadie me cree."],
-    reydelasabana: ["Piden cuatro especies: ¿granja barata, o sabana de verdad?", "¡Aprobado! Ahora te necesitan en el río."],
+    elcazador: ["¿Quién vive junto a la charca: leones o cebras?", "Los leones duermen y las cebras pastan. Nadie me cree."],
+    reydelasabana: ["La roca da sombra: ¿granja barata, o sabana?", "¡Aprobado! Ahora te necesitan en el río."],
   }),
   ...told("beto", {
     elrio: ["Bajó el río y dos hipopótamos quedaron en un charco.", "Se metieron al agua y no han salido. Buena señal."],

@@ -64,8 +64,8 @@ León y tigre piden el doble del mínimo real (28/12): con la norma sola, una pa
 | 16 | La manada | medio | Un río parte el terreno: todas en la orilla grande, que sale más y las tiene mejor, o las gacelas del otro lado del puente. | 5 cebras y 3 gacelas felices · gastá hasta 3.450 · cebras cómodas: pasto, arena y 25 cuadraditos |
 | 17 | Cuellos largos | medio | El corral está en un claro del bosque, rodeado de flores: agrandarlo sale menos y las pierde, hacer otros dos contra los árboles las conserva. | 3 cebras, 3 jirafas y 3 ñus felices · gastá hasta 5.200 · belleza 55 |
 | 18 | Más terreno | largo | Los elefantes no entran: comprar lotes es caro y simple, juntar corrales es barato y hay que pensarlo. | 2 elefantes felices · gastá hasta 4.700 · foto de cerca: un elefante feliz |
-| 19 | El cazador | medio | Las cebras duermen en la arena que quieren los leones: mudarlas sale menos, dejarlas tranquilas rinde más. | 2 leones felices sin asustar a las cebras · gastá hasta 3.000 · leones cómodos: arena, pasto y 17 cuadraditos |
-| 20 | **Nivel complejo: El rey de la sabana** | largo | Cuatro especies: una granja barata al lado de los leones, o jirafas con las cebras, que sale más y rinde más. | 12 animales felices de 4 especies · 7 animales con 7/10 o más · 70 visitantes a la vez |
+| 19 | El cazador | medio | Una charca toca el corral vacío: ahí beben gratis leones o cebras. Las cebras mudadas quedan sin lugar para las gacelas. | 2 leones felices sin asustar a las cebras · gastá hasta 3.000 · leones cómodos: arena, pasto y 17 cuadraditos |
+| 20 | **Nivel complejo: El rey de la sabana** | largo | Hace calor y la roca da sombra gratis a quien la toca: jirafas junto a la roca, o una granja barata que paga sombrillas. | 12 animales felices de 4 especies · 7 animales con 7/10 o más · 70 visitantes a la vez |
 
 ## Mundo 5 · El río (21–25) · agua de sobra
 

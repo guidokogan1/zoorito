@@ -670,6 +670,8 @@ export const strings = {
     peakNote: "a la vez en el zoo",
   },
   help: {
+    drainHere: "Quita el agua marcada",
+    stray: (n, name) => (n > 1 ? "Aquí no van: " : "Aquí no va: ") + name,
     drained: "Otro corral usó el agua",
     drain: "Borrar agua",
     dry: "Sin bebederos para todos",
@@ -832,7 +834,8 @@ export const strings = {
       open: "No cabe: compra, o junta",
       more: "Falta otro lote al lado",
       pick: "Toca un cartel con precio",
-      pickNext: "Ahora, un lote de al lado",
+      pickNext: "Toca un cartel de al lado",
+      far: "Ese no sirve: toca otro",
       buy: "Ese es: toca Comprar",
       draw: "¡Ya cabe el corral!",
     },
