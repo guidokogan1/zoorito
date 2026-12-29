@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { createPacer, MAP_RATIOS, mapRatioFor } from "./quality.js";
 import { whenCompiled } from "./warm.js";
 import { landmarkFor, hasLandmark } from "./landmarks.js";
-import { ISLAND_RADIUS, ISLAND_DEPTH, PEN_RADIUS, PEN_SPOTS, decorSpots, seeded } from "./island-layout.js";
+import { ISLAND_RADIUS, ISLAND_DEPTH, PEN_RADIUS, PEN_SPOTS, decorSpots, planFor, seeded } from "./island-layout.js";
+import { createLand, reshape, terrainFor } from "./map-terrain.js";
 import { stillness } from "./stillness.js";
 
 export { ISLAND_RADIUS, ISLAND_DEPTH, PEN_RADIUS, PEN_SPOTS, decorSpots };
@@ -13,10 +14,12 @@ const FIELD_LEVEL = 0.552;
 const TILT_WIDE = (28 * Math.PI) / 180;
 const TILT_TALL = (62 * Math.PI) / 180;
 export const tiltFor = (aspect) => (aspect >= 1 ? TILT_WIDE : TILT_TALL + (TILT_WIDE - TILT_TALL) * Math.max(0, (aspect - 0.5) / 0.5));
+const SOIL_BUDGET = 6;
+const KEEP_NEAR = 2;
 const CLAY = "#efe9dc";
 const CLAY_GROUND = "#f4efe5";
 const CLAY_DIRT = "#e2dace";
-const PROP_HEIGHT = { arbol: 3.4, pino: 4.2, arbusto: 1.3, flores: 0.55, banco: 0.85, fuente: 1.7, piedra: 0.7, tronco: 0.6 };
+const PROP_HEIGHT = { palmera: 3.2, arbol: 3, pino: 3.4, arbusto: 1.3, flores: 0.55, banco: 0.85, fuente: 1.7, piedra: 0.7, tronco: 0.6 };
 const DECOR = {
   pradera: ["arbol", "arbusto", "flores", "arbol", "flores", "arbusto", "tronco"],
   zoo: ["pino", "banco", "flores", "pino", "arbusto", "banco", "flores"],
@@ -28,7 +31,7 @@ const DECOR = {
   polo: ["pino", "piedra", "pino", "tronco", "piedra", "pino"],
   jungla: ["arbol", "arbusto", "arbol", "flores", "arbol", "arbusto"],
   granzoo: ["fuente", "banco", "flores", "arbol", "banco", "flores"],
-  islas: ["piedra", "arbusto", "piedra", "tronco", "arbusto", "piedra"],
+  islas: ["palmera", "piedra", "palmera", "arbusto", "palmera", "tronco"],
   montana: ["pino", "piedra", "pino", "flores", "piedra", "arbusto"],
   refugio: ["arbol", "arbusto", "arbol", "tronco", "flores", "arbusto"],
   noche: ["pino", "arbusto", "flores", "pino", "arbol", "arbusto"],
@@ -41,7 +44,7 @@ export const BIOME_LOOK = {
   rio: { sky: "#d6e9ef", grass: "#7cc07a", pad: "#cfe7bf" },
   selva: { sky: "#dcd9ec", grass: "#55a35a", pad: "#c3e0ad" },
   pantano: { sky: "#d8e4dc", grass: "#6f9a58", pad: "#c9dcb4" },
-  polo: { sky: "#e6eef3", grass: "#e9f1f4", pad: "#ffffff" },
+  polo: { sky: "#e6eef3", grass: "#e9f1f4", pad: "#b9d6e2" },
   jungla: { sky: "#d5e6d6", grass: "#3f9a48", pad: "#b9dca2" },
   granzoo: { sky: "#f1e7d0", grass: "#7cbf5c", pad: "#e8dcae" },
   islas: { sky: "#d9ecec", grass: "#b9b068", pad: "#efe3b8" },
@@ -64,7 +67,7 @@ export function cameraDistance(aspect, fov, fill = 1, tilt = tiltFor(aspect), fi
   return Math.max(wide, tall);
 }
 
-export function fieldSpots(world, count = 8) {
+export function fieldSpots(world, count = 8, allowed = () => true) {
   const rand = seeded(world * 131 + 7);
   const spots = [];
   for (let tries = 0; spots.length < count && tries < 600; tries++) {
@@ -72,7 +75,7 @@ export function fieldSpots(world, count = 8) {
     const z = (rand() * 2 - 1) * 22;
     const outside = (x / ISLAND_RADIUS) ** 2 + (z / ISLAND_DEPTH) ** 2 > 1.12;
     const nearOther = spots.some(([sx, sz]) => Math.hypot(sx - x, sz - z) < 3.2);
-    if (outside && !nearOther) spots.push([x, z]);
+    if (outside && !nearOther && allowed(x, z)) spots.push([x, z]);
   }
   return spots;
 }
@@ -98,6 +101,17 @@ function placed(x, y, z, rx = 0, ry = 0) {
   return new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, 0)), new THREE.Vector3(1, 1, 1));
 }
 
+function bridgePart(x, z, heading) {
+  const across = (side, y) => placed(x + Math.cos(heading) * side, y, z - Math.sin(heading) * side, 0, heading);
+  return [
+    [new THREE.BoxGeometry(1.15, 0.09, 0.64), across(0, 0.66)],
+    ...[-0.55, 0.55].flatMap((side) => [
+      [new THREE.BoxGeometry(0.1, 0.95, 0.1), across(side, 0.6)],
+      [new THREE.BoxGeometry(0.08, 0.08, 0.74), across(side, 1.05)],
+    ]),
+  ];
+}
+
 function fitHeight(object, height) {
   object.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(object, true);
@@ -107,6 +121,18 @@ function fitHeight(object, height) {
   const after = new THREE.Box3().setFromObject(object, true);
   object.position.y -= after.min.y;
   return object;
+}
+
+const TYPICAL_SPAN = 2.2;
+const SPAN_POWER = 0.55;
+const PEN_FILL = { base: 1.18, least: 0.58, most: 1.36 };
+
+function fitPen(object) {
+  object.updateMatrixWorld(true);
+  const size = new THREE.Box3().setFromObject(object, true).getSize(new THREE.Vector3());
+  const span = Math.max(size.x, size.z, size.y * 0.75);
+  const share = PEN_FILL.base * (span / TYPICAL_SPAN) ** SPAN_POWER;
+  return fitLength(object, PEN_RADIUS * Math.min(PEN_FILL.most, Math.max(PEN_FILL.least, share)));
 }
 
 function fitLength(object, length) {
@@ -182,10 +208,21 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
     const look = BIOME_LOOK[worldInfo.biome] || BIOME_LOOK.pradera;
     const group = new THREE.Group();
     group.position.x = w * WORLD_GAP;
-    const top = new THREE.Mesh(new THREE.CylinderGeometry(ISLAND_RADIUS, ISLAND_RADIUS * 0.98, 1.1, 72), new THREE.MeshLambertMaterial({ color: look.grass }));
+    const kinds = DECOR[worldInfo.biome] || DECOR.pradera;
+    const tall = Array.from({ length: kinds.length + 3 }, (_, i) => PROP_HEIGHT[kinds[i % kinds.length]] || 1);
+    const plan = planFor(worldInfo.biome);
+    const site = terrainFor(worldInfo.biome, plan);
+    const { clear = () => true, rim } = site;
+    const ashore = (x, z) => Math.hypot(x / ISLAND_RADIUS, z / ISLAND_DEPTH) < 0.9 * rim((Math.atan2(z / ISLAND_DEPTH, x / ISLAND_RADIUS) + Math.PI * 2) % (Math.PI * 2));
+    const spots = decorSpots(w, tall.length, hasLandmark(worldInfo.biome), { tall, plan, allowed: (x, z) => clear(x, z) && ashore(x, z) });
+    const farSpots = fieldSpots(w, 8, clear);
+    const land = createLand({ biome: worldInfo.biome, plan, spots: [...spots, ...farSpots] }, look.grass, WORLD_GAP / 2, 60);
+    const { terrain } = land;
+    const groundAt = (x, z) => FIELD_LEVEL + terrain.height(x, z);
+    const { top, field } = land;
     top.position.y = 0;
     const dirt = new THREE.Mesh(
-      new THREE.CylinderGeometry(ISLAND_RADIUS * 0.98, ISLAND_RADIUS * 0.36, 5.6, 18, 2),
+      reshape(new THREE.CylinderGeometry(ISLAND_RADIUS * 0.98, ISLAND_RADIUS * 0.36, 5.6, 40, 2), rim),
       new THREE.MeshLambertMaterial({ color: "#8a5a36", flatShading: true }),
     );
     dirt.position.y = -3.35;
@@ -195,11 +232,12 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
     const base = new THREE.Group();
     base.add(top, dirt, rock);
     base.scale.z = ISLAND_DEPTH / ISLAND_RADIUS;
+    top.scale.z = 1 / base.scale.z;
     remember(base);
     top.castShadow = false;
     group.add(base);
     const pens = worldInfo.levels.map((level, i) => {
-      const [x, z] = PEN_SPOTS[i] || PEN_SPOTS[PEN_SPOTS.length - 1];
+      const [x, z] = plan.pens[i] || plan.pens.at(-1);
       const pen = new THREE.Group();
       pen.position.set(x, 0.55, z);
       const pad = new THREE.Mesh(new THREE.CylinderGeometry(PEN_RADIUS, PEN_RADIUS, 0.08, 48), new THREE.MeshLambertMaterial({ color: look.pad }));
@@ -228,7 +266,8 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
       return spot;
     });
     const tiles = [];
-    PEN_SPOTS.slice(0, worldInfo.levels.length).forEach(([x, z], i, list) => {
+    const planks = [];
+    plan.pens.slice(0, worldInfo.levels.length).forEach(([x, z], i, list) => {
       const next = list[i + 1];
       if (!next) return;
       const dx = next[0] - x;
@@ -237,21 +276,24 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
       const steps = Math.floor((length - PEN_RADIUS * 2 - 0.4) / 0.7);
       for (let step = 0; step < steps; step++) {
         const t = (PEN_RADIUS + 0.45 + step * 0.7) / length;
-        tiles.push([new THREE.BoxGeometry(0.42, 0.06, 0.62), placed(x + dx * t, 0.58, z + dz * t, 0, Math.atan2(dx, dz))]);
+        const at = [x + dx * t, z + dz * t];
+        const heading = Math.atan2(dx, dz);
+        if (terrain.wet(...at)) planks.push(...bridgePart(...at, heading));
+        else tiles.push([new THREE.BoxGeometry(0.42, 0.06, 0.62), placed(at[0], 0.58, at[1], 0, heading)]);
       }
     });
     const path = new THREE.Mesh(mergeParts(tiles), sand);
     path.receiveShadow = true;
+    if (planks.length) path.add(new THREE.Mesh(mergeParts(planks), wood));
     group.add(path);
     const decor = new THREE.Group();
-    const kinds = DECOR[worldInfo.biome] || DECOR.pradera;
-    decorSpots(w, kinds.length + 3, hasLandmark(worldInfo.biome)).forEach(([x, z], i) => {
+    spots.forEach(([x, z], i) => {
       const make = props[kinds[i % kinds.length]];
       if (!make) return;
       const prop = fitHeight(make(), PROP_HEIGHT[kinds[i % kinds.length]] || 1);
       const holder = new THREE.Group();
       holder.add(prop);
-      holder.position.set(x, 0.55, z);
+      holder.position.set(x, groundAt(x, z), z);
       holder.rotation.y = i * 1.7;
       decor.add(holder);
     });
@@ -259,28 +301,26 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
     if (landmark) decor.add(landmark);
     remember(decor);
     group.add(decor);
-    const field = new THREE.Mesh(new THREE.PlaneGeometry(WORLD_GAP, 120), new THREE.MeshLambertMaterial({ color: look.grass }));
-    field.rotation.x = -Math.PI / 2;
     field.position.y = FIELD_LEVEL;
     field.receiveShadow = true;
     remember(field);
     field.castShadow = false;
     group.add(field);
     const outer = new THREE.Group();
-    fieldSpots(w).forEach(([x, z], i) => {
+    farSpots.forEach(([x, z], i) => {
       const kind = kinds[(i + 2) % kinds.length];
       const make = props[kind];
       if (!make) return;
       const holder = new THREE.Group();
       holder.add(fitHeight(make(), PROP_HEIGHT[kind] || 1));
-      holder.position.set(x, FIELD_LEVEL, z);
+      holder.position.set(x, groundAt(x, z), z);
       holder.rotation.y = i * 2.3;
       outer.add(holder);
     });
     remember(outer);
     group.add(outer);
     scene.add(group);
-    return { group, base, top, dirt, rock, pens, decor, path, field, outer, look, landmark, open: false, center: group.position.clone(), biome: worldInfo.biome };
+    return { group, base, top, dirt, rock, pens, decor, path, field, outer, look, landmark, land, open: false, center: group.position.clone(), biome: worldInfo.biome };
   }
 
   function paint(progress) {
@@ -319,10 +359,18 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
     return islands.findIndex((island) => island.pens.some((pen) => pen.level === level));
   }
 
+  function tillSoil() {
+    const near = [world, world + 1, world - 1].map((w) => islands[w]).filter(Boolean);
+    const flat = near.find(({ land }) => !land.raised);
+    if (flat) flat.land.raise();
+    near.find(({ land, open }) => open && !land.painted)?.land.paint(SOIL_BUDGET);
+  }
+
   function show(w, instant = false) {
     pacer.rest();
     world = Math.max(0, Math.min(islands.length - 1, w));
     focusGoal.set(islands[world].center.x, 0, 0);
+    islands.forEach(({ land }, i) => Math.abs(i - world) > KEEP_NEAR && land.forget());
     if (instant) focus.copy(focusGoal);
     scene.background = new THREE.Color(islands[world].look.sky);
     return world;
@@ -344,7 +392,7 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
     const [{ world: home, spot, body, animal }] = arrivals.splice(next, 1),
       model = modelOf(animal);
     if (!model) return;
-    fitLength(model.object, PEN_RADIUS * 1.25);
+    fitPen(model.object);
     remember(model.object);
     if (!spot.painted) setClay(model.object, true, clay);
     renderer.compile(model.object, camera, scene);
@@ -369,6 +417,7 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
     const width = renderer.domElement.clientWidth || innerWidth;
     const height = renderer.domElement.clientHeight || innerHeight;
     sharpen(width, height);
+    tillSoil();
     camera.aspect = width / height;
     const usable = Math.max(0.35, (height - view.top - view.bottom) / height);
     const tilt = tiltFor(camera.aspect);
@@ -384,7 +433,7 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
     islands.forEach((island) => {
       island.group.visible = Math.abs(island.center.x - focus.x) < WORLD_GAP * 0.9;
       island.field.visible = field;
-      island.top.visible = !field;
+      island.base.visible = !field;
       island.outer.visible = field;
     });
     for (const { mixer, world: home } of mixers) if (islands[home].group.visible) mixer.update(dt);

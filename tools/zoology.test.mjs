@@ -67,7 +67,7 @@ test("el lobo marino no convive con pingüinos, pero una partida vieja no pierde
 
 test("los animales se trasladan, no se venden", () => {
   assert.equal(strings.pen.sold("una", "cebra", "190"), "Trasladaste una cebra. Te devuelven $190.");
-  const said = [strings.pen.sell("280"), strings.free.sell("el zoo del lago", 2, "pangolines"), strings.free.sellGet("9", 1), strings.free.sold(2, "okapis", "9"), strings.stages.goodbye("cebras", true), strings.help.goodbye(3, "cebras")];
+  const said = [strings.pen.sell("280"), strings.free.sell(2, "pangolines"), strings.free.sold(2, "okapis", "9"), strings.stages.goodbye("cebras", true), strings.help.goodbye(3, "cebras")];
   for (const text of said) assert.doesNotMatch(text, /vend|compra|paga/i, text);
 });
 

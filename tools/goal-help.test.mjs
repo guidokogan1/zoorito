@@ -111,3 +111,11 @@ test("si falta poca gente y no se compran animales, dice hasta cuánto subir la 
   assert.deepEqual(help.move, { kind: "tab", tab: "deco" });
   assert.match(helpFor(goal, worldOf(level, herd, { beauty: 64, crowd: 18, price: 0, fair: 0, raining: true })).text, /Llueve/);
 });
+
+test("la suciedad avisa con el botón de contratar antes de que baje el ánimo", () => {
+  const level = levels.find(({ key }) => key === "granapertura");
+  const calm = helpFor(level.goals[0], worldOf(level, { caballo: {} }, { soiled: true }));
+  assert.equal(moveLabel(calm.move, String, calm.text), "Contratar");
+  const thirsty = helpFor(level.goals[0], worldOf(level, { caballo: { P: [{ k: "bebedero" }] } }, { soiled: true }));
+  assert.equal(thirsty.move.kind, "care");
+});

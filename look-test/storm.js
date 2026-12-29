@@ -91,6 +91,7 @@ export function createStorm({ calm = () => false, random = Math.random, onStrike
   let sinceStrike = Infinity;
   let strikes = [];
   let planted = null;
+  let hidden = false;
 
   const place = (mesh, camera, from, away, side, size) => {
     camera.getWorldDirection(ahead).setY(0).normalize();
@@ -101,14 +102,19 @@ export function createStorm({ calm = () => false, random = Math.random, onStrike
   const outside = ({ x, z }, [width, depth]) => Math.abs(x) > width + 3 || Math.abs(z) > depth + 3;
   const strike = ({ delay = 0.8 }, { camera, at, zoom, aspect, half }) => {
     const { trunk, forks } = boltPath(random);
+    const thin = camera.isPerspectiveCamera ? 0.016 : Math.max(0.008, Math.min(0.016, zoom * 0.0006));
     bolt.geometry.dispose();
-    bolt.geometry = ribbon([{ points: trunk, width: 0.016 }, ...forks.map((points) => ({ points, width: 0.008 }))]);
+    bolt.geometry = ribbon([{ points: trunk, width: thin }, ...forks.map((points) => ({ points, width: thin / 2 }))]);
+    let clear = true;
     if (camera.isPerspectiveCamera) place(bolt, camera, camera.position, 62, (random() - 0.5) * 50, 52);
-    else
-      for (let i = 0; i < 24; i++) {
+    else {
+      clear = false;
+      for (let i = 0; i < 24 && !clear; i++) {
         place(bolt, camera, at, zoom * (random() * 1.5 - 0.2), zoom * aspect * (random() * 1.3 - 0.65), 46);
-        if (outside(bolt.position, half)) break;
+        clear = outside(bolt.position, half);
       }
+    }
+    hidden = !clear;
     sinceStrike = 0;
     onStrike(delay);
   };
@@ -166,7 +172,7 @@ export function createStorm({ calm = () => false, random = Math.random, onStrike
         }
       } else planted = null;
       const flash = flashAt(sinceStrike);
-      bolt.visible = flash > 0;
+      bolt.visible = flash > 0 && !hidden;
       bolt.material.uniforms.strength.value = flash;
     },
   };

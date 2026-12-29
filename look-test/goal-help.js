@@ -8,7 +8,8 @@ const CARE = { comida: "comida", bebedero: "agua" };
 const STAFF = new Set(["enfermo", "sucio", "reponer", "reponerA"]);
 const BRING = new Set(["compania"]);
 export const CLASH = new Set(["mezcla", "miedo", "solo"]);
-export const clashFirst = (problems) => [...problems].sort((a, b) => CLASH.has(b.k) - CLASH.has(a.k));
+const urgency = ({ k }) => CLASH.has(k) - BRING.has(k);
+export const clashFirst = (problems) => [...problems].sort((a, b) => urgency(b) - urgency(a));
 const SVC_TOOL = { comida: "d:puesto", bebida: "d:bebidas", bano: "d:banos" };
 
 export const LINE_MAX = 28;
@@ -38,7 +39,7 @@ export function fixFor(group, canUse) {
 
 const unhappy = (world, only) => world.groups.filter((group) => group.P.length && (!only || only.includes(group.k))).sort((a, b) => CLASH.has(b.P[0].k) - CLASH.has(a.P[0].k) || b.cnt - a.cnt)[0];
 const stateOf = (sp, problem) => (problem.k === "piso" ? say.floor[problem.floor] : say.state[problem.k === "miedo" && SP[sp].predator ? "solo" : problem.k]);
-function repair(group, world) {
+export function repair(group, world) {
   const [problem] = group.P;
   if (problem.hired) return { text: say.coming[problem.k], move: null };
   const text = say.scene[problem.k] || named(group.k, group.cnt, (name) => capital(name) + " " + stateOf(group.k, problem));
@@ -50,14 +51,14 @@ function bring(world, wanted) {
   const herd = (name) => n + " " + name;
   const homeless = !wanted.some(([one]) => world.fits(one));
   if (homeless && world.landFor?.(wanted)) return { text: fit(say.needLand(n, nameOf(sp, n)), say.needLand(n, nickOf(sp, n)), say.noRoom), move: { kind: "land" } };
-  if (world.canUse("recinto") && !world.pens) return { text: fit(say.penFor(herd(nameOf(sp, n))), say.pen1), move: toolMove("recinto") };
-  if (world.canUse("recinto") && homeless) return { text: fit(say.ownPen(herd(nameOf(sp, n))), say.ownPen(herd(nickOf(sp, n))), say.otherPen), move: toolMove("recinto") };
+  if (world.canUse("recinto") && !world.pens) return { text: fit(say.penFor(herd(nameOf(sp, n))), say.pen1), move: toolMove("recinto"), next: wanted };
+  if (world.canUse("recinto") && homeless) return { text: fit(say.ownPen(herd(nameOf(sp, n))), say.ownPen(herd(nickOf(sp, n))), say.otherPen), move: toolMove("recinto"), next: wanted };
   const next = wanted.find(([one]) => world.fits(one) && world.canUse("a:" + one));
   const [who, many] = next || wanted[0];
   return { text: named(who, many, (name) => say.missing(many, name)), move: next ? toolMove("a:" + who) : null };
 }
 function moreAnimals(world, text, need) {
-  if (!world.pens && world.canUse("recinto")) return { text: say.firstPen, move: toolMove("recinto") };
+  if (!world.pens && world.canUse("recinto")) return { text: say.firstPen, move: toolMove("recinto"), next: "any" };
   return { text, move: world.hasTab("animales") ? { kind: "tab", tab: "animales", ...(need ? { need } : {}) } : null };
 }
 const decorate = (world, text) => ({ text, move: world.hasTab("deco") ? { kind: "tab", tab: "deco" } : null });
@@ -76,6 +77,10 @@ const helpers = {
     if (sad) return repair(sad, world);
     const lack = Object.entries(goal.wants).map(([sp, n]) => [sp, n - world.count(sp)]).filter(([, n]) => n > 0);
     return lack.length ? bring(world, lack) : { text: say.almost, move: null };
+  },
+  fed(goal, world) {
+    const group = world.groups.find(({ P }) => P.some(({ k }) => CARE[k]));
+    return group ? repair({ ...group, P: group.P.filter(({ k }) => CARE[k]) }, world) : { text: say.almost, move: null };
   },
   renew(goal, world) {
     const left = world.count(goal.out);
@@ -159,17 +164,36 @@ const helpers = {
     const sad = unhappy(world);
     if (sad) return repair(sad, world);
     if (world.polled < world.quorum)
-      return world.crowd < world.quorum ? moreAnimals(world, say.fewPeople) : { text: say.crowdComing(world.polled, world.quorum), move: null };
+      return world.crowd < world.quorum ? (world.hasTab("animales") ? moreAnimals : decorate)(world, say.fewPeople) : { text: say.crowdComing(world.polled, world.quorum), move: null };
     const loud = world.complaints.find(({ tip }) => tip);
     if (loud) return { text: loud.t, move: loud.act && (!loud.act.startsWith("tab:") || world.hasTab(loud.act.slice(4))) ? { kind: "go", act: loud.act } : { kind: "visitors", ...(loud.dear ? { label: say.lower } : {}) } };
     return world.hasTab("deco") && (world.beauty < 85 || !world.hasTab("animales")) ? decorate(world, say.pleaseDecor) : moreAnimals(world, say.pleaseAnimals);
   },
 };
 
+const URGENT = new Set(["comida", "bebedero", "enfermo", "miedo", "mezcla"]);
+const SCENERY = new Set(["beauty", "light", "service", "road", "staff"]);
+
+export function firstZoo(world) {
+  if (!world.pens) return { text: strings.coach.freePen, move: toolMove("recinto"), next: "any" };
+  if (!world.total) return { text: say.firstAnimals, move: { kind: "tab", tab: "animales", pen: world.emptyPen } };
+  for (const need of ["bebedero", "comida"]) {
+    const group = world.groups.find(({ P }) => P.some(({ k }) => k === need));
+    if (group) return repair({ ...group, P: group.P.filter(({ k }) => k === need) }, world);
+  }
+  if (!world.reached) return { text: say.road, move: toolMove("camino") };
+  const sad = unhappy(world);
+  return sad ? repair(sad, world) : null;
+}
+
 export const helpKind = (goal) => (goal.budget ? "budget" : goal.asks || (goal.wants ? "wants" : null));
 export function helpFor(goal, world) {
-  const helper = helpers[helpKind(goal)];
-  return helper ? helper(goal, world) : null;
+  const kind = helpKind(goal);
+  const hurt = SCENERY.has(kind) && world.groups.find((group) => !group.P[0]?.hired && URGENT.has(group.P[0]?.k));
+  const rescue = hurt && repair(hurt, world);
+  if (rescue && (rescue.move.kind !== "pen" || CLASH.has(hurt.P[0].k))) return rescue;
+  if (kind !== "budget" && world.soiled && !world.groups.some((group) => group.P.length)) return { text: say.soiled, move: { kind: "staff" } };
+  return helpers[kind] ? helpers[kind](goal, world) : null;
 }
 
 const FILLER = new Set(["un", "una", "de", "en", "el", "la", "los", "las", "tu", "tus", "al", "del", "mas", "con", "para"]);
@@ -192,7 +216,7 @@ export function moveLabel(move, toolName, line = "") {
   return label.length > LABEL_MAX || repeats(label, line) ? label.split(" ")[0] : label;
 }
 
-const GOAL_ICON = { crowd: "gente", people: "gente", beauty: "flores", light: "farol", staff: "escoba", service: "puesto", road: "camino", photo: "foto", budget: "coin", height: "subir", births: "heart", well: "star", happy: "feliz", species: "catalogo" };
+const GOAL_ICON = { crowd: "gente", people: "gente", beauty: "flores", light: "farol", staff: "escoba", service: "puesto", road: "camino", photo: "foto", budget: "coin", height: "subir", births: "heart", fed: "comida", well: "star", happy: "feliz", species: "catalogo" };
 export function goalIcon(goal, count = () => 0) {
   const kind = helpKind(goal);
   if (goal.ticket) return "coin";

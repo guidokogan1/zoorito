@@ -153,6 +153,11 @@
     pointer-events: auto;
   }
 
+  .zu-toast .zu-button {
+    flex: none;
+    white-space: nowrap;
+  }
+
   .zu-toast[data-status="good"] {
     box-shadow: inset var(--space-1) 0 0 var(--good);
   }

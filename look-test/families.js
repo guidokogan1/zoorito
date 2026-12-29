@@ -43,7 +43,7 @@ export function wayBack(from, [c, r]) {
   return way;
 }
 
-export function createFamilies(people, random = Math.random) {
+export function createFamilies(people, random = Math.random, alike = () => false) {
   const between = (a, b) => a + random() * (b - a);
   const families = [];
   let net = null;
@@ -160,7 +160,9 @@ export function createFamilies(people, random = Math.random) {
     family.trail = [{ x: gx, z: gz + reach + 4, d: 0 }, { x: gx, z: gz + reach, d: 4 }];
     family.gone = 4;
     mix.forEach((kind, slot) => {
-      const index = free.splice(Math.floor(random() * free.length), 1)[0];
+      const first = Math.floor(random() * free.length);
+      const own = free.findIndex((_, i) => !family.members.some((other) => alike(other, free[(first + i) % free.length])));
+      const index = free.splice((first + Math.max(0, own)) % free.length, 1)[0];
       const person = people[index];
       const [x, z, turn] = place(family, slot, mix.length);
       Object.assign(person, { family, kid: kind === "kid", st: "in", lx: x, lz: z, lag: 0, turn, sitting: false, ox: 0, oz: 0, act: null });

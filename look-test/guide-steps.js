@@ -115,8 +115,35 @@ function lineCells([c0, r0], [c1, r1]) {
   return Array.from({ length: count + 1 }, (_, i) => [c0 + Math.sign(c1 - c0) * i, r0 + Math.sign(r1 - r0) * i]);
 }
 
+const onlyTells = ({ tool, point, beast, look }) => !(tool || point || beast || look);
+const FIXES = {
+  bebedero: ["o:agua", "p:agua"],
+  comida: ["o:comida", "keeper"],
+  reponer: ["keeper"],
+  reponerA: ["keeper"],
+  sucio: ["cleaner"],
+  space: ["grow"],
+  mezcla: ["move"],
+  miedo: ["move"],
+  solo: ["move"],
+};
+const stepKey = ({ tool, point, grow }) => tool || (grow ? "grow" : point);
+export const toolsOf = ({ k, floor, mate }) => (mate ? ["a:" + mate] : floor ? ["p:" + floor] : FIXES[k] || []);
+export const answers = (problem, step) => !!step && toolsOf(problem).includes(stepKey(step));
+export function needOfStep(groups, step) {
+  for (const group of groups) {
+    const problem = group.P.find((one) => answers(one, step));
+    if (problem) return { group, problem };
+  }
+  return null;
+}
+
+export const waitsForCalm = ({ when, steps }, i) => onlyTells(steps[i]) && (!!when || i > 0);
+
 export function lessonDue(lessons, { learned, passed, key, state, game }) {
-  return lessons.find(({ id, at, when }) => !learned[id] && (!at || (at === key && !passed(at))) && (!when || when(state, game) || !!state.lessons?.[id])) || null;
+  const fits = ({ at }) => !at || (at === key && !passed(at));
+  const called = ({ id, when }) => !when || when(state, game) || !!state.lessons?.[id];
+  return lessons.find((lesson) => !learned[lesson.id] && fits(lesson) && called(lesson)) || null;
 }
 
 const GESTURE_MS = 2200;

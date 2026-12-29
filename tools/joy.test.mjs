@@ -9,7 +9,7 @@ test("cuando un animal queda feliz se cuenta todo lo que le faltaba", () => {
   const joy = createJoy(SP);
   assert.deepEqual(joy.note([group("real", 1, { k: "bebedero" }, { k: "comida" })]), []);
   assert.deepEqual(joy.note([group("real", 1, { k: "piso", floor: "pasto" })]), []);
-  assert.deepEqual(joy.note([group("real", 1)]), ["¡El ciervo real ya está feliz! Necesitaba agua, comida y suelo de pasto."]);
+  assert.deepEqual(joy.note([group("real", 1)]), ["¡El ciervo real ya está feliz!"]);
   assert.deepEqual(joy.note([group("real", 1)]), []);
 });
 

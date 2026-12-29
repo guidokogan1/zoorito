@@ -48,6 +48,11 @@ function crowdGoal(n, game) {
   };
 }
 
+function fedGoal(t, game) {
+  const served = (S) => ["agua", "comida"].filter((thing) => S.encs.some((pen) => game.objs(S, pen.id, thing) > 0)).length;
+  return { asks: "fed", t, ok: (S) => served(S) >= 2, prog: (S) => served(S) + "/2" };
+}
+
 function photoGoal(sp) {
   const one = SP[sp].art + " " + SP[sp].name.toLowerCase();
   return {
@@ -165,7 +170,7 @@ export function createLevels(ALL, game) {
   const levels = keepLearned(guidedUntil(9, [
     {
       key: "primercorral",
-      rev: 2,
+      rev: 3,
       name: "Primer corral",
       W: 10,
       H: 8,
@@ -181,16 +186,16 @@ export function createLevels(ALL, game) {
         herd(S, "caballo", 1, 1);
       },
       goals: [
+        fedGoal("Agua y comida para tu caballo", game),
         happyGoal("2 caballos felices", { caballo: 2 }, game),
         budgetGoal(600),
-        photoGoal("caballo"),
       ],
       steps: [
         { t: "Tu caballo tiene sed.", tool: "o:agua", pen: 1, keep: true, done: (S) => game.objs(S, 1, "agua") >= 1 },
         { t: "También tiene hambre.", tool: "o:comida", pen: 1, keep: true, done: (S) => game.objs(S, 1, "comida") >= 1 },
+        { t: "¡Una estrella! Ve tus metas", point: "goals", hold: 8000, done: (S) => !!S.did?.goals },
         { t: "Le gusta pisar pasto.", tool: "p:pasto", pen: 1, keep: true, done: (S) => game.frac(S, 1, "pasto") >= 0.6 },
         { t: "Solo se aburre.", tool: "a:caballo", pen: 1, keep: true, done: (S) => game.count(S, "caballo") >= 2 },
-        { t: "Aquí están tus metas.", point: "goals", hold: 8000, done: (S) => !!S.did?.goals },
       ],
     },
     {
@@ -204,7 +209,7 @@ export function createLevels(ALL, game) {
       events: [],
       tools: ["p:pasto", "p:roca", "o:agua", "o:comida", "a:alpaca", "borrar"],
       edit: false,
-      news: "Cada especie pide su suelo. Las alpacas quieren roca y pasto.",
+      news: "Cada especie pide su suelo. Las alpacas quieren pasto.",
       start: (S) => {
         avenue(S, 10, 8, 5);
         pen(S, 1, 3, 2, 3, 3, () => "roca");
@@ -218,7 +223,7 @@ export function createLevels(ALL, game) {
       steps: [
         { t: "Algo les falta.", look: 1, done: (S) => !!S.did?.sheet },
         { t: "Aquí dice qué necesitan.", hold: 3500 },
-        { t: "Roca y también pasto.", tool: "p:pasto", pen: 1, rows: 2, keep: true, done: (S) => game.frac(S, 1, "pasto") >= 0.4 },
+        { t: "Todo es roca: falta pasto.", tool: "p:pasto", pen: 1, rows: 2, keep: true, done: (S) => game.frac(S, 1, "pasto") >= 0.4 },
         { t: "Aún les falta algo.", look: 1, fix: true, keep: true, done: (S) => game.happy(S, "alpaca") >= 3 },
         { t: "¡Una foto de recuerdo!", point: "camera", done: (S) => !!S.shots?.alpaca },
       ],
@@ -249,8 +254,8 @@ export function createLevels(ALL, game) {
         { t: "Arrastra para mirar.", point: "pan", hold: 12000, done: (S) => !!(S.did?.pan || S.did?.zoom) },
         { t: "Están muy apretadas.", look: 1, done: (S) => !!S.did?.sheet || S.encs[0].w * S.encs[0].h >= 7 },
         { t: "Dales más espacio.", grow: 1, keep: true, done: (S) => S.encs[0].w * S.encs[0].h >= 7 },
-        { t: "Todo se puede deshacer.", point: "undo", hold: 7000, done: (S) => !!S.did?.undo },
-        { t: "Son cuatro: falta agua.", tool: "o:agua", pen: 1, keep: true, done: (S) => game.objs(S, 1, "agua") >= 2 },
+        { t: "Mira qué les falta.", look: "oveja", fix: true, keep: true, done: (S) => game.happy(S, "oveja") >= 4 },
+        { t: "Todo se puede deshacer.", hold: 5000 },
       ],
     },
     {
@@ -344,8 +349,8 @@ export function createLevels(ALL, game) {
         { t: "Mira qué les falta.", look: "burro", fix: true, keep: true, done: (S) => game.happy(S, "burro") >= 2 },
         { t: "Los ciervos van aparte.", tool: "recinto", box: [7, 5, 3, 3], keep: true, done: (S) => S.encs.length > 1 },
         { t: "Entran dos ciervos.", tool: "a:ciervo", pen: "new", keep: true, done: (S) => game.count(S, "ciervo") >= 2 },
+        { t: "Mira qué les falta.", look: "ciervo", fix: true, keep: true, done: (S) => game.happy(S, "ciervo") >= 2 },
         { t: "Son tímidos: un escondite.", tool: "d:arbusto", pen: "ciervo", keep: true, done: (S) => (S.deco || []).some((d) => d.t === "arbusto") },
-        { t: "Mira qué más piden.", look: "ciervo", fix: true, keep: true, done: (S) => game.happy(S, "ciervo") >= 2 },
         { t: "Mira desde otro lado.", point: "rotate", hold: 8000, done: (S) => !!S.did?.rotate },
         { t: "Un zoo bello atrae gente.", tool: "d:flores", keep: true, done: (S) => (S.deco || []).some((d) => d.t === "flores") },
       ],
@@ -355,6 +360,7 @@ export function createLevels(ALL, game) {
       rev: 2,
       name: "El lobo",
       hard: true,
+      alone: true,
       W: 14,
       H: 10,
       money: 1500,
@@ -509,7 +515,7 @@ export function createLevels(ALL, game) {
           ok: () => game.happyAll() >= 9 && game.spHappy() >= 3,
           prog: () => Math.min(9, game.happyAll()) + "/9",
         },
-        wellGoal(7, game),
+        wellGoal(5, game),
         crowdGoal(38, game),
       ],
       steps: [],

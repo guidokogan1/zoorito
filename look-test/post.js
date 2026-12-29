@@ -62,10 +62,10 @@ float toss(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec2 ripple(vec2 p){vec2 push=vec2(0.);for(int k=0;k<2;k++){vec2 q=p*(1.35+float(k)*.5)+float(k)*7.3,cell=floor(q);float beat=time*1.5+toss(cell+float(k))*9.,turn=floor(beat),age=fract(beat);
  vec2 away=fract(q)-.5-(vec2(toss(cell+turn),toss(cell-turn))-.5)*.5;float d=length(away),wave=d-age*.5;push+=away/max(d,.02)*sin(wave*46.)*exp(-wave*wave*420.)*(1.-age)*smoothstep(.5,.4,d);}return push;}
 vec3 soak(vec3 c,vec3 spot,vec3 at,vec3 face){
- float flatness=smoothstep(.93,.985,abs(face.y))*smoothstep(.42,.36,at.y)*smoothstep(-.16,-.06,at.y)*(1.-step(.085,at.y)*step(at.y,.15)*smoothstep(.0,.06,c.b-c.r));
+ float flatness=smoothstep(.93,.985,abs(face.y))*smoothstep(.42,.36,at.y)*smoothstep(-.16,-.06,at.y)*(1.-step(.085,at.y)*step(at.y,.15)*smoothstep(.0,.06,c.b-c.r))*(1.-smoothstep(.012,.04,fwidth(at.y)));
  if(flatness*wet<.01)return c;
  float rough=texture2D(tCloud,at.xz/19.).r*.7+texture2D(tCloud,at.zx/7.3+.37).r*.3;
- float edge=mix(.9,.635,sqrt(wet)),pool=smoothstep(edge,edge+.03,rough)*flatness,rim=smoothstep(edge-.07,edge,rough)*flatness;
+ float edge=mix(.9,.635,sqrt(wet)),pool=smoothstep(edge,edge+.08,rough)*flatness,rim=smoothstep(edge-.07,edge,rough)*flatness;
  c*=1.-flatness*wet*.2-rim*.16*wet;
  if(pool<.01)return c;
  vec3 eye=persp>0.?normalize(spot):vec3(0.,0.,-1.);
@@ -78,7 +78,7 @@ vec3 soak(vec3 c,vec3 spot,vec3 at,vec3 face){
   if(gap>.02&&gap<stride*2.2+.25){seen=mix(min(texture2D(tColor,uv).rgb,vec3(3.)),heaven,smoothstep(3.,9.,far)*.7);break;}}
  float graze=pow(1.-clamp(dot(-eye,upward),0.,1.),3.);
  float glint=clamp(push.x*.5+push.y*.5,0.,1.)*.35;
- return mix(c,mix(c*.5,seen,.5+.4*graze)+glint*heaven,pool*.92);}`;
+ return mix(c,mix(c*.55,seen,.34+.36*graze)+glint*heaven,pool*.9);}`;
 const FINAL = `varying vec2 vUv;uniform sampler2D tColor,tAo,tGlow,tCloud;uniform float exposure,aoPower,glow,clouds,time,vignette,flash;uniform vec3 shade;
 ${SPACE}
 ${GRADE}

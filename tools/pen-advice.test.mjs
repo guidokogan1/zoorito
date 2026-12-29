@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { adviceOf, closestTo, lacksOf } from "../look-test/pen-advice.js";
+import { adviceOf, closestTo, lacksOf, wholePlan } from "../look-test/pen-advice.js";
 import { IDEALS } from "../look-test/welfare.js";
 import { TILE_M2 } from "../look-test/scale.js";
 
@@ -65,4 +65,11 @@ test("cada nivel ofrece lo que sus animales piden para llegar al 10, salvo el te
       .map((kind) => level.key + ":" + kind);
   });
   assert.deepEqual(missing, ["necesitanlugar:oveja", "abrirlaspuertas:oveja"]);
+});
+
+test("el plan junta el tamaño final y todo el suelo, sin pedirlo en dos veces", () => {
+  const plan = wholePlan({ terr: { pasto: 0.3, roca: 0.2 }, floors: { pasto: 6 }, tiles: 9, target: 13 });
+  assert.deepEqual(plan, { area: 13, grow: 4, floors: [["roca", 3]] });
+  assert.equal(wholePlan({ terr: { roca: 0.2 }, floors: {}, tiles: 13, target: 13 }), null);
+  assert.equal(adviceOf({ k: "lobo", P: [], score: 6, next: [], plan }, () => true).text.replaceAll("\u00a0", " "), "13 casillas y 3 de roca");
 });

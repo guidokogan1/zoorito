@@ -192,7 +192,9 @@ export const faceSvg = (m, badge) => {
     (badge
       ? '<circle cx="21" cy="5.5" r="5.5" fill="#fff" stroke="' +
         c +
-        '" stroke-width="1.2"/><g transform="translate(16.4 0.9) scale(.38)">' +
+        '" stroke-width="1.2"/><g color="' +
+        c +
+        '" transform="translate(16.4 0.9) scale(.38)">' +
         ICON[badge] +
         "</g>"
       : "") +

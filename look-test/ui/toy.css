@@ -949,6 +949,19 @@
   border-radius: var(--r-pill);
 }
 
+@media (min-aspect-ratio: 1 / 1) {
+  #hub .isle-pin .zk-stars {
+    position: absolute;
+    bottom: var(--toy-3);
+    left: calc(100% + var(--toy-2));
+  }
+
+  #hub .isle-pin[data-stars="left"] .zk-stars {
+    right: calc(100% + var(--toy-2));
+    left: auto;
+  }
+}
+
 #hub .isle-pin .zk-node-name {
   font: var(--font-title-s);
 }
@@ -1566,6 +1579,10 @@ body.party :is(.dock, .zk-top, .zk-view, #tags, #fx, .deck, .catch, .santaB, #ne
   padding: var(--space-3) var(--space-4);
   border-radius: var(--r-card);
   background: var(--toy-cream-2);
+}
+
+.zu-dialog-body[data-sectioned] > .zu-banner {
+  margin: var(--space-3) var(--space-5) 0;
 }
 
 .zu-dialog-body:not([data-sectioned]) > .zu-stat {
