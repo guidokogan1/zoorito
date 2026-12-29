@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SAVE_VERSION, LEGACY_SPACE_TILES, migrateSave, stampSave, targetTiles } from "../look-test/save-schema.js";
+import { SAVE_VERSION, LEGACY_SPACE_TILES, isNewer, isPlayable, migrateSave, openSave, stampSave, targetTiles } from "../look-test/save-schema.js";
 import { FINE_GRID, m2Of } from "../look-test/scale.js";
 import { needM2 } from "../look-test/animal-catalog.js";
 import { isValidGate } from "../look-test/pens.js";
@@ -215,4 +215,20 @@ test("una partida actual conserva la segunda puerta tal cual, sin cambiar de ver
   assert.equal(loaded.v, SAVE_VERSION);
   assert.deepEqual(loaded.encs[0].gate, pen.gate);
   assert.deepEqual(loaded.encs[0].gate2, pen.gate2);
+});
+
+const whole = { v: SAVE_VERSION, encs: [], anims: [], objs: [], terr: {}, paths: {}, money: 10, spent: 0, earned: 0 };
+
+test("una partida a medio escribir no se abre", () => {
+  assert.equal(isPlayable(whole), true);
+  assert.equal(openSave({ v: SAVE_VERSION, anims: [] }), null);
+  assert.equal(openSave({ ...whole, money: null }), null);
+  assert.equal(openSave({ ...whole, encs: [null] }), null);
+  assert.equal(openSave("hola"), null);
+});
+
+test("una partida de una versión más nueva se distingue de una rota", () => {
+  assert.equal(isNewer({ ...whole, v: SAVE_VERSION + 1 }), true);
+  assert.equal(isNewer(whole), false);
+  assert.equal(isNewer(null), false);
 });

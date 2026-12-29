@@ -39,3 +39,7 @@ test("el cuidador que contrataste después no se va", () => {
 test("lo que apareció al construir se va con lo construido", () => {
   assert.equal("landCells" in rewind(before, { ...before, landCells: { "1,1": 1 } }), false);
 });
+
+test("deshacer no perdona una multa", () => {
+  assert.equal(rewind(before, { ...before, money: 800, fined: 200 }).money, 800);
+});

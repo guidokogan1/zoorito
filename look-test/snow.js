@@ -25,7 +25,7 @@ export const snowy = (material, reach = 0.8) =>
         `if(snowDepth>0.){
         float drift=groundSnow(vSnowAt.xz*.55)*.6+groundSnow(vSnowAt.xz*2.3+3.)*.4;
         float bare=mix(.95,-.2,snowDepth*${reach.toFixed(3)});
-        float lie=smoothstep(.3,.62,vSkyward)*smoothstep(bare,bare+.16,drift)*smoothstep(snowLine-.2,snowLine+.2,vSnowAt.y+drift*.3-.15);
+        float lie=smoothstep(.3,.62,vSkyward)*smoothstep(bare,bare+.16,drift)*smoothstep(snowLine-3.,snowLine+2.6,vSnowAt.y+(groundSnow(vSnowAt.xz*.13+7.)-.5)*4.);
         vec3 snow=mix(vec3(.6,.71,.85),vec3(.86,.91,.97),smoothstep(.25,.7,drift));
         snow*=.96+.08*cellSnow(floor(vSnowAt.xz*18.));
         diffuseColor.rgb=mix(diffuseColor.rgb,snow,lie*.94);}

@@ -23,6 +23,7 @@ const LANDS = {
   noche: { tall: 10, rock: ROCK.oscura, wild: { pine: 6, leaf: 4 }, low: { mata: 90, roca: 24, flores: 90 } },
 };
 LANDS.zoo = LANDS.granzoo = LANDS.pradera;
+const CLEAR_VIEW = { from: 6, slope: 0.6 };
 const SHALLOW = { pantano: "#7f9f6c", polo: "#cfe6f2", islas: "#62d3cf" };
 const DEEP = { pantano: "#3f6650", polo: "#9cc4dc", islas: "#1787a8" };
 export const WATER_LEVEL = -0.42;
@@ -52,7 +53,7 @@ export function heightField(biome, box) {
       h = h * step(gap, 6, 26) - 1.9 * (1 - step(gap, 2.6, 6));
     }
     if (land.pools) h = h * step(d, 20, 48) - 1.7 * step(pools(x, z), 0.42, 0.85) * step(d, 5, 9) * (1 - step(d, 30, 44));
-    return road * h;
+    return road * Math.min(h, Math.max(0, d - CLEAR_VIEW.from) * CLEAR_VIEW.slope);
   };
   return { at, away };
 }

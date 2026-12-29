@@ -64,7 +64,6 @@ export function speciesCard(id, { score = null } = {}) {
   const hunters = Object.keys(PREDATION).filter((k) => PREDATION[k].includes(id)).map((k) => SP[k].pl);
   const alerts = [hunters.length && 'No lo mezcles con ' + listEs(hunters) + ': pueden cazarlo.', PREDATION[id]?.length && 'Si comparte corral con una presa, se la come.'].filter(Boolean);
   const tags = [
-    [ 'map', listEs(facts.zones.map((zone) => ZONE_NAMES[zone])) ],
     [ 'gente', SOLO.has(id) ? 'Vive solo' : GROUP_MIN[id] > 1 ? 'En grupo de ' + GROUP_MIN[id] + ' o más' : 'Solo o acompañado' ],
     [ 'comida', facts.food.replace(/\.$/, '') ],
   ];
@@ -74,7 +73,7 @@ export function speciesCard(id, { score = null } = {}) {
     <figure class="sp-fact"><figcaption>¿Sabías?</figcaption><blockquote>${facts.fact}</blockquote></figure>
     <p class="sp-want">${svgI('feliz', 22)}<span>${animal.d}</span></p>
     ${alerts.map((text) => `<p class="sp-alert">${svgI('miss', 20)}<span>${text}</span></p>`).join('')}
-    <section class="sp-block"><h4>${facts.home.replace(/\.$/, '')}</h4>${rangeMap(id, facts.zones)}<p class="sp-note">El mapa marca regiones amplias. En los animales de granja, muestra de dónde vienen.</p></section>
+    <section class="sp-block"><h4>${facts.home.replace(/\.$/, '')}</h4>${rangeMap(id, facts.zones)}</section>
     ${ladder(id, score)}
     ${spaceRow(id)}
   </div>`;

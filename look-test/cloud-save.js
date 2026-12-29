@@ -87,6 +87,11 @@ export function createCloudSave({ read, write, keys, remote, loadMeta, saveMeta,
   };
 
   const absorb = (docs) => {
+    if (!docs.length && Object.keys(meta.rev).length) {
+      meta = blank();
+      keep();
+      throw Object.assign(new Error("account erased"), { code: "auth/user-not-found" });
+    }
     const changed = [];
     const spares = [];
     const seen = new Set();

@@ -1407,7 +1407,7 @@ export const landmarkAt = (c, r) => landmarkTiles.has(c + "," + r);
 // La cámara ortográfica tiene una pendiente fija de 0,82.
 const cutaway = propMaterial.clone();
 cutaway.transparent = true;
-cutaway.opacity = 0.18;
+cutaway.opacity = 0.34;
 cutaway.depthWrite = false;
 export function revealAnimals(group, beasts, azimuth, placingCare) {
   if (!group.visible) return;

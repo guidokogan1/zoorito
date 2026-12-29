@@ -71,6 +71,9 @@ body.photoing .zk-top {
   font: var(--font-title-m);
   letter-spacing: 0.01em;
 }
+body:not(.free) .zk-top-level-body {
+  min-width: max-content;
+}
 body.free .zk-top-name {
   max-width: 14rem;
 }

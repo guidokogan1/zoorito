@@ -18,3 +18,9 @@ test("cerca de un borde la cámara va hacia ese lado", () => {
 test("más allá del borde no acelera sin límite", () => {
   assert.equal(edgePan({ x: 390, y: 300 }, view, 0.1).dx, edgePan({ x: 900, y: 300 }, view, 0.1).dx);
 });
+
+test("si el dedo arranca cerca del borde, la cámara no se mueve hasta que va más allá", () => {
+  const from = { x: 200, y: 575 };
+  assert.equal(edgePan({ x: 200, y: 580 }, view, 0.016, from), null);
+  assert.ok(edgePan({ x: 200, y: 600 }, view, 0.016, from).dy < 0);
+});

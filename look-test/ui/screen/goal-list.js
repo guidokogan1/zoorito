@@ -16,7 +16,7 @@ function nameOf(label, split) {
   const spend = /^(Gastá hasta )(.+)$/.exec(label);
   if (spend) return `${esc(spend[1])}<b>${esc(spend[2])}</b>`;
   const { big, small } = split(label);
-  return big ? `<b>${esc(big)}</b>${/\d/.test(big) ? " " : ": "}${esc(small)}` : esc(label);
+  return big ? `<b>${esc(big)}</b>${/^\d/.test(big) ? " " : ": "}${esc(small)}` : esc(label);
 }
 
 export function GoalLine(goal, i, { split, parts = "", open = false }) {

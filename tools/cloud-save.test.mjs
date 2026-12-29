@@ -176,17 +176,6 @@ test("los ajustes del dispositivo no suben y lo que no cambió no se vuelve a es
   assert.equal(remote.writes, 1);
 });
 
-test("si la cuenta se borró en otro lado, lo de acá vuelve a subir", async () => {
-  const remote = cloud();
-  const desk = device(remote);
-  desk.set("tix", 3);
-  await desk.enter();
-  remote.docs.clear();
-  desk.set("tix", 4);
-  await desk.sync.push();
-  assert.equal(remote.docs.get("tix").rev, 1);
-});
-
 test("un guardado demasiado grande no frena al resto", async () => {
   const remote = cloud();
   const desk = device(remote);
@@ -209,4 +198,18 @@ test("un rechazo que no es por versión se informa y no entra en bucle", async (
   };
   await assert.rejects(desk.sync.push());
   assert.equal(tries, 1);
+});
+
+test("si la cuenta se eliminó en otro aparato, este no vuelve a subir la partida", async () => {
+  const remote = cloud();
+  const [phone, desk] = [device(remote), device(remote)];
+  phone.set("prog", stars(3));
+  await phone.enter();
+  await desk.enter();
+  remote.docs.clear();
+  desk.set("prog", stars(3, 2));
+  await assert.rejects(desk.sync.push(), { code: "auth/user-not-found" });
+  assert.equal(desk.sync.uid, null);
+  assert.equal(remote.docs.size, 0);
+  assert.equal(desk.get("prog").stars[1], 2);
 });

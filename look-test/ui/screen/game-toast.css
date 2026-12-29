@@ -15,6 +15,10 @@
   animation: none;
   pointer-events: none;
 }
+[data-device="compact"] #toast.zk-toast {
+  left: calc(50% - var(--space-5));
+  max-width: min(var(--toast-max), calc(100% - 2 * var(--space-5) - var(--space-7)));
+}
 #toast.zk-toast[data-open="true"] {
   opacity: 1;
   transform: translate(-50%, 0);

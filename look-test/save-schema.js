@@ -148,4 +148,24 @@ export function migrateSave(save, context) {
   return current;
 }
 
+const isRecord = (value) => !!value && typeof value === "object" && !Array.isArray(value);
+
+export const isPlayable = (save) =>
+  isRecord(save) &&
+  ["encs", "anims", "objs"].every((field) => Array.isArray(save[field]) && save[field].every(isRecord)) &&
+  isRecord(save.terr) &&
+  isRecord(save.paths) &&
+  ["money", "spent", "earned"].every((field) => Number.isFinite(save[field]));
+
+export const isNewer = (save) => isRecord(save) && Number.isInteger(save.v) && save.v > SAVE_VERSION;
+
+export function openSave(save, context) {
+  try {
+    const current = migrateSave(save, context);
+    return isPlayable(current) ? current : null;
+  } catch {
+    return null;
+  }
+}
+
 export const stampSave = (save) => ({ ...save, v: SAVE_VERSION });

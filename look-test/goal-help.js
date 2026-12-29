@@ -7,6 +7,9 @@ const say = strings.help;
 const CARE = { comida: "comida", bebedero: "agua" };
 const STAFF = new Set(["enfermo", "sucio", "reponer", "reponerA"]);
 const BRING = new Set(["compania"]);
+export const CLASH = new Set(["mezcla", "miedo", "solo"]);
+export const clashFirst = (problems) => [...problems].sort((a, b) => CLASH.has(b.k) - CLASH.has(a.k));
+const together = (a, b) => a === b || (SP[a].hab === SP[b].hab && !SP[a].predator && !SP[b].predator && !SP[a].star && !SP[b].star);
 const SVC_TOOL = { comida: "d:puesto", bebida: "d:bebidas", bano: "d:banos" };
 
 const capital = (word) => word[0].toUpperCase() + word.slice(1);
@@ -17,6 +20,7 @@ const toolMove = (tool, pen) => ({ kind: "tool", tool, pen });
 export function fixFor(group, canUse) {
   const problem = group.P[0];
   const pen = group.e;
+  if (CLASH.has(problem.k)) return group.alone && canUse("recinto") ? toolMove("recinto") : { kind: "pen", pen };
   if (CARE[problem.k] && canUse("o:" + CARE[problem.k])) return { kind: "care", item: CARE[problem.k], pen };
   if (problem.k === "bebedero" && canUse("p:agua")) return toolMove("p:agua", pen);
   if (problem.k === "piso" && canUse("p:" + problem.floor)) return toolMove("p:" + problem.floor, pen);
@@ -28,13 +32,13 @@ export function fixFor(group, canUse) {
   return tool && canUse(tool) ? toolMove(tool, pen) : { kind: "pen", pen };
 }
 
-const unhappy = (world, only) => world.groups.filter((group) => group.P.length && (!only || only.includes(group.k))).sort((a, b) => b.cnt - a.cnt)[0];
+const unhappy = (world, only) => world.groups.filter((group) => group.P.length && (!only || only.includes(group.k))).sort((a, b) => CLASH.has(b.P[0].k) - CLASH.has(a.P[0].k) || b.cnt - a.cnt)[0];
 const repair = (group, world) => ({ text: say.problem(capital(nameOf(group.k, group.cnt)), group.P[0].txt), move: fixFor(group, world.canUse) });
 
 function bring(world, wanted) {
   const what = listed(wanted.map(([sp, n]) => n + " " + nameOf(sp, n)));
   if (what && !wanted.some(([sp]) => world.fits(sp)) && world.landFor?.(wanted)) return { text: say.needLand(what), move: { kind: "land" } };
-  if (world.canUse("recinto") && what && !world.pens) return { text: say.penFor(what), move: toolMove("recinto") };
+  if (world.canUse("recinto") && what && !world.pens) return { text: say.penFor(listed(wanted.filter(([sp]) => together(sp, wanted[0][0])).map(([sp, n]) => n + " " + nameOf(sp, n)))), move: toolMove("recinto") };
   if (world.canUse("recinto") && what && !wanted.some(([sp]) => world.fits(sp))) return { text: say.ownPen(what), move: toolMove("recinto") };
   const tool = wanted.filter(([sp]) => world.fits(sp)).map(([sp]) => "a:" + sp).find(world.canUse);
   return { text: say.bring(what), move: tool ? toolMove(tool) : null };

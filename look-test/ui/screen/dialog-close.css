@@ -14,6 +14,11 @@
 .zu-dialog[data-tone] .zu-dialog-head > .zk-close {
   color: var(--danger-ink);
 }
+[data-device="compact"] .zu-dialog-head > .zk-close {
+  top: var(--space-2);
+  right: var(--space-2);
+  transform: none;
+}
 @media (max-width: 560px) {
   .zu-dialog-head > .zk-close {
     top: var(--space-2);

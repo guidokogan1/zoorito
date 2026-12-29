@@ -1,4 +1,5 @@
 import { thresholdCells } from "../look-test/land.js";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -259,4 +260,15 @@ test("si el nivel no vende bebederos ni comida, los corrales arrancan con lo que
     }
   }
   assert.deepEqual(short, []);
+});
+
+test("los textos de un nivel no escriben a mano cuántos cuadraditos pide un animal", () => {
+  const source = readFileSync(new URL("../look-test/content/levels.js", import.meta.url), "utf8").replace(/\u00a0/g, " ").split("\n");
+  const typed = source.filter((line) => /(necesita|corral|cuadraditos propios|para él solo).*\b\d+ cuadraditos/i.test(line) && !/justo 9|tiene 4|tienen 4|ciervos: 9/.test(line));
+  assert.deepEqual(typed, []);
+});
+
+test("el primer nivel dice el lugar que de verdad piden dos caballos", () => {
+  const news = levels.find((level) => level.key === "primercorral").news;
+  assert.ok(news.includes(tilesFor(needM2({ caballo: 2 })) + " cuadraditos"), news);
 });

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { floorMissing, mainFloor } from "../look-test/floor-rules.js";
+import { extendFloor, floorMissing, mainFloor } from "../look-test/floor-rules.js";
 import { fixFor } from "../look-test/goal-help.js";
 import { SP } from "../look-test/animal-catalog.js";
 
@@ -23,4 +23,10 @@ test("si falta el piso, el botón abre ese piso", () => {
   const pen = { id: 1 };
   const move = fixFor({ e: pen, k: "cebra", P: [{ k: "piso", floor: "pasto" }] }, () => true);
   assert.equal(move.tool, "p:pasto");
+});
+
+test("al agrandar, el piso nuevo sigue la mezcla del corral y nunca suma agua", () => {
+  const more = extendFloor(["pasto", "pasto", "pasto", "arena", "arena", "arena", "agua"], 4);
+  assert.deepEqual([...more].sort(), ["arena", "arena", "pasto", "pasto"]);
+  assert.deepEqual(extendFloor(["agua"], 2), ["tierra", "tierra"]);
 });

@@ -4,7 +4,7 @@ import { ICON, svgI } from "./icons.js";
 import { Dialog } from "./dialog.js";
 export { VersionsLink, VersionsHome, VersionsList } from "./screen/versions.js";
 export { SavePanel, SaveChoice, SaveFile } from "./screen/save-panel.js";
-export { googleFace, AccountInvite, AccountPanel, AccountConfirm, PlayingElsewhere } from "./screen/account.js";
+export { googleFace, AccountInvite, AccountPanel, AccountConfirm, NewerSave, PlayingElsewhere } from "./screen/account.js";
 import { HaveGameLink } from "./screen/account.js";
 export { Dialog, DialogSection, DialogStat, DialogList } from "./dialog.js";
 export { Badge, Meter, Banner, Chip, paintMeters } from "./primitives.js";
@@ -257,7 +257,7 @@ const goalParts = (parts, intro) =>
 const partsSplit = (label, parts) => ({ big: String(parts.reduce((sum, { need }) => sum + need, 0)), small: "animales felices" + (label.split(/\sfelices/)[1] || "") });
 function goalRow({ label, parts = null, sprite = "" }, i, star = true) {
   const { big, small } = parts ? partsSplit(label, parts) : goalSplit(label);
-  return `<li class="${i ? "extra" : "main"}">${sprite ? `<span class="gi" data-i="animal"><img src="sprites/${text(sprite)}.webp" alt=""></span>` : `<span class="gi" data-i="${goalIcon(label)}">${svgI(goalIcon(label), 30)}</span>`}<span class="gt">${big ? `<b${big.length > 12 ? ' class="long"' : ""}>${text(big)}</b><small>${text(small)}</small>` : `<b class="long">${text(label)}</b>`}${parts ? goalParts(parts, true) : ""}</span>${star ? `<span class="gs" aria-label="${i ? "Estrella extra" : "Objetivo del nivel"}">${starSvg(!i, 26)}</span>` : ""}</li>`;
+  return `<li class="${i ? "extra" : "main"}">${sprite ? `<span class="gi" data-i="animal"><img src="sprites/${text(sprite)}.webp" alt=""></span>` : `<span class="gi" data-i="${goalIcon(label)}">${svgI(goalIcon(label), 30)}</span>`}<span class="gt">${big ? `<b${big.length > 12 ? ' class="long"' : ""}>${text(big)}</b><small>${text(small)}</small>` : `<b class="long">${text(label)}</b>`}${parts ? goalParts(parts, true) : ""}</span>${star ? `<span class="gs" aria-label="${i ? "Estrella extra" : "Objetivo del nivel"}">${starSvg(false, 26)}</span>` : ""}</li>`;
 }
 const speech = (who) =>
   who ? `<figure class="zu-say"><img src="cast/${text(who.id)}.webp" alt=""><figcaption><small>${text(who.name)}, ${text(who.role)}</small><p>${text(who.text)}</p></figcaption></figure>` : "";

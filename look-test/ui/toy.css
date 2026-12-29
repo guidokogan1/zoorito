@@ -277,6 +277,8 @@
 
 .zu-intro .s2 {
   padding-top: var(--space-5);
+  border-top-left-radius: var(--r-window);
+  border-top-right-radius: var(--r-window);
 }
 
 .zu-intro-goals {
@@ -376,10 +378,6 @@
   margin-left: auto;
   flex: none;
   color: var(--toy-cream-lip);
-}
-
-.zu-intro-goals .main .gs {
-  color: var(--toy-gold);
 }
 
 .zu-intro-stage[data-told] {
@@ -1403,7 +1401,7 @@
   }
   [data-device="compact"] .dock .zk-pen.open {
     width: 46%;
-    max-height: calc(100dvh - var(--space-7));
+    max-height: calc(100dvh - var(--hud-top) - var(--space-7));
   }
   .zu-intro[data-step="1"] {
     display: grid;
@@ -1631,5 +1629,12 @@ body.party :is(.dock, .zk-top, .zk-view, #tags, #fx, .deck, .catch, .santaB, #ne
   }
   [data-device="compact"] .coach:has(#coachMove):has(#coachNext) > .zk-btn {
     flex: none;
+  }
+}
+
+@media (max-height: 500px) {
+  [data-device="compact"] .dock:has(.zu-land) :is(.coach, .zk-nav),
+  body:has(.zu-land) .zk-nav {
+    display: none;
   }
 }

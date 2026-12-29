@@ -94,6 +94,15 @@ export function AccountConfirm({ title, detail, yes, danger = false }) {
   });
 }
 
+export function NewerSave() {
+  return Dialog({
+    title: text.newer,
+    size: "s",
+    closable: false,
+    body: '<div class="zk-save"><p class="lead">' + esc(text.newerHint) + "</p>" + Button({ label: text.reload, size: "l", id: "reloadB" }) + "</div>",
+  });
+}
+
 export function PlayingElsewhere() {
   return Dialog({
     title: text.elsewhere,

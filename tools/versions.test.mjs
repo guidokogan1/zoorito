@@ -106,3 +106,15 @@ test("los momentos se leen como hoy, ayer o el día", () => {
   assert.equal(momentText(new Date(2026, 11, 23, 22, 40), today), "Ayer, 22:40");
   assert.equal(momentText(new Date(2026, 11, 20, 8, 0), today), "20 de diciembre, 08:00");
 });
+
+test("dos aparatos abiertos a la vez no se pisan los momentos guardados", async () => {
+  const world = setup();
+  const [phone, desk] = [world.open(), world.open()];
+  await phone.list("zoo-1");
+  await desk.list("zoo-1");
+  for (const [device, v] of [[phone, "a"], [desk, "b"], [phone, "c"], [desk, "d"]]) {
+    world.clock.now += EVERY;
+    await device.offer({ ring: "zoo-1", name: "Mi zoo", v });
+  }
+  assert.deepEqual([...world.docs.values()].map((doc) => doc.v).sort(), ["a", "b", "c", "d"]);
+});

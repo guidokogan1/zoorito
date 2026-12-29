@@ -51,7 +51,9 @@ export function createVersions({ remote, loadQueue, saveQueue, now = Date.now })
         await drain();
         if (!fits(v)) return;
         const [last] = await shelfOf(ring);
-        if (!last || now() - last.t >= EVERY) await store({ ring, name, v, t: now() });
+        if (last && now() - last.t < EVERY) return;
+        shelves.delete(ring);
+        await store({ ring, name, v, t: now() });
       }),
     keep({ ring, name, v }) {
       if (!fits(v)) return Promise.resolve();
