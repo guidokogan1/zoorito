@@ -1,38 +1,13 @@
 import * as THREE from "three";
 import { ISLAND_RADIUS, ISLAND_DEPTH } from "./island-layout.js";
 import { TAU } from "./map-ground.js";
-import { WORLDS } from "./map-worlds.js";
+import { terrainFor } from "./map-worlds.js";
+import { PAINT, REACH, SKETCH, SWATCH, groundPixels } from "./map-paint.js";
+import { createPaintQueue } from "./map-paint-queue.js";
+
+export { terrainFor };
 
 const GROUND = 0.55;
-const REACH = { x: 14, z: 24 };
-const PAINT = { width: 392, height: 672 };
-const SKETCH = 4;
-const SWATCH = 24;
-
-export const terrainFor = (biome, plan, spots = []) => (WORLDS[biome] || WORLDS.pradera)(plan, spots);
-
-function paintedGround(terrain, shrink, budget, job = {}) {
-  const width = PAINT.width / shrink;
-  const height = PAINT.height / shrink;
-  job.pixels ||= new Uint8Array(width * height * 4);
-  job.row ||= 0;
-  const start = performance.now();
-  while (job.row < height && performance.now() - start < budget) {
-    const z = ((job.row + 0.5) / height - 0.5) * 2 * REACH.z;
-    for (let col = 0, at = job.row * width * 4; col < width; col++, at += 4) {
-      const tone = terrain.tint(((col + 0.5) / width - 0.5) * 2 * REACH.x, z);
-      for (let i = 0; i < 3; i++) job.pixels[at + i] = tone[i] * 255;
-      job.pixels[at + 3] = 255;
-    }
-    job.row++;
-  }
-  if (job.row === height && terrain.skirt) {
-    const wall = new THREE.Color(terrain.skirt).convertLinearToSRGB().toArray();
-    for (let row = 0; row < SWATCH / shrink; row++)
-      for (let col = 0; col < SWATCH / shrink; col++) for (let i = 0; i < 3; i++) job.pixels[(row * width + col) * 4 + i] = wall[i] * 255;
-  }
-  return job.row < height ? null : groundTexture(job.pixels, width, height);
-}
 
 function groundTexture(pixels, width, height) {
   const map = new THREE.DataTexture(pixels, width, height);
@@ -125,10 +100,13 @@ export function reshape(geometry, rim) {
   return geometry;
 }
 
-export function createLand(terrain, tone, halfWidth, halfDepth) {
+const painter = createPaintQueue();
+
+export function createLand(site, tone, halfWidth, halfDepth) {
+  const terrain = terrainFor(site.biome, site.plan, site.spots);
   const plain = [...new THREE.Color(tone).convertLinearToSRGB().toArray(), 1].map((v) => v * 255);
   const material = new THREE.MeshLambertMaterial({ map: groundTexture(new Uint8Array(plain), 1, 1), flatShading: !!terrain.faceted });
-  const land = { material, top: new THREE.Mesh(new THREE.BufferGeometry(), material), field: new THREE.Mesh(new THREE.BufferGeometry(), material), raised: false, sketched: false, painted: false };
+  const land = { terrain, material, top: new THREE.Mesh(new THREE.BufferGeometry(), material), field: new THREE.Mesh(new THREE.BufferGeometry(), material), raised: false, sketched: false, painted: false };
   const wear = (map) => {
     material.map.dispose();
     material.map = map;
@@ -138,23 +116,35 @@ export function createLand(terrain, tone, halfWidth, halfDepth) {
     land.field.geometry = openField(terrain, halfWidth, halfDepth);
     land.raised = true;
   };
-  land.sketch = () => {
-    wear(paintedGround(terrain, SKETCH, Infinity));
-    land.sketched = true;
-  };
+  const sized = (pixels, shrink) => groundTexture(pixels, PAINT.width / shrink, PAINT.height / shrink);
   let job = {};
   land.forget = () => {
+    job = {};
     if (!land.sketched) return;
     wear(groundTexture(new Uint8Array(plain), 1, 1));
-    job = {};
     land.sketched = land.painted = false;
   };
-  land.paint = (budget) => {
-    const map = paintedGround(terrain, 1, budget, job);
-    if (!map) return;
-    wear(map);
+  const byHand = (budget) => {
+    if (!land.sketched) {
+      wear(sized(groundPixels(terrain, SKETCH), SKETCH));
+      land.sketched = true;
+      return;
+    }
+    const pixels = groundPixels(terrain, 1, budget, job);
+    if (!pixels) return;
+    wear(sized(pixels, 1));
     job = {};
     land.painted = true;
+  };
+  land.paint = (budget) => {
+    const order = job;
+    const sent = painter.paint(site, (pixels, shrink) => {
+      if (order !== job) return;
+      wear(sized(pixels, shrink));
+      land.sketched = true;
+      land.painted = shrink === 1;
+    });
+    if (!sent) byHand(budget);
   };
   return land;
 }

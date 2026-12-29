@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { LANDMARK_CLEAR, PEN_RADIUS, ISLAND_RADIUS, ISLAND_DEPTH, WORLD_BIOMES, decorSpots, planFor, segmentDistance, starSide } from "../look-test/island-layout.js";
+import { LANDMARK_CLEAR, PEN_RADIUS, ISLAND_RADIUS, ISLAND_DEPTH, WORLD_BIOMES, decorSpots, planFor, segmentDistance, starSides } from "../look-test/island-layout.js";
 
 const REACH = 2.2;
 
@@ -39,9 +39,19 @@ test("la decoración deja libre el lugar del ícono", () => {
   });
 });
 
-test("las estrellas de cada nivel entran en un celular", () => {
+test("ningún número ni sus estrellas tapan al animal de otro corral", () => {
   for (const biome of WORLD_BIOMES) {
     const plan = planFor(biome);
-    plan.pens.forEach(([x], i) => assert.ok(Math.abs(x + (starSide(plan, i) === "left" ? -3.3 : 3.3)) <= 7.3, biome + " " + i));
+    const sides = starSides(plan);
+    plan.pens.forEach(([x, z], i) =>
+      plan.pens.forEach(([px, pz], k) => {
+        if (k === i || pz <= z) return;
+        const apart = Math.abs(px - x);
+        assert.ok(apart > 2.1 || pz - z >= 8.7, biome + ": el " + (i + 1) + " tapa al " + (k + 1));
+        const stars = x + (sides[i] === "left" ? -2.05 : 2.05);
+        const inFront = pz - z > 2 && pz - z < 7;
+        assert.ok(!inFront || Math.abs(px - stars) > 1.7, biome + ": las estrellas del " + (i + 1) + " tapan al " + (k + 1));
+      }),
+    );
   }
 });

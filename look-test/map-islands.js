@@ -44,7 +44,7 @@ export const BIOME_LOOK = {
   rio: { sky: "#d6e9ef", grass: "#7cc07a", pad: "#cfe7bf" },
   selva: { sky: "#dcd9ec", grass: "#55a35a", pad: "#c3e0ad" },
   pantano: { sky: "#d8e4dc", grass: "#6f9a58", pad: "#c9dcb4" },
-  polo: { sky: "#e6eef3", grass: "#e9f1f4", pad: "#ffffff" },
+  polo: { sky: "#e6eef3", grass: "#e9f1f4", pad: "#b9d6e2" },
   jungla: { sky: "#d5e6d6", grass: "#3f9a48", pad: "#b9dca2" },
   granzoo: { sky: "#f1e7d0", grass: "#7cbf5c", pad: "#e8dcae" },
   islas: { sky: "#d9ecec", grass: "#b9b068", pad: "#efe3b8" },
@@ -216,8 +216,8 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
     const ashore = (x, z) => Math.hypot(x / ISLAND_RADIUS, z / ISLAND_DEPTH) < 0.9 * rim((Math.atan2(z / ISLAND_DEPTH, x / ISLAND_RADIUS) + Math.PI * 2) % (Math.PI * 2));
     const spots = decorSpots(w, tall.length, hasLandmark(worldInfo.biome), { tall, plan, allowed: (x, z) => clear(x, z) && ashore(x, z) });
     const farSpots = fieldSpots(w, 8, clear);
-    const terrain = terrainFor(worldInfo.biome, plan, [...spots, ...farSpots]);
-    const land = createLand(terrain, look.grass, WORLD_GAP / 2, 60);
+    const land = createLand({ biome: worldInfo.biome, plan, spots: [...spots, ...farSpots] }, look.grass, WORLD_GAP / 2, 60);
+    const { terrain } = land;
     const groundAt = (x, z) => FIELD_LEVEL + terrain.height(x, z);
     const { top, field } = land;
     top.position.y = 0;
@@ -363,8 +363,6 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
     const near = [world, world + 1, world - 1].map((w) => islands[w]).filter(Boolean);
     const flat = near.find(({ land }) => !land.raised);
     if (flat) flat.land.raise();
-    const bare = near.find(({ land, open }) => open && !land.sketched);
-    if (bare) return bare.land.sketch();
     near.find(({ land, open }) => open && !land.painted)?.land.paint(SOIL_BUDGET);
   }
 
@@ -435,7 +433,7 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
     islands.forEach((island) => {
       island.group.visible = Math.abs(island.center.x - focus.x) < WORLD_GAP * 0.9;
       island.field.visible = field;
-      island.top.visible = !field;
+      island.base.visible = !field;
       island.outer.visible = field;
     });
     for (const { mixer, world: home } of mixers) if (islands[home].group.visible) mixer.update(dt);

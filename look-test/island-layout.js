@@ -3,16 +3,16 @@ export const ISLAND_DEPTH = 15;
 export const PEN_RADIUS = 2.4;
 const PLANS = {
   pradera: { pens: [[-3.8, 9.4], [3.6, 5], [-3.4, 0.4], [3.8, -4.2], [-1.2, -9]], mark: [-6, 4.8] },
-  zoo: { pens: [[-3.9, 8.8], [3.9, 7.6], [4.1, -0.6], [3.6, -8], [-3.8, -8.8]], mark: [-0.6, 0.2] },
-  desierto: { pens: [[3.4, 9.4], [-2.6, 6.4], [-3.4, -0.4], [2.6, -3.8], [-0.6, -9.6]], mark: [4.6, 2.6] },
-  sabana: { pens: [[4.4, 9.4], [-4.4, 6.4], [4.4, 1.6], [-4.2, -3.2], [3.2, -8.8]], mark: [-6.2, 1.6] },
-  selva: { pens: [[-1.6, 9.6], [4.4, 5.6], [4.4, -1.8], [2.2, -7.8], [-4.4, -9]], mark: [-5.4, -2.6] },
-  pantano: { pens: [[3.6, 8.8], [-2.9, 7.4], [-4.2, 0.6], [2.4, -2.4], [-2, -8.6]], mark: [5.7, 3.4] },
-  polo: { pens: [[-3.6, 9.4], [2.8, 7.4], [4, 0.6], [-2.4, -2.2], [1.8, -8.8]], mark: [-5.6, 3.4] },
-  jungla: { pens: [[-3.8, 9.4], [-3.8, 2.4], [3.2, 0.2], [3.8, -6.6], [-3, -9.2]], mark: [5.2, 7.8] },
-  granzoo: { pens: [[-3.2, 9], [3.5, 8], [4.6, -0.8], [-4.6, -2.4], [0.4, -8.8]], mark: [0, 2.5] },
-  noche: { pens: [[2.2, 9.8], [-3.4, 6.2], [-4.6, -0.6], [-2.8, -7.2], [3.8, -9]], mark: [4.5, 0.6] },
-  refugio: { pens: [[-0.6, 10], [-4.6, 5], [-4.2, -2], [4.4, -2.8], [0, -8.8]], mark: [5.6, 3.2] },
+  zoo: { pens: [[-3.8, 9.1], [3.9, 8.7], [4.1, -0.2], [3.6, -9.1], [-3.8, -9.4]], mark: [-0.6, 0.2] },
+  desierto: { pens: [[3.7, 9.5], [-1.7, 6.2], [-4.5, -0.5], [2.6, -3.7], [-0.5, -9.6]], mark: [4.6, 2.6] },
+  sabana: { pens: [[4.4, 10], [-4.4, 6.4], [4.3, 1.1], [-4.3, -3.3], [3.2, -8.9]], mark: [-6.2, 1.6] },
+  selva: { pens: [[-1.7, 9.6], [4.4, 6.5], [4.6, -2.4], [1.8, -8.1], [-4.5, -9]], mark: [-6, -1.4] },
+  pantano: { pens: [[3.6, 8.8], [-3, 8.4], [-4.5, -0.5], [2.4, -2.4], [-1.7, -8.5]], mark: [5.7, 3.4] },
+  polo: { pens: [[-4, 9.7], [1.8, 7.2], [4.6, 0.5], [-2.3, -2.2], [1.9, -8.8]], mark: [-5.7, 3.4] },
+  jungla: { pens: [[-3.7, 10.1], [-4.4, 1.2], [2, 0.2], [4.7, -6.7], [-2.9, -9.2]], mark: [5.1, 7.8] },
+  granzoo: { pens: [[-3.2, 9], [3.4, 8.1], [4.6, -0.9], [-4.6, -2.3], [0.4, -8.9]], mark: [0, 2.5] },
+  noche: { pens: [[2.3, 9.9], [-3.5, 7.2], [-4.6, -1.7], [-1.8, -7.4], [4.3, -9.3]], mark: [4.6, 0.6] },
+  refugio: { pens: [[0.1, 10.1], [-4.6, 5.9], [-4.3, -3], [4.5, -3.3], [0, -8.8]], mark: [5.6, 3.2] },
 };
 export const WORLD_BIOMES = ["pradera", "zoo", "desierto", "sabana", "rio", "selva", "pantano", "polo", "jungla", "granzoo", "islas", "noche", "montana", "refugio"];
 export const planFor = (biome) => PLANS[biome] || PLANS.pradera;
@@ -57,16 +57,21 @@ export function segmentDistance(x, z, [ax, az], [bx, bz]) {
   return Math.hypot(ax + dx * t - x, az + dz * t - z);
 }
 
-const PIN = { drop: PEN_RADIUS, stars: [0.8, 3.3], screen: 7.3, clear: 1.5 };
-export function starSide({ pens }, i) {
-  const [x, z] = pens[i];
-  const y = z + PIN.drop;
-  const crowding = (way) => {
-    const [from, to] = PIN.stars.map((reach) => x + way * reach);
-    if (Math.abs(to) > PIN.screen) return Infinity;
-    const nearest = (px) => Math.min(Math.max(px, Math.min(from, to)), Math.max(from, to));
-    const others = pens.filter((_, k) => k !== i).flatMap(([px, pz]) => [[px, pz], [px, pz + PIN.drop]]);
-    return others.filter(([px, pz]) => Math.hypot(nearest(px) - px, y - pz) < PIN.clear).length;
-  };
-  return crowding(-1) < crowding(1) ? "left" : "right";
+const STARS = { reach: 2.05, half: 1.25, left: 0.05 };
+const shared = (a, b, room) => Math.max(0, room - Math.abs(a - b));
+function crowding({ pens, mark }, sides) {
+  const stars = pens.map(([x, z], i) => [x + (sides[i] === "left" ? -STARS.reach : STARS.reach), z]);
+  const behind = (z, other, far) => other - z > 1.8 && other - z < far;
+  return stars.reduce((sum, [x, z], i) => {
+    const pets = pens.reduce((all, [px, pz]) => all + (behind(z, pz, 8.2) ? shared(x, px, STARS.half + 1.9) : 0), 0);
+    const pins = pens.reduce((all, [px, pz], k) => all + (k !== i && Math.abs(pz - z) < 2.2 ? shared(x, px, STARS.half + 1) : 0), 0);
+    const rows = stars.reduce((all, [px, pz], k) => all + (k > i && Math.abs(pz - z) < 1.6 ? shared(x, px, STARS.half * 2 + 0.3) : 0), 0);
+    const icon = behind(z, mark[1], 7) ? shared(x, mark[0], STARS.half + 1.5) * 0.5 : 0;
+    return sum + pets * 2 + pins * 2 + rows * 2 + icon + (sides[i] === "left" ? STARS.left : 0);
+  }, 0);
+}
+
+export function starSides(plan) {
+  const choices = Array.from({ length: 2 ** plan.pens.length }, (_, n) => plan.pens.map((_, i) => ((n >> i) & 1 ? "left" : "right")));
+  return choices.reduce((best, sides) => (crowding(plan, sides) < crowding(plan, best) ? sides : best));
 }

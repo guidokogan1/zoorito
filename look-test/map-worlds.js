@@ -1,5 +1,4 @@
-import * as THREE from "three";
-import { TAU, bump, busy, cells, chance, clamp, color, ease, layered, markGap, pathGap, penGap, ripple, swirl } from "./map-ground.js";
+import { TAU, bump, busy, cells, chance, clamp, color, curveThrough, ease, layered, markGap, pathGap, penGap, ripple, swirl } from "./map-ground.js";
 import { segmentDistance } from "./island-layout.js";
 
 const LEVEL = { height: () => 0, wet: () => false };
@@ -124,7 +123,7 @@ function cenote(plan) {
     wet: (x, z) => well(x, z) < 0,
     skirt: "#3d7f49",
     rim: (a) => 1.02 + 0.09 * swirl(a, 5, Math.PI / 2 - 0.4) - 0.015 * swirl(a, 10, 1),
-    height: (x, z) => -1.5 * ease(0.05, -0.35, well(x, z)) + 0.28 * ease(0.75, 0.3, well(x, z)) * ease(-0.02, 0.2, well(x, z)),
+    height: (x, z) => -1 * ease(0.05, -0.35, well(x, z)) + 0.28 * ease(0.75, 0.3, well(x, z)) * ease(-0.02, 0.2, well(x, z)),
     clear: (x, z) => well(x, z) > 1.5,
     tint(x, z) {
       const off = well(x, z);
@@ -202,7 +201,7 @@ function iceFloes(plan) {
 }
 
 function terraces(plan) {
-  const [field, young, ripe, riser, lip, paddy, sprout] = ["#4fae4b", "#7fcf55", "#b7dc5c", "#6d4a2c", "#d7ea86", "#6fc3b8", "#3f9a48"].map(color);
+  const [field, young, ripe, riser, lip, paddy, sprout, wild, canopy] = ["#4fae4b", "#74c654", "#a6d45a", "#7d6a3a", "#cfe681", "#6fc3b8", "#3f9a48", "#4da34c", "#358844"].map(color);
   const steps = 24;
   const tallest = 4;
   const climb = (x, z) => clamp((busy(plan, x, z) - 0.35 + ripple(x * 0.55, z * 0.55) * 0.3) / 0.72, 0, steps);
@@ -224,7 +223,17 @@ function terraces(plan) {
       const base = layered(field, [young, step % 2 ? 0.9 : 0.1], [ripe, step % 5 === 3 ? 0.8 : 0]);
       const rows = ease(0.35, 0.8, Math.sin(part * 22));
       const wetField = flooded(step, x, z) ? 1 : 0;
-      return layered(base, [paddy, wetField * 0.9], [sprout, rows * (step ? 0.5 : 0)], [lip, ease(0.7, 0.76, part) * 0.9], [riser, ease(0.79, 0.84, part)]);
+      const crown = cells(x, z, 1.1);
+      const jungle = ease(4.6, 5.4, t + ripple(x * 1.2, z * 1.2) * 0.4);
+      return layered(
+        base,
+        [paddy, wetField * 0.85],
+        [sprout, rows * (step ? 0.45 : 0)],
+        [lip, ease(0.7, 0.76, part) * 0.7],
+        [riser, ease(0.79, 0.84, part) * 0.85],
+        [wild, jungle],
+        [canopy, jungle * ease(0.6, 0.35, crown.near) * (chance(...crown.home) > 0.4 ? 0.7 : 0.25)],
+      );
     },
   };
 }
@@ -270,7 +279,7 @@ function mosaic(plan) {
 function moonlit(plan) {
   const [grass, dew, night, water, deep, silver, warm, violet, firefly] = ["#3f7566", "#56917a", "#2b5458", "#3a63a8", "#24407e", "#dfe9ff", "#f2c46a", "#7f6fc0", "#fff1a8"].map(color);
   const [mx, mz] = plan.mark;
-  const moon = (x, z) => Math.max(Math.hypot(x - mx + 0.2, z - mz) - 4.6, 2.75 - Math.hypot(x - mx - 1, z - mz)) + ripple(x * 0.5, z * 0.5) * 0.06;
+  const moon = (x, z) => Math.max(Math.hypot(x - mx + 0.2, z - mz) - 4.6, 3.5 - Math.hypot(x - mx - 1.6, z - mz)) + ripple(x * 0.5, z * 0.5) * 0.06;
   const lamps = plan.pens.slice(1).map(([x, z], i) => [(x + plan.pens[i][0]) / 2, (z + plan.pens[i][1]) / 2]);
   return {
     wet: (x, z) => moon(x, z) < 0.04,
@@ -318,7 +327,7 @@ function heartland(plan) {
         [wood, forest * (0.35 + 0.4 * ease(0.4, 0.1, crown.seam))],
         [bank, ease(0.34, 0.26, off)],
         [wood, belt * 0.75],
-        [chance(...bloom.home) > 0.5 ? rose : chance(...bloom.home) > 0.14 ? pink : cream, belt * ease(0.24, 0.16, bloom.near)],
+        [chance(...bloom.home) > 0.9 ? rose : chance(...bloom.home) > 0.72 ? pink : cream, belt * ease(0.2, 0.12, bloom.near) * (chance(...bloom.home, 4) > 0.45 ? 1 : 0)],
       );
     },
   };
@@ -344,13 +353,11 @@ function archipelago({ pens, mark }, spots) {
 }
 
 function riverside() {
-  const course = new THREE.CatmullRomCurve3(
-    [[-26, 2], [-15, 6.6], [-9.5, 6.8], [-6, 5.8], [-3, 4.7], [0, 2.7], [3.6, 0.5], [7.4, -0.3], [11, 1.6], [16, 1.2], [26, 4]].map(([x, z]) => new THREE.Vector3(x, 0, z)),
-  ).getSpacedPoints(150);
+  const course = curveThrough([[-26, 2], [-15, 6.6], [-9.5, 6.8], [-6, 5.8], [-3, 4.7], [0, 2.7], [3.6, 0.5], [7.4, -0.3], [11, 1.6], [16, 1.2], [26, 4]], 200);
   const bank = (x, z) => {
     let near = Infinity;
-    for (const p of course) near = Math.min(near, Math.hypot(p.x - x, p.z - z));
-    return near - 1.05 + ripple(x * 0.8, z * 0.8) * 0.16;
+    for (const [px, pz] of course) near = Math.min(near, (px - x) ** 2 + (pz - z) ** 2);
+    return Math.sqrt(near) - 1.05 + ripple(x * 0.8, z * 0.8) * 0.16;
   };
   const [deep, water, foam, mud, sand, grass, lush] = ["#2f86b0", "#5cb8d2", "#e9f8f8", "#a98f5f", "#d8c48c", "#7cc07a", "#68b06c"].map(color);
   return {
@@ -395,3 +402,5 @@ export const WORLDS = {
   pradera: farmland, zoo: promenade, desierto: dunes, sabana: savanna, rio: riverside, selva: cenote, pantano: wetland,
   polo: iceFloes, jungla: terraces, granzoo: mosaic, islas: archipelago, noche: moonlit, montana: highlands, refugio: heartland,
 };
+
+export const terrainFor = (biome, plan, spots = []) => (WORLDS[biome] || WORLDS.pradera)(plan, spots);

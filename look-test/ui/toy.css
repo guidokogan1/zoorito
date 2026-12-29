@@ -949,15 +949,17 @@
   border-radius: var(--r-pill);
 }
 
-#hub .isle-pin .zk-stars {
-  position: absolute;
-  bottom: var(--toy-3);
-  left: calc(100% + var(--toy-2));
-}
+@media (min-aspect-ratio: 1 / 1) {
+  #hub .isle-pin .zk-stars {
+    position: absolute;
+    bottom: var(--toy-3);
+    left: calc(100% + var(--toy-2));
+  }
 
-#hub .isle-pin[data-stars="left"] .zk-stars {
-  right: calc(100% + var(--toy-2));
-  left: auto;
+  #hub .isle-pin[data-stars="left"] .zk-stars {
+    right: calc(100% + var(--toy-2));
+    left: auto;
+  }
 }
 
 #hub .isle-pin .zk-node-name {

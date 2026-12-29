@@ -1,4 +1,3 @@
-import * as THREE from "three";
 import { PEN_RADIUS, segmentDistance } from "./island-layout.js";
 
 export const TAU = Math.PI * 2;
@@ -8,7 +7,7 @@ export const ease = (from, to, v) => {
   return t * t * (3 - 2 * t);
 };
 export const ripple = (x, z) => Math.sin(x * 1.1 + z * 0.7) * 0.5 + Math.sin(x * 2.3 - z * 1.9 + 1.7) * 0.3 + Math.sin(z * 3.1 + x * 0.6 + 4.2) * 0.2;
-export const color = (hex) => new THREE.Color(hex).convertLinearToSRGB().toArray();
+export const color = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255);
 export function layered(base, ...layers) {
   let [r, g, b] = base;
   for (const [tone, share] of layers) {
@@ -65,3 +64,13 @@ export function pathGap({ pens }, x, z) {
 }
 export const markGap = ({ mark: [mx, mz] }, x, z) => Math.hypot(mx - x, mz - z);
 export const busy = (plan, x, z) => Math.min(penGap(plan, x, z), pathGap(plan, x, z) - 0.5, markGap(plan, x, z) - 1.9);
+export function curveThrough(knots, count) {
+  const last = knots.length - 1;
+  const at = (i) => knots[clamp(i, 0, last)];
+  const bend = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3);
+  return Array.from({ length: count + 1 }, (_, n) => {
+    const along = (n / count) * last;
+    const i = Math.min(last - 1, Math.floor(along));
+    return [0, 1].map((axis) => bend(at(i - 1)[axis], at(i)[axis], at(i + 1)[axis], at(i + 2)[axis], along - i));
+  });
+}
