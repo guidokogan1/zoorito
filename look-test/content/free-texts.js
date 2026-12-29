@@ -64,7 +64,7 @@ export const freeTexts = {
     lay: (amount) => "Hacer por " + money(amount),
     short: (n) => (n === 1 ? "Falta 1 casilla de camino" : "Faltan " + n + " casillas de camino"),
     noRoad: (count) => (count === 1 ? "1 corral sin camino" : count + " corrales sin camino"),
-    unseenSoon: (count) => (count === 1 ? "1 corral sin camino pronto no dará dinero" : count + " corrales sin camino pronto no darán dinero"),
+    unseenSoon: "Sin camino pronto no darán dinero",
   },
   comeback: {
     rescue: (animal) => joined("Cuida a " + animal + ": con 8/10 volverá a casa"),

@@ -162,32 +162,26 @@ export function PhotoBar({ mode = "Atardecer" } = {}) {
 }
 export const CoachStep = (step, total) =>
   total > 1 ? '<span class="n">' + Number(step) + "/" + Number(total) + "</span>" : "";
-const FCOL = { feliz: "#2f8f3a", regular: "#c48a12", enojado: "#d2491a", enfermo: "currentColor" };
+const FACES = {
+  feliz: { color: "#2f8f3a", mouth: "M7 14 Q12 19 17 14", brows: "" },
+  triste: { color: "#d2491a", mouth: "M8 17 Q12 13.2 16 17", brows: "M6.2 7.6l3.2-1.6M17.8 7.6l-3.2-1.6" },
+  enfermo: { color: "currentColor", mouth: "M7 16.5 Q9.5 14 12 16.5 T17 16.5", brows: "", shut: true },
+};
 export const faceSvg = (m, badge) => {
-  const c = FCOL[m];
-  const mouth =
-    m === "feliz" ? "M7 14 Q12 19 17 14" : m === "regular" ? "M8 15.5 L16 15.5" : m === "enfermo" ? "M7 16.5 Q9.5 14 12 16.5 T17 16.5" : "M7 17 Q12 12 17 17";
-  const eyes =
-    m === "enfermo"
-      ? '<path d="M7 9.5h3M14 9.5h3" stroke="' + c + '" stroke-width="1.8" stroke-linecap="round"/>'
-      : '<circle cx="8.5" cy="9.5" r="1.5" fill="' + c + '"/><circle cx="15.5" cy="9.5" r="1.5" fill="' + c + '"/>';
-  const brows =
-    m === "enojado"
-      ? '<path d="M6.5 7l3.5 1.5M17.5 7l-3.5 1.5" stroke="' +
-        c +
-        '" stroke-width="1.6" stroke-linecap="round"/>'
-      : "";
+  const { color: c, mouth, brows, shut } = FACES[m] || FACES.triste;
   return (
-    '<svg viewBox="0 0 26 30" aria-hidden="true"' + (m === "enfermo" ? ' class="face-sick"' : "") + '><path d="M10 22 L13 29 L16 22Z" fill="#fff"/><circle cx="13" cy="13" r="11.5" fill="#fff" stroke="' +
+    '<svg viewBox="0 0 26 30" aria-hidden="true"' + (shut ? ' class="face-sick"' : "") + '><path d="M10 22 L13 29 L16 22Z" fill="#fff"/><circle cx="13" cy="13" r="11.5" fill="#fff" stroke="' +
     c +
     '" stroke-width="1.8"/><g transform="translate(1 1)">' +
-    eyes +
+    (shut
+      ? '<path d="M7 9.5h3M14 9.5h3" stroke="' + c + '" stroke-width="1.8" stroke-linecap="round"/>'
+      : '<circle cx="8.5" cy="9.5" r="1.5" fill="' + c + '"/><circle cx="15.5" cy="9.5" r="1.5" fill="' + c + '"/>') +
     '<path d="' +
     mouth +
     '" stroke="' +
     c +
     '" stroke-width="1.9" fill="none" stroke-linecap="round"/>' +
-    brows +
+    (brows && '<path d="' + brows + '" stroke="' + c + '" stroke-width="1.4" stroke-linecap="round"/>') +
     "</g>" +
     (badge
       ? '<circle cx="21" cy="5.5" r="5.5" fill="#fff" stroke="' +
@@ -201,6 +195,7 @@ export const faceSvg = (m, badge) => {
     "</svg>"
   );
 };
+export const MoodChange = (face, way) => faceSvg(face) + (way ? '<i class="say-way" data-way="' + way + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8 9h-5v7H9v-7H4z"/></svg></i>' : "");
 export const starSvg = (on, sz) => svgI(on ? "star" : "stare", sz);
 
 const levelKicker = ({ level, hard }) => `Nivel ${level}${hard ? " · " + hardLabel(hard) : ""}`;

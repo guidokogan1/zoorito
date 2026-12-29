@@ -183,7 +183,7 @@ test("los textos entran en su lugar", () => {
   const { tasks, report, pull, comeback, wish, works } = freeTexts;
   const within = (limit, texts) => assert.deepEqual(texts.filter((text) => [...text].length > limit), []);
   within(28, [tasks.noPair, ...Object.values(tasks.forCub), tasks.full, tasks.wildLot, tasks.bench, tasks.trees(5), ...Object.keys(ZONES).map(tasks.closer), ...TASKS.map((id) => tasks.short(id, "savanna")), ...Object.values(wish).filter((text) => typeof text === "string"), ...Object.values(comeback.tasteNow), comeback.fanShort, comeback.gives(15, true), pull.short(9), ...Object.values(SP).map((s) => comeback.photoNow(s.pl.toLowerCase()))]);
-  within(48, [...TASKS.map((id) => tasks.goal(id, "savanna")), ...herds.map(report.mostSeen), pull.variety, pull.enough, pull.unseen, pull.unseenSoon(12), ...herds.map(comeback.fan)]);
+  within(48, [...TASKS.map((id) => tasks.goal(id, "savanna")), ...herds.map(report.mostSeen), pull.variety, pull.enough, pull.unseen, pull.unseenSoon, ...herds.map(comeback.fan)]);
   within(28, WORKS.flatMap(({ id, part }) => [works.gives(id), works.short(id), works.next(id, part)]));
   within(16, WORKS.map(({ part }) => works.pay(part)));
   within(48, WORKS.map(({ id }) => works.open(id)));

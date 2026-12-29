@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { photoOrder } from "./photo-order.js";
 
 const RAD = Math.PI / 180;
 const TURNS = [38, -38, 60, -60, 18, -18, 84, -84];
@@ -92,10 +93,10 @@ export function createPortrait({ scene, cine, beasts, sunOffset, mood, haze = [2
       compose();
     },
     step(way) {
-      const grown = beasts.filter((beast) => beast.root.visible);
-      if (!grown.length) return null;
-      const now = grown.indexOf(hero);
-      this.show(grown[(now + way + grown.length) % grown.length]);
+      const posing = photoOrder(beasts.filter((beast) => beast.root.visible));
+      if (!posing.length) return null;
+      const now = posing.indexOf(hero);
+      this.show(posing[(now + way + posing.length) % posing.length]);
       return hero;
     },
     relight,
