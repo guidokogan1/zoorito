@@ -79,6 +79,7 @@ function costOf(level, build) {
   const water = { added: 0, lake: 0 };
   for (const spec of build.pens || []) {
     const existing = spec.use && state.encs.find((e) => e.id === spec.use);
+    if (existing) for (const sp of Object.keys(spec.keep || {})) for (const animal of state.anims) if (animal.sp === sp) animal.enc = existing.id;
     const counts = { ...(existing ? countIn(state, existing) : {}), ...(spec.keep || {}) };
     for (const [sp, n] of Object.entries(spec.animals)) counts[sp] = (counts[sp] || 0) + n;
     const need = needM2(counts);

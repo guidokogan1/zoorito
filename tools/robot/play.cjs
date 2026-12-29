@@ -1,4 +1,4 @@
-const {chromium}=require('playwright');const builds=require('./builds.js');
+const {chromium}=require('playwright');const builds=require(process.env.PLAN==='b'?'./other-way.js':'./builds.js');
 const list=process.argv[2].split(',').map(Number),MAXG=+(process.argv[3]||1500);
 (async()=>{const b=await chromium.launch({args:['--enable-unsafe-swiftshader']});
 for(const n of list){const p=await b.newPage({viewport:{width:420,height:320}});const errs=[];
@@ -11,7 +11,14 @@ for(const q of ['#mNext1','#mGo'])await p.evaluate(q=>{document.querySelector(q)
 const key=await p.evaluate(()=>__zoo.level().key);
 const built=await p.evaluate(async({spec})=>{
  const {SP,needM2,goodAreaM2,bestAreaM2}=await import('/animal-catalog.js');const care=await import('/content/care.js');const {TILE_M2,tilesFor}=await import('/scale.js');const {noisySides,sidesOf,STAND_REACH}=await import('/calm-rules.js');const STANDS=['puesto','bebidas','banos','paraguas'];
- const z=__zoo,S=()=>z.S(),P=z.play,log=[];let L=z.level();window.__say=[];
+ const z=__zoo,S=()=>z.S(),P=z.play,log=[];let L=z.level();window.__say=[];window.__acts=0;
+ for(const name of ['paint','obj','deco','path','erase','pen','sell','animal','grow','resize','move','send','remove','buyLot']){const real=P[name];P[name]=(...args)=>{const done=real(...args);if(done)window.__acts++;return done;};}
+ const penAt=id=>S().encs.findIndex(e=>e.id===id);
+ for(const [from,k,to] of spec.send||[])if(!P.send(penAt(from),k,penAt(to)))log.push('no muda '+k);
+ for(const id of spec.remove||[])if(!P.remove(penAt(id)))log.push('no quita el corral '+id);
+ for(const [c,r] of spec.clear||[])if(!P.erase(c,r))log.push('no quita '+c+','+r);
+ for(const [id,c0,r0,w,h] of spec.resize||[])if(!P.resize(S().encs.findIndex(e=>e.id===id),{c0,r0,w,h}))log.push('no cambia '+id);
+ for(const [id,c0,r0] of spec.move||[])if(!P.move(S().encs.findIndex(e=>e.id===id),c0,r0))log.push('no mueve '+id);
  const has=t=>L.tools.includes(t);
  new MutationObserver(ms=>{for(const m of ms)for(const x of m.addedNodes){const t=(x.textContent||'').trim();if(t&&t.length<220&&x.nodeType===1&&!x.classList?.contains('plus')&&!x.classList?.contains('tag'))__say.push(t);}}).observe(document.body,{childList:true,subtree:false});
  for(let i=0;i<(spec.lots||0);i++){P.speed(0);const touch=(a,b)=>(a.r0===b.r0&&(a.c0+a.w===b.c0||b.c0+b.w===a.c0))||(a.c0===b.c0&&(a.r0+a.h===b.r0||b.r0+b.h===a.r0));const l=P.lots().filter(l=>l.state==='buy').sort((a,b)=>(b.last&&0)||(window.__l0?touch(window.__l0,b)-touch(window.__l0,a):0)||a.cost-b.cost);window.__l0=l[0];let ok=false;if(l.length){z.lotSel(l[0].id);const own=S().money;z.buyLot();ok=S().money<own;}log.push('lote '+ok+' '+(l[0]?.cost));}
@@ -37,7 +44,7 @@ const built=await p.evaluate(async({spec})=>{
   const floor={};for(const k of Object.keys(counts))for(const [t,q] of sp.comfy?Object.entries(SP[k].terr):Object.entries(SP[k].terr).sort((a,b)=>b[1]-a[1]).slice(0,1).filter(([t])=>__zoo.level().tools.includes('p:'+t)))floor[t]=Math.max(floor[t]||0,q);Object.assign(floor,sp.paint||{});
   if(lake&&!floor.agua)floor.agua=.1;const taken=new Set();
   const lim=L.limits&&L.limits.laguna!=null;
-  for(const [t,q] of Object.entries(floor).sort((a,b)=>(b[0]==='agua')-(a[0]==='agua'))){if(t==='tierra')continue;let need=t==='agua'&&lim?1:Math.ceil(q*cells.length-1e-9);need-=cells.filter(([c,r])=>terr(c,r)===t).length;for(const [c,r] of cells){if(need<=0)break;if(taken.has(c+','+r)||terr(c,r)===t||!free(c,r)||(terr(c,r)!=='tierra'&&terr(c,r) in floor&&t!=='agua'))continue;if(P.paint(c,r,c,r,t)){need--;taken.add(c+','+r);}else{log.push('no pinta '+t);break;}}if(need>0)log.push('falta pintar '+t+' '+need);}
+  for(const [t,q] of Object.entries(floor).sort((a,b)=>(b[0]==='agua')-(a[0]==='agua'))){if(t==='tierra')continue;let need=t==='agua'&&lim?1:Math.ceil(q*cells.length-1e-9);need-=cells.filter(([c,r])=>terr(c,r)===t).length;for(const [c,r] of cells){if(need<=0)break;if(taken.has(c+','+r)||terr(c,r)===t||!free(c,r)||(terr(c,r)==='agua')||(terr(c,r)!=='tierra'&&terr(c,r) in floor&&t!=='agua'&&cells.filter(([a,b])=>terr(a,b)===terr(c,r)).length<=Math.ceil(floor[terr(c,r)]*cells.length-1e-9)))continue;if(P.paint(c,r,c,r,t)){need--;taken.add(c+','+r);}else{log.push('no pinta '+t);break;}}if(need>0)log.push('falta pintar '+t+' '+need);}
   for(let up=0,lap=0;up<(sp.steps||0)&&lap<3;lap++)for(const [c,r] of cells){if(up>=sp.steps)break;const top=()=>(S().hgt||{})[c+','+r]||0;while(terr(c,r)!=='agua'&&top()<3&&up<sp.steps){if(!P.paint(c,r,c,r,'subir')){log.push('no sube '+c+','+r);break;}up++;}}
   const put=(kind,t,n)=>{for(let k=0;k<n;k++){let ok=false;for(const [c,r] of [...cells].reverse()){if(!free(c,r)||terr(c,r)==='agua')continue;ok=kind==='o'?P.obj(c,r,t):P.deco(c,r,t);if(ok)break;break;}if(!ok)log.push('no puso '+t+' $'+Math.round(S().money));}};
   for(const [k,v] of Object.entries(sp.animals))for(let j=0;j<v;j++)if(!P.animal(i,k))log.push('no compra '+k+' $'+Math.round(S().money));
@@ -53,7 +60,7 @@ const built=await p.evaluate(async({spec})=>{
  const fix=(min,all)=>S().encs.filter(e=>z.groups().some(g=>g.pen===e.id&&(g.mood!=='feliz'||all&&g.score<min))).map(e=>({use:e.id,animals:{},comfy:!!all,best:!!all}));
  window.__part=part=>{L=z.level();if(part.out){S().encs.forEach((e,i)=>{while(P.sell(i,part.out));});}
   if(part.wants)for(const [k,n] of Object.entries(part.wants)){const empty=S().encs.find(e=>!S().anims.some(a=>a.enc===e.id));const home=S().encs.find(e=>S().anims.some(a=>a.enc===e.id&&a.sp===k));const lack=n-S().anims.filter(a=>a.sp===k).length;const lake=/laguna/.test(SP[k].d)||(SP[k].terr.agua||0)>0;if(lack>0)build([{...(home||empty?{use:(home||empty).id}:{}),animals:{[k]:lack},lake,trees:SP[k].shy?2:0}]);}
-  build(fix(part.min||0,part.kind==='well'));return log.splice(0);};
+  build(fix(part.min||0,part.kind==='well'||part.kind==='goal'&&!!part.kinds).filter(q=>!part.kinds||S().anims.some(a=>a.enc===q.use&&part.kinds.includes(a.sp))));return log.splice(0);};
  if(S().lv===3){for(const leg of [[5,5,5,8],[5,5,9,5],[9,4,9,4]])P.path(...leg);}
  for(const role of spec.hire||[])P.hire(role);
  const N=L.night?await import('/night-rules.js'):null;const placeLamp=()=>{const P=Object.keys(S().paths).map(k=>k.split(',').map(Number));const dark=P.filter(([c,r])=>!N.isLit(c,r,N.lampsOf(S().deco)));if(!dark.length)return true;const spots=[];for(let c=-1;c<=L.W;c++)for(let r=-1;r<=L.H;r++)if(free(c,r))spots.push([dark.filter(([a,b])=>Math.hypot(a-c,b-r)<=N.LAMP_REACH).length,c,r]);spots.sort((a,b)=>b[0]-a[0]);return spots.slice(0,60).some(([v,c,r])=>v&&P.length&&z.play.deco(c,r,'farol'));};
@@ -66,15 +73,15 @@ await p.evaluate(()=>{const z=__zoo,L=z.level();z.play.speed(24);window.__t=setI
  if(/Entrada a/.test(L.goals.map(g=>g.t).join())){const m=+/Entrada a \$(\d+)/.exec(L.goals.map(g=>g.t).join())[1];z.play.price(S.got[L.goals.findIndex(g=>/Entrada a/.test(g.t))]?null:m);}
  const part=z.stage?.();const open=document.querySelector('.modal').style.display==='grid',go=open&&document.querySelector('#mStage,#cGo');if(go){go.click();return;}if(part&&!S.tell){const tag=S.stage+(part.kind==='crowd'||part.kind==='beauty'?'':'|'+Math.floor(S.gt/40));if(window.__tag!==tag){window.__tag=tag;(window.__parts=window.__parts||{})[S.stage+' '+part.t]={gt:Math.round(S.gt),log:__part(part).slice(0,4)};}}
  const cap=!S.stage&&L.goals.find(g=>g.budget);const room=Math.min(S.money-150,cap?(S.got[L.goals.indexOf(cap)]&&S.won?1e9:cap.budget-S.spent):1e9);
- const snap=L.goals.find((g,j)=>g.snap&&!S.got[j])?.snap;if(snap&&z.groups().some(g=>g.k===snap&&g.mood==='feliz')){const hit=q=>document.querySelector(q)?.click();hit('#fotoB');hit('#pNear');hit('#pShot');hit('.zu-dialog-actions button:not(#zDl)');hit('#pOut');}
+ const snap=part?part.snap:L.goals.find((g,j)=>g.snap&&!S.got[j])?.snap;if(snap&&z.groups().some(g=>g.k===snap&&g.mood==='feliz')){const hit=q=>document.querySelector(q)?.click();hit('#fotoB');hit('#pNear');hit('#pShot');hit('.zu-dialog-actions button:not(#zDl)');hit('#pOut');}
  const i=L.goals.findIndex((g,j)=>!S.got[j]&&(['beauty','crowd'].includes(g.asks)||/contenta|contentos/.test(g.t)));
  if(i>=0||part&&['beauty','crowd'].includes(part.asks)){const T=['tacho',...L.tools.filter(t=>t.startsWith('d:')).map(t=>t.slice(2))];const cost={tacho:40,puesto:200,bebidas:180,banos:250,arbol:40,arbusto:20,flores:20,banco:30,fuente:300};const n=t=>(S.deco||[]).filter(d=>d.t===t).length;const pick=['tacho','flores','arbol','arbusto','banco','fuente','puesto','bebidas','banos'].filter(t=>T.includes(t)&&cost[t]<=room&&n(t)<(['tacho','puesto','bebidas','banos'].includes(t)?1:12)).sort((a,b)=>n(a)-n(b))[0];if(pick)__out(pick,1);}
  window.__seen=window.__seen||{};z.peeps().filter(q=>q.neg).forEach(q=>{__seen[q.t]=(__seen[q.t]||0)+1;});const co=document.querySelector('#coach,.zu-coach');if(co&&co.offsetParent){const t=co.innerText.trim();if(t&&!/^Para ganar|Tres estrellas/.test(t))(window.__coach=window.__coach||{})[t]=(__coach[t]||0)+1;}
- window.__at=window.__at||{};S.got.forEach((g,j)=>{if(g&&__at[j]==null)__at[j]=Math.round(S.gt);});
+ window.__at=window.__at||{};S.got.forEach((g,j)=>{if(g&&__at[j]==null)__at[j]=Math.round(S.gt);});if(S.stage&&!window.__first)window.__first={gt:Math.round(S.gt),spent:Math.round(S.settled??S.spent),money:Math.round(S.money),rate:z.rates().in,acts:__acts};
 },500);});
 const t0=Date.now();let st;do{await p.waitForTimeout(1500);st=await p.evaluate(()=>{const S=__zoo.S();document.querySelector('#mKeep')?.click();return {gt:Math.round(S.gt),got:S.got,failed:S.failed||null,won:S.won};});}while(!(st.won&&st.got.every(Boolean))&&!st.failed&&st.gt<MAXG&&Date.now()-t0<+(process.env.WALL||240000));
 await p.waitForTimeout(1200);
-const end=await p.evaluate(()=>{const S=__zoo.S(),L=__zoo.level();return {peak:S.peak,bel:document.getElementById('bel').textContent,sc:__zoo.groups().map(g=>g.k+g.cnt+':'+g.score).join(' '),at:window.__at,money:Math.round(S.money),spent:Math.round(S.spent),earned:Math.round(S.earned),prog:L.goals.map((g,i)=>S.got[i]?'ok':(g.t.slice(0,45)+' -> '+(g.budget?S.spent+'/'+g.budget:g.prog?g.prog(S):''))),sad:__zoo.groups().filter(g=>g.mood!=='feliz').map(g=>g.k+g.cnt+':'+g.P.join('/')),seen:window.__seen,coach:window.__coach,say:[...new Set(window.__say)].slice(0,30)};});
+const end=await p.evaluate(()=>{const S=__zoo.S(),L=__zoo.level();return {peak:S.peak,bel:document.getElementById('bel').textContent,sc:__zoo.groups().map(g=>g.k+g.cnt+':'+g.score).join(' '),at:window.__at,first:window.__first,acts:window.__acts,stars:S.got.filter(Boolean).length,rate:__zoo.rates().in,money:Math.round(S.money),spent:Math.round(S.spent),earned:Math.round(S.earned),prog:L.goals.map((g,i)=>S.got[i]?'ok':(g.t.slice(0,45)+' -> '+(g.budget?S.spent+'/'+g.budget:g.prog?g.prog(S):''))),sad:__zoo.groups().filter(g=>g.mood!=='feliz').map(g=>g.k+g.cnt+':'+g.P.join('/')),seen:window.__seen,coach:window.__coach,say:[...new Set(window.__say)].slice(0,30)};});
 console.log(JSON.stringify({n,key,ok:st.won&&st.got.every(Boolean),parts:await p.evaluate(()=>window.__parts||{}),at:await p.evaluate(()=>__zoo.stage()?.prog(__zoo.S())),failed:st.failed,gt:st.gt,built,end,errs:[...new Set(errs)]}));
 }catch(e){console.log(JSON.stringify({n,crash:e.message.slice(0,300),errs}));}
 await p.close();}
