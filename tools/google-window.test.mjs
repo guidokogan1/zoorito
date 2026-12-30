@@ -26,6 +26,14 @@ test("a refused window is reported as blocked", () => {
   assert.throws(() => openGoogleWindow("Abriendo", pageWith(null)), { code: "auth/popup-blocked" });
 });
 
+test("an ad blocker that guards the page's open is reported as blocked before any window opens", () => {
+  const page = pageWith(popupLike());
+  const { open } = page;
+  Object.defineProperty(page, "open", { get: () => open, set() { throw new ReferenceError("guarded"); } });
+  assert.throws(() => openGoogleWindow("Abriendo", page), { code: "auth/popup-blocked" });
+  assert.deepEqual(page.calls, []);
+});
+
 test("a window closed while waiting does not open another one", async () => {
   const popup = popupLike();
   const google = openGoogleWindow("Abriendo", pageWith(popup));

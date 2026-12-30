@@ -9,8 +9,19 @@ const place = ({ screen }) => {
   return `width=${WIDTH},height=${HEIGHT},left=${left},top=${top},scrollbars=yes,resizable=yes`;
 };
 
+const canHandOver = (page) => {
+  try {
+    const { open } = page;
+    page.open = open;
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 export function openGoogleWindow(waiting, page = window) {
   if (page.navigator.standalone) return { use: (enter) => enter(), close: () => {} };
+  if (!canHandOver(page)) throw blocked();
   const popup = page.open("", "_blank", place(page));
   if (!popup) throw blocked();
   popup.document.title = waiting;
