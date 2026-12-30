@@ -534,7 +534,8 @@ Guido: *"¿Qué es 150 metros cuadrados? ¿No debería decir bloques tipo cuadra
 
 - **Todas las ventanas tranquilas llevan cabecera de madera**, la misma de la tienda (`ui/screen/wood-head.css`). Ganar y perder tienen la suya.
 - **"Tu zoo" es un estante** (`ui/screen/zoo-shelf.js`): cada cosa es un modelo del juego con su número en la etiqueta. Etiqueta roja sólo si hay algo que resolver; el detalle va en el nombre accesible.
-- **Ajustes, en este orden:** sonido (el botón silencia y vuelve al volumen anterior), interruptores grandes, puertas a otras ventanas y, al final, lo que casi no se toca.
+- **Ajustes es una sola lista:** sonido, interruptores, "Tu partida", la ayuda y los créditos. Mapa y Reiniciar quedan fijos abajo, como los botones de cualquier ventana. Un renglón es ícono, nombre y su control (interruptor o flecha).
+- **El buzón se cuenta como ayuda:** "¿Necesitas ayuda?" es lo único destacado de Ajustes. Adentro, lo primero es resolver ("Ver qué me falta" abre las metas) y después escribir. Como no hay respuesta, el final lo dice.
 - **Un dato se escribe como dato:** "Espacio 30/35", "Agua 1/2". Nada de frases que expliquen el número ni de títulos que repitan la ventana.
 - **El texto grande es para números.** Una frase nunca va con ese peso.
 

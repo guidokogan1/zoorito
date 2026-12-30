@@ -54,13 +54,12 @@ export function Confirm({ title, detail, label }) {
 export function Toggle({ label, checked, id }) {
   return `<div class="zu-set-row"><span>${text(label)}</span><button class="zu-switch" id="${text(id)}" role="switch" aria-label="${text(label)}" aria-checked="${!!checked}"></button></div>`;
 }
-const settingRow = ({ label, id = "", tone = "", fresh = false }) =>
-  `<button type="button" class="zu-set-row"${id ? ` id="${id}"` : ""}${tone ? ` data-tone="${tone}"` : ""}${fresh ? ' data-new="1"' : ""}><span>${text(label)}</span><span class="zu-set-go">${svgI("caret", 14)}</span></button>`;
+const settingRow = ({ label, id = "", icon = "", hint = "", tone = "", fresh = false }) =>
+  `<button type="button" class="zu-set-row"${id ? ` id="${id}"` : ""}${tone ? ` data-tone="${tone}"` : ""}${fresh ? ' data-new="1"' : ""}>${icon ? `<span class="zu-set-icon">${svgI(icon, 24)}</span>` : ""}<span class="zu-set-name">${text(label)}${hint ? `<small>${text(hint)}</small>` : ""}</span><span class="zu-set-go">${svgI("caret", 14)}</span></button>`;
 const flip = ({ id, icon, label, checked }) =>
-  `<button type="button" class="zu-flip" id="${id}" role="switch" aria-checked="${!!checked}">${svgI(icon, 30)}<span>${text(label)}</span></button>`;
+  `<button type="button" class="zu-set-row" id="${id}" role="switch" aria-checked="${!!checked}"><span class="zu-set-icon">${svgI(icon, 24)}</span><span class="zu-set-name">${text(label)}</span><span class="zu-set-knob"></span></button>`;
 export function Settings({ effects, music, big, still = false, zoomButtons = null, quick = [], saved = false, lab = false, game = false, tell = false }) {
   const words = strings.settings;
-  const doors = [...quick, game && { id: "myGame", icon: "gente", label: strings.save.row }, tell && { id: "tellB", icon: "charla", label: tellWords.open }].filter(Boolean);
   const flips = [
     { id: "tBig", icon: "letra", label: words.big, checked: big },
     still !== null && { id: "tStill", icon: "quieto", label: words.still, checked: still },
@@ -68,13 +67,12 @@ export function Settings({ effects, music, big, still = false, zoomButtons = nul
   ].filter(Boolean);
   const rows = [
     '<div class="zu-set-sound">' + Range({ label: words.music, icon: "musica", hush: words.hush.music, value: music * 100, id: "tMus" }) + Range({ label: words.effects, icon: "parlante", hush: words.hush.effects, value: effects * 100, id: "tSnd" }) + "</div>",
-    '<div class="zu-set-flips">' + flips.map(flip).join("") + "</div>",
-    doors.length && '<div class="zu-set-doors">' + doors.map(({ id, icon, label }) => KitButton({ id, icon, label, role: "surface", size: "l" })).join("") + "</div>",
-    saved && settingRow({ label: "Empezar mi zoo de cero", tone: "danger", fresh: true }),
-    lab && settingRow({ label: "Laboratorio", id: "openLab" }),
+    '<div class="zu-set-list">' + flips.map(flip).join("") + (game ? settingRow({ id: "myGame", icon: "gente", label: strings.save.row }) : "") + (saved ? settingRow({ label: "Empezar mi zoo de cero", icon: "reini", tone: "danger", fresh: true }) : "") + (lab ? settingRow({ label: "Laboratorio", icon: "editar", id: "openLab" }) : "") + "</div>",
+    tell && '<div class="zu-set-help">' + settingRow({ id: "tellB", icon: "pregunta", label: tellWords.open, hint: tellWords.openHint }) + "</div>",
     '<details class="zu-credits"><summary><span>Créditos</span>' + svgI("caret", 14) + '</summary><ul><li>Animales, gente y objetos: hechos con código para Zoorito.</li><li>3D: Three.js (MIT). Cuentas: Firebase (Apache 2.0).</li><li>Íconos: <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a>, de Lorc, Delapouite y otros (<a href="https://creativecommons.org/licenses/by/3.0/deed.es" target="_blank" rel="noopener">CC BY 3.0</a>, con otro tamaño y color), y Phosphor (MIT).</li><li>Letras: Lilita One y Nunito (SIL OFL).</li><li>Música: «Apple Cider» de Zane Little Music y «Bluebonnet» de Kistol, en OpenGameArt (CC0).</li><li>Efectos de sonido: <a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>.</li><li>Voces de animales: AntumDeluge, Bidone, craigsmith, J0ck0, mikewest y qubodup, en <a href="https://opengameart.org" target="_blank" rel="noopener">OpenGameArt</a> y <a href="https://freesound.org" target="_blank" rel="noopener">Freesound</a> (CC0).</li><li>Espacios basados en normas alemanas de bienestar animal.</li></ul></details>',
   ];
-  return Dialog({ title: "Ajustes", size: "s", body: '<div class="zu-set">' + rows.filter(Boolean).join("") + "</div>" });
+  const actions = quick.map(({ id, icon, label }) => ({ id, icon, label, tone: "secondary" }));
+  return Dialog({ title: "Ajustes", size: "s", body: '<div class="zu-set">' + rows.filter(Boolean).join("") + "</div>", actions });
 }
 export function Stepper({ value }) {
   return KitStepper({
@@ -339,7 +337,7 @@ export function LevelGoals({ goals, stage = null, tell = false, ...level }) {
   return Dialog({
     kicker: levelKicker(level) + (stage ? " · " + strings.stages.part(stage.part, stage.parts) : ""),
     title: level.title,
-    body: `<ul class="zu-goals">${stage ? GoalLine(stage, -1, { open: true, split: goalSplit }) : ""}${goals.map(line).join("")}</ul>${tell ? `<div class="zk-tell-link">${KitButton({ label: tellWords.open, icon: "charla", role: "ghost", size: "s", id: "tellB" })}</div>` : ""}`,
+    body: `<ul class="zu-goals">${stage ? GoalLine(stage, -1, { open: true, split: goalSplit }) : ""}${goals.map(line).join("")}</ul>${tell ? `<div class="zk-tell-link">${KitButton({ label: tellWords.open, icon: "pregunta", role: "ghost", size: "s", id: "tellB" })}</div>` : ""}`,
     actions: [
       { id: "mRe", label: strings.goals.restart, icon: "reini", tone: "ghost" },
       { id: "mOk2", label: strings.goals.keep, tone: canFix ? "ghost" : "primary" },

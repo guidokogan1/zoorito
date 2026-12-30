@@ -1,27 +1,15 @@
 .zk-tell-kinds {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-  padding-bottom: var(--space-2);
 }
-.zk-tell-kind {
-  flex-direction: column;
-  justify-content: flex-start;
-  gap: var(--space-2);
-  min-height: var(--toy-128);
-  padding: var(--space-4) var(--space-2) var(--space-3);
-  border-radius: var(--r-card);
-  font: var(--font-title-s);
-  text-align: center;
-  text-wrap: balance;
-  white-space: normal;
+.zk-tell-kinds > .zu-set-row {
+  min-height: calc(var(--btn-height-l) + var(--space-4));
 }
 .zk-tell-mark {
   display: grid;
   flex: none;
   place-items: center;
-  width: var(--btn-height-l);
-  height: var(--btn-height-l);
+  width: var(--tap);
+  height: var(--tap);
   border-radius: var(--r-pill);
   background: var(--secondary-base);
   color: var(--white);
@@ -205,7 +193,8 @@ body:has(.zk-tell-kinds, .zk-tell, .zk-tell-end) > .zk-hand {
 }
 @media (max-height: 560px) {
   .zk-tell-kinds {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--space-5);
   }
 }
 @media (prefers-reduced-motion: reduce) {

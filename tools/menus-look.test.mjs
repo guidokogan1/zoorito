@@ -10,6 +10,7 @@ const { fuse } = await import("../look-test/fuse.js");
 const { ZooShelf } = await import("../look-test/ui/screen/zoo-shelf.js");
 const { Range } = await import("../look-test/ui/kit/range.js");
 const { Settings } = await import("../look-test/ui/game.js");
+const { FeedbackKinds } = await import("../look-test/ui/screen/feedback.js");
 
 test("fusionar piezas quietas deja una malla por material y no mueve nada", () => {
   const group = new THREE.Group();
@@ -43,4 +44,15 @@ test("ajustes sólo muestra los interruptores que sirven en ese aparato", () => 
   assert.equal(all.split('role="switch"').length - 1, 3);
   assert.equal(few.split('role="switch"').length - 1, 1);
   assert.match(all, /id="tBig" role="switch" aria-checked="true"/);
+});
+
+test("la ayuda está en ajustes y dice para qué sirve", () => {
+  const html = Settings({ effects: 1, music: 1, big: false, still: null, tell: true });
+  assert.match(html, /id="tellB".*¿Necesitas ayuda\?.*Dudas, fallas o ideas/);
+  assert.doesNotMatch(Settings({ effects: 1, music: 1, big: false, still: null }), /tellB/);
+});
+
+test("en un nivel la ayuda ofrece primero ver las metas", () => {
+  assert.match(FeedbackKinds({ goals: true }), /data-see="goals".*data-kind="lost"/);
+  assert.doesNotMatch(FeedbackKinds(), /data-see/);
 });

@@ -37,6 +37,7 @@ export function createDesk({ flight, witness, game, view, toast, post = postHere
   const { box } = view;
   let shot = "";
   let sentNow = null;
+  let fromMenu = true;
 
   const offered = () => {
     try {
@@ -65,7 +66,11 @@ export function createDesk({ flight, witness, game, view, toast, post = postHere
   };
 
   const choose = () => {
-    show(FeedbackKinds());
+    show(FeedbackKinds({ goals: fromMenu && game.inLevel() }));
+    box.querySelector("[data-see]")?.addEventListener("click", () => {
+      view.click();
+      game.showGoals();
+    });
     box.querySelectorAll("[data-kind]").forEach((button) =>
       button.addEventListener("click", () => {
         view.click();
@@ -150,7 +155,8 @@ export function createDesk({ flight, witness, game, view, toast, post = postHere
     });
   };
 
-  const open = () => {
+  const open = (menu = true) => {
+    fromMenu = menu;
     shot = game.picture();
     choose();
   };

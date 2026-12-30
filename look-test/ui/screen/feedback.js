@@ -5,18 +5,25 @@ import { attrs, esc } from "../kit/html.js";
 import { words } from "../../feedback/words.js";
 import { CHOICES, TEXT_LETTERS } from "../../feedback/report.js";
 
-const choice = ([kind, { icon, tone, label }]) =>
+const choice = ({ icon, tone, label, hint = "", data }) =>
   "<button" +
-  attrs({ type: "button", class: "zu-mat zk-tell-kind", "data-role": "surface", "data-kind": kind }) +
+  attrs({ type: "button", class: "zu-set-row", ...data }) +
   '><span class="zk-tell-mark" data-tone="' +
   tone +
   '">' +
-  svgI(icon, 28) +
-  "</span><span>" +
+  svgI(icon, 24) +
+  '</span><span class="zu-set-name">' +
   esc(label) +
+  (hint ? "<small>" + esc(hint) + "</small>" : "") +
+  '</span><span class="zu-set-go">' +
+  svgI("caret", 14) +
   "</span></button>";
 
-export const FeedbackKinds = () => Dialog({ title: words.title, size: "s", body: '<div class="zk-tell-kinds">' + Object.entries(words.kinds).map(choice).join("") + "</div>" });
+export const FeedbackKinds = ({ goals = false } = {}) => {
+  const kinds = Object.entries(words.kinds).map(([kind, { icon, tone, label }]) => choice({ icon, tone, label, data: { "data-kind": kind } }));
+  const see = goals ? [choice({ ...words.see, icon: "star", tone: "reward", data: { "data-see": "goals" } })] : [];
+  return Dialog({ title: words.title, size: "s", body: '<div class="zk-tell-kinds">' + [...see, ...kinds].join("") + "</div>" });
+};
 
 const question = ({ id, ask, options, picked }) =>
   `<div class="zk-tell-ask" role="group" aria-labelledby="${id}"><p id="${id}">${esc(ask)}</p><div class="zk-tell-chips">` +
