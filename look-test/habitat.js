@@ -2089,6 +2089,29 @@ Object.assign(props, {
       }
       open(0, 0.98, 0.42, 0.34, "#d8433b", 0.18);
     }),
+  zanahorias: () =>
+    cached("carrot-stand", (base) => {
+      const m = scaled(base, 1.1);
+      const root = (x, y, z, size, turn, lean) => {
+        m.add(new THREE.ConeGeometry(1, 1, 8), "#f07f22", x, y, z, 0.075 * size, 0.42 * size, 0.075 * size, Math.PI / 2 + lean, 0, turn);
+      };
+      m.block(timber, 0, 0.36, 0.1, 1.5, 0.72, 0.8);
+      for (let i = 0; i < 5; i++) m.block(i % 2 ? "#e9b878" : "#d99a56", -0.6 + i * 0.3, 0.36, 0.515, 0.285, 0.64, 0.03);
+      m.block(cream, 0, 0.75, 0.1, 1.64, 0.07, 0.94);
+      for (const s of sides) m.pole(bark, s * 0.72, 1.1, -0.24, 0.045, 2.2, 0.045);
+      for (let i = 0; i < 6; i++) m.block(i % 2 ? cream : "#ef8a34", -0.75 + i * 0.3, 2.12, 0.12, 0.3, 0.07, 1.16, 0.2);
+      for (let i = 0; i < 6; i++) m.oval(i % 2 ? cream : "#ef8a34", -0.75 + i * 0.3, 1.98, 0.69, 0.15, 0.12, 0.035);
+      for (const s of sides) {
+        const x = s * 0.4;
+        m.block("#a8743f", x, 0.87, 0.16, 0.62, 0.17, 0.56);
+        for (let i = 0; i < 5; i++) {
+          root(x - 0.22 + i * 0.11, 0.98 + (i % 2) * 0.03, 0.2, 1, 0, 0.08);
+          for (const lean of [-0.4, 0.4]) m.add(new THREE.ConeGeometry(1, 1, 5), "#4f9b3a", x - 0.22 + i * 0.11, 1.03 + (i % 2) * 0.03, -0.05, 0.022, 0.2, 0.022, -0.9, 0, lean);
+        }
+      }
+      m.add(new THREE.ConeGeometry(1, 1, 9), "#f07f22", 0, 2.62, 0.05, 0.17, 0.78, 0.17, Math.PI, 0, 0.22);
+      for (const lean of [-0.45, 0, 0.45]) m.add(new THREE.ConeGeometry(1, 1, 6), "#4f9b3a", -0.09 - lean * 0.26, 3.13, 0.05, 0.055, 0.34, 0.055, 0, 0, 0.22 + lean);
+    }),
   mirador: () =>
     cached("lookout", (base) => {
       const m = scaled(base, 1.3);

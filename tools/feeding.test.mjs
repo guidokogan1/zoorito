@@ -1,0 +1,63 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { BAG_OF, createFeeding, handFor, likesCarrots, stoopFor } from "../look-test/feeding.js";
+
+const table = ({ herd = ["cabra", "oveja"], arrives = () => true } = {}) => {
+  const log = [];
+  const feeding = createFeeding({
+    find: (guest, tried) => herd.find((one) => !tried.has(one)) ?? null,
+    call: (beast) => log.push("call " + beast),
+    near: arrives,
+    free: (beast) => log.push("free " + beast),
+    bite: (beast) => log.push("bite " + beast),
+  });
+  return { feeding, log };
+};
+const serve = (feeding, guest, seconds) => {
+  let t = 0;
+  while (t < seconds && feeding.step(guest, 0.05)) t += 0.05;
+  return t;
+};
+
+test("no predator or shy animal takes carrots from a hand", () => {
+  for (const sp of ["leon", "tigre", "lobo", "cocodrilo", "pangolin", "oso"]) assert.equal(likesCarrots(sp), false);
+  assert.ok(likesCarrots("cabra") && likesCarrots("jirafa"));
+});
+
+test("a bag is eaten one carrot at a time and then it is over", () => {
+  const { feeding, log } = table();
+  const guest = { treats: BAG_OF };
+  const took = serve(feeding, guest, 60);
+  assert.equal(guest.treats, 0);
+  assert.equal(log.filter((line) => line.startsWith("bite")).length, BAG_OF);
+  assert.ok(took > 7 && took < 10, `${took}`);
+  assert.equal(feeding.of(guest), null);
+});
+
+test("the one that never comes is let go and another is called", () => {
+  const { feeding, log } = table({ arrives: (beast) => beast === "oveja" });
+  const guest = { treats: 1 };
+  serve(feeding, guest, 60);
+  assert.deepEqual(log, ["call cabra", "free cabra", "call oveja", "bite oveja", "free oveja"]);
+});
+
+test("with nobody to feed the family keeps its carrots and moves on", () => {
+  const { feeding } = table({ herd: [] });
+  const guest = { treats: 2 };
+  assert.equal(feeding.step(guest, 0.05), false);
+  assert.equal(guest.treats, 2);
+});
+
+test("leaving halfway frees the animal", () => {
+  const { feeding, log } = table();
+  const guest = { treats: 3 };
+  feeding.step(guest, 0.05);
+  feeding.drop(guest);
+  assert.deepEqual(log, ["call cabra", "free cabra"]);
+});
+
+test("a tall animal bows more and a hand goes down for a small one", () => {
+  assert.ok(stoopFor(4) > stoopFor(1.6));
+  assert.equal(handFor(0.5), "feedLow");
+  assert.equal(handFor(2), "feed");
+});

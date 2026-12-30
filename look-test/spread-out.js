@@ -224,7 +224,7 @@ export const shoved = (b) => Math.hypot(...(b.shove || [0, 0]));
 export function spreadOut(beasts, dt, { reach, free, ground, hold, stones = () => [], area = () => Infinity }) {
   const pens = new Map();
   for (const b of beasts) {
-    if (!b.enc || b.esc) continue;
+    if (!b.enc || b.esc || b.out) continue;
     if (!pens.has(b.enc)) pens.set(b.enc, []);
     pens.get(b.enc).push(b);
   }

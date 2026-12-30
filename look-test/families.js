@@ -9,6 +9,10 @@ const ODDS = [0.24, 0.24, 0.22, 0.2, 0.1];
 const ELBOW = 0.66;
 const SIDESTEP = 0.6;
 const COMPANY = 2.2;
+const MEET = 3.4;
+const WATCHERS = 2;
+const TEMPTED = 0.45;
+const AT_RAIL = 0.52;
 const BODY = 0.28;
 const KID_BODY = 0.22;
 const YIELD = 3;
@@ -110,6 +114,12 @@ export function createFamilies(people, random = Math.random, alike = () => false
       .reduce((a, b) => (b.score > a.score ? b : a)).cell;
   }
 
+  function errand(family, stops) {
+    if (family.treats > 0) return stops.filter((s) => s.rail && net.feeds?.(s) && !family.seen.includes(s.about));
+    const stands = family.bought ? [] : stops.filter((s) => s.sells);
+    return stands.length && random() < TEMPTED ? stands : [];
+  }
+
   function choose(family) {
     const here = standing(family);
     family.stop = null;
@@ -122,7 +132,8 @@ export function createFamilies(people, random = Math.random, alike = () => false
     const others = families.filter((f) => f !== family && f.stop);
     const apart = (s) => others.every((f) => Math.abs(f.stop.c - s.c) + Math.abs(f.stop.r - s.r) > 1);
     const quiet = open.filter(apart);
-    const close = (quiet.length ? quiet : open).sort((a, b) => near(a) - near(b)).slice(0, random() < 0.7 ? 6 : open.length);
+    const wanted = errand(family, net.stops().filter((s) => from.has(cellKey(s.c, s.r)) && !taken.has(s.id)));
+    const close = (wanted.length ? wanted : quiet.length ? quiet : open).sort((a, b) => near(a) - near(b)).slice(0, random() < 0.7 ? 6 : open.length);
     const stop = close.length ? close[Math.floor(random() * close.length)] : null;
     const goal = stop ? [stop.c, stop.r] : wander(family, from, cells, here);
     family.goal = goal;
@@ -188,10 +199,13 @@ export function createFamilies(people, random = Math.random, alike = () => false
   function gather(family, slot, size) {
     const { stop } = family;
     if (stop.seats?.[slot]) return [...stop.seats[slot], true];
-    const [fx, fz] = [stop.face[0] - family.x, stop.face[1] - family.z];
+    const feeding = family.feeder !== undefined && stop.rail;
+    const front = feeding ? stop.rail : stop.face;
+    const near = feeding ? AT_RAIL : 0.45;
+    const [fx, fz] = [front[0] - family.x, front[1] - family.z];
     const far = Math.hypot(fx, fz) || 1;
     const across = (slot - (size - 1) / 2) * SHOULDER;
-    return [family.x + (fx / far) * 0.45 - (fz / far) * across, family.z + (fz / far) * 0.45 + (fx / far) * across, Math.atan2(fx, fz)];
+    return [family.x + (fx / far) * near - (fz / far) * across, family.z + (fz / far) * near + (fx / far) * across, Math.atan2(fx, fz)];
   }
 
   function waitsForStragglers(family) {
@@ -246,13 +260,28 @@ export function createFamilies(people, random = Math.random, alike = () => false
     family.wait = between(2, 4);
   }
 
-  function lead(family, dt, rush, { onEnter, reach }) {
+  function meet(family) {
+    if (families.filter((f) => f !== family && f.wait > 0 && Math.hypot(f.x - family.x, f.z - family.z) < COMPANY).length > 1) return false;
+    for (const { about, at, seen } of net.sights?.() || []) {
+      if (family.met?.has(about) || Math.hypot(at[0] - family.x, at[1] - family.z) > MEET) continue;
+      if (families.filter((f) => f.glance === at).length >= WATCHERS) continue;
+      family.met = new Set(family.met).add(about);
+      family.glance = at;
+      family.wait = between(4, 7);
+      seen?.(family.wait, family);
+      return true;
+    }
+    return false;
+  }
+
+  function lead(family, dt, rush, { onEnter, onStop, reach }) {
     if (family.wait > 0) {
       family.wait -= dt * rush;
       family.speed = 0;
       if (family.wait <= 0) family.glance = null;
       return;
     }
+    if (family.state === "zoo" && rush === 1 && family.route.length > 1 && meet(family)) return;
     if (family.state === "zoo" && rush === 1 && family.route.length > 3 && (family.stroll -= dt) <= 0) {
       lookAround(family);
       if (family.wait > 0) return;
@@ -296,6 +325,7 @@ export function createFamilies(people, random = Math.random, alike = () => false
       if (family.stop && !family.stop.done) {
         family.stop = { ...family.stop, done: true };
         family.looked = true;
+        onStop?.(family);
         family.wait = between(...(family.stop.seats ? [8, 15] : [5.5, 11]));
       } else if (family.roaming) {
         family.roaming = false;
@@ -376,6 +406,11 @@ export function createFamilies(people, random = Math.random, alike = () => false
   function gesture(p, family, slot, dt) {
     if (!(family.wait > 0)) {
       p.act = null;
+      p.actFor = 0;
+      return;
+    }
+    if (family.offer && family.members[slot] === family.feeder) {
+      p.act = family.offer;
       p.actFor = 0;
       return;
     }

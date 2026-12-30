@@ -25,6 +25,7 @@ export function createWalk({ cine, canStand, onPath, encAt, tileOf, toWorld, ris
   let fov = LENS.base;
   let steps = [];
   let facing = null;
+  let gaze = null;
   let bob = 0;
   let speed = 0;
   const push = { x: 0, z: 0, fast: false };
@@ -58,10 +59,10 @@ export function createWalk({ cine, canStand, onPath, encAt, tileOf, toWorld, ris
       const t = ease(1 - drop.left / DROP_SECONDS);
       const from = drop.from.clone().lerp(eye, t);
       const at = drop.at.clone().lerp(spot, Math.min(1, t * 1.15));
-      cine.open({ eye: from.toArray(), at: at.toArray(), fov: fov - (1 - t) * 14, blur: 0, mood: mood(), haze: [34, 215] });
+      cine.open({ eye: from.toArray(), at: at.toArray(), fov: fov - (1 - t) * 14, blur: 0, mood: mood(), haze: [34, 215], near: 0.2 });
       return;
     }
-    cine.open({ eye: eye.toArray(), at: spot.toArray(), fov, blur: 0, mood: mood(), haze: [34, 215] });
+    cine.open({ eye: eye.toArray(), at: spot.toArray(), fov, blur: 0, mood: mood(), haze: [34, 215], near: 0.2 });
   };
 
   return {
@@ -73,6 +74,14 @@ export function createWalk({ cine, canStand, onPath, encAt, tileOf, toWorld, ris
     },
     get yaw() {
       return yaw;
+    },
+    approach(pen) {
+      if (!goTo(lookoutsOf(pen, canStand, onPath))) return false;
+      facing = pen;
+      return true;
+    },
+    lookAt(at) {
+      gaze = at;
     },
     get moving() {
       return steps.length > 0 || speed > 0.2;
@@ -163,13 +172,15 @@ export function createWalk({ cine, canStand, onPath, encAt, tileOf, toWorld, ris
       } else if (facing) {
         const hero = heroOf(facing);
         const [x, z] = hero ? [hero.root.position.x, hero.root.position.z] : toWorld(facing.c0 + (facing.w - 1) / 2, facing.r0 + (facing.h - 1) / 2);
-        steer(dt, x, z, 2.4);
+        steer(dt, ...(gaze ? [gaze[0], gaze[2]] : [x, z]), 2.4);
       }
-      if (facing || steps.length) tilt += (-0.03 - tilt) * (1 - Math.exp(-dt * 2));
+      const level = gaze && !steps.length ? Math.max(TILT.low, Math.atan2(gaze[1] - eye.y, Math.hypot(gaze[0] - eye.x, gaze[2] - eye.z))) : -0.03;
+      if (facing || steps.length) tilt += (level - tilt) * (1 - Math.exp(-dt * 2));
       place();
     },
     close() {
       active = false;
+      gaze = null;
       steps = [];
       facing = null;
       push.x = push.z = 0;

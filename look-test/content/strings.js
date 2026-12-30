@@ -113,6 +113,18 @@ export const strings = {
     fined: (art, cost) => "Salió a la calle. " + (cost ? "Multa: $" + cost + "." : (art === "una" ? "La" : "Lo") + " trajo el cuidador."),
     fence: "De un corral con rejas no se escapan.",
   },
+  feeding: {
+    did: (name) => "¡Le di de comer a " + name + "!",
+    give: "Dar una zanahoria",
+  },
+  stroll: {
+    invite: (name) => name + " pueden salir a pasear.",
+    label: (count) => (count > 1 ? "Salen a pasear" : "Sale a pasear"),
+    on: (name, count) => name + (count > 1 ? " ya pueden" : " ya puede") + " salir a pasear.",
+    later: (count) => (count > 1 ? "Saldrán" : "Saldrá") + " cuando pare la lluvia.",
+    off: (count) => (count > 1 ? "Vuelven" : "Vuelve") + " al corral.",
+    seen: (name) => "¡Me crucé con " + name + "!",
+  },
   pen: {
     mood: (mood, count) => (count > 1 ? "Están " : "Está ") + (mood === "feliz" ? (count > 1 ? "felices" : "feliz") : count > 1 ? "tristes" : "triste"),
     from: "desde",

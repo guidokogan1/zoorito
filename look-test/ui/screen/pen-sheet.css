@@ -312,6 +312,12 @@ button.zk-pen-row:not(.zu-mat):active {
 .zk-pen-row.zu-mat .zk-pen-row-icon {
   background: var(--toy-shine);
 }
+.zk-pen-row-art {
+  flex: none;
+  width: var(--toy-34);
+  height: var(--toy-34);
+  object-fit: contain;
+}
 .zk-pen-row-text {
   display: flex;
   flex: 1;

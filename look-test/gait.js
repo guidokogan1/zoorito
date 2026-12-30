@@ -74,7 +74,7 @@ export function rig(root, beast, bone, sp, R, { head = 1, young = false } = {}) 
     tail: bone.tail0, tails: chain("tail"), trunk: chain("trunk"), ears: list("ear"), eyes: list("eye"), wings: list("wing"), arms: kind === "hop" ? ["+", "-"].map((s) => bone["hipF" + s]) : [],
     style: { ...PLAIN, ...(STYLE[sp] || {}) }, top: Math.max(...beast.legs.map((l) => l.top), 0.1),
     belly: Math.min(...S.map((s) => s[2])), rump: S[0], pitch: beast.pitch || 0,
-    t: R() * 20, phase: R(), amp: 0, run: 0, eat: 0, low: 0, swim: 0, timer: R() * 6, mood: R(), look: 0, lookTo: 0, nextLook: R() * 3,
+    t: R() * 20, phase: R(), amp: 0, run: 0, eat: 0, stoop: 0, munch: 0, low: 0, swim: 0, timer: R() * 6, mood: R(), look: 0, lookTo: 0, nextLook: R() * 3,
   };
   a.root = root;
   a.young = young;
@@ -236,15 +236,16 @@ function neck(a, tilt) {
   const t = a.t,
     st = a.style,
     g = a.graze || { bend: 0.4, head: -0.2, long: 0, crouch: 0 },
-    e = a.eat * (st.browse ? 0 : 1);
+    e = a.eat * (st.browse ? 0 : 1) + a.stoop;
   const nod = st.nod * a.amp * Math.sin(a.phase * TAU * 2 + 0.6);
-  const chew = a.eat * Math.sin(t * 7.5) * 0.035;
+  const chew = a.eat * Math.sin(t * 7.5) * 0.035 + a.munch * Math.sin(t * 11) * 0.05;
   if (a.trunk.length) {
+    const offered = 0.6 * a.munch;
     a.nb.rotation.set(0, a.look * 0.35, 0.02 * Math.sin(t * 1.2) - tilt);
     a.hg.rotation.set(0, a.look * 0.25, nod - 0.1 * e);
     a.trunk.forEach((j, i) => {
       const f = i / (a.trunk.length - 1);
-      const lift = Math.max(0, Math.sin(t * 0.37 + a.timer)) ** 8 * (1 - e) * (1 - a.amp);
+      const lift = Math.max(offered, Math.max(0, Math.sin(t * 0.37 + a.timer)) ** 8 * (1 - e) * (1 - a.amp));
       j.rotation.z = 0.05 * Math.sin(t * 1.4 - i * 0.55) + 0.05 * a.amp * Math.sin(a.phase * TAU - i * 0.5) + e * (f < 0.5 ? -0.13 : 0.34 + 0.1 * Math.sin(t * 2.2)) + lift * (f < 0.35 ? 0.34 : 0.2);
       j.rotation.x = 0.045 * Math.sin(t * 0.9 - i * 0.4);
     });
@@ -580,14 +581,29 @@ function seal(a, dt, dist) {
 }
 const GAITS = { four, hop, bird, waddle, splay, fin, seal };
 
-export function animate(model, dt, walk = 0, eat = 0, rate = 1, { speed = null, low = 0, swim = 0 } = {}) {
+export function bowReach(model, nibble) {
+  const a = model.userData;
+  const kept = [a.eat, a.stoop, a.amp, a.munch];
+  const browses = !!a.style?.browse;
+  Object.assign(a, { eat: browses || a.trunk.length ? 0 : nibble, stoop: browses ? nibble : 0, amp: 0, munch: 1 });
+  animate(model, 1e-6, 0, 0, 1, { nibble });
+  model.updateMatrixWorld(true);
+  const tip = a.trunk.at(-1) || a.hg;
+  const at = model.worldToLocal(tip.getWorldPosition(new Vector3()));
+  [a.eat, a.stoop, a.amp, a.munch] = kept;
+  return at.x;
+}
+
+export function animate(model, dt, walk = 0, eat = 0, rate = 1, { speed = null, low = 0, swim = 0, nibble = 0 } = {}) {
   const a = model.userData;
   a.t += dt;
   a.brisk = clamp(rate ** 1.5, 1, 2) * (a.young ? 1.35 : 1);
   const follow = (k) => 1 - Math.exp(-dt * k);
   a.amp += (Math.min(1, walk) - a.amp) * follow(7);
   a.run += (clamp((walk - 1) / 0.4) - a.run) * follow(5);
-  a.eat += (eat - a.eat) * follow(3.2);
+  a.eat += ((a.style?.browse || a.trunk.length ? eat : Math.max(eat, nibble)) - a.eat) * follow(3.2);
+  a.stoop += ((a.style?.browse ? nibble : 0) - a.stoop) * follow(3.2);
+  a.munch += ((nibble ? 1 : 0) - a.munch) * follow(5);
   a.low += (low * (walk ? 0 : 1) - a.low) * follow(walk ? 6 : 2.2);
   a.swim += (swim - a.swim) * follow(4);
   const cruise = a.top * (walk > 1 ? 3.1 : 1.25) * rate;

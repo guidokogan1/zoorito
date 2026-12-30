@@ -302,6 +302,10 @@ export const FORMS = {
     ...both(strap),
   ),
   phone: new THREE.BoxGeometry(0.27, 0.15, 0.03),
+  carrot: new THREE.ConeGeometry(0.062, 0.36, 8).rotateX(Math.PI / 2).translate(0, 0, 0.18),
+  leaf: join(...[-0.5, 0, 0.5].map((lean) => new THREE.ConeGeometry(0.022, 0.17, 5).rotateX(-Math.PI / 2).translate(0, 0, -0.08).rotateY(lean))),
+  bag: join(shape([{ y: -0.34, x: 0.1, d: 0.07 }, { y: -0.33, x: 0.12, d: 0.085 }, { y: -0.08, x: 0.135, d: 0.095 }], 10)),
+  bunch: join(...[[-0.06, 0.02], [0.06, 0.03], [0, -0.04]].map(([x, z]) => new THREE.SphereGeometry(0.055, 7, 5).translate(x, -0.07, z))),
   hat: HATS.navidad.hat,
   trim: HATS.navidad.trim,
   canopy: canopy(),
@@ -377,6 +381,8 @@ const ARMS = {
   photo: () => [[-1.12, 1.15, -0.16], [-1.12, 1.15, -0.16], [-0.02, 0]],
   wave: (t) => [[0.05, 0.3, 0.13], [-2.5, 0.35, 0.42 + 0.3 * Math.sin(t * 9)], [-0.05, 0]],
   chat: (t) => [[-0.35 + 0.14 * Math.sin(t * 3.1), 0.95, 0.16], [-0.3 + 0.16 * Math.sin(t * 2.3 + 1), 1.0, 0.16], [0.03 * Math.sin(t * 3), 0.55]],
+  feed: (t) => [[0.05, 0.3, 0.13], [-1.12 + 0.02 * Math.sin(t * 3), 0.12, 0.02], [0.06, 0]],
+  feedLow: (t) => [[0.05, 0.3, 0.13], [-0.62 + 0.02 * Math.sin(t * 3), 0.04, 0.02], [0.34, 0]],
   hop: (t) => [[-2.3 + 0.3 * Math.sin(t * 11), 0.3, 0.3], [-2.3 - 0.3 * Math.sin(t * 11), 0.3, 0.3], [-0.12, 0]],
 };
 
@@ -385,7 +391,7 @@ export const STRIDE = TAU / (4 * (THIGH + SHIN) * Math.sin(0.42));
 export function createPeople(scene, count) {
   const meshes = {};
   const pairs = new Set(["thigh", "shin", "shoe", "upper", "fore", "hand"]),
-    flat = new Set(["eyes", "arc", "phone", "hand", "trim", "fore", "shoe", "shaft"]);
+    flat = new Set(["eyes", "arc", "phone", "hand", "trim", "fore", "shoe", "shaft", "carrot", "leaf", "bunch"]);
   for (const [name, g] of Object.entries(FORMS)) {
     const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: name === "eyes" ? 0.3 : 0.86, vertexColors: name === "canopy", side: name === "canopy" ? THREE.DoubleSide : THREE.FrontSide }), count * (name === "arc" ? 3 : pairs.has(name) ? 2 : 1));
     m.castShadow = !flat.has(name);
@@ -412,6 +418,10 @@ export function createPeople(scene, count) {
     set("eyes", "#2a1a18");
     set("mouth", ["#a86b45", "#6e4429"].includes(p.skin) ? "#6b2a26" : "#9c4a3c");
     set("phone", "#23262f");
+    set("carrot", "#f07f22");
+    set("bunch", "#f07f22");
+    set("leaf", "#4f9b3a");
+    set("bag", "#f0e2c0");
     set("canopy", UMBRELLAS[(i * 5 + 2) % UMBRELLAS.length]);
     set("shaft", "#4a3a34");
     p.tone["brow-1"] = p.tone.brow1 = darker(p.hair, 0.72);
@@ -475,6 +485,16 @@ export function createPeople(scene, count) {
     put("hand", p, ...elbow, swing - bend, 0, side * out * 0.2);
     return down(...elbow, 0.47, swing - bend, side * out * 0.2);
   };
+  const carrot = (p, hand, tilt, left) => {
+    if (left < 0.06) return;
+    const n = used.carrot || 0;
+    used.carrot = used.leaf = n + 1;
+    world.multiplyMatrices(base, at(local, hand[0], hand[1], hand[2] + 0.05, tilt, 0, 0));
+    meshes.leaf.setMatrixAt(n, world);
+    meshes.leaf.setColorAt(n, p.tone.leaf);
+    meshes.carrot.setMatrixAt(n, world.scale(size.set(1, 1, left)));
+    meshes.carrot.setColorAt(n, p.tone.carrot);
+  };
   const umbrella = (p, i, y, z, open) => {
     const shoulder = [0.335, y + 0.86, z],
       hold = -0.1 * open,
@@ -497,6 +517,9 @@ export function createPeople(scene, count) {
         if (on && has(i)) p.cover = Math.min(1, (p.cover ?? late) + dt * 1.2);
         else p.cover = p.cover > 0 ? p.cover - dt * 1.2 : late;
       });
+    },
+    hand(i, { carrot = 0, bag = false } = {}) {
+      Object.assign(people[i], { carrot, bag });
     },
     hide(i) {
       people[i].x = null;
@@ -539,7 +562,9 @@ export function createPeople(scene, count) {
         lift = Math.min(1, open * 3),
         raise = (a, b) => a + (b - a) * lift;
       const handR = limb(p, 1, y, 0.02, raise(mix(s.arm, h[3]), -0.1), raise(mix(0.28 + Math.max(0, -s.arm) * 0.7, h[4]), 2.2), raise(mix(0.13, h[5]), 0.1));
+      if (p.bag && act !== "photo") for (const n of ["bag", "bunch"]) put(n, p, ...handL);
       if (open > 0.02) umbrella(p, i, y, 0.02, open);
+      else if (p.carrot && ARMS[act] && act.startsWith("feed") && rest > 0.8) carrot(p, handR, act === "feed" ? 0.1 : 0.5, p.carrot);
       else if (act === "photo" && rest > 0.9 && h[0] < -0.95) put("phone", p, (handL[0] + handR[0]) / 2, (handL[1] + handR[1]) / 2 + 0.05, (handL[2] + handR[2]) / 2 + 0.04, -0.06, 0, 0);
     },
     sit(i, x, z, r, kid) {

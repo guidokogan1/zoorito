@@ -160,7 +160,7 @@ export function PhotoBar({ mode = "Atardecer" } = {}) {
     svgI("caret", 18) +
     '</button></div><button class="zu-mat zk-btn" data-role="surface" data-size="s" id="pNear" aria-pressed="false">De cerca</button><button class="zu-mat zk-btn" data-role="surface" data-size="s" id="pMode">' +
     text(mode) +
-    '</button><button class="zu-mat zk-btn" data-role="primary" data-size="s" id="pShot">Sacar foto</button></div>' +
+    '</button><button class="zu-mat zk-btn" data-role="surface" data-size="s" id="pFeed" hidden>Dar una zanahoria</button><button class="zu-mat zk-btn" data-role="primary" data-size="s" id="pShot">Sacar foto</button></div>' +
     CloseButton({ label: "Salir", id: "pOut" })
   );
 }

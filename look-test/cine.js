@@ -52,7 +52,7 @@ export function createCine(scene) {
     get shot() {
       return shot;
     },
-    open({ eye, at, fov = 30, focus = null, blur = 1, mood = "dia", haze = [38, 210], cover }) {
+    open({ eye, at, fov = 30, focus = null, blur = 1, mood = "dia", haze = [38, 210], cover, near = 0.6 }) {
       const look = MOODS[mood] || MOODS.dia;
       for (const name of ["high", "low", "haze"]) uniforms[name].value.set(look[name]);
       uniforms.cover.value = cover ?? look.cover;
@@ -62,6 +62,7 @@ export function createCine(scene) {
       target.set(...at);
       camera.position.set(...eye);
       camera.fov = fov;
+      camera.near = near;
       camera.lookAt(target);
       shot = { focus: focus ?? camera.position.distanceTo(target), blur };
       clear ??= { near: scene.fog.near, far: scene.fog.far, color: scene.fog.color.clone() };

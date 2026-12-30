@@ -30,7 +30,7 @@ export function createHerdPace({ most = HERD_AT_ONCE } = {}) {
     turns(beasts, dt, isSeen) {
       if (beasts.length <= most) return [{ herd: beasts, dt }];
       const [seen, unseen] = [[], []];
-      for (const herd of byPen(beasts)) (herd.some((beast) => beast.esc || isSeen(beast)) ? seen : unseen).push(herd);
+      for (const herd of byPen(beasts)) (herd.some((beast) => beast.esc || beast.out || isSeen(beast)) ? seen : unseen).push(herd);
       const front = takeTurns(seen, seenAt, most);
       const back = takeTurns(unseen, unseenAt, UNSEEN_AT_ONCE);
       [seenAt, unseenAt] = [front.next, back.next];

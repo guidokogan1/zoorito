@@ -106,3 +106,40 @@ test("a family with little time still sees one pen before going home", () => {
   assert.equal(left, true);
   assert.equal(family.state, "off");
 });
+
+test("a family that crosses a strolling animal stops to look at it once", () => {
+  const people = Array.from({ length: 12 }, () => ({}));
+  const crowd = createFamilies(people, seeded(5));
+  crowd.clear();
+  const hen = { about: "suelto1", at: [8, 9], r: 0.3, seen: (seconds) => looks.push(seconds) };
+  const looks = [];
+  crowd.rewire({ ...worldOf(ring, stops), sights: () => [hen] });
+  crowd.spawn(1, 200, 6);
+  let watching = 0;
+  for (let t = 0; t < 120; t += 1 / 30) {
+    crowd.step(1 / 30);
+    const [family] = crowd.families;
+    if (family?.glance === hen.at) watching += 1 / 30;
+  }
+  assert.equal(looks.length, 1);
+  assert.ok(watching > 3.5 && watching < 7.5, `${watching}`);
+});
+
+test("a family buys one bag at the stand and then goes to a pen where it can feed", () => {
+  const people = Array.from({ length: 12 }, () => ({}));
+  const crowd = createFamilies(people, seeded(9));
+  crowd.clear();
+  const withStand = stops.map((stop, i) => (i ? { ...stop, rail: stop.face, pen: i } : { ...stop, sells: true }));
+  const bought = [];
+  crowd.rewire({ ...worldOf(ring, withStand), feeds: () => true });
+  crowd.spawn(1, 200, 6);
+  const [family] = crowd.families;
+  const fed = [];
+  const onStop = (f) => {
+    if (f.stop.sells && !f.bought) Object.assign(f, { bought: true, treats: 3, seen: [] }), bought.push(f);
+    else if (f.treats > 0) fed.push(f.stop.pen);
+  };
+  for (let t = 0; t < 240 && !fed.length; t += 1 / 30) crowd.step(1 / 30, { onStop });
+  assert.equal(bought.length, 1);
+  assert.ok(fed.length && family.treats === 3);
+});
