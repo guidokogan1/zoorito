@@ -333,6 +333,8 @@ ${titleRibbon(title, hard ? "danger" : "secondary")}
 }
 export function LevelGoals({ goals, stage = null, tell = false, ...level }) {
   const next = stage ? -1 : goals.findIndex((g) => !g.done);
+  const now = stage || goals[next];
+  const canFix = !!now?.help?.label && !now.help.lack;
   const line = (goal, i) => GoalLine(goal, i, { open: i === next, split: goal.parts ? (label) => partsSplit(label, goal.parts) : goalSplit, parts: goal.parts ? goalParts(goal.parts, false) : "" });
   return Dialog({
     kicker: levelKicker(level) + (stage ? " · " + strings.stages.part(stage.part, stage.parts) : ""),
@@ -340,7 +342,7 @@ export function LevelGoals({ goals, stage = null, tell = false, ...level }) {
     body: `<ul class="zu-goals">${stage ? GoalLine(stage, -1, { open: true, split: goalSplit }) : ""}${goals.map(line).join("")}</ul>${tell ? `<div class="zk-tell-link">${KitButton({ label: tellWords.open, icon: "charla", role: "ghost", size: "s", id: "tellB" })}</div>` : ""}`,
     actions: [
       { id: "mRe", label: strings.goals.restart, icon: "reini", tone: "ghost" },
-      { id: "mOk2", label: strings.goals.keep, tone: "primary" },
+      { id: "mOk2", label: strings.goals.keep, tone: canFix ? "ghost" : "primary" },
     ],
   });
 }

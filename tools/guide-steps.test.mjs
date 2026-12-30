@@ -135,3 +135,10 @@ test("cada lección está en un nivel que existe", () => {
   for (const { id, at, known } of lessons) assert.ok(levels.some((level) => level.key === (at || known)), id);
   assert.equal(new Set(lessons.map(({ id }) => id)).size, lessons.length);
 });
+
+test("con la ventana de Metas abierta, la mano señala el arreglo y, si no hay, cómo seguir", () => {
+  const path = pathOf({ tool: "pasto" }, () => "piso");
+  const inGoals = (selector) => ["#modal details[open] [data-move-goal]", "#modal #mOk2"].includes(selector);
+  assert.equal(deepest(path, inGoals), "#modal details[open] [data-move-goal]");
+  assert.equal(deepest(path, (selector) => selector === "#modal #mOk2"), "#modal #mOk2");
+});

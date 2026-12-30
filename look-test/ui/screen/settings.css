@@ -49,6 +49,12 @@
   flex: 1;
   align-items: center;
 }
+.zu-flip::after {
+  content: "No" / "";
+}
+.zu-flip[aria-checked="true"]::after {
+  content: "Sí" / "";
+}
 .zu-flip[aria-checked="true"] {
   border-color: var(--primary-line);
   background: var(--primary-lip);
