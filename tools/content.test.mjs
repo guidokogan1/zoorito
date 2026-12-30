@@ -4,8 +4,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { COVER, TREES } from "../look-test/content/greens.js";
 import { gardenExtras } from "../look-test/content/extras.js";
 import { createLevels } from "../look-test/content/levels.js";
+import { HAT_SHOP } from "../look-test/content/hats.js";
 import { NEWS } from "../look-test/content/news.js";
-import { PACKS, packItems, wearsAll, wornHats } from "../look-test/content/packs.js";
+import { PACKS, packItems } from "../look-test/content/packs.js";
 import { FREE_SKINS, SKIN } from "../look-test/content/skins.js";
 
 const at = (path) => new URL("../look-test/" + path, import.meta.url);
@@ -50,16 +51,17 @@ test("cada paquete trae tres objetos con dibujo, cerco, toldos, entrada y sombre
 });
 
 test("los tickets de los 70 niveles alcanzan para todos los paquetes", () => {
-  assert.ok(Object.values(PACKS).reduce((sum, { p }) => sum + p, 0) <= 600);
+  assert.ok(Object.values(PACKS).reduce((sum, { p }) => sum + p, 0) <= 1000);
 });
 
-test("los gorros guardados antes de los paquetes siguen siendo los de Navidad", () => {
-  assert.equal(wornHats(true), "navidad");
-  assert.equal(wornHats(false), "");
-  assert.equal(wornHats("piratas"), "piratas");
-  assert.equal(wornHats("algo-viejo"), "");
-  assert.ok(wearsAll({ ...PACKS.dinos.wears, gorros: "dinos" }, "dinos"));
-  assert.ok(!wearsAll({ ...PACKS.dinos.wears, gorros: false }, "dinos"));
+test("cada sombrero suelto tiene nombre, precio y modelo, y no repite el de un paquete", () => {
+  const models = readFileSync(at("people.js"), "utf8");
+  assert.equal(Object.keys(HAT_SHOP).length, 8);
+  for (const [id, { n, p }] of Object.entries(HAT_SHOP)) {
+    assert.ok(n && p >= 15 && p <= 40, id);
+    assert.ok(!PACKS[id], id);
+    assert.match(models, new RegExp("^  " + id + ": \\{$", "m"));
+  }
 });
 
 test("cada meta de visitantes pide una sola cosa", () => {

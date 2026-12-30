@@ -1,11 +1,11 @@
 export const NEWS = {
-  id: "2912",
-  title: "Tu zoo ya no tiene borde",
-  shop: false,
+  id: "3012",
+  title: "La tienda es otra",
+  shop: true,
   from: 10,
   groups: [
-    { title: "Terreno para todos lados", detail: "En Mi zoo, compra lo que quieras.", sprites: ["elefante", "jirafa", "bisonte"] },
-    { title: "Encargos y obras", detail: "Una escuela, una casa para el equipo y un tren.", sprites: [] },
-    { title: "Niveles 11 a 20, de nuevo", detail: "Cada lugar te hace elegir algo.", sprites: ["camello", "cebra", "leon"] },
+    { title: "Seis paquetes nuevos", detail: "Playa, circo, medieval, dulces, mar y oeste.", sprites: ["castilloArena", "carpa", "submarino"] },
+    { title: "Estatuas y sombreros", detail: "Oro, jade, mármol, y coronas para todos.", sprites: ["estatuaLeon", "estatuaTortuga", "estatuaFlamenco"] },
+    { title: "Algo en el cielo", detail: "Un globo, una ballena y más, sobre tu zoo.", sprites: ["tienda/vuela-globo", "tienda/vuela-ballena", "tienda/vuela-dirigible"] },
   ],
 };

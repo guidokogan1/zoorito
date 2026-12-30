@@ -13,7 +13,7 @@ export const screens = {
   personas: ["Gestión", "Visitantes", ".zu-dialog .zu-stat"],
   bienestar: ["Gestión", "Animales felices", ".zu-dialog .zu-stat .zu-stat-main"],
   belleza: ["Gestión", "Belleza", ".zu-dialog .zu-meter"],
-  tienda: ["Gestión", "Tienda", ".zu-shop-bar"],
+  tienda: ["Gestión", "Tienda", ".zu-store"],
   equipo: ["Gestión", "Equipo", ".zu-staff-sum"],
   fichas: ["Gestión", "Especies", ".zu-dialog .zk-tabs"],
   construir: ["Construcción", "Herramientas", "body.mbuild"],

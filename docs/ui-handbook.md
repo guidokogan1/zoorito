@@ -369,11 +369,19 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 
 - **Las cuatro ventanas se arman con piezas del kit.** Pestañas con `Tabs`, artículos con `ItemCard`, la ventana con el diálogo de siempre. Ninguna tiene botones, chips ni tarjetas propias; se borraron `.shopg`, `.hatrow`, `.sw2`, `.tixc`, `.guide-grid` y `.guide-entry`.
 - **ItemCard sumó cinco opciones, todas chicas.** `currency: "ticket"` cambia la moneda por el ticket. `note` reemplaza el precio por una línea ("En uso", "Es tuyo", "2 en tu zoo"). Sin precio y sin nota, la tarjeta no tiene pie. `wide` ocupa toda la fila (el paquete). `clay` pinta el dibujo como silueta de arcilla blanca y no le pone candado encima.
+- **La tienda cambió el 30/12.** Lo que sigue es historia; hoy vale "La tienda es un lugar del juego", más abajo.
 - **Tienda: elegir y después comprar.** Tocar una tarjeta la marca y abajo aparece qué es, con el texto entero (antes se cortaba a la derecha). El único botón de abajo dice qué pasa: "Comprar por 20", "Usar" o "Ver el paquete"; si ya lo estás usando, no hay botón. Si no alcanzan los tickets, el botón queda apagado y la línea roja dice cuántos faltan y de dónde salen. Los tickets que tenés van arriba, al lado del título; el aviso de que todo es decorativo es una sola línea bajo las pestañas. Los dibujos de cercos y puestos llenan la parte de arriba de la tarjeta.
 - **Equipo: el mismo nombre en el menú y en la ventana.** Cada fila tiene el ícono de su tarea (cuidar, escoba), qué hace en una línea y el contador. Abajo, separado por una línea punteada, lo que cobra cada persona y el total por segundo, en rojo cuando hay alguien contratado.
 - **Ajustes: lo que importa a la vista.** Sonido, Texto grande y Mi zoo. Laboratorio sólo con `?dev`. Los créditos van plegados en una fila "Créditos" que se abre.
 - **Especies: el título es el de la pestaña.** "Especies", con Todas / En tu zoo. Se fue el "EXPLORAR" repetido: una especie que tenés dice "2 en tu zoo", una que conocés sólo su nombre. Las que todavía no llegaron son una silueta de arcilla blanca, "¿Quién será?" y "Nivel N" (en modo libre, la fama que piden). Primero las que conocés, después las que faltan en el orden en que llegan. Una especie conocida es la de cualquier nivel que ya abriste o que tenés en el zoo.
 - **Chequeo:** a 1440 y 390, las tres pestañas de la tienda, compra con y sin tickets, equipo vacío, ajustes con y sin `?dev`, especies en las dos pestañas y la ficha. La prueba de humo compra un cerco con tickets, revisa que no se corte ningún texto, que equipo tenga sus dos filas y el resumen, que los créditos estén plegados y que especies tenga siluetas sin "Explorar". Capturas en `docs/ui-fase4/{tienda,tienda-paquete,equipo,ajustes,especies}-1440.png` y `{tienda,equipo,ajustes,especies,especies-zoo}-390.png`.
+
+## La tienda es un lugar del juego (30/12)
+
+- **Arriba, el puesto en 3D.** `shop-stage.js` dibuja con el mismo motor del zoo: mostrador, vendedor y una plataforma con el modelo real de lo elegido, que se gira con el dedo. `shop-stand.js` arma el puesto y `shop-display.js` decide qué se muestra para cada cosa. Mientras está abierta, el lienzo del juego vive ahí; al cerrar vuelve a su lugar.
+- **Abajo, los estantes.** Siete categorías, cosas apoyadas sin tarjetas y el precio colgado del estante. La etiqueta también dice si es tuyo, si está en uso o si es la oferta del día. El nombre y el único botón van en la caja.
+- **La lógica no toca pantallas.** `wardrobe.js` arma cada estante (`shelf`), la oferta (`dealOf`) y qué se tiene; `storefront.js` conecta eso con el escenario y la compra.
+- **Sumar algo:** un paquete en `content/packs.js`, un gorro en `content/hats.js`, una estatua en `content/statues.js` o algo que vuela en `content/flyers.js`, y después `node tools/shop-sprites.cjs <base>` para las fotos del estante.
 
 ## Cómo se aplica (fase 5, movimiento y respuesta, 22/12)
 

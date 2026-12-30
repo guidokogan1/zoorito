@@ -150,7 +150,7 @@ export function pond(capacity, tile) {
 // geometry, so adding a flower bed costs one draw, even with all the petals.
 const propMaterial = snowy(breeze(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, shadowSide: THREE.DoubleSide })), 0.8);
 const primitives = new Map();
-class Model {
+export class Model {
   p = [];
   n = [];
   color = [];

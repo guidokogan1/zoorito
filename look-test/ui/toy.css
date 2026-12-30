@@ -23,7 +23,6 @@
   box-shadow: 0 calc(var(--btn-depth) - var(--btn-press)) 0 var(--btn-lip), inset 0 var(--toy-2) 0 var(--toy-shine);
 }
 
-
 .modal .box:has(.zu-dialog) {
   --bg: var(--toy-cream);
   --bg2: var(--toy-cream);
@@ -494,20 +493,6 @@
     letter-spacing: -0.03em;
   }
 
-  .zu-shop-bar .zk-tab {
-    font-size: var(--body-m);
-  }
-
-  .bigtext .zu-shop-bar .zk-tabs {
-    flex-wrap: wrap;
-    row-gap: var(--space-3);
-  }
-
-  .bigtext .zu-shop-bar .zk-tab {
-    flex-basis: 40%;
-    font-size: var(--body-s);
-  }
-
   .bigtext .zu-staff-row .zu-staff-ic {
     display: none;
   }
@@ -789,21 +774,10 @@
   color: var(--toy-gold);
 }
 
-
-
-
-
-
-
-
-
-
 #hub .hplay {
   bottom: calc(var(--dock-clear) + env(safe-area-inset-bottom));
   --btn-height: var(--btn-height-l);
 }
-
-
 
 .coach {
   --bg: var(--toy-cream);
@@ -848,7 +822,6 @@
   color: var(--text-warn);
   font-weight: 800;
 }
-
 
 .goals .zu-win-miss {
   display: block;
@@ -960,153 +933,6 @@
   height: var(--isle-node);
 }
 
-.zu-shop-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.zu-shop-bar .zk-tabs {
-  flex: 1;
-  min-width: 0;
-}
-
-.zu-shop-bar .zk-tab {
-  flex: 1 1 auto;
-}
-
-[data-device="compact"] .zu-shop-bar .zk-tabs {
-  gap: var(--space-1);
-}
-
-[data-device="compact"] .zu-shop-bar .zk-tab {
-  padding: 0 var(--space-1);
-}
-
-.zu-dialog-head:has(.zu-shop-tix) {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.zu-dialog-head:has(.zu-shop-tix) h2 {
-  flex: 1;
-  text-align: left;
-}
-
-.zu-shop-tix {
-  margin-right: var(--space-3);
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--toy-2) var(--space-3);
-  border: var(--mat-outline) solid var(--reward-line);
-  border-radius: var(--r-pill);
-  background: var(--surface-hi);
-  color: var(--reward-ink);
-  font: var(--font-title-s);
-}
-
-.zu-shop-tix > svg {
-  color: var(--reward-base);
-}
-
-.zu-shop-note {
-  margin: var(--space-2) 0 var(--space-3);
-  color: var(--toy-ink-2);
-  font: var(--font-body-s);
-}
-
-.zu-shop-bar + .zu-shop-grid {
-  margin-top: var(--space-4);
-}
-
-.zu-shop-grid .zk-card {
-  scroll-margin-block: var(--space-3);
-}
-
-.zu-shop-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--shop-card), 1fr));
-  align-content: start;
-  gap: var(--space-3);
-  min-height: calc(2 * var(--shop-art) + 3 * var(--space-7));
-}
-
-.zu-shop-grid .zk-card-art {
-  --card-art: var(--shop-art);
-  height: var(--shop-art);
-}
-
-.zu-shop-grid .zk-card[data-wide] .zk-card-art {
-  height: calc(var(--shop-art) * 1.5);
-}
-
-.zu-shop-grid .zk-card-scene {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  height: 100%;
-}
-
-.zu-shop-grid .zk-card-scene > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.zu-shop-grid .zu-pack-art {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-
-.zu-shop-grid .zu-pack-art > img {
-  width: 42%;
-  height: auto;
-  margin-inline: -3%;
-}
-
-.zu-shop-grid .zu-pack-art > img:first-child {
-  z-index: 1;
-  width: 50%;
-  order: 1;
-}
-
-.zu-shop-grid .zu-pack-art > img:last-child {
-  order: 2;
-}
-
-.zu-pack-haul {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-2);
-  margin: var(--space-2) 0;
-  padding: 0;
-  list-style: none;
-  color: var(--toy-ink-2);
-  font: var(--font-body-s);
-  text-align: center;
-}
-
-.zu-pack-haul > li > span {
-  display: block;
-  height: calc(var(--space-7) + var(--space-6));
-  overflow: hidden;
-  border-radius: var(--r-chip);
-}
-
-.zu-pack-haul svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 .zu-dialog-tray {
   display: flex;
   flex-direction: column;
@@ -1119,11 +945,6 @@
 
 .zu-dialog-tray:last-child {
   padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
-}
-
-.zu-dialog-tray > p,
-.zu-dialog-tray > .zu-pack-haul {
-  margin: 0;
 }
 
 .zu-staff-ic {
@@ -1256,11 +1077,6 @@
   color: var(--toy-ink-2);
   font: var(--font-body-m);
   text-align: center;
-}
-
-
-.zu-shop-grid[data-tab="paq"] {
-  min-height: 0;
 }
 
 .zu-mat:is(:active, [data-state="pressed"]):not(:disabled, [aria-disabled="true"]),

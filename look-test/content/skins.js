@@ -17,6 +17,12 @@ export const SKIN = {
     embrujado: { n: "Embrujada", c: ["#33283f", "#6a4d86"], posts: ["#e8782a", "#33283f"], p: 25, pack: "brujas" },
     confeti: { n: "Confeti", c: ["#ef5f7e", "#fff8ee"], posts: ["#ef5f7e", "#ffc93c", "#3fb3c9", "#8f6cc9", "#7cc04b"], p: 25, pack: "cumple" },
     galactico: { n: "Galáctica", c: ["#c5ccd8", "#3a4a8c"], posts: ["#c5ccd8", "#8f6cc9"], p: 25, pack: "espacio" },
+    tablones: { n: "De playa", c: ["#3fa3bd", "#fff4e0"], posts: ["#3fa3bd", "#ef6a55", "#ffc24a"], p: 25, pack: "playa" },
+    circense: { n: "De circo", c: ["#cf352f", "#fff2da"], posts: ["#cf352f", "#f2b632"], p: 25, pack: "circo" },
+    lanzas: { n: "De lanzas", c: ["#5b5a63", "#9aa3ad"], posts: ["#5b5a63", "#b8322f"], p: 25, pack: "medieval" },
+    caramelos: { n: "De caramelo", c: ["#f58fb0", "#fff9f0"], posts: ["#f58fb0", "#86d3c2", "#ffd35c"], p: 25, pack: "dulces" },
+    marina: { n: "De mar", c: ["#2f6689", "#dcc08a"], posts: ["#2f6689", "#ef6a6f"], p: 25, pack: "mar" },
+    ranchera: { n: "Ranchera", c: ["#7b4a2c", "#c98a4a"], p: 25, pack: "oeste" },
   },
   toldo: {
     clasico: { n: "Clásicos", c: ["#e2603f", "#3f86c9"] },
@@ -34,6 +40,12 @@ export const SKIN = {
     brujas: { n: "Embrujados", c: ["#e8782a", "#6a4593"], p: 20, pack: "brujas" },
     cumple: { n: "De fiesta", c: ["#ef5f7e", "#3fb3c9"], p: 20, pack: "cumple" },
     espacio: { n: "Galácticos", c: ["#3a4a8c", "#2fa89c"], p: 20, pack: "espacio" },
+    playa: { n: "Playeros", c: ["#3fa3bd", "#ffd257"], p: 20, pack: "playa" },
+    circo: { n: "De circo", c: ["#cf352f", "#2d3f73"], p: 20, pack: "circo" },
+    medieval: { n: "Medievales", c: ["#2f5f9a", "#b8322f"], p: 20, pack: "medieval" },
+    dulces: { n: "De azúcar", c: ["#f58fb0", "#86d3c2"], p: 20, pack: "dulces" },
+    mar: { n: "Marinos", c: ["#2f6689", "#ef6a6f"], p: 20, pack: "mar" },
+    oeste: { n: "Del Oeste", c: ["#a8392e", "#c98a4a"], p: 20, pack: "oeste" },
   },
   entrada: {
     madera: { n: "Madera", c: ["#875537", "#5e3b27", "#aa5731", "#e65532", "#ffc54e"] },
@@ -48,6 +60,12 @@ export const SKIN = {
     brujas: { n: "Embrujada", c: ["#4a3a5c", "#2f2440", "#e8782a", "#8f6cc9", "#e8782a"], p: 30, pack: "brujas", topper: "brujas" },
     cumple: { n: "De fiesta", c: ["#fff3e6", "#ef5f7e", "#ffc93c", "#3fb3c9", "#8f6cc9"], p: 30, pack: "cumple", topper: "cumple" },
     espacio: { n: "Galáctica", c: ["#c5ccd8", "#2f3b73", "#8f6cc9", "#2fa89c", "#ffc93c"], p: 30, pack: "espacio", topper: "espacio" },
+    playa: { n: "Playera", c: ["#e3bd78", "#fff4e0", "#3fa3bd", "#ef6a55", "#ffc23c"], p: 30, pack: "playa", topper: "playa" },
+    circo: { n: "De circo", c: ["#cf352f", "#2d3f73", "#f2b632", "#cf352f", "#3d95c4"], p: 30, pack: "circo", topper: "circo" },
+    medieval: { n: "Medieval", c: ["#99938a", "#6e4a30", "#aaa49a", "#b8322f", "#2f5f9a"], p: 30, pack: "medieval", topper: "medieval" },
+    dulces: { n: "De azúcar", c: ["#b56f3a", "#8a4f2c", "#f7a8bd", "#86d3c2", "#ffd35c"], p: 30, pack: "dulces", topper: "dulces" },
+    mar: { n: "Marina", c: ["#2f6689", "#e6d3a4", "#3fa3bd", "#ef6a6f", "#ffc24a"], p: 30, pack: "mar", topper: "mar" },
+    oeste: { n: "Del Oeste", c: ["#7b4a2c", "#5c3520", "#a9754a", "#a8392e", "#e2b06a"], p: 30, pack: "oeste", topper: "oeste" },
   },
 };
 export const FREE_SKINS = new Set(["cerco:madera", "toldo:clasico", "entrada:madera"]);

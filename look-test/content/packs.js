@@ -72,7 +72,77 @@ export const PACKS = {
       planeta: item("Planeta con anillos", 70, 6, "out", "planetas con anillos", "Con dos lunas y estrellas."),
     },
   },
+  playa: {
+    n: "Playa",
+    p: 70,
+    d: "Un castillo de arena, sombra y tablas de surf.",
+    hats: "Gafas de buceo para la gente",
+    wears: { cerco: "tablones", toldo: "playa", entrada: "playa" },
+    items: {
+      castilloArena: item("Castillo de arena", 160, 12, "out", "castillos de arena", "Un cangrejo ya se mudó."),
+      sombrilla: item("Sombrilla con tumbonas", 110, 9, "out", "sombrillas con tumbonas", "Dos tumbonas y un coco frío."),
+      tablas: item("Tablas de surf", 50, 5, "out", "tablas de surf", "A una la probó un tiburón."),
+    },
+  },
+  circo: {
+    n: "Circo",
+    p: 70,
+    d: "Una carpa, un hombre bala y un ratón equilibrista.",
+    hats: "Sombreros de presentador para la gente",
+    wears: { cerco: "circense", toldo: "circo", entrada: "circo" },
+    items: {
+      carpa: item("Carpa de circo", 170, 12, "out", "carpas de circo", "Un elefante espía la fila."),
+      canon: item("Cañón del hombre bala", 120, 9, "out", "cañones del hombre bala", "Entró de cabeza."),
+      podio: item("Ratón equilibrista", 55, 5, "out", "ratones equilibristas", "Nunca se cayó. Casi nunca."),
+    },
+  },
+  medieval: {
+    n: "Medieval",
+    p: 80,
+    d: "Una torre con dragón, un trono y una armadura.",
+    hats: "Yelmos con pluma para la gente",
+    wears: { cerco: "lanzas", toldo: "medieval", entrada: "medieval" },
+    items: {
+      torre: item("Torre del dragón", 180, 13, "out", "torres del dragón", "Vive enroscado y echa humo."),
+      trono: item("Trono de la rana", 110, 9, "out", "tronos de la rana", "Nadie le dio un beso todavía."),
+      armadura: item("Armadura", 55, 5, "any", "armaduras", "Lista para la guardia."),
+    },
+  },
+  dulces: {
+    n: "Dulces",
+    p: 70,
+    d: "Una casa de jengibre, helado y piruletas gigantes.",
+    hats: "Gorros de magdalena para la gente",
+    wears: { cerco: "caramelos", toldo: "dulces", entrada: "dulces" },
+    items: {
+      casaJengibre: item("Casa de jengibre", 170, 12, "out", "casas de jengibre", "Tejas de caramelo y nieve de azúcar."),
+      helado: item("Helado gigante", 110, 9, "out", "helados gigantes", "Fresa, menta y chocolate."),
+      piruletas: item("Piruletas", 50, 5, "out", "piruletas", "Cinco, más altas que un niño."),
+    },
+  },
+  mar: {
+    n: "Fondo del mar",
+    p: 80,
+    d: "Un submarino, un pulpo y un ancla perdida.",
+    hats: "Gorros de tiburón para la gente",
+    wears: { cerco: "marina", toldo: "mar", entrada: "mar" },
+    items: {
+      submarino: item("Submarino", 170, 12, "out", "submarinos", "Los peces viajan dentro."),
+      pulpo: item("Pulpo capitán", 120, 9, "out", "pulpos capitanes", "Pescó una bota."),
+      ancla: item("Ancla con corales", 55, 5, "out", "anclas con corales", "Con una almeja y su perla."),
+    },
+  },
+  oeste: {
+    n: "Lejano Oeste",
+    p: 70,
+    d: "Una diligencia, un molino y un cactus vaquero.",
+    hats: "Sombreros de vaquero para la gente",
+    wears: { cerco: "ranchera", toldo: "oeste", entrada: "oeste" },
+    items: {
+      diligencia: item("Diligencia", 170, 12, "out", "diligencias", "La conduce una gallina."),
+      molino: item("Molino de viento", 130, 10, "out", "molinos de viento", "Llena el tanque del pato."),
+      cactusVaquero: item("Cactus vaquero", 55, 5, "out", "cactus vaqueros", "Mejor no abrazarlo."),
+    },
+  },
 };
 export const packItems = Object.fromEntries(Object.entries(PACKS).flatMap(([pack, { items }]) => Object.entries(items).map(([id, one]) => [id, { ...one, pack }])));
-export const wornHats = (worn) => (worn === true ? "navidad" : Object.hasOwn(PACKS, worn || "") ? worn : "");
-export const wearsAll = (use, id) => wornHats(use.gorros) === id && Object.entries(PACKS[id].wears).every(([kind, skin]) => use[kind] === skin);

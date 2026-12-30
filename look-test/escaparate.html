@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Zoorito · escaparate</title>
+    <link rel="stylesheet" href="fonts.css" />
+    <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+    <style>body{margin:0}#home{width:100vw;height:100vh}canvas{display:block}</style>
+  </head>
+  <body>
+    <div id="home"></div>
+    <script type="module">
+      import * as THREE from "three";
+      import { buildDisplay } from "./shop-display.js";
+      import { createShopStage } from "./shop-stage.js";
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.2;
+      const stage = createShopStage({ renderer, build: buildDisplay });
+      const home = document.getElementById("home");
+      window.show = (id, facing = 0) => {
+        if (!stage.on) stage.open(home);
+        stage.show(id, facing);
+        for (let i = 0; i < 24; i++) stage.frame(0.05);
+      };
+      const cut = new THREE.Scene();
+      const sun = new THREE.DirectionalLight("#fff0d2", 2.3);
+      sun.position.set(-7, 13, 11);
+      cut.add(new THREE.HemisphereLight("#fff8ea", "#a9a07f", 1.6), sun);
+      const eye = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 80);
+      window.thumb = (id, size = 224) => {
+        if (stage.on) stage.close();
+        document.body.append(renderer.domElement);
+        renderer.setPixelRatio(1);
+        renderer.setSize(size, size);
+        renderer.setClearAlpha(0);
+        const model = buildDisplay(id, true);
+        model.userData.tick?.(0.4);
+        const [kind] = id.split(":");
+        const turned = new THREE.Group();
+        turned.rotation.y = { entrada: 0.3, gorro: 0, toldo: 0.3, cerco: -0.5 }[kind] ?? -0.42;
+        turned.add(model);
+        cut.add(turned);
+        turned.updateMatrixWorld(true);
+        eye.position.set(0, kind === "gorro" ? 3 : 8, 20);
+        eye.lookAt(0, 0, 0);
+        eye.updateMatrixWorld();
+        const view = new THREE.Box3();
+        const spot = new THREE.Vector3();
+        model.traverse((node) => {
+          if (!node.isMesh) return;
+          const { position } = node.geometry.attributes;
+          for (let i = 0; i < position.count; i += 3) view.expandByPoint(node.getVertexPosition(i, spot).applyMatrix4(node.matrixWorld).applyMatrix4(eye.matrixWorldInverse));
+        });
+        if (kind === "gorro") view.min.y += (view.max.y - view.min.y) * 0.34;
+        const half = Math.max(view.max.x - view.min.x, view.max.y - view.min.y) / 2 + 0.04;
+        const x = (view.max.x + view.min.x) / 2;
+        const low = kind === "vuela" ? (view.max.y + view.min.y) / 2 - half : view.min.y - 0.04;
+        Object.assign(eye, { left: x - half, right: x + half, bottom: low, top: low + half * 2 });
+        eye.updateProjectionMatrix();
+        renderer.render(cut, eye);
+        const url = renderer.domElement.toDataURL("image/webp", 0.88);
+        cut.remove(turned);
+        model.userData.free?.();
+        return url.split(",")[1];
+      };
+      document.body.dataset.ready = "";
+    </script>
+  </body>
+</html>

@@ -50,7 +50,7 @@ test("la página 404 funciona desde cualquier dirección y las internas siguen a
     if (url !== "/") assert.ok(existsSync(new URL("." + url, site)), url);
   }
   assert.match(read("robots.txt"), /User-agent: \*\nAllow: \//);
-  assert.deepEqual(read(".vercelignore").trim().split("\n"), ["ui-lab", "gen.html", "system.html", "corrales.html", "objetos.html"]);
+  assert.deepEqual(read(".vercelignore").trim().split("\n"), ["ui-lab", "gen.html", "system.html", "corrales.html", "objetos.html", "escaparate.html"]);
 });
 
 test("las imágenes se guardan un día y el código se revisa siempre", () => {

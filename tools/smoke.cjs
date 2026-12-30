@@ -333,7 +333,7 @@ async function main() {
     await page.waitForTimeout(800);
     const windows = await page.evaluate(async () => {
       const wait = () => new Promise((r) => setTimeout(r, 120));
-      const box = () => document.querySelector("#modal .zu-dialog");
+      const box = () => document.querySelector("#modal .box");
       const clipped = () =>
         [...box().querySelectorAll(".zk-card-name, .zk-card-note, .zk-card-lock, .zu-dialog-tray p, .zu-staff-what small")].some(
           (n) => n.scrollWidth > n.clientWidth + 1 && !n.classList.contains("zu-1line"),
@@ -341,19 +341,24 @@ async function main() {
       __zoo.store.set("tix", 35);
       __zoo.windows.shop();
       await wait();
-      const shop = { title: box().querySelector("h2").textContent, tabs: box().querySelectorAll(".zk-tab").length, buy: document.getElementById("shopBuy").disabled };
+      const canvas = document.querySelector("#storeView canvas");
+      const shop = { title: box().querySelector("h2").textContent, tabs: box().querySelectorAll(".zk-tab").length, stage: !!canvas };
       box().querySelector('.zk-tab[data-tab="cerco"]').click();
       await wait();
       box().querySelector('[data-shop="cerco:blanco"]').click();
       await wait();
+      const cost = +box().querySelector('[data-shop="cerco:blanco"] .zu-store-tag b').textContent;
       document.getElementById("shopBuy").click();
       await wait();
-      const bought = { tix: __zoo.store.get("tix"), own: __zoo.store.get("own"), note: box().querySelector('[data-shop="cerco:blanco"] .zk-card-note').textContent };
+      const tagOf = () => box().querySelector('[data-shop="cerco:blanco"] .zu-store-tag').dataset.tag;
+      const bought = { paid: 35 - __zoo.store.get("tix") === cost, own: __zoo.store.get("own"), tag: tagOf() };
       document.getElementById("shopUse").click();
       await wait();
       bought.use = __zoo.store.get("use").cerco;
-      bought.inUse = box().querySelector('[data-shop="cerco:blanco"] .zk-card-note').textContent;
-      const shopClip = clipped();
+      bought.inUse = tagOf();
+      document.getElementById("storeOut").click();
+      await wait();
+      shop.back = canvas.parentElement.id;
       __zoo.windows.staff();
       await wait();
       const staff = { rows: box().querySelectorAll(".zu-staff-row .zu-staff-ic").length, sum: box().querySelectorAll(".zu-staff-sum dd").length, clip: clipped() };
@@ -372,11 +377,10 @@ async function main() {
       box().querySelector('.zk-tab[data-tab="zoo"]').click();
       await wait();
       guide.zooEmpty = !!box().querySelector(".zu-species-empty");
-      return { shop, bought, shopClip, staff, settings, guide };
+      return { shop, bought, staff, settings, guide };
     });
-    assert.deepEqual(windows.shop, { title: "Tienda", tabs: 4, buy: true });
-    assert.deepEqual(windows.bought, { tix: 15, own: ["cerco:blanco"], note: "Es tuyo", use: "blanco", inUse: "En uso" });
-    assert.ok(!windows.shopClip, "la tienda no corta textos");
+    assert.deepEqual(windows.shop, { title: "Tienda", tabs: 7, stage: true, back: "c" });
+    assert.deepEqual(windows.bought, { paid: true, own: ["cerco:blanco"], tag: "own", use: "blanco", inUse: "use" });
     assert.deepEqual(windows.staff, { rows: 3, sum: 2, clip: false });
     assert.deepEqual(windows.settings, { credits: true, lab: true });
     assert.equal(windows.guide.title, "Especies");

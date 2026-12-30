@@ -20,8 +20,8 @@ const LOOKS = {
 
 export const CHARACTERS = Object.keys(LOOKS);
 
-export function buildCharacter(id) {
-  const look = LOOKS[id];
+export function buildCharacter(who) {
+  const look = typeof who === "string" ? LOOKS[who] : who;
   const root = new THREE.Group();
   const head = new THREE.Group();
   const paint = (hex, roughness = 0.82) => new THREE.MeshStandardMaterial({ color: hex, roughness });

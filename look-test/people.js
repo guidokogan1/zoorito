@@ -83,6 +83,65 @@ const fold = (g, k) => {
   return g;
 };
 const FESTIVE = ["#ef5f7e", "#ffc93c", "#3fb3c9", "#8f6cc9", "#7cc04b", "#ff8f4a"];
+const band = (r, y, high, turns, deep = 1) => shape([{ y: y - high, x: r, d: r * deep }, { y, x: r * 1.035, d: r * 1.035 * deep }, { y: y + high, x: r * 0.985, d: r * 0.985 * deep }], turns);
+const pipe = (points, r, steps) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p))), steps, r, 6);
+function curl(g, k) {
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const out = Math.max(0, Math.abs(p.getX(i)) - 0.3);
+    if (p.getY(i) < 0.16) p.setY(i, p.getY(i) + k * out ** 1.15 * 1.6);
+    else if (p.getY(i) > 0.4 && p.getZ(i) > 0) p.setX(i, p.getX(i) * 0.72);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+function bent(rows, turns) {
+  const at = [], index = [], wide = turns + 1;
+  for (const row of rows) for (let j = 0; j <= turns; j++) at.push(...row(j));
+  for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < turns; j++) index.push(i * wide + j, i * wide + j + 1, (i + 1) * wide + j, (i + 1) * wide + j, i * wide + j + 1, (i + 1) * wide + j + 1);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
+  g.setIndex(index);
+  g.computeVertexNormals();
+  return g;
+}
+const pleated = (low, high, from, to, folds) => {
+  const row = (r, y) => (j) => { const a = (j / (folds * 2)) * TAU, k = r * (j % 2 ? 1.05 : 0.97); return [Math.sin(a) * k, y, Math.cos(a) * k]; };
+  return bent([row(low, from), row(high, to), row(high * 0.86, to)], folds * 2);
+};
+function crownBand(r, from, wide, to, points) {
+  const turns = points * 4, wall = (k) => [(j) => { const a = (j / turns) * TAU; return [Math.sin(a) * r * k, from, Math.cos(a) * r * k]; }, (j) => { const a = (j / turns) * TAU, peak = [0, 0.38, 1, 0.38][(j + 2) % 4]; return [Math.sin(a) * (r + (wide - r) * (0.35 + 0.65 * peak)) * k, from + 0.13 + (to - from - 0.13) * peak, Math.cos(a) * (r + (wide - r) * (0.35 + 0.65 * peak)) * k]; }];
+  const [low, top] = wall(1.03), [inLow, inTop] = wall(0.95);
+  return bent([low, top, inTop, inLow], turns);
+}
+const visor = () => {
+  const edge = (lift, r) => (j) => { const a = (j / 12 - 0.5) * 2.9, c = Math.cos(a); return [Math.sin(a) * r, 0.19 + lift * c, c * (r + 0.02)]; };
+  return bent([edge(0.05, 0.352), edge(0.045, 0.385), edge(0.15, 0.41), edge(0.255, 0.392), edge(0.27, 0.355), edge(0.05, 0.352)], 12);
+};
+const puffed = (rings, lobes) => {
+  const row = ([y, r], i) => (j) => { const a = (j / (lobes * 4)) * TAU, k = r * (i ? 0.88 + 0.2 * Math.abs(Math.sin((a * lobes) / 2)) : 1); return [Math.sin(a) * k, y, Math.cos(a) * k]; };
+  return bent(rings.map(row), lobes * 4);
+};
+const fin = (long, tall, y, z, lean = 0.45) => new THREE.ConeGeometry(long * 0.55, tall, 5).scale(0.22, 1, 1).rotateX(-lean).translate(0, y + tall * 0.42, z);
+const ear = (s, wide, tall, ahead) => shape([{ y: -tall, x: wide * 0.5, d: 0.035 }, { y: -tall * 0.3, x: wide * 0.95, d: 0.045 }, { y: tall * 0.35, x: wide, d: 0.042 }, { y: tall * 0.85, x: wide * 0.5, d: 0.03 }, { y: tall, x: wide * 0.12, d: 0.015 }], 9).rotateX(-0.1).rotateZ(-s * 0.2).translate(s * 0.2, 0.62, ahead);
+const decal = (a, y, r, k, tilt = -0.4) => {
+  const at = [0, 0, 0.02], index = [];
+  for (let i = 0; i < 10; i++) { const t = (i / 10) * TAU, d = i % 2 ? k * 0.45 : k; at.push(Math.sin(t) * d, Math.cos(t) * d, 0); index.push(0, 1 + ((i + 1) % 10), 1 + i); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
+  g.setIndex(index);
+  g.computeVertexNormals();
+  return g.rotateX(tilt).translate(0, y, r + 0.02).rotateY(a);
+};
+const bloom = (a, y, r, k) => {
+  const at = [0, 0, k * 0.35], index = [];
+  for (let i = 0; i < 20; i++) { const t = (i / 20) * TAU, d = k * [0.55, 0.95, 1.05, 0.95][i % 4]; at.push(Math.sin(t) * d * 1.15, Math.cos(t) * d * 1.15, i % 4 ? k * 0.3 : 0); index.push(0, 1 + ((i + 1) % 20), 1 + i); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
+  g.setIndex(index);
+  g.computeVertexNormals();
+  return join(g.rotateX(-0.6).translate(0, y, r).rotateY(a), ball(Math.sin(a) * (r + k * 0.4), y + k * 0.15, Math.cos(a) * (r + k * 0.4), k * 0.3, k * 0.3, k * 0.3, 5, 4));
+};
 export const HATS = {
   navidad: {
     hat: join(round([0.14, 0.345], [0.3, 0.3], [0.46, 0.2, 0.2, -0.05], [0.58, 0.1, 0.1, -0.13], [0.62, 0.05, 0.05, -0.2])),
@@ -114,6 +173,80 @@ export const HATS = {
     hat: join(new THREE.TorusGeometry(0.345, 0.028, 6, 18, Math.PI).translate(0, 0.03, 0), ...both((s) => new THREE.CylinderGeometry(0.014, 0.014, 0.3, 5).rotateZ(-s * 0.3).translate(s * 0.2, 0.46, 0))),
     trim: join(...both((s) => ball(s * 0.25, 0.63, 0, 0.085))),
     tones: (i) => ["#c5ccd8", ["#7be04f", "#ff7ab0", "#ffd84f"][i % 3]],
+  },
+  playa: {
+    loose: true,
+    hat: join(band(0.342, 0.12, 0.032, 20), shape([{ y: 0.13, x: 0.2, d: 0.05, z: 0.32 }, { y: 0.16, x: 0.235, d: 0.085, z: 0.33 }, { y: 0.32, x: 0.225, d: 0.085, z: 0.3 }, { y: 0.36, x: 0.18, d: 0.05, z: 0.28 }], 14), ball(0.315, 0.04, 0.1, 0.034, 0.05, 0.034, 6, 4), pipe([[0.31, 0.02, 0.1], [0.36, 0.3, 0.06], [0.37, 0.62, -0.02]], 0.03, 7)),
+    trim: join(...both((s) => ball(s * 0.105, 0.24, 0.39, 0.09, 0.07, 0.03, 9, 6)), new THREE.CylinderGeometry(0.043, 0.043, 0.17, 8).rotateX(-0.2).translate(0.371, 0.68, -0.035)),
+    tones: (i) => [["#ef6a55", "#2f8fa8", "#ffc23c"][i % 3], i % 3 === 1 ? "#ffd257" : "#a9e3ee"],
+  },
+  circo: {
+    hat: join(round([0.13, 0.42, 0.4], [0.155, 0.43, 0.41], [0.17, 0.3], [0.4, 0.285], [0.6, 0.325], [0.625, 0.3])),
+    trim: join(band(0.302, 0.225, 0.05, 18), decal(0, 0.375, 0.283, 0.115, 0)),
+    tones: (i) => [["#cf352f", "#2d3f73"][i % 2], "#f2b632"],
+  },
+  medieval: {
+    hat: join(cap(0.365, 0.52, -0.34), visor()),
+    trim: join(...[[0.42, 0.0], [0.5, -0.05], [0.54, -0.14], [0.53, -0.24], [0.47, -0.33], [0.38, -0.39], [0.28, -0.42]].map(([y, z], i) => ball(0, y, z, 0.052, 0.1 - i * 0.004, 0.1 - i * 0.004, 6, 4)), ...both((s) => ball(s * 0.365, 0.22, 0.03, 0.03, 0.05, 0.05, 6, 4))),
+    tones: (i) => ["#b9c2cc", ["#b8322f", "#2f5f9a", "#f0b93a"][i % 3]],
+  },
+  dulces: {
+    hat: join(round([0.23, 0.33], [0.3, 0.375], [0.37, 0.33], [0.4, 0.27], [0.45, 0.29], [0.51, 0.24], [0.54, 0.17], [0.58, 0.18], [0.64, 0.1], [0.7, 0.03])),
+    trim: join(pleated(0.325, 0.37, 0.12, 0.29, 18), ball(0, 0.75, 0, 0.085, 0.08, 0.085)),
+    tones: (i) => [["#f58fb0", "#a5dcc8", "#fff3dc"][i % 3], i % 3 === 2 ? "#d8455f" : "#8a5230"],
+  },
+  mar: {
+    hat: join(cap(0.36, 0.52, -0.28), fin(0.34, 0.36, 0.235, -0.05), fin(0.26, 0.32, 0.03, -0.4, 0.7), ...both((s) => ball(s * 0.36, 0.05, -0.08, 0.14, 0.03, 0.1, 6, 4).rotateZ(-s * 0.25))),
+    trim: join(...[-3, -2, -1, 0, 1, 2, 3].map((i) => new THREE.ConeGeometry(0.044, 0.1, 4).rotateX(Math.PI).translate(Math.sin(i * 0.3) * 0.345, 0.115 - Math.abs(i) * 0.008, Math.cos(i * 0.3) * 0.345)), ...both((s) => ball(s * 0.17, 0.225, 0.238, 0.045, 0.05, 0.035, 7, 5))),
+    tones: () => ["#5f86a3", "#fdfaf2"],
+  },
+  oeste: {
+    hat: join(curl(round([0.12, 0.54, 0.44], [0.145, 0.555, 0.455], [0.165, 0.32], [0.32, 0.29], [0.46, 0.235, 0.25], [0.5, 0.13, 0.19], [0.455, 0.05, 0.11]), 0.52)),
+    trim: join(band(0.32, 0.2, 0.034, 18), ball(0, 0.2, 0.345, 0.05, 0.05, 0.02, 6, 5)),
+    tones: (i) => [["#8a5530", "#d9bd8c", "#4a3228"][i % 3], ["#3a2418", "#a8392e", "#e2b06a"][i % 3]],
+  },
+  paja: {
+    hat: join(round([0.14, 0.56, 0.54], [0.16, 0.57, 0.55], [0.185, 0.33], [0.32, 0.31], [0.41, 0.25], [0.44, 0.1])),
+    trim: join(band(0.328, 0.215, 0.045, 18), ball(0.27, 0.22, 0.2, 0.045, 0.045, 0.045, 6, 5), ...[0, 1, 2, 3, 4].map((i) => ball(0.28 + 0.055 * Math.cos((i * TAU) / 5), 0.22 + 0.065 * Math.sin((i * TAU) / 5), 0.21 - 0.05 * Math.cos((i * TAU) / 5), 0.04, 0.045, 0.035, 5, 4))),
+    tones: (i) => ["#e6c678", ["#d8455f", "#2f8fa8", "#fdfaf2"][i % 3]],
+  },
+  corona: {
+    hat: crownBand(0.345, 0.17, 0.4, 0.5, 6),
+    trim: join(...[0, 1, 2, 3, 4, 5].flatMap((i) => [ball(0, 0.52, 0.41, 0.034, 0.034, 0.034, 6, 4).rotateY((i * TAU) / 6), ball(0, 0.245, 0.368, 0.04, 0.036, 0.022, 6, 4).rotateY((i * TAU) / 6)])),
+    tones: (i) => ["#f0b93a", ["#d3273f", "#2f6fb0", "#3f9c6a"][i % 3]],
+    loose: true,
+  },
+  conejo: {
+    loose: true,
+    hat: join(new THREE.TorusGeometry(0.352, 0.026, 6, 16, Math.PI).translate(0, 0.02, 0), ear(-1, 0.105, 0.3, 0), ear(1, 0.105, 0.3, 0)),
+    trim: join(ear(-1, 0.062, 0.235, 0.032), ear(1, 0.062, 0.235, 0.032)),
+    tones: (i) => [["#fdfaf2", "#8f7a6a", "#d8c0a0"][i % 3], "#f4a9b8"],
+  },
+  chef: {
+    hat: puffed([[0.4, 0.27], [0.45, 0.35], [0.54, 0.39], [0.63, 0.36], [0.69, 0.23], [0.7, 0]], 7),
+    trim: join(pleated(0.325, 0.29, 0.14, 0.46, 16)),
+    tones: () => ["#fdfaf4", "#ece5da"],
+  },
+  explorador: {
+    hat: join(round([0.115, 0.45, 0.5, -0.02], [0.135, 0.455, 0.505, -0.02], [0.17, 0.35, 0.38], [0.29, 0.32, 0.35], [0.4, 0.23, 0.26], [0.46, 0.09, 0.1], [0.49, 0.045], [0.505, 0.035], [0.51, 0.005])),
+    trim: join(band(0.352, 0.2, 0.03, 18, 1.09), ball(0, 0.3, 0.33, 0.045, 0.045, 0.02, 7, 5)),
+    tones: () => ["#d8c394", "#7a5233"],
+  },
+  helice: {
+    hat: cap(0.355, 0.5, -0.26),
+    trim: join(new THREE.CylinderGeometry(0.016, 0.016, 0.16, 6).translate(0, 0.43, -0.03), ...both((s) => ball(s * 0.17, 0.52, -0.03, 0.17, 0.018, 0.055, 8, 5)), ball(0, 0.525, -0.03, 0.035, 0.03, 0.035, 6, 4), ball(0, 0.36, -0.03, 0.06, 0.035, 0.06, 8, 4), shape([{ y: 0.155, x: 0.23, d: 0.2, z: 0.29 }, { y: 0.18, x: 0.23, d: 0.2, z: 0.29 }], 16).rotateX(0.06)),
+    tones: (i) => [["#cf352f", "#2f6fb0", "#3f9c6a"][i % 3], "#ffc93c"],
+  },
+  mago: {
+    hat: join(round([0.13, 0.5, 0.48], [0.155, 0.505, 0.485], [0.175, 0.32], [0.38, 0.23], [0.6, 0.14, 0.14, -0.02], [0.78, 0.07, 0.07, 0.02], [0.92, 0.025, 0.025, 0.1])),
+    trim: join(...[[0, 0.3, 0.27], [2.1, 0.36, 0.245], [4.2, 0.32, 0.262], [1.05, 0.52, 0.18], [3.2, 0.55, 0.168], [5.2, 0.5, 0.188]].map(([a, y, r], i) => decal(a, y, r, i < 3 ? 0.085 : 0.062)), ball(0, 0.94, 0.115, 0.05, 0.05, 0.05, 6, 5), band(0.322, 0.19, 0.02, 16)),
+    tones: (i) => [["#33418a", "#5a3f8f"][i % 2], "#ffd257"],
+  },
+  flores: {
+    loose: true,
+    hat: join(...Array.from({ length: 12 }, (_, i) => ball(0, 0.17 + (i % 2) * 0.03, 0.345, 0.115, 0.045, 0.055, 5, 3).rotateY((i * TAU) / 12))),
+    trim: join(...Array.from({ length: 7 }, (_, i) => bloom((i * TAU) / 7, 0.22, 0.37, i % 2 ? 0.07 : 0.095))),
+    tones: (i) => ["#5f9f52", ["#f58fb0", "#fff3dc", "#ffb03c", "#b79ae0"][i % 4]],
   },
 };
 const strap = (s) =>
