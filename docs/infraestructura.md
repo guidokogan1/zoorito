@@ -73,24 +73,28 @@ Revisión del 24/12/2026, antes de compartir el juego con más gente, y otra el 
 | Archivo de copia manipulado | Se limpia al traerlo (`look-test/backup.js`) y se revisa su forma y su tamaño (`openSave` en `look-test/save-schema.js`). Una partida rota se aparta en `_roto-…` y el juego abre igual |
 | Partida de una versión más nueva | No se abre ni se pisa: pide recargar |
 | Dos pestañas o dos dispositivos | La pestaña vieja se frena y avisa. Los tickets gastados y los zoos eliminados no vuelven al juntar |
-| Borrar la cuenta | Se marca `users/{uid}/meta/closed` y las reglas rechazan lo que mande otro dispositivo abierto. Hace falta publicar las reglas nuevas |
+| Borrar la cuenta | Se marca `users/{uid}/meta/closed` y las reglas rechazan lo que mande otro dispositivo abierto. |
 | Navegadores dentro de otra app | Instagram, TikTok y parecidos no pueden entrar con Google: `look-test/in-app.js` los detecta y el cartel ofrece copiar el enlace |
 | Páginas internas | `ui-lab/` no se publica (`look-test/.vercelignore`) |
 | Protecciones del navegador | `look-test/vercel.json`. Nadie puede meter el juego dentro de otra página |
 | Llenar la base | Sólo claves del juego, con tope de tamaño. Una cuenta puede crear muchos zoos: no hay tope total |
 | Factura sorpresa | No hay tarjeta cargada. Si se pasa el tope gratis, el guardado en la nube frena hasta el otro día y el juego sigue en el dispositivo |
 
+Hecho el 30/12/2026, en las consolas:
+
+- Las reglas de `tools/firebase/firestore.rules` están publicadas, y una partida real guardó bien con ellas.
+- La clave web solo funciona desde `zoorito.vercel.app` y `zoorito-b0a57.firebaseapp.com`. Un sitio ajeno recibe rechazo. Por eso el ingreso real con Google no se puede probar en la compu local.
+
 Queda pendiente:
 
-- Limitar la clave web a los dominios del juego, en Google Cloud.
-- Publicar en Firebase las reglas de `tools/firebase/firestore.rules` (29/12/2026).
+- Probar en un teléfono: salir, volver a entrar con Google y ver "Tu partida" guardada.
 - Tope de zoos por cuenta: pide ids fijos del 1 al 20 en el juego y en las reglas, y renombrar los zoos que ya existen.
 - App Check, si alguien abusa de la base o el juego se difunde mucho.
 - Cerrar también desde qué sitios se carga código y a cuáles se conecta el juego. Hay que probarlo con la ventana real de Google.
 
 ## Buzón de mensajes
 
-El formulario "Contar algo" y su lector. **Está apagado** mientras `look-test/feedback/config.js` tenga `projectId` vacío: no hay botón, ni ofrecimiento, ni pedidos a la red. Para encenderlo: `docs/pedido-buzon.md`.
+El formulario "Contar algo" y su lector. **Encendido desde el 30/12/2026**, en el proyecto `zoorito-buzon` (São Paulo, plan gratis). Para apagarlo, vaciar `projectId` en `look-test/feedback/config.js`: no queda botón, ni ofrecimiento, ni pedidos a la red. Cómo se armó: `docs/pedido-buzon.md`.
 
 - **Dónde va:** un proyecto de Firebase aparte, sólo con mensajes. Las 20.000 escrituras por día del plan gratis son por proyecto: si alguien lo inunda, se frena el buzón y las partidas de `zoorito-b0a57` siguen igual.
 - **Qué viaja:** lo escrito (1.500 letras), hasta dos respuestas de un toque, nivel, metas, dinero, dispositivo, calidad, versión, las últimas 60 cosas que pasaron, una copia del zoo sin su nombre y una foto de hasta 60 kB si queda activada. Todo junto, menos de 200 kB. La lista vive en `look-test/feedback/report.js` y se repite en `tools/firebase/reports.rules`: si cambia una, cambia la otra.
@@ -98,6 +102,7 @@ El formulario "Contar algo" y su lector. **Está apagado** mientras `look-test/f
 - **El ofrecimiento** (`stuck.js`): 6 rechazos seguidos sin avanzar, o 200 segundos sin avanzar ni construir. Una vez por nivel y nunca encima de otra ventana. En modo libre, sólo por rechazos.
 - **Sin conexión** quedan hasta 2 mensajes en el dispositivo y salen al volver. Tope de 10 por día y dispositivo.
 - **Leerlos:** `/buzon.html`, con Google. No está enlazado y pide no aparecer en buscadores, pero lo que lo cierra son las reglas: sólo leen y eliminan los códigos que estén en la colección `admins`, que se carga a mano en la consola.
+- **Si no deja entrar al buzón**, casi siempre es un bloqueador de anuncios: hay que pausarlo en ese sitio. La página lo dice abajo del botón.
 - **"Abrir este zoo"** abre el juego con `?informe`: la partida vive en memoria, sin nube y sin tocar las partidas guardadas. Todo lo que llega se trata como hostil: texto plano, y el zoo pasa por la misma revisión que un archivo de copia.
 - **Probarlo sin crear nada:** `127.0.0.1:5420/?buzon` y `127.0.0.1:5420/buzon.html?buzon`. Los mensajes quedan en ese navegador.
 - **Probar las reglas:** con el emulador de Firestore abierto, `node tools/seguridad/reports.mjs http://127.0.0.1:<puerto>`.

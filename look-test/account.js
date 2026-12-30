@@ -1,6 +1,6 @@
 import { firebaseConfig, googleClientId, returnAllowed } from "./firebase-config.js";
 import { leaveForGoogle, returnFromGoogle } from "./google-visit.js";
-import { openGoogleWindow } from "./google-window.js";
+import { openGoogleWindow, within, WINDOW_READY_MAX } from "./google-window.js";
 import { strings } from "./content/strings.js";
 import { SITE } from "./site.js";
 
@@ -8,14 +8,7 @@ const LOCAL = ["localhost", "127.0.0.1"];
 
 export const accountsHere = () => !window.claude && (location.hostname === SITE || LOCAL.includes(location.hostname));
 
-const WINDOW_READY_MAX = 12000;
 const SESSION_SHELF = "firebaseLocalStorageDb";
-
-const within = (job, longest, code) => {
-  let timer;
-  const late = new Promise((_, fail) => (timer = setTimeout(() => fail(Object.assign(new Error(code), { code })), longest)));
-  return Promise.race([job, late]).finally(() => clearTimeout(timer));
-};
 
 const emulated = () => (LOCAL.includes(location.hostname) ? new URLSearchParams(location.search).get("emu") : null);
 

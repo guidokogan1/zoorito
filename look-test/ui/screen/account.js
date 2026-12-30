@@ -74,10 +74,9 @@ export function AccountInvite({ title, lead, avatarSrc, stars, later }) {
       '<div class="zk-save zk-account-invite">' +
       '<p class="zk-account-mine"><img' +
       attrs({ src: avatarSrc, alt: "" }) +
-      "><b>" +
-      svgI("star", 22) +
-      Number(stars) +
-      "</b></p>" +
+      ">" +
+      (stars > 0 ? "<b>" + svgI("star", 22) + Number(stars) + "</b>" : "") +
+      "</p>" +
       '<p class="lead">' +
       esc(lead) +
       "</p>" +

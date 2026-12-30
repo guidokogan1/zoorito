@@ -338,15 +338,24 @@ const openMailbox = async (who) => {
   follow();
 };
 
-const knock = () =>
+const knock = () => {
+  const told = make("p", "zk-mail-why");
+  told.setAttribute("role", "alert");
   message(say.closed, [
     press({ label: say.closed.action, role: "primary" }, async (button) => {
       button.disabled = true;
-      const who = await door.enter().catch(() => null);
-      if (who) openMailbox(who);
-      else button.disabled = false;
+      told.textContent = "";
+      try {
+        const who = await door.enter(say.loading);
+        if (who) return openMailbox(who);
+      } catch ({ code }) {
+        told.textContent = say.refused[code] ?? say.refused.other;
+      }
+      button.disabled = false;
     }),
+    told,
   ]);
+};
 
 addEventListener("hashchange", follow);
 if (door.state === "off") message(say.off);

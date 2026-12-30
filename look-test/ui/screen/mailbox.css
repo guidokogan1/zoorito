@@ -21,6 +21,9 @@
 .zk-mail .zk-btn[data-size="s"] {
   font: var(--font-title-s);
 }
+.zk-mail-why:empty {
+  display: none;
+}
 .zk-mail-bar {
   display: flex;
   flex: none;

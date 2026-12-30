@@ -2,6 +2,13 @@ export const readerWords = {
   title: "Buzón",
   off: { title: "El buzón está apagado", text: "Se enciende cuando el proyecto de los mensajes esté creado y su configuración pegada en feedback/config.js." },
   closed: { title: "Entra para leer los mensajes", text: "Solo pueden leerlos las cuentas que están en la lista.", action: "Entrar con Google" },
+  refused: {
+    "auth/popup-blocked": "El navegador no abrió la ventana de Google. Pausa el bloqueador de anuncios en este sitio y toca de nuevo.",
+    "auth/popup-closed-by-user": "Se cerró la ventana de Google antes de entrar.",
+    "auth/cancelled-popup-request": "",
+    "auth/slow": "Google no responde. Pausa el bloqueador de anuncios en este sitio y toca de nuevo.",
+    other: "No se pudo entrar. Revisa la conexión, pausa el bloqueador de anuncios y toca de nuevo.",
+  },
   stranger: { title: "Esta cuenta no está en la lista", text: "Agrega este código a la colección admins y vuelve a entrar.", action: "Copiar código" },
   broken: { title: "No se pudieron abrir los mensajes", text: "Revisa la conexión y prueba de nuevo.", action: "Probar de nuevo" },
   empty: { title: "Todavía no hay mensajes", text: "Cuando alguien cuente algo desde el juego, aparece aquí." },

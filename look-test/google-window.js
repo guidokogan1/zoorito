@@ -1,5 +1,12 @@
+export const WINDOW_READY_MAX = 12000;
 const WIDTH = 500;
 const HEIGHT = 600;
+
+export const within = (job, longest, code) => {
+  let timer;
+  const late = new Promise((_, fail) => (timer = setTimeout(() => fail(Object.assign(new Error(code), { code })), longest)));
+  return Promise.race([job, late]).finally(() => clearTimeout(timer));
+};
 
 const blocked = () => Object.assign(new Error("popup blocked"), { code: "auth/popup-blocked" });
 

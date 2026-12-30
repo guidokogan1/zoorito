@@ -1,6 +1,7 @@
 import { feedbackConfig } from "./config.js";
 import { createFirestorePost } from "./firestore-post.js";
 import { createLocalPost } from "./local-post.js";
+import { openGoogleWindow, within, WINDOW_READY_MAX } from "../google-window.js";
 
 const LOCAL = ["localhost", "127.0.0.1"];
 
@@ -20,7 +21,16 @@ export function createDoor({ config = feedbackConfig, place = location } = {}) {
     state: "closed",
     post: createFirestorePost({ ...config, token: () => auth?.currentUser?.getIdToken() ?? "" }),
     start: async () => who(await load()),
-    enter: async () => who((await sdk.signInWithPopup(auth, new sdk.GoogleAuthProvider())).user),
+    enter: async (waiting) => {
+      const google = openGoogleWindow(waiting);
+      try {
+        await within(Promise.resolve(auth._popupRedirectResolver?._initialize(auth)), WINDOW_READY_MAX, "auth/slow");
+        return who((await google.use(() => sdk.signInWithPopup(auth, new sdk.GoogleAuthProvider()))).user);
+      } catch (error) {
+        google.close();
+        throw error;
+      }
+    },
     leave: () => sdk.signOut(auth),
   };
 }
