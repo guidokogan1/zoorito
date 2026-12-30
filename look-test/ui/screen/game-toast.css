@@ -51,6 +51,9 @@ body.photoing #toast.zk-toast {
     flex-wrap: wrap;
     justify-content: flex-end;
   }
+  #toast.zk-toast[data-action="true"] .zk-toast-icon {
+    display: none;
+  }
   #toast.zk-toast[data-action="true"] .zk-toast-text {
     flex: 1 1 calc(var(--space-7) * 2);
     overflow-wrap: normal;

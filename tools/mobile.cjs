@@ -62,6 +62,14 @@ async function main() {
     await tap("[data-mn=anim]");
     await checkDock(230);
     await tap("#catX");
+    const drag = async (from, to) => {
+      await touch("touchStart", ...from);
+      for (let step = 1; step <= 8; step++) {
+        await page.waitForTimeout(16);
+        await touch("touchMove", ...from.map((start, axis) => start + ((to[axis] - start) * step) / 8));
+      }
+      await touch("touchEnd");
+    };
     const lesson = () =>
       page.evaluate(() => {
         const S = __zoo.S();
@@ -82,9 +90,7 @@ async function main() {
         continue;
       }
       if (aim.to) {
-        await touch("touchStart", ...aim.from);
-        await touch("touchMove", ...aim.to);
-        await touch("touchEnd");
+        await drag(aim.from, aim.to);
       } else await page.touchscreen.tap(...aim.from);
       await page.waitForTimeout(400);
     }
