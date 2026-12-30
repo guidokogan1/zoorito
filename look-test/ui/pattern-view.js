@@ -3,7 +3,7 @@ import { CAST } from "../content/story.js";
 import * as UI from "./game.js";
 import { Button } from "./components.js";
 import { LevelNode } from "./kit/index.js";
-import { MenuRows } from "./screen/zoo-menu.js";
+import { ZooShelf } from "./screen/zoo-shelf.js";
 import { AssetCard, SpeciesChip } from "./assets.js";
 import { patternPages, objects, species } from "./patterns.js";
 
@@ -57,19 +57,19 @@ export function patternView({ id, stage, status, props, code }) {
         break;
       case "menu": {
         const rows = [
-          { id: "hapB", icon: "feliz", tone: p.trouble ? "bad" : "good", label: "Animales", hint: p.trouble ? "2 necesitan algo" : "", value: p.trouble ? "4/6" : "6/6" },
-          { id: "visB", icon: "gente", label: "Visitantes", value: "26" },
-          { id: "zooB", icon: "coin", tone: "reward", label: "Dinero", value: "$1.400" },
-          { id: "belB", icon: "flor", tone: "beauty", label: "Belleza", value: "36" },
-          { id: "staff", icon: "cuidar", tone: p.trouble ? "bad" : "good", label: "Equipo", hint: p.trouble ? "Falta alguien" : "", value: p.trouble ? "0" : "2" },
-          { id: "guide", icon: "note", label: "Especies", value: "12/75" },
+          { id: "hapB", art: "oveja", tone: p.trouble ? "bad" : "none", label: "Animales", hint: p.trouble ? "2 necesitan algo" : "", value: p.trouble ? "4/6" : "6/6" },
+          { id: "visB", art: "tienda/gorro-paja", label: "Visitantes", value: "26" },
+          { id: "zooB", art: "cofre", label: "Dinero", value: "$1.400" },
+          { id: "belB", art: "hortensias", label: "Belleza", value: "36" },
+          { id: "staff", art: "tienda/gorro-explorador", tone: p.trouble ? "bad" : "none", label: "Equipo", hint: p.trouble ? "Falta alguien" : "", value: p.trouble ? "0" : "2" },
+          { id: "guide", art: "pavoreal", label: "Especies", value: "12/75" },
         ];
         const free = [
-          { id: "fameB", icon: "fama", tone: "reward", label: "Fama", value: "3/12" },
-          { id: "zoosB", icon: "map", label: "Otros zoos", value: "0" },
-          { id: "deckB", icon: "star", tone: "reward", label: "Sacar una carta", value: "Lista" },
+          { id: "fameB", art: "podio", label: "Fama", value: "3/12" },
+          { id: "zoosB", art: "bienvenida", label: "Otros zoos", value: "0" },
+          { id: "deckB", art: "regalos", tone: "reward", label: "Carta", value: "Lista" },
         ];
-        dialog(UI.Dialog({ title: "Tu zoo", size: "s", sections: [{ body: MenuRows(rows) }, p.free && { body: MenuRows(free) }] }));
+        dialog(UI.Dialog({ title: "Tu zoo", size: "s", body: ZooShelf([...rows, ...(p.free ? free : [])]) }));
         break;
       }
       case "confirmar":

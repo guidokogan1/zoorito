@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { fuse } from "./fuse.js";
 import { Model, props } from "./habitat.js";
 
 const WALL = "#4fae9f";
@@ -106,13 +107,15 @@ function goods() {
   return g;
 }
 
+const shaded = (part, casts) => {
+  part.traverse((node) => {
+    if (node.isMesh) Object.assign(node, { castShadow: casts, receiveShadow: true });
+  });
+  return part;
+};
+
 export function createStand() {
   const g = new THREE.Group();
-  g.add(garden(), building(), sign(), turntable(), goods());
-  g.traverse((node) => {
-    if (!node.isMesh) return;
-    node.castShadow = true;
-    node.receiveShadow = true;
-  });
-  return g;
+  g.add(shaded(garden(), false), shaded(goods(), false), shaded(building(), true), shaded(turntable(), true), shaded(sign(), false));
+  return fuse(g);
 }

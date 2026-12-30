@@ -529,3 +529,28 @@ Guido: *"¿Qué es 150 metros cuadrados? ¿No debería decir bloques tipo cuadra
 - Todo botón lleva texto o un ícono que se entiende solo. Guardar no es un botón: el juego guarda siempre.
 - Los números con más y menos usan el `Stepper` del kit, y las listas de opciones usan filas con flecha.
 - Cada ventana se mira vacía, llena y con el máximo, a 360, 390 y 1280.
+
+## Los menús (30/12)
+
+- **Todas las ventanas tranquilas llevan cabecera de madera**, la misma de la tienda (`ui/screen/wood-head.css`). Ganar y perder tienen la suya.
+- **"Tu zoo" es un estante** (`ui/screen/zoo-shelf.js`): cada cosa es un modelo del juego con su número en la etiqueta. Etiqueta roja sólo si hay algo que resolver; el detalle va en el nombre accesible.
+- **Ajustes, en este orden:** sonido (el botón silencia y vuelve al volumen anterior), interruptores grandes, puertas a otras ventanas y, al final, lo que casi no se toca.
+- **Un dato se escribe como dato:** "Espacio 30/35", "Agua 1/2". Nada de frases que expliquen el número ni de títulos que repitan la ventana.
+- **El texto grande es para números.** Una frase nunca va con ese peso.
+
+## Rendimiento de la tienda (30/12)
+
+- Lo quieto se funde en una malla por material (`fuse.js`); el jardín y la mercadería no proyectan sombra.
+- El modelo elegido se compila antes de mostrarse y quedan guardados los últimos ocho.
+- Las estatuas vienen esculpidas en `m/estatuas/`. Si cambia `statues.js`, correr `node tools/statue-files.mjs`; un test avisa si quedaron viejas.
+
+## Cómo se escribe (30/12)
+
+Referencia: [better-microcopy](https://github.com/rileycx/better-microcopy), de Riley Hennigh (MIT).
+
+- **Quien lee tiene que poder adivinar qué pasa al tocar.** Acortar está mal si cambia esa respuesta.
+- **Primero el botón:** el verbo y sobre qué. Después se tapa el texto y se mira qué queda sin entender: sólo eso vuelve.
+- **Se dice lo que falta, no el total:** "Falta 1 bebedero", no "Necesitan 2 bebederos" cuando ya hay uno.
+- **Un espacio sin nada que decir se saca.** Nada de "Todo en orden" debajo de "Para mejorar".
+- **No se recorta** lo que cambia la decisión: cuánto cuesta, qué se pierde, si se puede recuperar y cómo.
+- **Fuera:** repetir el título, contar cómo se usa un control que ya se ve, y arrancar con "Listo".

@@ -42,7 +42,7 @@ export function DialogSection({ title = "", body }) {
 
 /** @param {{value:string, label:string, leading?:string, trailing?:string}} props */
 export function DialogStat({ value, label, leading = "", trailing = "" }) {
-  return `<div class="zu-stat">${leading}<div class="zu-stat-main"><b>${escapeHtml(value)}</b><span>${escapeHtml(label)}</span></div>${trailing}</div>`;
+  return `<div class="zu-stat">${leading}<div class="zu-stat-main">${value ? `<b>${escapeHtml(value)}</b>` : ""}${label ? `<span>${escapeHtml(label)}</span>` : ""}</div>${trailing}</div>`;
 }
 
 /** @param {Array<{html:string, status?:"info"|"bad", actionHtml?:string}>} rows */

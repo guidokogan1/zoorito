@@ -1,12 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 
 const three = new URL("../look-test/lib/three.module.min.js", import.meta.url).href;
 registerHooks({ resolve: (name, context, next) => (name === "three" ? { url: three, shortCircuit: true } : next(name, context)) });
 const { STATUES } = await import("../look-test/content/statues.js");
-const { statues } = await import("../look-test/statues.js");
+const { carve, statues } = await import("../look-test/statues.js");
+const { openStatue } = await import("../look-test/statue-file.js");
 const { BODY } = await import("../look-test/body-measures.js");
 const ids = Object.keys(STATUES);
 
@@ -44,4 +45,17 @@ test("copies share their geometry and one material", () => {
   assert.notEqual(one, two);
   assert.equal(one.geometry, two.geometry);
   assert.equal(new Set(ids.map((id) => statues[id]().material)).size, 1);
+});
+
+test("las estatuas ya esculpidas son iguales a las que esculpe el código", () => {
+  for (const id of ids) {
+    const file = readFileSync(new URL("../look-test/m/estatuas/" + id + ".bin", import.meta.url));
+    const ready = openStatue(file.buffer.slice(file.byteOffset, file.byteOffset + file.length));
+    const fresh = carve(id);
+    assert.equal(ready.index.count, fresh.index.count, id + ": correr node tools/statue-files.mjs");
+    for (const name of ["position", "color", "shine"]) {
+      const [a, b] = [ready.attributes[name].array, fresh.attributes[name].array];
+      assert.ok(b.every((v, i) => Math.abs(v - a[i]) < 0.001), id + " " + name);
+    }
+  }
 });

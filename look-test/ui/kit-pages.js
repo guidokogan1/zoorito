@@ -398,7 +398,7 @@ export function kitView({ id, stage, props, status, code }) {
     const issue =
       mood === "feliz"
         ? ""
-        : PenIssue({ mood, text: props.mixed ? "Jirafa: les falta compañía. Trae 1 más de su especie." : "Tienen sed. Necesitan 2 bebederos.", action: props.mixed ? "" : Button({ label: "Bebedero", icon: "bebedero", size: "s", role: "secondary" }) });
+        : PenIssue({ mood, text: props.mixed ? "Jirafa: les falta compañía. Trae 1 más de su especie." : "Tienen sed. Faltan 2 bebederos.", action: props.mixed ? "" : Button({ label: "Bebedero", icon: "bebedero", size: "s", role: "secondary" }) });
     const tools = [{ label: "Cuidado", icon: "cuidado" }, { label: "Animales", icon: "pata" }, { label: "Suelo", icon: "piso" }, { label: "Puerta", icon: "puerta", detail: "$90" }, { label: "Quitar", icon: "borrar", danger: true }];
     const args = { title: props.mixed ? "Corral mixto" : "Corral de hipopótamos", face: faceSvg(mood), mood, status: { feliz: "Están felices", regular: "Les falta algo", enojado: "Están enojados" }[mood], income: "+20,9/s", body: animals + issue, footer: PenFooter({ tools }) };
     html = '<div class="kit-screen ' + (props.phone ? 'kit-phone" data-device="compact"' : 'kit-build"') + '><div class="zk-pen open" role="dialog" aria-label="' + args.title + '">' + PenSheet(args) + "</div></div>";

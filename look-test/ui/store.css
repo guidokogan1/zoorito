@@ -44,6 +44,11 @@
 
 .zu-store-view canvas {
   display: block;
+  transition: opacity var(--motion-base) var(--ease-out);
+}
+
+.zu-store-view[data-lit="false"] canvas {
+  opacity: 0;
 }
 
 .zu-store-heard {

@@ -35,7 +35,7 @@ export const words = {
   free: "modo libre",
   thanks: { sent: "¡Gracias!", kept: "Queda guardado", enough: "Ya nos contaste mucho", failed: "No se pudo enviar" },
   after: {
-    sent: "Tu mensaje llegó. Lo leemos para arreglar y mejorar el juego.",
+    sent: "Tu mensaje llegó.",
     kept: "No hay conexión. Se envía solo cuando vuelva.",
     enough: "Hoy ya enviaste 10 mensajes. Mañana puedes enviar más.",
     failed: "Lo que escribiste sigue aquí. Prueba de nuevo en un rato.",

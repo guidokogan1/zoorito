@@ -109,5 +109,5 @@ export const counterActions = {
   hambre: ["o:comida", "Pon comida en los corrales."],
 };
 export function eventMessage(detail, warning) {
-  return warning ? detail + " En " + warningSeconds + " segundos." : detail;
+  return warning ? "Empieza en " + warningSeconds + " segundos. " + detail : detail;
 }

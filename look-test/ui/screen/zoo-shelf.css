@@ -1,0 +1,90 @@
+.zu-wares {
+  --ware-row: 136px;
+  --ware-art: 82px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: var(--ware-row);
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-5)) 0;
+}
+.zu-ware {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: var(--space-2) var(--space-1) 0;
+  border: 0;
+  background: none;
+  color: var(--toy-ink);
+  box-shadow: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.zu-ware::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 var(--space-1);
+  height: var(--space-4);
+  background: var(--toy-brown);
+  box-shadow: inset 0 var(--toy-5) 0 var(--toy-brown-hi);
+}
+.zu-ware > img {
+  position: relative;
+}
+.zu-ware > b {
+  order: -1;
+  max-width: 100%;
+  font: var(--font-title-s);
+}
+.zu-ware > img {
+  width: var(--ware-art);
+  height: var(--ware-art);
+  object-fit: contain;
+  object-position: bottom;
+  transform-origin: 50% 100%;
+  transition: transform var(--motion-fast) var(--ease-pop);
+}
+.zu-ware:active > img {
+  transform: scale(1.04, 0.92);
+}
+.zu-ware-tag {
+  position: absolute;
+  bottom: 0;
+  min-width: var(--btn-height-m);
+  max-width: 100%;
+  padding: var(--toy-3) var(--space-2);
+  border-radius: var(--r-chip);
+  background: var(--toy-cream);
+  color: var(--toy-ink);
+  font: var(--font-num-s);
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 var(--toy-2) 0 var(--toy-brown-lip);
+}
+.zu-ware[data-tone="bad"] > .zu-ware-tag {
+  background: var(--danger-lip);
+  color: var(--white);
+}
+.zu-ware[data-tone="reward"] > .zu-ware-tag {
+  background: var(--reward-base);
+  color: var(--reward-ink);
+}
+.zu-ware:focus-visible {
+  outline: var(--toy-3) solid var(--secondary-base);
+  outline-offset: calc(-1 * var(--toy-3));
+}
+@media (hover: hover) {
+  .zu-ware:hover > img {
+    transform: translateY(calc(-1 * var(--toy-3))) scale(1.04);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zu-ware > img {
+    transition: none;
+  }
+}
+.zu-crew-head > .zk-top-badge {
+  width: var(--btn-height-m);
+  height: var(--btn-height-m);
+}

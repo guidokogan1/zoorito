@@ -5,10 +5,11 @@ import { PACKS } from "./content/packs.js";
 import { SKIN } from "./content/skins.js";
 import { PEN_DESIGNS } from "./fences.js";
 import { flyers } from "./flyers.js";
+import { fuse } from "./fuse.js";
 import { entrance, Model, props } from "./habitat.js";
 import { HATS } from "./people.js";
 import { createStalls } from "./stalls.js";
-import { statues } from "./statues.js";
+import { bringStatue, statues } from "./statues.js";
 
 const lambert = (color, flatShading = true) => new THREE.MeshLambertMaterial({ color, flatShading });
 const paints = {
@@ -66,7 +67,7 @@ function lawn(half) {
 
 function pen(skin) {
   const g = new THREE.Group();
-  const sheep = buildAnimal("oveja", 4, false, true);
+  const sheep = buildAnimal("oveja", 4);
   sheep.position.y = 0.07;
   sheep.rotation.y = 2.6;
   g.add(lawn(1.75), fence(skin, 1.75, [0, 1, 2, 3]), sheep);
@@ -158,6 +159,13 @@ const SHOWS = {
 export function buildDisplay(id, alone) {
   const [kind, piece] = id.split(":");
   const model = piece ? SHOWS[kind](piece, alone) : scene(kind);
+  if (!piece || kind === "toldo") return fuse(shaded(model));
+  return shaded(model);
+}
+
+export const ready = (id) => (id.startsWith("estatua:") ? bringStatue(id.split(":")[1]) : Promise.resolve());
+
+function shaded(model) {
   model.traverse((node) => {
     if (!node.isMesh) return;
     node.castShadow = true;

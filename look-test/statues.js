@@ -5,6 +5,7 @@ import { pose } from "./clay.js";
 import { animate, rig } from "./gait.js";
 import { patch } from "./ground.js";
 import { snowy } from "./snow.js";
+import { openStatue } from "./statue-file.js";
 import { STATUES } from "./content/statues.js";
 
 const TAU = Math.PI * 2;
@@ -471,19 +472,36 @@ function stood(shape, size, shift = 0) {
 }
 
 const shelf = new Map();
+const keep = (id, geometry) => {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.castShadow = mesh.receiveShadow = true;
+  mesh.name = id;
+  shelf.set(id, mesh);
+};
+export function carve(id) {
+  const { finish: name, size, shift, foot = PLINTH.foot } = LOOKS[id];
+  const finish = FINISH[name];
+  const made = sculpt(STATUES[id].sp, GRAIN);
+  const extras = POSES[id](made);
+  const body = lighter(frozen(made), MOST_FACES);
+  const shape = stood(withParts(body, extras?.(body) || []), size, shift);
+  return joined([colored(shape, finish)], plinth(finish, foot));
+}
 function statue(id) {
-  if (!shelf.has(id)) {
-    const { finish: name, size, shift, foot = PLINTH.foot } = LOOKS[id];
-    const finish = FINISH[name];
-    const made = sculpt(STATUES[id].sp, GRAIN);
-    const extras = POSES[id](made);
-    const body = lighter(frozen(made), MOST_FACES);
-    const shape = stood(withParts(body, extras?.(body) || []), size, shift);
-    const mesh = new THREE.Mesh(joined([colored(shape, finish)], plinth(finish, foot)), material);
-    mesh.castShadow = mesh.receiveShadow = true;
-    mesh.name = id;
-    shelf.set(id, mesh);
-  }
+  if (!shelf.has(id)) keep(id, carve(id));
   return shelf.get(id).clone();
+}
+const coming = new Map();
+export function bringStatue(id) {
+  if (shelf.has(id)) return Promise.resolve();
+  if (!coming.has(id))
+    coming.set(
+      id,
+      fetch("m/estatuas/" + id + ".bin")
+        .then((answer) => (answer.ok ? answer.arrayBuffer() : Promise.reject(new Error(answer.status))))
+        .then((buffer) => shelf.has(id) || keep(id, openStatue(buffer)))
+        .catch(() => coming.delete(id)),
+    );
+  return coming.get(id);
 }
 export const statues = Object.fromEntries(Object.keys(STATUES).map((id) => [id, () => statue(id)]));

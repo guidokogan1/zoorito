@@ -419,7 +419,7 @@ body:not(.hasland) #landB{display:none}
 .hv span{font-size:.86em;color:var(--tx2);margin-top:4px}
 .hside{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}.hero.fail .hv b{color:var(--red-239);font-size:1.35em}
 .hf>span{font-size:.8em;color:var(--tx3)}
-.fstars{display:flex;gap:1px}
+.hside[data-alone="true"]{zoom:1.3}.fstars{display:flex;gap:1px}
 .fstars i{position:relative;display:block;width:18px;height:18px;color:var(--toy-cream-lip)}
 .fstars i>svg,.fstars b svg{display:block;width:18px;height:18px}
 .fstars b{position:absolute;left:0;top:0;bottom:0;overflow:hidden;color:var(--acc)}

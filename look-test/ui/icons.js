@@ -25,6 +25,16 @@ const ICON = {
   achicar:
     '<path d="M10 5v5H5M19 10h-5V5M14 19v-5h5M5 14h5v5M4 4l6 6M20 4l-6 6M20 20l-6-6M4 20l6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
   caret: '<path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  musica:
+    '<path d="M9.2 17.4V6l10-2.2v11.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="6.6" cy="17.6" rx="3" ry="2.5" fill="currentColor"/><ellipse cx="16.6" cy="15.4" rx="3" ry="2.5" fill="currentColor"/>',
+  parlante:
+    '<path d="M4 9.5h3.4L12 5.4v13.2l-4.6-4.1H4z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.4 9.2a4 4 0 0 1 0 5.6M18 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  letra:
+    '<path d="M2.5 18.5L7.8 5.5l5.3 13M4.4 14.2h6.8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M21.2 11.4v7.1" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><circle cx="18.2" cy="15" r="3" fill="none" stroke="currentColor" stroke-width="2.3"/>',
+  quieto:
+    '<path d="M3 9.2h10.6a2.7 2.7 0 1 0-2.6-3.5M3 14h15a2.8 2.8 0 1 1-2.7 3.6M3 18.6h7.4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>',
+  lupa:
+    '<circle cx="10.6" cy="10.6" r="6.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.6 15.6l5 5M10.6 7.9v5.4M7.9 10.6h5.4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
   info:
     '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 11v6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.4" fill="currentColor"/>',
   rzv: '<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',

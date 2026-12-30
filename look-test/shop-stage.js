@@ -8,6 +8,7 @@ const REACH = 2.25;
 const TALL = 3.2;
 const DISC = 0.34;
 const FILL = "100%";
+const KEPT = 8;
 const TURN = 0.32;
 const KEEPER = { skin: "#c58c62", hair: "#3a2516", style: "short", shirt: "#f3ead6", beard: "#3a2516" };
 const PAPERS = ["#ef5f7e", "#ffc93c", "#3fb3c9", "#7cc04b", "#ff8f4a", "#fff8ee"];
@@ -19,7 +20,7 @@ export function fitOf(box) {
   return Math.min(REACH / Math.min(around, Math.max(size.x, size.z) * 0.56), TALL / size.y);
 }
 
-export function createShopStage({ renderer, build }) {
+export function createShopStage({ renderer, build, ready = () => Promise.resolve(), finest = () => 2 }) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#a9dcf2");
   scene.fog = new THREE.Fog("#c4e8f3", 26, 60);
@@ -46,6 +47,7 @@ export function createShopStage({ renderer, build }) {
   const disc = new THREE.Group();
   scene.add(disc);
   const papers = new THREE.InstancedMesh(new THREE.BoxGeometry(0.13, 0.02, 0.09), new THREE.MeshLambertMaterial(), 70);
+  papers.setColorAt(0, new THREE.Color(PAPERS[0]));
   papers.count = 0;
   papers.frustumCulled = false;
   scene.add(papers);
@@ -63,17 +65,27 @@ export function createShopStage({ renderer, build }) {
   let joy = 0;
   const drawn = new THREE.Vector2();
 
-  const drop = (item) => {
-    disc.remove(item.root);
+  const cast = new Map();
+  let coming = null;
+  let lit = false;
+  let beat = 0;
+
+  const forget = (item) => {
+    cast.delete(item.id);
     item.model.userData.free?.();
   };
+  const drop = (item) => {
+    disc.remove(item.root);
+    for (const old of [...cast.values()].slice(0, Math.max(0, cast.size - KEPT))) if (old !== shown && old !== leaving && old.id !== coming) forget(old);
+  };
+  const compiled = (what) => renderer.compileAsync(what, camera, scene).catch(() => {});
   const fit = () => {
     const width = home.clientWidth, height = home.clientHeight;
     const { style } = renderer.domElement;
     renderer.getSize(drawn);
     if (!width || !height || (drawn.x === width && drawn.y === height && style.width === FILL)) return;
     style.width = style.height = FILL;
-    const ratio = Math.min(devicePixelRatio, 2);
+    const ratio = Math.min(devicePixelRatio, finest());
     if (Math.abs(renderer.getPixelRatio() - ratio) > 0.001) renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
@@ -83,7 +95,7 @@ export function createShopStage({ renderer, build }) {
     camera.lookAt(0, 1.92, 0);
     camera.updateProjectionMatrix();
   };
-  const bringOut = ({ id, facing }) => {
+  const made = ({ id }) => {
     const model = build(id);
     const lift = model.userData.lift || 0;
     const root = new THREE.Group();
@@ -93,12 +105,30 @@ export function createShopStage({ renderer, build }) {
     model.position.y = -box.min.y;
     model.position.z -= middle.z;
     root.add(model);
-    root.position.y = DISC + lift;
-    root.scale.setScalar(0.001);
-    disc.add(root);
-    shown = { id, model, root, lift, size: fitOf(box), t: 0 };
+    return { id, model, root, lift, size: fitOf(box) };
+  };
+  const enter = (item, facing) => {
+    cast.delete(item.id);
+    cast.set(item.id, item);
+    item.root.position.y = DISC + item.lift;
+    item.root.scale.setScalar(0.001);
+    item.t = 0;
+    disc.add(item.root);
+    shown = item;
     turn = facing;
     push = 0;
+  };
+  const bringOut = async ({ id, facing }) => {
+    if (cast.has(id)) return enter(cast.get(id), facing);
+    coming = id;
+    await ready(id);
+    if (coming !== id || !home) return;
+    const item = made({ id });
+    cast.set(id, item);
+    await compiled(item.root);
+    if (coming !== id || !home) return;
+    coming = null;
+    enter(item, facing);
   };
   const scatter = (dt) => {
     for (let i = bits.length - 1; i >= 0; i--) {
@@ -135,9 +165,17 @@ export function createShopStage({ renderer, build }) {
       home = container;
       renderer.domElement.style.width = "";
       home.append(renderer.domElement);
+      home.dataset.lit = lit;
+      if (lit) return;
+      fit();
+      compiled(scene).then(() => {
+        lit = true;
+        if (home) home.dataset.lit = true;
+      });
     },
     show(id, facing = 0) {
-      if ((wanted || shown)?.id === id) return;
+      if ((wanted?.id || coming || shown?.id) === id) return;
+      coming = null;
       wanted = { id, facing };
       if (!shown) return;
       if (leaving) drop(leaving);
@@ -161,13 +199,13 @@ export function createShopStage({ renderer, build }) {
       push = dx * 0.6;
     },
     frame(dt) {
-      if (!home) return;
+      if (!home || !lit) return;
       fit();
       clock += dt;
       const still = stillness.matches;
       if (!held) {
         push *= Math.exp(-dt * 3);
-        turn += push * dt + (still ? 0 : Math.sin(clock * TURN * 1.6) * 0.0042);
+        turn += push * dt + (still ? 0 : Math.sin(clock * TURN * 1.6) * 0.25 * dt);
       }
       if (leaving) {
         leaving.t += dt / 0.13;
@@ -181,7 +219,7 @@ export function createShopStage({ renderer, build }) {
         wanted = null;
       }
       if (shown) {
-        shown.t += dt / 0.62;
+        shown.t += Math.min(dt, 1 / 30) / 0.62;
         const k = still ? 1 : Math.max(0.001, spring(Math.min(1, shown.t)));
         shown.root.scale.set(shown.size * (2 - k), shown.size * k, shown.size * (2 - k));
         if (shown.lift && !still) shown.root.position.y = DISC + shown.lift + Math.sin(clock * 1.6) * 0.07;
@@ -193,15 +231,17 @@ export function createShopStage({ renderer, build }) {
       keeper.position.y = 1.06 + hop + (still ? 0 : Math.sin(clock * 1.9) * 0.012);
       keeper.children[0].rotation.z = -0.05 + (still ? 0 : Math.sin(clock * 0.8) * 0.045);
       keeper.children[0].rotation.y = 0.12 + (still ? 0 : Math.sin(clock * 0.47) * 0.16);
-      scatter(dt);
-      renderer.shadowMap.autoUpdate = true;
+      if (bits.length || papers.count) scatter(dt);
+      renderer.shadowMap.autoUpdate = beat++ % 2 === 0;
       renderer.render(scene, camera);
     },
     close() {
       home = null;
       bits.length = 0;
-      for (const item of [shown, leaving]) if (item) drop(item);
-      shown = leaving = wanted = null;
+      shown = leaving = wanted = coming = null;
+      disc.clear();
+      renderer.shadowMap.autoUpdate = true;
+      [...cast.values()].forEach(forget);
     },
   };
 }

@@ -159,7 +159,7 @@ async function main() {
       [844, 390],
     ]) {
       await page.setViewportSize({ width, height });
-      for (const [tab, list] of [["zoo", ".zk-list >> nth=0"], ["set", ".zu-set"]]) {
+      for (const [tab, list] of [["zoo", ".zu-wares"], ["set", ".zu-set"]]) {
         await tap("[data-mn=" + tab + "]");
         const rect = await size(list);
         assert.ok(rect.x >= 0 && rect.x + rect.width <= width);

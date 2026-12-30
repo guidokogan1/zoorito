@@ -55,16 +55,20 @@ export function Toggle({ label, checked, id }) {
 }
 const settingRow = ({ label, id = "", tone = "", fresh = false }) =>
   `<button type="button" class="zu-set-row"${id ? ` id="${id}"` : ""}${tone ? ` data-tone="${tone}"` : ""}${fresh ? ' data-new="1"' : ""}><span>${text(label)}</span><span class="zu-set-go">${svgI("caret", 14)}</span></button>`;
+const flip = ({ id, icon, label, checked }) =>
+  `<button type="button" class="zu-flip" id="${id}" role="switch" aria-checked="${!!checked}">${svgI(icon, 30)}<span>${text(label)}</span></button>`;
 export function Settings({ effects, music, big, still = false, zoomButtons = null, quick = [], saved = false, lab = false, game = false, tell = false }) {
+  const words = strings.settings;
+  const doors = [...quick, game && { id: "myGame", icon: "gente", label: strings.save.row }, tell && { id: "tellB", icon: "charla", label: tellWords.open }].filter(Boolean);
+  const flips = [
+    { id: "tBig", icon: "letra", label: words.big, checked: big },
+    still !== null && { id: "tStill", icon: "quieto", label: words.still, checked: still },
+    zoomButtons !== null && { id: "tZoom", icon: "lupa", label: words.zoom, checked: zoomButtons },
+  ].filter(Boolean);
   const rows = [
-    quick.length && '<div class="zu-set-quick">' + quick.map(({ id, icon, label }) => KitButton({ id, icon, label, role: "surface", size: "l", className: "zu-set-tile" })).join("") + "</div>",
-    Range({ label: strings.settings.music, value: music * 100, id: "tMus" }),
-    Range({ label: strings.settings.effects, value: effects * 100, id: "tSnd" }),
-    Toggle({ label: strings.settings.big, checked: big, id: "tBig" }),
-    still !== null && Toggle({ label: strings.settings.still, checked: still, id: "tStill" }),
-    zoomButtons !== null && Toggle({ label: strings.settings.zoom, checked: zoomButtons, id: "tZoom" }),
-    game && settingRow({ label: strings.save.row, id: "myGame" }),
-    tell && settingRow({ label: tellWords.open, id: "tellB" }),
+    '<div class="zu-set-sound">' + Range({ label: words.music, icon: "musica", hush: words.hush.music, value: music * 100, id: "tMus" }) + Range({ label: words.effects, icon: "parlante", hush: words.hush.effects, value: effects * 100, id: "tSnd" }) + "</div>",
+    '<div class="zu-set-flips">' + flips.map(flip).join("") + "</div>",
+    doors.length && '<div class="zu-set-doors">' + doors.map(({ id, icon, label }) => KitButton({ id, icon, label, role: "surface", size: "l" })).join("") + "</div>",
     saved && settingRow({ label: "Empezar mi zoo de cero", tone: "danger", fresh: true }),
     lab && settingRow({ label: "Laboratorio", id: "openLab" }),
     '<details class="zu-credits"><summary><span>Créditos</span>' + svgI("caret", 14) + '</summary><ul><li>Animales, gente y objetos: hechos con código para Zoorito.</li><li>3D: Three.js (MIT). Cuentas: Firebase (Apache 2.0).</li><li>Íconos: <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a>, de Lorc, Delapouite y otros (<a href="https://creativecommons.org/licenses/by/3.0/deed.es" target="_blank" rel="noopener">CC BY 3.0</a>, con otro tamaño y color), y Phosphor (MIT).</li><li>Letras: Lilita One y Nunito (SIL OFL).</li><li>Música: «Apple Cider» de Zane Little Music y «Bluebonnet» de Kistol, en OpenGameArt (CC0).</li><li>Efectos de sonido: <a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>.</li><li>Voces de animales: AntumDeluge, Bidone, craigsmith, J0ck0, mikewest y qubodup, en <a href="https://opengameart.org" target="_blank" rel="noopener">OpenGameArt</a> y <a href="https://freesound.org" target="_blank" rel="noopener">Freesound</a> (CC0).</li><li>Espacios basados en normas alemanas de bienestar animal.</li></ul></details>',

@@ -12,6 +12,7 @@
 @import url("settings.css");
 @import url("zoo-list.css");
 @import url("dialog-close.css");
+@import url("wood-head.css");
 @import url("map-world.css");
 @import url("win-tally.css");
 @import url("goal-stars.css");
@@ -23,6 +24,7 @@
 @import url("place-bar.css");
 @import url("confirm-bar.css");
 @import url("zoo-menu.css");
+@import url("zoo-shelf.css");
 @import url("postcard.css");
 @import url("photo.css");
 @import url("draw-card.css");
