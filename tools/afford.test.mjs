@@ -58,7 +58,7 @@ function* overspent() {
   }
 }
 
-test("sin dinero, los 70 niveles siempre ofrecen algo que se puede hacer", () => {
+test("sin dinero, los 72 niveles siempre ofrecen algo que se puede hacer", () => {
   const seen = { states: 0, sell: 0, wait: 0, restart: 0 };
   for (const { where, level, goal, goals, prices, share, perSecond, ...start } of overspent()) {
     let { groups } = start;

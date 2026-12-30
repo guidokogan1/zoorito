@@ -22,7 +22,7 @@ function worldOf(level, animals = {}, change = {}) {
 const openGoals = levels.flatMap((level, i) => level.goals.filter((goal) => !goal.budget).map((goal) => ({ level, goal, where: "nivel " + (i + 1) + ", " + goal.t })));
 const speciesOf = (level) => level.tools.filter((t) => t.startsWith("a:")).map((t) => t.slice(2));
 
-test("toda meta de los 70 niveles sabe decir qué falta", () => {
+test("toda meta de los 72 niveles sabe decir qué falta", () => {
   for (const { goal, where } of openGoals) assert.ok(helpKind(goal), where);
 });
 

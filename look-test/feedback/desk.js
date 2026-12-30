@@ -62,7 +62,7 @@ export function createDesk({ flight, witness, game, view, toast, post = postHere
     const { list, level, free } = words;
     const { place } = game.now();
     const { device, screen } = deviceNow();
-    return [list.yours, list.where(place.free ? free : level(place.number, place.name)), list.steps(flight.steps().length), list.save, ...(shot ? [list.picture] : []), list.device(`${device}, pantalla de ${screen.split(" ")[0]}, y la versión del juego`)];
+    return [list.yours, list.where(place.free ? free : place.label ? place.label + ", " + place.name : level(place.number, place.name)), list.steps(flight.steps().length), list.save, ...(shot ? [list.picture] : []), list.device(`${device}, pantalla de ${screen.split(" ")[0]}, y la versión del juego`)];
   };
 
   const choose = () => {

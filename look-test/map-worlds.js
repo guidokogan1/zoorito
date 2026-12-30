@@ -31,6 +31,35 @@ function farmland(plan) {
   };
 }
 
+function marketGarden(plan) {
+  const [grass, meadow, soil, furrow, edge] = ["#8fc255", "#a9d36c", "#a8734a", "#86583a", "#5f9a3e"].map(color);
+  const greens = ["#4f9a3c", "#7ab648", "#8a6bb0", "#5fae5a"].map(color);
+  const fruits = ["#f0822e", "#d8ea9a", "#c79be0", "#e8503f"].map(color);
+  const turn = (x, z) => [x * 0.86 - z * 0.51, z * 0.86 + x * 0.51];
+  const bed = (x, z) => {
+    const [u, v] = turn(x, z);
+    const row = Math.floor(v / 1.5 + 30);
+    const across = Math.abs(v / 1.5 + 30 - row - 0.5) * 2;
+    return { u, row, across, pick: Math.floor(chance(Math.floor(row / 2), 3) * greens.length) };
+  };
+  const settled = { ...plan, pens: plan.pens.slice(0, 2) };
+  const sown = (x, z) => ease(0.55, 0.95, busy(settled, x, z) + ripple(x, z) * 0.1);
+  return {
+    ...LEVEL,
+    skirt: "#8a6a3e",
+    rim: (a) => 1 + 0.02 * swirl(a, 4, 0.9) + 0.02 * swirl(a, 6, 1.3),
+    height: (x, z) => 0.16 * ease(0.85, 0.35, bed(x, z).across) * sown(x, z),
+    clear: (x, z) => sown(x, z) < 0.35 || bed(x, z).across > 0.7,
+    tint(x, z) {
+      const { u, row, across, pick } = bed(x, z);
+      const open = sown(x, z);
+      const plant = ease(-0.1, 0.45, Math.sin(u * 5.5 + row * 1.7)) * ease(0.62, 0.4, across);
+      const ripe = ease(0.55, 0.95, Math.sin(u * 5.5 + row * 1.7)) * ease(0.3, 0.12, across);
+      return layered(grass, [meadow, ease(0, 0.6, ripple(x * 0.7, z * 0.7)) * 0.6], [edge, ease(0, 0.4, open) * ease(1, 0.6, open)], [soil, open], [furrow, ease(0.72, 0.95, across) * open], [greens[pick], plant * open], [fruits[pick], ripe * open]);
+    },
+  };
+}
+
 function promenade(plan) {
   const [lawn, stripe, stone, joint, hedge, soil] = ["#6fb35f", "#83c26d", "#efe2c4", "#d3bf97", "#3f8350", "#7a5638"].map(color);
   const petals = ["#f26b8a", "#ffd24f", "#ffffff", "#b58be0"].map(color);
@@ -400,7 +429,7 @@ function highlands(plan) {
 
 export const WORLDS = {
   pradera: farmland, zoo: promenade, desierto: dunes, sabana: savanna, rio: riverside, selva: cenote, pantano: wetland,
-  polo: iceFloes, jungla: terraces, granzoo: mosaic, islas: archipelago, noche: moonlit, montana: highlands, refugio: heartland,
+  polo: iceFloes, jungla: terraces, granzoo: mosaic, islas: archipelago, noche: moonlit, montana: highlands, refugio: heartland, huerta: marketGarden,
 };
 
 export const terrainFor = (biome, plan, spots = []) => (WORLDS[biome] || WORLDS.pradera)(plan, spots);

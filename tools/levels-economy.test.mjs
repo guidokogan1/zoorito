@@ -17,7 +17,7 @@ const zero = () => 0;
 const game = new Proxy({ groupsCache: [], fmt: String, DECO: {} }, { get: (t, k) => (k in t ? t[k] : zero) });
 const levels = createLevels(["a:panda"], game);
 const PATH_COST = PATH_PRICES.arena;
-const DECO_COST = { puesto: 200, bebidas: 180, banos: 250, arbol: 40, arbusto: 20, flores: 20, banco: 30, fuente: 300, farol: 40 };
+const DECO_COST = { puesto: 200, bebidas: 180, banos: 250, arbol: 40, arbusto: 20, flores: 20, banco: 30, fuente: 300, farol: 40, zanahorias: 120 };
 
 const builds = createRequire(import.meta.url)("./robot/builds.js");
 

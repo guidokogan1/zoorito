@@ -2,6 +2,8 @@ import { strings } from "./content/strings.js";
 import { careFixes } from "./content/care.js";
 import { GROUP_MIN, SP } from "./animal-catalog.js";
 import { closestTo } from "./pen-advice.js";
+import { likesCarrots } from "./feeding.js";
+import { canStroll, PER_HERD } from "./stroll.js";
 
 const say = strings.help;
 const CARE = { comida: "comida", bebedero: "agua" };
@@ -94,6 +96,9 @@ function lackLine(group, { kind, n }) {
   return fit(...lines, (/^\d/.test(what) && n > 1 ? "Faltan " : "Falta ") + what);
 }
 
+const STAND = "d:zanahorias";
+const crowdFor = (world, line) => (world.crowd < 12 && world.hasTab("deco") ? decorate(world, say.fewPeople) : { text: line, move: null });
+
 const helpers = {
   wants(goal, world) {
     const sad = unhappy(world, Object.keys(goal.wants));
@@ -155,6 +160,40 @@ const helpers = {
     if (world.raining) return { text: say.crowdRain, move: null };
     if (world.hasTab("animales")) return moreAnimals(world, say.crowdAnimals);
     return decorate(world, say.crowdBeauty(world.beauty, beautyFor(goal.n, world)));
+  },
+  feeding(goal, world) {
+    const sad = unhappy(world);
+    if (sad) return repair(sad, world);
+    const eaters = world.groups.filter(({ k }) => likesCarrots(k));
+    if (eaters.length < (goal.every || 1)) return moreAnimals(world, say.eaters);
+    if (!world.stands && world.canUse(STAND)) return { text: say.stand, move: toolMove(STAND) };
+    const unfed = goal.every && eaters.find(({ k }) => !world.fed?.by?.[k]);
+    if (unfed && !world.inSight?.(unfed.e)) return { text: named(unfed.k, unfed.cnt, say.unfed), move: { kind: "road", only: unfed.e, label: say.tools.camino } };
+    return unfed ? { text: named(unfed.k, unfed.cnt, say.unfed), move: { kind: "pen", pen: unfed.e } } : crowdFor(world, say.buying);
+  },
+  hand(goal, world) {
+    const sad = unhappy(world);
+    if (sad) return repair(sad, world);
+    const eaters = world.groups.filter(({ k }) => likesCarrots(k));
+    const next = eaters.find(({ k }) => !world.fed?.mine?.[k]);
+    if (!next || eaters.length < goal.n) return moreAnimals(world, say.eaters);
+    return { text: named(next.k, next.cnt, say.byHand), move: { kind: "walk" } };
+  },
+  strolling(goal, world) {
+    const herds = world.groups.filter(({ k }) => canStroll(k));
+    const sad = unhappy(world, herds.map(({ k }) => k));
+    if (sad) return repair(sad, world);
+    if (herds.reduce((sum, { cnt }) => sum + Math.min(PER_HERD, cnt), 0) < (goal.n || 1)) return moreAnimals(world, say.strollers);
+    const inside = herds.find((herd) => !herd.P.length && !world.strolls?.(herd));
+    if (inside) return { text: named(inside.k, inside.cnt, say.letOut), move: { kind: "pen", pen: inside.e } };
+    return { text: world.raining ? say.drying : say.leaving, move: null };
+  },
+  met(goal, world) {
+    return world.strolling ? crowdFor(world, say.watching) : helpers.strolling({ n: 1 }, world);
+  },
+  loose(goal, world) {
+    if (!world.stands && world.canUse(STAND)) return { text: say.stand, move: toolMove(STAND) };
+    return world.strolling ? crowdFor(world, say.buying) : helpers.strolling({ n: 1 }, world);
   },
   staff: () => ({ text: say.team, move: { kind: "staff" } }),
   beauty: (goal, world) => goal.kinds > world.adorned ? { text: say.adorn(goal.kinds - world.adorned), move: world.newDeco?.() ? toolMove(world.newDeco()) : decorate(world, "").move } : decorate(world, say.beauty),
@@ -242,7 +281,7 @@ export function moveLabel(move, toolName, line = "") {
   return label.length > LABEL_MAX || repeats(label, line) ? label.split(" ")[0] : label;
 }
 
-const GOAL_ICON = { crowd: "gente", people: "gente", beauty: "flores", light: "farol", staff: "escoba", service: "puesto", road: "camino", photo: "foto", budget: "coin", height: "subir", births: "heart", fed: "comida", well: "star", happy: "feliz", species: "catalogo" };
+const GOAL_ICON = { crowd: "gente", people: "gente", beauty: "flores", light: "farol", staff: "escoba", service: "puesto", road: "camino", photo: "foto", budget: "coin", height: "subir", births: "heart", fed: "comida", feeding: "zanahorias", hand: "zanahorias", loose: "zanahorias", strolling: "camino", met: "gente", well: "star", happy: "feliz", species: "catalogo" };
 export function goalIcon(goal, count = () => 0) {
   const kind = helpKind(goal);
   if (goal.ticket) return "coin";

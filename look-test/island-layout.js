@@ -13,8 +13,9 @@ const PLANS = {
   granzoo: { pens: [[-3.2, 9], [3.4, 8.1], [4.6, -0.9], [-4.6, -2.3], [0.4, -8.9]], mark: [0, 2.5] },
   noche: { pens: [[2.3, 9.9], [-3.5, 7.2], [-4.6, -1.7], [-1.8, -7.4], [4.3, -9.3]], mark: [4.6, 0.6] },
   refugio: { pens: [[0.1, 10.1], [-4.6, 5.9], [-4.3, -3], [4.5, -3.3], [0, -8.8]], mark: [5.6, 3.2] },
+  huerta: { pens: [[3.4, 8.4], [-3.4, 4.2], [3.9, -1.6], [-4.4, -4.6], [1.6, -9.9]], mark: [-5.4, 9] },
 };
-export const WORLD_BIOMES = ["pradera", "zoo", "desierto", "sabana", "rio", "selva", "pantano", "polo", "jungla", "granzoo", "islas", "noche", "montana", "refugio"];
+export const WORLD_BIOMES = ["pradera", "zoo", "desierto", "sabana", "rio", "selva", "pantano", "polo", "jungla", "granzoo", "islas", "noche", "montana", "refugio", "huerta"];
 export const planFor = (biome) => PLANS[biome] || PLANS.pradera;
 export const PEN_SPOTS = PLANS.pradera.pens;
 export const LANDMARK_SPOT = PLANS.pradera.mark;

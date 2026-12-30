@@ -35,6 +35,7 @@ const DECOR = {
   montana: ["pino", "piedra", "pino", "flores", "piedra", "arbusto"],
   refugio: ["arbol", "arbusto", "arbol", "tronco", "flores", "arbusto"],
   noche: ["pino", "arbusto", "flores", "pino", "arbol", "arbusto"],
+  huerta: ["arbusto", "arbol", "flores", "arbusto", "tronco", "flores"],
 };
 export const BIOME_LOOK = {
   pradera: { sky: "#e4ecd3", grass: "#8cc152", pad: "#d5e6a8" },
@@ -50,6 +51,7 @@ export const BIOME_LOOK = {
   islas: { sky: "#d9ecec", grass: "#b9b068", pad: "#efe3b8" },
   montana: { sky: "#cfe0ee", grass: "#8fb36a", pad: "#dfe9cf" },
   refugio: { sky: "#dcebe0", grass: "#5fa873", pad: "#cde6c4" },
+  huerta: { sky: "#f0ead0", grass: "#93bf56", pad: "#dfe8b0" },
   noche: { sky: "#4a5a98", grass: "#4f7f6c", pad: "#a9cbb0" },
 };
 
@@ -208,14 +210,15 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
     const look = BIOME_LOOK[worldInfo.biome] || BIOME_LOOK.pradera;
     const group = new THREE.Group();
     group.position.x = w * WORLD_GAP;
+    const { seed = w } = worldInfo;
     const kinds = DECOR[worldInfo.biome] || DECOR.pradera;
     const tall = Array.from({ length: kinds.length + 3 }, (_, i) => PROP_HEIGHT[kinds[i % kinds.length]] || 1);
     const plan = planFor(worldInfo.biome);
     const site = terrainFor(worldInfo.biome, plan);
     const { clear = () => true, rim } = site;
     const ashore = (x, z) => Math.hypot(x / ISLAND_RADIUS, z / ISLAND_DEPTH) < 0.9 * rim((Math.atan2(z / ISLAND_DEPTH, x / ISLAND_RADIUS) + Math.PI * 2) % (Math.PI * 2));
-    const spots = decorSpots(w, tall.length, hasLandmark(worldInfo.biome), { tall, plan, allowed: (x, z) => clear(x, z) && ashore(x, z) });
-    const farSpots = fieldSpots(w, 8, clear);
+    const spots = decorSpots(seed, tall.length, hasLandmark(worldInfo.biome), { tall, plan, allowed: (x, z) => clear(x, z) && ashore(x, z) });
+    const farSpots = fieldSpots(seed, 8, clear);
     const land = createLand({ biome: worldInfo.biome, plan, spots: [...spots, ...farSpots] }, look.grass, WORLD_GAP / 2, 60);
     const { terrain } = land;
     const groundAt = (x, z) => FIELD_LEVEL + terrain.height(x, z);

@@ -76,4 +76,11 @@ export const createLessons = (game) => [
     { t: "Entran dos linces.", tool: "a:lince", pen: "new", done: (S) => count(S, "lince") >= 2 },
     { t: "Con nota 10 nace una cría.", look: "lince", hold: 15000, done: looked },
   ),
+  inLevel(
+    "zanahorias",
+    "laszanahorias",
+    { t: "El puesto va en el camino.", tool: "d:zanahorias", done: (S) => decor(S, "zanahorias") >= 1 },
+    { t: "Dales tú una, a pie.", point: "walk", done: (S) => Object.keys(S.fed?.mine || {}).length > 0 },
+  ),
+  inLevel("paseo", "losquepasean", { t: "Déjalas salir a pasear.", point: "stroll", sp: "gallina", look: "gallina", done: (S) => S.encs.some((pen) => Object.values(pen.stroll || {}).some(Boolean)) }),
 ];

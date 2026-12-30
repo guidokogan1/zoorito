@@ -50,7 +50,7 @@ test("cada paquete trae tres objetos con dibujo, cerco, toldos, entrada y sombre
   for (const [kind, list] of Object.entries(SKIN)) for (const [id, skin] of Object.entries(list)) if (skin.pack) assert.equal(PACKS[skin.pack].wears[kind], id);
 });
 
-test("los tickets de los 70 niveles alcanzan para todos los paquetes", () => {
+test("los tickets de los 72 niveles alcanzan para todos los paquetes", () => {
   assert.ok(Object.values(PACKS).reduce((sum, { p }) => sum + p, 0) <= 1000);
 });
 

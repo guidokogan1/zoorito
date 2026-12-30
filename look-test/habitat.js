@@ -648,10 +648,11 @@ const KIOSKS = {
   montana: [["#7a4a35", "#e8dfcc"], ["#4a6f86", "#e8dfcc"]],
   noche: [["#d9a441", "#efe6d2"], ["#b8583f", "#efe6d2"]],
   refugio: [["#3f8a6a", "#f1ead8"], ["#d08a3f", "#f1ead8"]],
+  huerta: [["#d9632f", "#f6ead0"], ["#5a9a45", "#f6ead0"]],
 };
 const PLOTS = {
   pradera: "#8bb55b", zoo: "#8bb55b", granzoo: "#89b856", rio: "#83b862", selva: "#74ab4f", jungla: "#69a44c",
-  pantano: "#8aa35a", polo: "#c3d8d2", islas: "#a9c266", montana: "#97b765", refugio: "#86ba6c", noche: "#7cb05e",
+  pantano: "#8aa35a", polo: "#c3d8d2", islas: "#a9c266", montana: "#97b765", refugio: "#86ba6c", huerta: "#93bd58", noche: "#7cb05e",
 };
 export const kiosksOf = (biome) => KIOSKS[biome] || [["#d9a441", "#f3ead6"], ["#b8432f", "#f3ead6"]];
 export const plotOf = (biome) => PLOTS[biome] || PLOTS.pradera;
@@ -966,6 +967,7 @@ const habitatBiome = {
   koala: "forest",
   montana: "mountain",
   refugio: "forest",
+  huerta: "farm",
   pantano: "swamp",
 };
 export function biomeOf(habitats) {

@@ -466,10 +466,46 @@ function shelter() {
   return group;
 }
 
+function windmill() {
+  const group = new THREE.Group();
+  const wall = tone("#f3ead6");
+  const roof = tone("#d9632f");
+  const trim = tone("#8a5a36");
+  const cloth = tone("#fff6dc");
+  group.add(mesh(new THREE.CylinderGeometry(0.62, 0.98, 2.3, 8), wall, -0.5, 1.15, -0.2));
+  group.add(mesh(new THREE.CylinderGeometry(1.02, 1.06, 0.2, 8), trim, -0.5, 0.1, -0.2));
+  group.add(mesh(new THREE.ConeGeometry(0.88, 0.9, 8), roof, -0.5, 2.72, -0.2));
+  group.add(mesh(new THREE.BoxGeometry(0.44, 0.78, 0.12), trim, -0.5, 0.42, 0.7));
+  const blades = new THREE.Group();
+  for (let i = 0; i < 4; i++) {
+    const blade = new THREE.Group();
+    blade.add(mesh(new THREE.BoxGeometry(0.08, 1.5, 0.06), trim, 0, 0.75, 0));
+    blade.add(mesh(new THREE.BoxGeometry(0.4, 1.05, 0.03), cloth, 0.2, 0.92, 0));
+    blade.rotation.z = (i * Math.PI) / 2;
+    blades.add(blade);
+  }
+  blades.add(mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.2, 10).rotateX(Math.PI / 2), roof, 0, 0, 0.04));
+  blades.position.set(-0.5, 2.2, 0.66);
+  group.add(blades);
+  const carrot = tone("#f0822e");
+  const leaf = tone("#4f9a48");
+  group.add(mesh(new THREE.BoxGeometry(1.15, 0.44, 0.7), trim, 1.35, 0.22, 0.55));
+  for (const [x, z, lean] of [[1.05, 0.42, 0.3], [1.35, 0.62, -0.2], [1.62, 0.45, 0.15], [1.2, 0.75, -0.4], [1.55, 0.78, 0.4]]) {
+    const root = mesh(new THREE.ConeGeometry(0.13, 0.55, 8), carrot, x, 0.56, z);
+    root.rotation.set(Math.PI + 0.3, 0, lean);
+    group.add(root);
+    group.add(mesh(new THREE.IcosahedronGeometry(0.13, 0), leaf, x + lean * 0.25, 0.88, z));
+  }
+  group.userData.tick = (t) => {
+    blades.rotation.z = -t * 0.7;
+  };
+  return group;
+}
+
 const TURN = { jungla: 0.75, pantano: -0.4, pradera: 0.35, zoo: 0.6, rio: 0.15, sabana: -0.5 };
 const SIZE = { zoo: 1.35, desierto: 1.1 };
 
-const LANDMARKS = { pradera: barn, zoo: gate, desierto: oasis, sabana: baobab, rio: waterwheel, selva: starStage, pantano: dock, polo: igloo, jungla: walkway, granzoo: train, islas: lighthouse, noche: observatory, montana: summit, refugio: shelter };
+const LANDMARKS = { pradera: barn, zoo: gate, desierto: oasis, sabana: baobab, rio: waterwheel, selva: starStage, pantano: dock, polo: igloo, jungla: walkway, granzoo: train, islas: lighthouse, noche: observatory, montana: summit, refugio: shelter, huerta: windmill };
 
 export function landmarkFor(biome) {
   const make = LANDMARKS[biome];

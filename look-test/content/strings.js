@@ -4,7 +4,10 @@ import { tally } from "../ui/figures.js";
 
 const tileCount = (n) => (n === 1 ? "1\u00a0casilla" : Math.round(n).toLocaleString("es-AR") + "\u00a0casillas");
 
+const levelName = (level, word = "Nivel ") => (typeof level === "number" ? word + level : level);
+
 export const strings = {
+  levelName,
   legend: {
     lake: "Nessie necesita una laguna de 4×4.",
     arrived: {
@@ -403,8 +406,8 @@ export const strings = {
     onlyBudget: "Falta la estrella del presupuesto",
     allStars: "¡Tres estrellas!",
     debt: "Debes dinero. Quita algo",
-    nextLevel: (n) => "Nivel " + n,
-    goLevel: (n) => "Ir al nivel " + n,
+    nextLevel: (level) => levelName(level),
+    goLevel: (level) => "Ir " + (typeof level === "number" ? "al nivel " + level : "a " + level),
     freePen: "Dibuja tu primer corral",
     openMap: "Ver el mapa",
     missing: (left) => ". Falta que estén felices: " + left.join(", "),
@@ -509,7 +512,9 @@ export const strings = {
   },
   postcard: {
     kicker: (n) => (n === 1 ? "Tu primer mundo" : "Mundo " + n + " abierto"),
+    side: "Isla especial abierta",
     go: "Ver el mundo",
+    goSide: "Ver la isla",
     alt: (name) => "Postal de " + name.toLowerCase(),
     lines: {
       pradera: "Donde empieza todo: caballos y un granero.",
@@ -526,6 +531,7 @@ export const strings = {
       montana: "Aquí se construye hacia arriba.",
       refugio: "Quedan pocos. En silencio, nace uno más.",
       noche: "El zoo abre cuando sale la luna.",
+      huerta: "Zanahorias para todos y animales que salen a pasear.",
     },
   },
   tools: {
@@ -559,14 +565,16 @@ export const strings = {
   map: {
     prev: "Mundo anterior",
     next: "Mundo siguiente",
-    play: (level) => "Jugar nivel " + level,
-    resume: (level) => "Seguir nivel " + level,
+    play: (level) => "Jugar " + levelName(level, "nivel "),
+    resume: (level) => "Seguir " + levelName(level, "nivel "),
     world: (n) => "Mundo " + n,
+    side: "Isla especial",
     worldStars: (have, total) => have + " de " + total + " estrellas en este mundo",
     free: "Ir a Mi zoo",
     locked: (world) => "Mundo " + world + " cerrado",
-    lockedLevel: (level) => "Nivel " + level + " cerrado",
-    lockedWhy: (level) => "Se abre al ganar el nivel " + level + ".",
+    lockedSide: "Isla cerrada",
+    lockedLevel: (level) => levelName(level) + (typeof level === "number" ? " cerrado" : " cerrada"),
+    lockedWhy: (level) => "Se abre al ganar " + levelName(level, "el nivel ") + ".",
   },
   move: {
     button: "Mover",
@@ -751,6 +759,16 @@ export const strings = {
     lift: "Subir precio",
     pleaseDecor: "Un zoo más bonito gusta más",
     pleaseAnimals: "Quieren ver más animales",
+    stand: "Falta el puesto en el camino",
+    eaters: "Falta quien coma zanahorias",
+    buying: "Ya van a comprar zanahorias",
+    unfed: (name) => "Sin zanahorias: " + name,
+    byHand: (name) => "Dales a mano: " + name,
+    strollers: "Faltan animales que pasean",
+    letOut: (name) => "Deja salir: " + name,
+    drying: "Salen cuando pare la lluvia",
+    leaving: "Ya van saliendo a pasear",
+    watching: "La gente ya se para a mirar",
     care: { comida: "comida", agua: "agua" },
     put: (name) => "Poner " + name.toLowerCase(),
     paint: (name) => "Pintar " + name.toLowerCase(),
@@ -762,6 +780,7 @@ export const strings = {
     from: (wage) => "Desde " + wage,
     visitors: "Ver visitantes",
     camera: "Abrir cámara",
+    walk: "Ir a pie",
     go: "Ver zoo",
     tab: { animales: "Traer", deco: "Decorar", caminos: "Hacer camino", servicios: "Ver servicios" },
   },
@@ -901,7 +920,7 @@ export const strings = {
     tabs: { all: "Todas", zoo: "En tu zoo" },
     inZoo: (count) => count + " en tu zoo",
     unknown: "¿Quién será?",
-    atLevel: (level) => "Nivel " + level,
+    atLevel: (level) => levelName(level),
     later: "Más adelante",
     empty: "Tu primer animal aparecerá aquí.",
   },

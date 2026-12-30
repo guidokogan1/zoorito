@@ -79,7 +79,7 @@ test("las líneas fijas del cartel también entran", () => {
   assert.deepEqual(lines.filter((line) => [...line].length > LINE_MAX), []);
 });
 
-test("los pasos guiados de los 70 niveles también entran", () => {
+test("los pasos guiados de los 72 niveles también entran", () => {
   const steps = [...levels.flatMap((level) => level.steps || []), ...createLessons(game).flatMap((lesson) => lesson.steps)];
   assert.deepEqual(steps.flatMap(({ t, desk }) => [t, desk]).filter((line) => line && [...line].length > LINE_MAX), []);
 });

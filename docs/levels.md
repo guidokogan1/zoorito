@@ -359,3 +359,12 @@ Desde el nivel 11, al juntar las estrellas de una parte la historia sigue y el n
 - **Lo difícil.** La gente necesita caminos y puestos, y estos animales no los quieren cerca. El 69 no deja mover corrales: se gana sacando ruido sin cortar el paso.
 - **Robot.** `tools/robot/play.cjs` elige lugares callados, saca los puestos y caminos que molestan y revisa que la gente siga llegando a todos los corrales.
 - **Cuadraditos.** Los tamaños de estas tres especies son valores de juego, sin norma verificada (`juego`).
+
+## La huerta: isla especial (dos niveles)
+
+- **Dónde está.** Entre El zoo y El desierto. Se abre al terminar el 10 y es opcional: el 11 no la espera. Sus niveles se llaman Huerta 1 y Huerta 2, van al final de la lista (`after` y `place` en `levels.js`) y no corren los números de los demás.
+- **El orden.** `look-test/level-path.js` dice qué nivel viene antes, cuál sigue y qué número se muestra. Nada más debe sumar o restar uno al número de nivel.
+- **Huerta 1, Una bolsa de zanahorias.** Enseña el puesto y a dar de comer a pie. Lo difícil: el lobo no come zanahorias, así que hacen falta otras especies.
+- **Huerta 2, Salir a pasear.** Enseña a dejar salir. Lo difícil: solo salen los que están felices.
+- **Metas nuevas** en `content/goals.js`: zanahorias dadas (`feeding`), dadas por el jugador (`hand`), animales de paseo a la vez (`strolling`), familias que se paran a mirarlos (`met`) y zanahorias a los que pasean (`loose`).
+- **En los demás niveles** se puede dar de comer siempre y dejar salir desde el 6. El aviso de paseo no aparece en la isla, porque ahí lo enseña el nivel.

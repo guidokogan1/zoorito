@@ -47,6 +47,17 @@ export const allCozy = (wants) => (game) => {
   return comfyGoal(capital(listed(kinds.map((sp) => SP[sp].pl.toLowerCase()))) + " con nota 8 o más", kinds, total, game);
 };
 
+const fedKinds = (S) => Object.keys(S.fed?.by || {}).length;
+const givenKinds = (S) => Object.keys(S.fed?.mine || {}).length;
+const upTo = (n, count) => ({ ok: (S) => count(S) >= n, prog: (S) => Math.min(n, count(S)) + "/" + n });
+
+export const feedingGoal = (n) => ({ asks: "feeding", n, t: "Las familias dan " + n + " zanahorias", ...upTo(n, (S) => S.fed?.n || 0) });
+export const handGoal = (n) => ({ asks: "hand", n, t: "Dale tú una zanahoria a " + n + " especies", ...upTo(n, givenKinds) });
+export const strollingGoal = (n, game) => ({ asks: "strolling", n, t: n + " animales de paseo a la vez", ...upTo(n, () => game.strolling) });
+export const lookedAtGoal = (n) => ({ asks: "met", n, t: n + " familias se paran a mirarlos", ...upTo(n, (S) => S.met || 0) });
+export const everyoneFed = (n) => () => ({ asks: "feeding", every: n, t: "Las familias alimentan a " + n + " especies", ...upTo(n, fedKinds) });
+export const looseFed = (n) => () => ({ asks: "loose", n, t: n + (n === 1 ? " zanahoria" : " zanahorias") + " para los que pasean", ...upTo(n, (S) => S.fed?.loose || 0) });
+
 export const newPhoto = (sp) => () => ({
   ...photoGoal(sp),
   prog: (S) => (S.shots?.[sp] ? 1 : 0) + "/1",

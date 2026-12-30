@@ -116,4 +116,8 @@ export const STORY = Object.fromEntries([
     silencio: ["Hay demasiados puestos. Los animales no duermen.", "Escucha. No se oye nada. Están bien."],
     elrefugio: ["Un refugio funciona el día que nace alguien.", "Tres crías en un mes. La más pequeña se llama Rosa."],
   }),
+  ...told("rosa", {
+    laszanahorias: ["La huerta dio de más. Que la gente les dé zanahorias.", "Ahora vienen corriendo apenas ven una bolsa."],
+    losquepasean: ["En mi granja las gallinas andaban sueltas. ¿Y aquí?", "Una gallina me siguió hasta la puerta. Como antes."],
+  }),
 ]);

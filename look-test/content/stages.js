@@ -2,7 +2,7 @@ import { SP, GROUP_MIN, minAreaM2 } from "../animal-catalog.js";
 import { tilesFor } from "../scale.js";
 import { PEN_TILE_PRICE } from "./economy.js";
 import { strings } from "./strings.js";
-import { allCozy, nearlyPerfect, newPhoto } from "./goals.js";
+import { allCozy, everyoneFed, looseFed, nearlyPerfect, newPhoto } from "./goals.js";
 
 const say = strings.stages;
 const more = (wants, beat, extra = {}) => ({ kind: "more", wants, beat, ...extra });
@@ -77,10 +77,14 @@ export const STAGES = {
   ellince: [more({ okapi: 2 }, "Otro refugio no da abasto. Llegan dos okapis."), people(40, "La cría ya abrió los ojos. Todos quieren verla.")],
   silencio: [lovely(52, "Ya no hay ruido. Ahora, que sea un lugar bonito."), people(44, "Les pedí que vinieran de puntillas. Vinieron.")],
   elrefugio: [well(0.6, "Que ninguno dependa de la suerte. Míralos uno por uno."), people(138, "Hoy les ponemos nombre a las crías. Vienen todos.")],
+
+  laszanahorias: [more({ pony: 2 }, "Dos ponis olieron las zanahorias desde el camino."), goal(everyoneFed(4), "Hay quien todavía no probó ninguna. Que coman todos.")],
+  losquepasean: [goal(looseFed(3), "La gente quiere darles de comer a los que andan sueltos."), lovely(55, "Tanto paseo merece un lugar más bonito.")],
 };
 
 const CARE = ["o:agua", "o:comida", "p:pasto", "p:tierra", "p:arena", "p:roca", "recinto", "d:arbusto", "d:arbol", "borrar"];
 const GRANT = { well: 700, crowd: 500, beauty: 500, photo: 500, comfy: 700 };
+const CARROTS = new Set(["feeding", "loose"]);
 const nameOf = (sp, n) => (n === 1 ? SP[sp].name : SP[sp].pl).toLowerCase();
 const listed = (wants) => {
   const names = Object.entries(wants).map(([sp, n]) => n + " " + nameOf(sp, n));
@@ -113,9 +117,9 @@ export function buildStage(spec, game) {
   }
   if (kind === "goal") {
     const wanted = spec.make(game);
-    const cast = wanted.snap ? [wanted.snap] : wanted.kinds;
+    const cast = wanted.snap ? [wanted.snap] : wanted.kinds || [];
     const floors = cast.flatMap((sp) => Object.keys(SP[sp].terr)).map((floor) => "p:" + floor);
-    return { ...wanted, kind, beat, water, cast, tools: [...CARE, ...new Set(floors), ...cast.map((sp) => "a:" + sp)], grant: GRANT[wanted.snap ? "photo" : "comfy"] };
+    return { ...wanted, kind, beat, water, cast, tools: [...CARE, ...new Set(floors), ...cast.map((sp) => "a:" + sp)], grant: GRANT[wanted.snap ? "photo" : "comfy"], ...(CARROTS.has(wanted.asks) ? { tools: [...CARE, "d:zanahorias"] } : {}) };
   }
   const base = { kind, beat, water, cast: [], tools: kind === "well" ? CARE : [], grant: GRANT[kind], note: "" };
   if (kind === "crowd") return { ...base, asks: "crowd", n: spec.n, t: say.crowd(spec.n), ok: () => game.crowd >= spec.n, prog: () => Math.min(spec.n, game.crowd) + "/" + spec.n };

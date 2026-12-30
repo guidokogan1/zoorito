@@ -20,6 +20,7 @@ const LANDS = {
   islas: { tall: 5, sea: true, rock: ROCK.arena, wild: { palmera: 9 }, spread: 0.7, low: { mata: 50, roca: 60, paja: 40 } },
   montana: { tall: 19, rock: ROCK.gris, snow: 8, wild: { pine: 11 }, spread: 0.9, low: { roca: 110, mata: 50, flores: 110 } },
   refugio: { tall: 8, rock: ROCK.oscura, wild: { leaf: 7, gigante: 2 }, spread: 1.1, low: { mata: 150, roca: 24, flores: 80 } },
+  huerta: { tall: 6, rock: ROCK.gris, wild: { leaf: 6 }, spread: 0.7, low: { mata: 90, flores: 170, paja: 60, roca: 14 } },
   noche: { tall: 10, rock: ROCK.oscura, wild: { pine: 6, leaf: 4 }, low: { mata: 90, roca: 24, flores: 90 } },
 };
 LANDS.zoo = LANDS.granzoo = LANDS.pradera;

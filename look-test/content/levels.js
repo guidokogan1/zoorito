@@ -1,6 +1,6 @@
 import { strings } from "./strings.js";
 import { stagesOf } from "./stages.js";
-import { photoGoal, comfyGoal, cozyGoal } from "./goals.js";
+import { photoGoal, comfyGoal, cozyGoal, feedingGoal, handGoal, strollingGoal, lookedAtGoal } from "./goals.js";
 import { SP, goodAreaM2, needM2 } from "../animal-catalog.js";
 import { tilesFor } from "../scale.js";
 // Presupuesto inclusivo. El texto puede cambiar sin alterar la condición de victoria.
@@ -2514,6 +2514,69 @@ export function createLevels(ALL, game) {
         { t: "Nivel complejo del refugio: tres parejas en silencio. Planea antes de gastar.", done: (S) => S.encs.length > 0 },
         { t: "Los gorilas y los pandas rojos no se asustan: ponlos cerca del camino y deja lo tranquilo para los demás.", done: () => false },
       ],
+    },
+    {
+      key: "laszanahorias",
+      after: "granapertura",
+      place: "Huerta 1",
+      pin: 1,
+      name: "Una bolsa de zanahorias",
+      W: 18,
+      H: 11,
+      money: 2600,
+      wx: "sol",
+      tools: ["recinto", "camino", "c:piedra", "p:pasto", "p:tierra", "o:agua", "o:comida", "o:juguete", "a:conejo", "a:burro", "a:oveja", "d:zanahorias", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
+      edit: true,
+      cast: ["conejo", "burro"],
+      events: ["escuela", "donacion"],
+      eventGap: 60,
+      news: "El lobo no quiere zanahorias. Los demás, sí.",
+      start: (S) => {
+        pen(S, 1, 2, 6, 4, 4, sided("tierra", "pasto", 0.5));
+        care(S, 2, 6, 4, 4, ["agua", "comida"]);
+        herd(S, "lobo", 2, 1);
+        pen(S, 2, 11, 6, 4, 4, grass);
+        care(S, 11, 6, 4, 4, ["agua", "comida"]);
+        herd(S, "oveja", 3, 2);
+        avenue(S, 18, 11, 5);
+        lane(S, 3, 13, 5);
+      },
+      goals: [
+        happyGoal("4 conejos y 2 burros felices", { conejo: 4, burro: 2 }, game),
+        feedingGoal(12),
+        handGoal(3),
+      ],
+      steps: [],
+    },
+    {
+      key: "losquepasean",
+      after: "laszanahorias",
+      place: "Huerta 2",
+      pin: 2,
+      name: "Salir a pasear",
+      W: 14,
+      H: 11,
+      money: 2400,
+      wx: "sol",
+      tools: ["recinto", "camino", "c:piedra", "p:pasto", "p:tierra", "o:agua", "o:comida", "o:juguete", "a:gallina", "a:conejo", "a:oveja", "d:zanahorias", "d:arbol", "d:arbusto", "d:flores", "d:banco", "d:fuente", "borrar"],
+      edit: true,
+      cast: ["gallina", "conejo"],
+      events: ["escuela", "donacion"],
+      eventGap: 60,
+      news: "Solo salen a pasear los que están felices.",
+      start: (S) => {
+        pen(S, 1, 8, 7, 3, 3, sided("tierra", "pasto", 0.34));
+        care(S, 8, 7, 3, 3, ["agua", "comida"]);
+        herd(S, "gallina", 3, 1);
+        avenue(S, 14, 11, 3);
+        lane(S, 2, 11, 5);
+      },
+      goals: [
+        happyGoal("6 gallinas y 4 conejos felices", { gallina: 6, conejo: 4 }, game),
+        strollingGoal(4, game),
+        lookedAtGoal(20),
+      ],
+      steps: [],
     },
   ]));
   for (const level of levels) level.stages = stagesOf(level, game);

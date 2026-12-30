@@ -143,4 +143,6 @@ module.exports = {
   ellince: { pens: [{ animals: { lince: 2 }, comfy: true, best: true, trees: 4, paint: { roca: 0.35 } }], deco: { puesto: 1, bebidas: 1, banos: 1 } },
   silencio: { pens: [{ use: 1, animals: {}, comfy: true, best: true, fixed: true, trees: 3 }, { use: 2, animals: {}, comfy: true, best: true, fixed: true }, { use: 3, animals: {}, comfy: true, best: true, fixed: true, trees: 4 }], deco: { puesto: 1, bebidas: 1, banos: 1 } },
   elrefugio: { pens: [{ animals: { okapi: 2 }, comfy: true, best: true, trees: 4 }, { animals: { pangolin: 2 }, comfy: true, best: true, trees: 1 }, { animals: { lince: 2 }, comfy: true, best: true, trees: 4, paint: { roca: 0.35 } }, { animals: { gorila: 3 }, trees: 2 }, { animals: { pandarojo: 2 }, comfy: true }], deco: { puesto: 1, bebidas: 1, banos: 1, arbol: 4, flores: 4 }, lots: 2 },
+  laszanahorias: { path: [[2, 5, 15, 5]], pens: [{ at: [4, 2, 3, 3], animals: { conejo: 4 } }, { at: [10, 2, 4, 3], animals: { burro: 2 } }], deco: { zanahorias: 1, flores: 3, arbol: 3 } },
+  losquepasean: { pens: [{ use: 1, animals: { gallina: 3 } }, { at: [3, 6, 3, 3], animals: { conejo: 4 } }], deco: { zanahorias: 1, flores: 4, arbol: 4 } },
 };

@@ -20,6 +20,8 @@ const ROUTES = {
   cleaner: ['[data-hire="cleaner"]', '[data-mrow="staff"]', "#zooT", '[data-mn="zoo"]'],
   visitors: ['[data-mrow="visB"]', "#zooT", '[data-mn="zoo"]'],
   price: ["#pPlus", "#zooB"],
+  walk: ["#pFeed", "#walkB"],
+  stroll: ['[data-stroll="{sp}"]'],
   move: [".dest button", '[data-move="{sp}"]', '[data-pentab="animales"]'],
 };
 

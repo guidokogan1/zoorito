@@ -18,3 +18,7 @@ test("cada motivo de tristeza tiene su dibujo en la burbuja", () => {
 test("un motivo desconocido no deja un círculo vacío", () => {
   assert.equal(faceSvg("triste", "nada"), faceSvg("triste"));
 });
+
+test("el dibujo del globito nunca sale blanco sobre blanco", () => {
+  for (const need of ["piso", "ruido", "sucio"]) assert.match(faceSvg("triste", need), /<g color="#[0-9a-f]{6}"/, need);
+});
