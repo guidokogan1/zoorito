@@ -92,7 +92,7 @@ import {keepTypingVisible} from './typing-room.js';
 import {care,careTools,careFixes,waterNeed,inEnc,careIssue,placeCare,drinkOf} from './content/care.js';
 import {PACKS,packItems as PX,wornHats,wearsAll} from './content/packs.js';
 import {careExtras as EX,decoExtras as DX,gardenExtras as GX} from './content/extras.js';
-import {isTree,isCover} from './content/greens.js';import {SKIN,FREE_SKINS} from './content/skins.js';import {HAVE,LACK,WANT,collectionOf,wantedOf} from './collection.js';import {PEN_DESIGNS,designFor,hasPerk,perkOf,fenceExtra,refitCost,fenceBeauty,fenceLook,fenceSwatches} from './fences.js';import {NEWS} from './content/news.js';import {News} from './ui/news.js';import {fencePv,stallPv,entryPv} from './ui/skin-art.js';
+import {isTree,isCover} from './content/greens.js';import {SKIN} from './content/skins.js';import {HAVE,LACK,WANT,collectionOf,wantedOf} from './collection.js';import {PEN_DESIGNS,designFor,hasPerk,perkOf,fenceExtra,refitCost,fenceBeauty,fenceLook,fenceSwatches} from './fences.js';import {STALLS,dressAll,isEverywhere,isWorn,ownsSkin,packPrice,stallSkin} from './wardrobe.js';import {NEWS} from './content/news.js';import {News} from './ui/news.js';import {fencePv,stallPv,entryPv} from './ui/skin-art.js';
 import {createLevels,adornments} from './content/levels.js';
 import {SAVE_VERSION,isNewer,openSave,stampSave} from './save-schema.js';
 import {createToast} from './ui/primitives.js';
@@ -282,13 +282,14 @@ const ITEM={...habitat.props};const FIT_SIZE={paraguas:.6,calesita:.62,glorieta:
 const mk=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;return o;};
 const stripes=(g,a,b,y,w,d,tilt)=>{for(let i=0;i<6;i++){const m=mk(new THREE.BoxGeometry(w/6,.1,d),i%2?b:a,-w/2+w/12+i*w/6,y,.12);m.rotation.x=tilt;g.add(m);}};
 Object.assign(pm,{grassCard:lm('#8ab76b'),awn1:lm('#e2603f'),awn2:lm('#3f86c9')});
+const awnings=new Map();const awningOf=(skin,side)=>{const tones=SKIN.toldo[skin]?.c;if(!tones)return side?pm.awn2:pm.awn1;const key=skin+side;if(!awnings.has(key))awnings.set(key,lm(tones[side]));return awnings.get(key);};
 const stall=(a,b,top,design='clasico')=>{const o=new THREE.Group(),g=new THREE.Group();o.add(g);g.scale.setScalar(1.25);g.add(mk(new THREE.BoxGeometry(1.5,1.1,1.1),pm.cream,0,.55,-.05));g.add(mk(new THREE.BoxGeometry(1.62,.1,.45),pm.wood,0,1.12,.42));for(const sx of [-.74,.74])for(const sz of [-.55,.55])g.add(mk(new THREE.CylinderGeometry(.04,.04,1.85,5),pm.wood,sx,.92,sz));
 if(design==='mercado'){for(const sx of [-1,1]){const roof=mk(new THREE.BoxGeometry(.98,.12,1.65),sx<0?a:b,sx*.43,1.88,.08);roof.rotation.z=-sx*.25;g.add(roof);}g.add(mk(new THREE.BoxGeometry(1.9,.1,.15),pm.wood,0,2.02,.82));}
 else if(design==='moderno'){g.add(mk(new THREE.BoxGeometry(2,.16,1.65),a,0,1.86,.08));g.add(mk(new THREE.BoxGeometry(2.06,.06,.22),b,0,1.91,.83));g.add(mk(new THREE.BoxGeometry(1.35,.17,.06),a,0,1.45,.63));}
 else stripes(g,a,b,1.88,1.7,1.5,.16);g.add(top,habitat.stallTrim());return o;};
 Object.assign(ITEM,{
-puesto:design=>{const t=new THREE.Group();t.add(mk(new THREE.CylinderGeometry(.22,.22,.12,10),pm.hay,0,2.05,0));t.add(mk(new THREE.CylinderGeometry(.2,.2,.1,10),pm.apple,0,2.14,0));t.add(mk(new THREE.CylinderGeometry(.22,.22,.08,10),pm.hay,0,2.22,0));return stall(pm.awn1,pm.white,t,design);},
-bebidas:design=>{const t=new THREE.Group();t.add(mk(new THREE.CylinderGeometry(.2,.14,.42,10),pm.white,0,2.15,0));t.add(mk(new THREE.CylinderGeometry(.21,.21,.05,10),pm.blueA,0,2.38,0));t.add(mk(new THREE.CylinderGeometry(.02,.02,.35,4),pm.redA,.07,2.52,0));return stall(pm.awn2,pm.white,t,design);},
+puesto:(design,skin)=>{const t=new THREE.Group();t.add(mk(new THREE.CylinderGeometry(.22,.22,.12,10),pm.hay,0,2.05,0));t.add(mk(new THREE.CylinderGeometry(.2,.2,.1,10),pm.apple,0,2.14,0));t.add(mk(new THREE.CylinderGeometry(.22,.22,.08,10),pm.hay,0,2.22,0));return stall(awningOf(skin,0),pm.white,t,design);},
+bebidas:(design,skin)=>{const t=new THREE.Group();t.add(mk(new THREE.CylinderGeometry(.2,.14,.42,10),pm.white,0,2.15,0));t.add(mk(new THREE.CylinderGeometry(.21,.21,.05,10),pm.blueA,0,2.38,0));t.add(mk(new THREE.CylinderGeometry(.02,.02,.35,4),pm.redA,.07,2.52,0));return stall(awningOf(skin,1),pm.white,t,design);},
 banos:design=>{const W={clasico:.95,mercado:1.7,moderno:2.6}[design]||1.7,doors={clasico:[0],mercado:[-.42,.42],moderno:[-.84,0,.84]}[design]||[-.42,.42];const o=new THREE.Group(),g=new THREE.Group();o.add(g);g.scale.setScalar(1.45);g.add(mk(new THREE.BoxGeometry(W,1.5,1.2),pm.wall,0,.75,0));const rf=mk(new THREE.BoxGeometry(W+.2,.14,1.45),design==='moderno'?pm.awn2:pm.roofT,0,1.57,0);g.add(rf);if(design==='moderno')g.add(mk(new THREE.BoxGeometry(W+.3,.1,1.55),pm.white,0,1.68,0));for(const side of [-1,1]){
  g.add(mk(new THREE.BoxGeometry(.071,.354,.838),pm.wood,(W/2-.003)*side,.969,0),mk(new THREE.BoxGeometry(.08,.258,.761),pm.metal,(W/2+.003)*side,.969,0),mk(new THREE.BoxGeometry(.119,.283,.051),pm.white,(W/2+.016)*side,.969,0));
  g.add(mk(new THREE.BoxGeometry(W+.042,.205,.078),pm.wood,0,.129,.608*side));
@@ -660,7 +661,8 @@ const dietAt=(c,r)=>{const e=encAt(c,r),first=e&&S.anims.find(a=>a.enc===e.id);r
 const rebuildObjs=(fresh)=>{const keep=new Set(S.objs.map(o=>o.t+'@'+key(o.c,o.r)));for(const [k,m] of objMeshes)if(!keep.has(k)){depart(m,()=>objG.remove(m));objMeshes.delete(k);}
 for(const o of S.objs){const k=o.t+'@'+key(o.c,o.r);if(objMeshes.has(k)){const m=objMeshes.get(k);m.position.y=TER[S.terr[key(o.c,o.r)]||'tierra'].y+lift(o.c,o.r);m.rotation.y=careAngle(o);if(o.t==='comida')m.geometry=ITEM.comida(dietAt(o.c,o.r)).geometry;regrip(m);continue;}const m=careModel(o);objG.add(m);land(m,.55);objMeshes.set(k,m);}};
 const decoG=new THREE.Group();scene.add(decoG);const decoMeshes=new Map();
-const rebuildDeco=fresh=>{const list=S.deco||[];const keep=new Set(list.map(d=>'d'+d.t+'@'+key(d.c,d.r)));for(const [k,m] of decoMeshes)if(!keep.has(k)){depart(m,()=>decoG.remove(m));decoMeshes.delete(k);}for(const d of list){const k='d'+d.t+'@'+key(d.c,d.r);if(decoMeshes.has(k)){placeDecoMesh(decoMeshes.get(k),d);regrip(decoMeshes.get(k));continue;}const m=d.t==='puesto'||d.t==='bebidas'||d.t==='banos'?ITEM[d.t](d.design):ITEM[d.t]();placeDecoMesh(m,d);m.userData.kind=d.t+(d.design||'');decoG.add(m);land(m,.8);decoMeshes.set(k,m);}};
+const decoKey=d=>'d'+d.t+'@'+key(d.c,d.r)+(d.skin?'|'+d.skin:'');
+const rebuildDeco=fresh=>{const list=S.deco||[];const keep=new Set(list.map(d=>decoKey(d)));for(const [k,m] of decoMeshes)if(!keep.has(k)){depart(m,()=>decoG.remove(m));decoMeshes.delete(k);}for(const d of list){const k=decoKey(d);if(decoMeshes.has(k)){placeDecoMesh(decoMeshes.get(k),d);regrip(decoMeshes.get(k));continue;}const m=d.t==='puesto'||d.t==='bebidas'||d.t==='banos'?ITEM[d.t](d.design,d.skin):ITEM[d.t]();placeDecoMesh(m,d);m.userData.kind=d.t+(d.design||'')+(d.skin||'');decoG.add(m);land(m,.8);decoMeshes.set(k,m);}};
 const drops=[],exits=[],QUEUE=.09;
 const land=(m,wide,pose=landing)=>{if(settling||stillness.matches)return;const wait=drops.filter(d=>d.t<0||!d.done).length*QUEUE;m.scale.setScalar(.001);drops.push({m,wide,pose,t:-Math.min(wait,.9),y:m.position.y,size:m.userData.size||1});};
 const regrip=m=>{const d=drops.find(q=>q.m===m);if(d)d.y=m.position.y;};
@@ -1010,13 +1012,13 @@ const catHtml=BuildCatalog({title,tab:tool&&PHONE.matches?hint:title,hint,chips,
 const catFor=(catEnc?.id??'')+'|'+fencing;if(catHtml===catShown.html&&catFor===catShown.pen&&subEl.classList.contains('open')&&prevStrip){paintAim();return;}
 catShown={html:catHtml,pen:catFor};subEl.innerHTML=catHtml;
 subEl.setAttribute('aria-label',title);
-const chipsEl=subEl.querySelector('.zk-cat-chips');if(chipsEl)chipsEl.scrollLeft=chipOffset;
+const chipsEl=subEl.querySelector('.zk-cat-chips');if(chipsEl){chipsEl.scrollLeft=chipOffset;const worn=chipsEl.querySelector('.zk-swatch[aria-pressed="true"]'),left=worn?worn.offsetLeft-chipsEl.offsetLeft:0;if(worn&&(left<chipsEl.scrollLeft||left+worn.offsetWidth*1.6>chipsEl.scrollLeft+chipsEl.clientWidth))chipsEl.scrollLeft=left-chipsEl.clientWidth/2;}
 subEl.classList.add('open');subEl.querySelector('.zk-cat-strip').scrollLeft=itemOffset;wireCatalogStrip(subEl);
 const picked=(tool||fencing)&&subEl.querySelector('.zk-cat-strip [data-state="selected"]');const pickedKey=picked?catFor+'|'+catTab+'|'+(picked.dataset.k||'')+'|'+(picked.dataset.design||picked.dataset.fence||''):'';
 if(picked&&pickedKey!==catPicked){const strip=subEl.querySelector('.zk-cat-strip'),on=picked;const left=on?on.offsetLeft-strip.offsetLeft:0;if(on&&(left<strip.scrollLeft||left+on.offsetWidth>strip.scrollLeft+strip.clientWidth))strip.scrollLeft=left-strip.clientWidth/2+on.offsetWidth/2;}
 catPicked=pickedKey;
 $('catX').onclick=()=>{sClick();closeCat();};if($('catBack'))$('catBack').addEventListener('click',()=>{sClick();toCategories();});subEl.querySelectorAll('.zk-chip[data-f]').forEach(b=>b.onclick=()=>{sClick();catF[catTab]=b.dataset.f;catPick=null;renderCat();});subEl.querySelectorAll('.zk-chip[data-aff]').forEach(b=>b.onclick=()=>{sClick();catAff=!catAff;renderCat();});
-subEl.querySelectorAll('[data-fence]').forEach(b=>b.addEventListener('click',()=>dressPen(catEnc,{design:b.dataset.fence})));subEl.querySelectorAll('[data-swatch]').forEach(b=>b.addEventListener('click',()=>{sClick();const skin=b.dataset.swatch;if(fencing)dressPen(catEnc,{skin});else{penSkin=skin;renderTray();}}));subEl.querySelector('[data-colors]')?.addEventListener('click',()=>{sClick();shopTab.t='cerco';shopTab.sel=null;showShop();});
+subEl.querySelectorAll('[data-fence]').forEach(b=>b.addEventListener('click',()=>dressPen(catEnc,{design:b.dataset.fence})));subEl.querySelectorAll('[data-swatch]').forEach(b=>b.addEventListener('click',()=>{sClick();const skin=b.dataset.swatch;if(fencing)dressPen(catEnc,{skin});else{penSkin=skin;renderTray();}}));subEl.querySelector('[data-colors]')?.addEventListener('click',()=>{sClick();shopFor({pen:fencing?catEnc.id:null});});
 subEl.querySelectorAll('.zk-card[data-k]').forEach(b=>b.onclick=()=>{sClick();const k=b.dataset.k;if(k==='recinto')penDesign=b.dataset.design||'clasico';if(k==='d:puesto'||k==='d:bebidas'||k==='d:banos')standDesign=b.dataset.design||'clasico';const first=guide.gate(k);if(first){sMiss();say(STR.guide.first(TOOLS[first].n.toLowerCase()),2600);return;}const tr=b.dataset.design&&svcTier(k,b.dataset.design);if(tierLocked(tr)){sMiss();say(STR.free.tierLocked(tr.n,FP.CATS[tr.cat].n),3200);return;}if(k.startsWith('a:')&&catEnc&&S.encs.includes(catEnc)){addToPen(catEnc,k.slice(2));return;}setTool(k);toolPickedAt=performance.now();renderTray();});};
 
 const landG=new THREE.Group();scene.add(landG);
@@ -1717,7 +1719,7 @@ const openCtx=(x,y,p=worldAt(x,y))=>{if(!p)return;const [c,r]=tileOf(p[0],p[1]);
 const b=nearestBeast(p[0],p[1],1.4),a=b&&S.anims.find(q=>q.id===b.id);
 if(a){grp='animal';const ae=encById(a.enc);const nm=SP[a.sp].name.toLowerCase();tl(a.sp,'Ver su corral','',()=>{closeCtx();sClick();openSheet(ae);});tl('info','Ficha de la especie','',()=>{closeCtx();sClick();showGuide(a.sp);});if(S.encs.length>1)tl('move',STR.move.button,'',()=>{closeCtx();sClick();startMove(ae,a.sp);});tl(SP[a.sp].star?'back':'coin',SP[a.sp].star?'Devolver al comité':'Trasladar',SP[a.sp].star?'':'+'+fmt(animalBack(a,'promise')),()=>ctxDo(()=>{const back=animalBack(a);S.anims=S.anims.filter(q=>q.id!==a.id);refund(back);sPlop();soldFor=back;return true;},()=>sayBye(a.sp)),true);}
 const d=(S.deco||[]).find(q=>q.c===c&&q.r===r),o=S.objs.find(q=>q.c===c&&q.r===r);
-if(d){grp='deco';const T0=TOOLS['d:'+d.t],bk=decoBack(d,'promise');tl('rotr','Girar','',()=>ctxDo(()=>turnThing(d)));tl(T0.i,'Quitar '+T0.n.toLowerCase(),'+'+fmt(bk),()=>ctxDo(()=>{S.deco.splice(S.deco.indexOf(d),1);refund(bk);sPlop();return true;}),true);}
+if(d){grp='deco';const T0=TOOLS['d:'+d.t],bk=decoBack(d,'promise');tl('rotr','Girar','',()=>ctxDo(()=>turnThing(d)));if(STALLS.includes(d.t))tl('ticket',STR.ticketShop.awning,'',()=>{closeCtx();sClick();shopFor({stall:[c,r]});});tl(T0.i,'Quitar '+T0.n.toLowerCase(),'+'+fmt(bk),()=>ctxDo(()=>{S.deco.splice(S.deco.indexOf(d),1);refund(bk);sPlop();return true;}),true);}
 if(o){grp='obj';const T0=TOOLS['o:'+o.t],bk=objBack(o,'promise');tl('rotr','Girar','',()=>ctxDo(()=>turnThing(o)));tl(T0.i,'Quitar '+T0.n.toLowerCase(),'+'+fmt(bk),()=>ctxDo(()=>{S.objs.splice(S.objs.indexOf(o),1);refund(bk);sPlop();return true;}),true);}
 if(onPath(c,r)&&!d){grp='path';}if(onPath(c,r)&&!d&&!bridgeAt(L,c,r))tl('borrar','Quitar camino','+'+fmt(grace.promise('p'+k,PATH_REFUND)),()=>ctxDo(()=>removePath(c,r)),true);
 if(e){grp='pen';if(!a)tl('recinto','Ver corral','',()=>{closeCtx();sClick();openSheet(e);});if(L.edit)tl('move','Mover el corral','',()=>{closeCtx();startMvEnc(e);});grp='put';if(!o&&(S.terr[k]||'tierra')!=='agua')for(const q of ['o:comida','o:agua','o:sombra','o:juguete'])if(allowed(q))tl(TOOLS[q].i,'Poner '+TOOLS[q].n.toLowerCase(),fmt(TOOLS[q].cost),()=>ctxDo(()=>placeObj(c,r,q.slice(2))));
@@ -1802,7 +1804,7 @@ const tixN=()=>store.get('tix',0);
 const addTix=n=>{store.set('tix',tixN()+n);const sb=$('shopB');if(sb)sb.querySelector('span').textContent=tixN();};
 if(store.get('levels-v',0)!==LEVELS_VERSION)store.set('levels-v',LEVELS_VERSION);
 if(!store.get('tix0',false)){store.set('tix',tixN()+10*Object.values(prog().stars).reduce((a,b)=>a+b,0));store.set('tix0',true);}
-const owns=id=>FREE_SKINS.has(id)||store.get('own',[]).includes(id);
+const owns=id=>ownsSkin(id,store.get('own',[]));
 const useOf=()=>Object.assign({cerco:'madera',toldo:'clasico',entrada:'madera',gorros:false},store.get('use',{}));
 let entryNow='madera';
 const dressEntry=()=>{const g=world.getObjectByName('entrance');if(!g||g.userData.skin===entryNow)return;const next=raiseEntry();next.position.copy(g.position);world.remove(g);world.add(next);};
@@ -2002,28 +2004,35 @@ const puffTick=()=>{const now=activeMs;for(let i=puffs.length-1;i>=0;i--){const 
 const placeFx=()=>{placeLandSigns();placeHdls();const eb=evOn('escape')&&beasts.find(q=>q.esc);if(eb&&catchB.dataset.art!==SP[eb.sp].art){catchB.dataset.art=SP[eb.sp].art;catchB.textContent=STR.escape.catch(SP[eb.sp].art);}pinB(catchB,!!eb,eb?eb.root.position.x:0,eb?SP[eb.sp].size+1.2:0,eb?eb.root.position.z:0);pinB(santaB,santa.visible&&!tool,santa.position.x,5.4,santa.position.z);if(pend&&!PHONE.matches){const [x,z]=tw(pend.c,pend.r);const [sx,sy]=toScreen(x,topOf(pend.c,pend.r)+.3,z);cfmEl.style.left=Math.max(64,Math.min(innerWidth-64,sx))+'px';cfmEl.style.top=Math.max(safeTop+56,Math.min(safeBot-10,sy-34))+'px';}};
 const shopTab={t:'paq'};
 const shopScene=markup=>'<span class="zk-card-scene" aria-hidden="true">'+markup+'</span>';
-const shopItems=kind=>{const u=useOf();if(kind==='paq')return Object.entries(PACKS).map(([id,P])=>({id,name:P.n,detail:P.d,price:P.p,own:owns(id),inUse:owns(id)&&wearsAll(u,id),art:'<span class="zu-pack-art">'+Object.keys(P.items).map(k=>'<img src="sprites/'+k+'.webp" alt="" loading="lazy">').join('')+'</span>'}));
-return Object.entries(SKIN[kind]).map(([k,sk])=>({id:kind+':'+k,name:sk.n,detail:sk.d,price:sk.p||0,pack:sk.pack,own:sk.pack?owns(sk.pack):owns(kind+':'+k),inUse:u[kind]===k,art:shopScene(kind==='cerco'?fencePv(k,sk.c,sk.posts):kind==='entrada'?entryPv(sk):stallPv(sk.c))}));};
-const shopNote=it=>it.inUse?STR.ticketShop.inUse:it.own?STR.ticketShop.owned:it.pack?STR.ticketShop.inPack:'';
-const shopAction=it=>it.inUse?null:it.own?{id:'shopUse',label:it.id.includes(':')?STR.ticketShop.use:STR.ticketShop.usePack,tone:'primary'}:it.pack?{id:'shopPack',label:STR.ticketShop.seePack,tone:'secondary'}:tixN()<it.price?{id:'shopBuy',label:STR.ticketShop.missing(it.price-tixN()),icon:'ticket',disabled:true}:{id:'shopBuy',label:STR.ticketShop.buy(it.price),tone:'primary',icon:'ticket'};
-const seeChosen=()=>{const el=box.querySelector('[data-shop="'+shopTab.sel+'"]');el?.focus({preventScroll:true});el?.scrollIntoView({block:'center'});};
-const wearPack=id=>{store.set('use',{...useOf(),...PACKS[id].wears,gorros:id});applySkins();};
+const shopPen=()=>S&&S.encs.find(e=>e.id===shopTab.on?.pen);
+const shopStall=()=>S&&shopTab.on?.stall&&S.deco.find(d=>d.c===shopTab.on.stall[0]&&d.r===shopTab.on.stall[1]&&STALLS.includes(d.t));
+const wornHere=()=>{const {cerco,toldo}=useOf(),stall=shopStall();if(stall)return stallSkin(stall,toldo);return fenceLook(shopPen()||{design:penDesign,skin:penSkin},cerco,SKIN.cerco).skin;};
+const wearHere=k=>{if(shopStall()){if(doAct(()=>{shopStall().skin=k;return true;}))refresh();}else if(shopPen())dressPen(shopPen(),{skin:k});else{penSkin=k;renderTray();}};
+const packEverywhere=id=>wearsAll(useOf(),id)&&['cerco','toldo'].every(kind=>isEverywhere(kind,PACKS[id].wears[kind],useOf(),S));
+const shopItems=kind=>{const u=useOf(),own=store.get('own',[]);if(kind==='paq')return Object.entries(PACKS).map(([id,P])=>({id,name:P.n,price:packPrice(id,own),own:own.includes(id),inUse:own.includes(id)&&packEverywhere(id),done:packEverywhere(id),art:'<span class="zu-pack-art">'+Object.keys(P.items).map(k=>'<img src="sprites/'+k+'.webp" alt="" loading="lazy">').join('')+'</span>'}));
+const here=shopTab.on&&wornHere();return Object.entries(SKIN[kind]).map(([k,sk])=>({id:kind+':'+k,name:sk.n,price:sk.p||0,own:owns(kind+':'+k),inUse:shopTab.on?here===k:isWorn(kind,k,u,S),done:shopTab.on?here===k:isEverywhere(kind,k,u,S),art:shopScene(kind==='cerco'?fencePv(k,sk.c,sk.posts):kind==='entrada'?entryPv(sk):stallPv(sk.c))}));};
+const shopNote=it=>!it.own?'':it.inUse?STR.ticketShop.inUse:STR.ticketShop.owned;
+const useLabel=id=>!id.includes(':')?STR.ticketShop.usePack:shopTab.on?STR.ticketShop.useHere:STR.ticketShop.useAll[id.split(':')[0]]||STR.ticketShop.use;
+const shopAction=it=>it.own?it.done?null:{id:'shopUse',label:useLabel(it.id),tone:'primary'}:tixN()<it.price?{id:'shopBuy',label:STR.ticketShop.missing(it.price-tixN()),icon:'ticket',disabled:true}:{id:'shopBuy',label:STR.ticketShop.buy(it.price),tone:'primary',icon:'ticket'};
+const seeChosen=()=>{const el=box.querySelector('[data-shop="'+shopTab.sel+'"]');el?.focus({preventScroll:true});el?.scrollIntoView({block:'nearest'});};
+const wearAll=(wears,extra={})=>{store.set('use',{...useOf(),...wears,...extra});for(const [kind,k] of Object.entries(wears))dressAll(kind,k,S);if(wears.cerco)penSkin='';applySkins();if(S){rebuildDeco();saveS();if(openGroup==='cat')renderTray();}};
 const packHaul=id=>{const {cerco,toldo,entrada}=PACKS[id].wears;return '<ul class="zu-pack-haul">'+[[fencePv(cerco,SKIN.cerco[cerco].c,SKIN.cerco[cerco].posts),STR.ticketShop.haul.cerco],[stallPv(SKIN.toldo[toldo].c),STR.ticketShop.haul.toldo],[entryPv(SKIN.entrada[entrada]),STR.ticketShop.haul.entrada]].map(([art,label])=>'<li><span aria-hidden="true">'+art+'</span>'+label+'</li>').join('')+'</ul>';};
-const showShop=()=>{const tab=shopTab.t,list=shopItems(tab);if(!list.some(it=>it.id===shopTab.sel))shopTab.sel=(list.find(it=>it.inUse)||list[0]).id;const sel=list.find(it=>it.id===shopTab.sel);
-const cards=list.map(it=>ItemCard({name:it.name,art:it.art,tint:'surface',wide:it.wide,currency:'ticket',price:it.price,note:shopNote(it),state:it.id===sel.id?'selected':'normal',short:!it.own&&!it.pack&&tixN()<it.price,data:{shop:it.id}})).join('');
-const short=!sel.own&&!sel.pack&&tixN()<sel.price?'<p>'+STR.ticketShop.short+'</p>':'';
+const showShop=()=>{shopTab.on=null;drawShop();};
+const shopFor=on=>{shopTab.on=on;shopTab.t=on.stall?'toldo':'cerco';shopTab.sel=null;drawShop();box.querySelector('[data-shop="'+shopTab.sel+'"]')?.scrollIntoView({block:'nearest'});};
+const drawShop=()=>{const tab=shopTab.t,list=shopItems(tab),was=box.querySelector('.zu-shop-grid[data-tab="'+tab+'"]')?.closest('.zu-dialog-body')?.scrollTop||0;if(!list.some(it=>it.id===shopTab.sel))shopTab.sel=(list.find(it=>it.inUse)||list[0]).id;const sel=list.find(it=>it.id===shopTab.sel);
+const cards=list.map(it=>ItemCard({name:it.name,art:it.art,tint:'surface',currency:'ticket',price:it.price,note:shopNote(it),state:it.id===sel.id?'selected':'normal',short:!it.own&&tixN()<it.price,data:{shop:it.id}})).join('');
+const short=!sel.own&&tixN()<sel.price?'<p>'+STR.ticketShop.short+'</p>':'';
 const hats=tab==='paq'&&sel.own?UI.Toggle({label:PACKS[sel.id].hats,checked:wornHats(useOf().gorros)===sel.id,id:'shopHats'}):'';
-const head='<div class="zu-shop-bar">'+Tabs({label:STR.dialogs.shop,items:[{id:'paq',label:STR.ticketShop.tabs.paq},{id:'cerco',label:STR.ticketShop.tabs.cerco},{id:'toldo',label:STR.ticketShop.tabs.toldo},{id:'entrada',label:STR.ticketShop.tabs.entrada}],active:tab})+'</div>'+(tab==='cerco'?'<p class="zu-shop-note">'+STR.ticketShop.fenceNote+'</p>':'');
-const detail='<div class="zu-shop-detail" aria-live="polite">'+(list.length>1?'<b>'+sel.name+'</b>':'')+'<p>'+sel.detail+'</p>'+(tab==='paq'?packHaul(sel.id):'')+short+hats+'</div>';
+const each=!shopTab.on&&STR.ticketShop.each[tab];
+const tabs=shopTab.on?'':'<div class="zu-shop-bar">'+Tabs({label:STR.dialogs.shop,items:Object.entries(STR.ticketShop.tabs).map(([id,label])=>({id,label})),active:tab})+'</div>';
 const act=shopAction(sel);
 const tix='<span class="zu-shop-tix" aria-label="'+tixN()+' tickets">'+svgI('ticket',20)+'<b class="zu-num">'+fmt(tixN())+'</b></span>';
-showModal(UI.Dialog({title:STR.dialogs.shop,size:'l',headerExtra:tix,body:head+detail+'<div class="zu-shop-grid" data-tab="'+tab+'">'+cards+'</div>',actions:act?[act]:[]}));bindDlg();
-wireTabs(box.querySelector('.zk-tabs'),t=>{sClick();shopTab.t=t;shopTab.sel=null;showShop();box.querySelector('.zk-tab[aria-selected="true"]')?.focus();});
-box.querySelectorAll('[data-shop]').forEach(b=>b.addEventListener('click',()=>{sClick();shopTab.sel=b.dataset.shop;showShop();box.querySelector('[data-shop="'+shopTab.sel+'"]')?.focus();}));
-$('shopPack')?.addEventListener('click',()=>{sClick();shopTab.t='paq';shopTab.sel=sel.pack;showShop();seeChosen();});
-$('shopUse')?.addEventListener('click',()=>{sClick();const [kind,k]=sel.id.split(':');if(k){const uu=useOf();uu[kind]=k;store.set('use',uu);if(kind==='cerco')penSkin='';applySkins();}else wearPack(kind);showShop();seeChosen();});
-$('shopBuy')?.addEventListener('click',()=>{const id=sel.id,p=sel.price;if(tixN()<p){sMiss();return;}addTix(-p);store.set('own',store.get('own',[]).concat(id));if(PACKS[id])wearPack(id);else{const uu=useOf();uu[id.split(':')[0]]=id.split(':')[1];store.set('use',uu);applySkins();}sWin();say(PACKS[id]?STR.ticketShop.packDone(PACKS[id].n):STR.ticketShop.done,3000);if(S&&openGroup==='cat')renderTray();showShop();seeChosen();});
-$('shopHats')?.addEventListener('click',()=>{sClick();const uu=useOf();uu.gorros=wornHats(uu.gorros)===sel.id?false:sel.id;store.set('use',uu);applySkins();showShop();});};
+showModal(UI.Dialog({title:shopTab.on?STR.ticketShop.tabs[tab]:STR.dialogs.shop,size:'l',headerExtra:tix,body:tabs+(each?'<p class="zu-shop-note">'+each+'</p>':'')+'<div class="zu-shop-grid" data-tab="'+tab+'">'+cards+'</div>',tray:(tab==='paq'?packHaul(sel.id):'')+short+hats,actions:act?[act]:[]}));bindDlg();box.querySelector('.zu-dialog-body').scrollTop=was;
+if(!shopTab.on)wireTabs(box.querySelector('.zk-tabs'),t=>{sClick();shopTab.t=t;shopTab.sel=null;drawShop();box.querySelector('.zk-tab[aria-selected="true"]')?.focus();});
+box.querySelectorAll('[data-shop]').forEach(b=>b.addEventListener('click',()=>{sClick();shopTab.sel=b.dataset.shop;drawShop();seeChosen();}));
+$('shopUse')?.addEventListener('click',()=>{sClick();const [kind,k]=sel.id.split(':');if(shopTab.on){hideModal();wearHere(k);return;}if(k)wearAll({[kind]:k});else wearAll(PACKS[kind].wears,{gorros:kind});drawShop();seeChosen();});
+$('shopBuy')?.addEventListener('click',()=>{const [kind,k]=sel.id.split(':');if(tixN()<sel.price){sMiss();return;}addTix(-sel.price);store.set('own',store.get('own',[]).concat(sel.id));if(shopTab.on)wearHere(k);else if(kind==='entrada')wearAll({entrada:k});sWin();say(!k?STR.ticketShop.packDone(PACKS[kind].n):shopTab.on?STR.ticketShop.doneHere:STR.ticketShop.done[kind],3000);if(S&&openGroup==='cat')renderTray();drawShop();seeChosen();});
+$('shopHats')?.addEventListener('click',()=>{sClick();const uu=useOf();uu.gorros=wornHats(uu.gorros)===sel.id?false:sel.id;store.set('use',uu);applySkins();drawShop();});};
 
 const CARE_LV=7,SAL=.8,FOOD_LIFE=care.comida.life,WATER_LIFE=care.agua.life,RED_LIMIT=120;
 const careOn=()=>!!S&&(S.lv==='free'||S.lv>=CARE_LV);

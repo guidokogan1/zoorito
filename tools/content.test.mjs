@@ -18,13 +18,12 @@ test("cada árbol del catálogo cuenta como árbol y tiene su plural", () => {
   for (const [id, item] of Object.entries(gardenExtras)) assert.ok(item.plural, id);
 });
 
-test("los colores de la tienda tienen precio o vienen gratis o en un paquete", () => {
+test("todo color de la tienda se puede comprar suelto o viene gratis", () => {
   for (const [kind, list] of Object.entries(SKIN))
     for (const [id, skin] of Object.entries(list)) {
-      const free = FREE_SKINS.has(kind + ":" + id);
-      assert.equal([free, skin.p > 0, !!skin.pack].filter(Boolean).length, 1, kind + ":" + id);
+      assert.equal(skin.p > 0, !FREE_SKINS.has(kind + ":" + id), kind + ":" + id);
       for (const tone of [...skin.c, ...(skin.posts || [])]) assert.match(tone, /^#[0-9a-f]{6}$/);
-      assert.ok(skin.n && skin.d.length > 8, id);
+      assert.ok(skin.n, id);
     }
 });
 

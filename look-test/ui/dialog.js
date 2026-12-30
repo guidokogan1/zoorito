@@ -22,9 +22,9 @@ function actionButton({ id, label, tone = "secondary", icon, iconOnly = false, c
  * @param {{title:string, kicker?:string, tone?:"calm"|"win"|"warn", body:string,
  * actions?:{id?:string,label:string,tone?:"primary"|"secondary"|"danger"|"ghost",icon?:string,iconOnly?:boolean,closes?:boolean}[],
  * sections?:Array<{title?:string,body:string}|false|null>, headerExtra?:string,
- * closable?:boolean, size?:"s"|"m"|"l"}} props
+ * tray?:string, closable?:boolean, size?:"s"|"m"|"l"}} props
  */
-export function Dialog({ title, kicker = "", tone = "calm", body = "", sections, actions = [], closable = true, size = "m", headerExtra = "" }) {
+export function Dialog({ title, kicker = "", tone = "calm", body = "", sections, actions = [], closable = true, size = "m", headerExtra = "", tray = "" }) {
   const safeTone = TONES.includes(tone) ? tone : "calm";
   const close = closable
     ? CloseButton({ className: "x dx" })
@@ -32,7 +32,7 @@ export function Dialog({ title, kicker = "", tone = "calm", body = "", sections,
   const footer = actions.length
     ? `<footer class="zu-dialog-actions" data-count="${actions.length}">${actions.map(actionButton).join("")}</footer>`
     : "";
-  return `<div class="zu-dialog" data-tone="${safeTone}" data-size="${size}"><header class="zu-dialog-head"><span class="zu-dialog-handle" aria-hidden="true"></span>${kicker ? `<small>${escapeHtml(kicker)}</small>` : ""}<h2>${escapeHtml(title)}</h2>${headerExtra}${close}</header>${sections ? `<div class="zu-dialog-body" data-sectioned>${body}${sections.filter(Boolean).map(DialogSection).join("")}</div>` : `<div class="zu-dialog-body">${body}</div>`}${footer}</div>`;
+  return `<div class="zu-dialog" data-tone="${safeTone}" data-size="${size}"><header class="zu-dialog-head"><span class="zu-dialog-handle" aria-hidden="true"></span>${kicker ? `<small>${escapeHtml(kicker)}</small>` : ""}<h2>${escapeHtml(title)}</h2>${headerExtra}${close}</header>${sections ? `<div class="zu-dialog-body" data-sectioned>${body}${sections.filter(Boolean).map(DialogSection).join("")}</div>` : `<div class="zu-dialog-body">${body}</div>`}${tray ? `<div class="zu-dialog-tray" aria-live="polite">${tray}</div>` : ""}${footer}</div>`;
 }
 
 /** @param {{title?:string, body:string}} props */
