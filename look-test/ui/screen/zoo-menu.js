@@ -31,9 +31,10 @@ const alertRow = ({ mediaHtml = "", heading = "", text = "", action = null, stat
   (status === "bad" ? "bad" : "info") +
   '"><span class="zu-list-media">' +
   mediaHtml +
-  '</span><div class="zk-alert-body">' +
+  '</span><div class="zk-alert-body"><div class="zk-alert-main">' +
   (heading ? '<b class="zk-alert-title">' + esc(heading) + "</b>" : "") +
   (text ? '<p class="zk-alert-text">' + esc(text) + "</p>" : "") +
+  "</div>" +
   (action ? Button({ label: action.label, icon: action.icon, role: action.role || "surface", size: "s", data: { go: action.go } }) : "") +
   "</div></li>";
 

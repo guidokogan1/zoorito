@@ -18,7 +18,7 @@
 .zk-btn[data-size="s"]::before {
   content: "";
   position: absolute;
-  inset: calc((var(--btn-height-s) - var(--tap)) / 2) 0;
+  inset: calc((var(--btn-height-s) - var(--tap)) / 2 - var(--mat-outline)) 0;
 }
 .zk-btn[data-role="ghost"] {
   --mat-ink: var(--toy-ink);

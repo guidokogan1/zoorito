@@ -10,7 +10,7 @@ export const groups = [
       ["refugio", "Refugio"],
       ["loma", "Loma"],
       ["cueva", "Cueva de roca"],
-      ["velaSombra", "Sombrilla grande"],
+      ["velaSombra", "Sombra grande"],
       ["madriguera", "Madriguera"],
       ["barro", "Revolcadero de barro"],
       ["pileta", "Estanque profundo"],

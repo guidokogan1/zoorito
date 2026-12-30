@@ -115,7 +115,7 @@ export const tokens = {
     "title-s": "16px",
     "body-l": "17px",
     "body-m": "15px",
-    "body-s": "13px",
+    "body-s": "14px",
     "bar-label": "16px",
   },
   "font-relative": {

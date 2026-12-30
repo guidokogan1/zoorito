@@ -340,13 +340,11 @@ button.zk-pen-row:not(.zu-mat):active {
 .zk-pen-foot {
   display: flex;
   flex: none;
-  gap: var(--space-1);
   padding: var(--space-1) var(--space-2) var(--space-2);
   border-top: var(--mat-outline) solid var(--toy-cream-3);
 }
 .zk-pen-tool {
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 1 0 auto;
 }
 .zk-pen-tool[data-tone="danger"],
 .zk-pen-tool[data-tone="danger"] > svg {
@@ -422,4 +420,10 @@ button.zk-pen-row:not(.zu-mat):active {
 }
 .bigtext .zk-pen-row-text > .zu-1line {
   white-space: normal;
+}
+
+:root:not([data-device="compact"]) .zk-pen-tool {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 0;
 }

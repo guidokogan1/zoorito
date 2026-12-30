@@ -23,7 +23,7 @@
 .zk-view-btn::before {
   content: "";
   position: absolute;
-  inset: calc((var(--btn-height-s) - var(--tap)) / 2);
+  inset: calc((var(--btn-height-s) - var(--tap)) / 2 - var(--mat-outline));
 }
 .zk-view-btn svg {
   pointer-events: none;
@@ -49,4 +49,7 @@ body:has(#hub.open) .zk-view {
 }
 [data-device="compact"] .zk-view {
   right: max(var(--space-2), env(safe-area-inset-right));
+}
+[data-device="compact"] #rl {
+  display: none;
 }

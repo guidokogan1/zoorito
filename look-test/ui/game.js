@@ -43,6 +43,7 @@ export function Confirm({ title, detail, label }) {
   return Dialog({
     title,
     size: "s",
+    closable: false,
     body: `<p>${prose(detail)}</p>`,
     actions: [
       { label: "Cancelar", tone: "ghost", closes: true },
@@ -153,25 +154,42 @@ export function MapTabs({ active = "map", tabs }) {
 }
 export function PhotoBar({ mode = "Atardecer" } = {}) {
   return (
-    '<div class="pbar"><div class="pwho" id="pWho" hidden><button id="pPrev" aria-label="Animal anterior">' +
+    '<div class="pbar"><div class="pwho" id="pWho" hidden><button class="zu-mat zk-btn" data-role="surface" data-size="s" id="pPrev" aria-label="Animal anterior">' +
     svgI("caretIzq", 18) +
-    '</button><b id="pName"></b><button id="pNext" aria-label="Animal siguiente">' +
+    '</button><b id="pName"></b><button class="zu-mat zk-btn" data-role="surface" data-size="s" id="pNext" aria-label="Animal siguiente">' +
     svgI("caret", 18) +
-    '</button></div><button id="pNear" aria-pressed="false">De cerca</button><button id="pMode">' +
+    '</button></div><button class="zu-mat zk-btn" data-role="surface" data-size="s" id="pNear" aria-pressed="false">De cerca</button><button class="zu-mat zk-btn" data-role="surface" data-size="s" id="pMode">' +
     text(mode) +
-    '</button><button class="go" id="pShot">Sacar foto</button></div>' +
+    '</button><button class="zu-mat zk-btn" data-role="primary" data-size="s" id="pShot">Sacar foto</button></div>' +
     CloseButton({ label: "Salir", id: "pOut" })
   );
 }
 export const CoachStep = (step, total) =>
-  total > 1 ? '<span class="n">' + Number(step) + "/" + Number(total) + "</span>" : "";
+  total > 1
+    ? '<span class="n" role="img" aria-label="Paso ' + Number(step) + " de " + Number(total) + '">' + Array.from({ length: Number(total) }, (_, i) => "<i" + (i + 1 === Number(step) ? ' data-now' : i + 1 < Number(step) ? ' data-done' : "") + "></i>").join("") + "</span>"
+    : "";
 const FACES = {
   feliz: { color: "#2f8f3a", mouth: "M7 14 Q12 19 17 14", brows: "" },
   triste: { color: "#d2491a", mouth: "M8 17 Q12 13.2 16 17", brows: "M6.2 7.6l3.2-1.6M17.8 7.6l-3.2-1.6" },
   enfermo: { color: "currentColor", mouth: "M7 16.5 Q9.5 14 12 16.5 T17 16.5", brows: "", shut: true },
 };
+export const NEED_ICON = { compania: "heart", solo: "recinto", ruido: "parlante", sucio: "escoba", reponer: "comida", reponerA: "bebedero", laguna: "agua" };
+export const needIcon = (need) => (ICON[NEED_ICON[need] || need] ? NEED_ICON[need] || need : "");
+const needArt = (need) => ICON[needIcon(need)] || "";
+const needBubble = (art, color, glad = false) =>
+  '<svg viewBox="0 0 26 30" aria-hidden="true" class="need-bubble"><path d="M10 22 L13 29 L16 22Z" fill="#fff"/><circle cx="13" cy="13" r="11.5" fill="#fff" stroke="' +
+  color +
+  '" stroke-width="1.8"/><g transform="translate(4.6 5) scale(.7)">' +
+  art +
+  '</g><g><circle cx="21.2" cy="5.2" r="4.8" fill="' +
+  color +
+  '" stroke="#fff" stroke-width="1"/><path d="M19.4 4h.01M23 4h.01" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/><path d="' +
+  (glad ? "M19.2 6Q21.2 8.2 23.2 6" : "M19.2 7.4Q21.2 5.6 23.2 7.4") +
+  '" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"/></g></svg>';
 export const faceSvg = (m, badge) => {
+  const art = badge ? needArt(badge) : "";
   const { color: c, mouth, brows, shut } = FACES[m] || FACES.triste;
+  if (art) return needBubble(art, FACES.triste.color);
   return (
     '<svg viewBox="0 0 26 30" aria-hidden="true"' + (shut ? ' class="face-sick"' : "") + '><path d="M10 22 L13 29 L16 22Z" fill="#fff"/><circle cx="13" cy="13" r="11.5" fill="#fff" stroke="' +
     c +
@@ -186,18 +204,10 @@ export const faceSvg = (m, badge) => {
     '" stroke-width="1.9" fill="none" stroke-linecap="round"/>' +
     (brows && '<path d="' + brows + '" stroke="' + c + '" stroke-width="1.4" stroke-linecap="round"/>') +
     "</g>" +
-    (badge
-      ? '<circle cx="21" cy="5.5" r="5.5" fill="#fff" stroke="' +
-        c +
-        '" stroke-width="1.2"/><g color="' +
-        c +
-        '" transform="translate(16.4 0.9) scale(.38)">' +
-        ICON[badge] +
-        "</g>"
-      : "") +
     "</svg>"
   );
 };
+export const Thought = ({ topic, glad }) => needBubble(ICON[topic] || ICON.heart, FACES[glad ? "feliz" : "triste"].color, glad);
 export const MoodChange = (face, way) => faceSvg(face) + (way ? '<i class="say-way" data-way="' + way + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8 9h-5v7H9v-7H4z"/></svg></i>' : "");
 export const starSvg = (on, sz) => svgI(on ? "star" : "stare", sz);
 
@@ -301,7 +311,6 @@ ${titleRibbon(strings.stages.part(part, parts), "secondary")}
 export function LevelIntro({ free = false, title, level, hard, night = false, detail, goals = [], tools = [], cast = [], haveGame = false, who = null }) {
   if (free)
     return Dialog({
-      kicker: "Modo libre",
       title: "Mi zoo",
       closable: false,
       body: '<p class="lead">Con más fama llegan especies nuevas.</p>',
@@ -337,9 +346,8 @@ export function LevelGoals({ goals, stage = null, tell = false, ...level }) {
 }
 function winActions({ next, gated, missing }) {
   const nextAction = { id: "mNext", label: next ? strings.win.next : gated ? strings.win.map : strings.win.free };
-  if (missing?.kind === "open") return [{ ...nextAction, tone: "secondary" }, { id: "mKeep", label: strings.win.keepPlaying, tone: "primary" }];
-  if (missing) return [{ id: "mRe", label: strings.win.retry, icon: "reini", tone: "secondary" }, { ...nextAction, tone: "primary" }];
-  return [{ id: "mRe", label: strings.win.retry, icon: "reini", tone: "secondary" }, { ...nextAction, tone: "primary" }];
+  const other = missing?.kind === "open" ? { id: "mKeep", label: strings.win.keepPlaying } : { id: "mRe", label: strings.win.retry, icon: "reini" };
+  return [{ ...other, tone: "ghost" }, { ...nextAction, tone: "primary" }];
 }
 function winTally(tally) {
   if (!tally) return "";
@@ -378,7 +386,7 @@ export function LevelFail({ level, title, out, income, tip }) {
     ],
   });
 }
-export function EventCard({ type, heading, icon, sprite = "", title, detail, tickets = 0, action = "Ok" }) {
+export function EventCard({ type, heading, icon, sprite = "", title, detail, tickets = 0, action = "Entendido" }) {
   const reward =
     tickets > 0
       ? `<p class="zu-event-reward">${svgI("ticket", 22)}<span>+<b class="zu-num" data-tickets>${text(tickets)}</b> tickets</span>${type === "reto" ? " · si lo logras, +15" : ""}</p>`
@@ -386,7 +394,7 @@ export function EventCard({ type, heading, icon, sprite = "", title, detail, tic
   return Dialog({
     kicker: heading,
     title,
-    tone: type === "malo" ? "warn" : "calm",
+    tone: "calm",
     size: "s",
     closable: false,
     body: `<div class="zu-event zk-draw" data-type="${text(type)}"><div class="zk-draw-card" aria-hidden="true"><span class="zk-draw-side" data-side="back">${svgI("star", 60)}</span><span class="zk-draw-side" data-side="face">${sprite ? `<img src="sprites/${text(sprite)}.webp" alt="">` : svgI(icon, 60)}</span></div><p>${prose(detail)}</p>${reward}</div>`,

@@ -39,12 +39,12 @@ export function cozyGoal(sp, n, game) {
   return { ...comfyGoal(who + ": " + listed(asks), [sp], n, game), cozy: sp };
 }
 
-export const nearlyPerfect = (sp, n) => (game) => comfyGoal(n + " " + SP[sp].pl.toLowerCase() + " con 9/10 o más", [sp], n, game, 9);
+export const nearlyPerfect = (sp, n) => (game) => comfyGoal(n + " " + SP[sp].pl.toLowerCase() + " con nota 9 o más", [sp], n, game, 9);
 
 export const allCozy = (wants) => (game) => {
   const kinds = Object.keys(wants);
   const total = Object.values(wants).reduce((sum, n) => sum + n, 0);
-  return comfyGoal(capital(listed(kinds.map((sp) => SP[sp].pl.toLowerCase()))) + " con 8/10 o más", kinds, total, game);
+  return comfyGoal(capital(listed(kinds.map((sp) => SP[sp].pl.toLowerCase()))) + " con nota 8 o más", kinds, total, game);
 };
 
 export const newPhoto = (sp) => () => ({

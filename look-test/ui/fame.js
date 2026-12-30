@@ -1,3 +1,5 @@
+import { strings } from "../content/strings.js";
+import { Dialog } from "./dialog.js";
 import { svgI } from "./icons.js";
 
 const escapeHtml = (value) =>
@@ -28,7 +30,7 @@ function Progress({ cats, cat, renown, waits }) {
   const pct = nx ? Math.max(0, Math.min(100, Math.round(((renown - cur.at) / (nx.at - cur.at)) * 100))) : 100;
   const left = nx ? Math.max(0, Math.ceil(nx.at - renown)) : 0;
   const steps = cats.map((_, i) => `<i data-on="${i <= cat}"></i>`).join("");
-  return `<div class="fm-progress"><div class="fm-progress-row"><span>${nx ? "Hasta <b>" + escapeHtml(nx.n) + "</b>" : "Llegaste a lo más alto"}</span><b>${waits ? "Falta el encargo" : nx ? "faltan " + left.toLocaleString("es-AR") : ""}</b></div><div class="fm-track" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Fama hasta la próxima categoría"><i data-w="${pct}"></i></div><div class="fm-steps" aria-hidden="true">${steps}</div></div>`;
+  return `<div class="fm-progress"><div class="fm-progress-row"><span>${!nx ? "Llegaste a lo más alto" : waits ? "Cumple el encargo para ser <b>" + escapeHtml(nx.n) + "</b>" : "Faltan <b>" + left.toLocaleString("es-AR") + "</b> de fama para ser <b>" + escapeHtml(nx.n) + "</b>"}</span></div><div class="fm-track" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Fama hasta la próxima categoría"><i data-w="${pct}"></i></div><div class="fm-steps" aria-hidden="true">${steps}</div></div>`;
 }
 
 function Ways(tiles) {
@@ -49,23 +51,34 @@ function Draw(draw) {
 }
 
 function Ladder(cats, cat) {
-  return `<section class="fm-sec"><h3>La escalera</h3><ol class="fm-ladder">${cats
+  return `<section class="fm-sec"><h3>Categorías</h3><ol class="fm-ladder">${cats
     .map((c, i) => {
       const state = i < cat ? "done" : i === cat ? "now" : "ahead";
       const sp = (c.species || []).slice(0, 6).map((s) => sprite(s, i > cat ? "is-clay" : "")).join("");
-      const extra = c.staff ? "+1 empleado por puesto" : "";
+      const extra = c.staff ? "1 empleado más de cada tipo" : "";
       return `<li data-state="${state}"><span class="fm-node">${Rosette(i, { locked: i > cat, size: 40 })}</span><div class="fm-rung"><div class="fm-rung-head"><b>${escapeHtml(c.n)}</b>${state === "now" ? '<em class="fm-here">Estás aquí</em>' : ""}</div>${extra ? `<small>${escapeHtml(extra)}</small>` : ""}${sp ? `<div class="fm-rung-sp">${sp}</div>` : ""}</div></li>`;
     })
     .join("")}</ol></section>`;
 }
 
 export function FameScreen({ cats, cat, renown, tiles, draw, step, waits, work, worksTitle }) {
-  return `<div class="fm" role="dialog" aria-modal="true" aria-label="Fama del zoo"><div class="fm-in"><header class="fm-top"><span>Fama del zoo</span><button class="fm-x" type="button" aria-label="Cerrar">×</button></header>${Carousel(cats, cat)}<h2 class="fm-name">${escapeHtml(cats[cat].n)}</h2>${Progress({ cats, cat, renown, waits })}${step?.task ? `<section class="fm-sec"><h3>Encargo para subir</h3>${Step(step)}</section>` : ""}<section class="fm-sec"><h3>Cómo ganar fama</h3>${Ways(tiles)}${step?.task ? "" : Step(step)}</section>${work ? `<section class="fm-sec"><h3>${escapeHtml(worksTitle)}</h3>${Step(work)}</section>` : ""}${Draw(draw)}${Ladder(cats, cat)}</div></div>`;
+  return Dialog({
+    title: strings.free.fameTitle,
+    body: `<div class="fm">${Carousel(cats, cat)}<h3 class="fm-name">${escapeHtml(cats[cat].n)}</h3>${Progress({ cats, cat, renown, waits })}${step?.task ? `<section class="fm-sec"><h3>Encargo para subir</h3>${Step(step)}</section>` : ""}<section class="fm-sec"><h3>Cómo ganar fama</h3>${Ways(tiles)}${step?.task ? "" : Step(step)}</section>${work ? `<section class="fm-sec"><h3>${escapeHtml(worksTitle)}</h3>${Step(work)}</section>` : ""}${Draw(draw)}${Ladder(cats, cat)}</div>`,
+  });
 }
 
 export function FameCeremony({ cats, cat, species }) {
   const sp = (species || []).slice(0, 6).map((s) => sprite(s)).join("");
-  return `<div class="fm-cer" role="status" aria-live="polite"><div class="fm-cer-in"><span class="fm-cer-medal">${Rosette(cat, { size: 170 })}</span><p class="fm-cer-kick">Subió la fama del zoo</p><h2 class="fm-name">${escapeHtml(cats[cat].n)}</h2>${sp ? `<p class="fm-cer-sub">Ya puedes traer</p><div class="fm-cer-sp">${sp}</div>` : ""}</div></div>`;
+  return Dialog({
+    tone: "win",
+    size: "s",
+    closable: false,
+    kicker: strings.free.fameUp,
+    title: cats[cat].n,
+    body: `<div class="fm fm-cer"><span class="fm-cer-medal zu-win-stars">${Rosette(cat, { size: 132 })}</span>${sp ? `<p class="fm-cer-sub">Ya puedes traer</p><div class="fm-cer-sp">${sp}</div>` : ""}</div>`,
+    actions: [{ id: "fameGo", label: strings.free.fameGo, tone: "primary" }],
+  });
 }
 
 export function paintFame(root) {

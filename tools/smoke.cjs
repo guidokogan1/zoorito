@@ -229,9 +229,9 @@ async function main() {
       ];
     });
     assert.deepEqual(wins, [
-      { title: "¡Las tres estrellas!", miss: "", actions: ["mRe:secondary:Reintentar", "mNext:primary:Siguiente nivel"], tally: ["2", "11"] },
-      { title: "¡Superado!", miss: "open", actions: ["mNext:secondary:Siguiente nivel", "mKeep:primary:Seguir jugando"], tally: [] },
-      { title: "¡Superado!", miss: "budget", actions: ["mRe:secondary:Reintentar", "mNext:primary:Siguiente nivel"], tally: [] },
+      { title: "¡Las tres estrellas!", miss: "", actions: ["mRe:ghost:Reintentar", "mNext:primary:Siguiente nivel"], tally: ["2", "11"] },
+      { title: "¡Superado!", miss: "open", actions: ["mKeep:ghost:Seguir jugando", "mNext:primary:Siguiente nivel"], tally: [] },
+      { title: "¡Superado!", miss: "budget", actions: ["mRe:ghost:Reintentar", "mNext:primary:Siguiente nivel"], tally: [] },
     ]);
     console.log("OK — victoria: tres estrellas, estrella que todavía sale y presupuesto perdido");
     const others = await page.evaluate(async () => {

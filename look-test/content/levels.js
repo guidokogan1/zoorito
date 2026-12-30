@@ -65,7 +65,7 @@ function fedGoal(t, game) {
 
 function wellGoal(n, game, min = 7) {
   const count = () => game.groupsCache.filter((g) => g.mood === "feliz" && g.score >= min).reduce((t, g) => t + g.cnt, 0);
-  return { asks: "well", n, min, t: n + " animales con " + min + "/10 o más", ok: () => count() >= n, prog: () => Math.min(n, count()) + "/" + n };
+  return { asks: "well", n, min, t: n + " animales con nota " + min + " o más", ok: () => count() >= n, prog: () => Math.min(n, count()) + "/" + n };
 }
 
 function happyGoal(t, wants, game) {
@@ -168,7 +168,7 @@ export function createLevels(ALL, game) {
       steps: [
         { t: "Tu caballo tiene sed.", tool: "o:agua", pen: 1, keep: true, done: (S) => game.objs(S, 1, "agua") >= 1 },
         { t: "También tiene hambre.", tool: "o:comida", pen: 1, keep: true, done: (S) => game.objs(S, 1, "comida") >= 1 },
-        { t: "¡Una estrella! Ve tus metas", point: "goals", hold: 8000, done: (S) => !!S.did?.goals },
+        { t: "Mira qué falta en Metas", point: "goals", hold: 8000, done: (S) => !!S.did?.goals },
         { t: "Le gusta pisar pasto.", tool: "p:pasto", pen: 1, keep: true, done: (S) => game.frac(S, 1, "pasto") >= 0.6 },
         { t: "Solo se aburre.", tool: "a:caballo", pen: 1, keep: true, done: (S) => game.count(S, "caballo") >= 2 },
       ],
@@ -261,7 +261,7 @@ export function createLevels(ALL, game) {
       steps: [
         { t: "La gente pide un camino.", tool: "camino", legs: [[[5, 8], [5, 5]]], keep: true, done: (S) => game.reachEnc(S) >= 1 },
         { t: "Ahora, hasta las ovejas.", tool: "camino", legs: [[[5, 5], [9, 5]], [[9, 5], [9, 4]]], show: 2, keep: true, done: (S) => game.reachEnc(S) >= 2 },
-        { t: "Cada visita te paga.", point: "speed", hold: 9000, done: (S) => !!S.did?.speed },
+        { t: "Cada visitante te paga.", point: "speed", hold: 9000, done: (S) => !!S.did?.speed },
         { t: "Llegan con hambre.", tool: "d:puesto", keep: true, done: (S) => (S.deco || []).some((d) => d.t === "puesto") },
         { t: "Más ovejas, más gente.", tool: "a:oveja", pen: 2, keep: true, done: (S) => game.count(S, "oveja") >= 6 },
         { t: "Seis comen y beben más.", look: 2, fix: true, keep: true, done: (S) => game.happy(S, "oveja") >= game.count(S, "oveja") },
@@ -565,7 +565,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: `Las cabras son de granja: no viven con los camellos. Dibújales un <b>corral aparte</b> de ${room({ cabra: 4 })}. ¿Falta sitio? Achica el de los camellos.`,
+          t: `Las cabras son de granja: no viven con los camellos. Dibújales un <b>corral aparte</b> de ${room({ cabra: 4 })}. ¿Falta sitio? Reduce el de los camellos.`,
           tool: "recinto",
           done: (S) => S.encs.length > 1,
         },
@@ -858,7 +858,7 @@ export function createLevels(ALL, game) {
       eventGap: 65,
       tools: ["recinto", "camino", "c:piedra", "p:roca", "p:pasto", "p:tierra", "p:agua", "o:agua", "o:comida", "a:elefante", "d:arbol", "borrar"],
       edit: true,
-      news: `Necesitan ${room({ elefante: 2 })}: compra o junta.`,
+      news: `Piden ${room({ elefante: 2 })}: compra terreno.`,
       start: (S) => {
         const pens = [
           [1, 1, 4, 3, "caballo", 2],
@@ -881,7 +881,7 @@ export function createLevels(ALL, game) {
       steps: [
         {
           mobile: `Los elefantes necesitan ${room({ elefante: 2 })} y aquí no caben. Compra dos lotes pegados en <b>Terreno</b>, o junta corrales.`,
-          t: `Los elefantes necesitan ${room({ elefante: 2 })} y aquí no caben. Compra dos lotes pegados en <b>Terreno</b>, abajo, o junta corrales.`,
+          t: `Los elefantes necesitan ${room({ elefante: 2 })} y aquí no caben. Compra dos lotes pegados en <b>Construir</b> › <b>Terreno</b>, o une corrales.`,
           done: (S) => (S.bought || 0) >= 28 || S.encs.some((e) => e.w * e.h >= 28),
         },
         {
@@ -1303,7 +1303,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: "Desde ahora la gente paga entrada. Toca <b>visitas</b>, arriba, y mira qué dice.",
+          t: "Desde ahora la gente paga entrada. Toca <b>Zoo</b> y <b>Visitantes</b>, y mira qué dice.",
           done: (S) => !!S.sawPeople,
         },
         { t: "Resuelve lo que más se repite en las quejas.", done: () => game.satCache >= 70 },
@@ -1370,7 +1370,7 @@ export function createLevels(ALL, game) {
         avenue(S, 16, 11, 1);
       },
       goals: [
-        comfyGoal("Panda con 10/10: pasto, 12 casillas y 4 árboles", ["panda"], 1, game, 10),
+        comfyGoal("Panda con nota 10: pasto, 12 casillas y 4 árboles", ["panda"], 1, game, 10),
         { asks: "happy", n: 20, t: "20 animales felices", ok: () => game.happyAll() >= 20, prog: () => Math.min(20, game.happyAll()) + "/20" },
         crowdGoal(130, game),
       ],
@@ -1451,13 +1451,13 @@ export function createLevels(ALL, game) {
         avenue(S, 14, 10, 5);
       },
       goals: [
-        comfyGoal("Tapir con 10/10: 17 casillas, agua, tierra y 2 árboles", ["tapir"], 1, game, 10),
+        comfyGoal("Tapir con nota 10: 17 casillas, agua, tierra y 2 árboles", ["tapir"], 1, game, 10),
         budgetGoal(1450),
         photoGoal("tapir"),
       ],
       steps: [
         { t: "El tapir vive solo. Hazle un corral con <b>agua</b>, <b>tierra</b> y algún <b>árbol</b>.", tool: "recinto", done: (S) => S.encs.length > 0 },
-        { t: "Mira su ficha: el 10/10 dice qué le falta.", done: () => false },
+        { t: "Mira su ficha: la nota dice qué le falta.", done: () => false },
       ],
     },
     {
@@ -1588,13 +1588,13 @@ export function createLevels(ALL, game) {
         avenue(S, 16, 11, 6);
       },
       goals: [
-        comfyGoal("Oso polar con 10/10: 30 casillas, agua y roca", ["osopolar"], 1, game, 10),
+        comfyGoal("Oso polar con nota 10: 30 casillas, agua y roca", ["osopolar"], 1, game, 10),
         budgetGoal(3400),
         photoGoal("osopolar"),
       ],
       steps: [
         { t: "Es caro y grande: planea un corral con <b>agua</b> y <b>roca</b> antes de traerlo.", tool: "recinto", done: (S) => S.encs.length > 0 },
-        { t: "Mira su ficha: el 10/10 dice qué le falta.", done: () => false },
+        { t: "Mira su ficha: la nota dice qué le falta.", done: () => false },
       ],
     },
     {
@@ -1860,7 +1860,7 @@ export function createLevels(ALL, game) {
       tools: ["recinto", "camino", "c:piedra", "c:ladrillo", "p:pasto", "p:agua", "p:roca", "o:agua", "o:comida", "a:carpincho", "a:reno", "a:cebra", "d:puesto", "d:bebidas", "d:banos", "d:banco", "d:farol", "d:flores", "d:arbol", "d:fuente", "borrar"],
       edit: true,
       cast: ["cebra", "carpincho", "reno"],
-      news: "Con filas, faltan puestos y baños.",
+      news: "Si ves filas, pon más puestos y baños.",
       start: (S) => {
         pen(S, 1, 3, 1, 4, 4, sided("agua", "pasto", 0.4));
         care(S, 3, 1, 4, 4, ["comida", "comida"]);
@@ -1920,7 +1920,7 @@ export function createLevels(ALL, game) {
       tools: ALL.filter((k) => k !== "a:real" && mainland(k)),
       edit: true,
       cast: ["elefante", "panda", "jaguar"],
-      news: "Lo grande cuesta más por segundo.",
+      news: "Un corral grande cuesta más por segundo.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -2247,7 +2247,7 @@ export function createLevels(ALL, game) {
       eventGap: 55,
       tools: ["recinto", "camino", "p:pasto", "p:roca", "p:agua", "h:subir", "h:bajar", "o:agua", "o:comida", "o:juguete", "a:irbis", "a:alpaca", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "borrar"],
       edit: true,
-      news: "Una casilla a 3 escalones, y roca.",
+      news: "Pide roca y una casilla a 3 escalones de alto.",
       start: (S) => {
         avenue(S, 12, 9, 5);
       },
@@ -2314,13 +2314,13 @@ export function createLevels(ALL, game) {
         avenue(S, 14, 9, 1);
       },
       goals: [
-        comfyGoal("3 íbices con 10/10: 14 casillas, roca, pasto y 15 escalones", ["ibice"], 3, game, 10),
+        comfyGoal("3 íbices con nota 10: 14 casillas, roca, pasto y 15 escalones", ["ibice"], 3, game, 10),
         happyGoal("1 leopardo de las nieves feliz", { irbis: 1 }, game),
         { asks: "people", t: "75% de visitantes contentos", ok: () => game.satCache >= 75, prog: () => game.satCache + "%/75%" },
       ],
       steps: [
         { t: "Un corral para los íbices y otro, aparte, para el leopardo de las nieves.", done: (S) => S.encs.length > 1 },
-        { t: "La gente pide comida, bebida y baño. Toca Visitantes y mira qué dicen.", done: () => false },
+        { t: "La gente pide comida, bebida y baño. Toca <b>Zoo</b> y <b>Visitantes</b>, y mira qué dice.", done: () => false },
       ],
     },
     {
@@ -2342,7 +2342,7 @@ export function createLevels(ALL, game) {
       tools: ["recinto", "camino", "c:piedra", "c:madera", "p:pasto", "p:agua", "p:tierra", "p:roca", "h:subir", "h:bajar", "o:agua", "o:comida", "o:juguete", "a:ibice", "a:irbis", "a:alpaca", "a:cabra", "a:puma", "a:pandarojo", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
       cast: ["ibice", "irbis", "puma"],
-      news: "El escalón se paga una sola vez.",
+      news: "Subir el suelo se paga una sola vez.",
       start: (S) => {
         avenue(S, 14, 10, 1);
       },
@@ -2423,7 +2423,7 @@ export function createLevels(ALL, game) {
       eventGap: 45,
       tools: ["recinto", "camino", "c:piedra", "c:madera", "p:pasto", "p:roca", "p:tierra", "o:agua", "o:comida", "a:lince", "a:conejo", "a:okapi", "d:puesto", "d:bebidas", "d:banos", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "borrar"],
       edit: true,
-      news: "Dos linces con 10/10 tienen una cría.",
+      news: "Dos linces con nota 10 tienen una cría.",
       start: (S) => {
         avenue(S, 14, 10, 1);
         lane(S, 1, 12, 5);
@@ -2438,7 +2438,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         { t: "Los linces, lejos de los conejos y de los caminos.", done: (S) => game.count(S, "lince") >= 1 },
-        { t: "Para que nazca una cría hacen falta <b>dos adultos juntos</b> con 10/10.", done: () => false },
+        { t: "Para que nazca una cría hacen falta <b>dos adultos juntos</b> con nota 10.", done: () => false },
       ],
     },
     {

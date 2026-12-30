@@ -71,7 +71,16 @@ const READ_LETTER = 70;
 const READ_AGAIN = 700;
 export const readingTime = (text, ms) => (ms > 0 ? Math.max(ms, READ_BASE + String(text).length * READ_LETTER) : 0);
 
-export function createToast(element) {
+const HOLD_MIN = 2500;
+const TOUCH_ANSWER = 900;
+const STALE = 15000;
+const QUEUE_MAX = 3;
+
+export function createToast(element, { covered = () => false, now = () => performance.now() } = {}) {
+  let queue = [];
+  let since = -Infinity;
+  let touched = -Infinity;
+  let waiting = null;
   let timer = null;
   let span = 0;
   let mouse = null;
@@ -87,8 +96,41 @@ export function createToast(element) {
   globalThis.addEventListener?.("pointermove", (event) => {
     mouse = event.pointerType === "mouse" ? { x: event.clientX, y: event.clientY } : null;
   }, { passive: true });
+  for (const kind of ["pointerdown", "pointerup", "keydown"]) globalThis.addEventListener?.(kind, () => (touched = now()), { capture: true, passive: true });
   element.classList.add("zu-toast", "zk-toast");
-  function show(text, { ms = 2200, status = "info", action = null, heading = "", icon = "" } = {}) {
+  const isOpen = () => element.dataset.open === "true";
+  const settled = () => !isOpen() || now() - since >= HOLD_MIN;
+  const next = () => {
+    clearTimeout(waiting);
+    waiting = null;
+    queue = queue.filter(({ at, options }) => options.keep || now() - at < STALE);
+    if (!queue.length) return;
+    if (covered() || !settled()) {
+      waiting = setTimeout(next, 300);
+      return;
+    }
+    const { text, options } = queue.shift();
+    draw(text, options);
+    if (queue.length) waiting = setTimeout(next, 300);
+  };
+  function show(text, options = {}) {
+    const answer = options.ms === 0 || now() - touched < TOUCH_ANSWER;
+    if (answer || (!covered() && settled() && !queue.length)) {
+      draw(text, options);
+      return;
+    }
+    if (isOpen() && element.textContent === (options.heading || "") + text) return;
+    queue = queue.filter((item) => item.text !== text);
+    queue.push({ text, options, at: now() });
+    if (queue.length > QUEUE_MAX) queue.shift();
+    waiting ??= setTimeout(next, 300);
+  }
+  function clear() {
+    queue = [];
+    hide();
+  }
+  function draw(text, { ms = 2200, status = "info", action = null, heading = "", icon = "" } = {}) {
+    since = now();
     const [tone, mark] = TOAST_LOOK[statusOf(status)];
     const badge = document.createElement("span");
     badge.className = "zk-toast-icon";
@@ -113,5 +155,5 @@ export function createToast(element) {
     clearTimeout(timer);
     timer = null;
   }
-  return { show, hide, get pinned() { return !span && element.dataset.open === "true"; } };
+  return { show, hide, clear, get pinned() { return !span && isOpen(); } };
 }

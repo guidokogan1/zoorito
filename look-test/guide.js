@@ -236,6 +236,8 @@ export function createGuide(view) {
     }
     if (now.step.show && framed !== now.id) keepInView(penWorld(now.step.show), now.id);
     if (!target) return hide();
+    const inWindow = target.el?.closest?.("#modal");
+    if (view.covered() && !inWindow) return hide();
     place(ms);
     if (view.busy() || view.covered() || !covered()) {
       seenAt = ms;

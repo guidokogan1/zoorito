@@ -14,7 +14,7 @@ export const eventCards = {
     h: "Leyenda",
     t: "¡Vieron algo en el lago!",
     d: "Nessie quiere una laguna de 4×4 para ella sola.",
-    go: "Darle un lago",
+    go: "Hacer laguna",
   },
   escape: {
     ty: "malo",

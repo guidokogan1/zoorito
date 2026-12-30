@@ -181,7 +181,7 @@ export const careExtras = {
     sec: "juguetes",
     as: { juguete: 1 },
     fav: ["cerdo", "oso", "mono"],
-    description: "Para cerdos, osos y monos.",
+    description: "Para cerdos, osos y babuinos.",
   },
   hieloPescado: {
     name: "Hielo con pescado",
@@ -232,7 +232,7 @@ export const decoExtras = {
   paraguas: { name: "Puesto de paraguas", price: 90, from: 2, g: "servicios", b: 2, where: "path", face: true, upkeep: 0.05, description: "Vende paraguas a $15 cuando llueve." },
   cafe: { name: "Café con mesas", price: 450, from: 3, g: "servicios", b: 3, where: "path", face: true, svc: "comida", also: "bebida", upkeep: 0.3, description: "Comida y bebida. Al lado de un camino." },
   estacionCuidadores: { name: "Estación de cuidadores", price: 300, from: 3, g: "servicios", b: 1, where: "out", face: true, station: true, description: "Equipo 50% más rápido a menos de 6 pasos." },
-  estatua: { name: "Estatua del zoo", price: 120, from: 2, g: "deco", s: "gente", b: 10, where: "out", description: "Lo que más belleza suma." },
+  estatua: { name: "Estatua del zoo", price: 120, from: 2, g: "deco", s: "gente", b: 10, where: "out", description: "Suma mucha belleza." },
   arco: { name: "Arco de flores", price: 80, from: 2, g: "deco", s: "gente", b: 6, where: "walk", description: "Sobre el camino o en el pasto." },
   banderines: { name: "Banderines", price: 30, from: 2, g: "deco", s: "gente", b: 3, where: "walk", description: "De colores, sobre el camino." },
   faroColor: { name: "Farol de colores", price: 50, from: 2, g: "deco", s: "gente", b: 4, where: "walk", description: "Más bonito que el farol común." },

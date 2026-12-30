@@ -1,0 +1,68 @@
+.ev {
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: min(var(--toast-max), calc(100vw - 2 * var(--space-7) - var(--space-4)));
+  padding: var(--toy-6) var(--space-3) var(--toy-6) var(--space-2);
+  border: var(--mat-outline) solid var(--surface-line);
+  border-radius: var(--r-card);
+  background: var(--surface-hi);
+  color: var(--surface-ink);
+  box-shadow: 0 var(--mat-lip) 0 var(--surface-lip);
+  font: var(--font-body-m);
+  font-weight: 800;
+  line-height: 1.2;
+}
+.ev.on {
+  display: flex;
+}
+.ev > svg {
+  flex: none;
+}
+.ev.malo > svg {
+  color: var(--text-bad);
+}
+.ev small {
+  display: block;
+  color: var(--toy-ink-2);
+  font: var(--font-body-m);
+  line-height: 1.2;
+}
+.ev small:empty {
+  display: none;
+}
+.ev .tm {
+  margin-left: auto;
+  padding-left: var(--space-1);
+  font: var(--font-num-s);
+}
+.ev .zk-btn {
+  flex: none;
+  margin-left: auto;
+}
+.zk-thought {
+  position: absolute;
+  width: var(--tap);
+  aspect-ratio: 13 / 15;
+  transform: translate(-50%, calc(-100% - var(--space-2)));
+  transition: opacity var(--motion-base) var(--ease-out);
+  animation: zk-toast-in var(--motion-base) var(--ease-pop);
+  pointer-events: none;
+}
+.zk-thought > svg {
+  width: 100%;
+  height: 100%;
+}
+.zk-thought.out {
+  opacity: 0;
+}
+.zk-scene-call {
+  position: fixed;
+  z-index: 1;
+  display: none;
+  transform: translate(-50%, -100%);
+  white-space: nowrap;
+}
+.zk-scene-call:active {
+  transform: translate(-50%, calc(-100% + var(--toy-2)));
+}

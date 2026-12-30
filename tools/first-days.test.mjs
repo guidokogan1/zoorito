@@ -45,7 +45,7 @@ test("el hambre va antes que el camino; la escasez de un minuto, no", () => {
   assert.equal(starving(herd("vaca", { k: "comida", brief: true })), false);
   assert.equal(starving(herd("vaca", { k: "piso" })), false);
   assert.deepEqual(onlyHunger(herd("vaca", { k: "piso" }, { k: "bebedero" })).P, [{ k: "bebedero" }]);
-  assert.match(index, /firstDoable\(\[firstSteps,hungryNow,roadFirst,/);
+  assert.match(index, /firstDoable\(\[dangerNow,firstSteps,hungryNow,roadFirst,/);
 });
 
 test("cada problema del equipo lleva al trabajador que falta", () => {
@@ -76,7 +76,7 @@ test("la gente contenta paga más, y nadie pasa a perder dinero", () => {
 
 test("si baja el dinero por falta de camino, el informe lo dice primero", () => {
   const line = (noRoad) => dayReport({ balance: -300, noRoad, seen: "a" }, strings.free.report).line;
-  assert.equal(line(2), "2 corrales sin camino no pagan");
+  assert.equal(line(2), "2 corrales sin camino no dan dinero");
   assert.equal(line(0), "a");
 });
 

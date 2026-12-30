@@ -23,7 +23,7 @@ const ROUTES = {
   move: [".dest button", '[data-move="{sp}"]', '[data-pentab="animales"]'],
 };
 
-const WAY_OUT = ["#modal .dx", "#cx", "#catX"];
+const WAY_OUT = ["#cx", "#catX"];
 
 export const menuPath = (tool, group) => [
   `[data-go="k:${tool}"]`,

@@ -11,7 +11,13 @@ export const starving = ({ P }) => P.some(({ k, brief }) => HUNGER.includes(k) &
 export const onlyHunger = (group) => ({ ...group, P: group.P.filter(({ k }) => HUNGER.includes(k)) });
 const BRING = new Set(["compania"]);
 export const CLASH = new Set(["mezcla", "miedo", "solo"]);
-const urgency = ({ k }) => CLASH.has(k) - BRING.has(k);
+const DIRE = new Set(["enfermo", "laguna"]);
+const urgency = (problem) => {
+  if (CLASH.has(problem.k)) return 4;
+  if (DIRE.has(problem.k)) return 3;
+  if (starving({ P: [problem] })) return 2;
+  return BRING.has(problem.k) ? 0 : 1;
+};
 export const clashFirst = (problems) => [...problems].sort((a, b) => urgency(b) - urgency(a));
 const SVC_TOOL = { comida: "d:puesto", bebida: "d:bebidas", bano: "d:banos" };
 
@@ -182,7 +188,7 @@ const helpers = {
     if (sad) return repair(sad, world);
     if (goal.ticket && world.price > world.fair) return decorate(world, say.pleaseDecor);
     if (world.polled < world.quorum)
-      return world.crowd < world.quorum ? (world.hasTab("animales") ? moreAnimals : decorate)(world, say.fewPeople) : { text: say.crowdComing(world.polled, world.quorum), move: null };
+      return world.crowd < world.quorum ? (world.hasTab("animales") ? moreAnimals : decorate)(world, say.fewPeople) : { text: say.opinions(world.polled, world.quorum), move: null };
     const loud = world.complaints.find(({ tip }) => tip);
     if (loud?.dear) return { text: loud.t, move: { kind: "money", label: say.lower } };
     if (loud) return { text: loud.t, move: loud.act && (!loud.act.startsWith("tab:") || world.hasTab(loud.act.slice(4))) ? { kind: "go", act: loud.act } : { kind: "visitors" } };
@@ -243,4 +249,4 @@ export function goalIcon(goal, count = () => 0) {
   if (goal.wants) return (Object.entries(goal.wants).find(([sp, n]) => count(sp) < n) || Object.entries(goal.wants)[0])[0];
   return GOAL_ICON[kind] || "star";
 }
-export const shortProgress = (progress) => String(progress || "").replace(/[%\s]/g, "");
+export const shortProgress = (progress) => String(progress || "").replace(/[%\s]/g, "") + (/%/.test(progress || "") ? "%" : "");

@@ -20,8 +20,9 @@
   }
 
   [data-device="compact"] .zu-dialog[data-tone="win"] .zu-dialog-actions[data-count="2"] > button {
-    flex: 1 1 0;
-    padding-inline: var(--space-2);
+    min-width: max-content;
+    flex: 1 0 40%;
+    padding-inline: var(--space-3);
   }
 
   [data-device="compact"] .zu-dialog[data-tone="win"] .goals li {

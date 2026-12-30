@@ -91,9 +91,9 @@ details[open] .zu-goal-caret {
   flex-direction: row;
 }
 .zu-dialog:has(.zu-goals) .zu-dialog-actions > button {
-  flex: 1 1 0;
+  flex: 1 0 40%;
   width: auto;
-  min-width: 0;
+  min-width: max-content;
 }
 .zk-top-money[data-left] {
   z-index: 1;

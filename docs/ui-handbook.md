@@ -544,6 +544,28 @@ Guido: *"¿Qué es 150 metros cuadrados? ¿No debería decir bloques tipo cuadra
 - El modelo elegido se compila antes de mostrarse y quedan guardados los últimos ocho.
 - Las estatuas vienen esculpidas en `m/estatuas/`. Si cambia `statues.js`, correr `node tools/statue-files.mjs`; un test avisa si quedaron viejas.
 
+## Cómo le habla el juego al jugador (30/12)
+
+Pedido de Guido: "que se sienta todo parte de un mismo producto, sistematizado". Hay seis canales y cada mensaje usa uno solo.
+
+| Canal | Para qué | Cómo es |
+|---|---|---|
+| **Burbuja** | Quién necesita qué | Sólo dibujo: la necesidad grande y la cara chica en la esquina. Una por grupo, nunca una por animal |
+| **Guía** (abajo) | La única cosa para hacer ahora | Dibujo, una línea y el botón verde. Con borde rojo cuando hay peligro (hambre fuerte, cazador, deuda), y se queda hasta que se resuelve |
+| **Aviso** (arriba) | Lo que acaba de pasar | De a uno y en fila: mínimo 2,5 s a la vista. Espera si hay una ventana abierta. Sólo la respuesta a un toque pasa adelante |
+| **Ventana** | Elegir o mirar en detalle | Cabecera de madera, filas con dibujo, texto y botón a la derecha |
+| **Ceremonia** | Ganar, perder, subir de fama | Rayos, premio y un botón verde que la cierra. Nunca se cierra sola |
+| **Barra y campana** | El estado y las novedades | La campana cuenta sólo lo que no viste |
+
+Reglas que salen de ahí:
+
+- **Un problema, un dibujo, un nombre.** Burbuja, guía, corral y Avisos leen el mismo primer problema (`clashFirst`) y el mismo dibujo (`needIcon`).
+- **El verde es "haz esto".** Arreglar algo se ve igual en la guía, el corral y Avisos: verde y con verbo. Lo que sólo lleva a mirar va en crema.
+- **"Siguiente nivel" es siempre el verde de la derecha**, con una estrella o con tres.
+- **"2/12" es un contador; "2 de 12" es una frase.** Los pasos de una lección son puntitos, no números.
+- **Confirmar tiene dos salidas**, Cancelar y la acción. Sin X.
+- **La letra más chica es de 14 px.**
+
 ## Cómo se escribe (30/12)
 
 Referencia: [better-microcopy](https://github.com/rileycx/better-microcopy), de Riley Hennigh (MIT).
@@ -554,3 +576,23 @@ Referencia: [better-microcopy](https://github.com/rileycx/better-microcopy), de 
 - **Un espacio sin nada que decir se saca.** Nada de "Todo en orden" debajo de "Para mejorar".
 - **No se recorta** lo que cambia la decisión: cuánto cuesta, qué se pierde, si se puede recuperar y cómo.
 - **Fuera:** repetir el título, contar cómo se usa un control que ya se ve, y arrancar con "Listo".
+- **Cada texto lleva su sujeto y su unidad.** "Ya vienen" no dice quién y "faltan 3.800" no dice de qué. El dinero siempre va con "$". Recortar hasta perder eso es peor que explicar de más.
+- **Un botón nunca dice sólo "Ver" o "Ir":** "Ver corral", "Ver propuestas".
+- **Si se afirma, es verdad siempre que aparece.** "Ya vienen los visitantes" salía sin que nadie viniera.
+- **Lo entiende alguien de 6 y alguien de 60:** "Debes dinero", no "En rojo"; "nota 7", no "7/10" suelto.
+
+### Una palabra, una sola cosa
+
+| Se dice | Quiere decir | No se dice |
+|---|---|---|
+| Fama | Los puntos que suben de categoría en Mi zoo | Las coronas internas de reputación: no se muestran |
+| Nota | De 1 a 10, qué tan bien vive un animal | "con 7/10" dentro de una frase |
+| Feliz / triste | Cómo está un animal | así así, regular |
+| Quitar | Sacar un objeto, un camino o un corral | Vender algo |
+| A otro zoo | El animal se va de tu zoo y te pagan | "Trasladar" en un botón, sin decir adónde |
+| Puesto | El local de comida o bebida | Un empleo, "la valla está puesta" |
+| Visitantes | La gente que entra | visitas, gente (en contadores) |
+| Laguna | Agua dentro del zoo | lago |
+| Cría | Un animal recién nacido | bebé |
+| Mi zoo | El modo sin niveles | parque, modo libre |
+| Belleza | Lo que suman los adornos | embellecer |

@@ -86,7 +86,7 @@ test("los pasos guiados de los 70 niveles también entran", () => {
 
 test("toda meta tiene ícono y su avance queda en números", () => {
   for (const { goal, where } of asked) assert.ok(ICON[goalIcon(goal)] || goalIcon(goal) === "subir", where + ": " + goalIcon(goal));
-  assert.equal(shortProgress("30% / 70%"), "30/70");
+  assert.equal(shortProgress("30% / 70%"), "30/70%");
   assert.equal(shortProgress(undefined), "");
 });
 

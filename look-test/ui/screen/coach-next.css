@@ -64,25 +64,33 @@
   flex: none;
   color: var(--primary-base);
 }
-.zk-hint-text:has(> .n) {
-  position: relative;
-  padding-left: calc(var(--space-6) + var(--space-2));
-}
 .coach .zk-hint-text > .n {
-  position: absolute;
-  top: 0;
-  left: 0;
-  padding: var(--toy-2) var(--space-1);
-  font: var(--font-body-s);
-  font-weight: 800;
+  display: flex;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-1);
+  padding: 0;
+  background: none;
+}
+.coach .n > i {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--r-pill);
+  background: var(--toy-cream-lip);
+}
+.coach .n > i[data-done] {
+  background: var(--primary-base);
+}
+.coach .n > i[data-now] {
+  width: var(--space-5);
+  background: var(--primary-base);
+}
+.coach[data-danger] {
+  outline: var(--toy-3) solid var(--danger-base);
+  outline-offset: calc(-1 * var(--toy-3));
+}
+.coach[data-danger] .zk-coach-goal {
+  color: var(--text-bad);
 }
 .coach:has(.zk-hint-text) > :is(.zk-btn, .zk-icon) {
   flex: none;
-}
-.coach:has(#hintOk):has(#guideAction, #hintMove) {
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-.coach:has(#hintOk):has(#guideAction, #hintMove) > .zk-hint-text {
-  flex-basis: 100%;
 }

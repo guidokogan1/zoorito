@@ -74,6 +74,6 @@ export const createLessons = (game) => [
     "ellince",
     { t: "Dos linces pueden criar.", tool: "recinto", box: [2, 1, 4, 4], done: (S) => homes(S, 2) },
     { t: "Entran dos linces.", tool: "a:lince", pen: "new", done: (S) => count(S, "lince") >= 2 },
-    { t: "Con 10/10 nace una cría.", look: "lince", hold: 15000, done: looked },
+    { t: "Con nota 10 nace una cría.", look: "lince", hold: 15000, done: looked },
   ),
 ];

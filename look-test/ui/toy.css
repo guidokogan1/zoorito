@@ -1199,7 +1199,7 @@
   pointer-events: none;
 }
 
-.deck > .ev button {
+.deck > .ev .zk-btn {
   pointer-events: auto;
 }
 
@@ -1256,8 +1256,8 @@
     flex-direction: row;
   }
   [data-device="compact"] .zu-dialog-actions > button {
-    flex: 1 1 0;
-    min-width: 0;
+    flex: 1 0 40%;
+    min-width: max-content;
   }
   [data-device="compact"] .zu-dialog-actions > button[aria-label] {
     flex: none;
@@ -1307,7 +1307,7 @@
   }
 }
 
-body.party :is(.dock, .zk-top, .zk-view, #tags, #fx, .deck, .catch, .santaB, #needs, .coach) {
+body.photoing .zk-scene-call, body.party :is(.dock, .zk-top, .zk-view, #tags, #fx, .deck, .zk-scene-call, #needs, .coach) {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.3s;
@@ -1503,6 +1503,10 @@ body.party :is(.dock, .zk-top, .zk-view, #tags, #fx, .deck, .catch, .santaB, #ne
   [data-device="compact"] .coach:has(#coachMove):has(#coachNext) > .zk-btn {
     flex: none;
   }
+}
+
+.dock:has(.zu-land) .coach:not([data-land]) {
+  display: none !important;
 }
 
 @media (max-height: 500px) {
