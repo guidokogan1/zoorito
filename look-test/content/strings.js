@@ -122,6 +122,7 @@ export const strings = {
     label: (count) => (count > 1 ? "Salen a pasear" : "Sale a pasear"),
     on: (name, count) => name + (count > 1 ? " ya pueden" : " ya puede") + " salir a pasear.",
     later: (count) => (count > 1 ? "Saldrán" : "Saldrá") + " cuando pare la lluvia.",
+    sad: (count) => (count > 1 ? "Saldrán cuando estén felices." : "Saldrá cuando esté feliz."),
     off: (count) => (count > 1 ? "Vuelven" : "Vuelve") + " al corral.",
     seen: (name) => "¡Me crucé con " + name + "!",
   },

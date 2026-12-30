@@ -13,6 +13,7 @@ Rediseño de cero pedido por Guido el 21/12: los primeros se sienten tutorial, d
 - **Los niveles complejos son largos.** Piden armar mucho, mejorar los corrales y llenar el zoo de gente, con eventos más seguidos.
 - **La plata se ajusta nivel a nivel.** En el tutorial sobra; desde el desierto alcanza para la construcción más barata que gana y poco más. `tools/levels-economy.test.mjs` guarda esa construcción por nivel y falla si la plata deja de alcanzar.
 - **El presupuesto deja al menos 25% de margen sobre la construcción más barata (25/12).** Antes dejaba entre 6 y 12%, y Guido jugó cuatro veces el nivel 13 sin lograrlo. Pasarse no pierde la estrella para siempre: vender devuelve la mitad y deja de contar como gasto. Para darla, el objetivo principal tiene que seguir cumplido. La prueba exige el margen.
+- **Dar de comer y pasear están en todos los mundos (30/12).** Desde el nivel 1, algunas familias traen zanahorias y le dan a cualquier animal que no cace; con un puesto (desde el 11) compran más. Desde el 6, las especies tranquilas pueden salir a pasear: se activa en su corral y salen sólo si están felices. No cambia ninguna meta ni el dinero de un nivel. Pedido de Guido.
 - **Mecánicas nuevas de este rediseño:** agua limitada por nivel (el pozo del desierto), animales que toman menos agua (camello, cabra, zorro), metas de aguantar (todo feliz durante N horas del zoo), eventos por nivel, niveles complejos marcados en el mapa y paisaje por mundo.
 
 Duración: corto = 2 a 4 minutos, medio = 5 a 8, largo = 10 o más (a 1×).

@@ -1,5 +1,6 @@
 export const BAG_PRICE = 10;
 export const BAG_OF = 3;
+export const FROM_HOME = 0.3;
 export const BITE = 2.6;
 const CALL = 9;
 const TOGETHER = 45;
@@ -11,6 +12,7 @@ const TOWERING = 4.5;
 export const HUNGRY_FOR_CARROTS = Object.freeze([
   "caballo", "pony", "burro", "alpaca", "llama", "cabra", "oveja", "vaca", "cerdo", "conejo", "gallina", "carpincho",
   "ciervo", "ciervopantano", "reno", "jirafa", "elefante", "camello", "tapir", "tortuga", "pavoreal", "okapi",
+  "cebra", "gacela", "nu", "hipopotamo", "rinoceronte", "mono", "gorila", "lemur", "bisonte", "avestruz", "ibice", "real",
 ]);
 export const likesCarrots = (sp) => HUNGRY_FOR_CARROTS.includes(sp);
 export const stoopFor = (headHeight, hand = HAND) => (headHeight > TOWERING ? 0.98 : Math.max(0.05, Math.min(0.85, 1 - hand / Math.max(hand, headHeight))));

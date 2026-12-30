@@ -1,4 +1,6 @@
-export const STROLLERS = Object.freeze(["gallina", "conejo", "pavoreal", "carpincho"]);
+export const STROLLERS = Object.freeze([
+  "gallina", "conejo", "pavoreal", "carpincho", "oveja", "cabra", "cerdo", "alpaca", "llama", "pony", "burro", "ciervo", "reno", "tortuga", "pinguino",
+]);
 export const PER_HERD = 3;
 const LEAST_OUT = 4;
 const MOST_OUT = 12;

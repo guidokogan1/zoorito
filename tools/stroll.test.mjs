@@ -132,3 +132,8 @@ test("offered a carrot, it walks up to the hand and nibbles facing it", () => {
   run(walk, 1);
   assert.equal(walk.tasting, false);
 });
+
+test("pasean las especies tranquilas y ninguna que cace o salte cercos", () => {
+  for (const calm of ["oveja", "cabra", "pony", "reno", "pinguino"]) assert.ok(canStroll(calm), calm);
+  for (const wild of ["leon", "tigre", "lobo", "oso", "mono", "cocodrilo"]) assert.ok(!canStroll(wild), wild);
+});
