@@ -84,10 +84,10 @@ Hecho el 30/12/2026, en las consolas:
 
 - Las reglas de `tools/firebase/firestore.rules` están publicadas, y una partida real guardó bien con ellas.
 - La clave web solo funciona desde `zoorito.vercel.app` y `zoorito-b0a57.firebaseapp.com`. Un sitio ajeno recibe rechazo. Por eso el ingreso real con Google no se puede probar en la compu local.
+- Probado en un teléfono el 30/12/2026: salir, volver a entrar con Google y ver "Tu partida" guardada.
 
 Queda pendiente:
 
-- Probar en un teléfono: salir, volver a entrar con Google y ver "Tu partida" guardada.
 - Tope de zoos por cuenta: pide ids fijos del 1 al 20 en el juego y en las reglas, y renombrar los zoos que ya existen.
 - App Check, si alguien abusa de la base o el juego se difunde mucho.
 - Cerrar también desde qué sitios se carga código y a cuáles se conecta el juego. Hay que probarlo con la ventana real de Google.
