@@ -165,7 +165,7 @@
 }
 
 [data-device="compact"] .zk-cat {
-  --card-w: 164px;
+  --card-w: 176px;
   --phone-max: 540px;
   width: 100%;
   min-width: 0;
@@ -214,10 +214,9 @@
 }
 [data-device="compact"] .zk-cat-strip > .zk-card {
   --art-rise: 0px;
-  justify-content: center;
   gap: 0;
   min-height: calc(var(--card-art) + var(--space-4));
-  padding: var(--space-1) var(--space-2) var(--space-1) calc(var(--card-art) + var(--space-3));
+  padding: var(--space-3) var(--space-2) var(--space-3) calc(var(--card-art) + var(--space-3));
   text-align: left;
 }
 [data-device="compact"] .zk-cat-strip > .zk-card:has(.zk-card-floors) {
@@ -253,4 +252,8 @@
   padding-inline: 0;
   text-align: left;
   white-space: normal;
+}
+
+[data-device="compact"] .zk-cat-strip > .zk-card > :is(.zk-card-price, .zk-card-lock) {
+  margin-top: auto;
 }

@@ -47,6 +47,7 @@
 }
 .zk-pen-head > svg {
   flex: none;
+  margin-left: calc(-1 * var(--toy-3));
   width: var(--toy-34);
   height: var(--toy-34);
 }
@@ -83,7 +84,7 @@
 .zk-pen-body {
   flex: 1;
   min-height: 0;
-  padding: var(--space-2) var(--pen-pad) var(--space-4);
+  padding: var(--space-1) var(--pen-pad) var(--space-4);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -107,7 +108,7 @@
 }
 .zk-pen-animals > li {
   display: grid;
-  justify-items: center;
+  align-content: start;
   gap: var(--space-1);
 }
 .zk-btn.zk-pen-move[data-size="s"] {
@@ -131,8 +132,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: var(--portrait);
-  height: var(--portrait);
+  width: 100%;
+  aspect-ratio: 1;
   border: var(--mat-outline) solid var(--surface-line);
   border-radius: var(--r-card);
   background: var(--toy-cream-2);
@@ -159,7 +160,7 @@
 }
 .zk-pen-face {
   position: absolute;
-  right: calc(-1 * var(--space-2));
+  right: calc(-1 * var(--space-1));
   bottom: calc(-1 * var(--space-1));
   display: grid;
   place-items: center;
@@ -171,7 +172,7 @@
 .zk-pen-count {
   position: absolute;
   top: calc(-1 * var(--space-2));
-  left: calc(-1 * var(--space-2));
+  left: calc(-1 * var(--mat-outline));
   min-width: var(--toy-28);
   padding: 0 var(--space-1);
   border: var(--mat-outline) solid var(--surface-line);
@@ -190,10 +191,10 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
+}
+.zk-pen-body > * + .zk-pen-issue,
+.zk-pen-issue + * {
   margin-top: var(--space-4);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
-  border-radius: var(--r-button);
-  background: var(--toy-cream-2);
 }
 .zk-pen-issue > p {
   flex: 1;
@@ -415,6 +416,7 @@ button.zk-pen-row:not(.zu-mat):active {
 }
 .zk-pen-animals > li:only-child .zk-pen-portrait {
   flex: none;
+  width: var(--portrait);
 }
 .zk-pen-animals > li:only-child .zk-pen-animal-name {
   font: var(--font-title-m);
@@ -439,4 +441,8 @@ button.zk-pen-row:not(.zu-mat):active {
   flex: 1 1 0;
   min-width: 0;
   padding-inline: 0;
+}
+:root:not([data-device="compact"]) .zk-pen-tool:first-child:nth-last-child(n + 6),
+:root:not([data-device="compact"]) .zk-pen-tool:first-child:nth-last-child(n + 6) ~ .zk-pen-tool {
+  flex: 1 1 auto;
 }

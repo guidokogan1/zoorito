@@ -98,8 +98,8 @@ export function speciesCard(id, { score = null } = {}) {
   ].filter(Boolean);
   return `<div class="sp" data-hab="${HAB_TONE[animal.hab] || 'green'}">
     <div class="sp-hero"><span class="sp-art"><img src="sprites/${id}.webp" alt=""></span><div class="sp-hero-text"><ul class="sp-tags">${tags.map(([icon, text]) => `<li>${svgI(icon, 18)}<span>${text}</span></li>`).join('')}</ul></div></div>
-    <figure class="sp-fact"><figcaption>¿Sabías?</figcaption><blockquote>${facts.fact}</blockquote></figure>
-    ${alerts.map((text) => `<p class="sp-alert">${svgI('miss', 20)}<span>${text}</span></p>`).join('')}
+    <figure class="sp-fact"><figcaption>${svgI('info', 18)}¿Sabías?</figcaption><blockquote>${facts.fact}</blockquote></figure>
+    ${alerts.map((text) => `<p class="sp-alert">${svgI('miss', 18)}<span>${text}</span></p>`).join('')}
     <section class="sp-block"><h4>${home}</h4>${rangeMap(id, home)}</section>
     ${ladder(id, score)}
     ${spaceRow(id)}

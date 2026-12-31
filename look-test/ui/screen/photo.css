@@ -2,7 +2,7 @@
   --photo-max: 420px;
   display: grid;
   gap: var(--space-2);
-  width: min(var(--photo-max), calc(100% - 2 * var(--space-3)));
+  width: min(var(--photo-wide, var(--photo-max)), calc(100% - 2 * var(--space-3)));
   padding: var(--space-2);
   border: var(--mat-outline) solid var(--surface-line);
   border-radius: var(--r-card);
@@ -36,13 +36,25 @@
   text-align: center;
 }
 
-.photo .pbar button {
-  min-width: 0;
-  padding-inline: var(--space-2);
+.ptools > .zk-icon {
+  flex: none;
 }
 
-.ptools > button {
-  flex: 1 1 auto;
+.ptools > .zk-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: var(--space-3);
+}
+
+.ptools > #pFeed:not([hidden]) ~ #pShot {
+  flex: none;
+  width: var(--tap);
+  padding: 0;
+  border-radius: var(--r-pill);
+}
+
+.ptools > #pFeed:not([hidden]) ~ #pShot > span {
+  display: none;
 }
 
 .photo > .zk-close {

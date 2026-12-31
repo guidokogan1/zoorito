@@ -107,8 +107,15 @@
     padding: var(--space-3) var(--space-5) var(--space-4);
   }
 
-  .zu-dialog-actions[data-count="1"] > button {
-    flex: 1;
+  .zu-dialog-actions > button {
+    flex: 1 0 0;
+    min-width: max-content;
+    margin-bottom: var(--btn-depth);
+  }
+
+  .zu-dialog-head:has(+ .zu-dialog-body .zu-event) {
+    padding-inline: var(--space-5);
+    text-align: center;
   }
 
   .zu-dialog-actions[data-count="3"] {
@@ -156,7 +163,8 @@
   }
 
   [data-device="compact"] .zu-dialog-actions > button {
-    flex: 1 0 auto;
+    flex: 1 0 0;
+    min-width: max-content;
     white-space: nowrap;
   }
 

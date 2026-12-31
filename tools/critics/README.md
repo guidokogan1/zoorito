@@ -27,6 +27,7 @@ shot' http://127.0.0.1:5701/
 | **Rompetodo** | teléfono acostado | Tocar rápido, volver, girar, recargar, deshacer, cambiar de idea a la mitad |
 | **Pixel por pixel** | teléfono y compu | Textos, ventanas, tienda, mapa, alineación, palabras repetidas |
 | **Sentido Común** | teléfono | Lo raro: lo que no pasaría en la vida real, lo que ya se dijo, lo que nadie diría así. Su guía es [`sentido-comun.md`](sentido-comun.md) |
+| **Ojo Humano** | teléfono y compu | Alineación, huecos, filas con un botón suelto, hermanos desparejos, lo mismo en otro lugar. Su guía es [`ojo-humano.md`](ojo-humano.md) |
 
 Y los de oficio, que además leen el código cuando les toca:
 

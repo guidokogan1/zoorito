@@ -69,7 +69,7 @@ export function Settings({ effects, music, big, still = false, zoomButtons = nul
     '<div class="zu-set-sound">' + Range({ label: words.music, icon: "musica", hush: words.hush.music, value: music * 100, id: "tMus" }) + Range({ label: words.effects, icon: "parlante", hush: words.hush.effects, value: effects * 100, id: "tSnd" }) + "</div>",
     '<div class="zu-set-list">' + flips.map(flip).join("") + (game ? settingRow({ id: "myGame", icon: "gente", label: strings.save.row }) : "") + (saved ? settingRow({ label: "Empezar mi zoo de cero", icon: "reini", tone: "danger", fresh: true }) : "") + (lab ? settingRow({ label: "Laboratorio", icon: "editar", id: "openLab" }) : "") + "</div>",
     tell && '<div class="zu-set-help">' + settingRow({ id: "tellB", icon: "pregunta", label: tellWords.open, hint: tellWords.openHint }) + "</div>",
-    '<details class="zu-credits"><summary><span>Créditos</span>' + svgI("caret", 14) + '</summary><ul><li>Animales, gente y objetos: hechos con código para Zoorito.</li><li>3D: Three.js (MIT). Cuentas: Firebase (Apache 2.0).</li><li>Íconos: <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a>, de Lorc, Delapouite y otros (<a href="https://creativecommons.org/licenses/by/3.0/deed.es" target="_blank" rel="noopener">CC BY 3.0</a>, con otro tamaño y color), y Phosphor (MIT).</li><li>Letras: Lilita One y Nunito (SIL OFL).</li><li>Música: «Apple Cider» de Zane Little Music y «Bluebonnet» de Kistol, en OpenGameArt (CC0).</li><li>Efectos de sonido: <a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>.</li><li>Voces de animales: AntumDeluge, Bidone, craigsmith, J0ck0, mikewest y qubodup, en <a href="https://opengameart.org" target="_blank" rel="noopener">OpenGameArt</a> y <a href="https://freesound.org" target="_blank" rel="noopener">Freesound</a> (CC0).</li><li>Espacios basados en normas alemanas de bienestar animal.</li></ul></details>',
+    '<details class="zu-credits"><summary><span class="zu-set-icon">' + svgI("info", 24) + '</span><span class="zu-set-name">Créditos</span><span class="zu-set-go">' + svgI("caret", 14) + '</span></summary><ul><li>Animales, gente y objetos: hechos con código para Zoorito.</li><li>3D: Three.js (MIT). Cuentas: Firebase (Apache 2.0).</li><li>Íconos: <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a>, de Lorc, Delapouite y otros (<a href="https://creativecommons.org/licenses/by/3.0/deed.es" target="_blank" rel="noopener">CC BY 3.0</a>, con otro tamaño y color), y Phosphor (MIT).</li><li>Letras: Lilita One y Nunito (SIL OFL).</li><li>Música: «Apple Cider» de Zane Little Music y «Bluebonnet» de Kistol, en OpenGameArt (CC0).</li><li>Efectos de sonido: <a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>.</li><li>Voces de animales: AntumDeluge, Bidone, craigsmith, J0ck0, mikewest y qubodup, en <a href="https://opengameart.org" target="_blank" rel="noopener">OpenGameArt</a> y <a href="https://freesound.org" target="_blank" rel="noopener">Freesound</a> (CC0).</li><li>Espacios basados en normas alemanas de bienestar animal.</li></ul></details>',
   ];
   const actions = quick.map(({ id, icon, label }) => ({ id, icon, label, tone: "secondary" }));
   return Dialog({ title: "Ajustes", size: "s", body: '<div class="zu-set">' + rows.filter(Boolean).join("") + "</div>", actions });
@@ -150,15 +150,25 @@ export function MapTabs({ active = "map", tabs }) {
     "</nav>"
   );
 }
+const LIGHT_ICON = { Día: "sol", Atardecer: "amanecer", Noche: "luna" };
+const photoTool = ({ id, icon = "", label, role = "surface", bare = false, extra = "" }) =>
+  `<button type="button" class="zu-mat ${bare ? "zk-icon" : "zk-btn"}" data-role="${role}"${bare ? ` aria-label="${text(label)}" data-tip="${text(label)}"` : ' data-size="m"'} id="${id}"${extra}>${icon ? svgI(icon, 22) : ""}${bare ? "" : `<span>${text(label)}</span>`}</button>`;
+export function setPhotoLight(button, mode) {
+  button.innerHTML = svgI(LIGHT_ICON[mode], 22);
+  for (const name of ["aria-label", "data-tip"]) button.setAttribute(name, mode);
+}
 export function PhotoBar({ mode = "Atardecer" } = {}) {
   return (
-    '<div class="pbar"><div class="pwho" id="pWho" hidden><button class="zu-mat zk-btn" data-role="surface" data-size="s" id="pPrev" aria-label="Animal anterior">' +
-    svgI("caretIzq", 18) +
-    '</button><b id="pName"></b><button class="zu-mat zk-btn" data-role="surface" data-size="s" id="pNext" aria-label="Animal siguiente">' +
-    svgI("caret", 18) +
-    '</button></div><div class="ptools"><button class="zu-mat zk-btn" data-role="surface" data-size="s" id="pNear" aria-pressed="false">De cerca</button><button class="zu-mat zk-btn" data-role="surface" data-size="s" id="pMode">' +
-    text(mode) +
-    '</button><button class="zu-mat zk-btn" data-role="surface" data-size="s" id="pFeed" hidden>Dar alimento</button></div><button class="zu-mat zk-btn" data-role="primary" data-size="s" id="pShot">Sacar foto</button></div>' +
+    '<div class="pbar"><div class="pwho" id="pWho" hidden>' +
+    photoTool({ id: "pPrev", icon: "caretIzq", label: "Animal anterior", bare: true }) +
+    '<b id="pName"></b>' +
+    photoTool({ id: "pNext", icon: "caret", label: "Animal siguiente", bare: true }) +
+    '</div><div class="ptools">' +
+    photoTool({ id: "pNear", icon: "lupa", label: "De cerca", bare: true, extra: ' aria-pressed="false"' }) +
+    photoTool({ id: "pMode", icon: LIGHT_ICON[mode], label: mode, bare: true }) +
+    photoTool({ id: "pFeed", label: "Dar alimento", extra: " hidden" }) +
+    photoTool({ id: "pShot", icon: "cam", label: "Sacar foto", role: "primary", extra: ' aria-label="Sacar foto"' }) +
+    "</div></div>" +
     CloseButton({ label: "Salir", id: "pOut" })
   );
 }

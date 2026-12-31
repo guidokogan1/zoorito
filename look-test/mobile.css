@@ -133,7 +133,6 @@
   .hf .go { font-size: 1em; }
   .hf .zoo svg { height: 21px; }
   .photo .pbar { max-width: 100%; }
-  .photo .pbar button { padding-inline: 9px; }
   @media (max-width: 370px) {
     .hh .logo { font-size: 17px; }
     .hh .tot small { display: none; }
@@ -177,11 +176,8 @@
 }
 
 @media (max-height: 480px) {
-  [data-device="compact"] .photo .pbar {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 2fr);
-    width: min(780px, calc(100% - 2 * var(--space-3)));
-  }
-  [data-device="compact"] .pwho[hidden] + .ptools {
-    grid-column: 1 / 3;
+  .photo .pbar:has(.pwho:not([hidden])) {
+    --photo-wide: 560px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }

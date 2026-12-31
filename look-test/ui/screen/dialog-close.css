@@ -15,14 +15,22 @@
   color: var(--danger-ink);
 }
 [data-device="compact"] .zu-dialog-head > .zk-close {
-  top: var(--space-2);
-  right: var(--space-2);
+  top: var(--space-4);
+  right: var(--space-5);
   transform: none;
+}
+[data-device="compact"] .zu-dialog:not([data-tone="win"], :has(.zu-event)) > .zu-dialog-head {
+  padding-right: calc(var(--space-5) + var(--tap) + var(--space-3));
 }
 @media (max-width: 560px) {
   .zu-dialog-head > .zk-close {
-    top: var(--space-2);
-    right: var(--space-2);
+    top: var(--space-4);
+    right: var(--space-5);
     transform: none;
+  }
+}
+@media (orientation: landscape) {
+  [data-device="compact"] .zu-dialog-head > .zk-close {
+    top: var(--space-1);
   }
 }

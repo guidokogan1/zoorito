@@ -150,7 +150,7 @@
 }
 
 .zu-postcard figcaption {
-  text-align: center;
+  text-wrap: pretty;
   color: var(--tx2);
 }
 

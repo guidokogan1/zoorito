@@ -654,7 +654,7 @@
 .zu-fail-tip span,
 .zu-set-row small,
 .zu-event p {
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .zu-intro-goals .gi[data-i="animal"] {
@@ -831,12 +831,12 @@
 
 .zu-fail-flow>div {
   display: grid;
-  justify-items: center;
   gap: var(--space-1);
-  padding: var(--space-2) var(--space-3);
+  padding-block: var(--space-2);
 }
 
 .zu-fail-flow>div+div {
+  padding-left: var(--space-5);
   border-left: var(--toy-2) solid var(--toy-cream-3);
 }
 
@@ -979,8 +979,6 @@
   display: grid;
   gap: var(--space-1);
   margin: 0;
-  padding-top: var(--space-3);
-  border-top: var(--mat-outline) solid var(--toy-line);
 }
 
 .zu-staff-sum > div {
@@ -1019,12 +1017,12 @@
   display: none;
 }
 
-.zu-credits > summary > svg {
+.zu-credits > summary > .zu-set-go {
   color: var(--toy-ink-2);
   transition: transform var(--motion-fast) var(--ease-out);
 }
 
-.zu-credits[open] > summary > svg {
+.zu-credits[open] > summary > .zu-set-go {
   transform: rotate(90deg);
 }
 
@@ -1055,6 +1053,14 @@
   grid-template-columns: repeat(auto-fill, minmax(var(--species-card), 1fr));
   gap: var(--space-3);
   margin-top: var(--space-3);
+}
+
+.zu-species-grid:not(.zk-avatar-grid) > .zk-card {
+  justify-content: flex-start;
+}
+
+.zu-species-grid .zk-card-art {
+  flex: none;
 }
 
 .zu-species-grid .zk-card-art > img {
@@ -1215,6 +1221,18 @@
 
 .tixrow h3 {
   flex: 1 0 auto;
+}
+
+.tixrow > .zk-stepper {
+  order: 1;
+}
+
+.tixrow > .eff {
+  min-width: 0;
+}
+
+.track {
+  margin-inline: 0;
 }
 
 .deckB small {

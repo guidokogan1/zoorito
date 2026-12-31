@@ -174,3 +174,28 @@ Dos copias de Sentido Común sobre los niveles 1 a 10. Veinte rarezas.
 - La mano ya no pone los puestos pegados entre sí.
 - «Para nota 10: más tierra» cuando todo era tierra. Pide agua.
 - «Especies 2/60» es «Ya conoces 2/60».
+
+## Ronda 8 · Ojo Humano · 31/12/2026
+
+Primera vuelta por todo el juego: la regla nueva de `qa.cjs`, las 33 pantallas en teléfono, parte en compu y el teléfono acostado.
+
+**Arreglado**
+- Ficha del corral: carita, texto y foto en tres márgenes, con un hueco en el medio.
+- Barra de la cámara: dos botones arriba y uno abajo. Ahora es una fila, con íconos y un solo botón con texto. Acostado, los nombres se cortaban.
+- "Tu zoo" en los niveles 1 a 3: tres en un estante y uno solo en el otro.
+- Ajustes: los nombres empezaban en tres columnas.
+- Dinero: el precio de la entrada flotaba en el medio.
+- Ficha de especie: cuatro márgenes en cajas apiladas, y un Volver distinto al resto.
+- Especies y catálogos: nombres y precios a distinta altura dentro de la misma fila.
+- Equipo: dos rayas casi pegadas.
+- Ventanas: la X fuera del margen, botones al pie de distinto ancho y altura, cartas con el título a la izquierda y el texto centrado.
+- Compu: tres alturas en la barra de arriba, y "Cuidados" pegado a "Animales".
+- Mapa: el aviso tapaba a medias el cartel del mundo.
+- Acostado: los contadores de arriba se estiraban de más.
+
+**Decidido, no reportar**
+- El hueco de Victoria en las capturas rápidas: ahí van las estrellas 3D.
+- La flecha de Volver queda al lado de la fila cuando el catálogo no tiene filtros.
+
+**Sin mirar todavía**
+- Otros zoos, Fama y la tienda en compu.

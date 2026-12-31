@@ -32,7 +32,7 @@ Niveles complejos en el 35, 40, 45 y 50, con un portón de estrellas antes de ca
 ### 1. La fama como escalera (hecho el 23/12)
 Doce categorías, y llegar arriba es lo máximo del juego. Guido, 23/12: *"que sea difícil, largo, que vayas teniendo de a un animal o de a dos animales nuevos, que estés un poco trabado en algún nivel"*.
 
-Granjita → Granja escuela → Zoo de barrio → Zoo del pueblo → Zoo municipal → Parque de fauna → Zoo regional → Reserva → Gran zoo → Zoo nacional → Zoo famoso → Zoo de renombre mundial.
+Granjita → Granja escuela → Zoo de barrio → Zoo del pueblo → Zoo municipal → Parque de fauna → Zoo regional → Reserva → Gran zoo → Zoo nacional → Zoo famoso → Zoo mundial.
 
 - La Granjita arranca con seis animales de granja. Cada categoría suma una o dos especies; el elefante llega sólo con la última.
 - Una de cada dos categorías suma un empleado por puesto.

@@ -15,7 +15,7 @@ export const CATS = [
   { n: "Gran zoo", at: 5700, sp: ["rinoceronte", "gorila", "hormiguero"] },
   { n: "Zoo nacional", at: 7900, sp: ["leon", "tigre", "puma"], staff: 1 },
   { n: "Zoo famoso", at: 10700, sp: ["osopolar", "panda", "pavoreal"] },
-  { n: "Zoo de renombre mundial", at: 14500, sp: ["elefante", "lobomarino", "irbis"], staff: 1 },
+  { n: "Zoo mundial", at: 14500, sp: ["elefante", "lobomarino", "irbis"], staff: 1 },
 ];
 
 export const TOP = CATS.length - 1;

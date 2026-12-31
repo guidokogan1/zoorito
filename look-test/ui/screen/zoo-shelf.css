@@ -6,6 +6,12 @@
   grid-auto-rows: var(--ware-row);
   margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-5)) 0;
 }
+.zu-wares[data-per="4"] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.zu-wares[data-per="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 .zu-ware {
   position: relative;
   display: flex;

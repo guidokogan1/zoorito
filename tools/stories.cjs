@@ -316,7 +316,7 @@ async function verify() {
                 break;
               case "foto":
                 q("#pMode").click();
-                check(q("#pMode").textContent !== props.mode, "iluminación");
+                check(q("#pMode").getAttribute("aria-label") !== props.mode, "iluminación");
                 break;
               case "corrales":
               case "especie":

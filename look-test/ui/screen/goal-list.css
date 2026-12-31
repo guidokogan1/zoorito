@@ -6,6 +6,9 @@
 .zu-goals > li {
   border-top: var(--mat-outline) solid var(--toy-cream-3);
 }
+.zu-goals > li:first-child {
+  border-top: 0;
+}
 .zu-goal-line {
   display: flex;
   gap: var(--space-3);

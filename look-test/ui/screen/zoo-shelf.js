@@ -15,5 +15,6 @@ const good = ({ id, art, tone = "none", label, hint = "", value }) =>
 
 export function ZooShelf(rows) {
   if (!rows.length) throw Error("ZooShelf necesita al menos una fila");
-  return '<div class="zu-wares">' + rows.map(good).join("") + "</div>";
+  const perShelf = rows.length % 3 === 1 ? 4 : Math.min(3, rows.length);
+  return '<div class="zu-wares" data-per="' + perShelf + '">' + rows.map(good).join("") + "</div>";
 }

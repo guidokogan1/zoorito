@@ -58,3 +58,7 @@ body.photoing #toast.zk-toast {
     overflow-wrap: normal;
   }
 }
+body:has(#hub.open) #toast.zk-toast {
+  top: calc(var(--space-7) * 3 + var(--space-2) + env(safe-area-inset-top));
+  left: 50%;
+}

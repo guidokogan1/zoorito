@@ -43,7 +43,7 @@
   place-items: center;
 }
 .zu-set-icon {
-  width: var(--space-6);
+  width: var(--btn-height-l);
 }
 .zu-set-name {
   flex: 1;
@@ -97,7 +97,7 @@
 }
 .zu-set-help {
   margin-top: var(--space-2);
-  padding: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-1);
   border: var(--mat-outline) solid var(--surface-line);
   border-radius: var(--r-card);
   background: var(--toy-cream-3);
@@ -105,16 +105,21 @@
 .zu-set-help .zu-set-icon {
   width: var(--tap);
   height: var(--tap);
+  margin-right: calc(var(--space-1) + var(--mat-outline));
   border-radius: var(--r-pill);
   background: var(--secondary-base);
   color: var(--white);
 }
+.zu-set .zu-credits {
+  border-top: var(--mat-outline) solid var(--toy-line);
+}
 .zu-set .zu-credits > summary {
+  gap: var(--space-3);
   min-height: calc(var(--tap) + var(--space-3));
   font: var(--font-body-l);
   font-weight: 700;
 }
-.zu-set .zu-credits > summary > svg {
+.zu-set .zu-credits > summary > .zu-set-go {
   color: var(--toy-ink-3);
 }
 @media (prefers-reduced-motion: reduce) {

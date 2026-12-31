@@ -44,7 +44,7 @@ button.zk-panel:focus-visible {
   padding: 0 var(--space-2);
   border: var(--mat-outline) solid var(--neutral-line);
   border-radius: var(--r-chip);
-  background: linear-gradient(var(--neutral-hi), var(--neutral-base));
+  background: var(--neutral-base);
   color: var(--white);
   font: var(--font-body-s);
   font-weight: 800;

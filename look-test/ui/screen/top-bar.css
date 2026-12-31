@@ -318,3 +318,19 @@ body:has(#hub.open) .zk-top {
   width: var(--space-4);
   height: var(--space-4);
 }
+
+@media (min-width: 560px) {
+  .zk-top[data-fit="mini"] :is(.zk-top-level, .zk-top-stats, .zk-top-stat) {
+    flex: 0 1 auto;
+  }
+  .zk-top[data-fit="mini"] .zk-top-stats {
+    margin-left: auto;
+  }
+}
+.zk-top:not([data-fit="mini"]) {
+  align-items: stretch;
+}
+.zk-top:not([data-fit="mini"]) > .zk-top-menu {
+  align-self: center;
+  margin-top: var(--space-2);
+}

@@ -432,6 +432,21 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Ronda de críticos.** Revisé a ojo las 99 capturas en hojas de contacto, mirando composición, textos y patrones. Sólo agregó dos arreglos, el logo y las filas del menú; el resto se ve parejo en los tres tamaños. Capturas de muestra en `docs/ui-fase6/`.
 - **Las burbujas de ánimo ya no se tapan.** Cada cuadro, después de ubicarlas sobre su animal, `spread` (`ui/kit/spread.js`, con test) separa las que se pisan. Las corre por el camino más corto: de costado si están casi a la misma altura, para arriba o para abajo si están casi en la misma columna. Al borde de la pantalla, si de costado se saldría, va para arriba o para abajo. La primera de cada par queda quieta y el orden es siempre el mismo, así que no se pelean. Si al mover la cámara una cambia de lado, se desliza en vez de saltar (directo con "menos movimiento"). Las burbujas apagadas no cuentan. Antes y después en `docs/ui-fase6/burbujas*.jpg`.
 
+## Todo en una línea (31/12)
+
+Guido: "las alineaciones están un poco raras en todo el juego […] botones que quizás hay 2 arriba y 1 abajo […] como que no hay un ojo humano mirando".
+
+- **Un borde por ventana, dos si hay columna de íconos.** Título, texto, foto y botón empiezan en el mismo margen. Con íconos, todos los nombres empiezan en la misma segunda línea: en Ajustes, 68 desde el borde de la ventana; en la ficha de especie, 42.
+- **Una caja del color del fondo no es una caja.** Le corre el texto y le agrega aire que nadie entiende. O se ve, o no lleva relleno.
+- **Nada de dos arriba y uno abajo.** Los botones de una barra van en una fila. Si no entran, conserva su texto el principal y los demás pasan a ícono con `aria-label` y `data-tip`. Los estantes de "Tu zoo" se reparten para que no quede uno solo.
+- **Dos botones al pie miden lo mismo**, en teléfono y en compu, y su base queda a la misma altura.
+- **En una fila de tarjetas, el nombre va arriba y el precio abajo**, aunque una tenga más renglones que otra.
+- **La X** comparte centro con el título y margen derecho con el contenido.
+- **Volver** es siempre el botón redondo con flecha.
+- **Una ventana elige:** todo a la izquierda, o todo centrado (cartas y victoria).
+
+La regla corre sola: `tools/qa.cjs` mide `borde corrido`, `hueco`, `fila coja` e `ícono y texto desnivelados` en cada ventana. No dibuja el parque, así que las 33 pantallas de teléfono tardan medio minuto repartidas en cuatro grupos; `--scene` lo dibuja. Lo que la regla no ve lo mira [Ojo Humano](../tools/critics/ojo-humano.md) antes de publicar cualquier cambio en `ui/`.
+
 ## Cómo se aplica (cierre del megaplan, 22/12)
 
 - **Avatar (R25).** 22 caras recortadas de los retratos de cada especie (`look-test/avatars/`, 96 px). `LevelNode` recibe `avatarSrc`; Ajustes tiene la fila "Tu avatar" con un `Button` de superficie que abre `AvatarPicker`, una grilla de `ItemCard`.

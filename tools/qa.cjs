@@ -93,7 +93,7 @@ function audit() {
     }
   }
   const textEls = [...document.querySelectorAll("body *")].filter(
-    (el) => !el.closest("svg, canvas, #c, .thought") && [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()) && shown(el),
+    (el) => !el.closest("svg, canvas, #c, .thought") && [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()) && shown(el) && getComputedStyle(el).clipPath === "none",
   );
   const ONE_LINE = ".zu-1line, .zu-button, .zk-tab, .zk-chip, .zk-panel-tab, .zu-dialog-head h2, .zk-pill-value";
   for (const el of textEls) {
@@ -176,6 +176,88 @@ function audit() {
     );
     if (worst < need) report("contraste", el, worst.toFixed(2) + " de " + need);
   }
+  const PANELS = ".zu-dialog, .zk-pen.open, .zk-cat.open, .zu-event, .photo .pbar";
+  const inkOf = (el) => {
+    const boxes = [];
+    for (const node of el.querySelectorAll("*")) {
+      if (!shown(node) || node.closest(".zk-close, .zu-hand, .zk-hand, .zk-pointer, [data-guide-hand]") || node.closest("svg") !== null && node.tagName !== "svg") continue;
+      if (/^(svg|IMG|CANVAS)$/i.test(node.tagName)) boxes.push({ el: node, art: true, r: node.getBoundingClientRect() });
+      for (const child of node.childNodes) {
+        if (child.nodeType !== 3 || !child.textContent.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(child);
+        for (const r of range.getClientRects()) if (r.width > 1) boxes.push({ el: node, r });
+      }
+    }
+    return boxes;
+  };
+  const frameOf = (el, panel) => {
+    let frame = null;
+    for (let n = el; n && n !== panel; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      const whole = n.matches("button, progress, input, canvas");
+      const painted = whole || parseFloat(cs.borderLeftWidth) > 0 && cs.borderLeftStyle !== "none";
+      if (painted || (rgba(cs.backgroundColor)?.[3] > 0 && n.getBoundingClientRect().width < panel.getBoundingClientRect().width - 4) || cs.backgroundImage !== "none") frame = n;
+    }
+    return frame;
+  };
+  const rowsOf = (panel) => {
+    const seen = new Set();
+    const boxes = inkOf(panel).filter(({ r }) => r.bottom > 0 && r.top < vh).map(({ el, r }) => {
+      const frame = frameOf(el, panel);
+      return { el: frame || el, r: frame ? frame.getBoundingClientRect() : r, framed: !!frame };
+    }).filter(({ el, framed }) => !framed || (!seen.has(el) && seen.add(el)));
+    const rows = [];
+    for (const box of boxes.sort((a, b) => a.r.top - b.r.top)) {
+      const middle = (box.r.top + box.r.bottom) / 2;
+      const row = rows.find(({ top, bottom }) => (middle > top && middle < bottom) || ((top + bottom) / 2 > box.r.top && (top + bottom) / 2 < box.r.bottom));
+      if (!row) rows.push({ top: box.r.top, bottom: box.r.bottom, left: box.r.left, right: box.r.right, first: box.el, firstBox: box.r });
+      else {
+        if (box.r.left < row.left) Object.assign(row, { left: box.r.left, first: box.el, firstBox: box.r });
+        row.right = Math.max(row.right, box.r.right);
+        row.top = Math.min(row.top, box.r.top);
+        row.bottom = Math.max(row.bottom, box.r.bottom);
+      }
+    }
+    return rows;
+  };
+  for (const panel of [...document.querySelectorAll(PANELS)].filter(shown)) {
+    const area = panel.getBoundingClientRect();
+    const rows = rowsOf(panel);
+    const centered = ({ left, right }) => Math.abs((left + right) / 2 - (area.left + area.right) / 2) < 6;
+    const sameColumn = (row) => rows.some((other) => other !== row && Math.abs((other.firstBox.left + other.firstBox.right) / 2 - (row.firstBox.left + row.firstBox.right) / 2) < 4);
+    const reach = Math.max(...rows.map(({ right }) => right));
+    const edges = [];
+    for (const row of rows.filter((one) => !centered(one) && !sameColumn(one) && Math.abs(one.right - reach) > 4 && one.left - area.left < area.width / 3)) {
+      const edge = edges.find(({ at }) => Math.abs(at - row.left) <= 4);
+      if (edge) edge.rows.push(row);
+      else edges.push({ at: row.left, rows: [row] });
+    }
+    if (edges.length > 1) {
+      const main = edges.reduce((a, b) => (b.rows.length > a.rows.length ? b : a));
+      for (const edge of edges) if (edge !== main) report("borde corrido", edge.rows[0].first, Math.round(edge.at - main.at) + " px del resto");
+    }
+    const gaps = rows.slice(1).map((row, i) => ({ row, gap: row.top - rows[i].bottom, limit: row.first.closest(".zu-dialog-actions") || rows[i].first.closest("header, .zu-dialog-head") ? 48 : 32 }));
+    const usual = gaps.map(({ gap }) => gap).sort((a, b) => a - b)[Math.floor(gaps.length / 2)] || 0;
+    for (const { row, gap, limit } of gaps) if (gap > limit && gap > usual * 2.2) report("hueco", row.first, Math.round(gap) + " px");
+    for (const group of [panel, ...panel.querySelectorAll("*")]) {
+      const kids = [...group.querySelectorAll("button")].filter(shown);
+      if (kids.length < 3 || inkOf(group).some(({ el }) => !el.closest("button"))) continue;
+      const lines = [];
+      for (const kid of kids) {
+        const { top } = kid.getBoundingClientRect();
+        const line = lines.find((one) => Math.abs(one.top - top) < 6);
+        if (line) line.n++;
+        else lines.push({ top, n: 1 });
+      }
+      if (lines.length > 1 && lines[0].n > 1 && lines.at(-1).n === 1) report("fila coja", group, lines.map(({ n }) => n).join(" + "));
+    }
+    for (const button of controls.filter((one) => panel.contains(one) && getComputedStyle(one).flexDirection === "row")) {
+      const parts = inkOf(button).map(({ r }) => (r.top + r.bottom) / 2);
+      const spread = Math.max(...parts) - Math.min(...parts);
+      if (parts.length === 2 && spread > 3) report("ícono y texto desnivelados", button, spread.toFixed(1) + " px");
+    }
+  }
   return issues;
 }
 
@@ -192,7 +274,7 @@ const allowed = (state, issue) =>
 async function run() {
   const { screens } = await import("../look-test/ui/screens.js");
   for (const id of only ?? []) assert.ok(Object.hasOwn(screens, id), "Pantalla desconocida " + id);
-  const url = new URL("?demo&pantallas#parque", base);
+  const url = new URL("?demo&pantallas&calidad=" + (flag("calidad") || "minima") + "#parque", base);
   assert.ok(["127.0.0.1", "localhost"].includes(url.hostname));
   if (shots) fs.mkdirSync(shots, { recursive: true });
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ["--enable-unsafe-swiftshader"] });
@@ -203,6 +285,10 @@ async function run() {
       const page = await browser.newPage(SIZES[width]);
       page.setDefaultTimeout(90000);
       page.on("pageerror", (e) => errors.push(width + " " + e.message));
+      if (!flag("scene"))
+        await page.addInitScript(() => {
+          for (const draw of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) WebGL2RenderingContext.prototype[draw] = () => {};
+        });
       const start = Date.UTC(2026, 0, 1);
       await page.clock.install({ time: start });
       await page.goto(url.href);

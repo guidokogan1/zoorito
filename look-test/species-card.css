@@ -22,10 +22,6 @@
 .guide-here b {
   font: var(--font-title-s);
 }
-#guideBack {
-  margin: 0 0 var(--space-3);
-}
-
 .sp {
   --hab: var(--toy-green);
   display: flex;
@@ -102,7 +98,7 @@
 .sp-fact {
   position: relative;
   margin: 0;
-  padding: var(--space-3) var(--space-4) var(--space-4);
+  padding: var(--space-3) calc(var(--space-4) - var(--mat-outline)) var(--space-4) calc(var(--space-4) - var(--mat-outline) + var(--space-4) + var(--toy-2) + var(--space-2));
   border: var(--mat-outline) solid var(--surface-line);
   border-radius: var(--r-card);
   background: var(--surface-hi);
@@ -111,6 +107,10 @@
 .sp-fact > figcaption {
   font: var(--font-title-s);
   color: var(--text-warn);
+}
+.sp-fact > figcaption > svg {
+  position: absolute;
+  left: calc(var(--space-4) - var(--mat-outline));
 }
 .sp-fact > blockquote {
   margin: var(--space-1) 0 0;
@@ -130,7 +130,7 @@
   flex: none;
 }
 .sp-alert {
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--r-button);
   background: color-mix(in srgb, var(--danger-base) 12%, var(--toy-cream));
   color: var(--danger-lip);
@@ -280,5 +280,7 @@
   align-self: stretch;
 }
 #guideBack {
-  margin: 0 0 var(--space-2) calc(-1 * var(--space-3));
+  display: flex;
+  z-index: 1;
+  margin: var(--space-2) 0 calc(-1 * (var(--tap) + var(--space-2))) var(--space-2);
 }
