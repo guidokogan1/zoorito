@@ -41,7 +41,7 @@ body:has(#hub.open) .zk-view {
 :root[data-device="compact"]:not([data-zoom]) .zk-view-zoom {
   display: none;
 }
-[data-device="compact"][data-zoom] .zk-view {
+:where([data-device="compact"][data-zoom]) .zk-view {
   display: grid;
   grid-template-rows: repeat(5, auto);
   grid-auto-flow: column;

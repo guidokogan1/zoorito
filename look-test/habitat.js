@@ -441,9 +441,10 @@ export const props = {
         );
       m.oval("#ed6743", 0.272, 1.156, 0.094, 0.117, 0.058, 0.114, 0, 0, -0.46);
     }),
-  agua: () =>
-    cached("trough", (m) => {
-      m.block("#3c95ad", 0, 0.364, 0, 1.52, 0.331, 0.796);
+  agua: (diet, empty = false) =>
+    cached(empty ? "trough-empty" : "trough", (m) => {
+      if (empty) m.block("#6b4a30", 0, 0.12, 0, 1.52, 0.06, 0.796);
+      else m.block("#3c95ad", 0, 0.364, 0, 1.52, 0.331, 0.796);
       for (const s of sides) {
         m.block(timber, 0, 0.306, s * 0.432, 1.76, 0.517, 0.09);
         m.block(bark, s * 0.818, 0.306, 0, 0.114, 0.518, 0.8);
@@ -453,18 +454,18 @@ export const props = {
           m.oval("#b6c8bc", x, 0.458, s * 0.512, 0.031, 0.034, 0.019);
         }
       }
-      for (let i = 0; i < 5; i++)
+      for (let i = 0; i < (empty ? 0 : 5); i++)
         m.oval("#a0e5ea", r() - 0.5, 0.532, r() * 0.6 - 0.3, 0.07 + r() * 0.12, 0.009, 0.021);
     }),
-  comida: (diet = "fruit") =>
-    cached("feeder-" + diet, (m) => {
+  comida: (diet = "fruit", empty = false) =>
+    cached("feeder-" + (empty ? "empty" : diet), (m) => {
       m.block("#915832", 0, 0.164, 0, 1.5, 0.246, 0.92);
       for (const s of sides)
         for (let i = 0; i < 2; i++) {
           m.block(i ? timber : bark, 0, 0.24 + i * 0.214, 0.435 * s, 1.56, 0.18, 0.082);
           m.block(timber, s * 0.72, 0.24 + i * 0.214, 0, 0.082, 0.18, 0.801);
         }
-      FILLINGS[diet](m);
+      if (!empty) FILLINGS[diet](m);
     }),
   sombra: () =>
     cached("umbrella", (m) => {
@@ -1345,7 +1346,7 @@ const biomes = {
     },
   },
   forest: {
-    ground: { pasto: "#8a6c38", tierra: "#6e4626" },
+    ground: { pasto: "#6d8c3c", tierra: "#6e4626" },
     landmarks: [
       { make: () => cached("birch", birch), per: 14, scale: 1 },
       { make: () => cached("moss-log", mossLog), per: 14, scale: 1.3 },

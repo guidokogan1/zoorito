@@ -87,7 +87,6 @@ function moreAnimals(world, text, need) {
   return { text, move: world.hasTab("animales") ? { kind: "tab", tab: "animales", ...(need ? { need } : {}) } : null };
 }
 const decorate = (world, text) => ({ text, move: world.hasTab("deco") ? { kind: "tab", tab: "deco" } : null });
-export const beautyFor = (people, { crowd, beauty }) => Math.min(100, Math.max(beauty + 1, Math.ceil(((0.6 + beauty * 0.008) * people / Math.max(1, crowd) - 0.6) / 0.008)));
 const lamps = (world) => ({ text: say.lamps, move: world.canUse("d:farol") ? toolMove("d:farol") : null });
 
 function lackLine(group, { kind, n }) {
@@ -97,6 +96,7 @@ function lackLine(group, { kind, n }) {
 }
 
 const STAND = "d:zanahorias";
+const answers = (act, world) => !!act && (!act.startsWith("tab:") || world.hasTab(act.slice(4)));
 const crowdFor = (world, line) => (world.crowd < 12 && world.hasTab("deco") ? decorate(world, say.fewPeople) : { text: line, move: null });
 
 const helpers = {
@@ -156,10 +156,12 @@ const helpers = {
     if (sad) return repair(sad, world);
     if (world.night && world.lit < 0.9) return lamps(world);
     if (world.price > world.fair) return { text: say.dear(world.price), move: { kind: "money", label: say.lower } };
+    const loud = world.complaints?.find(({ tip, act }) => tip && answers(act, world));
+    if (loud) return { text: loud.t, move: { kind: "go", act: loud.act } };
     if (world.beauty < 60 && world.hasTab("deco")) return decorate(world, say.crowdDecor);
     if (world.raining) return { text: say.crowdRain, move: null };
     if (world.hasTab("animales")) return moreAnimals(world, say.crowdAnimals);
-    return decorate(world, say.crowdBeauty(world.beauty, beautyFor(goal.n, world)));
+    return decorate(world, say.crowdDecor);
   },
   feeding(goal, world) {
     const sad = unhappy(world);
@@ -236,7 +238,6 @@ const helpers = {
   },
   road: () => ({ text: say.road, move: toolMove("camino") }),
   people(goal, world) {
-    if (goal.own && !world.priced) return { text: say.setPrice, move: { kind: "money", label: say.choose } };
     if (goal.ticket && world.price < goal.ticket) return { text: say.raise(world.price), move: { kind: "money", label: say.lift } };
     const sad = unhappy(world);
     if (sad) return repair(sad, world);
@@ -245,7 +246,7 @@ const helpers = {
       return world.crowd < world.quorum ? (world.hasTab("animales") ? moreAnimals : decorate)(world, say.fewPeople) : { text: say.opinions(world.polled, world.quorum), move: null };
     const loud = world.complaints.find(({ tip }) => tip);
     if (loud?.dear) return { text: loud.t, move: { kind: "money", label: say.lower } };
-    if (loud) return { text: loud.t, move: loud.act && (!loud.act.startsWith("tab:") || world.hasTab(loud.act.slice(4))) ? { kind: "go", act: loud.act } : { kind: "visitors" } };
+    if (loud) return { text: loud.t, move: answers(loud.act, world) ? { kind: "go", act: loud.act } : { kind: "visitors" } };
     return world.hasTab("deco") && (world.beauty < 85 || !world.hasTab("animales")) ? decorate(world, say.pleaseDecor) : moreAnimals(world, say.pleaseAnimals);
   },
 };

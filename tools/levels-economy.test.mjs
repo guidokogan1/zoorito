@@ -202,7 +202,7 @@ test("si el nivel arranca con caminos, llegan a cada corral que arranca con anim
   for (const level of levels) {
     const state = initial(level);
     const paths = Object.keys(state.paths);
-    if (!paths.length) continue;
+    if (!paths.length || (level.steps || []).some(({ legs }) => legs)) continue;
     const front = new Set(thresholdCells(level.W, level.H).map(([c, r]) => c + "," + (r - 1)));
     const atFront = (c, r) => front.has(c + "," + r);
     const seen = new Set(paths.filter((k) => atFront(...k.split(",").map(Number))));

@@ -74,7 +74,8 @@ export function createDesk({ flight, witness, game, view, toast, post = postHere
     box.querySelectorAll("[data-kind]").forEach((button) =>
       button.addEventListener("click", () => {
         view.click();
-        write(button.dataset.kind);
+        if (button.dataset.kind === "lost" && fromMenu && game.inLevel()) game.showGoals();
+        else write(button.dataset.kind);
       }),
     );
   };

@@ -1,6 +1,5 @@
 import { MAX_STEPS } from "./height-rules.js";
 
-export const SHORTCUT_S = 20;
 export const PRAISE_MS = 700;
 
 export function stepAt(steps, { step = 0, skipped = [] } = {}, holds) {
@@ -23,7 +22,7 @@ const ROUTES = {
   cleaner: ['[data-hire="cleaner"]', '[data-mrow="staff"]', "#zooT", '[data-mn="zoo"]'],
   visitors: ['[data-mrow="visB"]', "#zooT", '[data-mn="zoo"]'],
   price: ["#pPlus", "#zooB"],
-  cheaper: ["#pMinus", "#zooB"],
+  cheaper: ["#pFair:not(:disabled)", "#modal .dx", "#zooB"],
   walk: ["#pFeed", "#walkB"],
   out: ["#pOut"],
   land: ["#lotBuy:not(:disabled)", ".zu-lot-sign:not([data-off])", '[data-t="terreno"]', "#changeTool", "#catBack", '[data-mn="build"]'],
@@ -31,7 +30,7 @@ const ROUTES = {
   move: ['.dest [data-role="primary"]', '[data-move="{sp}"]', '[data-pentab="animales"]'],
 };
 
-const WAY_OUT = ["#modal details[open] [data-move-goal]", "#modal #mOk2", "#modal .zu-dialog-actions [data-tone=primary]", "#modal .dx", "#cx", "#catX", "#landDone"];
+const WAY_OUT = ["#modal #mOk2", "#modal .zu-dialog-actions [data-tone=primary]", "#modal .dx", "#cx", "#catX", "#landDone"];
 
 export const boxOf = ({ box }, S) => (typeof box === "function" ? box(S) : box);
 

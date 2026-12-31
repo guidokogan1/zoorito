@@ -331,7 +331,7 @@ body.resizing .tag,body.resizing .zk-pen,body.resizing .coach{opacity:.25;pointe
 .cost svg{width:14px;height:14px;color:var(--acc)}
 .go .cost{color:inherit;border-left-color:var(--neutral-1000-a20)}
 .go .cost svg{color:inherit}
-body.modal-on .coach{display:none!important}
+body.modal-on .coach,.dock:has(.zk-pen.open) .coach{display:none!important}
 .rib{display:flex;flex-direction:column-reverse}
 .rib small{margin-top:3px}
 .newt{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
@@ -528,7 +528,7 @@ body.modal-on #needs,body.photoing #needs,body.loading #needs{display:none}
 .costs li.kr{min-height:40px}
 .dh3{margin:0 0 6px;font-size:1em}
 
-.phOnly,#guideAction{display:none}
+.phOnly{display:none}
 @media (min-width:761px) and (pointer:fine){
  .modal .dh,.modal .rib{cursor:grab;touch-action:none;user-select:none}
  .modal .dh:active,.modal .rib:active{cursor:grabbing}

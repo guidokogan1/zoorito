@@ -108,18 +108,20 @@ export function lots(w, h, land, cells, side = land?.side || LOT_SIDE) {
   return out;
 }
 
-export function fitsRect(cells, isFree, tiles, side = LOT_MIN_SIDE) {
+export const fitsRect = (...args) => !!rectSpot(...args);
+
+export function rectSpot(cells, isFree, tiles, side = LOT_MIN_SIDE) {
   const tall = new Map();
   for (const [c, r] of [...cells].sort((one, two) => one[1] - two[1])) {
     if (!isFree(c, r)) continue;
     tall.set(key(c, r), (tall.get(key(c, r - 1)) || 0) + 1);
   }
-  return cells.some(([c, r]) => {
+  for (const [c, r] of cells) {
     let height = tall.get(key(c, r)) || 0;
     for (let wide = 1; height >= side; wide++) {
-      if (wide >= side && wide * height >= tiles) return true;
+      if (wide >= side && wide * height >= tiles) return [c + (wide - 1) / 2, r - (height - 1) / 2];
       height = Math.min(height, tall.get(key(c + wide, r)) || 0);
     }
-    return false;
-  });
+  }
+  return null;
 }

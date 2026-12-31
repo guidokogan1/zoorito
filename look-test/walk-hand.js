@@ -27,9 +27,9 @@ export function createHand(scene, { sleeve = "#e2574c", skin = "#d9a27a" } = {})
   scene.add(root);
   let out = 0;
   return {
-    frame(dt, camera, left) {
+    frame(dt, camera, left, reach = 1) {
       const on = left > 0;
-      out += ((on ? 1 : 0) - out) * (1 - Math.exp(-dt * 7));
+      out += ((on ? reach : 0) - out) * (1 - Math.exp(-dt * 7));
       root.visible = out > 0.02;
       if (!root.visible) return;
       root.position.copy(camera.position);

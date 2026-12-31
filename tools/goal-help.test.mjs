@@ -102,12 +102,13 @@ test("con todos felices y el zoo lindo, el consejo nunca pide algo que el nivel 
   }
 });
 
-test("si falta poca gente y no se compran animales, dice hasta cuánto subir la belleza", () => {
+test("si falta poca gente y no se compran animales, manda a decorar sin inventar un número", () => {
   const level = levels.find((l) => l.key === "temporadadelluvias");
   const goal = level.goals.find((g) => g.asks === "crowd");
   const herd = { hipopotamo: { n: 2, score: 7 }, ciervo: { n: 2, score: 7 }, burro: { n: 2, score: 7 } };
   const help = helpFor(goal, worldOf(level, herd, { beauty: 64, crowd: 37, price: 0, fair: 0, raining: false }));
-  assert.match(help.text, /belleza: 64 de 6[5-9]/);
+  assert.match(help.text, /belleza/);
+  assert.doesNotMatch(help.text, /\d/);
   assert.deepEqual(help.move, { kind: "tab", tab: "deco" });
   assert.match(helpFor(goal, worldOf(level, herd, { beauty: 64, crowd: 18, price: 0, fair: 0, raining: true })).text, /Llueve/);
 });

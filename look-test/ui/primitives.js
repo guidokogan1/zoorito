@@ -72,7 +72,7 @@ const READ_AGAIN = 700;
 export const readingTime = (text, ms) => (ms > 0 ? Math.max(ms, READ_BASE + String(text).length * READ_LETTER) : 0);
 
 const HOLD_MIN = 2500;
-const HOLD_STAR = 2600;
+const HOLD_STAR = 4000;
 const TOUCH_ANSWER = 900;
 const STALE = 15000;
 const QUEUE_MAX = 3;

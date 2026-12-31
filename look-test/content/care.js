@@ -4,7 +4,7 @@ import { careExtras } from "./extras.js";
 // Los IDs son parte de las partidas guardadas. Duraciones en segundos de simulación.
 export const care = {
   agua: { name: "Bebedero", icon: "bebedero", price: 60, capacity: 3, life: 300 },
-  comida: { name: "Comida", icon: "comida", price: 60, life: 240, description: "Cuánta depende del animal." },
+  comida: { name: "Comedero", icon: "comida", price: 60, life: 240, description: "Cuánta depende del animal." },
   sombra: { name: "Sombrilla", icon: "sombra", price: 60, description: "Con calor, la necesitan." },
   juguete: { name: "Juguete", icon: "juguete", price: 80, description: "Los animales felices ganan más." },
   ...Object.fromEntries(Object.entries(careExtras).map(([id, item]) => [id, { icon: id, ...item }])),

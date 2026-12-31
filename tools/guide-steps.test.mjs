@@ -185,11 +185,10 @@ test("cada lección está en un nivel que existe", () => {
   assert.equal(new Set(lessons.map(({ id }) => id)).size, lessons.length);
 });
 
-test("con la ventana de Metas abierta, la mano señala el arreglo y, si no hay, cómo seguir", () => {
+test("con la ventana de Metas abierta, la mano sólo señala cómo seguir", () => {
   const path = pathOf({ tool: "pasto" }, () => "piso");
-  const inGoals = (selector) => ["#modal details[open] [data-move-goal]", "#modal #mOk2"].includes(selector);
-  assert.equal(deepest(path, inGoals), "#modal details[open] [data-move-goal]");
   assert.equal(deepest(path, (selector) => selector === "#modal #mOk2"), "#modal #mOk2");
+  assert.ok(!path.some((selector) => String(selector).includes("data-move-goal")));
 });
 
 test("la mano sube un cuadro seco, y sigue en el más alto", () => {
@@ -226,4 +225,16 @@ test("saltar el corral salta también lo que va adentro", () => {
 test("la mano nunca pinta encima del agua que ya pidió", () => {
   const S = { terr: { "0,0": "agua" }, encs: [{ id: 1, c0: 0, r0: 0, w: 2, h: 1 }], anims: [] };
   assert.deepEqual(worldTarget({ tool: "p:roca", pen: 1, left: 2 }, S, {}).cells, [[1, 0]]);
+});
+
+test("quedarse sin corrales no rompe ninguna meta ni ningún paso", () => {
+  const empty = zoo({ encs: [], objs: [], deco: [], hgt: {}, got: [], stage: 0, money: 100, guests: 0 });
+  const bare = new Proxy({ DECO: {}, groupsCache: [] }, { get: (known, key) => known[key] ?? (() => 0) });
+  for (const level of createLevels(["a:panda"], bare)) {
+    for (const step of level.steps || []) assert.doesNotThrow(() => step.done?.(structuredClone(empty)), level.key + ": " + step.t);
+    for (const goal of [...level.goals, ...(level.stages || [])]) {
+      assert.doesNotThrow(() => goal.ok?.(structuredClone(empty)), level.key + ": " + goal.t);
+      assert.doesNotThrow(() => goal.prog?.(structuredClone(empty)), level.key + ": " + goal.t);
+    }
+  }
 });

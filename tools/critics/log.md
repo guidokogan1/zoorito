@@ -95,3 +95,31 @@ Un agente de textos con una sola pregunta («¿describe lo obvio?») y dos que r
 **Queda**
 - El robot torpe no termina a tiempo los niveles 12 a 16, 18 y 20. Nadie probó el 19 y el 20 a mano.
 - Con la herramienta de agua abierta, el título del panel puede decir «Falta pasto».
+
+## Ronda 5 · 31/12/2026
+
+Ocho jugadores en el tutorial nuevo (niveles 1 a 10): mega novato, persona de 60, docente, experto en tycoons, cazador de píxeles, apurado que saltea todo, rompetodo con el teléfono acostado y cazador de fallas 3D.
+
+**Arreglado**
+- Nivel 3: quitar el único corral congelaba el juego. También estaba publicado y se corrigió ahí.
+- La mano, la ayuda y los visitantes pedían cosas distintas. La ayuda de «45 visitantes» ahora lee primero las quejas y manda a resolver la más repetida.
+- El botón verde del cartel de guía repetía lo que ya señala la mano, y quedaba donde estaba «Ya lo sé»: un toque rápido compraba algo. Ya no está.
+- Nivel 3: deshacer podía dejar el corral bien hecho y el paso sin cumplir.
+- Nivel 4: ofrecía decorar sin tener decoración.
+- Nivel 5: la meta del camino no decía hasta dónde.
+- Nivel 6: agua y comida antes del escondite. El último paso pide adornos, no sólo arbustos.
+- Nivel 7: se podía meter una alpaca con los lobos y un tercer lobo sin lugar.
+- Nivel 8: el corral de los burros se daba por bueno lejos de la laguna. Los pasos van en el orden en que hacen falta.
+- Nivel 9: arranca con la entrada cara, y el último paso es bajarla. Antes la estrella se ganaba con un toque sin sentido.
+- Nivel 10: la última parte repetía la meta de visitantes con otro número. Ahora pide belleza 70.
+- «¡Atrápalo!» a veces no hacía nada y cobraba la multa.
+- Al recorrer a pie de noche, el cielo era de mediodía. La gente tapaba la cámara al dar la zanahoria. La mano estiraba la zanahoria antes de que llegara el animal.
+- Las cabras metían la cabeza en el escalón de roca.
+- Los comederos vacíos se veían llenos, y el pasto del lobo, marrón.
+- El resumen del día no contaba los sueldos ni el cuidado.
+- «No sé qué hacer» abría un formulario. Dentro de un nivel, ahora muestra las metas con su ayuda.
+
+**Decidido, no reportar**
+- La plata por segundo y las entradas de cada familia no coinciden segundo a segundo: la familia paga junta al entrar.
+- Dos animales del mismo corral pueden tocarse un momento al cruzarse.
+- La foto de cerca vale aunque el animal esté de espaldas: pedir la cara la volvía una espera.

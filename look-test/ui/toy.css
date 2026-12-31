@@ -454,9 +454,7 @@
   top: 0;
   left: var(--space-4);
   max-width: calc(100% - 2 * var(--space-4) - 7em);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-wrap: balance;
   padding: var(--toy-7) var(--space-3) var(--toy-5);
   border-radius: var(--radius-pill);
   background: var(--toy-ink);
@@ -1518,4 +1516,28 @@ body.photoing .zk-scene-call, body.party :is(.dock, .zk-top, .zk-view, #tags, #f
 
 #box:focus {
   outline: none;
+}
+
+@media (max-width: 340px) {
+  .zu-dialog[data-tone="win"] .zu-dialog-head h2 {
+    font: 400 var(--title-m) / 1.05 var(--disp);
+  }
+}
+
+@media (max-height: 620px) {
+  [data-device="compact"] .zu-win-tally {
+    display: none;
+  }
+}
+
+.trackl {
+  --fair: 50%;
+  position: relative;
+  min-height: var(--tap);
+}
+
+.trackl > #pFair {
+  position: absolute;
+  left: var(--fair);
+  transform: translateX(-50%);
 }

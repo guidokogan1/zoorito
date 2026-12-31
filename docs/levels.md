@@ -206,7 +206,7 @@ Los niveles 1 a 10 enseñan jugando: una línea corta, una mano que señala el b
 | 5 | quitar, dibujar un corral, poblarlo |
 | 6 | separar especies, esconder a los tímidos, belleza con adornos distintos |
 | 7 | comprar terreno, mudar animales, cazadores y presas |
-| 8 | pintar agua, subir el suelo, girar la vista, beber de la laguna |
+| 8 | beber de la laguna, pintar agua, subir el suelo |
 | 9 | qué dice la gente, los tres servicios, el precio de la entrada |
 | 10 | cuidador, limpiador y sumar una especie de cero |
 

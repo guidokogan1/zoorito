@@ -60,10 +60,7 @@
   body.mbuild .coach,.dock:has(.zk-pen.open,.zk-cat.open) .coach { display: none!important; }
   .coach { padding: 9px 12px; font-size: var(--body-m); border-radius: 15px; line-height: 1.35; }
   .coach:after { display: none; }
-  body:not(.mbuild,.modal-on) .dock:not(:has(.zk-pen.open,.zk-cat.open)) .coach:has(#guideAction) { display: flex!important; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; }
   #guideUndo { flex: none; padding: 0; }
-  .coach:has(#guideAction)>div { flex: 1; }
-  #guideAction { display: inline-flex; flex: none; font-size: 1em; }
   .tray:has(.placing) { padding: 6px; align-items: center; gap: 6px; }
   .tray .placing {
     flex: 1; min-width: 0; max-width: none; text-align: left; gap: 6px;
@@ -148,7 +145,7 @@
   @media (max-height: 500px) {
     .dock:has(.zk-pen.open) { justify-items: end; }
     body:has(.zk-pen.open) #toast { left: 24%; max-width: 44%; }
-    .dock:has(.placing,.zk-place) .coach:not(:has(#guideAction)) { display: none!important; }
+    .dock:has(.placing,.zk-place) .coach { display: none!important; }
 
     .modal { place-items: center; }
     .zk-cat[data-placing] { padding-top: var(--space-2); }
@@ -182,7 +179,7 @@
 @media (max-height: 480px) {
   [data-device="compact"] .photo .pbar {
     grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 2fr);
-    width: min(680px, calc(100% - 2 * var(--space-3)));
+    width: min(780px, calc(100% - 2 * var(--space-3)));
   }
   [data-device="compact"] .pwho[hidden] + .ptools {
     grid-column: 1 / 3;

@@ -26,10 +26,10 @@ export const STORY = Object.fromEntries([
     tupropiocorral: ["La gente pregunta por los cerdos. Esta vez el corral lo haces tú, desde cero.", "Ya sabes todo lo que yo sabía. Lo demás lo aprenderás tú."],
   }),
   ...told("tomas", {
-    burrosyciervos: ["Vine a tu zoo. Mis alumnos nunca han visto un ciervo: ¿les enseñas uno?", "Los niños dibujaron los dos corrales. Ya están en la pared del aula."],
+    burrosyciervos: ["Traigo dos burros. Mis alumnos nunca han visto un ciervo: ¿les enseñas uno?", "Los niños dibujaron los dos corrales. Ya están en la pared del aula."],
     ellobo: ["Tantos animales atrajeron a un lobo. No es malo: necesita su propia casa.", "Los caballos, tranquilos. Mañana cuento en clase que el lobo no era malo."],
     lalaguna: ["La obra del lobo rompió la tubería. No hay bebederos, pero sí una laguna.", "Beben todos, ¡y sin cargar un solo cubo!"],
-    diadevisitas: ["La laguna es famosa: mañana viene toda la escuela, con hambre y con sed.", "Volvieron todos, nadie lloró y ya preguntan cuándo es la próxima."],
+    diadevisitas: ["La laguna es famosa y la entrada está cara. ¡Y mañana viene la escuela!", "Volvieron todos, nadie lloró y ya preguntan cuándo es la próxima."],
     granapertura: ["El domingo viene todo el pueblo, y tú solo ya no das abasto. Busca ayuda.", "¡Salimos en el periódico! Y alguien te escribe desde el desierto."],
   }),
   ...told("samir", {

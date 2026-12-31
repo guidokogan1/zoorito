@@ -1,4 +1,4 @@
-import { stepAt, guideState, lessonDue, lessonsBehind, waitsForCalm, pathOf, deepest, skippedWith, worldTarget, helpInHand, gestureShare, SHORTCUT_S, PRAISE_MS } from "./guide-steps.js";
+import { stepAt, guideState, lessonDue, lessonsBehind, waitsForCalm, pathOf, deepest, skippedWith, worldTarget, helpInHand, gestureShare, PRAISE_MS } from "./guide-steps.js";
 
 const LOOK_EVERY = 160;
 const EDGE = 44;
@@ -15,15 +15,23 @@ const onTop = (el) => {
   return !!top && (el === top || el.contains(top) || top.contains(el));
 };
 
-const shown = (selector) => [...document.querySelectorAll(selector)].find((el) => el.getClientRects().length);
+const shown = (selector) => {
+  const drawn = [...document.querySelectorAll(selector)].filter((el) => el.getClientRects().length);
+  return drawn.find(onTop) || drawn[0];
+};
 const middleOf = (el) => {
   const box = el.getBoundingClientRect();
   return [box.left + box.width / 2, box.top + box.height / 2];
 };
 const LABELLED = 72;
+const HAND_ROOM = 36;
+const SIGN = 22;
 const besideLabel = (el) => {
   const box = el.getBoundingClientRect();
-  return box.width < LABELLED ? middleOf(el) : [box.right - box.width / 5, box.top + box.height * 0.55];
+  if (box.width < LABELLED) return middleOf(el);
+  if (el.dataset.left) return [box.right, box.bottom + SIGN];
+  const low = innerHeight - box.bottom < HAND_ROOM;
+  return low ? [box.right - 8, box.top + box.height * 0.4] : [box.right - box.width / 5, box.bottom - 6];
 };
 
 export function createGuide(view) {
@@ -35,7 +43,6 @@ export function createGuide(view) {
   let lookedAt = 0;
   let framed = "";
   let warned = "";
-  let late = false;
   let framedAt = 0;
   let seenAt = 0;
 
@@ -84,7 +91,6 @@ export function createGuide(view) {
       const earned = was && stamp && !was.step.mute && was.key === view.level()?.key && was.step.done?.(S) && !was.progress.skipped.includes(was.i);
       stamp = id;
       since = 0;
-      late = false;
       target = null;
       framed = "";
       last = now && { ...now, key: view.level().key };
@@ -143,7 +149,7 @@ export function createGuide(view) {
 
   const reach = (el) => {
     if (onTop(el)) return true;
-    if (!el.closest(".zk-cat-strip")) return false;
+    if (!el.closest(".zk-cat-strip, .zk-pen-body")) return false;
     el.scrollIntoView({ block: "nearest", inline: "center" });
     return onTop(el);
   };
@@ -230,10 +236,6 @@ export function createGuide(view) {
     if (!now || praise) return hide();
     if (!view.covered()) since += passedMs;
     if (now.step.hold && since >= now.step.hold) return pass();
-    if (!late && since > SHORTCUT_S * 1000) {
-      late = true;
-      view.render();
-    }
     if (ms - lookedAt > LOOK_EVERY || !target) {
       lookedAt = ms;
       target = look(now);
@@ -254,10 +256,11 @@ export function createGuide(view) {
     uncover();
   };
 
+  const sameShelf = (step, k) => !!step?.tab && step.tool.slice(0, 2) === k.slice(0, 2);
   const gate = (k) => {
     const now = read();
     const wanted = now?.step.tool;
-    if (!wanted || wanted === k || wanted === "borrar" || k === "borrar" || view.openPen()) return null;
+    if (!wanted || wanted === k || wanted === "borrar" || k === "borrar" || sameShelf(now.step, k) || view.openPen()) return null;
     const id = now.id + k;
     if (warned === id) return null;
     warned = id;
@@ -266,7 +269,7 @@ export function createGuide(view) {
 
   const later = (k) => {
     const wanted = last?.step.tool;
-    return !!stamp && !!wanted && wanted !== "borrar" && wanted !== k && k !== "borrar";
+    return !!stamp && !!wanted && wanted !== "borrar" && wanted !== k && k !== "borrar" && !sameShelf(last.step, k);
   };
 
   const aim = () => {
@@ -283,5 +286,5 @@ export function createGuide(view) {
     return { from, to: target.world.gesture === "drag" ? to : null };
   };
 
-  return { sync, pass, aim, frame, gate, later, hide, on: () => !!stamp || !!praise, step: () => read()?.step || null, due: () => !stamp && !praise && !!read(), waited: () => late, reset: () => { stamp = ""; last = null; praise = null; target = null; hide(); } };
+  return { sync, pass, aim, frame, gate, later, hide, on: () => !!stamp || !!praise, step: () => read()?.step || null, due: () => !stamp && !praise && !!read(), reset: () => { stamp = ""; last = null; praise = null; target = null; hide(); } };
 }

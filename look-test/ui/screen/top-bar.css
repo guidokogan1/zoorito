@@ -284,7 +284,8 @@ body:has(#hub.open) .zk-top {
 .zk-top[data-tight] .zk-top-name {
   font: var(--font-title-s);
 }
-.zk-top[data-tight="2"] .zk-top-beauty {
+.zk-top[data-tight="2"]:not([data-keep]) .zk-top-beauty,
+.zk-top[data-tight="2"][data-keep] .zk-top-happy {
   display: none;
 }
 .zk-top[data-fit="mini"] .zk-top-level {
