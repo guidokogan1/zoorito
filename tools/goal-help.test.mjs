@@ -175,3 +175,22 @@ test("hacer camino se ofrece sólo si el corral no se ve desde un camino", () =>
   assert.equal(near.move, null);
   assert.match(near.text, /burros/);
 });
+
+test("sin agua que repartir y con una laguna cerca, la guía manda a acercar el corral", () => {
+  const level = levels.find(({ key }) => key === "eloasis");
+  const thirsty = { cabra: { n: 3, P: [{ k: "bebedero", txt: "Tienen sed." }] } };
+  const { text, move } = helpFor(level.goals[0], worldOf(level, thirsty, { drinkers: 0, puddles: 0, lakeside: true }));
+  assert.match(text, /laguna/);
+  assert.equal(move.kind, "movePen");
+  assert.equal(moveLabel(move, String, text), "Mover");
+});
+
+test("si algo no deja agrandar, la guía dice cuántas cosas son y las marca", () => {
+  const level = levels.find(({ key }) => key === "cuelloslargos");
+  const world = worldOf(level, { cebra: { n: 3, P: [{ k: "space", left: 9 }] } }, { jamOf: () => [[5, 3], [5, 5]] });
+  world.groups[0].fenced = true;
+  const { text, move, cells } = helpFor(level.goals[0], world);
+  assert.match(text, /Quita 2 cosas/);
+  assert.equal(move.tool, "borrar");
+  assert.equal(cells.length, 2);
+});

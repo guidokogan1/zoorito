@@ -577,7 +577,7 @@ Pedido de Guido: "que se sienta todo parte de un mismo producto, sistematizado".
 | Canal | Para qué | Cómo es |
 |---|---|---|
 | **Burbuja** | Quién necesita qué | Sólo dibujo: la necesidad grande y la cara chica en la esquina. Una por grupo, nunca una por animal |
-| **Guía** (abajo) | La única cosa para hacer ahora | Dibujo, una línea y el botón verde. Con borde rojo cuando hay peligro (hambre fuerte, cazador, deuda), y se queda hasta que se resuelve |
+| **Guía** (abajo) | La única cosa para hacer ahora | Dibujo, una línea y el botón verde. Con borde rojo cuando hay peligro (hambre fuerte, cazador, deuda), y se queda hasta que se resuelve. Desde el nivel 11 arranca plegada en "¿Qué falta?" y se abre sola si pasan 45 segundos sin avanzar o hay peligro. |
 | **Aviso** (arriba) | Lo que acaba de pasar | De a uno y en fila: mínimo 2,5 s a la vista. Espera si hay una ventana abierta. Sólo la respuesta a un toque pasa adelante |
 | **Ventana** | Elegir o mirar en detalle | Cabecera de madera, filas con dibujo, texto y botón a la derecha |
 | **Ceremonia** | Ganar, perder, subir de fama | Rayos, premio y un botón verde que la cierra. Nunca se cierra sola |

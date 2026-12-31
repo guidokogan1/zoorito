@@ -42,7 +42,7 @@ export const STORY = Object.fromEntries([
   ...told("amara", {
     lamanada: ["Repartiste bien el agua. ¿Me ayudas a repartir la tierra?", "De noche duermen de pie, cuidándose una a la otra."],
     cuelloslargos: ["Tu manada atrajo jirafas. ¿Cortas mis flores por ellas?", "Una sabana pequeña, pero de verdad."],
-    masterreno: ["Llegan dos elefantes y no hay lugar. ¿Compras o juntas?", "Hoy se echaron tierra encima. Lloré un poco."],
+    masterreno: ["Llegan dos elefantes y no hay lugar. ¿Compras o juntas?", "Hoy bebieron los dos juntos. Lloré un poco."],
     elcazador: ["Tantas cebras trajeron leones. ¿Para quién es la charca?", "Los leones duermen y las cebras pastan. Nadie me cree."],
     reydelasabana: ["Lograste que convivan. Pero llega el calor del desierto.", "¡Aprobado! Ahora te necesitan en el río."],
   }),

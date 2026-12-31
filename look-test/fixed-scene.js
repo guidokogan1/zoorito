@@ -21,11 +21,11 @@ export const clearOf = (level, tileOf) => (x, z) => {
   return SIDES.concat([[0, 0]]).some(([a, b]) => fixedAt(level, c + a, r + b));
 };
 
-const mask = (cells) => {
+const mask = (cells, shape = cells) => {
   const [cs, rs] = [cells.map(([c]) => c), cells.map(([, r]) => r)];
   const box = { c0: Math.min(...cs) - 1, r0: Math.min(...rs) - 1, c1: Math.max(...cs) + 2, r1: Math.max(...rs) + 2 };
   const [w, h] = [(box.c1 - box.c0) * GRAIN, (box.r1 - box.r0) * GRAIN];
-  const wet = new Set(cells.map(([c, r]) => c + "," + r));
+  const wet = new Set(shape.map(([c, r]) => c + "," + r));
   let grid = Float32Array.from({ length: w * h }, (_, i) => +wet.has(Math.floor((i % w) / GRAIN) + box.c0 + "," + (Math.floor(i / w / GRAIN) + box.r0)));
   for (const across of [true, false])
     grid = grid.map((_, i) => {
@@ -41,22 +41,37 @@ const mask = (cells) => {
   return { texture, box };
 };
 
-const waterMaterial = (texture, sand) => {
+const LOW = 0.3;
+const fullness = { value: 1 };
+let filling = false;
+export const refillLakes = () => (filling = true);
+export const lakeTick = (dt) => {
+  if (filling) fullness.value = Math.min(1, fullness.value + dt / 3);
+};
+
+const waterMaterial = (texture, sand, middle) => {
   const material = new THREE.MeshPhongMaterial({ color: "#ffffff", specular: "#24343a", shininess: 60, transparent: true });
   return patch(material, "fixed-water", (shader) => {
-    Object.assign(shader.uniforms, { windTime, wetness: { value: texture }, sand: { value: new THREE.Color(sand) }, shallow: { value: new THREE.Color("#6cc7cb") }, deep: { value: new THREE.Color("#2a86ab") } });
+    Object.assign(shader.uniforms, { windTime, fullness, wetness: { value: texture }, middle: { value: middle || texture }, sand: { value: new THREE.Color(sand) }, shallow: { value: new THREE.Color("#6cc7cb") }, deep: { value: new THREE.Color("#2a86ab") } });
     spot(shader, "vWet");
     shader.vertexShader = "varying vec2 vMask;\n" + shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvMask=uv;");
-    shader.fragmentShader = "varying vec3 vWet;varying vec2 vMask;uniform float windTime;uniform sampler2D wetness;uniform vec3 sand,shallow,deep;\n" + NOISE + shader.fragmentShader.replace(
+    shader.fragmentShader = "varying vec3 vWet;varying vec2 vMask;uniform float windTime;uniform float fullness;uniform sampler2D wetness,middle;uniform vec3 sand,shallow,deep;\n" + NOISE + shader.fragmentShader.replace(
       "#include <color_fragment>",
       `float t=windTime*.35;
       float chop=groundNoise(vWet.xz*1.9-vec2(t*.7,-t*.4)),swell=groundNoise(vWet.xz*.55+vec2(t*.5,t*.3));
       float wet=texture2D(wetness,vMask).r+(groundNoise(vWet.xz*1.3)-.5)*.16;
+      float bed=wet,low=1.-fullness;
+      wet=mix(texture2D(middle,vMask).r+(groundNoise(vWet.xz*1.3)-.5)*.16,wet,fullness);
       float inside=smoothstep(.47,.51,wet);
+      vec2 grid=vWet.xz*.8+vec2(groundNoise(vWet.xz*1.7),groundNoise(vWet.zx*1.7+9.))*1.6;
+      vec2 split=abs(fract(grid)-.5);
+      float crack=smoothstep(.4,.47,max(split.x,split.y));
+      vec3 mud=mix(vec3(.36,.2,.1),vec3(.1,.05,.025),crack*.85)*(.9+.2*swell);
+      vec3 shore=mix(sand*(.92+.16*groundNoise(vWet.xz*3.)),mud,smoothstep(.47,.56,bed)*step(.01,low));
       vec3 tone=mix(shallow,deep,smoothstep(.55,1.,wet+swell*.2-.1))*(.92+.16*swell);
       float foam=(1.-smoothstep(.02,.05,abs(wet-.56-(chop-.5)*.05)))*.8+smoothstep(.8,.86,chop)*.22;
-      diffuseColor.rgb=mix(sand*(.92+.16*groundNoise(vWet.xz*3.)),mix(tone,vec3(.96,.99,1.),clamp(foam,0.,1.)),inside);
-      diffuseColor.a*=smoothstep(.2,.27,wet);`,
+      diffuseColor.rgb=mix(shore,mix(tone,vec3(.96,.99,1.),clamp(foam,0.,1.)),inside);
+      diffuseColor.a*=smoothstep(.2,.27,bed);`,
     ).replace("#include <specularmap_fragment>", "float specularStrength=inside;");
   });
 };
@@ -75,9 +90,18 @@ const blanket = (cells, { at, tile }) => {
   return { texture, mesh };
 };
 
-const waterBody = (cells, world) => {
+const shrunk = (cells) => {
+  const held = new Set(cells.map(([c, r]) => c + "," + r));
+  return cells.filter(([c, r]) => SIDES.every(([a, b]) => held.has(c + a + "," + (r + b))));
+};
+
+const waterBody = (cells, world, parched) => {
   const { texture, mesh } = blanket(cells, world);
-  mesh.material = waterMaterial(texture, STRATA[world.biome] ? "#e8cd92" : "#c9ae7c");
+  const middle = parched ? mask(cells, shrunk(cells)).texture : null;
+  if (middle) mesh.geometry.addEventListener("dispose", () => middle.dispose());
+  filling = false;
+  fullness.value = parched ? LOW : 1;
+  mesh.material = waterMaterial(texture, STRATA[world.biome] ? "#e8cd92" : "#c9ae7c", middle);
   return mesh;
 };
 
@@ -220,7 +244,7 @@ export function fixedScene(level, world) {
   const inside = (test) => (c, r) => test(fixedAt(level, c, r));
   const cliff = (kind) => kind === "risco";
   const wood = (kind) => kind === "bosque";
-  if (of(isWater).length) group.add(waterBody(of(isWater), world), shoreline(of(isWater), inside((kind) => !!kind), world));
+  if (of(isWater).length) group.add(waterBody(of(isWater), world, level.parched), shoreline(of(isWater), inside((kind) => !!kind), world));
   if (of(cliff).length) group.add(cliffs(of(cliff), inside(cliff), world));
   if (of(wood).length) group.add(grove(of(wood), level, world));
   const deck = bridge(level, world);

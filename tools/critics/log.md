@@ -241,3 +241,29 @@ Queda:
 - 20: la "Inspección sorpresa" sólo se puede aceptar y trae multa.
 - 11 y 13: aparece un molino en el corral de las cabras sin explicación.
 - "Llegaron" animales que hay que comprar con el regalo.
+
+## Ronda 10 · niveles 11 a 20, tres críticos en teléfono (31/12)
+
+Tres críticos jugaron de principio a fin: 11 a 13, 14 a 16 y 17 a 20. Todos sacaron tres estrellas en todos.
+
+Arreglado:
+- 19: una gacela con leones decía "sin espacio" y el botón cobraba por agrandar el corral de los leones. El juego no contaba a la gacela como presa del león. Ahora no deja juntarlos y pide separarlos.
+- 16: con dos especies juntas, comía de la mano la que ya había comido. Ahora se acerca la que falta.
+- 12: quedaba una franja libre para ganar sin achicar el corral de los camellos.
+- 14: con una sola casilla de agua, dos corrales tienen que tocar el oasis. Antes alcanzaba para todos.
+- 15: la laguna se ve seca en los bordes, con barro cuarteado, y se llena cuando llueve.
+- 17: "Algo tapa la valla" no decía qué. Ahora dice cuántas cosas son y las pinta de rojo.
+- 18: las cabras empezaban tristes. El texto cuenta que caballos y burros pueden vivir juntos.
+- 19: el corral de los leones venía hecho y la charca no servía. Ahora hay un solo bebedero y hay que decidir quién vive junto al agua.
+- 20: las cebras empiezan lejos de la roca y tienen calor, como cuenta la historia. Dar de comer baja de 25 a 15. Los leones descansan de cara a la cámara, fuera de la sombrilla.
+- Ninguna carta de suerte cae durante una escena, en los 10 segundos siguientes ni con el nivel ganado.
+- Una foto que no cuenta dice por qué.
+- "Se ensucia" sólo aparece en metas de bienestar. Los consejos sobre visitantes se quedan al menos 20 segundos.
+- Un bebedero que sobra se trae con un toque. Un corral dibujado de una fila se ensancha solo.
+- De la ronda 9: el molino, el texto de la inspección y "para recibirlos".
+
+Queda:
+- 20: la inspección sólo se puede aceptar.
+- La carta "Nació una cría" muestra un animal adulto.
+- 19: la lluvia puede cortar la gente justo en la meta de visitantes.
+- 18: la meta de gasto queda muy holgada.

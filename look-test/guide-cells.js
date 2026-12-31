@@ -1,4 +1,5 @@
 const MOST = 80;
+const CLEAR = "#e0452c";
 
 export function createGuideCells({ THREE, size, spotOf, ink, light }) {
   const flat = new THREE.PlaneGeometry(1, 1);
@@ -22,19 +23,22 @@ export function createGuideCells({ THREE, size, spotOf, ink, light }) {
     drawn = "";
   };
 
-  const show = (cells) => {
+  const show = (cells, clearing = false) => {
+    const grow = clearing ? 1.3 : 1;
     const list = cells.slice(0, MOST);
     const spots = list.map(([c, r]) => spotOf(c, r));
-    const next = spots.map((spot) => spot.map((n) => n.toFixed(2)).join()).join("|");
+    const next = spots.map((spot) => spot.map((n) => n.toFixed(2)).join()).join("|") + (clearing ? "!" : "");
     if (next === drawn) return;
     drawn = next;
+    fill.material.color.set(clearing ? CLEAR : light);
+    fill.material.opacity = clearing ? 0.85 : 0.62;
     spots.forEach(([x, y, z], i) => {
       dummy.position.set(x, y + 0.05, z);
-      dummy.scale.set(size * 0.96, 1, size * 0.96);
+      dummy.scale.set(size * 0.96 * grow, 1, size * 0.96 * grow);
       dummy.updateMatrix();
       rim.setMatrixAt(i, dummy.matrix);
       dummy.position.y += 0.02;
-      dummy.scale.set(size * 0.86, 1, size * 0.86);
+      dummy.scale.set(size * 0.86 * grow, 1, size * 0.86 * grow);
       dummy.updateMatrix();
       fill.setMatrixAt(i, dummy.matrix);
     });

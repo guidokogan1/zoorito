@@ -75,12 +75,14 @@ function mainFloors(counts, level) {
 
 function costOf(level, build) {
   const state = initial(level);
+  for (const [id, c0, r0, w, h] of build.resize || []) Object.assign(state.encs.find((e) => e.id === id), { c0, r0, w, h });
   let manual = 0;
   let drawn = 0;
   const water = { added: 0, lake: 0 };
   for (const spec of build.pens || []) {
     const existing = spec.use && state.encs.find((e) => e.id === spec.use);
     if (existing) for (const sp of Object.keys(spec.keep || {})) for (const animal of state.anims) if (animal.sp === sp) animal.enc = existing.id;
+    if (!existing) for (const sp of Object.keys(spec.keep || {})) for (const animal of state.anims) if (animal.sp === sp) animal.enc = null;
     const counts = { ...(existing ? countIn(state, existing) : {}), ...(spec.keep || {}) };
     for (const [sp, n] of Object.entries(spec.animals)) counts[sp] = (counts[sp] || 0) + n;
     const spot = spec.at ? { c0: spec.at[0], r0: spec.at[1], w: spec.at[2], h: spec.at[3] } : existing;

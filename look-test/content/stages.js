@@ -22,7 +22,7 @@ export const STAGES = {
   lamanada: [more({ nu: 3 }, "Tres ñus seguían a las cebras. Viajan juntos.")],
   cuelloslargos: [goal(newPhoto("jirafa"), "El periódico no tiene cámara. ¿Le sacas la foto?")],
   masterreno: [goal(allCozy({ caballo: 2, burro: 2 }), "Ahora, que caballos y burros vivan igual de bien.")],
-  elcazador: [more({ gacela: 4 }, "Cuatro gacelas llegaron corriendo. Con los leones no.")],
+  elcazador: [more({ gacela: 4 }, "Cuatro gacelas llegaron corriendo. Con los leones no.", { water: 2 })],
   reydelasabana: [well(0.6, "La inspección también mira si están bien.")],
 
   elrio: [more({ carpincho: 3 }, "Traigo tres capibaras. También aman el agua."), people(24, "Arreglé la barca y ya puedo traer gente. ¿La recibes?")],

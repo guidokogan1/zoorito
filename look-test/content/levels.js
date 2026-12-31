@@ -701,10 +701,10 @@ export function createLevels(ALL, game) {
     {
       key: "eloasis",
       moment: { act: "drink", sp: ["camello", "cabra", "zorro"] },
-      rev: 3,
+      rev: 4,
       fixed: [
-        { kind: "laguna", at: [[2, 5, 3, 4]] },
-        { kind: "bosque", at: [[1, 6, 1, 1], [5, 6, 1, 1], [1, 8, 1, 1], [5, 8, 1, 1]] },
+        { kind: "laguna", at: [[3, 5, 3, 4]] },
+        { kind: "bosque", at: [[4, 9, 2, 1]] },
       ],
       name: "El oasis",
       W: 14,
@@ -731,10 +731,10 @@ export function createLevels(ALL, game) {
         "borrar",
       ],
       edit: true,
-      limits: { agua: 0, laguna: 2 },
+      limits: { agua: 0, laguna: 1 },
       events: ["hambre", "donacion", "escuela"],
       eventGap: 70,
-      news: "Puedes pintar agua en dos casillas, no más.",
+      news: "Puedes pintar agua en una casilla, no más.",
       start: (S) => {
         pen(S, 1, 1, 1, 5, 4, sided("roca", "pasto", 0.4));
         pen(S, 2, 8, 1, 4, 3, () => "arena");
@@ -750,6 +750,7 @@ export function createLevels(ALL, game) {
     {
       key: "gransequia",
       finale: "lluvia",
+      parched: true,
       rev: 3,
       view: 1,
       fixed: [
@@ -874,7 +875,7 @@ export function createLevels(ALL, game) {
     {
       key: "masterreno",
       moment: { act: "drink", sp: ["elefante"] },
-      rev: 2,
+      rev: 3,
       view: 1,
       name: "Más terreno",
       hard: true,
@@ -889,7 +890,7 @@ export function createLevels(ALL, game) {
       eventGap: 65,
       tools: ["recinto", "camino", "c:piedra", "p:roca", "p:pasto", "p:tierra", "p:agua", "o:agua", "o:comida", "a:elefante", "d:arbol", "borrar"],
       edit: true,
-      news: `Los dos piden ${room({ elefante: 2 })}.`,
+      news: "Caballos y burros pueden vivir juntos.",
       start: (S) => {
         const pens = [
           [1, 1, 4, 3, "caballo", 2],
@@ -898,7 +899,7 @@ export function createLevels(ALL, game) {
           [7, 5, 4, 4, "cabra", 3],
         ];
         pens.forEach(([c0, r0, w, h, sp, n], i) => {
-          pen(S, i + 1, c0, r0, w, h, sp === "alpaca" || sp === "cabra" ? sided("roca", "pasto", 0.35) : grass);
+          pen(S, i + 1, c0, r0, w, h, sp === "cabra" ? sided("roca", "pasto", 0.5) : sp === "alpaca" ? sided("roca", "pasto", 0.35) : grass);
           care(S, c0, r0, w, h, ["agua", "comida"]);
           herd(S, sp, n, i + 1);
         });
@@ -913,7 +914,7 @@ export function createLevels(ALL, game) {
     {
       key: "elcazador",
       moment: { act: "drink", sp: ["leon", "cebra"] },
-      rev: 4,
+      rev: 5,
       fixed: [{ kind: "laguna", at: [[14, 5, 5, 5]] }],
       scene: ["leon", "cebra"],
       name: "El cazador",
@@ -923,6 +924,7 @@ export function createLevels(ALL, game) {
       wx: "sol",
       events: ["escape", "lluvia", "escuela", "cria", "donacion"],
       eventGap: 65,
+      limits: { agua: 1 },
       tools: ["recinto", "p:roca", "p:pasto", "p:arena", "p:tierra", "o:agua", "o:comida", "a:leon", "a:cebra", "d:arbol", "d:arbusto", "borrar"],
       edit: true,
       news: `Un corral propio, de ${room({ leon: 2 })}.`,
@@ -930,7 +932,6 @@ export function createLevels(ALL, game) {
         pen(S, 1, 5, 2, 6, 4, sided("arena", "pasto", 0.5));
         care(S, 5, 2, 6, 4, ["agua", "comida"]);
         herd(S, "cebra", 3, 1);
-        pen(S, 2, 10, 6, 4, 4, grass);
         garden(S, [["arbol", 2, 2], ["arbol", 13, 3], ["arbol", 3, 7]]);
         avenue(S, 16, 11, 6);
         lane(S, 9, 9, 8);
@@ -944,7 +945,7 @@ export function createLevels(ALL, game) {
     {
       key: "reydelasabana",
       moment: { act: "rest", sp: ["leon"] },
-      rev: 4,
+      rev: 5,
       fixed: [{ kind: "risco", at: [[8, -2, 5, 6]] }],
       name: "El rey de la sabana",
       boss: true,
@@ -988,8 +989,8 @@ export function createLevels(ALL, game) {
       cast: ["leon", "cebra", "jirafa"],
       news: "Con calor, todos buscan la sombra de la roca.",
       start: (S) => {
-        pen(S, 1, 1, 0, 7, 5, sided("pasto", "arena", 0.7));
-        care(S, 1, 0, 7, 5, ["agua", "comida"]);
+        pen(S, 1, 0, 0, 7, 5, sided("pasto", "arena", 0.7));
+        care(S, 0, 0, 7, 5, ["agua", "comida"]);
         herd(S, "cebra", 3, 1);
         pen(S, 2, 13, 7, 4, 3, sided("arena", "pasto", 0.7));
         care(S, 13, 7, 4, 3, ["agua", "comida", "sombra"]);
@@ -1008,7 +1009,7 @@ export function createLevels(ALL, game) {
           ok: () => game.happyAll() >= 12 && game.spHappy() >= 4,
           prog: () => Math.min(12, game.happyAll()) + "/12",
         },
-        feedingGoal(25),
+        feedingGoal(15),
         crowdGoal(70, game),
       ],
     },
