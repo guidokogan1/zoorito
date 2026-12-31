@@ -79,7 +79,7 @@ export const STAGES = {
   silencio: [lovely(52, "Ya no hay ruido. Ahora, que sea un lugar bonito."), people(44, "Les pedí que vinieran de puntillas. Vinieron.")],
   elrefugio: [well(0.6, "Que ninguno dependa de la suerte. Míralos uno por uno."), people(138, "Hoy les ponemos nombre a las crías. Vienen todos.")],
 
-  laszanahorias: [more({ pony: 2 }, "Dos ponis olieron las zanahorias desde el camino."), goal(everyoneFed(4), "Hay quien todavía no probó ninguna. Que coman todos.")],
+  laszanahorias: [more({ pony: 2 }, "Dos ponis olieron el alimento desde el camino."), goal(everyoneFed(4), "Hay quien todavía no probó nada. Que coman todos.")],
   losquepasean: [goal(looseFed(3), "La gente quiere darles de comer a los que andan sueltos."), lovely(55, "Tanto paseo merece un lugar más bonito.")],
 };
 

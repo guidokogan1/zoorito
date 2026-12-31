@@ -11,6 +11,7 @@ const ARRIVE = 0.3;
 const DROP_SECONDS = 2.1;
 const NICE_VIEW = 5.5;
 const CLOSE_LOW = 0.6;
+const ASIDE = { tall: 0.62, low: 0.3 };
 const LEAN = { back: -1.4, over: 2.9 };
 const OVER_RAIL = 0.2;
 const STEEP = -1.05;
@@ -31,8 +32,11 @@ export function createWalk({ cine, canStand, onPath, encAt, tileOf, toWorld, ris
   let facing = null;
   let gaze = null;
   let room = 0;
+  let trunked = false;
   let lean = 0;
   let lift = 0;
+  let aside = 0;
+  let twist = 0;
   const head = new THREE.Vector3();
   let bob = 0;
   let speed = 0;
@@ -62,8 +66,9 @@ export function createWalk({ cine, canStand, onPath, encAt, tileOf, toWorld, ris
     const [c, r] = tileOf(eye.x, eye.z);
     const ground = rise(c, r);
     eye.y += (ground + EYE + Math.sin(bob) * 0.028 * Math.min(1, speed / PACE) - eye.y) * 0.35;
-    head.set(eye.x + Math.sin(yaw) * lean, eye.y + lift, eye.z + Math.cos(yaw) * lean);
-    spot.set(head.x + Math.sin(yaw) * Math.cos(tilt), head.y + Math.sin(tilt), head.z + Math.cos(yaw) * Math.cos(tilt));
+    head.set(eye.x + Math.sin(yaw) * lean + Math.cos(yaw) * aside, eye.y + lift, eye.z + Math.cos(yaw) * lean - Math.sin(yaw) * aside);
+    const look = yaw + twist;
+    spot.set(head.x + Math.sin(look) * Math.cos(tilt), head.y + Math.sin(tilt), head.z + Math.cos(look) * Math.cos(tilt));
     if (drop.left > 0) {
       const t = ease(1 - drop.left / DROP_SECONDS);
       const from = drop.from.clone().lerp(head, t);
@@ -89,8 +94,9 @@ export function createWalk({ cine, canStand, onPath, encAt, tileOf, toWorld, ris
       facing = pen;
       return true;
     },
-    lookAt(at, distance = 0) {
+    lookAt(at, distance = 0, trunk = false) {
       gaze = at;
+      trunked = trunk;
       room = distance;
     },
     get moving() {
@@ -188,8 +194,11 @@ export function createWalk({ cine, canStand, onPath, encAt, tileOf, toWorld, ris
       const far = near ? Math.hypot(gaze[0] - eye.x, gaze[2] - eye.z) : 0;
       const ease = 1 - Math.exp(-dt * 4);
       const bent = near && room > 0;
-      const low = bent && gaze[1] - eye.y < -0.6;
+      const low = bent && !trunked && gaze[1] - eye.y < -0.6;
       lean += ((bent ? THREE.MathUtils.clamp(far - (low ? CLOSE_LOW : room), LEAN.back, LEAN.over) : 0) - lean) * ease;
+      const reach = low ? CLOSE_LOW : room;
+      aside += ((bent ? reach * (low ? ASIDE.low : ASIDE.tall) : 0) - aside) * ease;
+      twist = bent || Math.abs(aside) > 0.02 ? -Math.atan2(aside, Math.max(0.5, near ? far - lean : reach || 1)) : 0;
       lift += ((low ? OVER_RAIL : 0) - lift) * ease;
       const level = near ? Math.max(bent ? STEEP : TILT.low, Math.atan2(gaze[1] - eye.y - lift, Math.max(0.5, far - lean))) : -0.03;
       if (facing || steps.length) tilt += (level - tilt) * (1 - Math.exp(-dt * (near ? 4 : 2)));
@@ -198,7 +207,7 @@ export function createWalk({ cine, canStand, onPath, encAt, tileOf, toWorld, ris
     close() {
       active = false;
       gaze = null;
-      lean = lift = 0;
+      lean = lift = aside = twist = 0;
       steps = [];
       facing = null;
       push.x = push.z = 0;

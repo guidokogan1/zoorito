@@ -60,6 +60,9 @@ body.photoing .zk-top {
   min-width: calc(var(--tap) * 3);
   max-width: var(--dialog-s);
 }
+.zk-top:not([data-fit="mini"]) .zk-top-level > .zk-panel-tab {
+  max-width: none;
+}
 .zk-top-level-body {
   display: flex;
   flex-direction: column;

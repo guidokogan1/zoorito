@@ -124,3 +124,31 @@ Ocho jugadores en el tutorial nuevo (niveles 1 a 10): mega novato, persona de 60
 - La plata por segundo y las entradas de cada familia no coinciden segundo a segundo: la familia paga junta al entrar.
 - Dos animales del mismo corral pueden tocarse un momento al cruzarse.
 - La foto de cerca vale aunque el animal esté de espaldas: pedir la cara la volvía una espera.
+
+## Ronda 6 · 31/12/2026
+
+Cinco miradas sobre los niveles 1 a 10: jugador de Reddit, cínico de X, artista 3D, diseñador de videojuegos y diseñador de producto.
+
+**Arreglado**
+- Comida: todos los animales comían zanahoria. Ahora es un puñado de alimento en bolitas, en la mano abierta. Los peligrosos siguen sin comer de la mano. Por dentro el puesto se sigue llamando `zanahorias`, para que las partidas guardadas funcionen.
+- Dar de comer: la cámara se pone de costado, el brazo tiene codo y puño, y la mano va a la boca real de cada animal. Al elefante la cámara le quedaba dentro de la cabeza.
+- Nivel 9: pedía servicios antes de bajar la entrada, contra lo que decía la gente. Además el paso del precio podía repetirse sin fin.
+- El cartel del tutorial avanza siempre que el paso se cumple, también desde una ventana.
+- «Ya lo sé» repetía el cartel y sonaba a respuesta. Es «Saltar» y aparece a los 12 segundos.
+- La ficha del corral repetía la frase del tutorial.
+- Teléfono: al empezar se ven la entrada y los corrales. Las flechas de agrandar no tapan al resto.
+- La mano entra de costado en los botones chicos y no los tapa.
+- Entrada: una sola boletería, el cartel con los soportes al derecho, menos fardos y más contraste entre tierra y cerco.
+- Un corral triste mostraba +0 en verde.
+- Nivel 9: la estrella de los contentos podía decir 71% de 70% y no darse, por una condición que no decía.
+
+**Para la próxima**
+- Decidir más sin la mano desde el nivel 5.
+- Nivel 8: el agua pintada compite con la laguna.
+- Nivel 10: la estrella de los empleados sale casi gratis.
+- Mostrar la barra de arriba de a poco en los primeros niveles, y nombrar los botones de la derecha.
+- Que las categorías de Construir no cambien de lugar entre niveles.
+- Rosa y Tomás se parecen demasiado.
+
+**Decidido, no reportar**
+- Los presupuestos quedan con 25 % de aire o más: salió de cómo juega Guido, no de una cuenta.

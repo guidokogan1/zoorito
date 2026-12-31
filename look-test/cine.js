@@ -21,6 +21,7 @@ void main(){
  c=mix(c,vec3(1.,.95,.8)*(.86+.14*noise(d.xy*46.)),night*smoothstep(.99925,.99935,moon));
  c+=night*vec3(.5,.55,.75)*(pow(max(moon,0.),260.)*.45+pow(max(moon,0.),40.)*.14);
  gl_FragColor=vec4(c*c*.92,1.);
+ #include <colorspace_fragment>
 }`;
 
 const MOON_SPOT = new THREE.Vector3(50, 17, 25).normalize();

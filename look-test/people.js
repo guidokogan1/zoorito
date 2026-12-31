@@ -260,6 +260,7 @@ export const HIP = 1.05;
 const THIGH = 0.5,
   SHIN = 0.47,
   UPPER = 0.4;
+const HANDFUL = [[0, 0.06, 0.08], [0.05, 0.05, 0.05], [-0.05, 0.05, 0.06], [0.03, 0.05, 0.13], [-0.03, 0.05, 0.13], [0.01, 0.1, 0.09]];
 const SKULL = [
   { y: -0.264, x: 0.15, d: 0.15, z: 0.05 }, { y: -0.232, x: 0.2, d: 0.2, z: 0.055 }, { y: -0.16, x: 0.243, d: 0.24, z: 0.038 }, { y: -0.06, x: 0.278, d: 0.278, z: 0.016 },
   { y: 0.06, x: 0.299, d: 0.297, z: 0.003 }, { y: 0.18, x: 0.268, d: 0.268 }, { y: 0.28, x: 0.17, d: 0.17 }, { y: 0.33, x: 0.06, d: 0.06 },
@@ -302,8 +303,8 @@ export const FORMS = {
     ...both(strap),
   ),
   phone: new THREE.BoxGeometry(0.27, 0.15, 0.03),
-  carrot: new THREE.ConeGeometry(0.062, 0.36, 8).rotateX(Math.PI / 2).translate(0, 0, 0.18),
-  leaf: join(...[-0.5, 0, 0.5].map((lean) => new THREE.ConeGeometry(0.022, 0.17, 5).rotateX(-Math.PI / 2).translate(0, 0, -0.08).rotateY(lean))),
+  carrot: join(...HANDFUL.map(([x, y, z]) => new THREE.SphereGeometry(0.036, 6, 5).translate(x, y, z))),
+  leaf: new THREE.SphereGeometry(0.1, 9, 6).scale(1, 0.3, 1.1).translate(0, 0.01, 0.08),
   bag: join(shape([{ y: -0.34, x: 0.1, d: 0.07 }, { y: -0.33, x: 0.12, d: 0.085 }, { y: -0.08, x: 0.135, d: 0.095 }], 10)),
   bunch: join(...[[-0.06, 0.02], [0.06, 0.03], [0, -0.04]].map(([x, z]) => new THREE.SphereGeometry(0.055, 7, 5).translate(x, -0.07, z))),
   hat: HATS.navidad.hat,
@@ -312,6 +313,7 @@ export const FORMS = {
   shaft: join(shape([{ y: -0.16, x: 0.024 }, { y: GRIP + 0.52, x: 0.02 }], 6), ball(0, -0.17, 0.0, 0.045, 0.06, 0.045, 7, 5)),
 };
 
+const PELLET = "#a9703a";
 const SHIRTS = ["#d96c4a", "#4f86a8", "#e3b347", "#6aa35a", "#efe8da", "#b8608f", "#5b5a9a", "#e89a5c", "#3f8f86", "#c94f5f"],
   PANTS = ["#33435c", "#4a3d33", "#6b6f78", "#2f3a2f", "#7a5a3a", "#3b3b46"],
   SKINS = ["#f1c8a5", "#d9a27a", "#a86b45", "#6e4429", "#f6d9bf", "#c58c62"],
@@ -418,9 +420,9 @@ export function createPeople(scene, count) {
     set("eyes", "#2a1a18");
     set("mouth", ["#a86b45", "#6e4429"].includes(p.skin) ? "#6b2a26" : "#9c4a3c");
     set("phone", "#23262f");
-    set("carrot", "#f07f22");
-    set("bunch", "#f07f22");
-    set("leaf", "#4f9b3a");
+    set("carrot", PELLET);
+    set("bunch", PELLET);
+    set("leaf", p.skin);
     set("bag", "#f0e2c0");
     set("canopy", UMBRELLAS[(i * 5 + 2) % UMBRELLAS.length]);
     set("shaft", "#4a3a34");
@@ -492,7 +494,7 @@ export function createPeople(scene, count) {
     world.multiplyMatrices(base, at(local, hand[0], hand[1], hand[2] + 0.05, tilt, 0, 0));
     meshes.leaf.setMatrixAt(n, world);
     meshes.leaf.setColorAt(n, p.tone.leaf);
-    meshes.carrot.setMatrixAt(n, world.scale(size.set(1, 1, left)));
+    meshes.carrot.setMatrixAt(n, world.scale(size.setScalar(0.45 + 0.55 * left)));
     meshes.carrot.setColorAt(n, p.tone.carrot);
   };
   const umbrella = (p, i, y, z, open) => {

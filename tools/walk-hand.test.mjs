@@ -7,13 +7,13 @@ registerHooks({ resolve: (name, context, next) => (name === "three" ? { url: thr
 const THREE = await import(three);
 const { createHand } = await import("../look-test/walk-hand.js");
 
-const tipOf = (scene, left) => {
+const palmOf = (scene) => {
   const arm = scene.children.find((one) => one.isGroup).children[0];
   scene.updateMatrixWorld(true);
-  return arm.localToWorld(new THREE.Vector3(0, 0, -(0.12 + 0.44 * left)));
+  return arm.localToWorld(new THREE.Vector3(0, 0, -0.1));
 };
 
-test("the carrot reaches the mouth of a low, a middle and a tall animal", () => {
+test("the open palm sits right under the mouth of a low, a middle and a tall animal", () => {
   for (const [x, y, z] of [[0, 0.3, -0.7], [0.1, 1.2, -1.2], [-0.4, 2.8, -2.1]]) {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera();
@@ -22,11 +22,11 @@ test("the carrot reaches the mouth of a low, a middle and a tall animal", () => 
     const hand = createHand(scene);
     const at = new THREE.Vector3(x, y, z);
     for (let i = 0; i < 60; i++) hand.frame(1 / 30, camera, { on: true, left: 0.6, at });
-    assert.ok(tipOf(scene, 0.6).distanceTo(at) < 0.06, `${[x, y, z]}`);
+    assert.ok(palmOf(scene).distanceTo(at) < 0.09, `${[x, y, z]}`);
   }
 });
 
-test("without carrots the hand goes away", () => {
+test("without food the hand goes away", () => {
   const scene = new THREE.Scene();
   const hand = createHand(scene);
   const camera = new THREE.PerspectiveCamera();

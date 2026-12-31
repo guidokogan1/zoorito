@@ -16,7 +16,7 @@ Rediseño de cero pedido por Guido el 21/12: los primeros se sienten tutorial, d
 - **Los niveles complejos son largos.** Piden armar mucho, mejorar los corrales y llenar el zoo de gente, con eventos más seguidos.
 - **La plata se ajusta nivel a nivel.** En el tutorial sobra; desde el desierto alcanza para la construcción más barata que gana y poco más. `tools/levels-economy.test.mjs` guarda esa construcción por nivel y falla si la plata deja de alcanzar.
 - **El presupuesto deja al menos 25% de margen sobre la construcción más barata (25/12).** Antes dejaba entre 6 y 12%, y Guido jugó cuatro veces el nivel 13 sin lograrlo. Pasarse no pierde la estrella para siempre: vender devuelve la mitad y deja de contar como gasto. Para darla, el objetivo principal tiene que seguir cumplido. La prueba exige el margen.
-- **Dar de comer y pasear están en todos los mundos (30/12).** Desde el nivel 1, algunas familias traen zanahorias y le dan a cualquier animal que no cace; con un puesto (en el 4 y desde el 10) compran más. Desde el 6, las especies tranquilas pueden salir a pasear: se activa en su corral y salen sólo si están felices. No cambia ninguna meta ni el dinero de un nivel. Pedido de Guido.
+- **Dar de comer y pasear están en todos los mundos (30/12).** Desde el nivel 1, algunas familias traen alimento y le dan a cualquier animal que no cace; con un puesto (en el 4 y desde el 10) compran más. Desde el 6, las especies tranquilas pueden salir a pasear: se activa en su corral y salen sólo si están felices. No cambia ninguna meta ni el dinero de un nivel. Pedido de Guido.
 - **Mecánicas nuevas de este rediseño:** agua limitada por nivel (el pozo del desierto), animales que toman menos agua (camello, cabra, zorro), metas de aguantar (todo feliz durante N horas del zoo), eventos por nivel, niveles complejos marcados en el mapa y paisaje por mundo.
 
 Duración: corto = 2 a 4 minutos, medio = 5 a 8, largo = 10 o más (a 1×).
@@ -27,10 +27,10 @@ Pradera verde. Sin eventos, plata de sobra, casi imposible perder.
 
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
-| 1 | Primer corral | corto | Un caballo solo con sed, hambre y sin pasto. Todo resuelto, sigue triste: te acercas a pie, le das una zanahoria y entiendes que le falta compañía. | agua y comida para tu caballo · 2 caballos felices · una zanahoria de tu mano |
+| 1 | Primer corral | corto | Un caballo solo con sed, hambre y sin pasto. Todo resuelto, sigue triste: te acercas a pie, le das alimento en la mano y entiendes que le falta compañía. | agua y comida para tu caballo · 2 caballos felices · un puñado de tu mano |
 | 2 | Un suelo a su medida | corto | Tres alpacas comen y beben, pero algo falta: tocar el corral dice qué. Con pasto llega la cuarta y piden más comida. | 4 alpacas felices · gasta $480 o menos · foto de cerca de una alpaca feliz |
-| 3 | Les falta espacio | corto | Mover el mapa, agrandar con las flechas, deshacer. Practica la zanahoria del nivel 1. | 4 ovejas felices · gasta $450 o menos · una zanahoria de tu mano |
-| 4 | Abrir las puertas | corto | La gente entra por el camino, paga y les da zanahorias a tus animales. Más animales felices traen más gente. | un camino a los dos corrales · las familias dan 6 zanahorias · 48 visitantes a la vez |
+| 3 | Les falta espacio | corto | Mover el mapa, agrandar con las flechas, deshacer. Practica dar de comer en la mano. | 4 ovejas felices · gasta $90 o menos · 4 puñados de tu mano |
+| 4 | Abrir las puertas | corto | La gente entra por el camino, paga y les da alimento a tus animales. Más animales felices traen más gente. | un camino a los dos corrales · las familias dan 8 puñados · 40 visitantes a la vez |
 | 5 | Tu propio corral | medio | Quitar lo que estorba y dibujar un corral desde cero, donde la gente pueda verlo. | 3 cerdos felices · gasta $950 o menos · la gente llega hasta los cerdos |
 
 ## Mundo 2 · El zoo (6–10) · tutorial avanzado y primer nivel complejo
@@ -39,11 +39,11 @@ Pradera con más vida. Cada nivel suma un sistema.
 
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
-| 6 | Cada uno en su casa | medio | Dos especies que no conviven: una tiene corral, la otra no. Los tímidos piden escondite y lo bello atrae gente. | 2 burros y 2 ciervos felices · un escondite para los ciervos · belleza 50 con 3 adornos distintos |
-| 7 | El lobo | medio | Un lobo se metió con los caballos y no queda lugar: se compra terreno, se dibuja un corral y se lo muda. El lobo no come zanahorias. | 2 lobos felices, sin asustar a los caballos · gasta $1.700 o menos · foto de cerca de un lobo feliz |
-| 8 | La laguna | medio | Se rompió la tubería: el agua se pinta o se toma de la laguna. Y las cabras quieren subir. | 4 cabras y 2 burros felices · un corral que bebe de la laguna · una cabra en lo más alto |
+| 6 | Cada uno en su casa | medio | Dos especies que no conviven: una tiene corral, la otra no. Los tímidos piden escondite y lo bello atrae gente. | 2 burros y 2 ciervos felices · un escondite para los ciervos · belleza 75 con 3 adornos distintos |
+| 7 | El lobo | medio | Un lobo se metió con los caballos y no queda lugar: se compra terreno, se dibuja un corral y se lo muda. El lobo no come de la mano. | 2 lobos felices, sin asustar a los caballos · gasta $1.450 o menos · foto de cerca de un lobo feliz |
+| 8 | La laguna | medio | Se rompió la tubería: el agua se pinta o se toma de la laguna. Y las cabras quieren subir. | 4 cabras y 2 burros felices · un corral que bebe de la laguna · una cabra feliz en lo más alto |
 | 9 | Día de visitas | medio | La gente opina: sed, hambre, baños. Después eliges cuánto vale entrar. | comida, bebidas y baños · 45 visitantes a la vez · 70% contentos con tu precio |
-| 10 | **Nivel complejo: La gran apertura** | largo | Todo se vacía a la vez: se contrata ayuda y desde ahí el zoo es tuyo, con lluvia, fugas y dos lobos sin casa. | 9 animales felices de 3 especies · un cuidador y un limpiador · 38 visitantes a la vez |
+| 10 | **Nivel complejo: El gran domingo** | largo | Todo se vacía a la vez: se contrata ayuda y desde ahí el zoo es tuyo, con lluvia, fugas y dos lobos sin casa. | 9 animales felices de 3 especies · un cuidador y un limpiador · 45 visitantes a la vez |
 
 ## Mundo 3 · El desierto (11–15) · el agua no alcanza
 
@@ -54,8 +54,8 @@ Arena por todos lados, calor siempre. **El pozo da para pocos bebederos** y no s
 | 11 | El pozo | corto | Dos camellos ya están y el tercero entra: la primera estrella es fácil. Para que estén cómodos hay que agrandar, o mudarlos junto al pozo y dejar el bebedero viejo para las cabras. | 3 camellos felices · gasta $1.150 o menos · foto de cerca de un camello feliz |
 | 12 | Cabras al sol | medio | Los camellos ocupan casi todo: achicarlos devuelve plata y da sitio a las cabras, dejarlos anchos las manda a la franja del risco, que ya tiene sombra. | 4 cabras y 3 camellos felices · gasta $1.350 o menos · belleza 30 |
 | 13 | Sed | medio | El risco da sombra gratis y dos fuentes secas tapan su pie: venderlas da plata y sombra, dejarlas trae más gente y obliga a comprar sombrillas. | 8 animales felices · gasta $3.250 o menos · foto de cerca de un zorro feliz |
-| 14 | El oasis | largo | Tres corrales viejos y una laguna que toca uno solo: ese bebe gratis, para los otros hay dos casillas de agua. | 2 camellos, 3 cabras y 2 zorros felices · belleza 40 · las familias dan 8 zanahorias |
-| 15 | **Nivel complejo: La gran sequía** | largo | La laguna da de beber al corral que la toca. O llegan los camellos agrandando el suyo, o la orilla es para las cabras. | 12 animales felices · las familias dan 20 zanahorias · 64 visitantes a la vez |
+| 14 | El oasis | largo | Tres corrales viejos y una laguna que toca uno solo: ese bebe gratis, para los otros hay dos casillas de agua. | 2 camellos, 3 cabras y 2 zorros felices · belleza 40 · las familias dan 8 puñados |
+| 15 | **Nivel complejo: La gran sequía** | largo | La laguna da de beber al corral que la toca. O llegan los camellos agrandando el suyo, o la orilla es para las cabras. | 12 animales felices · las familias dan 20 puñados · 64 visitantes a la vez |
 
 ## Mundo 4 · La sabana (16–20) · espacio y cazadores
 
@@ -69,7 +69,7 @@ León y tigre piden el doble del mínimo real (28/12): con la norma sola, una pa
 | 17 | Cuellos largos | medio | El corral está en un claro del bosque, rodeado de flores: agrandarlo sale menos y las pierde, hacer otros dos contra los árboles las conserva. | 3 cebras, 3 jirafas y 3 ñus felices · gasta $5.200 o menos · belleza 55 |
 | 18 | Más terreno | largo | Los elefantes no entran: comprar lotes es caro y simple, juntar corrales es barato y hay que pensarlo. | 2 elefantes felices · gasta $4.700 o menos · foto de cerca de un elefante feliz |
 | 19 | El cazador | medio | Una charca toca el corral vacío: ahí beben gratis leones o cebras. Las cebras mudadas quedan sin lugar para las gacelas. | 2 leones felices, sin asustar a las cebras · gasta $3.000 o menos · 30 visitantes a la vez |
-| 20 | **Nivel complejo: El rey de la sabana** | largo | Hace calor y la roca da sombra gratis a quien la toca: jirafas junto a la roca, o una granja barata que paga sombrillas. | 12 animales felices de 4 especies · las familias dan 25 zanahorias · 70 visitantes a la vez |
+| 20 | **Nivel complejo: El rey de la sabana** | largo | Hace calor y la roca da sombra gratis a quien la toca: jirafas junto a la roca, o una granja barata que paga sombrillas. | 12 animales felices de 4 especies · las familias dan 25 puñados · 70 visitantes a la vez |
 
 ## Mundo 5 · El río (21–25) · agua de sobra
 
@@ -81,7 +81,7 @@ Verde húmedo y lluvias seguidas. El agua sobra, pero los animales que nadan son
 | 22 | Temporada de lluvias | medio | Con lluvia viene la mitad de la gente: hay que hacer un zoo que valga la pena igual. | 38 visitantes a la vez · belleza 60 · comida, bebidas y baños |
 | 23 | El oso | medio | Un animal caro y grande: 750 m² con agua para nadar. | un oso feliz · gasta $2.000 o menos · foto de cerca de un oso pardo feliz |
 | 24 | El tigre | medio | El tigre nada y se escapa: junto al río bebe gratis y hay que cruzar el puente, de este lado tiene árboles y necesita bebedero. | un tigre feliz · gasta $1.750 o menos · belleza 45 |
-| 25 | **Nivel complejo: El gran río** | largo | Cuatro especies de agua, lluvias seguidas y fugas, con la plata justa. | 2 hipopótamos, un oso, un tigre y 2 elefantes felices · las familias dan 15 zanahorias · 34 visitantes a la vez |
+| 25 | **Nivel complejo: El gran río** | largo | Cuatro especies de agua, lluvias seguidas y fugas, con la plata justa. | 2 hipopótamos, un oso, un tigre y 2 elefantes felices · las familias dan 15 puñados · 34 visitantes a la vez |
 
 ## Mundo 6 · Las estrellas (26–30) · fama
 
@@ -90,7 +90,7 @@ Selva y bambú. Animales famosos, exigentes y caros; la gente paga entrada y opi
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
 | 26 | Los babuinos | corto | Inquietos: viven aparte, necesitan juguetes y se escapan. | 4 babuinos felices · gasta $2.150 o menos · belleza 45 |
-| 27 | El rinoceronte | medio | Grande, caro y de tierra: el error sale caro. | un rinoceronte feliz · gasta $2.000 o menos · las familias dan 6 zanahorias |
+| 27 | El rinoceronte | medio | Grande, caro y de tierra: el error sale caro. | un rinoceronte feliz · gasta $2.000 o menos · las familias dan 6 puñados |
 | 28 | Lo que dice la gente | medio | La entrada y las opiniones: un zoo lindo cobra más. | 70% de visitantes contentos · 8 familias pagan $20 · 52 visitantes a la vez |
 | 29 | El ciervo real | largo | Un animal estrella exigente: corral solo, pasto, juguete y un zoo lindo. | el ciervo real feliz · belleza 70 · foto de cerca de un ciervo real feliz |
 | 30 | **Nivel complejo: El panda** | muy largo | Todo el juego: un panda 10/10, un zoo grande y feliz, todos los eventos. | panda con nota 10: pasto, 12 casillas y 4 árboles · 20 animales felices · 130 visitantes a la vez |
@@ -104,8 +104,8 @@ Estero y lagunas. Animales que nadan y otros que no pueden mojarse.
 | 31 | Los carpinchos | corto | Entrada al pantano: un grupo que vive medio en el agua. | 4 capibaras felices · gasta $1.800 o menos · belleza 40 |
 | 32 | Patas en el agua | medio | El ciervo de los pantanos comparte el estero con los carpinchos. | 3 ciervos de los pantanos felices · un escondite para los ciervos de los pantanos · 32 visitantes a la vez |
 | 33 | El tapir | medio | Tímido y nadador: un corral completo para un solo animal. | tapir con nota 10: 17 casillas, agua, tierra y 2 árboles · gasta $1.450 o menos · foto de cerca de un tapir feliz |
-| 34 | Los que no se mojan | medio | Las cabras quieren piso seco en un mundo inundado, con pocos bebederos. | 4 cabras y 4 capibaras felices · las familias dan 10 zanahorias · belleza 50 |
-| 35 | **Nivel complejo: El gran estero** | largo | Cuatro especies de agua, felices a la vez. | 4 capibaras, 3 ciervos, un tapir y 2 hipopótamos felices · las familias dan 20 zanahorias · 62 visitantes a la vez |
+| 34 | Los que no se mojan | medio | Las cabras quieren piso seco en un mundo inundado, con pocos bebederos. | 4 cabras y 4 capibaras felices · las familias dan 10 puñados · belleza 50 |
+| 35 | **Nivel complejo: El gran estero** | largo | Cuatro especies de agua, felices a la vez. | 4 capibaras, 3 ciervos, un tapir y 2 hipopótamos felices · las familias dan 20 puñados · 62 visitantes a la vez |
 
 ## Mundo 8 · El polo (36–40) · frío
 
@@ -114,10 +114,10 @@ Nieve y pinos. Animales que sufren el calor.
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
 | 36 | Los renos | corto | Manada del frío: pasto y roca. | 4 renos felices · gasta $2.850 o menos · belleza 45 |
-| 37 | La manada y los lobos | medio | Cazadores y presas: los lobos lejos de los renos. | 2 lobos felices, sin asustar a los renos · las familias dan 8 zanahorias · 30 visitantes a la vez |
+| 37 | La manada y los lobos | medio | Cazadores y presas: los lobos lejos de los renos. | 2 lobos felices, sin asustar a los renos · las familias dan 8 puñados · 30 visitantes a la vez |
 | 38 | El oso polar | medio | Grande y caro: agua fría y roca. | oso polar con nota 10: 30 casillas, agua y roca · gasta $3.400 o menos · foto de cerca de un oso polar feliz |
-| 39 | Ola de calor | largo | El calor llega al polo: sombra y agua para los que la sufren. | 4 renos y un oso polar felices con calor · una zanahoria de tu mano · gasta $700 o menos |
-| 40 | **Nivel complejo: La expedición** | muy largo | Un zoo del frío entero, con cazadores y presas. | un oso polar, 4 renos, 2 lobos y 3 bisontes felices · las familias dan 15 zanahorias · 66 visitantes a la vez |
+| 39 | Ola de calor | largo | El calor llega al polo: sombra y agua para los que la sufren. | 4 renos y un oso polar felices con calor · un puñado de tu mano · gasta $700 o menos |
+| 40 | **Nivel complejo: La expedición** | muy largo | Un zoo del frío entero, con cazadores y presas. | un oso polar, 4 renos, 2 lobos y 3 bisontes felices · las familias dan 15 puñados · 66 visitantes a la vez |
 
 ## Mundo 9 · La selva (41–45) · calor y escapes
 
@@ -129,7 +129,7 @@ Nieve y pinos. Animales que sufren el calor.
 | 42 | Los gorilas | medio | Familia aparte, con árboles y juguetes. | 3 gorilas felices · gasta $5.750 o menos · foto de cerca de un gorila feliz |
 | 43 | Escapistas | medio | Escapes muy seguidos: los animales contentos se escapan menos. | 5 babuinos felices · foto de cerca de un babuino feliz · 33 visitantes a la vez |
 | 44 | La sombra de la selva | medio | El tigre caza tapires: dos corrales, sombra y agua. | un tigre y un tapir felices · gasta $2.950 o menos · belleza 60 |
-| 45 | **Nivel complejo: Corazón de la selva** | muy largo | Cinco especies que no conviven, con calor y escapes. | un jaguar, un tigre, 3 gorilas, un tapir y 4 babuinos felices · las familias dan 20 zanahorias · 62 visitantes a la vez |
+| 45 | **Nivel complejo: Corazón de la selva** | muy largo | Cinco especies que no conviven, con calor y escapes. | un jaguar, un tigre, 3 gorilas, un tapir y 4 babuinos felices · las familias dan 20 puñados · 62 visitantes a la vez |
 
 ## Mundo 10 · El gran zoo (46–50) · todo junto
 
@@ -151,11 +151,11 @@ Islas de arena y roca con un faro. Seis especies con cuerpos nuevos: tres reptil
 
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
-| 51 | La tortuga centenaria | corto | Presenta las islas con un animal lento y fácil. | 3 tortugas gigantes felices · gasta $3.100 o menos · una zanahoria de tu mano |
+| 51 | La tortuga centenaria | corto | Presenta las islas con un animal lento y fácil. | 3 tortugas gigantes felices · gasta $3.100 o menos · un puñado de tu mano |
 | 52 | Patas largas | medio | Una bandada de 6 con laguna y un corral grande para correr. | 6 flamencos y 2 avestruces felices · gasta $6.200 o menos · foto de cerca de un flamenco feliz |
 | 53 | La colonia | medio | Pingüinos con calor: agua, rocas y sombra. | 4 pingüinos felices · 2 animales de paseo a la vez · 26 visitantes a la vez |
 | 54 | Sol y escamas | medio | Dos cazadores, cada uno en su corral y lejos de las tortugas. | un cocodrilo y un dragón de Komodo felices · gasta $4.150 o menos · belleza 50 |
-| 55 | **Nivel complejo: El faro** | muy largo | Las seis especies a la vez, con calor y escapes. | 3 tortugas, 6 flamencos, 2 avestruces, 4 pingüinos, un cocodrilo y un Komodo felices · las familias dan 20 zanahorias · 88 visitantes a la vez |
+| 55 | **Nivel complejo: El faro** | muy largo | Las seis especies a la vez, con calor y escapes. | 3 tortugas, 6 flamencos, 2 avestruces, 4 pingüinos, un cocodrilo y un Komodo felices · las familias dan 20 puñados · 88 visitantes a la vez |
 
 El mínimo del avestruz sale del Gutachten alemán de ratites (1000 m² para hasta 3, más 200 por animal). Los de los reptiles, el flamenco y el pingüino son valores de juego sin norma verificada, y la ficha lo dice. En el modo libre las seis especies llegan sólo por canje.
 
@@ -183,7 +183,7 @@ Hay poco terreno. A los animales que trepan, levantarles el piso les suma lugar:
 | 62 | La cima | medio | Un animal que vive solo y quiere una loma de 3. | leopardo de las nieves cómodo: roca, un arbusto, una loma de 3 y 16 casillas · gasta $2.700 o menos · belleza 55 |
 | 63 | Vecinos apretados | medio | Tres corrales que no pueden crecer: la única salida es para arriba. | 3 alpacas, 3 llamas y 5 cabras felices · 9 escalones en el corral de las cabras · gasta $1.500 o menos |
 | 64 | El mirador | medio | Un corral perfecto y una visita bien atendida. | 3 íbices con nota 10: 14 casillas, roca, pasto y 15 escalones · 1 leopardo de las nieves feliz · 75% de visitantes contentos |
-| 65 | **Nivel complejo: La cumbre** | muy largo | Seis especies que trepan, terreno por comprar y corrales que cuestan. | 3 íbices, 1 leopardo de las nieves, 3 alpacas, 5 cabras, 1 puma y 2 pandas rojos felices · las familias dan 20 zanahorias · 130 visitantes a la vez |
+| 65 | **Nivel complejo: La cumbre** | muy largo | Seis especies que trepan, terreno por comprar y corrales que cuestan. | 3 íbices, 1 leopardo de las nieves, 3 alpacas, 5 cabras, 1 puma y 2 pandas rojos felices · las familias dan 20 puñados · 130 visitantes a la vez |
 
 La regla vive en `look-test/height-rules.js` y vale en todo el juego, sólo si **todos** los animales del corral trepan. Los mínimos del íbice salen de la norma de la cabra montés y los del leopardo de las nieves de la de felinos grandes, y la ficha lo dice.
 
@@ -199,10 +199,10 @@ Los niveles 1 a 10 enseñan jugando: una línea corta, una mano que señala el b
 
 | Nivel | Lo que se aprende |
 |---|---|
-| 1 | poner agua y comida, pintar, recorrer a pie, dar una zanahoria, traer un animal |
+| 1 | poner agua y comida, pintar, recorrer a pie, dar de comer en la mano, traer un animal |
 | 2 | tocar un corral, leer qué falta, resolverlo desde ahí, sacar una foto |
 | 3 | mover y acercar el mapa, agrandar, deshacer |
-| 4 | caminos, visitantes, velocidad, puesto de zanahorias, la gente alimenta a los animales, comida |
+| 4 | caminos, visitantes, velocidad, puesto de alimento, la gente alimenta a los animales, comida |
 | 5 | quitar, dibujar un corral, poblarlo |
 | 6 | separar especies, esconder a los tímidos, belleza con adornos distintos |
 | 7 | comprar terreno, mudar animales, cazadores y presas |
@@ -368,7 +368,7 @@ Desde el nivel 11, al juntar las estrellas de una parte la historia sigue y el n
 
 - **Dónde está.** Entre El zoo y El desierto. Se abre al terminar el 10 y es opcional: el 11 no la espera. Sus niveles se llaman Huerta 1 y Huerta 2, van al final de la lista (`after` y `place` en `levels.js`) y no corren los números de los demás.
 - **El orden.** `look-test/level-path.js` dice qué nivel viene antes, cuál sigue y qué número se muestra. Nada más debe sumar o restar uno al número de nivel.
-- **Huerta 1, Una bolsa de zanahorias.** Enseña el puesto y a dar de comer a pie. Lo difícil: el lobo no come zanahorias, así que hacen falta otras especies.
+- **Huerta 1, Una bolsa de alimento.** Enseña el puesto y a dar de comer a pie. Lo difícil: el lobo no come de la mano, así que hacen falta otras especies.
 - **Huerta 2, Salir a pasear.** Enseña a dejar salir. Lo difícil: solo salen los que están felices.
-- **Metas nuevas** en `content/goals.js`: zanahorias dadas (`feeding`), dadas por el jugador (`hand`), animales de paseo a la vez (`strolling`), familias que se paran a mirarlos (`met`) y zanahorias a los que pasean (`loose`).
+- **Metas nuevas** en `content/goals.js`: puñados dados (`feeding`), dadas por el jugador (`hand`), animales de paseo a la vez (`strolling`), familias que se paran a mirarlos (`met`) y zanahorias a los que pasean (`loose`).
 - **En los demás niveles** se puede dar de comer siempre y dejar salir desde el 6. El aviso de paseo no aparece en la isla, porque ahí lo enseña el nivel.

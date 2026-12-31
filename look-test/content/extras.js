@@ -230,7 +230,7 @@ export const decoExtras = {
   juegos: { name: "Juegos para niños", price: 300, from: 2, g: "servicios", b: 3, where: "out", crowd: 0.1, upkeep: 0.1, description: "10% más visitantes. Hasta dos." },
   tiendaRegalos: { name: "Tienda de regalos", price: 400, from: 3, g: "servicios", b: 3, where: "path", face: true, shop: true, upkeep: 0.3, description: "Vende si la gente está contenta." },
   paraguas: { name: "Puesto de paraguas", price: 90, from: 2, g: "servicios", b: 2, where: "path", face: true, upkeep: 0.05, description: "Vende paraguas a $15 cuando llueve." },
-  zanahorias: { name: "Puesto de zanahorias", price: 120, from: 2, g: "servicios", b: 2, where: "path", face: true, upkeep: 0.05, plural: "puestos de zanahorias", description: "Vende comida para los animales a $10." },
+  zanahorias: { name: "Puesto de alimento", price: 120, from: 2, g: "servicios", b: 2, where: "path", face: true, upkeep: 0.05, plural: "puestos de alimento", description: "Bolsas para los animales, a $10." },
   cafe: { name: "Café con mesas", price: 450, from: 3, g: "servicios", b: 3, where: "path", face: true, svc: "comida", also: "bebida", upkeep: 0.3, description: "Comida y bebida. Al lado de un camino." },
   estacionCuidadores: { name: "Estación de cuidadores", price: 300, from: 3, g: "servicios", b: 1, where: "out", face: true, station: true, description: "Equipo 50% más rápido a menos de 6 pasos." },
   estatua: { name: "Estatua del zoo", price: 120, from: 2, g: "deco", s: "gente", b: 10, where: "out", description: "Suma mucha belleza." },

@@ -50,7 +50,7 @@ export function TopBar() {
     body:
       '<span class="zk-top-badge" data-tone="beauty">' +
       svgI("flor", 22) +
-      '</span><span class="zk-top-figure"><b class="zu-num" id="bel"></b><small class="zu-1line" id="belSub">belleza</small></span>',
+      '</span><span class="zk-top-figure"><b class="zu-num" id="bel"></b><small class="zu-1line" id="belSub">puntos</small></span>',
   });
   const time = Panel({
     label: "Día 1",

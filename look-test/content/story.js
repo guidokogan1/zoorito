@@ -22,14 +22,14 @@ export const STORY = Object.fromEntries([
     primercorral: ["Esta granja fue mi vida y ahora es tuya. Mi caballo tiene sed, y está solo.", "Mira cómo comen juntos. Hacía años que no lo veía tan tranquilo."],
     alpacasdemontana: ["Mi hermana vio a tu caballo y te confía tres alpacas. Extrañan a la cuarta.", "Hoy le mando una foto a mi hermana. Va a llorar, la conozco."],
     necesitanlugar: ["Cuidaste a las alpacas, y mis ovejas crecieron: ya no caben en su corral.", "Ahora sí. Un corral pequeño entristece a cualquiera."],
-    abrirlaspuertas: ["Tantas bocas cuestan dinero. Los vecinos pagarían por verlos: ¿abrimos?", "¡Vino medio pueblo! Esto ya no es una granja: es un zoo."],
+    abrirlaspuertas: ["Tantas bocas cuestan dinero. Los vecinos pagarían por verlos: ¿abrimos?", "¡Vinieron los vecinos! Esto ya no es una granja: es un zoo."],
     tupropiocorral: ["La gente pregunta por los cerdos. Esta vez el corral lo haces tú, desde cero.", "Ya sabes todo lo que yo sabía. Lo demás lo aprenderás tú."],
   }),
   ...told("tomas", {
-    burrosyciervos: ["Traigo dos burros. Mis alumnos nunca han visto un ciervo: ¿les enseñas uno?", "Los niños dibujaron los dos corrales. Ya están en la pared del aula."],
+    burrosyciervos: ["Dos burros buscan casa. Mis alumnos nunca han visto un ciervo: ¿les enseñas uno?", "Los niños dibujaron los dos corrales. Ya están en la pared del aula."],
     ellobo: ["Tantos animales atrajeron a un lobo. No es malo: necesita su propia casa.", "Los caballos, tranquilos. Mañana cuento en clase que el lobo no era malo."],
     lalaguna: ["La obra del lobo rompió la tubería. No hay bebederos, pero sí una laguna.", "Beben todos, ¡y sin cargar un solo cubo!"],
-    diadevisitas: ["La laguna es famosa y la entrada está cara. ¡Y mañana viene la escuela!", "Volvieron todos, nadie lloró y ya preguntan cuándo es la próxima."],
+    diadevisitas: ["La laguna te hizo famoso, pero la entrada está cara y la gente se queja.", "Se fueron contentos, y ya se lo cuentan a todo el pueblo."],
     granapertura: ["El domingo viene todo el pueblo, y tú solo ya no das abasto. Busca ayuda.", "¡Salimos en el periódico! Y alguien te escribe desde el desierto."],
   }),
   ...told("samir", {
@@ -117,7 +117,7 @@ export const STORY = Object.fromEntries([
     elrefugio: ["Un refugio funciona el día que nace alguien.", "Tres crías en un mes. La más pequeña se llama Rosa."],
   }),
   ...told("rosa", {
-    laszanahorias: ["La huerta dio de más. Que la gente les dé zanahorias.", "Ahora vienen corriendo apenas ven una bolsa."],
+    laszanahorias: ["Molí alimento con la cosecha. Que la gente se lo dé.", "Ahora vienen corriendo apenas ven una bolsa."],
     losquepasean: ["En mi granja las gallinas andaban sueltas. ¿Y aquí?", "Una gallina me siguió hasta la puerta. Como antes."],
   }),
 ]);

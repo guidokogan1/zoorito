@@ -26,8 +26,12 @@ const middleOf = (el) => {
 const LABELLED = 72;
 const HAND_ROOM = 36;
 const SIGN = 22;
+const SMALL_ICON = 40;
 const besideLabel = (el) => {
   const box = el.getBoundingClientRect();
+  const icon = el.querySelector("svg")?.getBoundingClientRect();
+  if (el.matches("[aria-label]") && !el.textContent.trim()) return [Math.min(box.right - 6, innerWidth - 24), box.bottom - 6];
+  if (icon?.width && !el.closest("#hudTop") && icon.width <= SMALL_ICON && icon.bottom < box.bottom - icon.height / 2) return [icon.right + 1, icon.top + icon.height / 2, "side"];
   if (box.width < LABELLED) return middleOf(el);
   if (el.dataset.left) return [box.right, box.bottom + SIGN];
   const low = innerHeight - box.bottom < HAND_ROOM;
@@ -132,10 +136,10 @@ export function createGuide(view) {
     if (step.tool && tool === step.tool) return { world: worldTarget(step, view.state(), view) };
     if (step.grow) {
       const handle = view.handle();
-      if (handle) return { el: handle, pull: 2 };
+      if (handle) return { el: handle, pull: 1 };
       return view.openPen() ? null : { world: worldTarget({ look: step.grow }, view.state(), view) };
     }
-    const need = step.tool && !tool && view.openPen() && view.sheetAnswers(step) && shown(".zk-pen-issue button");
+    const need = !tool && view.openPen() && view.sheetAnswers(step) && shown(".zk-pen-issue button");
     if (need && reach(need)) return { el: need };
     const button = deepest(pathOf(step, view.groupOf).filter((one) => shown(one)), (one) => reach(shown(one)));
     if (button) return { el: shown(button) };
@@ -201,9 +205,9 @@ export function createGuide(view) {
     const share = gestureShare(ms, view.still());
     if (target.el) {
       if (!target.el.isConnected) return pointer.hide();
-      const [x, y] = target.pull ? middleOf(target.el) : besideLabel(target.el);
+      const [x, y, from] = target.pull ? middleOf(target.el) : besideLabel(target.el);
       cells.hide();
-      if (!target.pull) return pointer.at(x, y, "tap");
+      if (!target.pull) return pointer.at(x, y, "tap", from);
       const [dx, dy] = view.pullOf(target.el, target.pull);
       return pointer.at(x + dx * share, y + dy * share, "drag");
     }
@@ -275,5 +279,7 @@ export function createGuide(view) {
     return { from, to: target.world.gesture === "drag" ? to : null };
   };
 
-  return { sync, pass, aim, frame, later, hide, on: () => !!stamp || !!praise, step: () => read()?.step || null, due: () => !stamp && !praise && !!read(), reset: () => { stamp = ""; last = null; praise = null; target = null; hide(); } };
+  const stale = () => !praise && !!stamp && (read()?.id || "") !== stamp;
+
+  return { sync, stale, pass, aim, frame, later, hide, on: () => !!stamp || !!praise, step: () => read()?.step || null, due: () => !stamp && !praise && !!read(), reset: () => { stamp = ""; last = null; praise = null; target = null; hide(); } };
 }

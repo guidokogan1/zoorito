@@ -94,3 +94,14 @@
 .coach:has(.zk-hint-text) > :is(.zk-btn, .zk-icon) {
   flex: none;
 }
+#guideSkip {
+  animation: skip-shows 1ms 12s both;
+}
+@keyframes skip-shows {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}

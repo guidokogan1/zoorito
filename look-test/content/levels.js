@@ -140,7 +140,7 @@ const stands = (S, t) => (S.deco || []).some((d) => d.t === t);
 const areaOf = ({ encs: [pen] }) => (pen ? pen.w * pen.h : 0);
 const handFed = (S) => Object.keys(S.fed?.mine || {}).length;
 const carrotsGiven = (S) => Object.values(S.fed?.mine || {}).reduce((sum, n) => sum + n, 0);
-const carrotsGoal = (n) => ({ asks: "hand", carrots: n, n: 1, t: n + " zanahorias de tu mano", ok: (S) => carrotsGiven(S) >= n, prog: (S) => Math.min(n, carrotsGiven(S)) + "/" + n });
+const carrotsGoal = (n) => ({ asks: "hand", carrots: n, n: 1, t: n + " puñados de tu mano", ok: (S) => carrotsGiven(S) >= n, prog: (S) => Math.min(n, carrotsGiven(S)) + "/" + n });
 const LAGOON = [{ kind: "laguna", at: [[9, 3, 4, 3]] }];
 
 const lotBox = (S) => {
@@ -165,10 +165,12 @@ const peakGoal = (sp, game) => ({
   prog: () => game.peakFor(sp) + "/" + MAX_STEPS,
 });
 
+const PRICE_SLACK = 2;
+const fairEnough = (S, game) => S.price == null || S.price <= game.fairPrice + PRICE_SLACK;
 const ownPriceGoal = (share, game) => ({
   asks: "people",
   t: share + "% contentos con tu precio",
-  ok: (S) => (S.price == null || S.price <= game.fairPrice) && game.satCache >= share,
+  ok: () => game.satCache >= share,
   prog: () => game.satCache + "%/" + share + "%",
 });
 
@@ -208,7 +210,7 @@ export function createLevels(ALL, game) {
         { t: "Le gusta pisar pasto.", tool: "p:pasto", pen: 1, keep: true, done: (S) => game.frac(S, 1, "pasto") >= 0.6 },
         { t: "Que sean dos caballos.", tool: "a:caballo", pen: 1, keep: true, done: (S) => game.count(S, "caballo") >= 2 },
         { t: "Mira qué les falta.", look: "caballo", fix: true, keep: true, done: (S) => game.happy(S, "caballo") >= 2 },
-        { t: "Dales una zanahoria.", point: "walk", done: (S) => handFed(S) > 0 },
+        { t: "Dales alimento en la mano.", point: "walk", done: (S) => handFed(S) > 0 },
       ],
     },
     {
@@ -271,12 +273,12 @@ export function createLevels(ALL, game) {
         { t: "Dales más espacio.", grow: 1, keep: true, done: (S) => areaOf(S) >= 7 },
         { t: "¿Te pasaste? Deshaz aquí.", point: "undo", done: (S) => !!S.did?.undo || areaOf(S) <= 9 },
         { t: "Mira qué les falta.", look: "oveja", fix: true, keep: true, done: (S) => game.happy(S, "oveja") >= 4 },
-        { t: "Dales cuatro zanahorias.", point: "walk", done: (S) => carrotsGiven(S) >= 4 },
+        { t: "Dales cuatro puñados.", point: "walk", done: (S) => carrotsGiven(S) >= 4 },
       ],
     },
     {
       key: "abrirlaspuertas",
-      rev: 5,
+      rev: 6,
       name: "Abrir las puertas",
       W: 12,
       H: 9,
@@ -297,14 +299,14 @@ export function createLevels(ALL, game) {
       },
       goals: [
         { asks: "road", t: "Un camino a los dos corrales", ok: (S) => game.reachEnc(S) >= 2, prog: (S) => Math.min(2, game.reachEnc(S)) + "/2" },
-        feedingGoal(12),
-        crowdGoal(48, game),
+        feedingGoal(8),
+        crowdGoal(40, game),
       ],
       steps: [
         { t: "Arrastra: hay dos corrales.", point: "pan", hold: 12000, done: (S) => !!(S.did?.pan || S.did?.zoom) },
         { t: "Quieren entrar: un camino.", tool: "camino", legs: [[[5, 7], [5, 5]]], keep: true, done: (S) => game.reachEnc(S) >= 1 },
         { t: "Ahora, hasta las ovejas.", tool: "camino", legs: [[[5, 5], [9, 5]], [[9, 5], [9, 4]]], show: 2, keep: true, done: (S) => game.reachEnc(S) >= 2 },
-        { t: "Pon un puesto de zanahorias.", tool: "d:zanahorias", teaches: "zanahorias", keep: true, done: (S) => stands(S, "zanahorias") },
+        { t: "Pon un puesto de alimento.", tool: "d:zanahorias", teaches: "zanahorias", keep: true, done: (S) => stands(S, "zanahorias") },
         { t: "La gente también come.", tool: "d:puesto", keep: true, done: (S) => stands(S, "puesto") },
         { t: "Tres ovejas más: más gente.", tool: "a:oveja", pen: "oveja", keep: true, done: (S) => game.count(S, "oveja") >= 6 },
         { t: "Seis comen y beben más.", look: "oveja", fix: true, keep: true, done: (S) => game.happy(S, "oveja") >= game.count(S, "oveja") },
@@ -313,7 +315,7 @@ export function createLevels(ALL, game) {
     },
     {
       key: "tupropiocorral",
-      rev: 4,
+      rev: 5,
       name: "Tu propio corral",
       W: 12,
       H: 9,
@@ -329,7 +331,7 @@ export function createLevels(ALL, game) {
         herd(S, "caballo", 2, 1);
         avenue(S, 12, 9, 5);
         lane(S, 3, 5, 4);
-        S.deco.push({ t: "puesto", c: 7, r: 2, design: "clasico" });
+        S.deco.push({ t: "tronco", c: 7, r: 2 });
       },
       goals: [
         happyGoal("3 cerdos felices", { cerdo: 3 }, game),
@@ -337,7 +339,7 @@ export function createLevels(ALL, game) {
         { asks: "road", t: "La gente llega hasta los cerdos", ok: (S) => game.count(S, "cerdo") > 0 && game.reachEnc(S) >= 2 },
       ],
       steps: [
-        { t: "Ese puesto estorba: quítalo.", tool: "borrar", cell: [7, 2], done: (S) => S.encs.length > 1 || !stands(S, "puesto") },
+        { t: "Quita ese tronco viejo.", tool: "borrar", cell: [7, 2], done: (S) => S.encs.length > 1 || !stands(S, "tronco") },
         { t: "Dibuja un corral: arrastra.", tool: "recinto", box: [7, 1, 4, 3], keep: true, done: (S) => S.encs.length > 1 },
         { t: "Aquí vivirán 3 cerdos.", tool: "a:cerdo", pen: "new", keep: true, done: (S) => game.count(S, "cerdo") >= 3 },
         { t: "Mira qué les falta.", look: "cerdo", fix: true, keep: true, done: (S) => game.happy(S, "cerdo") >= 3 },
@@ -462,7 +464,7 @@ export function createLevels(ALL, game) {
     },
     {
       key: "diadevisitas",
-      rev: 5,
+      rev: 6,
       name: "Día de visitas",
       W: 14,
       H: 10,
@@ -487,6 +489,7 @@ export function createLevels(ALL, game) {
         herd(S, "burro", 2, 3);
         avenue(S, 14, 10, 1);
         S.price = 34;
+        S.fame = 1;
       },
       goals: [
         {
@@ -500,18 +503,18 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         { t: "Escucha a la gente.", point: "visitors", done: (S) => !!S.did?.visitors },
-        { t: "La gente tiene sed.", tool: "d:bebidas", keep: true, done: () => game.svcHave("bebida") },
+        { t: "La entrada es cara: bájala.", point: "cheaper", teaches: "entrada", done: (S) => fairEnough(S, game) },
+        { t: "Vino más gente, y con sed.", tool: "d:bebidas", keep: true, done: () => game.svcHave("bebida") },
         { t: "También tiene hambre.", tool: "d:puesto", keep: true, done: () => game.svcHave("comida") },
         { t: "Y no encuentra baño.", tool: "d:banos", keep: true, done: () => game.svcHave("bano") },
         { t: "Y quiere sentarse.", tool: "d:banco", keep: true, done: (S) => stands(S, "banco") },
         { t: "Más bello, viene más gente.", tool: "d:flores", keep: true, done: (S) => stands(S, "flores") },
-        { t: "La entrada es cara: bájala.", point: "cheaper", teaches: "entrada", done: (S) => S.price == null || S.price <= game.fairPrice },
       ],
     },
     {
       key: "granapertura",
-      rev: 5,
-      name: "Abre el zoo",
+      rev: 6,
+      name: "El gran domingo",
       boss: true,
       starGate: 9,
       hard: true,
@@ -2628,7 +2631,7 @@ export function createLevels(ALL, game) {
       after: "granapertura",
       place: "Huerta 1",
       pin: 1,
-      name: "Una bolsa de zanahorias",
+      name: "Una bolsa de alimento",
       W: 18,
       H: 11,
       money: 2600,
@@ -2638,7 +2641,7 @@ export function createLevels(ALL, game) {
       cast: ["conejo", "burro"],
       events: ["escuela", "donacion"],
       eventGap: 60,
-      news: "El lobo no quiere zanahorias. Los demás, sí.",
+      news: "Al lobo nadie le da en la mano. A los demás, sí.",
       start: (S) => {
         pen(S, 1, 2, 6, 4, 4, sided("tierra", "pasto", 0.5));
         care(S, 2, 6, 4, 4, ["agua", "comida"]);

@@ -569,7 +569,7 @@ export function entrance(name = "madera", { c: [post, board, roof, left, right],
           );
         m.block(cream, x, 3.41, 0, 0.533, 0.13, 0.617);
         m.block(name === "madera" ? timber : post, x, 4.45, 0, 0.61, 0.4, 0.66);
-        m.block(post, x - side * 0.48, 3.12, 0, 0.21, 1.59, 0.31, 0, 0, -side * 0.79);
+        m.block(post, x - side * 0.48, 3.12, 0, 0.21, 1.59, 0.31, 0, 0, side * 0.79);
         m.pole(metal, x, 5.18, 0, 0.044, 1.49, 0.044);
         m.block(side < 0 ? left : right, x + side * 0.43, 5.57, 0, 0.83, 0.48, 0.074);
         m.oval("#ffc04a", x, 5.94, 0, 0.098, 0.097, 0.097);
@@ -1300,6 +1300,8 @@ function floe(m, x, y, z, k) {
 
 const rims = {
   farm(m, x, y, z, turn, k) {
+    if (hash(k, 12) > 0.34) return;
+    turn += (hash(k, 13) - 0.5) * 1.6;
     m.pole(hay[k % 2], x, y + 0.2, z, 0.2, 0.36, 0.2, Math.PI / 2, turn, 0);
     m.pole(hay[(k + 1) % 2], x, y + 0.2, z, 0.16, 0.38, 0.16, Math.PI / 2, turn, 0);
   },
@@ -1333,7 +1335,7 @@ const rims = {
 };
 const biomes = {
   farm: {
-    ground: { pasto: "#93cc58", tierra: "#9a6b43" },
+    ground: { pasto: "#93cc58", tierra: "#c49a6a" },
     stripes: "#80bd4b",
     landmarks: [
       { make: () => cached("barn", barn), per: 25, scale: 1.25, wide: true, corner: true },
@@ -2095,9 +2097,6 @@ Object.assign(props, {
   zanahorias: () =>
     cached("carrot-stand", (base) => {
       const m = scaled(base, 1.1);
-      const root = (x, y, z, size, turn, lean) => {
-        m.add(new THREE.ConeGeometry(1, 1, 8), "#f07f22", x, y, z, 0.075 * size, 0.42 * size, 0.075 * size, Math.PI / 2 + lean, 0, turn);
-      };
       m.block(timber, 0, 0.36, 0.1, 1.5, 0.72, 0.8);
       for (let i = 0; i < 5; i++) m.block(i % 2 ? "#e9b878" : "#d99a56", -0.6 + i * 0.3, 0.36, 0.515, 0.285, 0.64, 0.03);
       m.block(cream, 0, 0.75, 0.1, 1.64, 0.07, 0.94);
@@ -2107,13 +2106,13 @@ Object.assign(props, {
       for (const s of sides) {
         const x = s * 0.4;
         m.block("#a8743f", x, 0.87, 0.16, 0.62, 0.17, 0.56);
-        for (let i = 0; i < 5; i++) {
-          root(x - 0.22 + i * 0.11, 0.98 + (i % 2) * 0.03, 0.2, 1, 0, 0.08);
-          for (const lean of [-0.4, 0.4]) m.add(new THREE.ConeGeometry(1, 1, 5), "#4f9b3a", x - 0.22 + i * 0.11, 1.03 + (i % 2) * 0.03, -0.05, 0.022, 0.2, 0.022, -0.9, 0, lean);
-        }
+        m.oval("#a9703a", x, 0.95, 0.16, 0.27, 0.12, 0.24);
+        for (let i = 0; i < 16; i++) m.oval(i % 3 ? "#b98048" : "#8f5a2c", x + (hash(i, 41) - 0.5) * 0.42, 1.03 + hash(i, 42) * 0.05, 0.16 + (hash(i, 43) - 0.5) * 0.36, 0.045, 0.036, 0.045);
       }
-      m.add(new THREE.ConeGeometry(1, 1, 9), "#f07f22", 0, 2.62, 0.05, 0.17, 0.78, 0.17, Math.PI, 0, 0.22);
-      for (const lean of [-0.45, 0, 0.45]) m.add(new THREE.ConeGeometry(1, 1, 6), "#4f9b3a", -0.09 - lean * 0.26, 3.13, 0.05, 0.055, 0.34, 0.055, 0, 0, 0.22 + lean);
+      m.pole(cream, 0, 2.5, 0.05, 0.3, 0.56, 0.3);
+      m.pole("#ef8a34", 0, 2.48, 0.05, 0.31, 0.2, 0.31);
+      m.oval("#a9703a", 0, 2.8, 0.05, 0.3, 0.17, 0.3);
+      for (let i = 0; i < 12; i++) m.oval(i % 3 ? "#b98048" : "#8f5a2c", Math.cos(i * 2.4) * 0.2, 2.94 - 0.05 * hash(i, 44), 0.05 + Math.sin(i * 2.4) * 0.2, 0.07, 0.06, 0.07);
     }),
   mirador: () =>
     cached("lookout", (base) => {

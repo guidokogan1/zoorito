@@ -154,7 +154,7 @@
 .zu-actor {
   width: var(--toy-128);
   height: var(--toy-128);
-  margin: 0 -var(--toy-22);
+  margin: 0 calc(var(--toy-22) * -1);
   object-fit: contain;
   filter: drop-shadow(0 var(--toy-6) 0 var(--toy-ground-shadow));
 }
@@ -621,11 +621,6 @@
   border-radius: var(--toy-14);
   background: var(--toy-cream-3);
   color: var(--toy-ink);
-}
-
-.zu-fact-mark[data-i="info"] {
-  background: var(--toy-red);
-  color: var(--white);
 }
 
 .zu-fact-mark[data-i="coin"] {

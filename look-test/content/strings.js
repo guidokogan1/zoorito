@@ -118,7 +118,7 @@ export const strings = {
   },
   feeding: {
     did: (name) => "¡Le di de comer a " + name + "!",
-    give: "Dar una zanahoria",
+    give: "Dar alimento",
   },
   stroll: {
     invite: (name) => name + " pueden salir a pasear.",
@@ -232,7 +232,7 @@ export const strings = {
   },
   turn: { key: "La tecla R lo gira." },
   walk: {
-    feed: (count) => (count ? "Dar zanahoria " + count : "Dar una zanahoria"),
+    feed: (count) => (count ? "Dar alimento " + count : "Dar alimento"),
     start: "Toca un animal",
     hint: "Toca para caminar, arrastra para mirar.",
     hintKeys: "Flechas para caminar, arrastra para mirar.",
@@ -414,7 +414,7 @@ export const strings = {
     missing: (left) => ". Falta que estén felices: " + left.join(", "),
   },
   guide: {
-    skip: "Ya lo sé",
+    skip: "Saltar",
   },
   hint: {
     label: "Pista:",
@@ -531,7 +531,7 @@ export const strings = {
       montana: "Aquí se construye hacia arriba.",
       refugio: "Quedan pocos. En silencio, nace uno más.",
       noche: "El zoo abre cuando sale la luna.",
-      huerta: "Zanahorias para todos y animales que salen a pasear.",
+      huerta: "Alimento para todos y animales que salen a pasear.",
     },
   },
   tools: {
@@ -765,9 +765,9 @@ export const strings = {
     pleaseDecor: "Un zoo más bonito gusta más",
     pleaseAnimals: "Quieren ver más animales",
     stand: "Falta el puesto en el camino",
-    eaters: "Falta quien coma zanahorias",
-    buying: "Ya van a comprar zanahorias",
-    unfed: (name) => "Sin zanahorias: " + name,
+    eaters: "Falta quien coma de la mano",
+    buying: "Ya van a comprar alimento",
+    unfed: (name) => "Sin probar: " + name,
     byHand: (name) => "Dales a mano: " + name,
     strollers: "Faltan animales que pasean",
     letOut: (name) => "Deja salir: " + name,

@@ -22,7 +22,7 @@ const ROUTES = {
   cleaner: ['[data-hire="cleaner"]', '[data-mrow="staff"]', "#zooT", '[data-mn="zoo"]'],
   visitors: ['[data-mrow="visB"]', "#zooT", '[data-mn="zoo"]'],
   price: ["#pPlus", "#zooB"],
-  cheaper: ["#pFair:not(:disabled)", "#modal .dx", "#zooB"],
+  cheaper: ["#pFair:not(:disabled)", '#modal [data-go="money"]', "#modal .dx", "#zooB"],
   walk: ["#pFeed", "#walkB"],
   out: ["#pOut"],
   land: ["#lotBuy:not(:disabled)", ".zu-lot-sign:not([data-off])", '[data-t="terreno"]', "#changeTool", "#catBack", '[data-mn="build"]'],

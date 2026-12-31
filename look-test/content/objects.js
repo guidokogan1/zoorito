@@ -40,7 +40,7 @@ export const groups = [
     [
       ["tiendaRegalos", "Tienda de regalos"],
       ["paraguas", "Puesto de paraguas"],
-      ["zanahorias", "Puesto de zanahorias"],
+      ["zanahorias", "Puesto de alimento"],
       ["mirador", "Mirador"],
       ["juegos", "Juegos para niños"],
       ["cafe", "Café con mesas"],

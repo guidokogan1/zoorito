@@ -594,12 +594,34 @@ export function bowReach(model, nibble) {
   return at.x;
 }
 
+function lipsOf(model, a) {
+  let lips = [...a.mouth, 0];
+  let front = -Infinity;
+  const at = new Vector3();
+  model.traverse((skin) => {
+    if (!skin.isSkinnedMesh) return;
+    const { position, skinIndex } = skin.geometry.attributes;
+    const head = skin.skeleton.bones.indexOf(a.hg);
+    for (let i = 0; i < position.count; i++) {
+      if (skinIndex.getX(i) !== head) continue;
+      at.fromBufferAttribute(position, i).applyMatrix4(skin.bindMatrix).applyMatrix4(skin.skeleton.boneInverses[head]);
+      if (at.x <= front || at.y > 0.02 || Math.abs(at.z) > 0.06) continue;
+      front = at.x;
+      lips = [at.x, at.y - 0.02, 0];
+    }
+  });
+  return lips;
+}
+
 export function mouthOf(model, out) {
   const a = model.userData;
   const trunk = a.trunk.at(-1);
-  if (trunk) return trunk.getWorldPosition(out);
+  if (trunk) {
+    const before = a.trunk.at(-2).getWorldPosition(probe);
+    return trunk.getWorldPosition(out).multiplyScalar(2).sub(before);
+  }
   a.hg.updateWorldMatrix(true, false);
-  return a.hg.localToWorld(out.set(...a.mouth, 0));
+  return a.hg.localToWorld(out.set(...(a.lips ??= lipsOf(model, a))));
 }
 
 export function animate(model, dt, walk = 0, eat = 0, rate = 1, { speed = null, low = 0, swim = 0, nibble = 0 } = {}) {

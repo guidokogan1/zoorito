@@ -11,6 +11,8 @@ export function rewind(then, now) {
   return {
     ...lived,
     ...built,
+    got: Array.from({ length: Math.max(then.got?.length || 0, now.got?.length || 0) }, (_, i) => !!(then.got?.[i] || now.got?.[i])),
+    won: then.won || now.won,
     money: then.money + since("earned") - since("run") - since("fined"),
     anims: then.anims.map((animal) => ({ ...animal, ...animals.get(animal.id), enc: animal.enc })),
     objs: then.objs.map((thing) => ({ ...thing, ...things.get(spotOf(thing)) })),
