@@ -29,6 +29,11 @@ export function plotCells(w, h, cells) {
   return out;
 }
 
+export function coversGate({ c0, r0, w, h }, W, H) {
+  const row = H - 1;
+  return r0 <= row && r0 + h > row && [Math.floor((W - 1) / 2), Math.ceil((W - 1) / 2)].some((c) => c >= c0 && c < c0 + w);
+}
+
 export function thresholdCells(w, h) {
   const out = [];
   for (let c = Math.ceil((w - 1) / 2 - 1); c <= (w - 1) / 2 + 1; c++) out.push([c, h]);

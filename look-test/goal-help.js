@@ -50,14 +50,15 @@ export function fixFor(group, canUse) {
   return tool && canUse(tool) ? toolMove(tool, pen) : { kind: "pen", pen };
 }
 
-const unhappy = (world, only) => world.groups.filter((group) => group.P.length && (!only || only.includes(group.k))).sort((a, b) => CLASH.has(b.P[0].k) - CLASH.has(a.P[0].k) || b.cnt - a.cnt)[0];
+const clashes = ({ P }) => P.some(({ k }) => CLASH.has(k));
+const unhappy = (world, only) => world.groups.filter((group) => group.P.length && (!only || only.includes(group.k))).sort((a, b) => clashes(b) - clashes(a) || b.cnt - a.cnt)[0];
 const dry = (group, world) => group.P[0].k === "bebedero" && world.drinkers === 0 && !(world.canUse("p:agua") && world.puddles > 0);
 const share = (group, world) => (world.canUse("p:agua") && world.canUse("borrar") ? { text: say.drained, busyText: say.drainHere, move: { ...toolMove("borrar", world.pool?.(group.e)?.pen), label: say.drain }, cells: world.pool?.(group.e)?.cells } : { text: say.dry, move: { kind: "pen", pen: group.e } });
 const stateOf = (sp, problem) => (problem.k === "piso" ? say.floor[problem.floor] : say.state[problem.k === "miedo" && SP[sp].predator ? "solo" : problem.k]);
 const part = (pen, { sp, build }, canUse) => (sp ? { kind: "move", pen, sp, label: strings.move.button } : build && canUse("recinto") ? toolMove("recinto") : null);
 const sendBack = (pen, sp, n) => ({ text: named(sp, n, (name) => say.stray(n, name)), move: { kind: "sellAnimal", sp, pen, label: strings.afford.move } });
 export function repair(group, world) {
-  const [problem] = group.P;
+  const problem = group.P.find(({ k }) => CLASH.has(k)) || group.P[0];
   if (problem.hired && world.swamped?.(problem.k)) return { text: say.moreCrew[problem.k], move: { kind: "staff", role: CREW_FOR[problem.k] } };
   if (problem.hired) return { text: say.coming[problem.k], move: null };
   if (dry(group, world)) return share(group, world);
@@ -168,7 +169,7 @@ const helpers = {
     if (sad) return repair(sad, world);
     const eaters = world.groups.filter(({ k }) => likesCarrots(k));
     if (eaters.length < (goal.every || 1)) return moreAnimals(world, say.eaters);
-    if (!world.stands && world.canUse(STAND)) return { text: say.stand, move: toolMove(STAND) };
+    if (!world.stands && world.canUse(STAND)) return { text: world.fed?.n ? say.standMore : say.stand, move: toolMove(STAND) };
     const unfed = goal.every && eaters.find(({ k }) => !world.fed?.by?.[k]);
     if (unfed && !world.inSight?.(unfed.e)) return { text: named(unfed.k, unfed.cnt, say.unfed), move: { kind: "road", only: unfed.e, label: say.tools.camino } };
     return unfed ? { text: named(unfed.k, unfed.cnt, say.unfed), move: { kind: "pen", pen: unfed.e } } : crowdFor(world, say.buying);

@@ -133,10 +133,11 @@ export function createGuide(view) {
       return close ? { el: close } : null;
     }
     if (step.tool && tool === step.tool) return { world: worldTarget(step, view.state(), view) };
-    if (step.grow) {
+    const sized = step.grow ?? step.shrink;
+    if (sized) {
       const handle = view.handle();
-      if (handle) return { el: handle, pull: 1 };
-      return view.openPen() ? null : { world: worldTarget({ look: step.grow }, view.state(), view) };
+      if (handle) return { el: handle, pull: step.shrink ? -1 : 1 };
+      return view.openPen() ? null : { world: worldTarget({ look: sized }, view.state(), view) };
     }
     const need = !tool && view.openPen() && view.sheetAnswers(step) && shown(".zk-pen-issue button");
     if (need && reach(need)) return { el: need };

@@ -5,6 +5,7 @@ const decor = (S, t) => (S.deco || []).filter((one) => one.t === t).length;
 const homes = (S, n) => S.encs.length >= n;
 const during = (k) => (S) => S.ev?.k === k;
 const looked = (S) => !!S.did?.sheet;
+const areaFor = (S, sp) => S.encs.filter((pen) => S.anims.some((one) => one.sp === sp && one.enc === pen.id)).reduce((sum, pen) => sum + pen.w * pen.h, 0);
 
 const inLevel = (id, at, ...steps) => ({ id, at, steps });
 
@@ -22,22 +23,22 @@ export const createLessons = (game) => [
   inLevel(
     "pozo",
     "elpozo",
-    { t: "El pozo da un bebedero.", tool: "recinto", box: [1, 1, 5, 3], done: (S) => homes(S, 1) },
-    { t: "Al camello le alcanza uno.", tool: "o:agua", pen: "new", done: (S) => things(S, "agua") >= 1 },
+    { t: "Con un bebedero alcanza.", hold: 7000 },
+    { t: "Lo que falta es lugar.", look: "camello", done: (S) => looked(S) || homes(S, 2) || areaFor(S, "camello") > 15 },
   ),
-  inLevel("sombra", "cabrasalsol", { t: "El sol los agota.", tool: "o:sombra", pen: "camello", done: (S) => things(S, "sombra") >= 1 }),
-  inLevel("lagunas", "eloasis", { t: "Agua: 1 casilla por corral.", hold: 9000 }),
+  inLevel("achicar", "cabrasalsol", { t: "Les sobra lugar: achícalo.", shrink: "camello", done: (S) => homes(S, 2) || areaFor(S, "camello") < 45 }),
+  { id: "sombra", at: "cabrasalsol", when: (S) => count(S, "cabra") > 0, steps: [{ t: "El sol cansa a las cabras.", tool: "o:sombra", pen: "cabra", done: (S) => things(S, "sombra") >= 1 || game.happy(S, "cabra") > 0 }] },
+  inLevel("risco", "sed", { t: "Junto al risco hay sombra.", hold: 8000 }),
+  inLevel("lagunas", "eloasis", { t: "En la orilla beben gratis.", hold: 8000 }, { t: "Lejos, pinta una de agua.", hold: 8000 }),
   inLevel(
     "manada",
     "lamanada",
     { t: "Las cebras van en manada.", tool: "a:cebra", pen: "cebra", done: (S) => count(S, "cebra") >= 5 },
-    { t: "Las gacelas viven con ellas.", hold: 7000, done: (S) => count(S, "gacela") >= 1 },
+    { t: "¿Gacelas con ellas, o no?", hold: 8000, done: (S) => count(S, "gacela") >= 1 },
   ),
-  inLevel(
-    "hojas",
-    "cuelloslargos",
-    { t: "Las jirafas comen hojas.", tool: "d:arbol", pen: "cebra", done: (S) => decor(S, "arbol") >= 1 },
-  ),
+  inLevel("hojas", "cuelloslargos", { t: "Las jirafas comen hojas.", hold: 8000 }, { t: "Del bosque, o de un árbol.", hold: 8000 }),
+  inLevel("juntar", "masterreno", { t: "Comprar: fácil y caro.", hold: 8000 }, { t: "Juntar corrales: más barato.", hold: 8000 }),
+  inLevel("mudanza", "elcazador", { t: "¿Quién bebe de la charca?", hold: 8000 }, { t: "Una mudanza trae otra.", hold: 8000 }),
   inLevel("nadadores", "elrio", { t: "El hipopótamo vive en agua.", hold: 9000 }),
   inLevel("solitario", "eloso", { t: "El oso vive solo.", tool: "recinto", box: [2, 1, 5, 4], done: (S) => S.encs.length > 0 }),
   inLevel(

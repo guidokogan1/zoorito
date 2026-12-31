@@ -14,9 +14,9 @@ const well = (share, beat, min = 8) => ({ kind: "well", share, min, beat });
 
 export const STAGES = {
   granapertura: [more({ lobo: 2 }, "El pueblo te da dinero para dos lobos. Hazles casa."), lovely(70, "Se corrió la voz. Que el pueblo encuentre un zoo precioso.")],
-  elpozo: [more({ cabra: 3 }, "Tres cabras siguieron a los camellos. Hay otro bebedero.", { water: 1 })],
-  cabrasalsol: [more({ zorro: 2 }, "Llegaron dos zorros con sed. Hay otro bebedero.", { water: 1 })],
-  sed: [people(54, "El pueblo quiere ver a sus animales.")],
+  elpozo: [more({ cabra: 3 }, "Tres cabras seguían a los camellos. Pon otro bebedero.", { water: 1 })],
+  cabrasalsol: [more({ zorro: 2 }, "Llegaron dos zorros con sed. Compra otro bebedero.", { water: 1 })],
+  sed: [people(62, "El pueblo quiere ver a sus animales.")],
   eloasis: [goal(nearlyPerfect("camello", 2), "Ahora, que mis camellos olviden la sed.")],
   gransequia: [lovely(45, "Ya casi llueve. Que la lluvia encuentre algo verde.")],
   lamanada: [more({ nu: 3 }, "Tres ñus seguían a las cebras. Viajan juntos.")],
@@ -39,7 +39,7 @@ export const STAGES = {
   loscarpinchos: [more({ ciervopantano: 2 }, "Con ellos venían dos ciervos. Se conocen de siempre."), people(30, "En el pueblo todos quieren ver a los capibaras.")],
   patasenelagua: [swap("carpincho", { flamenco: 6 }, "Los capibaras vuelven al humedal. Llegan seis flamencos."), people(42, "Los flamencos frenan hasta a los camiones.")],
   eltapir: [more({ carpincho: 3 }, "Tres capibaras: nadie es más tranquilo."), people(26, "Vienen a verlo. Que hablen en voz baja.")],
-  losquenosemojan: [more({ oveja: 4 }, "Cuatro ovejas empapadas. Hay otro bebedero.", { water: 1 }), people(44, "Ya se puede pasar por el camino. Vendrá gente.")],
+  losquenosemojan: [more({ oveja: 4 }, "Cuatro ovejas empapadas. Compra otro bebedero.", { water: 1 }), people(44, "Ya se puede pasar por el camino. Vendrá gente.")],
   elgranestero: [well(0.6, "Mañana llegan los que deciden. Que los vean felices."), people(70, "Hoy se vota. Cuanta más gente, mejor.")],
   losrenos: [more({ pinguino: 4 }, "Cuatro pingüinos en mi trineo. ¡Si son de la Patagonia!"), people(40, "Los niños del pueblo nunca han visto un reno.")],
   lamanadaylobos: [more({ bisonte: 3 }, "Cruzaron tres bisontes. También temen al lobo."), people(38, "La gente viene a oír aullar a los lobos.")],

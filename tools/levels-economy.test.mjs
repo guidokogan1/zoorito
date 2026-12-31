@@ -160,7 +160,7 @@ test("los corrales que da el nivel no empiezan apretados, salvo el que enseña a
       const counts = countIn(state, e);
       if (!Object.keys(counts).length) continue;
       const roomy = e.w * e.h * TILE_M2 >= needM2(counts);
-      assert.equal(roomy, !["necesitanlugar", "vecinosapretados"].includes(level.key), level.key + " corral " + e.id);
+      assert.equal(roomy, !["necesitanlugar", "elpozo", "vecinosapretados"].includes(level.key), level.key + " corral " + e.id);
     }
   }
 });

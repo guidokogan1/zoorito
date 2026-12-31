@@ -216,3 +216,28 @@ Primera vuelta por todo el juego: la regla nueva de `qa.cjs`, las 33 pantallas e
 - «La gente debería sentarse en el banco, ¿no?»: podía, pero casi nunca elegía el banco, y si estaba a una casilla del camino no lo alcanzaba. Ahora, después de mirar dos cosas, la familia busca un banco libre y se queda 12 a 22 segundos.
 - «¿Qué son esas dos pelotas?»: las piedras sueltas del piso de roca quedaban apoyadas en la ladera de la montaña. Ahora sólo salen en terreno plano.
 - «Está medio poligonal todo, tiene que ser más suave»: las rocas, la montaña, los riscos, las copas lejanas y las islas del mapa se dibujaban con caras planas, al lado de animales suaves. Ahora comparten sombreado suave. El risco dejó de ser columnas apiladas: es una meseta con laderas y franjas de color. Los cactus lejanos ya no se deforman.
+
+## Ronda 9 · niveles 11 a 20 rehechos (31/12)
+
+Dos críticos jugaron la versión anterior en teléfono: 11 a 15 (el 15 quedó sin terminar) y 16 a 20 (el 20 a medias). La versión nueva la recorrió el robot, no una persona.
+
+Arreglado:
+- «Agrandar» bajaba la nota (14 y 20): el botón dejaba tierra pelada y estirar a mano sí copiaba el suelo. Ahora los dos copian el suelo y completan el que pide cada especie.
+- 11: el tercer camello entraba sin hacer nada. Ahora empiezan apretados y hay que hacer lugar.
+- 12: la belleza venía ganada al entrar. Pasa a 60, y la guía enseña a achicar.
+- 13: la parte 2 se cumplía sola. Pide 62 visitantes.
+- 17: la belleza no dependía de las flores. Pasa a 65.
+- El tope de gasto no apretaba en siete niveles: empiezan con más dinero que el tope.
+- Un corral podía tapar la entrada: ya no.
+- Se agotaban los bebederos y el precio salía en rojo, como si faltara dinero: ahora dice "Ya no quedan".
+- Una presa con un cazador recibía ayuda para quedarse: ahora la guía pide separarla primero.
+- "Nuevo" repetía cosas ya usadas en la parte 2 anterior; la campana traía avisos del nivel anterior; el final decía "Gastaste" sin aclarar que era la parte 1.
+- Historias, datos y guía ya no se contestan ni se repiten.
+- Cada nivel tiene un momento cuando los animales quedan felices: beben juntos, corre la manada, las jirafas comen del bosque, el león descansa. En el 15 termina la sequía y llueve.
+
+Queda:
+- 16: dar de comer en la mano a veces no cuenta y no dice por qué (visto una vez).
+- 17 y 18: la "foto de cerca" puede salir de lejos o con otros animales delante.
+- 20: la "Inspección sorpresa" sólo se puede aceptar y trae multa.
+- 11 y 13: aparece un molino en el corral de las cabras sin explicación.
+- "Llegaron" animales que hay que comprar con el regalo.

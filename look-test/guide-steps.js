@@ -84,7 +84,7 @@ function homeFor(sp, S) {
 }
 
 export function penOf(step, S) {
-  const who = step.pen ?? step.look ?? step.road ?? step.grow;
+  const who = step.pen ?? step.look ?? step.road ?? step.grow ?? step.shrink;
   if (who === "new") return homeFor(step.tool?.startsWith("a:") ? step.tool.slice(2) : null, S);
   if (who === "first") return S.encs[0] || null;
   if (typeof who === "string") return S.encs.find((pen) => S.anims.some((one) => one.sp === who && one.enc === pen.id)) || null;
@@ -151,7 +151,7 @@ function lineCells([c0, r0], [c1, r1]) {
   return Array.from({ length: count + 1 }, (_, i) => [c0 + Math.sign(c1 - c0) * i, r0 + Math.sign(r1 - r0) * i]);
 }
 
-const onlyTells = ({ tool, point, beast, look }) => !(tool || point || beast || look);
+const onlyTells = ({ tool, point, beast, look, shrink }) => !(tool || point || beast || look || shrink);
 const FIXES = {
   bebedero: ["o:agua", "p:agua"],
   comida: ["o:comida", "keeper"],

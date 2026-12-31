@@ -28,6 +28,7 @@ export const strings = {
         : "El pozo da para " + (n === 1 ? "un bebedero" : n + " bebederos") + ". Mueve uno.",
     lagoon: (n) =>
       n === 0 ? "Aquí no se puede hacer laguna." : "Alcanza para " + n + " casillas de agua.",
+    used: "Ya no quedan",
     waterLeft: (n) => (n === 1 ? "Queda 1" : "Quedan " + n),
   },
   zoos: {
@@ -674,6 +675,7 @@ export const strings = {
     keepPlaying: "Seguir jugando",
     missingTitle: "Te falta una estrella",
     missingOpen: (goal, progress, help) => help || goal.replace(/^./, (c) => c.toUpperCase()) + (progress ? " (vas " + progress.replace(/\s*\/\s*/, " de ") + ")" : "") + ".",
+    inFirstPart: (goal) => goal + " en la parte 1",
     missingBudget: (extra) => "Te pasaste $" + extra + " del presupuesto. Quita algo o reintenta.",
     allThree: "¡Las tres estrellas!",
     stars: (count, total) => count + " de " + total + " estrellas",
@@ -772,6 +774,7 @@ export const strings = {
     pleaseDecor: "Un zoo más bonito gusta más",
     pleaseAnimals: "Quieren ver más animales",
     stand: "Falta el puesto en el camino",
+    standMore: "Con un puesto darán más",
     eaters: "Falta quien coma de la mano",
     buying: "Ya van a comprar alimento",
     unfed: (name) => "Sin probar: " + name,
@@ -894,6 +897,7 @@ export const strings = {
       pen: "Choca con otro corral.",
       thing: "Ahí hay algo construido.",
       cut: "Cortaría el camino.",
+      gate: "Por ahí entra la gente.",
       fixed: "Eso no se puede mover.",
     },
     why: {
@@ -902,6 +906,7 @@ export const strings = {
       fixed: "eso no se mueve",
       thing: "hay algo construido",
       cut: "corta el camino",
+      gate: "tapa la entrada",
     },
     pathNote: (gone, added) =>
       "quita " + gone + (gone === 1 ? " casilla" : " casillas") + " de camino" + (added ? " y lo rodea" : ""),
