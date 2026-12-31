@@ -48,14 +48,13 @@ body.photoing #toast.zk-toast {
 }
 @media (max-width: 560px) {
   #toast.zk-toast[data-action="true"] {
-    flex-wrap: wrap;
-    justify-content: flex-end;
+    justify-content: space-between;
   }
   #toast.zk-toast[data-action="true"] .zk-toast-icon {
     display: none;
   }
   #toast.zk-toast[data-action="true"] .zk-toast-text {
-    flex: 1 1 calc(var(--space-7) * 2);
+    flex: 1 1 auto;
     overflow-wrap: normal;
   }
 }

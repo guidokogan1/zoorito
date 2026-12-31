@@ -19,17 +19,17 @@ const told = (who, levels) => Object.entries(levels).map(([key, [ask, end]]) => 
 
 export const STORY = Object.fromEntries([
   ...told("rosa", {
-    primercorral: ["Esta granja fue mi vida y ahora es tuya. Empecemos por mi caballo: está solo.", "Mira cómo comen juntos. Hacía años que no lo veía tan tranquilo."],
-    alpacasdemontana: ["Mi hermana ya no puede cuidar a sus alpacas. Llegan tres, y después la cuarta.", "Hoy le mando una foto a mi hermana. Va a llorar, la conozco."],
-    necesitanlugar: ["Las ovejas nacieron en este corral. Crecieron, y ya no caben.", "Ahora sí. Un corral pequeño entristece a cualquiera."],
-    abrirlaspuertas: ["Los vecinos quieren verlos y darles de comer. ¿Les abrimos la puerta?", "¡Vino medio pueblo! Esto ya no es una granja: es un zoo."],
-    tupropiocorral: ["Tres cerdos buscan casa. Esta vez el corral lo haces tú, desde cero.", "Ya sabes todo lo que yo sabía. Lo demás lo aprenderás tú."],
+    primercorral: ["Esta granja fue mi vida y ahora es tuya. Mi caballo tiene sed, y está solo.", "Mira cómo comen juntos. Hacía años que no lo veía tan tranquilo."],
+    alpacasdemontana: ["Mi hermana vio feliz a tu caballo. Te confía sus alpacas: tres, y otra más.", "Hoy le mando una foto a mi hermana. Va a llorar, la conozco."],
+    necesitanlugar: ["Cuidaste a las alpacas, y mis ovejas crecieron: ya no caben en su corral.", "Ahora sí. Un corral pequeño entristece a cualquiera."],
+    abrirlaspuertas: ["Tantas bocas cuestan dinero. Los vecinos pagarían por verlos: ¿abrimos?", "¡Vino medio pueblo! Esto ya no es una granja: es un zoo."],
+    tupropiocorral: ["La gente pregunta por los cerdos. Esta vez el corral lo haces tú, desde cero.", "Ya sabes todo lo que yo sabía. Lo demás lo aprenderás tú."],
   }),
   ...told("tomas", {
-    burrosyciervos: ["Mis alumnos nunca han visto un ciervo. ¿Me ayudas a enseñarles uno?", "Los niños dibujaron los dos corrales. Ya están en la pared del aula."],
-    ellobo: ["Un lobo se metió con los caballos. No es malo: necesita su propia casa.", "Los caballos, tranquilos. Mañana cuento en clase que el lobo no era malo."],
-    lalaguna: ["Se rompió la tubería y no hay bebederos. Por suerte, aquí hay una laguna.", "Beben todos, ¡y sin cargar un solo cubo!"],
-    diadevisitas: ["Mañana traigo a toda la escuela: hambre, sed y ganas de ir al baño.", "Volvieron todos, nadie lloró y ya preguntan cuándo es la próxima."],
+    burrosyciervos: ["Vine a tu zoo. Mis alumnos nunca han visto un ciervo: ¿les enseñas uno?", "Los niños dibujaron los dos corrales. Ya están en la pared del aula."],
+    ellobo: ["Tantos animales atrajeron a un lobo. No es malo: necesita su propia casa.", "Los caballos, tranquilos. Mañana cuento en clase que el lobo no era malo."],
+    lalaguna: ["La obra del lobo rompió la tubería. No hay bebederos, pero sí una laguna.", "Beben todos, ¡y sin cargar un solo cubo!"],
+    diadevisitas: ["La laguna es famosa: mañana viene toda la escuela, con hambre y con sed.", "Volvieron todos, nadie lloró y ya preguntan cuándo es la próxima."],
     granapertura: ["El domingo viene todo el pueblo, y tú solo ya no das abasto. Busca ayuda.", "¡Salimos en el periódico! Y alguien te escribe desde el desierto."],
   }),
   ...told("samir", {

@@ -13,6 +13,7 @@ export function stepAt(steps, { step = 0, skipped = [] } = {}, holds) {
 
 const ROUTES = {
   goals: ["#goal"],
+  spend: ["#zooB"],
   undo: ["#guideUndo", "#undoP"],
   speed: ['.zk-speed [data-sp="3"]', ".zk-speed [data-sp]"],
   rotate: ["#rr"],
@@ -22,14 +23,15 @@ const ROUTES = {
   cleaner: ['[data-hire="cleaner"]', '[data-mrow="staff"]', "#zooT", '[data-mn="zoo"]'],
   visitors: ['[data-mrow="visB"]', "#zooT", '[data-mn="zoo"]'],
   price: ["#pPlus", "#zooB"],
+  cheaper: ["#pMinus", "#zooB"],
   walk: ["#pFeed", "#walkB"],
   out: ["#pOut"],
   land: ["#lotBuy:not(:disabled)", ".zu-lot-sign:not([data-off])", '[data-t="terreno"]', "#changeTool", "#catBack", '[data-mn="build"]'],
   stroll: ['[data-stroll="{sp}"]'],
-  move: [".dest button", '[data-move="{sp}"]', '[data-pentab="animales"]'],
+  move: ['.dest [data-role="primary"]', '[data-move="{sp}"]', '[data-pentab="animales"]'],
 };
 
-const WAY_OUT = ["#modal details[open] [data-move-goal]", "#modal #mOk2", "#cx", "#catX", "#landDone"];
+const WAY_OUT = ["#modal details[open] [data-move-goal]", "#modal #mOk2", "#modal .zu-dialog-actions [data-tone=primary]", "#modal .dx", "#cx", "#catX", "#landDone"];
 
 export const boxOf = ({ box }, S) => (typeof box === "function" ? box(S) : box);
 
@@ -54,6 +56,15 @@ function routeOf(step, groupOf) {
   return step.tool ? menuPath(step.tool, groupOf(step.tool)) : [];
 }
 
+const needsHome = ({ pen, look, sp, road, tool }) => !!(pen || look || sp || road || tool === "recinto");
+const buildsHome = ({ tool, point }) => tool === "recinto" || point === "land";
+
+export function skippedWith(steps, i) {
+  if (!buildsHome(steps[i])) return [i];
+  const free = steps.findIndex((step, at) => at > i && !needsHome(step));
+  return Array.from({ length: (free < 0 ? steps.length : free) - i }, (_, at) => i + at);
+}
+
 export const deepest = (path, visible) => path.find(visible) || null;
 
 export const staleSave = (save, level) => (level.rev || 0) > (save?.rev || 0);
@@ -74,7 +85,7 @@ function homeFor(sp, S) {
 }
 
 export function penOf(step, S) {
-  const who = step.pen ?? step.look ?? step.grow;
+  const who = step.pen ?? step.look ?? step.road ?? step.grow;
   if (who === "new") return homeFor(step.tool?.startsWith("a:") ? step.tool.slice(2) : null, S);
   if (who === "first") return S.encs[0] || null;
   if (typeof who === "string") return S.encs.find((pen) => S.anims.some((one) => one.sp === who && one.enc === pen.id)) || null;
@@ -103,11 +114,11 @@ function floorTarget(step, S, pen) {
   if (step.tool.startsWith("h:")) return dragOver(boxCells(pen.c0, pen.r0, pen.w, pen.h));
   const kind = step.tool.slice(2);
   const rows = step.rows || pen.h;
-  const left = boxCells(pen.c0, pen.r0, pen.w, rows).filter(([c, r]) => (S.terr[c + "," + r] || "tierra") !== kind);
+  const left = boxCells(pen.c0, pen.r0, pen.w, rows).filter(([c, r]) => ![kind, "agua"].includes(S.terr[c + "," + r] || "tierra"));
   return dragOver(left.slice(0, step.left));
 }
 
-export function worldTarget(step, S, { freeSpot, fits, besidePath }) {
+export function worldTarget(step, S, { freeSpot, fits, besidePath, roadTo }) {
   const pen = penOf(step, S);
   const middle = pen && [pen.c0 + (pen.w - 1) / 2, pen.r0 + (pen.h - 1) / 2];
   if (step.cell) return tapAt(step.cell);
@@ -117,7 +128,7 @@ export function worldTarget(step, S, { freeSpot, fits, besidePath }) {
     const box = boxOf(step, S);
     return box && fits(...box) ? dragOver(boxCells(...box)) : null;
   }
-  if (step.tool === "camino") return dragOver(nextLeg(step, S));
+  if (step.tool === "camino") return dragOver(step.road ? firstStretch(roadTo?.(pen)) : nextLeg(step, S));
   if (/^[ph]:/.test(step.tool)) return floorTarget(step, S, pen);
   if (step.tool.startsWith("a:")) return middle && { ...tapAt(middle), cells: [] };
   if (step.tool.startsWith("o:")) return tapAt(pen && freeSpot(pen, step.tool.slice(2)));
@@ -127,6 +138,13 @@ export function worldTarget(step, S, { freeSpot, fits, besidePath }) {
 
 function nextLeg({ legs = [] }, S) {
   return legs.map((leg) => lineCells(...leg)).find((cells) => cells.some(([c, r]) => !S.paths[c + "," + r]));
+}
+
+function firstStretch(cells) {
+  if (!cells?.length) return null;
+  const [[c0, r0], [c1, r1] = cells[0]] = cells;
+  const bend = cells.findIndex(([c, r], i) => c !== c0 + (c1 - c0) * i || r !== r0 + (r1 - r0) * i);
+  return bend < 0 ? cells : cells.slice(0, bend);
 }
 
 function lineCells([c0, r0], [c1, r1]) {

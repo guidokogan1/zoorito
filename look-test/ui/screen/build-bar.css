@@ -132,6 +132,15 @@
     inset 0 var(--mat-shine) 0 var(--toy-shine),
     0 var(--toy-3) 0 var(--primary-lip);
 }
+.dock:has(:is(#coachMove, #coachNext)[data-role="primary"]) .zk-nav-tab[data-mn="build"] {
+  border-color: var(--surface-line);
+  background: var(--surface-base);
+  color: var(--surface-ink);
+  box-shadow: 0 var(--toy-3) 0 var(--surface-lip);
+}
+.dock:has(:is(#coachMove, #coachNext)[data-role="primary"]) .zk-nav-tab[data-mn="build"] > svg {
+  color: var(--surface-ink);
+}
 .zk-nav-tab[data-mn="build"] > svg {
   color: var(--primary-ink);
 }

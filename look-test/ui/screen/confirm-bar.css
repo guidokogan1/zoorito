@@ -10,17 +10,8 @@
   color: var(--surface-ink);
   box-shadow: 0 var(--toy-3) 0 var(--surface-lip);
 }
-[data-device="compact"] .dock:has(.zk-cat.open) > #cfm.on {
-  position: absolute;
-  right: var(--right);
-  bottom: calc(100% - var(--space-5));
-  left: var(--left);
-  width: auto;
-  max-width: var(--confirm-max);
-  margin-inline: auto;
-}
-[data-device="compact"] .dock:has(> #cfm.on) :is(#catX, #catBack, .zk-cat > .zk-panel-tab) {
-  visibility: hidden;
+[data-device="compact"] .dock:has(> #cfm.on) > .zk-cat {
+  display: none;
 }
 [data-device="compact"] #cfm > span {
   flex: 1;
@@ -59,4 +50,13 @@
 }
 [data-device="compact"] #cfOk::after {
   content: attr(data-label);
+}
+[data-device="compact"] :is(#cfm, .zu-land) > .zu-button[data-cancel]:not(#cfOk) {
+  flex: none;
+  width: var(--tap);
+  border: var(--mat-outline) solid var(--danger-line);
+  border-radius: var(--r-pill);
+  background: var(--danger-base);
+  color: var(--danger-ink);
+  box-shadow: 0 var(--toy-2) 0 var(--danger-lip);
 }

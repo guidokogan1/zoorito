@@ -12,7 +12,7 @@ export const createLessons = (game) => [
   { id: "fuga", known: LAST_BASIC, when: during("escape"), steps: [{ t: "¡Se escapó! Tócalo.", beast: "suelto", mute: true, done: (S) => S.ev?.k !== "escape" }] },
   {
     id: "nota",
-    at: LAST_BASIC,
+    at: "reydelasabana",
     when: (S) => S.anims.length >= 5 && game.happyAll() >= 5,
     steps: [
       { t: "Con nota 7, están cómodos.", hold: 7000 },

@@ -175,7 +175,7 @@ const helpers = {
     const sad = unhappy(world);
     if (sad) return repair(sad, world);
     const eaters = world.groups.filter(({ k }) => likesCarrots(k));
-    const next = eaters.find(({ k }) => !world.fed?.mine?.[k]);
+    const next = eaters.find(({ k }) => goal.carrots || !world.fed?.mine?.[k]);
     if (!next || eaters.length < goal.n) return moreAnimals(world, say.eaters);
     return { text: named(next.k, next.cnt, say.byHand), move: { kind: "walk" } };
   },

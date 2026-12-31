@@ -1,4 +1,4 @@
-import { stepAt, guideState, lessonDue, lessonsBehind, waitsForCalm, pathOf, deepest, worldTarget, helpInHand, gestureShare, SHORTCUT_S, PRAISE_MS } from "./guide-steps.js";
+import { stepAt, guideState, lessonDue, lessonsBehind, waitsForCalm, pathOf, deepest, skippedWith, worldTarget, helpInHand, gestureShare, SHORTCUT_S, PRAISE_MS } from "./guide-steps.js";
 
 const LOOK_EVERY = 160;
 const EDGE = 44;
@@ -102,7 +102,7 @@ export function createGuide(view) {
   const pass = () => {
     const now = read();
     if (!now) return;
-    now.progress.skipped.push(now.i);
+    now.progress.skipped.push(...skippedWith(now.steps, now.i));
     view.render();
   };
 
@@ -117,7 +117,7 @@ export function createGuide(view) {
       if (using) return { world: worldTarget(using, view.state(), view) };
       const fix = view.openPen() && shown(".zk-pen-issue button");
       if (!tool && fix && reach(fix)) return { el: fix };
-      const moving = shown(".dest button") || (!fix && view.openPen() && view.asks(step.look).length && shown(`[data-move="${step.look}"]`));
+      const moving = shown('.dest [data-role="primary"]') || (!fix && view.openPen() && view.asks(step.look).length && shown(`[data-move="${step.look}"]`));
       if (!tool && moving && reach(moving)) return { el: moving };
     }
     if (tool && !step.tool && !step.stay) {
@@ -134,6 +134,8 @@ export function createGuide(view) {
     if (need && reach(need)) return { el: need };
     const button = deepest(pathOf(step, view.groupOf).filter((one) => shown(one)), (one) => reach(shown(one)));
     if (button) return { el: shown(button) };
+    const leave = ["#modal .zu-dialog-actions [data-tone=primary]", "#modal .dx"].map(shown).find((el) => el && reach(el));
+    if (leave) return { el: leave };
     if (step.beast && !view.openPen()) return { beast: step.beast };
     if ((step.look && !view.openPen()) || (step.cell && !step.tool)) return { world: worldTarget(step, view.state(), view) };
     return null;
@@ -235,7 +237,7 @@ export function createGuide(view) {
     if (ms - lookedAt > LOOK_EVERY || !target) {
       lookedAt = ms;
       target = look(now);
-      if (target?.world) keepInView(target.world, now.id + (view.tool() || ""));
+      if (target?.world) keepInView(target.world, now.id + (view.tool() || "") + target.world.from);
     }
     if (now.step.show && framed !== now.id) keepInView(penWorld(now.step.show), now.id);
     if (!target) return hide();

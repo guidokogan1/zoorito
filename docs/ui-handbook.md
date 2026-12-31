@@ -72,6 +72,16 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 - **Estado:** Guido, 21/12. La confirmó: "Sin carteles nativos".
 - **Chequeo:** `ds-check` falla con `title=` en botones.
 
+**R8b. Abajo hay un solo panel a la vez.**
+- **Qué se hace:** con la ficha del corral, el cajón Construir, el catálogo, una herramienta en la mano, Confirmar o Terreno abiertos, el aviso de la guía se esconde y su línea va adentro de ese panel (en la ficha, bajo el estado; en el cajón y en el catálogo, como título). Confirmar reemplaza al catálogo, no se monta encima. Foto y A pie también son un panel, con "Sacar foto" siempre en el mismo lugar.
+- **Por qué:** 31/12, sobre el aviso encima de la barra del camino: "cuidado con este doble menú". Y sobre la barra de mover: "esto a nivel layout y ui es un desastre".
+- **Un solo botón verde:** si el aviso trae el suyo, "Construir" pasa a crema.
+- **Estado:** Guido, 31/12.
+
+**R8c. Al cartel de estrella no lo tapa ningún otro cartel.**
+- **Qué se hace:** `toast.show(..., { star: true })` dura al menos 2,6 s; lo demás espera.
+- **Por qué:** la estrella de "2 caballos felices" salía tapada por "Ya tienes los 2 caballos" y nadie sabía por qué la había ganado.
+
 **R9. Todo lo tocable mide 44 px o más.**
 - **Por qué:** es para jugar en el celular.
 - **Estado:** Guido, 21/12. La confirmó: "Todo tocable ≥ 44 px".
@@ -503,7 +513,7 @@ Guido: *"¿Qué es 150 metros cuadrados? ¿No debería decir bloques tipo cuadra
 - **Avisos**: cada aviso dice quiénes son, qué les pasa y trae un botón que lo resuelve. Si lo arregla alguien del equipo que falta, el botón es "Contratar limpiador / cuidador / veterinario" y abre Equipo; si no, "Ver el corral".
 - **Puntito rojo en la pestaña Zoo** cuando falta contratar a alguien.
 
-- **Mudar animales** muestra dos fichas arriba de la barra: "Los 4 juntos" y "De a uno". De a uno, el modo sigue abierto hasta tocar Listo. Nada de más y menos.
+- **Mudar animales** es un solo panel: qué se mueve, la ✕ roja y, abajo y a todo el ancho, "Los 4 juntos" y "Uno por uno". De a uno, el modo sigue abierto hasta tocar Listo. Nada de más y menos.
 - **La gente sólo pide lo que el nivel pide** (`asks` y `wants` en `levels.js`): sin meta de especies no reclama variedad, sin meta de belleza no reclama decoración.
 - **Nada de afuera es zoo.** El terreno se construye entero, hasta pegado a la entrada, y el portal, las boleterías y el cerco verde lo tocan. No hay vereda alrededor: la gente sólo pisa caminos conectados con el umbral (`thresholdCells` en `land.js`), el cuadradito entre el portal y el terreno. Un corral sin camino se queja con "No hay camino para entrar".
 - **Los caminos automáticos salen derechos.** `reconnect` (`path-net.js`) gasta los menos tramos posibles y, a igual costo, el recorrido con menos curvas.

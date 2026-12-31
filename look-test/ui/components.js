@@ -14,9 +14,11 @@ export function Button({
   tone = "secondary",
   disabled = false,
   onClick,
+  id = "",
 }) {
   const b = document.createElement("button");
   b.type = "button";
+  if (id) b.id = id;
   b.className = "zu-button";
   b.dataset.tone = tone;
   b.dataset.size = size;
@@ -39,6 +41,7 @@ export function PlacementBar({ onCancel, onConfirm, onTurn }) {
   const summary = document.createElement("span");
   summary.setAttribute("role", "status");
   const cancel = IconButton({ label: "Cancelar", icon: "x", onClick: onCancel });
+  cancel.dataset.cancel = "";
   const turn = IconButton({ label: "Girar", icon: "rotr", onClick: onTurn });
   const confirm = Button({
     label: "Confirmar",

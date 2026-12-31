@@ -1,7 +1,7 @@
 import { helpFor } from "../look-test/goal-help.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { stepAt, guideState, pathOf, deepest, worldTarget, helpInHand, lessonDue, lessonsBehind, waitsForCalm, needOfStep, toolsOf, staleSave, gestureShare, menuPath } from "../look-test/guide-steps.js";
+import { stepAt, guideState, pathOf, deepest, skippedWith, worldTarget, helpInHand, lessonDue, lessonsBehind, waitsForCalm, needOfStep, toolsOf, staleSave, gestureShare, menuPath } from "../look-test/guide-steps.js";
 import { createLevels } from "../look-test/content/levels.js";
 import { createLessons } from "../look-test/content/lessons.js";
 
@@ -111,7 +111,7 @@ const TEACHES = {
   shore: (tools) => tools.has("recinto"),
   height: (tools) => tools.has("h:subir"),
   service: (tools) => ["d:bebidas", "d:puesto", "d:banos"].every((one) => tools.has(one)),
-  people: (_, points) => points.has("price"),
+  people: (_, points) => points.has("cheaper"),
   staff: (_, points) => points.has("keeper") && points.has("cleaner"),
 };
 
@@ -121,7 +121,7 @@ test("ninguna estrella de los diez primeros niveles queda sin un paso que la ens
   for (const { key, steps, goals, boss } of levels.slice(0, 10)) {
     const tools = new Set(steps.map((step) => step.tool));
     const points = new Set(steps.map((step) => step.point));
-    budgetsTaught ||= points.has("goals");
+    budgetsTaught ||= points.has("spend");
     for (const goal of goals) {
       const kind = goal.asks || (goal.snap && "photo");
       const taught = goal.budget
@@ -131,6 +131,18 @@ test("ninguna estrella de los diez primeros niveles queda sin un paso que la ens
           : TEACHES[kind]?.(tools, points) || (boss && kind === "happy");
       if (!taught) wrong.push(key + ": " + goal.t);
     }
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test("si el nivel empieza con menos animales de los que pide, la guía dice que traigas los que faltan", () => {
+  const wrong = [];
+  for (const level of levels.slice(0, 10)) {
+    const S = { paths: {}, encs: [], anims: [], objs: [], deco: [], terr: {}, hgt: {}, nid: 0 };
+    level.start(S);
+    for (const { wants } of level.goals)
+      for (const [sp, need] of Object.entries(wants || {}))
+        if (S.anims.filter((one) => one.sp === sp).length < need && !level.steps.some((step) => step.tool === "a:" + sp)) wrong.push(level.key + ": " + sp);
   }
   assert.deepEqual(wrong, []);
 });
@@ -202,4 +214,16 @@ test("si el corral de la orilla está vacío, la ayuda ofrece llevar animales", 
   const world = { groups: [{ e: { id: 1 }, k: "cabra", cnt: 3, P: [] }, { e: { id: 1 }, k: "burro", cnt: 2, P: [] }], canUse: () => true };
   assert.equal(helpFor(goal, { ...world, vacant: [bank] }).move.sp, "burro");
   assert.equal(helpFor(goal, { ...world, vacant: [] }).move.tool, "recinto");
+});
+
+test("saltar el corral salta también lo que va adentro", () => {
+  const steps = [{ tool: "recinto" }, { tool: "a:ciervo", pen: "new" }, { look: "ciervo", fix: true }, { tool: "d:flores" }];
+  assert.deepEqual(skippedWith(steps, 0), [0, 1, 2]);
+  assert.deepEqual(skippedWith(steps, 1), [1]);
+  assert.deepEqual(skippedWith(steps.slice(0, 3), 0), [0, 1, 2]);
+});
+
+test("la mano nunca pinta encima del agua que ya pidió", () => {
+  const S = { terr: { "0,0": "agua" }, encs: [{ id: 1, c0: 0, r0: 0, w: 2, h: 1 }], anims: [] };
+  assert.deepEqual(worldTarget({ tool: "p:roca", pen: 1, left: 2 }, S, {}).cells, [[1, 0]]);
 });

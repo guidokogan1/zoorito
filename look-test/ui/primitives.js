@@ -72,6 +72,7 @@ const READ_AGAIN = 700;
 export const readingTime = (text, ms) => (ms > 0 ? Math.max(ms, READ_BASE + String(text).length * READ_LETTER) : 0);
 
 const HOLD_MIN = 2500;
+const HOLD_STAR = 2600;
 const TOUCH_ANSWER = 900;
 const STALE = 15000;
 const QUEUE_MAX = 3;
@@ -84,6 +85,7 @@ export function createToast(element, { covered = () => false, now = () => perfor
   let timer = null;
   let span = 0;
   let mouse = null;
+  let held = false;
   const reading = () => {
     if (!mouse) return false;
     const { left, right, top, bottom } = element.getBoundingClientRect();
@@ -99,7 +101,7 @@ export function createToast(element, { covered = () => false, now = () => perfor
   for (const kind of ["pointerdown", "pointerup", "keydown"]) globalThis.addEventListener?.(kind, () => (touched = now()), { capture: true, passive: true });
   element.classList.add("zu-toast", "zk-toast");
   const isOpen = () => element.dataset.open === "true";
-  const settled = () => !isOpen() || now() - since >= HOLD_MIN;
+  const settled = () => !isOpen() || now() - since >= (held ? HOLD_STAR : HOLD_MIN);
   const next = () => {
     clearTimeout(waiting);
     waiting = null;
@@ -115,7 +117,7 @@ export function createToast(element, { covered = () => false, now = () => perfor
   };
   function show(text, options = {}) {
     const answer = options.ms === 0 || now() - touched < TOUCH_ANSWER;
-    if (answer || (!covered() && settled() && !queue.length)) {
+    if (options.star || (answer && (!held || settled())) || (!covered() && settled() && !queue.length)) {
       draw(text, options);
       return;
     }
@@ -129,8 +131,10 @@ export function createToast(element, { covered = () => false, now = () => perfor
     queue = [];
     hide();
   }
-  function draw(text, { ms = 2200, status = "info", action = null, heading = "", icon = "" } = {}) {
+  function draw(text, { ms = 2200, status = "info", action = null, heading = "", icon = "", star = false } = {}) {
     since = now();
+    held = star;
+    if (star) queue = queue.filter(({ options }) => options.keep || options.star);
     const [tone, mark] = TOAST_LOOK[statusOf(status)];
     const badge = document.createElement("span");
     badge.className = "zk-toast-icon";

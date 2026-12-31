@@ -11,6 +11,8 @@ Rediseño de cero pedido por Guido el 21/12: los primeros se sienten tutorial, d
 - **Balance al terminar cada día:** cuánto entró, cuánto gastaste y cuántos animales no están bien.
 - **Tres estrellas, tres cosas distintas (31/12).** Guido: "me decís 4 ovejas felices y después otra de ovejas cómodas". Ninguna estrella repite el animal o el bienestar de otra: si una pide que estén felices, las demás piden otra cosa (gente, zanahorias, presupuesto, belleza, foto, paseo, luz, altura). Lo cuida `tools/story.test.mjs`.
 - **Tres estrellas, se pasa con dos.** La primera es el objetivo del nivel; las otras dos son el desafío extra (presupuesto, belleza, comodidad, visitantes o una foto).
+- **En los niveles 1 a 10 ninguna estrella llega sin que un paso la enseñe, y el nivel no se cierra a mitad de la lección (31/12).** Guido, jugando el 1: "nunca me dijo que ponga otro caballo.. ¿esto lo planeaste bien?". A las dos estrellas la partida queda ganada, pero sigue hasta la tercera si falta enseñarla. Si el nivel empieza con menos animales de los que pide, la guía tiene un paso que dice que los traigas. Las dos cosas las cuida `tools/guide-steps.test.mjs`.
+- **El camino que pide la guía va hasta donde esté el corral.** Un paso con `road: "cerdo"` calcula el tramo; una ruta fija dejaba trabado a quien ponía el corral en otro lado.
 - **Los niveles complejos son largos.** Piden armar mucho, mejorar los corrales y llenar el zoo de gente, con eventos más seguidos.
 - **La plata se ajusta nivel a nivel.** En el tutorial sobra; desde el desierto alcanza para la construcción más barata que gana y poco más. `tools/levels-economy.test.mjs` guarda esa construcción por nivel y falla si la plata deja de alcanzar.
 - **El presupuesto deja al menos 25% de margen sobre la construcción más barata (25/12).** Antes dejaba entre 6 y 12%, y Guido jugó cuatro veces el nivel 13 sin lograrlo. Pasarse no pierde la estrella para siempre: vender devuelve la mitad y deja de contar como gasto. Para darla, el objetivo principal tiene que seguir cumplido. La prueba exige el margen.
@@ -202,13 +204,13 @@ Los niveles 1 a 10 enseñan jugando: una línea corta, una mano que señala el b
 | 3 | mover y acercar el mapa, agrandar, deshacer |
 | 4 | caminos, visitantes, velocidad, puesto de zanahorias, la gente alimenta a los animales, comida |
 | 5 | quitar, dibujar un corral, poblarlo |
-| 6 | separar especies, esconder a los tímidos, girar la vista, belleza |
+| 6 | separar especies, esconder a los tímidos, belleza con adornos distintos |
 | 7 | comprar terreno, mudar animales, cazadores y presas |
-| 8 | pintar agua, subir el suelo, beber de la laguna |
+| 8 | pintar agua, subir el suelo, girar la vista, beber de la laguna |
 | 9 | qué dice la gente, los tres servicios, el precio de la entrada |
-| 10 | cuidador, limpiador, nota y juguetes |
+| 10 | cuidador, limpiador y sumar una especie de cero |
 
-**Lecciones.** Lo que se estrena más adelante usa el mismo mecanismo (`content/lessons.js`) y sale una sola vez por jugador: la nota y los juguetes (10), la primera fuga (los demás eventos ya se explican en su carta), el pozo (11), la sombra (12), las lagunas (14), la manada (16), las hojas (17), los nadadores (21), el solitario (23), la entrada (28), la noche (56), el relieve (61, 62, 63), el silencio (66) y las crías (68). Quien ya pasó ese nivel no la ve.
+**Lecciones.** Lo que se estrena más adelante usa el mismo mecanismo (`content/lessons.js`) y sale una sola vez por jugador: la nota y los juguetes (20), la primera fuga (los demás eventos ya se explican en su carta), el pozo (11), la sombra (12), las lagunas (14), la manada (16), las hojas (17), los nadadores (21), el solitario (23), la entrada (28), la noche (56), el relieve (61, 62, 63), el silencio (66) y las crías (68). Quien ya pasó ese nivel no la ve.
 
 **Partidas viejas.** Un nivel rehecho lleva `rev`. Una partida a medias con otra `rev` empieza de nuevo; las estrellas ganadas no bajan nunca.
 
