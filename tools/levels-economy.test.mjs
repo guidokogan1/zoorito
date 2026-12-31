@@ -222,6 +222,7 @@ test("si el nivel arranca con caminos, llegan a cada corral que arranca con anim
     }
     for (const e of state.encs) {
       if (!state.anims.some((a) => a.enc === e.id)) continue;
+      if (level.thaw?.ice.some(([c, r, w, h]) => e.c0 >= c && e.r0 >= r && e.c0 + e.w <= c + w && e.r0 + e.h <= r + h)) continue;
       const touches = [...seen].some((k) => {
         const [c, r] = k.split(",").map(Number);
         const ring = c >= e.c0 - 1 && c <= e.c0 + e.w && r >= e.r0 - 1 && r <= e.r0 + e.h;
@@ -276,7 +277,7 @@ test("si el nivel no vende bebederos ni comida, los corrales arrancan con lo que
       const have = (t) => state.objs.filter((o) => o.t === t && inPen(e, o)).length;
       const lake = Object.entries(state.terr).some(([k, t]) => t === "agua" && inPen(e, { c: +k.split(",")[0], r: +k.split(",")[1] }));
       const food = Object.entries(counts).reduce((t, [sp, n]) => t + Math.ceil(n / SP[sp].food), 0);
-      if (!lake && !level.flood && have("agua") < waterNeed(counts) && !level.tools.includes("o:agua") && !level.tools.includes("p:agua")) short.push(level.key + " agua");
+      if (!lake && !level.flood && !level.marsh && have("agua") < waterNeed(counts) && !level.tools.includes("o:agua") && !level.tools.includes("p:agua")) short.push(level.key + " agua");
       if (have("comida") < food && !level.tools.includes("o:comida")) short.push(level.key + " comida");
     }
   }

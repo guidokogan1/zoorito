@@ -1,6 +1,6 @@
 import { strings } from "./strings.js";
 import { stagesOf } from "./stages.js";
-import { photoGoal, comfyGoal, cozyGoal, feedingGoal, handGoal, strollingGoal, lookedAtGoal, shelterGoal, sheltered, dryGoal, ditchGoal, islandGoal, wharfGoal, shownGoal, hiddenGoal, seenGoal } from "./goals.js";
+import { calmGoal, bothGoal, reedsGoal, iceGoal, photoGoal, comfyGoal, cozyGoal, feedingGoal, handGoal, strollingGoal, lookedAtGoal, shelterGoal, sheltered, dryGoal, ditchGoal, islandGoal, wharfGoal, shownGoal, hiddenGoal, seenGoal } from "./goals.js";
 import { SP, goodAreaM2, needM2 } from "../animal-catalog.js";
 import { tilesFor } from "../scale.js";
 import { gives } from "../fixed-cells.js";
@@ -39,6 +39,11 @@ function rhinoRoad(S) {
 function care(S, c0, r0, w, h, items) {
   const spots = [[c0, r0], [c0 + w - 1, r0 + h - 1], [c0 + w - 1, r0], [c0, r0 + h - 1]];
   items.forEach((t, i) => S.objs.push({ t, c: spots[i][0], r: spots[i][1] }));
+}
+
+function dig(S, ...legs) {
+  S.deco ??= [];
+  for (const [c0, r0, c1 = c0, r1 = r0] of legs) for (let c = c0; c <= c1; c++) for (let r = r0; r <= r1; r++) S.deco.push({ t: "canal", c, r });
 }
 
 const garden = (S, items) => {
@@ -1393,116 +1398,120 @@ export function createLevels(ALL, game) {
     },
     {
       key: "loscarpinchos",
+      rev: 1,
       name: "Los capibaras",
       W: 14,
       H: 10,
-      money: 1600,
+      money: 900,
       wx: "sol",
-      events: ["lluvia", "escuela", "cria"],
+      events: ["escuela", "cria"],
       eventGap: 60,
-      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "o:comida", "a:carpincho", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
+      tools: ["recinto", "camino", "p:pasto", "p:tierra", "o:comida", "d:canal", "a:carpincho", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: true,
-      news: "Viven en grupo y en el agua.",
+      fixed: [{ kind: "laguna", at: [[0, 1, 2, 2]] }],
+      marsh: { dry: 13 },
+      news: "El manantial da agua para 13 casillas.",
       start: (S) => {
         avenue(S, 14, 10, 5);
+        lane(S, 8, 12, 5);
+        pen(S, 1, 9, 1, 4, 4, grass);
+        S.objs.push({ t: "comida", c: 12, r: 4 });
+        herd(S, "carpincho", 4, 1);
       },
-      goals: [
-        happyGoal("4 capibaras felices", { carpincho: 4 }, game),
-        budgetGoal(1800),
-        beautyGoal(40, game),
-      ],
-      steps: [
-        { t: "Dibuja un corral y pinta una <b>laguna</b> dentro: ahí beben y nadan.", tool: "recinto", done: (S) => S.encs.length > 0 },
-        { t: "Trae <b>4 capibaras</b>.", done: (S) => game.count(S, "carpincho") >= 4 },
-        { t: PEN_STEP, done: () => false },
-      ],
+      goals: [happyGoal("4 capibaras felices", { carpincho: 4 }, game), photoGoal("carpincho"), beautyGoal(40, game)],
+      steps: [{ t: "Cava un <b>canal</b> del manantial al corral.", tool: "d:canal", done: (S) => game.happy(S, "carpincho") >= 4 }],
     },
     {
       key: "patasenelagua",
-      rev: 1,
+      rev: 2,
       name: "Patas en el agua",
       W: 14,
       H: 10,
-      money: 2600,
+      money: 1500,
       wx: "sol",
-      events: ["lluvia", "escuela", "cria"],
+      events: ["escuela", "cria"],
       eventGap: 55,
-      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "o:comida", "a:carpincho", "a:ciervopantano", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
+      tools: ["recinto", "camino", "p:pasto", "p:tierra", "o:comida", "d:canal", "a:carpincho", "a:ciervopantano", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: true,
-      news: "Puede vivir con los capibaras, si caben.",
+      fixed: [{ kind: "laguna", at: [[0, 1, 2, 2]] }, { kind: "juncal", at: [[0, 8, 2, 2]] }],
+      marsh: { dry: 20 },
+      news: "Los capibaras se quedaron con casi toda el agua.",
       start: (S) => {
-        avenue(S, 14, 10, 1);
-        pen(S, 1, 2, 1, 4, 4, sided("agua", "pasto", 0.4));
-        care(S, 2, 1, 4, 4, ["comida"]);
-        herd(S, "carpincho", 3, 1);
+        avenue(S, 14, 10, 5);
+        lane(S, 8, 12, 5);
+        pen(S, 1, 9, 1, 4, 4, grass);
+        dig(S, [2, 2, 8, 2], [9, 1, 11, 3]);
+        S.objs.push({ t: "comida", c: 12, r: 4 });
+        herd(S, "carpincho", 4, 1);
+        pen(S, 2, 2, 6, 4, 3, grass);
+        S.objs.push({ t: "comida", c: 5, r: 6 });
+        herd(S, "ciervopantano", 3, 2);
       },
-      goals: [
-        happyGoal("3 ciervos de los pantanos felices", { ciervopantano: 3 }, game),
-        shelterGoal("ciervopantano"),
-        crowdGoal(32, game),
-      ],
-      steps: [
-        { t: "Los ciervos de los pantanos necesitan un corral con <b>agua</b> y pasto. Pueden vivir con los capibaras si el corral alcanza.", done: (S) => game.count(S, "ciervopantano") >= 1 },
-        { t: "Trae <b>3</b> y dales espacio, agua y pasto para que estén cómodos.", done: () => false },
-      ],
+      goals: [happyGoal("3 ciervos y 4 capibaras felices", { ciervopantano: 3, carpincho: 4 }, game), reedsGoal(game), crowdGoal(32, game)],
+      steps: [{ t: "El agua que llevas a un lado falta en el otro.", done: () => false }],
     },
     {
       key: "eltapir",
+      rev: 1,
       name: "El tapir",
       W: 14,
       H: 10,
       money: 1500,
       wx: "sol",
-      events: ["lluvia", "escuela", "escape"],
+      events: ["escuela", "cria"],
       eventGap: 55,
-      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "o:comida", "a:tapir", "d:arbol", "d:arbusto", "d:pino", "d:flores", "borrar"],
+      tools: ["recinto", "camino", "p:pasto", "p:tierra", "o:comida", "d:canal", "a:tapir", "d:arbol", "d:arbusto", "d:pino", "d:flores", "borrar"],
       edit: true,
+      gaze: { tapir: 0 },
+      fixed: [{ kind: "laguna", at: [[1, 7, 2, 2]] }],
+      marsh: { dry: 18 },
+      news: "No quiere que lo miren, y sin agua no vive.",
       start: (S) => {
         avenue(S, 14, 10, 5);
+        lane(S, 4, 5, 5);
+        pen(S, 1, 0, 3, 4, 3, grass);
+        dig(S, [1, 6], [1, 4, 2, 5], [0, 4, 0, 5], [3, 5]);
+        S.objs.push({ t: "comida", c: 3, r: 3 });
+        herd(S, "carpincho", 4, 1);
       },
-      goals: [
-        comfyGoal("Tapir con nota 10: 17 casillas, agua, tierra y 2 árboles", ["tapir"], 1, game, 10),
-        budgetGoal(1450),
-        photoGoal("tapir"),
-      ],
-      steps: [
-        { t: "El tapir vive solo. Hazle un corral con <b>agua</b>, <b>tierra</b> y algún <b>árbol</b>.", tool: "recinto", done: (S) => S.encs.length > 0 },
-        { t: "Mira su ficha: la nota dice qué le falta.", done: () => false },
-      ],
+      goals: [happyGoal("Un tapir feliz, lejos de las miradas", { tapir: 1 }, game), budgetGoal(1450), photoGoal("tapir")],
+      steps: [{ t: "Lejos de la gente no hay agua. Cerca del agua hay gente.", done: () => false }],
     },
     {
       key: "losquenosemojan",
-      rev: 1,
+      rev: 2,
       name: "Los que no se mojan",
       W: 14,
       H: 10,
-      money: 1700,
+      money: 1500,
       wx: "sol",
-      events: ["lluvia", "escuela", "cria", "inspector"],
+      events: ["escuela", "cria", "inspector"],
       eventGap: 50,
-      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:roca", "p:tierra", "o:agua", "o:comida", "a:cabra", "a:carpincho", "d:arbol", "d:arbusto", "d:piedra", "borrar"],
+      tools: ["recinto", "camino", "p:pasto", "p:roca", "p:tierra", "h:subir", "h:bajar", "o:agua", "o:comida", "d:canal", "a:cabra", "a:carpincho", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "borrar"],
       edit: true,
-      limits: { agua: 2, laguna: 1 },
-      news: "Cabras en roca; capibaras, en el agua.",
+      fixed: [{ kind: "laguna", at: [[0, 0, 2, 2]] }],
+      marsh: { dry: 9, rain: 62 },
+      news: "Lo azul se inunda cuando llueve.",
       start: (S) => {
-        avenue(S, 14, 10, 1);
-        pen(S, 1, 2, 1, 4, 4, sided("agua", "pasto", 0.5));
-        care(S, 2, 1, 4, 4, ["comida"]);
+        avenue(S, 14, 10, 5);
+        lane(S, 3, 12, 5);
+        pen(S, 1, 3, 1, 4, 4, grass);
+        S.objs.push({ t: "comida", c: 6, r: 4 });
         herd(S, "carpincho", 4, 1);
+        pen(S, 2, 9, 1, 4, 4, sided("roca", "pasto", 0.5));
+        care(S, 9, 1, 4, 4, ["agua", "comida"]);
+        herd(S, "cabra", 4, 2);
       },
       goals: [
-        happyGoal("4 cabras y 4 capibaras felices", { cabra: 4, carpincho: 4 }, game),
-        feedingGoal(10),
+        dryGoal(happyGoal("4 cabras secas y felices con lluvia", { cabra: 4 }, game)),
+        calmGoal(happyGoal("4 capibaras con agua cuando no llueve", { carpincho: 4 }, game)),
         beautyGoal(50, game),
       ],
-      steps: [
-        { t: "Las cabras no pueden vivir en el agua: hazles uno aparte, con <b>roca</b>. Tienes pocos bebederos.", done: (S) => game.count(S, "cabra") >= 1 },
-        { t: PEN_STEP, done: () => false },
-      ],
+      steps: [{ t: "Con lluvia sobra agua; sin lluvia falta.", done: () => false }],
     },
     {
       key: "elgranestero",
-      rev: 1,
+      rev: 2,
       name: "El gran humedal",
       boss: true,
       upkeep: 0.05,
@@ -1514,80 +1523,86 @@ export function createLevels(ALL, game) {
       outerPath: "arena",
       money: 6750,
       wx: "sol",
-      events: ["lluvia", "escuela", "cria", "escape", "inspector"],
+      events: ["escuela", "cria", "inspector"],
       eventGap: 45,
-      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "p:roca", "o:agua", "o:comida", "o:juguete", "a:carpincho", "a:ciervopantano", "a:tapir", "a:hipopotamo", "d:arbol", "d:arbusto", "d:pino", "d:flores", "d:banco", "d:farol", "d:puesto", "d:bebidas", "d:banos", "borrar"],
+      tools: ["recinto", "camino", "p:pasto", "p:tierra", "p:roca", "h:subir", "h:bajar", "o:agua", "o:comida", "o:juguete", "d:canal", "a:carpincho", "a:ciervopantano", "a:tapir", "a:cabra", "a:hipopotamo", "d:arbol", "d:arbusto", "d:pino", "d:flores", "d:banco", "d:farol", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
-      news: "Cuatro especies de agua en poco espacio.",
+      fixed: [{ kind: "laguna", at: [[0, 4, 2, 2]] }, { kind: "juncal", at: [[14, 0, 2, 2]] }],
+      marsh: { dry: 36, rain: 76 },
+      news: "Primero la lluvia, después la seca.",
       start: (S) => {
-        avenue(S, 16, 11, 1);
+        avenue(S, 16, 11, 6);
+        lane(S, 2, 13, 6);
       },
       goals: [
-        happyGoal("4 capibaras, 3 ciervos, un tapir y 2 hipopótamos felices", { carpincho: 4, ciervopantano: 3, tapir: 1, hipopotamo: 2 }, game),
-        feedingGoal(20),
+        bothGoal(happyGoal("4 capibaras, 3 ciervos, un tapir y 4 cabras felices con lluvia y sin ella", { carpincho: 4, ciervopantano: 3, tapir: 1, cabra: 4 }, game)),
+        reedsGoal(game),
         crowdGoal(62, game),
       ],
-      steps: [
-        { t: "Nivel complejo del pantano: cuatro especies que viven en el agua. Planea dónde va cada laguna antes de gastar.", done: (S) => S.encs.length > 0 },
-        { t: "Toca cada corral y mira qué le falta para estar mejor.", done: () => false },
-      ],
+      steps: [{ t: "Una sola agua para todos. Dibuja los canales antes de gastar.", done: (S) => S.encs.length > 0 }],
     },
     {
       key: "losrenos",
+      rev: 1,
+      cast: ["reno"],
       name: "Los renos",
       W: 14,
       H: 10,
-      money: 2600,
+      money: 1500,
       wx: "sol",
       events: ["escuela", "cria", "viral"],
       eventGap: 55,
-      tools: ["recinto", "camino", "p:pasto", "p:roca", "p:tierra", "o:agua", "o:comida", "a:reno", "d:pino", "d:piedra", "d:arbusto", "d:banco", "borrar"],
+      tools: ["recinto", "camino", "p:pasto", "p:roca", "p:tierra", "p:agua", "o:agua", "o:comida", "d:toldo", "d:pino", "d:piedra", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: true,
-      news: "Quieren pasto y roca.",
+      fixed: [{ kind: "rio", at: [[4, -14, 2, 15], [4, 4, 2, 22], [0, 5, 4, 5]] }],
+      thaw: { heat: [2], ice: [[0, 0, 4, 5], [4, 1, 2, 3]] },
+      news: "El hielo es el puente. Con calor, se va.",
       start: (S) => {
-        avenue(S, 14, 10, 5);
+        avenue(S, 14, 10, 6);
+        lane(S, 8, 12, 6);
+        pen(S, 1, 0, 1, 4, 3);
+        S.objs.push({ t: "agua", c: 0, r: 1 }, { t: "comida", c: 0, r: 3 });
+        herd(S, "reno", 4, 1);
       },
-      goals: [
-        happyGoal("4 renos felices", { reno: 4 }, game),
-        budgetGoal(2850),
-        beautyGoal(45, game),
-      ],
-      steps: [
-        { t: "Dibuja un corral con <b>pasto</b> y <b>roca</b> y trae <b>4 renos</b>.", tool: "recinto", done: (S) => game.count(S, "reno") >= 4 },
-        { t: PEN_STEP, done: () => false },
-      ],
+      goals: [dryGoal(happyGoal("4 renos felices tras el deshielo", { reno: 4 }, game)), iceGoal(14, game), beautyGoal(45, game)],
+      steps: [{ t: "En el hielo no crece pasto. Del otro lado, sí.", done: () => false }],
     },
     {
       key: "lamanadaylobos",
-      rev: 1,
+      rev: 2,
       name: "La manada y los lobos",
       W: 16,
       H: 11,
-      money: 2000,
+      money: 1300,
       wx: "sol",
-      events: ["escuela", "cria", "escape", "viral"],
+      events: ["escuela", "cria", "viral"],
       eventGap: 50,
-      tools: ["recinto", "camino", "p:pasto", "p:roca", "p:tierra", "o:agua", "o:comida", "a:reno", "a:lobo", "d:pino", "d:piedra", "d:arbusto", "borrar"],
+      tools: ["recinto", "camino", "p:pasto", "p:roca", "p:tierra", "p:agua", "h:subir", "h:bajar", "o:agua", "o:comida", "d:toldo", "d:pino", "d:piedra", "d:arbusto", "borrar"],
       edit: true,
-      news: "Si un reno ve un lobo de cerca, se asusta.",
+      fixed: [{ kind: "rio", at: [[7, -14, 2, 15]] }],
+      thaw: { heat: [5], ice: [[7, 1, 2, 4]] },
+      prowl: { sp: "lobo", prey: ["reno"], reach: 7 },
+      news: "Helado, el río deja de separar.",
       start: (S) => {
-        avenue(S, 16, 11, 1);
-        pen(S, 1, 2, 1, 5, 4, sided("pasto", "roca", 0.6));
-        care(S, 2, 1, 5, 4, ["agua", "comida", "comida"]);
+        avenue(S, 16, 11, 6);
+        lane(S, 2, 13, 6);
+        pen(S, 1, 2, 2, 4, 4, sided("pasto", "roca", 0.6));
+        care(S, 2, 2, 4, 4, ["agua", "comida"]);
         herd(S, "reno", 4, 1);
+        pen(S, 2, 10, 2, 4, 4, sided("pasto", "roca", 0.6));
+        care(S, 10, 2, 4, 4, ["agua", "comida"]);
+        herd(S, "lobo", 2, 2);
       },
       goals: [
-        happyGoal("2 lobos felices, sin asustar a los renos", { lobo: 2, reno: 4 }, game),
-        feedingGoal(8),
+        calmGoal(happyGoal("4 renos y 2 lobos felices con el río helado", { reno: 4, lobo: 2 }, game)),
         crowdGoal(30, game),
+        photoGoal("lobo"),
       ],
-      steps: [
-        { t: "Haz un corral aparte para los <b>lobos</b>: cazan renos.", done: (S) => game.count(S, "lobo") >= 1 },
-        { t: PEN_STEP, done: () => false },
-      ],
+      steps: [{ t: "Sin agua en medio, separa a los lobos de otra manera.", done: () => false }],
     },
     {
       key: "elosopolar",
+      rev: 1,
       name: "El oso polar",
       W: 16,
       H: 11,
@@ -1595,55 +1610,59 @@ export function createLevels(ALL, game) {
       wx: "sol",
       events: ["escuela", "viral", "influencer"],
       eventGap: 55,
-      tools: ["recinto", "camino", "p:agua", "p:roca", "p:pasto", "o:agua", "o:comida", "a:osopolar", "d:pino", "d:piedra", "d:banco", "d:farol", "borrar"],
+      tools: ["recinto", "camino", "p:roca", "p:pasto", "p:tierra", "h:subir", "h:bajar", "o:comida", "a:osopolar", "d:toldo", "d:pino", "d:piedra", "d:banco", "d:farol", "borrar"],
       edit: true,
+      fixed: [{ kind: "rio", at: [[0, 0, 2, 11]] }],
+      thaw: { heat: [2, 4], ice: [[2, 0, 4, 11]] },
+      news: "El hielo de la orilla es el primero en irse.",
       start: (S) => {
-        avenue(S, 16, 11, 6);
+        avenue(S, 16, 11, 7);
       },
       goals: [
-        comfyGoal("Oso polar con nota 10: 30 casillas, agua y roca", ["osopolar"], 1, game, 10),
+        dryGoal(happyGoal("Un oso polar feliz en el segundo deshielo", { osopolar: 1 }, game), { ring: 2 }),
         budgetGoal(3400),
         photoGoal("osopolar"),
       ],
-      steps: [
-        { t: "Es caro y grande: planea un corral con <b>agua</b> y <b>roca</b> antes de traerlo.", tool: "recinto", done: (S) => S.encs.length > 0 },
-        { t: "Mira su ficha: la nota dice qué le falta.", done: () => false },
-      ],
+      steps: [{ t: "El primer deshielo no es el último. Construye para el segundo.", tool: "recinto", done: (S) => S.encs.length > 0 }],
     },
     {
       key: "oladecalor",
-      rev: 1,
+      rev: 2,
+      cast: ["reno", "osopolar"],
       name: "Ola de calor",
       W: 16,
       H: 11,
-      money: 1800,
+      money: 900,
       wx: "calor",
       events: ["calor", "escuela", "cria", "inspector"],
       eventGap: 45,
-      tools: ["recinto", "camino", "p:agua", "p:roca", "p:pasto", "o:agua", "o:comida", "o:sombra", "a:reno", "a:osopolar", "d:pino", "d:arbol", "d:piedra", "d:fuente", "borrar"],
+      tools: ["recinto", "camino", "p:agua", "p:roca", "p:pasto", "p:tierra", "o:agua", "o:comida", "o:sombra", "d:toldo", "d:pino", "d:piedra", "d:fuente", "borrar"],
       edit: true,
-      news: "Con calor quieren sombra y agua.",
+      fixed: [{ kind: "rio", at: [[0, -14, 16, 15]] }],
+      thaw: { heat: [4], ice: [[0, 1, 16, 4]] },
+      news: "Una sombra refresca y también guarda hielo.",
       start: (S) => {
-        avenue(S, 16, 11, 1);
-        pen(S, 1, 2, 1, 5, 4, sided("pasto", "roca", 0.6));
-        care(S, 2, 1, 5, 4, ["agua", "comida", "comida"]);
+        avenue(S, 16, 11, 7);
+        lane(S, 1, 14, 7);
+        pen(S, 1, 2, 3, 5, 4, sided("roca", "pasto", 0));
+        for (let c = 2; c < 7; c++) for (const [r, floor] of [[3, "roca"], [4, "roca"], [5, "pasto"], [6, "pasto"]]) S.terr[cell(c, r)] = floor;
+        S.objs.push({ t: "agua", c: 2, r: 6 }, { t: "comida", c: 6, r: 6 });
         herd(S, "reno", 4, 1);
-        pen(S, 2, 9, 1, 6, 5, sided("agua", "roca", 0.4));
-        care(S, 9, 1, 6, 5, ["comida"]);
+        pen(S, 2, 9, 1, 5, 6);
+        for (let c = 9; c < 14; c++) for (let r = 1; r < 7; r++) S.terr[cell(c, r)] = r < 3 ? "agua" : "roca";
+        S.objs.push({ t: "comida", c: 13, r: 6 });
         herd(S, "osopolar", 1, 2);
       },
       goals: [
-        happyGoal("4 renos y un oso polar felices con calor", { reno: 4, osopolar: 1 }, game),
-        handGoal(1),
+        dryGoal(happyGoal("4 renos y un oso polar felices en plena ola", { reno: 4, osopolar: 1 }, game)),
+        iceGoal(16, game),
         budgetGoal(700),
       ],
-      steps: [
-        { t: "Con calor, los animales del frío necesitan <b>sombra</b> y agua. Mira cada corral.", done: () => false },
-      ],
+      steps: [{ t: "No alcanza para todo. Elige dónde pones cada sombra.", done: () => false }],
     },
     {
       key: "laexpedicion",
-      rev: 1,
+      rev: 2,
       name: "La expedición",
       boss: true,
       upkeep: 0.05,
@@ -1655,23 +1674,24 @@ export function createLevels(ALL, game) {
       outerPath: "arena",
       money: 9000,
       wx: "sol",
-      events: ["escuela", "cria", "escape", "viral", "inspector", "calor"],
+      events: ["escuela", "cria", "viral", "inspector"],
       eventGap: 40,
-      tools: ["recinto", "camino", "p:agua", "p:roca", "p:pasto", "p:tierra", "o:agua", "o:comida", "o:sombra", "a:reno", "a:osopolar", "a:lobo", "a:bisonte", "d:pino", "d:arbol", "d:piedra", "d:banco", "d:farol", "d:fuente", "d:puesto", "d:bebidas", "d:banos", "borrar"],
+      tools: ["recinto", "camino", "p:agua", "p:roca", "p:pasto", "p:tierra", "h:subir", "h:bajar", "o:agua", "o:comida", "o:sombra", "d:toldo", "a:reno", "a:osopolar", "a:lobo", "a:bisonte", "d:pino", "d:arbol", "d:piedra", "d:banco", "d:farol", "d:fuente", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
-      news: "Los lobos, aparte de renos y bisontes.",
+      fixed: [{ kind: "rio", at: [[0, 0, 2, 11]] }],
+      thaw: { heat: [2, 4], ice: [[2, 0, 4, 11]] },
+      prowl: { sp: "lobo", prey: ["reno"], reach: 7 },
+      news: "Cuentan dos veces, cada una con menos hielo.",
       start: (S) => {
-        avenue(S, 16, 11, 1);
+        avenue(S, 16, 11, 6);
+        lane(S, 8, 14, 6);
       },
       goals: [
-        happyGoal("Un oso polar, 4 renos, 2 lobos y 3 bisontes felices", { osopolar: 1, reno: 4, lobo: 2, bisonte: 3 }, game),
-        feedingGoal(15),
+        dryGoal(happyGoal("Un oso polar, 4 renos, 2 lobos y 3 bisontes felices en el segundo deshielo", { osopolar: 1, reno: 4, lobo: 2, bisonte: 3 }, game), { ring: 2 }),
+        iceGoal(15, game, { ring: 2 }),
         crowdGoal(66, game),
       ],
-      steps: [
-        { t: "Nivel complejo del polo: los lobos aparte de renos y bisontes, el oso con su laguna. Planea antes de gastar.", done: (S) => S.encs.length > 0 },
-        { t: "Llega a quince animales felices.", done: () => false },
-      ],
+      steps: [{ t: "Con menos hielo también se vive bien. Mira el segundo deshielo antes de gastar.", done: (S) => S.encs.length > 0 }],
     },
     {
       key: "eljaguar",

@@ -181,7 +181,7 @@ const FACES = {
   triste: { color: "#d2491a", mouth: "M8 17 Q12 13.2 16 17", brows: "M6.2 7.6l3.2-1.6M17.8 7.6l-3.2-1.6" },
   enfermo: { color: "currentColor", mouth: "M7 16.5 Q9.5 14 12 16.5 T17 16.5", brows: "", shut: true },
 };
-export const NEED_ICON = { compania: "heart", solo: "recinto", ruido: "parlante", sucio: "escoba", reponer: "comida", reponerA: "bebedero", laguna: "agua", mojado: "agua", seco: "agua", miradas: "gente", aburrido: "juguete", escalera: "arbol" };
+export const NEED_ICON = { compania: "heart", solo: "recinto", ruido: "parlante", sucio: "escoba", reponer: "comida", reponerA: "bebedero", laguna: "agua", mojado: "agua", seco: "agua", acecho: "recinto", miradas: "gente", aburrido: "juguete", escalera: "arbol" };
 export const needIcon = (need) => (ICON[NEED_ICON[need] || need] ? NEED_ICON[need] || need : "");
 const needArt = (need) => ICON[needIcon(need)] || "";
 const needBubble = (art, color, glad = false) =>

@@ -67,7 +67,8 @@ test("ningún nivel pide dos veces lo mismo en sus tres estrellas", () => {
   for (const level of levels) {
     const herds = level.goals.filter(({ asks, wants }) => wants || ["happy", "species", "well"].includes(asks));
     const single = ({ asks, kinds }) => asks === "well" && kinds?.length > 0;
-    const overlap = (one, other) => (one.wants && single(other) ? other.kinds.some((sp) => one.wants[sp]) : !single(one) && !single(other));
+    const opposite = (one, other) => one.wants && other.wants && one.asks !== other.asks && !Object.keys(one.wants).some((sp) => sp in other.wants);
+    const overlap = (one, other) => !opposite(one, other) && (one.wants && single(other) ? other.kinds.some((sp) => one.wants[sp]) : !single(one) && !single(other));
     const sameHerd = herds.some((one, i) => herds.slice(i + 1).some((other) => overlap(one, other) || overlap(other, one)));
     const plain = level.goals.map(({ asks, budget, wants }) => (budget ? "presupuesto" : wants ? "felices" : asks)).filter((kind) => kind !== "people" && kind !== "felices" && kind !== "well");
     if (sameHerd || new Set(plain).size !== plain.length) twice.push(level.key + ": " + level.goals.map(({ t }) => t).join(" · "));

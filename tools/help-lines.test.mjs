@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { waterOf } from "./water-stub.mjs";
 import { readFileSync } from "node:fs";
 import { createLevels } from "../look-test/content/levels.js";
 import { createLessons } from "../look-test/content/lessons.js";
@@ -30,7 +31,7 @@ function worldOf(level, animals = {}, change = {}) {
     groups, pens: groups.length, total: groups.reduce((sum, { cnt }) => sum + cnt, 0), kinds: groups.length,
     count: (sp) => animals[sp]?.n ?? 0, canUse: (tool) => (tool === "grow" ? !!level.edit : level.tools.includes(tool)), fits: () => true,
     hasTab: (tab) => level.tools.some((tool) => tabs[tab]?.test(tool)), penOf: () => pen, stepsFor: () => 0, inside: 3, adorned: 0, crowd: 4,
-    lit: 0.4, night: !!level.night, beauty: 20, price: 10, fair: 15, complaints: [], served: () => false, born: () => 0, gaze: { looks: () => 0, screenFor: () => [0, 0], unseen: () => false, earning: 0 }, ladders: () => [[0, 0]], funLeft: () => ({ found: [], kinds: 0 }), spent: 0, cap: Infinity, money: (value) => value.toLocaleString("es-AR"), flood: level.flood ? { up: false, n: 0, ditches: 0, landing: false, crossing: null, swamps: () => false, soaks: () => false } : null, ...change,
+    lit: 0.4, night: !!level.night, beauty: 20, price: 10, fair: 15, complaints: [], served: () => false, born: () => 0, gaze: { looks: () => 0, screenFor: () => [0, 0], unseen: () => false, earning: 0 }, ladders: () => [[0, 0]], funLeft: () => ({ found: [], kinds: 0 }), spent: 0, cap: Infinity, money: (value) => value.toLocaleString("es-AR"), flood: waterOf(level), ...change,
   };
 }
 
@@ -43,11 +44,13 @@ const worldsFor = (level, goal) => {
   const kinds = [...new Set([...wanted, ...(goal.kinds?.length ? goal.kinds : []), goal.snap, goal.out, goal.sp].filter(Boolean))];
   const cast = kinds.length ? kinds : level.tools.filter((tool) => tool.startsWith("a:")).map((tool) => tool.slice(2)).slice(0, 8);
   return [
+    ...[{ up: true }, { up: true, n: 1 }, { up: true, n: 2, iceLeft: 99 }, { proof: true }, { proof: true, up: true }, { free: 0 }, { digFor: () => [] }, { shadeSpot: () => null }].map((change) => worldOf(level, {}, { flood: waterOf(level, change) })),
     worldOf(level), worldOf(level, {}, { landFor: () => true, fits: () => false }), worldOf(level, {}, { pens: 2 }), worldOf(level, {}, { pens: 2, fits: () => false }),
     worldOf(level, {}, { spent: 5200, cap: 4000 }),
     worldOf(level, {}, { polled: 4, quorum: 10 }), worldOf(level, {}, { polled: 4, quorum: 10, crowd: 30 }),
     ...cast.flatMap((sp) => [
       ...[1, 2, 5].flatMap((n) => PROBLEMS.map((problem) => worldOf(level, { [sp]: { n, P: [problem] } }))),
+      ...(waterOf(level) ? [{ up: true, wetIn: () => true }, { onIce: () => true }, { soaks: () => true }, { free: 0 }] : []).flatMap((change) => PROBLEMS.map((problem) => worldOf(level, { [sp]: { n: 4, P: [problem] } }, { flood: waterOf(level, change) }))),
       ...LACKS.flatMap((lack) => [false, true].map((climbs) => worldOf(level, { [sp]: { n: 4, next: [lack], climbs, boxed: climbs } }))),
       ...[{}, { raining: true }, { price: 40 }, { beauty: 70 }, { beauty: 95 }, { crowd: 999 }, { lit: 1, night: true }].map((change) => worldOf(level, { [sp]: { n: 60, score: 10 } }, change)),
       ...complaints.map((t) => worldOf(level, { [sp]: { n: 60, score: 10 } }, { complaints: [{ t, tip: "x", act: null, dear: /entrada/.test(t) }] })),

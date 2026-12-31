@@ -38,7 +38,7 @@ const floodOf = (level, state, ring = 1) =>
       levelAt: (c, r) => (state.paths[key(c, r)] ? 1 : state.hgt[key(c, r)] || 0),
       ditchAt: (c, r) => state.deco.some((d) => d.t === "zanja" && d.c === c && d.r === r),
     },
-    tideOf(level, ring),
+    tideOf(level.flood, ring),
   );
 const applied = (level, plan) => {
   const state = lotOf(level);
@@ -86,7 +86,7 @@ test("cuenta casillas mojadas, lados con agua y orillas", () => {
 });
 
 test("cada llamada trae la crecida que sigue, y la última se repite", () => {
-  assert.deepEqual([0, 1, 2, 3, 9].map((n) => tideOf({ flood: [5, 9, 12] }, n)), [5, 5, 9, 12, 12]);
+  assert.deepEqual([0, 1, 2, 3, 9].map((n) => tideOf([5, 9, 12], n)), [5, 5, 9, 12, 12]);
 });
 
 const SWIMS = { ciervo: false, burro: false, elefante: false, cebra: false, oso: true, tigre: true };

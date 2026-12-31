@@ -222,6 +222,15 @@ const shoreline = (cells, inside, { at, tile, wildProp }) => {
   return group;
 };
 
+const reedBed = (cells, { at, tile, wildProp }) => {
+  const spots = cells.flatMap(([c, r]) => {
+    const random = rng((c + 31) * 2029 + (r + 17) * 577);
+    const [x, z] = at(c, r);
+    return Array.from({ length: 6 }, () => ({ x: x + (random() - 0.5) * tile * 0.8, z: z + (random() - 0.5) * tile * 0.8, turn: random() * 6.28, size: 0.7 + random() * 0.5 }));
+  });
+  return stamp(wildProp("juncos").geometry.clone(), breeze(new THREE.MeshLambertMaterial({ vertexColors: true })), spots);
+};
+
 export const DECK_Y = 0.46;
 const STEP = 0.14;
 export const bridgeLift = (level, c, r, u, v) => {
@@ -265,6 +274,8 @@ export function fixedScene(level, world) {
   if (of(isWater).length) group.add(waterBody(of(isWater), world, level.parched), shoreline(of(isWater), inside((kind) => !!kind), world));
   if (of(cliff).length) group.add(cliffs(of(cliff), inside(cliff), world));
   if (of(wood).length) group.add(grove(of(wood), level, world));
+  const reeds = of((kind) => kind === "juncal");
+  if (reeds.length) group.add(reedBed(reeds, world));
   const deck = bridge(level, world);
   if (deck) group.add(deck);
   return group;

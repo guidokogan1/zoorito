@@ -2,7 +2,7 @@ import { SP, GROUP_MIN, minAreaM2 } from "../animal-catalog.js";
 import { tilesFor } from "../scale.js";
 import { PEN_TILE_PRICE } from "./economy.js";
 import { strings } from "./strings.js";
-import { allCozy, bloomGoal, everyoneFed, looseFed, nearlyPerfect, newPhoto, shownGoal } from "./goals.js";
+import { allCozy, bloomGoal, dryGoal, everyoneFed, looseFed, nearlyPerfect, newPhoto, shownGoal } from "./goals.js";
 
 const say = strings.stages;
 const more = (wants, beat, extra = {}) => ({ kind: "more", wants, beat, ...extra });
@@ -36,15 +36,15 @@ export const STAGES = {
   elciervoreal: [people(44, "Preguntan por él. Muéstrales a los demás."), lovely(85, "La portada será tu zoo, no el ciervo.")],
   elpanda: [goal((game) => shownGoal("panda", game, 140), "Vienen por el panda. Que lo vean sin cansarlo.")],
 
-  loscarpinchos: [more({ ciervopantano: 2 }, "Con ellos venían dos ciervos. Se conocen de siempre."), people(30, "En el pueblo todos quieren ver a los capibaras.")],
-  patasenelagua: [swap("carpincho", { flamenco: 6 }, "Los capibaras vuelven al humedal. Llegan seis flamencos."), people(42, "Los flamencos frenan hasta a los camiones.")],
-  eltapir: [more({ carpincho: 3 }, "Tres capibaras: nadie es más tranquilo."), people(26, "Vienen a verlo. Que hablen en voz baja.")],
-  losquenosemojan: [more({ oveja: 4 }, "Cuatro ovejas empapadas. Compra otro bebedero.", { water: 1 }), people(44, "Ya se puede pasar por el camino. Vendrá gente.")],
+  loscarpinchos: [more({ ciervopantano: 2 }, "Con ellos venían dos ciervos. Se conocen de siempre.")],
+  patasenelagua: [more({ flamenco: 6 }, "Llegan seis flamencos. ¿Les alcanza el agua que queda?")],
+  eltapir: [people(26, "Quieren conocerlo y no se deja ver. Que miren capibaras.")],
+  losquenosemojan: [goal((game) => dryGoal({ asks: "wants", wants: { oveja: 4 }, kinds: ["oveja"], t: "4 ovejas secas y felices con lluvia", ok: (S) => game.happy(S, "oveja") >= 4, prog: (S) => Math.min(4, game.happy(S, "oveja")) + "/4" }), "Venían detrás cuatro ovejas. Tampoco se mojan.")],
   elgranestero: [well(0.6, "Mañana llegan los que deciden. Que los vean felices."), people(70, "Hoy se vota. Cuanta más gente, mejor.")],
-  losrenos: [more({ pinguino: 4 }, "Cuatro pingüinos en mi trineo. ¡Si son de la Patagonia!"), people(40, "Los niños del pueblo nunca han visto un reno.")],
-  lamanadaylobos: [more({ bisonte: 3 }, "Cruzaron tres bisontes. También temen al lobo."), people(38, "La gente viene a oír aullar a los lobos.")],
-  elosopolar: [more({ pinguino: 4 }, "Cuatro pingüinos piden sitio. Con el oso no."), people(30, "Todos quieren ver nadar al oso.")],
-  oladecalor: [more({ pinguino: 5 }, "Cinco pingüinos acalorados. Con el oso no."), people(32, "Bajó el calor y la gente se anima a salir.")],
+  losrenos: [more({ pinguino: 4 }, "Cuatro pingüinos en mi trineo. ¡Si son de la Patagonia!")],
+  lamanadaylobos: [more({ bisonte: 3 }, "Cruzaron tres bisontes. Al lobo le cortan el paso.")],
+  elosopolar: [people(20, "Todos quieren ver nadar al oso.")],
+  oladecalor: [more({ pinguino: 5 }, "Cinco pingüinos acalorados. Con el oso no.")],
   laexpedicion: [well(0.6, "La expedición lo mide todo. Que esté perfecto."), people(76, "La noticia ya salió. Vienen a ver el polo.")],
 
   eljaguar: [more({ mono: 4 }, "Llegan cuatro babuinos de África. No con el jaguar."), swap("mono", { lemur: 5 }, "Los babuinos ya tienen reserva. Llegan cinco lémures."), people(32, "Que la gente vea lo que está a punto de perder.")],
@@ -140,6 +140,6 @@ export function levelAt(level, stage) {
   const water = reached.reduce((sum, part) => sum + part.water, 0);
   const opened = reached.some((part) => part.tools.length);
   const shade = level.wx === "calor" && reached.some((part) => part.cast.some((sp) => SP[sp].heat)) ? ["o:sombra"] : [];
-  const tools = [...reached.flatMap((part) => part.tools), ...shade].filter((tool) => !(tool === "o:agua" && level.limits && !level.limits.agua && !water) && !(tool === "p:agua" && level.flood));
+  const tools = [...reached.flatMap((part) => part.tools), ...shade].filter((tool) => !(tool === "o:agua" && level.limits && !level.limits.agua && !water) && !(tool === "p:agua" && (level.flood || level.marsh || level.thaw)));
   return { ...level, edit: level.edit || opened, tools: [...new Set([...level.tools, ...tools])], limits: level.limits && { ...level.limits, agua: level.limits.agua + water } };
 }

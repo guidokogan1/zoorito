@@ -27,7 +27,7 @@ const blurred = (from, to, spare, w, h) => {
   pass(spare, to, w, h, 1, w);
 };
 
-const sheet = ({ c0, r0, c1, r1 }, { at, tile }) => {
+export const sheet = ({ c0, r0, c1, r1 }, { at, tile }) => {
   const [cols, rows] = [c1 - c0, r1 - r0];
   const [w, h] = [cols * GRAIN, rows * GRAIN];
   const pixels = new Uint8Array(w * h);
@@ -78,6 +78,7 @@ export function createFlood(scene) {
   let moving = false;
   let high = 0;
   let up = false;
+  let standing = false;
   let bloom = null;
 
   const drop = (part) => {
@@ -98,14 +99,15 @@ export function createFlood(scene) {
   const draw = () => water.paint((c, r) => (river.has(c + "," + r) ? 1 : depth.get(c + "," + r) || 0));
 
   return {
-    build(cells, size, world) {
+    build(cells, size, world, stands = false) {
       drop(water);
       drop(hint);
       clearBloom();
       water = hint = null;
       depth = new Map();
       wet = new Map();
-      high = 0;
+      standing = stands;
+      high = +stands;
       up = false;
       if (!cells) return;
       river = new Set(cells.map(([c, r]) => c + "," + r));
@@ -113,26 +115,28 @@ export function createFlood(scene) {
       const box = { c0: Math.min(...cs, 0) - 1, r0: Math.min(...rs, 0) - 1, c1: Math.max(...cs, size[0]) + 2, r1: Math.max(...rs, size[1]) + 2 };
       water = sheet(box, world);
       water.mesh.material = waterMaterial(water.texture, "#8a6a42", null, true);
-      water.mesh.visible = false;
+      water.mesh.visible = stands;
+      if (stands) water.mesh.position.y = FLOOD_Y;
+      moving = stands;
       hint = sheet({ c0: -1, r0: -1, c1: size[0] + 1, r1: size[1] + 1 }, world);
       hint.mesh.material = hintMaterial(hint.texture);
       hint.mesh.position.y = HINT_Y;
       hint.mesh.renderOrder = 2;
       scene.add(water.mesh, hint.mesh);
     },
-    sync(cells, isUp, { still = false } = {}) {
+    sync(cells, plan, { up: isUp, still = false }) {
       if (!water) return;
-      if (isUp !== up) clock = 0;
       const changed = isUp !== up || cells.size !== wet.size || [...cells.keys()].some((k) => !wet.has(k));
+      if (changed) clock = 0;
       up = isUp;
       wet = cells;
-      hint.mesh.visible = !up;
-      if (!up) hint.paint((c, r) => (cells.has(c + "," + r) || river.has(c + "," + r) ? 1 : 0));
+      hint.mesh.visible = !up && plan !== cells;
+      if (hint.mesh.visible) hint.paint((c, r) => (plan.has(c + "," + r) || river.has(c + "," + r) ? 1 : 0));
       if (!changed) return;
       moving = true;
       if (still) {
-        depth = new Map(up ? [...cells.keys()].map((k) => [k, 1]) : []);
-        high = up ? 1 : 0;
+        depth = new Map([...cells.keys()].map((k) => [k, 1]));
+        high = +(up || standing);
       }
     },
     flowers(spots, still) {
@@ -175,17 +179,16 @@ export function createFlood(scene) {
       }
       if (!water || !moving) return;
       clock += dt;
-      high = Math.min(1, Math.max(0, high + (up ? dt : -dt) / 1.2));
-      let busy = high !== (up ? 1 : 0);
-      if (up)
-        for (const [k, far] of wet) {
-          const now = depth.get(k) || 0;
-          if (now >= 1) continue;
-          busy = true;
-          if (clock > Math.min(2, far * FAR_DELAY)) depth.set(k, Math.min(1, now + dt / FILL_S));
-        }
+      high = Math.min(1, Math.max(0, high + (up || standing ? dt : -dt) / 1.2));
+      let busy = high !== +(up || standing);
+      for (const [k, far] of wet) {
+        const now = depth.get(k) || 0;
+        if (now >= 1) continue;
+        busy = true;
+        if (clock > Math.min(2, far * FAR_DELAY)) depth.set(k, Math.min(1, now + dt / FILL_S));
+      }
       for (const [k, now] of depth) {
-        if (up && wet.has(k)) continue;
+        if (wet.has(k)) continue;
         busy = true;
         if (now <= dt / FILL_S) depth.delete(k);
         else depth.set(k, now - dt / FILL_S);

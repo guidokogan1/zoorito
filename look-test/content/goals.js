@@ -75,6 +75,32 @@ export const dryGoal = (goal, { ring = 1 } = {}) => ({
   ok: (S) => highWater(S, ring) && goal.ok(S),
   prog: (S) => (highWater(S, ring) ? goal.prog(S) : goal.prog(S).replace(/^\d+/, "0")),
 });
+export const calmGoal = (goal) => ({
+  ...goal,
+  asks: "calm",
+  ok: (S) => !S.tide?.up && goal.ok(S),
+  prog: (S) => (S.tide?.up ? goal.prog(S).replace(/^\d+/, "0") : goal.prog(S)),
+});
+export const bothGoal = (goal) => ({
+  ...goal,
+  asks: "both",
+  ok: (S) => {
+    const fine = goal.ok(S);
+    if (S.tide?.up && fine) S.proof = 1;
+    return !S.tide?.up && !!S.proof && fine;
+  },
+  prog: (S) => (S.proof ? "1/2" : "0/2"),
+  parts: null,
+});
+export const reedsGoal = (game) => ({ asks: "reeds", t: "El agua llega al juncal", ok: () => game.reedsWet });
+export const iceGoal = (n, game, { ring = 1 } = {}) => ({
+  asks: "ice",
+  n,
+  ring,
+  t: "Quedan " + n + " casillas de hielo tras el deshielo",
+  ok: (S) => highWater(S, ring) && game.iceLeft >= n,
+  prog: (S) => (S.tide?.up ? Math.min(n, game.iceLeft) : 0) + "/" + n,
+});
 export const ditchesIn = (S) => (S.deco || []).filter(({ t }) => t === "zanja").length;
 export const ditchGoal = (n, game) => ({
   asks: "ditch",

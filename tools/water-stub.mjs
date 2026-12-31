@@ -1,0 +1,8 @@
+const kindOf = (level) => (level.flood ? "rio" : level.marsh ? (level.marsh.rain ? "lluvia" : "canal") : level.thaw ? "calor" : null);
+const none = () => false;
+
+export const waterOf = (level, change = {}) =>
+  kindOf(level) && {
+    kind: kindOf(level), up: false, n: 0, ditches: 0, landing: false, crossing: null, swamps: none, soaks: none, wetIn: none, onIce: none,
+    digFor: () => [[0, 0]], free: 3, reeds: { c0: 0, r0: 0, w: 1, h: 1 }, iceLeft: 0, shadeSpot: () => [0, 0], proof: false, ...change, ...(kindOf(level) === "canal" && { up: false }),
+  };

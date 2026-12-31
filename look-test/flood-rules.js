@@ -2,7 +2,7 @@ export const DITCH_HOLDS = 3;
 const SIDES = [[0, 1], [1, 0], [0, -1], [-1, 0]];
 const key = (c, r) => c + "," + r;
 
-export function spill({ river, inside, levelAt, ditchAt }, amount) {
+export function spill({ river, inside, levelAt, ditchAt, holds = DITCH_HOLDS }, amount) {
   const wet = new Map();
   const seen = new Set(river.map(([c, r]) => key(c, r)));
   const edge = [];
@@ -25,7 +25,7 @@ export function spill({ river, inside, levelAt, ditchAt }, amount) {
     }
     const [{ c, r, far }] = edge.splice(best, 1);
     wet.set(key(c, r), far);
-    left -= ditchAt(c, r) ? DITCH_HOLDS : 1;
+    left -= ditchAt(c, r) ? holds : 1;
     reach(c, r, far);
   }
   return wet;
@@ -44,4 +44,4 @@ export const sidesWet = ({ c0, r0, w, h }, wet) => {
   const line = (n, at) => Array.from({ length: n }, (_, i) => at(i)).filter(([c, r]) => wet.has(key(c, r))).length * 2 >= n;
   return [line(w, (i) => [c0 + i, r0 - 1]), line(w, (i) => [c0 + i, r0 + h]), line(h, (i) => [c0 - 1, r0 + i]), line(h, (i) => [c0 + w, r0 + i])].filter(Boolean).length;
 };
-export const tideOf = (level, rings) => level.flood[Math.min(Math.max(rings, 1), level.flood.length) - 1];
+export const tideOf = (rings, turn) => rings[Math.min(Math.max(turn, 1), rings.length) - 1];
