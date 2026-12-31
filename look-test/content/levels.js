@@ -622,7 +622,7 @@ export function createLevels(ALL, game) {
     },
     {
       key: "cabrasalsol",
-      rev: 2,
+      rev: 3,
       fixed: [
         { kind: "risco", at: [[0, 0, 3, 1], [0, -2, 4, 2], [-2, -2, 2, 4]] },
       ],
@@ -639,8 +639,8 @@ export function createLevels(ALL, game) {
       eventGap: 70,
       news: "Las cabras quieren sombra y roca.",
       start: (S) => {
-        pen(S, 1, 3, 0, 9, 7, sided("arena", "roca", 0.7));
-        care(S, 3, 0, 9, 7, ["agua", "comida"]);
+        pen(S, 1, 1, 1, 11, 6, sided("arena", "roca", 0.7));
+        care(S, 1, 1, 11, 6, ["agua", "comida"]);
         garden(S, [["arbol", 10, 1], ["arbusto", 4, 5]]);
         herd(S, "camello", 3, 1);
         avenue(S, 12, 9, 7);

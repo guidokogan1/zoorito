@@ -120,7 +120,9 @@ export const strings = {
   feeding: {
     did: (name) => "¡Le di de comer a " + name + "!",
     give: "Dar alimento",
+    ate: (name) => "Comió " + name + ".",
   },
+  moments: { drink: ". Mira cómo beben.", run: ". Mira cómo corren.", browse: ". Mira cómo alcanzan las hojas.", rest: ". Mira cómo descansan." },
   stroll: {
     invite: (name) => name + " pueden salir a pasear.",
     label: (count) => (count > 1 ? "Salen a pasear" : "Sale a pasear"),
@@ -137,6 +139,8 @@ export const strings = {
     careCount: { agua: (have, need) => have + "/" + need + "\u00a0bebederos", comida: (have, need) => have + "/" + need + "\u00a0comederos" },
     made: "Corral nuevo.",
     cleared: "Listo: hay lugar.",
+    bringBowl: "Traer el que sobra",
+    lessBeauty: (n) => "belleza −" + n,
     careDone: { agua: "Ya hay agua para todos.", comida: "Ya hay comida para todos." },
     sold: (art, name, back) => "Trasladaste " + art + " " + name + ". Te devuelven $" + back + ".",
     gate: "Puerta",
@@ -692,6 +696,8 @@ export const strings = {
     drained: "Otro corral usó el agua",
     drain: "Borrar agua",
     dry: "Sin bebederos para todos",
+    bowlSpare: "Trae el bebedero que sobra",
+    bring: "Traer",
     state: {
       comida: "con hambre",
       bebedero: "con sed",

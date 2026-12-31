@@ -115,3 +115,18 @@ test("mientras el animal se acerca a tu mano, se lo espera; si queda trabado, se
   assert.equal(stuck.left, 1);
   assert.ok(stuck.took < 3, String(stuck.took));
 });
+
+test("by hand, once a kind has eaten the next carrot goes to the one still waiting", () => {
+  const ate = new Set();
+  const herd = ["gacela", "cebra"];
+  const feeding = createFeeding({
+    find: (guest, tried) => herd.filter((one) => !tried.has(one)).sort((a, b) => ate.has(a) - ate.has(b))[0] ?? null,
+    call: () => {},
+    near: () => true,
+    free: () => {},
+    bite: (beast) => ate.add(beast),
+    passOn: (beast) => ate.has(beast) && herd.some((one) => !ate.has(one)),
+  });
+  serve(feeding, { treats: 2, stays: true }, 20);
+  assert.deepEqual([...ate], ["gacela", "cebra"]);
+});

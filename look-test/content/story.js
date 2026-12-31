@@ -33,14 +33,14 @@ export const STORY = Object.fromEntries([
     granapertura: ["El domingo viene todo el pueblo, y tú solo ya no das abasto. Busca ayuda.", "¡Salimos en el periódico! Y alguien te escribe desde el desierto."],
   }),
   ...told("samir", {
-    elpozo: ["Oí de tu gran domingo. ¿Harás lugar a un camello más?", "Mis camellos descansan. Esto no lo olvido."],
-    cabrasalsol: ["Mis camellos ocupan casi todo. ¿Harán lugar a 4 cabras?", "Ya eligieron la mejor sombra. Son más listas que yo."],
+    elpozo: ["Oí de tu gran domingo. ¿Harás lugar a un camello más?", "Camellos y cabras, y nadie con sed. No lo olvido."],
+    cabrasalsol: ["Mis camellos ocupan casi todo. ¿Harán lugar a 4 cabras?", "Cabras, zorros y camellos, y sombra para todos."],
     sed: ["Sobra sol y las fuentes tapan la sombra. ¿Las vendes?", "Ocho animales con dos bebederos. ¡Qué historia!"],
-    eloasis: ["¡Encontré agua! Pero toca un solo corral. ¿El de quién?", "Tres corrales, una sola agua y ninguna pelea."],
+    eloasis: ["¡Encontré agua! Pero toca un solo corral. ¿El de quién?", "Tres corrales en pleno desierto y nadie con sed."],
     gransequia: ["Todos oyeron del oasis y vienen. Y sigue sin llover.", "¡Llueve! Se salvaron doce. La sabana te espera."],
   }),
   ...told("amara", {
-    lamanada: ["Repartiste bien el agua. ¿Me ayudas a repartir la tierra?", "Mira: duermen de pie, cuidándose una a la otra."],
+    lamanada: ["Repartiste bien el agua. ¿Me ayudas a repartir la tierra?", "De noche duermen de pie, cuidándose una a la otra."],
     cuelloslargos: ["Tu manada atrajo jirafas. ¿Cortas mis flores por ellas?", "Una sabana pequeña, pero de verdad."],
     masterreno: ["Llegan dos elefantes y no hay lugar. ¿Compras o juntas?", "Hoy se echaron tierra encima. Lloré un poco."],
     elcazador: ["Tantas cebras trajeron leones. ¿Para quién es la charca?", "Los leones duermen y las cebras pastan. Nadie me cree."],

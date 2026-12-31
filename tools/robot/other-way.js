@@ -1,7 +1,7 @@
 module.exports = {
   lalaguna: { pens: [{ use: 1, animals: { cabra: 1 }, lake: true, tower: true }, { at: [9, 0, 3, 3], animals: { burro: 2 } }] },
   elpozo: { pens: [{ at: [0, 4, 5, 4], animals: { camello: 1 }, keep: { camello: 2 }, comfy: true }] },
-  cabrasalsol: { pens: [{ at: [0, 1, 3, 3], animals: { cabra: 4 } }] },
+  cabrasalsol: { resize: [[1, 1, 1, 7, 4]], pens: [{ animals: { cabra: 4 } }] },
   sed: { pens: [{ animals: { cabra: 6 } }, { animals: { zorro: 4 } }] },
   eloasis: { pens: [{ use: 2, grow: 15, animals: { camello: 2 }, lake: true }, { use: 1, animals: { cabra: 3 }, lake: true }, { use: 3, animals: { zorro: 2 }, lake: true, comfy: true }] },
   gransequia: { resize: [[1, 5, 2, 8, 4]], pens: [{ use: 1, animals: { camello: 3 }, comfy: true }, { animals: { cabra: 6 }, comfy: true }] },

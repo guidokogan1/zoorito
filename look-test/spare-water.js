@@ -14,3 +14,18 @@ export function spareWater(pen, encs, terr, animals) {
   if (!spare) return null;
   return { pen: spare.pen, cells: spare.lived && spare.cells.length > 1 ? spare.cells.slice(1) : spare.cells };
 }
+
+export function idleBowl(pen, encs, objs, animals, needFor) {
+  const inside = (e) => ({ c, r }) => c >= e.c0 && c < e.c0 + e.w && r >= e.r0 && r < e.r0 + e.h;
+  const spare = encs
+    .filter(({ id }) => id !== pen.id)
+    .map((other) => {
+      const counts = {};
+      for (const { enc, sp } of animals) if (enc === other.id) counts[sp] = (counts[sp] || 0) + 1;
+      const bowls = objs.filter((o) => o.t === "agua" && inside(other)(o));
+      return { bowls, extra: bowls.length - needFor(counts) };
+    })
+    .filter(({ extra }) => extra > 0)
+    .sort((a, b) => b.extra - a.extra)[0];
+  return spare?.bowls[0] || null;
+}

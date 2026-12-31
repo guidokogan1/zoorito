@@ -27,7 +27,7 @@ export const handFor = (headHeight) => (headHeight < LOW_HEAD ? "feedLow" : "fee
 
 export const biteFor = (guest) => (!guest.stays ? BITE : guest.treats > 1 ? HASTY_BITE : MY_BITE);
 
-export function createFeeding({ find, call, near, free, bite, gap = () => Infinity }) {
+export function createFeeding({ find, call, near, free, bite, gap = () => Infinity, passOn = () => false }) {
   const feasts = new Map();
 
   const begin = (guest, feast) => {
@@ -35,6 +35,13 @@ export function createFeeding({ find, call, near, free, bite, gap = () => Infini
     if (!beast) return false;
     Object.assign(feast, { beast, phase: "call", t: 0, walked: 0, gap: gap(beast, guest) });
     call(beast, guest);
+    return true;
+  };
+
+  const letNextCome = (guest, feast) => {
+    if (!passOn(feast.beast, guest, feast.tried)) return false;
+    free(feast.beast, guest);
+    Object.assign(feast, { beast: null, phase: "call", t: 0, all: 0, left: 1 });
     return true;
   };
 
@@ -58,7 +65,7 @@ export function createFeeding({ find, call, near, free, bite, gap = () => Infini
       feast.all += dt;
       if (guest.stays && feast.phase === "thanks") {
         feast.t += dt;
-        if (guest.treats > 0) Object.assign(feast, { phase: "eat", t: 0, left: 1 });
+        if (guest.treats > 0) letNextCome(guest, feast) || Object.assign(feast, { phase: "eat", t: 0, left: 1 });
         else if (feast.t > STAY) return this.drop(guest), false;
         return true;
       }
@@ -81,6 +88,7 @@ export function createFeeding({ find, call, near, free, bite, gap = () => Infini
       guest.treats--;
       bite(feast.beast, guest);
       if (guest.stays) {
+        if (guest.treats > 0 && letNextCome(guest, feast)) return true;
         Object.assign(feast, { phase: guest.treats > 0 ? "eat" : "thanks", t: 0, all: 0, left: guest.treats > 0 ? 1 : 0 });
         return true;
       }

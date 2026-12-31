@@ -61,6 +61,7 @@ export function repair(group, world) {
   const problem = group.P.find(({ k }) => CLASH.has(k)) || group.P[0];
   if (problem.hired && world.swamped?.(problem.k)) return { text: say.moreCrew[problem.k], move: { kind: "staff", role: CREW_FOR[problem.k] } };
   if (problem.hired) return { text: say.coming[problem.k], move: null };
+  if (problem.k === "bebedero" && world.bowlFor?.(group.e)) return { text: say.bowlSpare, move: { kind: "care", item: "agua", pen: group.e, moved: true, label: say.bring } };
   if (dry(group, world)) return share(group, world);
   const stray = CLASH.has(problem.k) && world.stray?.(group.e);
   if (stray) return sendBack(group.e, stray, world.count(stray));
@@ -253,6 +254,7 @@ const helpers = {
 };
 
 const URGENT = new Set(["comida", "bebedero", "enfermo", "miedo", "mezcla"]);
+const ABOUT_CARE = new Set(["wants", "happy", "well"]);
 const SCENERY = new Set(["beauty", "light", "service", "road", "staff"]);
 
 export function firstZoo(world) {
@@ -274,7 +276,7 @@ export function helpFor(goal, world) {
   const hurt = SCENERY.has(kind) && world.groups.find((group) => !group.P[0]?.hired && URGENT.has(group.P[0]?.k));
   const rescue = hurt && repair(hurt, world);
   if (rescue && (rescue.move.kind !== "pen" || CLASH.has(hurt.P[0].k))) return rescue;
-  if (kind !== "budget" && world.soiled && !world.groups.some((group) => group.P.length)) return { text: say.soiled, move: { kind: "staff", role: "cleaner" } };
+  if (ABOUT_CARE.has(kind) && world.soiled && !world.groups.some((group) => group.P.length)) return { text: say.soiled, move: { kind: "staff", role: "cleaner" } };
   return helpers[kind] ? helpers[kind](goal, world) : null;
 }
 

@@ -1318,7 +1318,7 @@
   }
 }
 
-body.photoing .zk-scene-call, body.party :is(.dock, .zk-top, .zk-view, #tags, #fx, .deck, .zk-scene-call, #needs, .coach) {
+body.scene :is(#tags, #fx, #needs, .zk-scene-call), body.photoing .zk-scene-call, body.party :is(.dock, .zk-top, .zk-view, #tags, #fx, .deck, .zk-scene-call, #needs, .coach) {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.3s;

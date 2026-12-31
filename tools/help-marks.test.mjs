@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { usefulLots } from "../look-test/lot-choice.js";
 import { partingIn, strayIn } from "../look-test/stray.js";
-import { spareWater } from "../look-test/spare-water.js";
+import { idleBowl, spareWater } from "../look-test/spare-water.js";
 import { LINE_MAX, repair } from "../look-test/goal-help.js";
 import { SP } from "../look-test/animal-catalog.js";
 import { lots, plotCells } from "../look-test/land.js";
@@ -86,4 +86,12 @@ test("sin bebederos pero con laguna, la ayuda manda a pintar agua", () => {
   const world = { groups: [group], canUse: () => true, drinkers: 0, puddles: 2 };
   assert.equal(repair(group, world).move.tool, "p:agua");
   assert.equal(repair(group, { ...world, drinkers: 1 }).move.item, "agua");
+});
+
+test("el bebedero que sobra es el de un corral vacío o con más de los que usa", () => {
+  const pens = [{ id: 1, c0: 0, r0: 0, w: 3, h: 3 }, { id: 2, c0: 4, r0: 0, w: 3, h: 3 }];
+  const bowl = { t: "agua", c: 5, r: 1 };
+  const need = (counts) => (Object.keys(counts).length ? 1 : 0);
+  assert.equal(idleBowl(pens[0], pens, [bowl], [{ enc: 1, sp: "cabra" }], need), bowl);
+  assert.equal(idleBowl(pens[0], pens, [bowl], [{ enc: 2, sp: "cabra" }], need), null);
 });
