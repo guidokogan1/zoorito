@@ -1,6 +1,6 @@
 import { strings } from "./strings.js";
 import { stagesOf } from "./stages.js";
-import { photoGoal, comfyGoal, cozyGoal, feedingGoal, handGoal, strollingGoal, lookedAtGoal, shelterGoal, sheltered, dryGoal, ditchGoal, islandGoal, wharfGoal, shownGoal, hiddenGoal } from "./goals.js";
+import { photoGoal, comfyGoal, cozyGoal, feedingGoal, handGoal, strollingGoal, lookedAtGoal, shelterGoal, sheltered, dryGoal, ditchGoal, islandGoal, wharfGoal, shownGoal, hiddenGoal, seenGoal } from "./goals.js";
 import { SP, goodAreaM2, needM2 } from "../animal-catalog.js";
 import { tilesFor } from "../scale.js";
 import { gives } from "../fixed-cells.js";
@@ -29,6 +29,11 @@ function avenue(S, W, H, to, skin = "arena") {
 
 function lane(S, from, to, r, skin = "arena") {
   for (let c = from; c <= to; c++) S.paths[cell(c, r)] = skin;
+}
+
+function rhinoRoad(S) {
+  avenue(S, 14, 10, 1);
+  lane(S, 8, 12, 6);
 }
 
 function care(S, c0, r0, w, h, items) {
@@ -1237,7 +1242,7 @@ export function createLevels(ALL, game) {
     },
     {
       key: "elrinoceronte",
-      rev: 2,
+      rev: 3,
       name: "El rinoceronte",
       W: 14,
       H: 10,
@@ -1256,9 +1261,9 @@ export function createLevels(ALL, game) {
         pen(S, 2, 3, 6, 3, 3, grass);
         care(S, 3, 6, 3, 3, ["agua", "comida"]);
         herd(S, "oveja", 3, 2);
-        avenue(S, 14, 10, 1);
-        lane(S, 8, 12, 6);
+        rhinoRoad(S);
       },
+      road: rhinoRoad,
       moment: { act: "rest", sp: ["rinoceronte"] },
       goals: [shownGoal("rinoceronte", game), budgetGoal(420), feedingGoal(5)],
       steps: [
@@ -1268,7 +1273,7 @@ export function createLevels(ALL, game) {
     },
     {
       key: "loquedicelagente",
-      rev: 1,
+      rev: 2,
       name: "Lo que dice la gente",
       W: 14,
       H: 10,
@@ -1300,7 +1305,7 @@ export function createLevels(ALL, game) {
       moment: { act: "rest", sp: ["rinoceronte"] },
       goals: [
         { asks: "people", t: "70% de visitantes contentos", ok: () => game.satCache >= 70, prog: () => game.satCache + "%/70%" },
-        salesGoal(8, 20),
+        salesGoal(8, 28),
         crowdGoal(52, game),
       ],
       steps: [
@@ -1339,7 +1344,7 @@ export function createLevels(ALL, game) {
         S.gift = "real";
       },
       moment: { act: "rest", sp: ["real"] },
-      goals: [comfyGoal("Ciervo real con nota 9 y sin miradas", ["real"], 1, game, 9), hiddenGoal("real", 25, game), photoGoal("real")],
+      goals: [comfyGoal("Ciervo real con nota 9 y sin miradas", ["real"], 1, game, 9), hiddenGoal("real", 20, game), photoGoal("real")],
       steps: [
         {
           t: "El <b>ciervo real</b> llega agotado: no quiere que lo mire nadie. Toca <b>Ubicar</b> y hazle un corral de pasto.",
@@ -1350,7 +1355,7 @@ export function createLevels(ALL, game) {
     },
     {
       key: "elpanda",
-      rev: 1,
+      rev: 2,
       name: "El panda",
       boss: true,
       upkeep: 0.16,
@@ -1374,7 +1379,7 @@ export function createLevels(ALL, game) {
       },
       moment: { act: "rest", sp: ["panda"] },
       goals: [
-        comfyGoal("Panda con nota 10: 4 árboles y pocas miradas", ["panda"], 1, game, 10),
+        seenGoal("Panda con nota 10 y a la vista", "panda", game, 10),
         { asks: "happy", n: 20, t: "20 animales felices", ok: () => game.happyAll() >= 20, prog: () => Math.min(20, game.happyAll()) + "/20" },
         crowdGoal(130, game),
       ],

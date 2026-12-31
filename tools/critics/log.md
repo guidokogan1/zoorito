@@ -267,3 +267,26 @@ Queda:
 - La carta "Nació una cría" muestra un animal adulto.
 - 19: la lluvia puede cortar la gente justo en la meta de visitantes.
 - 18: la meta de gasto queda muy holgada.
+
+## Ronda 11 · niveles 21 a 30, tres críticos en teléfono (31/12)
+
+Arreglado:
+- Los botones que flotan en el mapa («Llamar al río», «¡Atrápalo!») se corrían al apretarlos y el toque caía al lado.
+- 21 a 24: el puente queda por encima del agua, el tigre salta las vallas, la foto vale en cualquier parte y ninguna parte se cierra con su cartel abierto. En el 22 hay que bajar el río para que salgan 18 flores. En el 24 llegan tres tapires que no entran en el corral viejo.
+- 25: con el corral bajo el agua, la ayuda dice «Primero baja el río» y ya no manda a pintar.
+- 26: tres juguetes distintos valen tres cosas. La goma no se lleva un babuino que después no se puede volver a traer.
+- 27: el camino de entrada es de todos y no se borra: hay que tapar. Las tres cebras piden 5 miradas y el rinoceronte aguanta 4, así que no entran en el mismo corral.
+- 28: la estrella de la entrada pide $28 en vez de $20, que se cumplía sin tocar nada. Dinero muestra cuántas miradas recibe el famoso y cuántas aguanta.
+- 29: agrandar el corral del famoso elige el lado con menos miradas. La ayuda ya no pide camino para quien se esconde. La meta de dinero usa el mismo número que se ve arriba.
+- 30: el panda tiene que estar a la vista con nota 10, y la parte 2 pide 140 visitantes con el panda feliz. «Hacer camino» deja tres casillas, justo lo que aguanta.
+- Metas de parte que se cumplían solas, más altas: 26, 28 y 29.
+- Textos: «para la llegada», «Se escapan más los que están aburridos».
+
+Queda:
+- 22: si se quita un camino que se inunda, la gente queda parada donde estaba.
+- 24: falta ver con los ojos a la gente cruzando el puente con el río alto.
+- 25: el robot no termina la parte 2; el crítico sí la terminó a mano.
+- 28: dos arbustos todavía resuelven al rinoceronte sin subir el precio.
+- 29: el suelo de tierra del corral nuevo se dibuja como bosque y parece otro suelo. La foto puede salir con el animal de espaldas.
+- 30: una valla de arbusto o de piedra no tapa las miradas y nada lo avisa.
+- 27: la tarjeta de la cría muestra una oveja adulta, y el rinoceronte «descansa» de pie.

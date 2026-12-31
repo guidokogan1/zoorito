@@ -20,6 +20,10 @@ export function watchedFrom(c, r, { pens, famous, blocks }) {
 }
 
 export const watchCells = (pen, zoo) => zoo.paths.filter(([c, r]) => watchedFrom(c, r, zoo) === pen);
+export function watchCellsIf(pen, next, zoo) {
+  const moved = { ...pen, ...next };
+  return watchCells(moved, { ...zoo, pens: zoo.pens.map((one) => (one === pen ? moved : one)), famous: (one) => zoo.famous(one === moved ? pen : one) });
+}
 export const looksOf = (cells, crowd = 1) => Math.max(0, Math.ceil(cells.length * crowd - 1e-9));
 
 export function bestScreen(pen, zoo, free) {
@@ -39,7 +43,7 @@ export function playIn(pen, { thingAt, levelAt, floorAt }) {
   for (const [c, r] of cellsOf(pen)) {
     const thing = thingAt(c, r);
     const climbs = thing === "arbol" || thing === "piedra" || levelAt(c, r) > 0;
-    if (thing === "juguete" || thing === "arbol" || thing === "piedra") found.add(thing);
+    if (/^juguete/.test(thing) || thing === "arbol" || thing === "piedra") found.add(thing);
     if (levelAt(c, r) > 0) found.add("loma");
     if (floorAt(c, r) === "agua") found.add("charco");
     if (climbs && onEdge(c, r, pen)) ladders.push([c, r]);

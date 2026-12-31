@@ -30,11 +30,11 @@ export const STAGES = {
   eloso: [more({ ciervo: 4 }, "Bajaron dos ciervos más. Que tampoco se mojen."), people(50, "En el puerto todos hablan del oso pescador.")],
   eltigre: [more({ tapir: 3 }, "Detrás nadaron tres tapires. Quieren orilla, sin tigre."), people(70, "Nadie cree que haya un tigre.")],
   granrio: [well(0.5, "Están a salvo. Ahora falta que olviden la crecida."), people(44, "Los vecinos quieren ver a sus animales.")],
-  losbabuinos: [people(30, "Uno robó un sombrero y salió en la tapa. ¡Viene gente!"), goal(newPhoto("mono"), "Me falta la foto del ladrón de sombreros.")],
-  elrinoceronte: [more({ cebra: 3 }, "Llegan tres cebras. A ellas les encanta que las miren."), people(34, "El artículo sale mañana y todos querrán verlo.")],
-  loquedicelagente: [lovely(72, "Un señor me dijo: «Le falta verde». Anotado."), goal((game) => shownGoal("rinoceronte", game, 45), "Zoo lleno y rinoceronte en paz. ¿Se puede?")],
-  elciervoreal: [people(44, "Preguntan por él. Muéstrales a los demás."), lovely(70, "La portada será tu zoo, no el ciervo.")],
-  elpanda: [well(0.5, "También miran a los demás. Que estén igual de bien.")],
+  losbabuinos: [people(36, "Uno robó un sombrero y salió en la tapa. ¡Viene gente!"), goal(newPhoto("mono"), "Me falta la foto del ladrón de sombreros.")],
+  elrinoceronte: [more({ cebra: 3 }, "Llegan tres cebras. A ellas les encanta que las miren.", { watched: 5 }), people(34, "El artículo sale mañana y todos querrán verlo.")],
+  loquedicelagente: [lovely(85, "Un señor me dijo: «Le falta verde». Anotado."), goal((game) => shownGoal("rinoceronte", game, 60), "Zoo lleno y rinoceronte en paz. ¿Se puede?")],
+  elciervoreal: [people(44, "Preguntan por él. Muéstrales a los demás."), lovely(85, "La portada será tu zoo, no el ciervo.")],
+  elpanda: [goal((game) => shownGoal("panda", game, 140), "Vienen por el panda. Que lo vean sin cansarlo.")],
 
   loscarpinchos: [more({ ciervopantano: 2 }, "Con ellos venían dos ciervos. Se conocen de siempre."), people(30, "En el pueblo todos quieren ver a los capibaras.")],
   patasenelagua: [swap("carpincho", { flamenco: 6 }, "Los capibaras vuelven al humedal. Llegan seis flamencos."), people(42, "Los flamencos frenan hasta a los camiones.")],
@@ -101,18 +101,18 @@ export function grantOf(wants) {
 }
 
 export function buildStage(spec, game) {
-  const { kind, beat, wants = null, out = null, water = 0 } = spec;
+  const { kind, beat, wants = null, out = null, water = 0, watched = 0 } = spec;
   if (wants) {
     const total = Object.values(wants).reduce((a, b) => a + b, 0);
     const have = (S) => Object.entries(wants).reduce((sum, [sp, n]) => sum + Math.min(n, game.happy(S, sp)), 0);
     const left = (S) => (out ? S.anims.filter((a) => a.sp === out).length : 0);
     return {
-      kind, beat, wants, out, water, grant: grantOf(wants), cast: Object.keys(wants),
+      kind, beat, wants, out, water, watched, grant: grantOf(wants), cast: Object.keys(wants),
       asks: out ? "renew" : undefined,
-      t: listed(wants) + (total === 1 ? " feliz" : " felices"),
+      t: listed(wants) + (total === 1 ? " feliz" : " felices") + (watched ? " con " + watched + " miradas" : ""),
       leaves: out ? { sprite: out, name: nameOf(out, 2), feminine: SP[out].art === "una" } : null,
       tools: [...Object.keys(wants).map((sp) => "a:" + sp), ...CARE, ...Object.keys(wants).flatMap((sp) => Object.keys(SP[sp].terr).map((floor) => "p:" + floor))],
-      ok: (S) => have(S) >= total && left(S) === 0,
+      ok: (S) => have(S) >= total && left(S) === 0 && (!watched || game.looksAt(Object.keys(wants)[0]) >= watched),
       prog: (S) => have(S) + "/" + total,
     };
   }

@@ -31,6 +31,11 @@ export function comfyGoal(t, kinds, n, game, min = 8) {
   };
 }
 
+export function seenGoal(t, sp, game, min) {
+  const calm = comfyGoal(t, [sp], 1, game, min);
+  return { ...calm, seen: true, ok: () => calm.ok() && game.looksAt(sp) > 0, prog: () => +(calm.ok() && game.looksAt(sp) > 0) + "/1" };
+}
+
 export function cozyGoal(sp, n, game) {
   const { pl, terr, shy, peak, calm } = SP[sp];
   const tiles = tilesFor(goodAreaM2(sp, n));

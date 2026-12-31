@@ -18,6 +18,7 @@ const built=await p.evaluate(async({spec})=>{
  const penAt=id=>S().encs.findIndex(e=>e.id===id);
  for(const [from,k,to] of spec.send||[])if(!P.send(penAt(from),k,penAt(to)))log.push('no muda '+k);
  for(const id of spec.remove||[])if(!P.remove(penAt(id)))log.push('no quita el corral '+id);
+ for(const leg of spec.lane||[])P.path(...leg);
  for(const [c,r] of spec.clear||[])if(!P.erase(c,r))log.push('no quita '+c+','+r);
  for(const [id,c0,r0,w,h] of spec.resize||[])if(!P.resize(S().encs.findIndex(e=>e.id===id),{c0,r0,w,h}))log.push('no cambia '+id);
  for(const [id,c0,r0] of spec.move||[])if(!P.move(S().encs.findIndex(e=>e.id===id),c0,r0))log.push('no mueve '+id);

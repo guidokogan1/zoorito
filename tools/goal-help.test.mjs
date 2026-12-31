@@ -16,7 +16,7 @@ function worldOf(level, animals = {}, change = {}) {
     groups, pens: groups.length, total: groups.reduce((t, g) => t + g.cnt, 0), kinds: groups.length,
     count: (sp) => animals[sp]?.n ?? 0, canUse, fits: () => true,
     hasTab: (tab) => tab === "animales" ? level.tools.some((t) => t.startsWith("a:")) : level.tools.some((t) => ["d:arbol", "d:flores", "d:banco", "d:arbusto"].includes(t)),
-    lit: 0.4, night: !!level.night, beauty: 20, price: 10, fair: 15, complaints: [], served: () => false, born: () => 0, gaze: { looks: () => 0, screenFor: () => [0, 0], unseen: () => false, earning: 0 }, ladders: () => [[0, 0]], funLeft: () => ({ found: [], kinds: 0 }), flood: level.flood ? { up: false, n: 0, ditches: 0, landing: false, crossing: null, swamps: () => false, soaks: () => false } : null, ...change,
+    lit: 0.4, night: !!level.night, beauty: 20, price: 10, fair: 15, complaints: [], served: () => false, born: () => 0, penOf: () => ({ id: 1 }), gaze: { looks: () => 0, screenFor: () => [0, 0], unseen: () => false, earning: 0 }, ladders: () => [[0, 0]], funLeft: () => ({ found: [], kinds: 0 }), flood: level.flood ? { up: false, n: 0, ditches: 0, landing: false, crossing: null, swamps: () => false, soaks: () => false } : null, ...change,
   };
 }
 const openGoals = levels.flatMap((level, i) => level.goals.filter((goal) => !goal.budget).map((goal) => ({ level, goal, where: "nivel " + (i + 1) + ", " + goal.t })));
@@ -193,4 +193,8 @@ test("si algo no deja agrandar, la guía dice cuántas cosas son y las marca", (
   assert.match(text, /Quita 2 cosas/);
   assert.equal(move.tool, "borrar");
   assert.equal(cells.length, 2);
+});
+
+test("el botón de una queja que pide camino dice que hace el camino", () => {
+  assert.equal(moveLabel({ kind: "go", act: "road" }, () => "Cosa", "Nadie llega hasta el fondo."), "Hacer camino");
 });

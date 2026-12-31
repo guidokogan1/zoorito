@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bestScreen, looksOf, playIn, watchCells } from "../look-test/gaze-rules.js";
+import { bestScreen, looksOf, playIn, watchCells, watchCellsIf } from "../look-test/gaze-rules.js";
 
 const star = { id: 1, c0: 5, r0: 1, w: 3, h: 3 };
 const plain = { id: 2, c0: 0, r0: 1, w: 3, h: 3 };
@@ -40,4 +40,16 @@ test("un corral divertido tiene tres cosas distintas y nada para trepar junto al
   assert.deepEqual(look({ "0,2": "arbol" }).ladders, [[0, 2]]);
   assert.equal(look({}, { "3,3": 1 }).kinds, 4);
   assert.deepEqual(look({}, { "3,3": 1 }).ladders, [[3, 3]]);
+});
+
+test("dos juguetes distintos cuentan como dos cosas para jugar", () => {
+  const pen = { id: 1, c0: 0, r0: 0, w: 5, h: 5 };
+  const toys = { "1,1": "juguete", "2,2": "juguete:hamaca", "3,3": "juguete:hamaca" };
+  assert.equal(playIn(pen, { thingAt: (c, r) => toys[c + "," + r], levelAt: () => 0, floorAt: () => "arena" }).kinds, 2);
+});
+
+test("un corral que crece hacia el camino recibe más miradas que uno que crece hacia el otro lado", () => {
+  const lot = zoo([[1, 1], [1, 2], [1, 3]]);
+  assert.equal(watchCellsIf(star, { c0: 4, w: 4 }, lot).length, 3);
+  assert.equal(watchCellsIf(star, { w: 4 }, lot).length, 0);
 });

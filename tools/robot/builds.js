@@ -25,10 +25,11 @@ module.exports = {
   eltigre: { move: [[2, 10, 1]], pens: [{ at: [6, 0, 4, 4], animals: {}, paint: { pasto: 0.6 } }], things: [[8, 2, "comida"]], bell: 1 },
   granrio: { pens: [{ at: [14, 0, 4, 4], animals: { oso: 1 }, raise: true }, { at: [11, 5, 7, 4], animals: { elefante: 2 }, raise: true }, { at: [14, 9, 4, 3], animals: { tigre: 1 }, raise: true }], bell: 3 },
   losbabuinos: { clear: [[5, 4]], plant: [[3, 4, "arbol"], [4, 4, "piedra"]], things: [[3, 5, "juguete"]] },
-  elrinoceronte: { clear: [[8, 6], [9, 6], [10, 6], [11, 6], [12, 6], [6, 1], [7, 1], [6, 2], [7, 2], [6, 3], [7, 3], [6, 4], [7, 4], [6, 5], [7, 5]] },
+  elrinoceronte: { plant: [[8, 2, "arbusto"], [8, 3, "arbusto"], [8, 4, "arbusto"], [8, 5, "arbusto"], [9, 5, "arbusto"], [10, 5, "arbusto"]] },
   loquedicelagente: { plant: [[8, 8, "arbusto"], [8, 7, "arbusto"]], deco: { puesto: 1, bebidas: 1 } },
   elciervoreal: { clear: [[8, 5], [9, 5], [10, 5], [11, 5], [12, 5], [13, 5]], pens: [{ at: [11, 4, 3, 6], animals: { real: 1 }, comfy: true, best: true, fixed: true, trees: 3 }], things: [[11, 4, "juguete"]] },
   elpanda: {
+    lane: [[9, 9, 11, 9]],
     pens: [
       { at: [12, 7, 4, 4], animals: { panda: 1 }, trees: 4, comfy: true, best: true },
       { animals: { zorro: 6 } },
