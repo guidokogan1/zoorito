@@ -260,7 +260,7 @@ const LAND_MAX={w:68*AUTHORED_SCALE,h:50*AUTHORED_SCALE},MAXT=LAND_MAX.w*LAND_MA
 const tileM=new THREE.InstancedMesh(new THREE.BoxGeometry(T,.4,T),new THREE.MeshLambertMaterial({map:habitat.surface('dirt')}),MAXT);
 const tuftM=new THREE.InstancedMesh(habitat.clump(),breeze(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),'max(0.,position.y+.17)',.32),MAXT*5);tuftM.count=0;tuftM.receiveShadow=true;scene.add(tuftM);
 const water=habitat.pond(MAXT,T),waterM=water.mesh,shore=habitat.banks(MAXT,T);scene.add(shore.mesh);
-const rockM=new THREE.InstancedMesh(boulder(2,12).scale(.55,.55,.55),new THREE.MeshLambertMaterial({color:'#8d897c',flatShading:true}),MAXT*3);
+const rockM=new THREE.InstancedMesh(boulder(3,12).scale(.55,.55,.55),new THREE.MeshLambertMaterial({color:'#8d897c'}),MAXT*3);
 const tileBlend=blendable(tileM,MAXT);snowy(tileM.material,.34);snowy(rockM.material,.75);for(let i=0;i<MAXT;i++)tileM.setColorAt(i,cc.set('#ffffff'));
 tileM.receiveShadow=true;waterM.receiveShadow=true;rockM.castShadow=true;scene.add(tileM,waterM,rockM);
 const fenceP=new THREE.InstancedMesh(new THREE.LatheGeometry([[0,.95],[.075,.94],[.115,.88],[.12,.3],[.135,-.95]].map(([a,b])=>new THREE.Vector2(a,b)).reverse(),8),new THREE.MeshLambertMaterial({color:'#ffffff'}),900*AUTHORED_SCALE);
@@ -297,7 +297,7 @@ const makesNoise=k=>!!k&&(k==='borrar'||isPathTool(k)||!!DECO[k.slice(2)]?.svc);
 const markPens=()=>{let i=0;const loudSpots=new Map();const moving=!tool&&mover,sp=tool?.startsWith('a:')?tool.slice(2):moving?mover.k:null;if(S)for(const e of S.encs){if(moving&&e.id===mover.e)continue;const wary=residentsOf(e).some(k=>SP[k].calm),calm=sp?SP[sp].calm:wary&&(e===openEnc||makesNoise(tool));if(!sp&&!calm)continue;if(i+4>256)break;const noisy=calm?noisySides(e,zooNoise):[],loud=noisy.length>4-CALM_SIDES;if(loud)for(const spot of noiseCells(e,zooNoise))loudSpots.set(key(...spot),spot);const [ax,az]=tw(e.c0,e.r0),x=ax+(e.w-1)*T/2,z=az+(e.h-1)*T/2,ok=!sp||!clashIn(sp,residentsOf(e)),at=new THREE.Matrix4();for(const [side,ex,ez,sx,sz] of [['top',x,z-e.h*T/2,e.w*T+EDGE_W,EDGE_W],['bottom',x,z+e.h*T/2,e.w*T+EDGE_W,EDGE_W],['left',x-e.w*T/2,z,EDGE_W,e.h*T+EDGE_W],['right',x+e.w*T/2,z,EDGE_W,e.h*T+EDGE_W]]){const color=new THREE.Color(!ok||loud&&noisy.includes(side)?'#d8321a':calm?'#8fe07a':'#ffffff');penMarks.setMatrixAt(i,at.makeScale(sx,.04,sz).setPosition(ex,.52,ez));penMarks.setColorAt(i++,color);}}markNoise([...loudSpots.values()]);penMarks.count=i;penMarks.instanceMatrix.needsUpdate=true;if(penMarks.instanceColor)penMarks.instanceColor.needsUpdate=true;};
 const hidePenEdge=()=>{penEdge.count=0;hover.material.opacity=.35;};
 
-const lm=c=>snowy(new THREE.MeshLambertMaterial({color:c,flatShading:true}));
+const lm=c=>snowy(new THREE.MeshLambertMaterial({color:c}));
 const pm={wood:lm('#8a5a30'),hay:lm('#e3c25a'),apple:lm('#e0533a'),white:lm('#fff4e6'),trunk:lm('#6b4a2e'),pineM:lm('#2f6e3a'),metal:lm('#3a3f44'),bulb:new THREE.MeshLambertMaterial({color:'#fff2c2',emissive:'#ffcf6a',emissiveIntensity:.15}),blueA:lm('#3f86c9'),cream:lm('#f3ead6'),redA:lm('#e2603f'),wall:lm('#e9e2cf'),roofT:lm('#7a8f9a'),door:lm('#5a4630')};
 const ITEM={...habitat.props,...statues};const FIT_SIZE={paraguas:.6,zanahorias:.7,calesita:.62,glorieta:.7,heladeria:.86,fotos:.9,barcoPirata:.88,esqueleto:1.14,volcan:.92};for(const [k,size] of Object.entries(FIT_SIZE))ITEM[k]=()=>{const g=new THREE.Group(),m=habitat.props[k]();m.scale.setScalar(size);g.add(m);if(k==='calesita')g.userData.spin=m;return g;};
 const mk=piece;

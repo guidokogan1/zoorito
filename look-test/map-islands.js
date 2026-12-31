@@ -175,7 +175,7 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
   const camera = new THREE.PerspectiveCamera(26, 1, 1, 400);
   const clay = new THREE.MeshLambertMaterial({ color: CLAY });
   const clayGround = new THREE.MeshLambertMaterial({ color: CLAY_GROUND });
-  const clayDirt = new THREE.MeshLambertMaterial({ color: CLAY_DIRT, flatShading: true });
+  const clayDirt = new THREE.MeshLambertMaterial({ color: CLAY_DIRT });
   const wood = new THREE.MeshLambertMaterial({ color: "#9a6a3f" });
   const sand = new THREE.MeshLambertMaterial({ color: "#f3e3bd" });
   const ring = new THREE.MeshBasicMaterial({ color: "#ff6a2b" });
@@ -226,10 +226,10 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
     top.position.y = 0;
     const dirt = new THREE.Mesh(
       reshape(new THREE.CylinderGeometry(ISLAND_RADIUS * 0.98, ISLAND_RADIUS * 0.36, 5.6, 40, 2), rim),
-      new THREE.MeshLambertMaterial({ color: "#8a5a36", flatShading: true }),
+      new THREE.MeshLambertMaterial({ color: "#8a5a36" }),
     );
     dirt.position.y = -3.35;
-    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1.5, 0), new THREE.MeshLambertMaterial({ color: "#9b6a44", flatShading: true }));
+    const rock = new THREE.Mesh(new THREE.IcosahedronGeometry(1.5, 2), new THREE.MeshLambertMaterial({ color: "#9b6a44" }));
     rock.position.set(-1.6, -6.6, 2.2);
     rock.rotation.set(0.4, 0.7, 0.2);
     const base = new THREE.Group();

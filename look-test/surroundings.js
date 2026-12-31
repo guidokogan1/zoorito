@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mottled, NOISE, patch, spot } from "./ground.js";
-import { breeze, windTime } from "./nature.js";
+import { breeze, rounded, windTime } from "./nature.js";
 import { snowy } from "./snow.js";
 
 const step = THREE.MathUtils.smoothstep;
@@ -154,35 +154,40 @@ const between = (random, a, b) => a + random() * (b - a);
 
 export function lean(source, cell) {
   const geometry = source.index ? source.toNonIndexed() : source;
-  const { position, color } = geometry.attributes;
+  const { position, color, normal } = geometry.attributes;
   const clusters = new Map();
   const owner = [];
+  const facing = new THREE.Vector3();
   for (let i = 0; i < position.count; i++) {
     const at = [position.getX(i), position.getY(i), position.getZ(i)];
     const slim = Math.hypot(at[0], at[2]) < cell ? cell / 3 : cell;
     const key = [at[0] / slim, at[1] / cell, at[2] / slim].map(Math.round).join();
-    if (!clusters.has(key)) clusters.set(key, { key, sum: [0, 0, 0], count: 0 });
+    if (!clusters.has(key)) clusters.set(key, { key, sum: [0, 0, 0], tone: [0, 0, 0], facing: new THREE.Vector3(), count: 0 });
     const cluster = clusters.get(key);
     at.forEach((v, axis) => (cluster.sum[axis] += v));
+    if (color) [color.getX(i), color.getY(i), color.getZ(i)].forEach((v, axis) => (cluster.tone[axis] += v));
+    if (normal) cluster.facing.add(facing.fromBufferAttribute(normal, i));
     cluster.count++;
     owner.push(cluster);
   }
   const seen = new Set();
-  const [points, tones] = [[], []];
+  const [points, tones, normals] = [[], [], []];
   for (let i = 0; i < owner.length; i += 3) {
     const corners = [owner[i], owner[i + 1], owner[i + 2]];
     const id = corners.map((c) => c.key).sort().join("|");
     if (new Set(corners).size < 3 || seen.has(id)) continue;
     seen.add(id);
-    corners.forEach((c, k) => {
+    corners.forEach((c) => {
       points.push(...c.sum.map((v) => v / c.count));
-      if (color) tones.push(color.getX(i + k), color.getY(i + k), color.getZ(i + k));
+      tones.push(...c.tone.map((v) => v / c.count));
+      normals.push(...facing.copy(c.facing).normalize());
     });
   }
   const light = new THREE.BufferGeometry();
   light.setAttribute("position", new THREE.Float32BufferAttribute(points, 3));
   if (color) light.setAttribute("color", new THREE.Float32BufferAttribute(tones, 3));
-  light.computeVertexNormals();
+  if (!normal) return rounded(light);
+  light.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
   return light;
 }
 
@@ -244,7 +249,7 @@ export function plantSurroundings({ biome, field, box, spread, random, wildProp,
   const paint = (reach) => snowy(breeze(new THREE.MeshLambertMaterial({ vertexColors: true, shadowSide: THREE.DoubleSide })), reach);
   for (const [name, list] of Object.entries(spots)) {
     if (!TINTED[name]) {
-      scatter(wildProp(name).geometry.clone(), paint(0.7), list, 0, null, { close: 11, cell: 0.42 });
+      scatter(wildProp(name).geometry.clone(), paint(0.7), list, 0, null, { close: 11, cell: name === "cardon" ? 0 : 0.42 });
       continue;
     }
     const pine = name === "pine";

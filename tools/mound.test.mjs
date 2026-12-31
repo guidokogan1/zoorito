@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { stepsAt } from "../look-test/mound-shape.js";
+import { mesaAt, stepsAt } from "../look-test/mound-shape.js";
 import { rectNear } from "../look-test/land.js";
 
 const pen = (raised, { w = 5, h = 5 } = {}) => ({ heightAt: (c, r) => (c < 0 || r < 0 || c >= w || r >= h ? null : raised[c + "," + r] || 0) });
@@ -37,4 +37,15 @@ test("the spot for a new pen is the free one nearest to what is on screen", () =
 
 test("no spot when nothing is free", () => {
   assert.equal(rectNear([[0, 0], [1, 0]], () => true, 9), null);
+});
+
+test("el risco no sale de sus casillas, sube hacia el centro y no hace saltos", () => {
+  const inside = (c, r) => c >= 0 && c < 5 && r >= 0 && r < 5;
+  for (let k = -1; k <= 5; k += 0.05) {
+    assert.equal(mesaAt(k, -0.51, inside), 0);
+    assert.equal(mesaAt(4.51, k, inside), 0);
+  }
+  assert.ok(mesaAt(2, 2, inside) > 2);
+  assert.ok(mesaAt(2, 2, inside) > mesaAt(2, 0, inside));
+  for (let k = -0.6; k < 4.6; k += 0.01) assert.ok(Math.abs(mesaAt(k, 2, inside) - mesaAt(k + 0.01, 2, inside)) < 0.3, `salto en ${k}`);
 });

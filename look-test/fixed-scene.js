@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { bridgeAt, fixedAt, fixedCells, isWater } from "./fixed-cells.js";
 import { mottled, NOISE, patch, spot } from "./ground.js";
-import { breeze, windTime } from "./nature.js";
+import { drift, mesaAt } from "./mound-shape.js";
+import { boulder, breeze, windTime } from "./nature.js";
 import { rng } from "./rng.js";
 import { snowy } from "./snow.js";
 
@@ -98,28 +99,52 @@ const stamp = (geometry, material, list) => {
   return mesh;
 };
 
+const CARVED = 12;
+const BAND = 0.62;
+
 const cliffs = (cells, inside, { at, tile, biome }) => {
-  const tones = STRATA[biome] || GRANITE;
-  const list = [];
+  const tones = (STRATA[biome] || GRANITE).map((tone) => new THREE.Color(tone));
+  const paint = () => snowy(mottled(new THREE.MeshLambertMaterial({ color: "#ffffff", vertexColors: true }), 0.8), 0.7);
+  const index = new Map();
+  const [position, color, faces] = [[], [], []];
+  const [x0, z0] = at(0, 0);
+  const corner = (i, j) => {
+    const id = i + "," + j;
+    if (index.has(id)) return index.get(id);
+    const [px, pz] = [i / CARVED - 0.5, j / CARVED - 0.5];
+    const y = mesaAt(px, pz, inside);
+    position.push(x0 + px * tile, y + GROUND_Y - 0.3 * (1 - THREE.MathUtils.smoothstep(y, 0, 0.45)), z0 + pz * tile);
+    const layer = Math.max(0, y / BAND + drift(px, pz, 24, 1.4) * 0.7);
+    const next = THREE.MathUtils.smoothstep(layer % 1, 0.62, 0.95);
+    const [from, to] = [Math.floor(layer), Math.floor(layer) + 1].map((n) => tones[n % 2 ? 1 : n % 4 ? 2 : 0]);
+    tint.copy(from).lerp(to, next).lerp(tones[2], THREE.MathUtils.smoothstep(y, 1.1, 2.9) * 0.55).multiplyScalar(1 + drift(px, pz, 25) * 0.12);
+    color.push(tint.r, tint.g, tint.b);
+    index.set(id, position.length / 3 - 1);
+    return position.length / 3 - 1;
+  };
   const rubble = [];
   for (const [c, r] of cells) {
+    for (let i = 0; i < CARVED; i++)
+      for (let j = 0; j < CARVED; j++) {
+        const [a, b, d, e] = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([u, v]) => corner(c * CARVED + i + u, r * CARVED + j + v));
+        faces.push(a, d, e, a, e, b);
+      }
     const random = rng((c + 91) * 7919 + (r + 57) * 104729);
-    const [x, z] = at(c, r);
-    const deep = SIDES.filter(([a, b]) => inside(c + a, r + b)).length;
-    const bluff = Math.sin(c * 1.7 + r * 0.6) + Math.cos(r * 1.9 - c * 0.4);
-    const height = 0.8 + deep * 0.42 + Math.round((bluff + 2) * 0.9) * 0.62;
-    const girth = tile * (0.72 + random() * 0.16);
-    tones.forEach((color, step) => {
-      const tall = height / tones.length;
-      const wide = girth * (1 - step * 0.09);
-      list.push({ x, y: tall * (step + 0.5) - 0.04, z, size: [wide, tall * 1.04, wide * (0.86 + random() * 0.2)], turn: Math.round(random() * 3) * 0.4, color });
-    });
-    if (deep < 4 && random() > 0.45) rubble.push({ x: x + (random() - 0.5) * tile * 0.8, y: 0.12, z: z + (random() - 0.5) * tile * 0.8, size: 0.5 + random() * 0.4, turn: random() * 6.28, color: tones[1] });
+    const open = SIDES.find(([a, b]) => !inside(c + a, r + b));
+    if (!open || random() < 0.5) continue;
+    const [x, z] = at(c + open[0] * 0.4 + open[1] * (random() - 0.5) * 0.7, r + open[1] * 0.4 + open[0] * (random() - 0.5) * 0.7);
+    rubble.push({ x, y: 0.12, z, size: 0.4 + random() * 0.35, turn: random() * 6.28, color: tones[1] });
   }
-  const paint = () => snowy(mottled(new THREE.MeshLambertMaterial({ color: "#ffffff", flatShading: true }), 0.8), 0.7);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setIndex(faces);
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(color, 3));
+  geometry.computeVertexNormals();
+  const mesa = new THREE.Mesh(geometry, paint());
+  mesa.castShadow = mesa.receiveShadow = true;
   const group = new THREE.Group();
-  group.add(stamp(new THREE.CylinderGeometry(0.88, 1, 1, 6), paint(), list));
-  if (rubble.length) group.add(stamp(new THREE.DodecahedronGeometry(0.6), paint(), rubble));
+  group.add(mesa);
+  if (rubble.length) group.add(stamp(boulder(2, 19).scale(0.6, 0.6, 0.6), snowy(mottled(new THREE.MeshLambertMaterial({ color: "#ffffff" }), 0.8), 0.7), rubble));
   return group;
 };
 

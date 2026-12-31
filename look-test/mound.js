@@ -1,25 +1,20 @@
 import * as THREE from "three";
 import { mottled } from "./ground.js";
-import { stepsAt } from "./mound-shape.js";
+import { drift, stepsAt } from "./mound-shape.js";
 import { snowy } from "./snow.js";
 
-const FINE = 8;
-const COARSE = 5;
+const FINE = 10;
+const COARSE = 6;
 const MANY = 60;
 const RISE_S = 0.32;
 const HIDDEN = 0.015;
-const STEEP = [0.42, 0.72];
+const STEEP = [0.34, 0.74];
 const TURF = 0.83;
 const SAND_ROCK = ["#c9a37a", "#ab875f"].map((tone) => new THREE.Color(tone));
 const GREY_ROCK = ["#b0a898", "#8b8477"].map((tone) => new THREE.Color(tone));
 
-const jitter = (x, z, salt) => {
-  const n = Math.sin(x * 127.1 + z * 311.7 + salt * 74.7) * 43758.5453;
-  return n - Math.floor(n) - 0.5;
-};
-
 export function createMounds(scene, { tile, rise }) {
-  const material = snowy(mottled(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), 0.8), 0.6);
+  const material = snowy(mottled(new THREE.MeshLambertMaterial({ vertexColors: true }), 0.8), 0.6);
   const mounds = new Map();
   const scale = tile / 2;
   const tone = new THREE.Color();
@@ -69,16 +64,16 @@ export function createMounds(scene, { tile, rise }) {
       const old = before ? stepsAt(px, pz, before.shape) : 0;
       const slope = (Math.hypot(stepsOf(gi + 1, gj) - stepsOf(gi - 1, gj), stepsOf(gi, gj + 1) - stepsOf(gi, gj - 1)) * fine) / 4;
       const steep = Math.min(1, slope / 1.7);
-      const rough = now > HIDDEN ? steep * 0.22 : 0;
+      const rough = now > HIDDEN ? steep * 0.3 : 0;
       const [x0, z0] = at(c, r);
       const base = floor(c, r);
       const high = (amount, bump) => (amount < HIDDEN ? base - 0.07 : base + amount * rise + bump);
-      position.push(x0 + (px - c * 2) * scale + jitter(px, pz, 1) * rough, 0, z0 + (pz - r * 2) * scale + jitter(px, pz, 2) * rough);
+      position.push(x0 + (px - c * 2) * scale + drift(px, pz, 1) * rough, 0, z0 + (pz - r * 2) * scale + drift(px, pz, 2) * rough);
       from.push(high(old, 0));
-      to.push(high(now, jitter(px, pz, 3) * rough * 1.4));
+      to.push(high(now, drift(px, pz, 3) * rough * 1.4));
       const [light, dark] = sandy(c, r) ? SAND_ROCK : GREY_ROCK;
-      stone.copy(light).lerp(dark, jitter(px, pz, 5) + 0.5);
-      tone.set(tint(c, r)).multiplyScalar(TURF + jitter(px, pz, 4) * 0.05).lerp(stone, THREE.MathUtils.smoothstep(steep + jitter(px, pz, 6) * 0.2, ...STEEP));
+      stone.copy(light).lerp(dark, drift(px, pz, 5) + 0.5);
+      tone.set(tint(c, r)).multiplyScalar(TURF + drift(px, pz, 4) * 0.05).lerp(stone, THREE.MathUtils.smoothstep(steep + drift(px, pz, 6) * 0.2, ...STEEP));
       color.push(tone.r, tone.g, tone.b);
       low.push(now < HIDDEN && old < HIDDEN);
       index.set(id, low.length - 1);

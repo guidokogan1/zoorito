@@ -212,7 +212,7 @@ const cube = new THREE.BoxGeometry(),
   pebble = new THREE.SphereGeometry(1, 6, 4),
   cylinder = new THREE.CylinderGeometry(1, 1, 1, 12),
   twig = new THREE.CylinderGeometry(1, 1, 1, 6),
-  stone = boulder(1, 31),
+  stone = boulder(2, 31),
   bigStone = boulder(3, 77, 13);
 function cached(name, draw) {
   if (!primitives.has(name)) {

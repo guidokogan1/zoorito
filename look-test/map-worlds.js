@@ -118,7 +118,7 @@ function savanna(plan) {
   const kopje = (x, z) => Math.max(0, ...mounds.map(([mx, mz, h, r]) => h * clamp(1.25 * (1 - Math.hypot(mx - x, mz - z) / r + ripple(x * 1.3, z * 1.3) * 0.16)))) * ease(0, 0.7, busy(plan, x, z));
   return {
     wet: () => false,
-    faceted: true,
+    faceted: false,
     skirt: "#b08a48",
     rim: (a) => 1 / Math.sqrt((Math.cos(a) / 1.13) ** 2 + (Math.sin(a) / 0.9) ** 2) + 0.018 * swirl(a, 6, 1),
     height: (x, z) => kopje(x + ripple(x, z) * 0.25, z) - 0.3 * ease(0.1, -0.5, hole(x, z)),
@@ -212,7 +212,7 @@ function iceFloes(plan) {
     return Math.max(seam * 0.62 - 0.36, -solid * 0.8);
   };
   return {
-    faceted: true,
+    faceted: false,
     wet: (x, z) => crackAt(x, z) < 0,
     skirt: "#8fc6de",
     rim(a) {
@@ -415,7 +415,7 @@ function highlands(plan) {
   const lift = (x, z) => rise(x + ripple(x, z) * 0.35, z + ripple(z, x) * 0.35) * ease(0.15, 1.7, busy(plan, x, z));
   const [snow, rock, dark, moss, grass, meadow] = ["#f7fafc", "#9a9fa8", "#7c818c", "#7f9a5a", "#8fb36a", "#a3c479"].map(color);
   return {
-    faceted: true,
+    faceted: false,
     rim: (a) => 1 + 0.05 * Math.sin(a * 3 + 2.4) + 0.04 * Math.sin(a * 7) + 0.03 * Math.sin(a * 11 + 1),
     height: lift,
     wet: () => false,

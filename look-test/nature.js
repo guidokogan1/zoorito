@@ -5,6 +5,23 @@ const tau = Math.PI * 2;
 const seed = rng(417);
 export const windTime = { value: 0 };
 
+export function rounded(geometry) {
+  geometry.computeVertexNormals();
+  const { position, normal } = geometry.attributes;
+  const sums = new Map();
+  const spot = (i) => [position.getX(i), position.getY(i), position.getZ(i)].map((v) => Math.round(v * 1e3)).join();
+  for (let i = 0; i < position.count; i++) {
+    const id = spot(i);
+    if (!sums.has(id)) sums.set(id, new THREE.Vector3());
+    sums.get(id).add(new THREE.Vector3().fromBufferAttribute(normal, i));
+  }
+  for (const sum of sums.values()) sum.normalize();
+  for (let i = 0; i < position.count; i++) normal.setXYZ(i, ...sums.get(spot(i)));
+  return geometry;
+}
+
+const softest = (values, blend) => -Math.log(values.reduce((sum, v) => sum + Math.exp(-v * blend), 0)) / blend;
+
 export function boulder(detail, salt, cuts = 9) {
   const random = rng(salt);
   const planes = Array.from({ length: cuts }, () => {
@@ -18,16 +35,11 @@ export function boulder(detail, salt, cuts = 9) {
   const point = new THREE.Vector3();
   for (let i = 0; i < position.count; i++) {
     point.fromBufferAttribute(position, i).normalize();
-    let reach = 1;
-    for (const [normal, distance] of planes) {
-      const facing = point.dot(normal);
-      if (facing > 0.05) reach = Math.min(reach, distance / facing);
-    }
-    point.multiplyScalar(reach * 1.06);
+    const reaches = planes.map(([normal, distance]) => distance / Math.max(0.05, point.dot(normal))).filter((reach) => reach < 3);
+    point.multiplyScalar(softest([1, ...reaches], 9) * 1.2);
     position.setXYZ(i, point.x, point.y, point.z);
   }
-  geometry.computeVertexNormals();
-  return geometry;
+  return rounded(geometry);
 }
 
 const up = new THREE.Vector3(0, 1, 0);

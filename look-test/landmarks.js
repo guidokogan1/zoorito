@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { planFor } from "./island-layout.js";
 
 
-const tone = (color) => new THREE.MeshLambertMaterial({ color, flatShading: true });
+const tone = (color) => new THREE.MeshLambertMaterial({ color });
 
 function mesh(geometry, material, x = 0, y = 0, z = 0) {
   const part = new THREE.Mesh(geometry, material);
@@ -47,7 +47,7 @@ function igloo() {
   group.add(mesh(arch(0.58, 1.0), snow, 0, 0, 1.3));
   group.add(mesh(arch(0.42, 0.04), tone("#33434f"), 0, 0, 1.81));
   for (const [x, z, s] of [[1.7, 0.9, 0.38], [-1.6, 1.2, 0.3], [1.4, -1.4, 0.45]]) {
-    const pile = mesh(new THREE.IcosahedronGeometry(s, 0), snow, x, s * 0.25, z);
+    const pile = mesh(new THREE.IcosahedronGeometry(s, 2), snow, x, s * 0.25, z);
     pile.scale.y = 0.55;
     group.add(pile);
   }
@@ -67,7 +67,7 @@ function walkway() {
   ends.forEach((x, i) => {
     group.add(mesh(new THREE.CylinderGeometry(0.2, 0.28, 3.0, 7), trunk, x, 1.5, 0));
     group.add(mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.1, 8), deck, x, floor, 0));
-    const crown = mesh(new THREE.IcosahedronGeometry(0.95 - i * 0.12, 0), leaves, x, 3.15 - i * 0.2, 0);
+    const crown = mesh(new THREE.IcosahedronGeometry(0.95 - i * 0.12, 2), leaves, x, 3.15 - i * 0.2, 0);
     crown.rotation.y = i;
     group.add(crown);
   });
@@ -87,8 +87,8 @@ function walkway() {
     }
     group.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 16, 0.025, 4), rope));
   }
-  group.add(mesh(new THREE.IcosahedronGeometry(0.45, 0), leaves, 0.2, 0.3, 1.1));
-  group.add(mesh(new THREE.IcosahedronGeometry(0.35, 0), leaves, -0.5, 0.25, -1.2));
+  group.add(mesh(new THREE.IcosahedronGeometry(0.45, 2), leaves, 0.2, 0.3, 1.1));
+  group.add(mesh(new THREE.IcosahedronGeometry(0.35, 2), leaves, -0.5, 0.25, -1.2));
   return group;
 }
 
@@ -324,7 +324,7 @@ function lighthouse() {
   const group = new THREE.Group();
   const rock = tone("#8a8478");
   for (const [x, z, r, h] of [[0, 0, 1.35, 0.42], [1.1, 0.7, 0.7, 0.3], [-1.0, 0.9, 0.55, 0.24], [0.6, -1.1, 0.6, 0.26]])
-    group.add(mesh(new THREE.DodecahedronGeometry(r, 0), rock, x, h - r * 0.55, z));
+    group.add(mesh(new THREE.IcosahedronGeometry(r, 2), rock, x, h - r * 0.55, z));
   const white = tone("#f4efe4");
   const red = tone("#d0463a");
   const bands = 5;
@@ -361,7 +361,7 @@ function observatory() {
   const dome = new THREE.Group();
   dome.position.y = 1.34;
   const gap = 0.56;
-  const shell = new THREE.MeshLambertMaterial({ color: "#3b4a78", flatShading: true, side: THREE.DoubleSide });
+  const shell = new THREE.MeshLambertMaterial({ color: "#3b4a78", side: THREE.DoubleSide });
   dome.add(mesh(new THREE.SphereGeometry(1.12, 16, 8, gap / 2, Math.PI * 2 - gap, 0, Math.PI / 2), shell));
   const tube = new THREE.Group();
   tube.add(mesh(new THREE.CylinderGeometry(0.17, 0.2, 1.7, 10), wall, 0, 0.55, 0));
@@ -461,7 +461,7 @@ function shelter() {
   sign.rotation.y = 0.35;
   group.add(sign);
   const leaf = tone("#4f9a58");
-  for (const [x, z, size] of [[-2.05, 0.55, 0.42], [-1.75, 0.8, 0.28], [1.15, -0.85, 0.5]]) group.add(mesh(new THREE.IcosahedronGeometry(size, 1), leaf, x, size * 0.75, z));
+  for (const [x, z, size] of [[-2.05, 0.55, 0.42], [-1.75, 0.8, 0.28], [1.15, -0.85, 0.5]]) group.add(mesh(new THREE.IcosahedronGeometry(size, 2), leaf, x, size * 0.75, z));
   group.userData.tick = (t) => beat.scale.setScalar(1 + Math.max(0, Math.sin(t * 2.4)) * 0.12);
   return group;
 }
@@ -494,7 +494,7 @@ function windmill() {
     const root = mesh(new THREE.ConeGeometry(0.13, 0.55, 8), carrot, x, 0.56, z);
     root.rotation.set(Math.PI + 0.3, 0, lean);
     group.add(root);
-    group.add(mesh(new THREE.IcosahedronGeometry(0.13, 0), leaf, x + lean * 0.25, 0.88, z));
+    group.add(mesh(new THREE.IcosahedronGeometry(0.13, 2), leaf, x + lean * 0.25, 0.88, z));
   }
   group.userData.tick = (t) => {
     blades.rotation.z = -t * 0.7;

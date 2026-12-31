@@ -11,7 +11,7 @@ import { HATS } from "./people.js";
 import { createStalls } from "./stalls.js";
 import { bringStatue, statues } from "./statues.js";
 
-const lambert = (color, flatShading = true) => new THREE.MeshLambertMaterial({ color, flatShading });
+const lambert = (color) => new THREE.MeshLambertMaterial({ color });
 const paints = {
   cream: lambert("#f3ead6"), wood: lambert("#8a5a30"), white: lambert("#fff4e6"),
   hay: lambert("#e3c25a"), apple: lambert("#e0533a"), blueA: lambert("#3f86c9"), redA: lambert("#e2603f"),
