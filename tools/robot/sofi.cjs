@@ -149,6 +149,8 @@ async function play(browser, n) {
   let same = 0;
   let shelf = false;
   let strokes = 0;
+  let visits = 0;
+  let visiting = "";
   let quietSince = 0;
   let quietMark = "";
   const said = [];
@@ -209,6 +211,15 @@ async function play(browser, n) {
       const missing = role && /^equipo/i.test(view.dialog.text) && view.dialog.crew.find((one) => one.role.includes(role));
       if (missing) {
         await tap(missing);
+        continue;
+      }
+      const heading = view.dialog.text.slice(0, 12);
+      visits = heading === visiting ? visits + 1 : 0;
+      visiting = heading;
+      const door = visits > 6 && view.dialog.buttons.find((b) => /cerrar/i.test(b.text));
+      if (door) {
+        visits = 0;
+        await tap(door);
         continue;
       }
       const go = view.dialog.buttons.filter((b) => !/reiniciar|cerrar|vender|trasladar|volver|atrás/i.test(b.text));

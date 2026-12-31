@@ -19,8 +19,8 @@ test("cada nivel tiene quien lo pide, por qué y cómo termina", () => {
   }
 });
 
-test("desde el nivel 11 la historia sigue en más partes, y al final son más", () => {
-  levels.forEach((level, i) => assert.equal(level.stages.length > 0, i >= 10, level.key));
+test("desde el nivel 10 la historia sigue en más partes, y al final son más", () => {
+  levels.forEach((level, i) => assert.equal(level.stages.length > 0, i >= 9, level.key));
   const average = (from, to) => levels.slice(from, to).reduce((sum, { stages }) => sum + stages.length, 0) / (to - from);
   assert.ok(average(50, 70) > average(10, 20));
 });
@@ -60,4 +60,17 @@ test("con calor, quien sufre el sol siempre tiene sombrilla en su nivel", () => 
       if (hot.length) assert.ok(tools.includes("o:sombra"), level.key + ", parte " + (stage + 1) + ": " + hot);
     }
   }
+});
+
+test("ningún nivel pide dos veces lo mismo en sus tres estrellas", () => {
+  const twice = [];
+  for (const level of levels) {
+    const herds = level.goals.filter(({ asks, wants }) => wants || ["happy", "species", "well"].includes(asks));
+    const single = ({ asks, kinds }) => asks === "well" && kinds?.length > 0;
+    const overlap = (one, other) => (one.wants && single(other) ? other.kinds.some((sp) => one.wants[sp]) : !single(one) && !single(other));
+    const sameHerd = herds.some((one, i) => herds.slice(i + 1).some((other) => overlap(one, other) || overlap(other, one)));
+    const plain = level.goals.map(({ asks, budget, wants }) => (budget ? "presupuesto" : wants ? "felices" : asks)).filter((kind) => kind !== "people" && kind !== "felices" && kind !== "well");
+    if (sameHerd || new Set(plain).size !== plain.length) twice.push(level.key + ": " + level.goals.map(({ t }) => t).join(" · "));
+  }
+  assert.deepEqual(twice, []);
 });

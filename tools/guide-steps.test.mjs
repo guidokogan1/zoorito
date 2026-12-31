@@ -94,8 +94,8 @@ const guided = [
   ...lessons.map(({ id, at, steps }) => ({ where: id, level: levels.find((level) => level.key === at), steps })),
 ];
 
-test("los nueve primeros niveles enseñan paso a paso", () => {
-  for (const level of levels.slice(0, 9)) assert.ok(level.steps.length >= 3, level.key);
+test("los diez primeros niveles enseñan paso a paso", () => {
+  for (const level of levels.slice(0, 10)) assert.ok(level.steps.length >= 3, level.key);
 });
 
 test("cada línea de la guía es corta y todo paso termina o se puede hacer", () => {
@@ -141,4 +141,20 @@ test("con la ventana de Metas abierta, la mano señala el arreglo y, si no hay, 
   const inGoals = (selector) => ["#modal details[open] [data-move-goal]", "#modal #mOk2"].includes(selector);
   assert.equal(deepest(path, inGoals), "#modal details[open] [data-move-goal]");
   assert.equal(deepest(path, (selector) => selector === "#modal #mOk2"), "#modal #mOk2");
+});
+
+test("la mano sube un cuadro seco, y sigue en el más alto", () => {
+  const step = { tool: "h:subir", pen: 1, cells: [[2, 2]] };
+  assert.deepEqual(worldTarget(step, zoo(), helpers).from, [2, 2]);
+  assert.notDeepEqual(worldTarget(step, zoo({ terr: { "2,2": "agua" } }), helpers).from, [2, 2]);
+  assert.deepEqual(worldTarget(step, zoo({ hgt: { "1,1": 1 } }), helpers).from, [1, 1]);
+  assert.notDeepEqual(worldTarget(step, zoo({ hgt: { "2,2": 3 } }), helpers).from, [2, 2]);
+});
+
+test("a pie la luna queda fija en el cielo; sólo las postales la acomodan", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = (name) => readFile(new URL("../look-test/" + name, import.meta.url), "utf8");
+  const [cine, walk, portrait] = await Promise.all(["cine.js", "walk.js", "portrait.js"].map(source));
+  assert.match(cine, /moonDir\.value\.copy\(MOON_SPOT\)/);
+  for (const onFoot of [walk, portrait]) assert.doesNotMatch(onFoot, /moonAhead/);
 });

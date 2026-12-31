@@ -13,6 +13,7 @@ const goal = (make, beat) => ({ kind: "goal", make, beat });
 const well = (share, beat, min = 8) => ({ kind: "well", share, min, beat });
 
 export const STAGES = {
+  granapertura: [more({ lobo: 2 }, "Dos lobos sin casa. Ya sabes qué hacer: busca dónde."), people(44, "Se corrió la voz. Que quepan todos y nadie se escape.")],
   elpozo: [more({ cabra: 3 }, "Tres cabras siguieron a los camellos. Hay otro bebedero.", { water: 1 })],
   cabrasalsol: [more({ zorro: 2 }, "Llegaron dos zorros con sed. Hay otro bebedero.", { water: 1 })],
   sed: [people(54, "El pueblo quiere ver a sus animales.")],

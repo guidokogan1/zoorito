@@ -220,8 +220,20 @@ const helpers = {
     const tool = lack.map((kind) => SVC_TOOL[kind]).find(world.canUse);
     return { text: say.svc[lack.find((kind) => world.canUse(SVC_TOOL[kind])) || lack[0]] || say.almost, move: tool ? toolMove(tool) : null };
   },
+  shelter(goal, world) {
+    const sad = unhappy(world);
+    if (sad) return repair(sad, world);
+    const home = world.groups.find((group) => group.k === goal.sp);
+    if (!home) return bring(world, [[goal.sp, GROUP_MIN[goal.sp] || 1]]);
+    return { text: say.shelter, move: toolMove("d:arbusto", home.e) };
+  },
+  shore(goal, world) {
+    const sad = unhappy(world);
+    return sad ? repair(sad, world) : { text: say.shore, move: world.canUse("recinto") ? toolMove("recinto") : null };
+  },
   road: () => ({ text: say.road, move: toolMove("camino") }),
   people(goal, world) {
+    if (goal.own && !world.priced) return { text: say.setPrice, move: { kind: "money", label: say.choose } };
     if (goal.ticket && world.price < goal.ticket) return { text: say.raise(world.price), move: { kind: "money", label: say.lift } };
     const sad = unhappy(world);
     if (sad) return repair(sad, world);
@@ -281,7 +293,7 @@ export function moveLabel(move, toolName, line = "") {
   return label.length > LABEL_MAX || repeats(label, line) ? label.split(" ")[0] : label;
 }
 
-const GOAL_ICON = { crowd: "gente", people: "gente", beauty: "flores", light: "farol", staff: "escoba", service: "puesto", road: "camino", photo: "foto", budget: "coin", height: "subir", births: "heart", fed: "comida", feeding: "zanahorias", hand: "zanahorias", loose: "zanahorias", strolling: "camino", met: "gente", well: "star", happy: "feliz", species: "catalogo" };
+const GOAL_ICON = { crowd: "gente", people: "gente", beauty: "flores", light: "farol", staff: "escoba", service: "puesto", road: "camino", photo: "foto", budget: "coin", height: "subir", births: "heart", shelter: "arbusto", shore: "agua", fed: "comida", feeding: "zanahorias", hand: "zanahorias", loose: "zanahorias", strolling: "camino", met: "gente", well: "star", happy: "feliz", species: "catalogo" };
 export function goalIcon(goal, count = () => 0) {
   const kind = helpKind(goal);
   if (goal.ticket) return "coin";

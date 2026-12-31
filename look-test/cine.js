@@ -23,6 +23,8 @@ void main(){
  gl_FragColor=vec4(c*c*.92,1.);
 }`;
 
+const MOON_SPOT = new THREE.Vector3(50, 17, 25).normalize();
+
 const MOODS = {
   dia: { high: "#3f97dc", low: "#93cdf0", haze: "#c4e2ee", cover: 0.52 },
   tarde: { high: "#6f8fc4", low: "#f6c79a", haze: "#ffd79a", cover: 0.5 },
@@ -34,7 +36,7 @@ const MOODS = {
 export function createCine(scene) {
   const camera = new THREE.PerspectiveCamera(30, 1, 0.6, 420);
   const tones = Object.fromEntries(["high", "low", "haze", "sunColor"].map((name) => [name, { value: new THREE.Color() }]));
-  const uniforms = { ...tones, sunDir: { value: new THREE.Vector3() }, time: { value: 0 }, night: { value: 0 }, moonDir: { value: new THREE.Vector3(0, 1, 0) }, cover: { value: 0.5 } };
+  const uniforms = { ...tones, sunDir: { value: new THREE.Vector3() }, time: { value: 0 }, night: { value: 0 }, moonDir: { value: MOON_SPOT.clone() }, cover: { value: 0.5 } };
   const dome = new THREE.Mesh(
     new THREE.SphereGeometry(200, 48, 24),
     new THREE.ShaderMaterial({ vertexShader: SKY_VERTEX, fragmentShader: SKY_FRAGMENT, uniforms, side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false }),
@@ -52,13 +54,14 @@ export function createCine(scene) {
     get shot() {
       return shot;
     },
-    open({ eye, at, fov = 30, focus = null, blur = 1, mood = "dia", haze = [38, 210], cover, near = 0.6 }) {
+    open({ eye, at, fov = 30, focus = null, blur = 1, mood = "dia", haze = [38, 210], cover, near = 0.6, moonAhead = false }) {
       const look = MOODS[mood] || MOODS.dia;
       for (const name of ["high", "low", "haze"]) uniforms[name].value.set(look[name]);
       uniforms.cover.value = cover ?? look.cover;
       uniforms.night.value = mood === "noche" ? 1 : 0;
       const toward = Math.atan2(at[0] - eye[0], at[2] - eye[2]) + 0.17;
-      uniforms.moonDir.value.set(Math.sin(toward), 0.21, Math.cos(toward)).normalize();
+      if (moonAhead) uniforms.moonDir.value.set(Math.sin(toward), 0.21, Math.cos(toward)).normalize();
+      else uniforms.moonDir.value.copy(MOON_SPOT);
       target.set(...at);
       camera.position.set(...eye);
       camera.fov = fov;

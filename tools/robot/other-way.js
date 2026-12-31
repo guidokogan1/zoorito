@@ -1,4 +1,5 @@
 module.exports = {
+  lalaguna: { pens: [{ use: 1, animals: { cabra: 1 }, lake: true, tower: true }, { at: [9, 0, 3, 3], animals: { burro: 2 } }] },
   elpozo: { pens: [{ at: [0, 4, 5, 4], animals: { camello: 1 }, keep: { camello: 2 }, comfy: true }] },
   cabrasalsol: { pens: [{ at: [0, 1, 3, 3], animals: { cabra: 4 } }] },
   sed: { pens: [{ animals: { cabra: 6 } }, { animals: { zorro: 4 } }] },

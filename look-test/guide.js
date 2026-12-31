@@ -90,6 +90,7 @@ export function createGuide(view) {
       last = now && { ...now, key: view.level().key };
       if (earned) {
         praise = { of: was, until: performance.now() + PRAISE_MS };
+        if (was.step.teaches) store.set("lessons", { ...learned(), [was.step.teaches]: 1 });
         view.chime();
         return { ...was, praise: true };
       }
@@ -116,6 +117,8 @@ export function createGuide(view) {
       if (using) return { world: worldTarget(using, view.state(), view) };
       const fix = view.openPen() && shown(".zk-pen-issue button");
       if (!tool && fix && reach(fix)) return { el: fix };
+      const moving = shown(".dest button") || (!fix && view.openPen() && view.asks(step.look).length && shown(`[data-move="${step.look}"]`));
+      if (!tool && moving && reach(moving)) return { el: moving };
     }
     if (tool && !step.tool && !step.stay) {
       const close = ["#catX", "#toolDone"].map(shown).find((el) => el && reach(el));

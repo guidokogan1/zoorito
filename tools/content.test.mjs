@@ -68,7 +68,7 @@ test("cada meta de visitantes pide una sola cosa", () => {
   for (const level of createLevels([], new Proxy({}, { get: () => () => 0 }))) {
     const shares = level.goals.filter(({ t }) => t.includes("contentos"));
     assert.ok(shares.length < 2, level.key);
-    for (const { t } of shares) assert.match(t, /^\d+% de visitantes contentos$/, level.key);
+    for (const { t } of shares) assert.match(t, /^\d+% (de visitantes contentos|contentos con tu precio)$/, level.key);
   }
 });
 

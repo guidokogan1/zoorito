@@ -1,3 +1,5 @@
+import { MAX_STEPS } from "./height-rules.js";
+
 export const SHORTCUT_S = 20;
 export const PRAISE_MS = 700;
 
@@ -21,11 +23,15 @@ const ROUTES = {
   visitors: ['[data-mrow="visB"]', "#zooT", '[data-mn="zoo"]'],
   price: ["#pPlus", "#zooB"],
   walk: ["#pFeed", "#walkB"],
+  out: ["#pOut"],
+  land: ["#lotBuy:not(:disabled)", ".zu-lot-sign:not([data-off])", '[data-t="terreno"]', "#changeTool", "#catBack", '[data-mn="build"]'],
   stroll: ['[data-stroll="{sp}"]'],
   move: [".dest button", '[data-move="{sp}"]', '[data-pentab="animales"]'],
 };
 
-const WAY_OUT = ["#modal details[open] [data-move-goal]", "#modal #mOk2", "#cx", "#catX"];
+const WAY_OUT = ["#modal details[open] [data-move-goal]", "#modal #mOk2", "#cx", "#catX", "#landDone"];
+
+export const boxOf = ({ box }, S) => (typeof box === "function" ? box(S) : box);
 
 export const menuPath = (tool, group) => [
   `[data-go="k:${tool}"]`,
@@ -83,7 +89,15 @@ export function helpInHand(step, tool, asks) {
 const tapAt = (cell) => cell && { gesture: "tap", cells: [cell], from: cell };
 const dragOver = (cells) => (cells?.length ? { gesture: "drag", cells, from: cells[0], to: cells.at(-1) } : null);
 
+function nextStep({ cells }, S, pen) {
+  const height = ([c, r]) => S.hgt?.[c + "," + r] || 0;
+  const asked = ([c, r]) => cells.some(([x, y]) => x === c && y === r);
+  const open = boxCells(pen.c0, pen.r0, pen.w, pen.h).filter((cell) => S.terr[cell.join()] !== "agua" && height(cell) < MAX_STEPS);
+  return open.sort((a, b) => height(b) - height(a) || asked(b) - asked(a))[0];
+}
+
 function floorTarget(step, S, pen) {
+  if (step.tool === "h:subir" && step.cells && pen) return tapAt(nextStep(step, S, pen));
   if (step.cells) return dragOver(step.cells);
   if (!pen) return null;
   if (step.tool.startsWith("h:")) return dragOver(boxCells(pen.c0, pen.r0, pen.w, pen.h));
@@ -99,7 +113,10 @@ export function worldTarget(step, S, { freeSpot, fits, besidePath }) {
   if (step.cell) return tapAt(step.cell);
   if (step.look) return tapAt(middle);
   if (!step.tool) return null;
-  if (step.tool === "recinto") return step.box && fits(...step.box) ? dragOver(boxCells(...step.box)) : null;
+  if (step.tool === "recinto") {
+    const box = boxOf(step, S);
+    return box && fits(...box) ? dragOver(boxCells(...box)) : null;
+  }
   if (step.tool === "camino") return dragOver(nextLeg(step, S));
   if (/^[ph]:/.test(step.tool)) return floorTarget(step, S, pen);
   if (step.tool.startsWith("a:")) return middle && { ...tapAt(middle), cells: [] };

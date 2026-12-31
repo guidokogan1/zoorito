@@ -52,7 +52,11 @@ const givenKinds = (S) => Object.keys(S.fed?.mine || {}).length;
 const upTo = (n, count) => ({ ok: (S) => count(S) >= n, prog: (S) => Math.min(n, count(S)) + "/" + n });
 
 export const feedingGoal = (n) => ({ asks: "feeding", n, t: "Las familias dan " + n + " zanahorias", ...upTo(n, (S) => S.fed?.n || 0) });
-export const handGoal = (n) => ({ asks: "hand", n, t: "Dale tú una zanahoria a " + n + " especies", ...upTo(n, givenKinds) });
+export const handGoal = (n) => ({ asks: "hand", n, t: n === 1 ? "Una zanahoria de tu mano" : "Dale tú una zanahoria a " + n + " especies", ...upTo(n, givenKinds) });
+const homesOf = (S, sp) => S.encs.filter((pen) => S.anims.some((one) => one.enc === pen.id && one.sp === sp));
+const inside = (pen, { c, r }) => c >= pen.c0 && c < pen.c0 + pen.w && r >= pen.r0 && r < pen.r0 + pen.h;
+export const sheltered = (S, sp) => homesOf(S, sp).some((pen) => (S.deco || []).some((one) => /^arb(ol|usto)/.test(one.t) && inside(pen, one)));
+export const shelterGoal = (sp) => ({ asks: "shelter", sp, t: "Un escondite para los " + SP[sp].pl.toLowerCase(), ok: (S) => sheltered(S, sp) });
 export const strollingGoal = (n, game) => ({ asks: "strolling", n, t: n + " animales de paseo a la vez", ...upTo(n, () => game.strolling) });
 export const lookedAtGoal = (n) => ({ asks: "met", n, t: n + " familias se paran a mirarlos", ...upTo(n, (S) => S.met || 0) });
 export const everyoneFed = (n) => () => ({ asks: "feeding", every: n, t: "Las familias alimentan a " + n + " especies", ...upTo(n, fedKinds) });
