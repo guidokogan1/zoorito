@@ -34,8 +34,7 @@ test("una norma de otra especie se nombra y no se presenta como propia", () => {
     const { src, proxy, min, extra, norm } = SP[id].area, card = speciesCard(id);
     assert.ok(AREA_SOURCES[src], id);
     if (proxy) {
-      assert.ok(card.includes("a partir de la norma alemana para " + proxy), id);
-      assert.doesNotMatch(card, /La norma alemana pide/, id);
+      assert.doesNotMatch(card, /norma alemana/, id);
     } else if (src !== "juego" && src !== "leyenda") {
       assert.ok(AREA_SOURCES[src].replace(".", "").includes((norm || min) + " m²"), `${id}: ${min} no está en su fuente`);
       if (/^§(21\.2|23|22)/.test(src)) assert.ok(AREA_SOURCES[src].includes(String(extra)) || src === "§23.8", id);

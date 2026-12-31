@@ -27,10 +27,10 @@ Pradera verde. Sin eventos, plata de sobra, casi imposible perder.
 
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
-| 1 | Primer corral | corto | Un caballo solo con sed, hambre y sin pasto. Todo resuelto, sigue triste: te acercas a pie, le das alimento en la mano y entiendes que le falta compañía. | agua y comida para tu caballo · 2 caballos felices · un puñado de tu mano |
+| 1 | Primer corral | corto | Un caballo solo con sed, hambre y sin pasto. Todo resuelto, sigue triste: te acercas a pie, le das alimento en la mano y entiendes que le falta compañía. | agua y comida para tu caballo · 2 caballos felices · dale de comer en la mano |
 | 2 | Un suelo a su medida | corto | Tres alpacas comen y beben, pero algo falta: tocar el corral dice qué. Con pasto llega la cuarta y piden más comida. | 4 alpacas felices · gasta $480 o menos · foto de cerca de una alpaca feliz |
-| 3 | Les falta espacio | corto | Mover el mapa, agrandar con las flechas, deshacer. Practica dar de comer en la mano. | 4 ovejas felices · gasta $90 o menos · 4 puñados de tu mano |
-| 4 | Abrir las puertas | corto | La gente entra por el camino, paga y les da alimento a tus animales. Más animales felices traen más gente. | un camino a los dos corrales · las familias dan 8 puñados · 40 visitantes a la vez |
+| 3 | Les falta espacio | corto | Mover el mapa, agrandar con las flechas, deshacer. Practica dar de comer en la mano. | 4 ovejas felices · gasta $90 o menos · dales de comer en la mano 4 veces |
+| 4 | Abrir las puertas | corto | La gente entra por el camino, paga y les da alimento a tus animales. Más animales felices traen más gente. | un camino a los dos corrales · las familias dan de comer 8 veces · 40 visitantes a la vez |
 | 5 | Tu propio corral | medio | Quitar lo que estorba y dibujar un corral desde cero, donde la gente pueda verlo. | 3 cerdos felices · gasta $950 o menos · la gente llega hasta los cerdos |
 
 ## Mundo 2 · El zoo (6–10) · tutorial avanzado y primer nivel complejo
@@ -42,7 +42,7 @@ Pradera con más vida. Cada nivel suma un sistema.
 | 6 | Cada uno en su casa | medio | Dos especies que no conviven: una tiene corral, la otra no. Los tímidos piden escondite y lo bello atrae gente. | 2 burros y 2 ciervos felices · un escondite para los ciervos · belleza 75 con 3 adornos distintos |
 | 7 | El lobo | medio | Un lobo se metió con los caballos y no queda lugar: se compra terreno, se dibuja un corral y se lo muda. El lobo no come de la mano. | 2 lobos felices, sin asustar a los caballos · gasta $1.450 o menos · foto de cerca de un lobo feliz |
 | 8 | La laguna | medio | Se rompió la tubería: el agua se pinta o se toma de la laguna. Y las cabras quieren subir. | 4 cabras y 2 burros felices · un corral que bebe de la laguna · una cabra feliz en lo más alto |
-| 9 | Día de visitas | medio | La gente opina: sed, hambre, baños. Después eliges cuánto vale entrar. | comida, bebidas y baños · 45 visitantes a la vez · 70% contentos con tu precio |
+| 9 | Día de visitas | medio | La gente opina: sed, hambre, baños. Después eliges cuánto vale entrar. | comida, bebidas y baños · 45 visitantes a la vez · 70% de visitantes contentos |
 | 10 | **Nivel complejo: El gran domingo** | largo | Todo se vacía a la vez: se contrata ayuda y desde ahí el zoo es tuyo, con lluvia, fugas y dos lobos sin casa. | 9 animales felices de 3 especies · un cuidador y un limpiador · 45 visitantes a la vez |
 
 ## Mundo 3 · El desierto (11–15) · el agua no alcanza

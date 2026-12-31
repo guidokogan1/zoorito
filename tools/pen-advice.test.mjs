@@ -52,7 +52,7 @@ test("propone el grupo que está más cerca y se puede arreglar", () => {
   assert.equal(closestTo([easy], 6, all), null);
 });
 
-test("cada nivel ofrece lo que sus animales piden para llegar al 10, salvo el tercero y el cuarto, que enseñan el espacio y los caminos", async () => {
+test("cada nivel ofrece lo que sus animales piden para llegar al 10, salvo el 3, el 4 y el 5, que enseñan el espacio, los caminos y a dibujar un corral", async () => {
   const { createLevels } = await import("../look-test/content/levels.js");
   const { IDEALS } = await import("../look-test/welfare.js");
   const { outOfReach } = await import("../look-test/pen-advice.js");
@@ -64,7 +64,7 @@ test("cada nivel ofrece lo que sus animales piden para llegar al 10, salvo el te
       .filter((kind) => outOfReach([{ kind: IDEALS[kind].kind }, { kind: IDEALS[kind].extra[0] }], (tool) => level.tools.includes(tool)))
       .map((kind) => level.key + ":" + kind);
   });
-  assert.deepEqual(missing, ["necesitanlugar:oveja", "abrirlaspuertas:oveja"]);
+  assert.deepEqual(missing, ["necesitanlugar:oveja", "abrirlaspuertas:oveja", "tupropiocorral:cerdo"]);
 });
 
 test("el plan junta el tamaño final y todo el suelo, sin pedirlo en dos veces", () => {

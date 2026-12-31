@@ -228,7 +228,7 @@ function goalList(goals, intro = false, past = false, missing = null) {
 }
 const GOAL_ICON = [
   [/de tu mano|^Dale tú/i, "mano"],
-  [/puñado|alimenta/i, "zanahorias"],
+  [/de comer|puñado|alimenta/i, "zanahorias"],
   [/mirarlos/i, "gente"],
   [/de paseo/i, "camino"],
   [/pagan \$/i, "ticket"],
@@ -357,7 +357,7 @@ function winTally(tally) {
   if (!tally) return "";
   const cell = (kind, icon, label, value) =>
     `<div data-kind="${kind}"><small>${text(label)}</small><b class="zu-num" id="${kind === "happy" ? "winHappy" : "winPeak"}">${svgI(icon, 26)}<span>${text(value)}</span></b></div>`;
-  return `<div class="zu-win-tally">${cell("happy", "pata", strings.win.happy, tally.happy)}${cell("people", "gente", strings.win.peak, tally.peak)}</div>`;
+  return `<div class="zu-win-tally">${cell("happy", "pata", strings.win.happy, tally.happy)}${tally.peak == null ? "" : cell("people", "gente", strings.win.peak, tally.peak)}</div>`;
 }
 export function LevelWin({ title, level, goals, next = true, gated = null, toMap = !!gated, missing = null, tally = null, who = null }) {
   const count = goals.filter((g) => g.done).length;

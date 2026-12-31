@@ -78,7 +78,7 @@ export const strings = {
     losing: (amount) => "Salen $" + amount + "/s",
     beauty: "Belleza",
     visitors: "Visitantes",
-    guide: "Especies",
+    guide: "Ya conoces",
     map: "Mapa",
     card: "Carta",
     cardReady: "Ábrela",
@@ -135,6 +135,7 @@ export const strings = {
     putFor: (price) => "Poner por $" + price,
     careCount: { agua: (have, need) => have + "/" + need + "\u00a0bebederos", comida: (have, need) => have + "/" + need + "\u00a0comederos" },
     made: "Corral nuevo.",
+    cleared: "Listo: hay lugar.",
     careDone: { agua: "Ya hay agua para todos.", comida: "Ya hay comida para todos." },
     sold: (art, name, back) => "Trasladaste " + art + " " + name + ". Te devuelven $" + back + ".",
     gate: "Puerta",
@@ -342,6 +343,7 @@ export const strings = {
     moneyNow: "Ahora",
     moneyFrom: "De dónde viene el dinero",
     firstEntry: "¡Tu primera entrada vendida!",
+    rosaHelps: (money) => "Rosa te da $" + money + " para seguir.",
     costs: "Gastos",
     seeStaff: "Ver equipo",
     groundCost: (tiles) => "Corrales (" + tiles + " casillas)",
@@ -424,6 +426,11 @@ export const strings = {
     dismiss: "Ahora no",
   },
   care: {
+    lacks: (kind, count, have) => {
+      const thirsty = kind === "agua";
+      if (count > 1 && have > 0) return thirsty ? "Hacen fila para beber." : "Hacen fila para comer.";
+      return (count > 1 ? "Tienen " : "Tiene ") + (thirsty ? "sed." : "hambre.");
+    },
     short: {
       agua: (n) => (n === 1 ? "Falta 1 bebedero." : "Faltan " + n + " bebederos."),
       comida: (n) => (n === 1 ? "Falta 1 comedero." : "Faltan " + n + " comederos."),
@@ -628,7 +635,7 @@ export const strings = {
   },
   joy: {
     need: (kind, floor) =>
-      ({ space: "más espacio", compania: "compañía", solo: "un corral propio", mezcla: "un corral aparte", miedo: "estar lejos del cazador", bebedero: "agua", comida: "comida", sombra: "sombra", laguna: "una laguna honda", piso: "suelo de " + floor })[kind],
+      ({ space: "más espacio", compania: "compañía", solo: "un corral propio", mezcla: "un corral aparte", miedo: "no vivir con su cazador", bebedero: "agua", comida: "comida", sombra: "sombra", laguna: "una laguna honda", piso: "suelo de " + floor })[kind],
     now: ({ sp, count }, needs) => {
       const feminine = sp.art === "una";
       const who = count === 1 ? (feminine ? "La " : "El ") + sp.name.toLowerCase() + " ya está feliz" : (feminine ? "Las " : "Los ") + sp.pl.toLowerCase() + " ya están felices";
@@ -800,7 +807,7 @@ export const strings = {
     climb: (n) => "subir " + n + " escalones de suelo",
     run: () => "un corral más largo y despejado",
     shore: () => "más orilla con agua",
-    mud: () => "más tierra al lado del agua",
+    mud: () => "más agua al lado de la tierra",
     browse: () => "un árbol dentro",
     cover: () => "un árbol o arbusto cerca",
     toy: () => "un juguete",
@@ -844,10 +851,7 @@ export const strings = {
     cardBest: "Excepcional",
     cardFor: (n, pl) => (n === 1 ? "Para 1." : "Para hasta " + n + " " + pl + "."),
     cardExtra: (m2) => "Cada animal más suma " + m2 + ".",
-    cardMore: (real) => "La norma alemana pide " + real + ". Zoorito pide más.",
-    cardLess: (real) => "La norma alemana pide " + real + ". Zoorito pide menos.",
     cardRoomy: "Muy amplio",
-    cardProxy: (other) => "Valor de juego, a partir de la norma alemana para " + other + ".",
   },
   land: {
     tool: "Terreno",

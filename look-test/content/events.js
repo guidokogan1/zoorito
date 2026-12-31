@@ -29,6 +29,7 @@ export const eventCards = {
     i: "comida",
     h: "Mala suerte",
     t: "Escasea la comida",
+    over: "Ya hay comida de sobra.",
     d: "Por un minuto, la comida rinde la mitad.",
   },
   calor: {
@@ -36,6 +37,7 @@ export const eventCards = {
     i: "sunh",
     h: "Mala suerte",
     t: "Ola de calor",
+    over: "Refrescó: pasó el calor.",
     d: "Por un minuto, todos quieren sombra.",
   },
   lluvia: {
@@ -43,6 +45,8 @@ export const eventCards = {
     i: "cloud",
     h: "Mala suerte",
     t: "Empezó a llover",
+    now: "Lluvia",
+    over: "Paró de llover.",
     d: "Por 45 segundos viene menos gente.",
   },
   apagon: {
@@ -50,6 +54,7 @@ export const eventCards = {
     i: "bolt",
     h: "Mala suerte",
     t: "Apagón",
+    over: "Volvió la luz.",
     d: "Con 3 faroles, la gente se queda.",
   },
   escuela: {
@@ -57,6 +62,7 @@ export const eventCards = {
     i: "bus",
     h: "Buena suerte",
     t: "Excursión escolar",
+    over: "Terminó la excursión escolar.",
     d: "Ganas 50% más durante un minuto.",
   },
   donacion: {

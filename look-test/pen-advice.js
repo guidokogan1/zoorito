@@ -11,7 +11,7 @@ const TOOLS_FOR = {
   toys: ["o:juguete"],
   toy: ["o:juguete"],
   shore: ["p:agua"],
-  mud: ["p:tierra", "p:agua"],
+  mud: ["p:agua"],
   area: ["grow"],
   run: ["grow"],
   altura: ["h:subir"],

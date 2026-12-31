@@ -51,8 +51,8 @@ const fedKinds = (S) => Object.keys(S.fed?.by || {}).length;
 const givenKinds = (S) => Object.keys(S.fed?.mine || {}).length;
 const upTo = (n, count) => ({ ok: (S) => count(S) >= n, prog: (S) => Math.min(n, count(S)) + "/" + n });
 
-export const feedingGoal = (n) => ({ asks: "feeding", n, t: "Las familias dan " + n + " puñados", ...upTo(n, (S) => S.fed?.n || 0) });
-export const handGoal = (n) => ({ asks: "hand", n, t: n === 1 ? "Un puñado de tu mano" : "Alimenta tú a " + n + " especies", ...upTo(n, givenKinds) });
+export const feedingGoal = (n) => ({ asks: "feeding", n, t: "Las familias dan de comer " + n + " veces", ...upTo(n, (S) => S.fed?.n || 0) });
+export const handGoal = (n) => ({ asks: "hand", n, t: n === 1 ? "Dale de comer en la mano" : "Dales de comer en la mano a " + n + " especies", ...upTo(n, givenKinds) });
 const homesOf = (S, sp) => S.encs.filter((pen) => S.anims.some((one) => one.enc === pen.id && one.sp === sp));
 const inside = (pen, { c, r }) => c >= pen.c0 && c < pen.c0 + pen.w && r >= pen.r0 && r < pen.r0 + pen.h;
 export const sheltered = (S, sp) => homesOf(S, sp).some((pen) => (S.deco || []).some((one) => /^arb(ol|usto)/.test(one.t) && inside(pen, one)));
@@ -60,7 +60,7 @@ export const shelterGoal = (sp) => ({ asks: "shelter", sp, t: "Un escondite para
 export const strollingGoal = (n, game) => ({ asks: "strolling", n, t: n + " animales de paseo a la vez", ...upTo(n, () => game.strolling) });
 export const lookedAtGoal = (n) => ({ asks: "met", n, t: n + " familias se paran a mirarlos", ...upTo(n, (S) => S.met || 0) });
 export const everyoneFed = (n) => () => ({ asks: "feeding", every: n, t: "Las familias alimentan a " + n + " especies", ...upTo(n, fedKinds) });
-export const looseFed = (n) => () => ({ asks: "loose", n, t: n + (n === 1 ? " puñado" : " puñados") + " para los que pasean", ...upTo(n, (S) => S.fed?.loose || 0) });
+export const looseFed = (n) => () => ({ asks: "loose", n, t: "Los que pasean comen " + n + (n === 1 ? " vez" : " veces"), ...upTo(n, (S) => S.fed?.loose || 0) });
 
 export const newPhoto = (sp) => () => ({
   ...photoGoal(sp),

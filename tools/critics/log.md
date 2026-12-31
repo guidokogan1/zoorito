@@ -152,3 +152,25 @@ Cinco miradas sobre los niveles 1 a 10: jugador de Reddit, cínico de X, artista
 
 **Decidido, no reportar**
 - Los presupuestos quedan con 25 % de aire o más: salió de cómo juega Guido, no de una cuenta.
+
+## Ronda 7 · Sentido Común · 31/12/2026
+
+Dos copias de Sentido Común sobre los niveles 1 a 10. Veinte rarezas.
+
+**Arreglado**
+- Niveles 1 a 3: no hay visitantes, porque el zoo abre en el 4. Ahí la primera entrada se vende cuando hay camino. Si alguien se queda sin dinero antes de abrir, Rosa le da para un animal más.
+- Nivel 5: quitar el tronco viejo pagaba $13 y bajaba la belleza.
+- Las alpacas y las ovejas desaparecían entre niveles sin explicación. La historia lo cuenta y el nivel 4 empieza con las cuatro ovejas.
+- «Puñados de tu mano» es «Dales de comer en la mano».
+- Dos carteles seguidos por la misma acción durante el tutorial.
+- La ficha de cada animal citaba la norma alemana. Las fuentes siguen en Ajustes.
+- «Hacen fila para beber» cuando hay bebedero pero no alcanza.
+- «Lejos de los caballos» en todas las islas: la distancia nunca contó. Ahora dice que no compartan corral.
+- «Contentos con tu precio» medía todo, no el precio. Es «visitantes contentos».
+- «¡Le di de comer a un burro!» salía cuando le daba de comer el jugador.
+- Nivel 10: el dinero para los lobos ahora se explica. Los pasos de los cerdos dicen para quién es el corral.
+- La meta decía «Me muero de sed». Ahora dice qué hacer: «Pon un puesto de bebidas.»
+- «Empezó a llover: ya pasó» es «Paró de llover». Cuando empieza, parte de la gente se va.
+- La mano ya no pone los puestos pegados entre sí.
+- «Para nota 10: más tierra» cuando todo era tierra. Pide agua.
+- «Especies 2/60» es «Ya conoces 2/60».

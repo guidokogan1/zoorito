@@ -157,7 +157,7 @@ const helpers = {
     if (world.night && world.lit < 0.9) return lamps(world);
     if (world.price > world.fair) return { text: say.dear(world.price), move: { kind: "money", label: say.lower } };
     const loud = world.complaints?.find(({ tip, act }) => tip && answers(act, world));
-    if (loud) return { text: loud.t, move: { kind: "go", act: loud.act } };
+    if (loud) return { text: loud.tip, move: { kind: "go", act: loud.act } };
     if (world.beauty < 60 && world.hasTab("deco")) return decorate(world, say.crowdDecor);
     if (world.raining) return { text: say.crowdRain, move: null };
     if (world.hasTab("animales")) return moreAnimals(world, say.crowdAnimals);
@@ -246,7 +246,7 @@ const helpers = {
       return world.crowd < world.quorum ? (world.hasTab("animales") ? moreAnimals : decorate)(world, say.fewPeople) : { text: say.opinions(world.polled, world.quorum), move: null };
     const loud = world.complaints.find(({ tip }) => tip);
     if (loud?.dear) return { text: loud.t, move: { kind: "money", label: say.lower } };
-    if (loud) return { text: loud.t, move: answers(loud.act, world) ? { kind: "go", act: loud.act } : { kind: "visitors" } };
+    if (loud) return { text: loud.tip, move: answers(loud.act, world) ? { kind: "go", act: loud.act } : { kind: "visitors" } };
     return world.hasTab("deco") && (world.beauty < 85 || !world.hasTab("animales")) ? decorate(world, say.pleaseDecor) : moreAnimals(world, say.pleaseAnimals);
   },
 };

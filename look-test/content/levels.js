@@ -140,7 +140,7 @@ const stands = (S, t) => (S.deco || []).some((d) => d.t === t);
 const areaOf = ({ encs: [pen] }) => (pen ? pen.w * pen.h : 0);
 const handFed = (S) => Object.keys(S.fed?.mine || {}).length;
 const carrotsGiven = (S) => Object.values(S.fed?.mine || {}).reduce((sum, n) => sum + n, 0);
-const carrotsGoal = (n) => ({ asks: "hand", carrots: n, n: 1, t: n + " puñados de tu mano", ok: (S) => carrotsGiven(S) >= n, prog: (S) => Math.min(n, carrotsGiven(S)) + "/" + n });
+const carrotsGoal = (n) => ({ asks: "hand", carrots: n, n: 1, t: "Dales de comer en la mano " + n + " veces", ok: (S) => carrotsGiven(S) >= n, prog: (S) => Math.min(n, carrotsGiven(S)) + "/" + n });
 const LAGOON = [{ kind: "laguna", at: [[9, 3, 4, 3]] }];
 
 const lotBox = (S) => {
@@ -169,7 +169,7 @@ const PRICE_SLACK = 2;
 const fairEnough = (S, game) => S.price == null || S.price <= game.fairPrice + PRICE_SLACK;
 const ownPriceGoal = (share, game) => ({
   asks: "people",
-  t: share + "% contentos con tu precio",
+  t: share + "% de visitantes contentos",
   ok: () => game.satCache >= share,
   prog: () => game.satCache + "%/" + share + "%",
 });
@@ -184,6 +184,7 @@ export function createLevels(ALL, game) {
   const levels = keepLearned(guidedUntil(10, [
     {
       key: "primercorral",
+      closed: true,
       rev: 5,
       name: "Primer corral",
       W: 10,
@@ -215,6 +216,7 @@ export function createLevels(ALL, game) {
     },
     {
       key: "alpacasdemontana",
+      closed: true,
       rev: 4,
       name: "Un suelo a su medida",
       W: 10,
@@ -240,13 +242,14 @@ export function createLevels(ALL, game) {
         { t: "Están tristes: mira por qué.", look: 1, done: (S) => !!S.did?.sheet },
         { t: "Todo es roca: falta pasto.", tool: "p:pasto", pen: 1, rows: 2, keep: true, done: (S) => game.frac(S, 1, "pasto") >= 0.4 },
         { t: "Mira cuánto puedes gastar.", point: "spend", hold: 5000 },
-        { t: "Que sean cuatro alpacas.", tool: "a:alpaca", pen: 1, keep: true, done: (S) => game.count(S, "alpaca") >= 4 },
+        { t: "Compra la cuarta alpaca.", tool: "a:alpaca", pen: 1, keep: true, done: (S) => game.count(S, "alpaca") >= 4 },
         { t: "Mira qué les falta.", look: "alpaca", fix: true, keep: true, done: (S) => game.happy(S, "alpaca") >= 4 },
         { t: "¡Una foto de recuerdo!", point: "camera", done: (S) => !!S.shots?.alpaca },
       ],
     },
     {
       key: "necesitanlugar",
+      closed: true,
       rev: 5,
       name: "Les falta espacio",
       W: 12,
@@ -273,12 +276,13 @@ export function createLevels(ALL, game) {
         { t: "Dales más espacio.", grow: 1, keep: true, done: (S) => areaOf(S) >= 7 },
         { t: "¿Te pasaste? Deshaz aquí.", point: "undo", done: (S) => !!S.did?.undo || areaOf(S) <= 9 },
         { t: "Mira qué les falta.", look: "oveja", fix: true, keep: true, done: (S) => game.happy(S, "oveja") >= 4 },
-        { t: "Dales cuatro puñados.", point: "walk", done: (S) => carrotsGiven(S) >= 4 },
+        { t: "Dales de comer cuatro veces.", point: "walk", done: (S) => carrotsGiven(S) >= 4 },
       ],
     },
     {
       key: "abrirlaspuertas",
-      rev: 6,
+      roadFirst: true,
+      rev: 7,
       name: "Abrir las puertas",
       W: 12,
       H: 9,
@@ -293,8 +297,8 @@ export function createLevels(ALL, game) {
         care(S, 2, 2, 4, 3, ["agua", "comida"]);
         herd(S, "caballo", 2, 1);
         pen(S, 2, 8, 1, 4, 3, grass);
-        care(S, 8, 1, 4, 3, ["agua", "comida"]);
-        herd(S, "oveja", 3, 2);
+        care(S, 8, 1, 4, 3, ["agua", "comida", "agua"]);
+        herd(S, "oveja", 4, 2);
         lane(S, 5, 6, 8);
       },
       goals: [
@@ -308,14 +312,14 @@ export function createLevels(ALL, game) {
         { t: "Ahora, hasta las ovejas.", tool: "camino", legs: [[[5, 5], [9, 5]], [[9, 5], [9, 4]]], show: 2, keep: true, done: (S) => game.reachEnc(S) >= 2 },
         { t: "Pon un puesto de alimento.", tool: "d:zanahorias", teaches: "zanahorias", keep: true, done: (S) => stands(S, "zanahorias") },
         { t: "La gente también come.", tool: "d:puesto", keep: true, done: (S) => stands(S, "puesto") },
-        { t: "Tres ovejas más: más gente.", tool: "a:oveja", pen: "oveja", keep: true, done: (S) => game.count(S, "oveja") >= 6 },
+        { t: "Dos ovejas más: más gente.", tool: "a:oveja", pen: "oveja", keep: true, done: (S) => game.count(S, "oveja") >= 6 },
         { t: "Seis comen y beben más.", look: "oveja", fix: true, keep: true, done: (S) => game.happy(S, "oveja") >= game.count(S, "oveja") },
         { t: "Acelera y mira cómo llegan.", point: "speed", hold: 12000, done: (S) => !!S.did?.speed },
       ],
     },
     {
       key: "tupropiocorral",
-      rev: 5,
+      rev: 6,
       name: "Tu propio corral",
       W: 12,
       H: 9,
@@ -331,7 +335,7 @@ export function createLevels(ALL, game) {
         herd(S, "caballo", 2, 1);
         avenue(S, 12, 9, 5);
         lane(S, 3, 5, 4);
-        S.deco.push({ t: "tronco", c: 7, r: 2 });
+        S.deco.push({ t: "tronco", c: 7, r: 2, wild: true });
       },
       goals: [
         happyGoal("3 cerdos felices", { cerdo: 3 }, game),
@@ -395,7 +399,7 @@ export function createLevels(ALL, game) {
       events: [],
       tools: ["recinto", "p:pasto", "p:roca", "o:agua", "o:comida", "a:lobo", "d:arbol", "d:arbusto", "borrar"],
       edit: true,
-      news: `Son cazadores: ${room({ lobo: 2 })} propias, lejos de los caballos.`,
+      news: `Son cazadores: ${room({ lobo: 2 })} para ellos solos.`,
       start: (S) => {
         pen(S, 1, 0, 0, 5, 3, grass);
         care(S, 0, 0, 5, 3, ["agua", "comida"]);
@@ -504,7 +508,7 @@ export function createLevels(ALL, game) {
       steps: [
         { t: "Escucha a la gente.", point: "visitors", done: (S) => !!S.did?.visitors },
         { t: "La entrada es cara: bájala.", point: "cheaper", teaches: "entrada", done: (S) => fairEnough(S, game) },
-        { t: "Vino más gente, y con sed.", tool: "d:bebidas", keep: true, done: () => game.svcHave("bebida") },
+        { t: "Vendrá más gente, y con sed.", tool: "d:bebidas", keep: true, done: () => game.svcHave("bebida") },
         { t: "También tiene hambre.", tool: "d:puesto", keep: true, done: () => game.svcHave("comida") },
         { t: "Y no encuentra baño.", tool: "d:banos", keep: true, done: () => game.svcHave("bano") },
         { t: "Y quiere sentarse.", tool: "d:banco", keep: true, done: (S) => stands(S, "banco") },
@@ -580,8 +584,8 @@ export function createLevels(ALL, game) {
       steps: [
         { t: "Todo se vació. Pide ayuda.", point: "keeper", keep: true, done: (S) => (S.keepers || 0) > 0 },
         { t: "Limpio, nadie enferma.", point: "cleaner", keep: true, done: (S) => (S.cleaners || 0) > 0 },
-        { t: "Falta una especie: su casa.", tool: "recinto", box: [3, 6, 4, 3], keep: true, done: (S) => S.encs.length > 2 },
-        { t: "Trae cuatro cerdos.", tool: "a:cerdo", pen: "new", keep: true, done: (S) => game.count(S, "cerdo") >= 4 },
+        { t: "Haz casa para cuatro cerdos.", tool: "recinto", box: [3, 6, 4, 3], keep: true, done: (S) => S.encs.length > 2 },
+        { t: "Ahora, trae los cuatro.", tool: "a:cerdo", pen: "new", keep: true, done: (S) => game.count(S, "cerdo") >= 4 },
         { t: "Mira qué les falta.", look: "cerdo", fix: true, keep: true, done: (S) => game.happy(S, "cerdo") >= 4 },
         { t: "Desde aquí, el zoo es tuyo.", hold: 6000 },
       ],
@@ -996,7 +1000,7 @@ export function createLevels(ALL, game) {
       eventGap: 65,
       tools: ["recinto", "p:roca", "p:pasto", "p:arena", "p:tierra", "o:agua", "o:comida", "a:leon", "a:cebra", "d:arbol", "d:arbusto", "borrar"],
       edit: true,
-      news: `Cazan: ${room({ leon: 2 })}, lejos de las cebras.`,
+      news: `Cazan: ${room({ leon: 2 })}, aparte de las cebras.`,
       start: (S) => {
         pen(S, 1, 5, 2, 6, 4, sided("arena", "pasto", 0.5));
         care(S, 5, 2, 6, 4, ["agua", "comida"]);
@@ -1013,7 +1017,7 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         {
-          t: `Los leones cazan: lejos de las cebras. Dibuja un corral aparte de al menos ${room({ leon: 2 })}.`,
+          t: `Los leones cazan: no viven con las cebras. Dibuja un corral aparte de al menos ${room({ leon: 2 })}.`,
           tool: "recinto",
           done: (S) => S.encs.length > 1,
         },
@@ -1667,7 +1671,7 @@ export function createLevels(ALL, game) {
         crowdGoal(30, game),
       ],
       steps: [
-        { t: "Pon a los <b>lobos</b> lejos del corral de los renos: del otro lado del camino.", done: (S) => game.count(S, "lobo") >= 1 },
+        { t: "Haz un corral aparte para los <b>lobos</b>: cazan renos.", done: (S) => game.count(S, "lobo") >= 1 },
         { t: PEN_STEP, done: () => false },
       ],
     },
@@ -1744,7 +1748,7 @@ export function createLevels(ALL, game) {
       eventGap: 40,
       tools: ["recinto", "camino", "p:agua", "p:roca", "p:pasto", "p:tierra", "o:agua", "o:comida", "o:sombra", "a:reno", "a:osopolar", "a:lobo", "a:bisonte", "d:pino", "d:arbol", "d:piedra", "d:banco", "d:farol", "d:fuente", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
-      news: "Los lobos, lejos de renos y bisontes.",
+      news: "Los lobos, aparte de renos y bisontes.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
@@ -1754,7 +1758,7 @@ export function createLevels(ALL, game) {
         crowdGoal(66, game),
       ],
       steps: [
-        { t: "Nivel complejo del polo: los lobos lejos de renos y bisontes, el oso con su laguna. Planea antes de gastar.", done: (S) => S.encs.length > 0 },
+        { t: "Nivel complejo del polo: los lobos aparte de renos y bisontes, el oso con su laguna. Planea antes de gastar.", done: (S) => S.encs.length > 0 },
         { t: "Llega a quince animales felices.", done: () => false },
       ],
     },
@@ -2139,7 +2143,7 @@ export function createLevels(ALL, game) {
         beautyGoal(50, game),
       ],
       steps: [
-        { t: "Cada cazador en su corral, lejos de las tortugas: el cocodrilo con laguna, el Komodo con tierra.", done: (S) => S.encs.length > 2 },
+        { t: "Cada cazador en su corral, sin las tortugas: el cocodrilo con laguna, el Komodo con tierra.", done: (S) => S.encs.length > 2 },
         { t: PEN_STEP, done: () => false },
       ],
     },

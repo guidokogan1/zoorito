@@ -53,9 +53,7 @@ function spaceRow(id) {
     else steps.push({ label, area, index: steps.length });
     return steps;
   }, []);
-  const versus = real === least ? '' : (real > least ? AREA.cardLess : AREA.cardMore)(AREA.realM2(real));
-  const note = cited ? versus : proxy ? AREA.cardProxy(proxy) : AREA_SOURCES[src];
-  return `<section class="sp-block"><h4>${AREA.cardFor(group, animal.pl).replace(/[.:]$/, '')}</h4><ol class="sp-space">${stops.map(({ label, area, index }) => `<li data-step="${index}"><b class="zu-num">${area}</b><span>${label}</span></li>`).join('')}</ol>${note ? `<p class="sp-note">${note}</p>` : ''}</section>`;
+  return `<section class="sp-block"><h4>${AREA.cardFor(group, animal.pl).replace(/[.:]$/, '')}</h4><ol class="sp-space">${stops.map(({ label, area, index }) => `<li data-step="${index}"><b class="zu-num">${area}</b><span>${label}</span></li>`).join('')}</ol></section>`;
 }
 
 const COMPANY = { real: 'Uno por zoo', nessie: 'Una por zoo', elefante: 'En familia: 2 o más' };

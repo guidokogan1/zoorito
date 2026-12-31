@@ -26,6 +26,7 @@ shot' http://127.0.0.1:5701/
 | **Primera vez, sin paciencia** | teléfono, partida nueva | Lo que no se entiende, toques que no hacen nada, esperas |
 | **Rompetodo** | teléfono acostado | Tocar rápido, volver, girar, recargar, deshacer, cambiar de idea a la mitad |
 | **Pixel por pixel** | teléfono y compu | Textos, ventanas, tienda, mapa, alineación, palabras repetidas |
+| **Sentido Común** | teléfono | Lo raro: lo que no pasaría en la vida real, lo que ya se dijo, lo que nadie diría así. Su guía es [`sentido-comun.md`](sentido-comun.md) |
 
 Y los de oficio, que además leen el código cuando les toca:
 
