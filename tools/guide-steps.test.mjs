@@ -1,3 +1,4 @@
+import { helpFor } from "../look-test/goal-help.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { stepAt, guideState, pathOf, deepest, worldTarget, helpInHand, lessonDue, lessonsBehind, waitsForCalm, needOfStep, toolsOf, staleSave, gestureShare, menuPath } from "../look-test/guide-steps.js";
@@ -157,4 +158,12 @@ test("a pie la luna queda fija en el cielo; sólo las postales la acomodan", asy
   const [cine, walk, portrait] = await Promise.all(["cine.js", "walk.js", "portrait.js"].map(source));
   assert.match(cine, /moonDir\.value\.copy\(MOON_SPOT\)/);
   for (const onFoot of [walk, portrait]) assert.doesNotMatch(onFoot, /moonAhead/);
+});
+
+test("si el corral de la orilla está vacío, la ayuda ofrece llevar animales", () => {
+  const goal = createLevels(["a:panda"], game).flatMap((level) => level.goals).find((one) => one.asks === "shore");
+  const bank = { id: 2, c0: 9, r0: 6, w: 4, h: 3 };
+  const world = { groups: [{ e: { id: 1 }, k: "cabra", cnt: 3, P: [] }, { e: { id: 1 }, k: "burro", cnt: 2, P: [] }], canUse: () => true };
+  assert.equal(helpFor(goal, { ...world, vacant: [bank] }).move.sp, "burro");
+  assert.equal(helpFor(goal, { ...world, vacant: [] }).move.tool, "recinto");
 });

@@ -229,7 +229,10 @@ const helpers = {
   },
   shore(goal, world) {
     const sad = unhappy(world);
-    return sad ? repair(sad, world) : { text: say.shore, move: world.canUse("recinto") ? toolMove("recinto") : null };
+    if (sad) return repair(sad, world);
+    const guest = world.vacant?.some(goal.onShore) && world.groups.at(-1);
+    if (guest) return { text: say.toShore, move: { kind: "move", pen: guest.e, sp: guest.k, label: strings.move.button } };
+    return { text: say.shore, move: world.canUse("recinto") ? toolMove("recinto") : null };
   },
   road: () => ({ text: say.road, move: toolMove("camino") }),
   people(goal, world) {

@@ -761,6 +761,7 @@ export const strings = {
     choose: "Poner precio",
     shelter: "Falta un arbusto dentro",
     shore: "Falta un corral en la orilla",
+    toShore: "Lleva animales a la orilla",
     pleaseDecor: "Un zoo más bonito gusta más",
     pleaseAnimals: "Quieren ver más animales",
     stand: "Falta el puesto en el camino",

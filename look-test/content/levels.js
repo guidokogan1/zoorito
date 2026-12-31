@@ -146,10 +146,12 @@ const lotBox = (S) => {
   return cells.length ? [Math.min(...cells.map(([c]) => c)), Math.min(...cells.map(([, r]) => r)), 4, 3] : null;
 };
 
+const onShore = (pen) => !!gives({ fixed: LAGOON }, pen).water;
 const shoreGoal = () => ({
+  onShore,
   asks: "shore",
   t: "Un corral que bebe de la laguna",
-  ok: (S) => S.encs.some((pen) => S.anims.some((one) => one.enc === pen.id) && !!gives({ fixed: LAGOON }, pen).water),
+  ok: (S) => S.encs.some((pen) => S.anims.some((one) => one.enc === pen.id) && onShore(pen)),
 });
 
 const peakGoal = (sp, game) => ({
