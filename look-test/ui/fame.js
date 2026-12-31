@@ -29,8 +29,7 @@ function Progress({ cats, cat, renown, waits }) {
   const nx = cats[cat + 1];
   const pct = nx ? Math.max(0, Math.min(100, Math.round(((renown - cur.at) / (nx.at - cur.at)) * 100))) : 100;
   const left = nx ? Math.max(0, Math.ceil(nx.at - renown)) : 0;
-  const steps = cats.map((_, i) => `<i data-on="${i <= cat}"></i>`).join("");
-  return `<div class="fm-progress"><div class="fm-progress-row"><span>${!nx ? "Llegaste a lo más alto" : waits ? "Cumple el encargo para ser <b>" + escapeHtml(nx.n) + "</b>" : "Faltan <b>" + left.toLocaleString("es-AR") + "</b> de fama para ser <b>" + escapeHtml(nx.n) + "</b>"}</span></div><div class="fm-track" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Fama hasta la próxima categoría"><i data-w="${pct}"></i></div><div class="fm-steps" aria-hidden="true">${steps}</div></div>`;
+  return `<div class="fm-progress"><div class="fm-progress-row"><span>${!nx ? "Llegaste a lo más alto" : waits ? "Cumple el encargo para ser <b>" + escapeHtml(nx.n) + "</b>" : "Faltan <b>" + left.toLocaleString("es-AR") + "</b> de fama para ser <b>" + escapeHtml(nx.n) + "</b>"}</span></div><div class="fm-track" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Fama hasta la próxima categoría"><i data-w="${pct}"></i></div></div>`;
 }
 
 function Ways(tiles) {

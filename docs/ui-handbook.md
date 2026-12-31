@@ -407,7 +407,7 @@ Las reglas se suman de a una, preguntando. Si una regla nueva choca con una viej
 
 ## Cómo se aplica (fase 6, control de calidad automático, 22/12)
 
-- **Un comando revisa todo el juego.** `node tools/qa.cjs <url>` abre las 33 pantallas de la demo (`ui/screens.js`, ahora también Equipo y Especies) en 390, 768 y 1440: 99 estados. Con `--shots=<carpeta>` guarda cada captura y un `report.json`; con `--screen=` y `--sizes=` corre una parte.
+- **Un comando revisa todo el juego.** `node tools/qa.cjs <url>` abre las 37 pantallas de la demo (`ui/screens.js`, ahora también Equipo y Especies) en 390, 768 y 1440: 111 estados. Con `--shots=<carpeta>` guarda cada captura y un `report.json`; con `--screen=` y `--sizes=` corre una parte.
 - **Qué busca, en cada estado:**
   - botones de menos de 44 px en pantallas táctiles y de menos de 32 con mouse; cuenta el área de toque extra (`::before`), no sólo el dibujo;
   - botones que se salen de la pantalla, salvo los que viven dentro de algo que se desplaza;
@@ -445,7 +445,7 @@ Guido: "las alineaciones están un poco raras en todo el juego […] botones que
 - **Volver** es siempre el botón redondo con flecha.
 - **Una ventana elige:** todo a la izquierda, o todo centrado (cartas y victoria).
 
-La regla corre sola: `tools/qa.cjs` mide `borde corrido`, `hueco`, `fila coja` e `ícono y texto desnivelados` en cada ventana. No dibuja el parque, así que las 33 pantallas de teléfono tardan medio minuto repartidas en cuatro grupos; `--scene` lo dibuja. Lo que la regla no ve lo mira [Ojo Humano](../tools/critics/ojo-humano.md) antes de publicar cualquier cambio en `ui/`.
+La regla corre sola: `tools/qa.cjs` mide `borde corrido`, `hueco`, `fila coja` e `ícono y texto desnivelados` en cada ventana. No dibuja el parque, así que las 37 pantallas de teléfono tardan medio minuto repartidas en cuatro grupos; `--scene` lo dibuja. Lo que la regla no ve lo mira [Ojo Humano](../tools/critics/ojo-humano.md) antes de publicar cualquier cambio en `ui/`.
 
 ## Cómo se aplica (cierre del megaplan, 22/12)
 

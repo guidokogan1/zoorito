@@ -197,5 +197,12 @@ Primera vuelta por todo el juego: la regla nueva de `qa.cjs`, las 33 pantallas e
 - El hueco de Victoria en las capturas rápidas: ahí van las estrellas 3D.
 - La flecha de Volver queda al lado de la fila cuando el catálogo no tiene filtros.
 
-**Sin mirar todavía**
-- Otros zoos, Fama y la tienda en compu.
+**Segunda vuelta: Otros zoos, Fama, tienda en compu, Avisos y Mis zoos** (ya están en `ui/screens.js`)
+- Fama: las medallas vecinas se cortaban antes del borde, una segunda barra repetía el número de la medalla, la línea entre categorías no se veía, los animales no arrancaban donde el título, y "Novedad" no se leía.
+- Avisos en compu: el botón caía debajo del texto; ahora va al costado, como en el teléfono.
+- Tienda: los objetos del paquete van de borde a borde, alineados con el nombre y el botón.
+- Otros zoos y Mis zoos: nada para corregir.
+- Decidido: la X de la tienda en compu queda afuera, a la izquierda, para no tapar las pestañas. El hueco que marca Fama es la barra vacía.
+
+**Lo encontró Guido jugando**
+- Nivel 4: "arranca diciéndome arrastra y yo entendí como que era arrastrar el corral". Los dos corrales ya se ven enteros y la mano pasaba sobre uno. El paso se fue; ahora empieza por "Un camino a los caballos."

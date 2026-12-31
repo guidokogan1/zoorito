@@ -300,8 +300,9 @@
 .zu-store-haul {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: var(--space-1);
+  grid-template-columns: repeat(7, minmax(0, var(--tap)));
+  justify-content: space-between;
+  margin-inline: calc(-1 * var(--toy-3));
 }
 
 .zu-store-haul button {

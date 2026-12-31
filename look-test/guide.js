@@ -119,7 +119,6 @@ export function createGuide(view) {
     const { step } = now;
     const confirm = shown("#cfm.on #cfOk");
     if (confirm && !confirm.disabled) return view.affords() ? { el: confirm } : null;
-    if (step.point === "pan") return view.covered() ? null : { sweep: view.sweep() };
     const tool = view.tool();
     if (step.fix) {
       const using = tool && helpInHand(step, tool, view.asks(step.look));
@@ -211,11 +210,6 @@ export function createGuide(view) {
       const [dx, dy] = view.pullOf(target.el, target.pull);
       return pointer.at(x + dx * share, y + dy * share, "drag");
     }
-    if (target.sweep) {
-      const [from, to] = target.sweep;
-      cells.hide();
-      return pointer.at(from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share, "drag");
-    }
     if (target.beast) {
       const at = view.beastAt(target.beast);
       cells.hide();
@@ -272,7 +266,6 @@ export function createGuide(view) {
       const pull = target.pull ? view.pullOf(target.el, target.pull) : null;
       return { from, to: pull ? [from[0] + pull[0], from[1] + pull[1]] : null };
     }
-    if (target.sweep) return { from: target.sweep[0], to: target.sweep[1] };
     if (target.beast) return covered() ? null : { from: view.beastAt(target.beast), to: null };
     if (!target.world || !inView(target.world)) return null;
     const [from, to] = spots(target.world);

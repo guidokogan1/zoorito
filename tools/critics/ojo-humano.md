@@ -25,7 +25,7 @@ En cada pantalla, ventana, barra y tarjeta:
 
 ## Cómo trabaja
 
-- Empieza por la regla: `node tools/qa.cjs <host> --sizes=390 --shots=<carpeta>` mide bordes corridos, huecos, filas cojas y desniveles en 33 pantallas. Con `--screen=a,b` corre una parte, así se reparte en cuatro a la vez y tarda medio minuto. La regla no alcanza: después se mira cada captura con los ojos.
+- Empieza por la regla: `node tools/qa.cjs <host> --sizes=390 --shots=<carpeta>` mide bordes corridos, huecos, filas cojas y desniveles en 37 pantallas. Con `--screen=a,b` corre una parte, así se reparte en cuatro a la vez y tarda medio minuto. La regla no alcanza: después se mira cada captura con los ojos.
 - Sigue con `player.cjs` por lo que la regla no abre: mapa, tienda, cámara a pie, avisos, perder, subir de nivel.
 - Mira en teléfono y en compu. Una ventana puede estar bien en uno y mal en el otro.
 - Mide antes de reportar: "la carita empieza en 24, el texto en 34 y la foto en 26", no "se ve raro".

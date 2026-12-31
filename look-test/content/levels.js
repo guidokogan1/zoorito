@@ -282,7 +282,7 @@ export function createLevels(ALL, game) {
     {
       key: "abrirlaspuertas",
       roadFirst: true,
-      rev: 7,
+      rev: 8,
       name: "Abrir las puertas",
       W: 12,
       H: 9,
@@ -307,8 +307,7 @@ export function createLevels(ALL, game) {
         crowdGoal(40, game),
       ],
       steps: [
-        { t: "Arrastra: hay dos corrales.", point: "pan", hold: 12000, done: (S) => !!(S.did?.pan || S.did?.zoom) },
-        { t: "Quieren entrar: un camino.", tool: "camino", legs: [[[5, 7], [5, 5]]], keep: true, done: (S) => game.reachEnc(S) >= 1 },
+        { t: "Un camino a los caballos.", tool: "camino", legs: [[[5, 7], [5, 5]]], keep: true, done: (S) => game.reachEnc(S) >= 1 },
         { t: "Ahora, hasta las ovejas.", tool: "camino", legs: [[[5, 5], [9, 5]], [[9, 5], [9, 4]]], show: 2, keep: true, done: (S) => game.reachEnc(S) >= 2 },
         { t: "Pon un puesto de alimento.", tool: "d:zanahorias", teaches: "zanahorias", keep: true, done: (S) => stands(S, "zanahorias") },
         { t: "La gente también come.", tool: "d:puesto", keep: true, done: (S) => stands(S, "puesto") },
