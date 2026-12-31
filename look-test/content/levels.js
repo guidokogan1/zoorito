@@ -135,6 +135,7 @@ const keepLearned = (list) => {
 };
 
 const homeWithout = (S, sp) => S.encs.some((pen) => !S.anims.some((one) => one.enc === pen.id && one.sp === sp));
+const areaOf = ({ encs: [pen] }) => (pen ? pen.w * pen.h : 0);
 const PEN_STEP = "Toca su burbuja para ver qué les falta.";
 
 const ISLANDERS = ["a:cocodrilo", "a:tortuga", "a:komodo", "a:avestruz", "a:flamenco", "a:pinguino", "a:pony", "a:llama", "a:canguro", "a:lemur", "a:mapache", "a:nessie", "a:pandarojo", "a:koala", "a:gallina", "a:conejo", "a:puma", "a:suricata", "a:hormiguero", "a:puercoespin", "a:pavoreal", "a:lobomarino", "a:ibice", "a:irbis", "a:okapi", "a:pangolin", "a:lince"];
@@ -227,8 +228,8 @@ export function createLevels(ALL, game) {
       ],
       steps: [
         { t: "Arrastra para mirar.", point: "pan", hold: 12000, done: (S) => !!(S.did?.pan || S.did?.zoom) },
-        { t: "Están muy apretadas.", look: 1, done: (S) => !!S.did?.sheet || S.encs[0].w * S.encs[0].h >= 7 },
-        { t: "Dales más espacio.", grow: 1, keep: true, done: (S) => S.encs[0].w * S.encs[0].h >= 7 },
+        { t: "Están muy apretadas.", look: 1, done: (S) => !!S.did?.sheet || areaOf(S) >= 7 },
+        { t: "Dales más espacio.", grow: 1, keep: true, done: (S) => areaOf(S) >= 7 },
         { t: "Mira qué les falta.", look: "oveja", fix: true, keep: true, done: (S) => game.happy(S, "oveja") >= 4 },
         { t: "Todo se puede deshacer.", hold: 5000 },
       ],
