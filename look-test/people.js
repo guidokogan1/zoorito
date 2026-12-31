@@ -399,6 +399,7 @@ export function createPeople(scene, count) {
     m.castShadow = !flat.has(name);
     m.frustumCulled = false;
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    m.setColorAt(0, new THREE.Color());
     scene.add(m);
     meshes[name] = m;
   }

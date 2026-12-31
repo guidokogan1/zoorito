@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { arrivalGap, roomFor, visitorCount } from "../look-test/visitors.js";
+import { arrivalGap, drawnFor, easeDrawn, roomFor, visitorCount } from "../look-test/visitors.js";
 import { helpFor } from "../look-test/goal-help.js";
 
 test("mientras entran todos en pantalla, los visitantes son las personas que están adentro", () => {
@@ -38,4 +38,21 @@ test("un zoo que atrae a 134 llega a tener 130 adentro aunque la gente se vaya y
     peak = Math.max(peak, visitorCount(inside, drawn, 134));
   }
   assert.ok(peak >= 130, "llegó a " + peak);
+});
+
+test("en un camino corto se dibuja menos gente y en uno largo entran todos", () => {
+  assert.equal(drawnFor(16, 66), 20);
+  assert.equal(drawnFor(2, 66), 14);
+  assert.equal(drawnFor(80, 66), 66);
+});
+
+test("alargar el camino no hace bajar de golpe la cuenta de visitantes", () => {
+  const before = visitorCount(18, 18, 40);
+  const after = visitorCount(18, easeDrawn(18, 60, 18, 1), 40);
+  assert.ok(before - after <= 1, before + " → " + after);
+  assert.equal(easeDrawn(14, 60, 0, 1), 60);
+});
+
+test("con poca gente dibujada la cuenta no pasa de lo que llegaba con todos dibujados", () => {
+  assert.equal(visitorCount(30, 20, 60), 68);
 });

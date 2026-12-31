@@ -206,3 +206,7 @@ Primera vuelta por todo el juego: la regla nueva de `qa.cjs`, las 33 pantallas e
 
 **Lo encontró Guido jugando**
 - Nivel 4: "arranca diciéndome arrastra y yo entendí como que era arrastrar el corral". Los dos corrales ya se ven enteros y la mano pasaba sobre uno. El paso se fue; ahora empieza por "Un camino a los caballos."
+
+### Lo encontró Guido jugando (31/12, tarde)
+- «¿Está bien que haya tanta gente?» en el nivel 4: 66 personas en un camino de 12 casillas tapaban el puesto y los corrales. Ahora se dibuja 1,25 por casilla de camino (entre 14 y 66) y cada una representa a varias, como ya pasaba en los zoos enormes. La cuenta de visitantes, la plata y las estrellas no cambian.
+- Aviso de Vercel: un toque en el mapa trabó la pantalla 374 ms. Al aparecer el primer visitante se compilaba un sombreador en el momento, porque el ensayo previo lo preparaba sin color. Ahora nace con color y no se compila nada en el primer camino.
