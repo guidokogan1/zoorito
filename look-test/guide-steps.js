@@ -14,6 +14,7 @@ const ROUTES = {
   goals: ["#goal"],
   spend: ["#zooB"],
   undo: ["#guideUndo", "#undoP"],
+  river: ["#riverB"],
   speed: ['.zk-speed [data-sp="3"]', ".zk-speed [data-sp]"],
   rotate: ["#rr"],
   camera: ['#pNear[aria-pressed="false"]', "#pShot", "#fotoB"],

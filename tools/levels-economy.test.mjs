@@ -17,7 +17,7 @@ const zero = () => 0;
 const game = new Proxy({ groupsCache: [], fmt: String, DECO: {} }, { get: (t, k) => (k in t ? t[k] : zero) });
 const levels = createLevels(["a:panda"], game);
 const PATH_COST = PATH_PRICES.arena;
-const DECO_COST = { puesto: 200, bebidas: 180, banos: 250, arbol: 40, arbusto: 20, flores: 20, banco: 30, fuente: 300, farol: 40, zanahorias: 120 };
+const DECO_COST = { puesto: 200, bebidas: 180, banos: 250, arbol: 40, arbusto: 20, flores: 20, banco: 30, fuente: 300, farol: 40, zanahorias: 120, zanja: 40 };
 
 const builds = createRequire(import.meta.url)("./robot/builds.js");
 
@@ -76,7 +76,8 @@ function mainFloors(counts, level) {
 function costOf(level, build) {
   const state = initial(level);
   for (const [id, c0, r0, w, h] of build.resize || []) Object.assign(state.encs.find((e) => e.id === id), { c0, r0, w, h });
-  let manual = 0;
+  const raised = (build.lift || []).reduce((sum, id) => sum + ((pen) => pen.w * pen.h)(state.encs.find((e) => e.id === id)), 0) + (build.pens || []).filter((spec) => spec.raise).reduce((sum, { at }) => sum + at[2] * at[3], 0);
+  let manual = raised * STEP_PRICE + (build.ditch || []).length * DECO_COST.zanja + (build.things || []).reduce((sum, [, , t]) => sum + care[t].price, 0);
   let drawn = 0;
   const water = { added: 0, lake: 0 };
   for (const spec of build.pens || []) {
@@ -162,7 +163,7 @@ test("los corrales que da el nivel no empiezan apretados, salvo el que enseña a
       const counts = countIn(state, e);
       if (!Object.keys(counts).length) continue;
       const roomy = e.w * e.h * TILE_M2 >= needM2(counts);
-      assert.equal(roomy, !["necesitanlugar", "elpozo", "vecinosapretados"].includes(level.key), level.key + " corral " + e.id);
+      assert.equal(roomy, !["necesitanlugar", "elpozo", "vecinosapretados", "elrio"].includes(level.key) && !(level.swim && counts[level.swim.sp]), level.key + " corral " + e.id);
     }
   }
 });
@@ -204,7 +205,7 @@ test("si el nivel arranca con caminos, llegan a cada corral que arranca con anim
   for (const level of levels) {
     const state = initial(level);
     const paths = Object.keys(state.paths);
-    if (!paths.length || (level.steps || []).some(({ legs }) => legs)) continue;
+    if (!paths.length || (level.steps || []).some(({ legs }) => legs) || level.goals.some(({ asks }) => asks === "wharf")) continue;
     const front = new Set(thresholdCells(level.W, level.H).map(([c, r]) => c + "," + (r - 1)));
     const atFront = (c, r) => front.has(c + "," + r);
     const seen = new Set(paths.filter((k) => atFront(...k.split(",").map(Number))));
@@ -275,7 +276,7 @@ test("si el nivel no vende bebederos ni comida, los corrales arrancan con lo que
       const have = (t) => state.objs.filter((o) => o.t === t && inPen(e, o)).length;
       const lake = Object.entries(state.terr).some(([k, t]) => t === "agua" && inPen(e, { c: +k.split(",")[0], r: +k.split(",")[1] }));
       const food = Object.entries(counts).reduce((t, [sp, n]) => t + Math.ceil(n / SP[sp].food), 0);
-      if (!lake && have("agua") < waterNeed(counts) && !level.tools.includes("o:agua") && !level.tools.includes("p:agua")) short.push(level.key + " agua");
+      if (!lake && !level.flood && have("agua") < waterNeed(counts) && !level.tools.includes("o:agua") && !level.tools.includes("p:agua")) short.push(level.key + " agua");
       if (have("comida") < food && !level.tools.includes("o:comida")) short.push(level.key + " comida");
     }
   }
@@ -301,6 +302,7 @@ test("los corrales que el robot dibuja en un lugar fijo entran ahí", () => {
       const state = initial(level);
       const gone = new Set((plan?.clear || []).map(String));
       const moved = Object.fromEntries((plan?.resize || []).map(([id, c0, r0, w, h]) => [id, { id, c0, r0, w, h }]));
+      for (const [id, c0, r0] of plan?.move || []) moved[id] = { ...state.encs.find((e) => e.id === id), c0, r0 };
       const drawn = state.encs.map((e) => moved[e.id] || e);
       for (const { at } of (plan?.pens || []).filter((spec) => spec.at)) {
         const [c0, r0, w, h] = at;

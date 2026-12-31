@@ -10,5 +10,9 @@ module.exports = {
   masterreno: { send: [[2, "burro", 1]], remove: [2], resize: [[4, 7, 6, 4, 3]], pens: [{ animals: { elefante: 2 }, lake: true }] },
   elcazador: { pens: [{ at: [10, 6, 4, 5], animals: {}, keep: { cebra: 3 } }, { use: 1, animals: { leon: 2 }, comfy: true }] },
   reydelasabana: { pens: [{ use: 1, grow: 35, animals: { jirafa: 2 } }, { use: 3, animals: { cabra: 5 } }] },
-  eltigre: { pens: [{ at: [6, 0, 4, 3], animals: { tigre: 1 } }] },
+  elrio: { resize: [[1, 2, 1, 4, 3]], path: [[6, 6, 6, 2]], bell: 1 },
+  temporadadelluvias: { move: [[3, 9, 3], [2, 3, 7], [3, 3, 0]], lift: [2, 3], bell: 1 },
+  eloso: { move: [[3, 8, 8]], ditch: [[2, 9]], bell: 1 },
+  eltigre: { move: [[2, 11, 6]], pens: [{ at: [6, 1, 5, 3], animals: {}, paint: { pasto: 0.6 } }], things: [[9, 2, "comida"]], bell: 1 },
+  granrio: { ditch: [[2, 6], [3, 6], [4, 6], [5, 6], [6, 6], [7, 6], [2, 8], [3, 8], [4, 8], [5, 8], [6, 8], [7, 8]], pens: [{ at: [14, 0, 4, 4], animals: { oso: 1 } }, { at: [12, 4, 6, 5], animals: { elefante: 2 } }, { at: [14, 9, 4, 3], animals: { tigre: 1 } }], bell: 3 },
 };

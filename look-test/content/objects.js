@@ -87,6 +87,7 @@ export const groups = [
       ["molinetes", "Molinillos de viento"],
       ["bicis", "Bicicletero"],
       ["fotos", "Panel para fotos"],
+      ["zanja", "Zanja"],
       ["tacho", "Bote de basura"],
       ["estatua", "Estatua del zoo"],
       ["arco", "Arco de flores"],

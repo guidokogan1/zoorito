@@ -8,6 +8,17 @@ const levelName = (level, word = "Nivel ") => (typeof level === "number" ? word 
 
 export const strings = {
   levelName,
+  flood: {
+    call: "Llamar al río",
+    lower: "Bajar el río",
+    ditch: "Se traga 3 casillas de río.",
+    soaked: (n) => (n === 1 ? "Se le inundó el corral." : "Se les inundó el corral."),
+    thirsty: (n) => (n === 1 ? "Necesita" : "Necesitan") + " que el río entre al corral.",
+    across: "El tigre nadó hasta aquí. ¡Míralo!",
+    noShore: "El tigre no ve ningún corral vacío donde salir.",
+    noBridge: "El tigre no cruza por el puente.",
+    bloomed: "Donde hubo agua, crecieron flores.",
+  },
   legend: {
     lake: "Nessie necesita una laguna de 4×4.",
     arrived: {
@@ -711,7 +722,17 @@ export const strings = {
       miedo: "con miedo",
       ruido: "con ruido",
       laguna: "sin laguna",
+      mojado: "con agua",
+      seco: "sin río",
     },
+    river: "Llamar al río",
+    riverReady: "Falta ver adónde llega",
+    riverTo: "Acércalos al río",
+    swimHere: "Falta un corral en la orilla",
+    ditches: (n) => "Te sobran " + n + (n === 1 ? " zanja" : " zanjas"),
+    island: "Rodéalos de agua",
+    wharf: "Une el camino y el agua",
+    bigger: "Llama otra vez: vendrá más",
     floor: { pasto: "con poco pasto", tierra: "con poca tierra", arena: "con poca arena", roca: "con poca roca", agua: "con poca agua" },
     scene: { reponerA: "Sin agua: falta cuidador", reponer: "Sin comida: falta cuidador", sucio: "Sucio: falta limpiador", enfermo: "Enfermo: falta veterinario" },
     moreCrew: { reponerA: "Falta otro cuidador", reponer: "Falta otro cuidador", sucio: "Falta otro limpiador", enfermo: "Falta otro veterinario" },

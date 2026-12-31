@@ -1,6 +1,6 @@
 import { strings } from "./strings.js";
 import { stagesOf } from "./stages.js";
-import { photoGoal, comfyGoal, cozyGoal, feedingGoal, handGoal, strollingGoal, lookedAtGoal, shelterGoal, sheltered } from "./goals.js";
+import { photoGoal, comfyGoal, cozyGoal, feedingGoal, handGoal, strollingGoal, lookedAtGoal, shelterGoal, sheltered, dryGoal, ditchGoal, islandGoal, wharfGoal } from "./goals.js";
 import { SP, goodAreaM2, needM2 } from "../animal-catalog.js";
 import { tilesFor } from "../scale.js";
 import { gives } from "../fixed-cells.js";
@@ -173,6 +173,11 @@ const ownPriceGoal = (share, game) => ({
   ok: () => game.satCache >= share,
   prog: () => game.satCache + "%/" + share + "%",
 });
+
+const raise = (S, c0, r0, w, h) => {
+  S.hgt ??= {};
+  for (let c = c0; c < c0 + w; c++) for (let r = r0; r < r0 + h; r++) S.hgt[c + "," + r] = 1;
+};
 
 const PEN_STEP = "Toca su burbuja para ver qué les falta.";
 
@@ -1015,200 +1020,191 @@ export function createLevels(ALL, game) {
     },
     {
       key: "elrio",
+      rev: 1,
+      fixed: [{ kind: "rio", at: [[0, -14, 2, 40]] }],
+      flood: [16],
       name: "Hipopótamos",
       W: 14,
-      H: 10,
-      money: 2400,
-      wx: "calor",
-      events: ["lluvia", "escuela", "cria"],
+      H: 11,
+      money: 900,
+      wx: "sol",
+      events: ["escuela", "cria"],
       eventGap: 60,
-      tools: ["recinto", "p:pasto", "p:agua", "p:tierra", "o:comida", "o:sombra", "a:hipopotamo", "d:arbol", "d:arbusto", "d:flores", "d:banco", "d:fuente", "borrar"],
+      tools: ["recinto", "camino", "p:pasto", "p:tierra", "o:comida", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: true,
-      news: `${room({ hipopotamo: 2 })}, mucha agua y sombra.`,
+      news: "Llama al río: entra donde el suelo es bajo.",
       start: (S) => {
-        avenue(S, 14, 10, 5);
+        pen(S, 1, 4, 1, 3, 3, grass);
+        care(S, 4, 1, 3, 3, ["comida"]);
+        herd(S, "hipopotamo", 2, 1);
+        avenue(S, 14, 11, 7);
       },
       goals: [
         happyGoal("2 hipopótamos felices", { hipopotamo: 2 }, game),
-        budgetGoal(2600),
-        beautyGoal(55, game),
+        budgetGoal(420),
+        wharfGoal(game),
       ],
       steps: [
-        {
-          t: `Los hipopótamos quieren un río: dibuja un corral de al menos ${room({ hipopotamo: 2 })} y pinta mucha <b>agua</b> dentro.`,
-          tool: "recinto",
-          done: (S) => S.encs.length > 0,
-        },
-        { t: "Trae <b>2 hipopótamos</b> y dales sombra: hace calor.", done: (S) => game.count(S, "hipopotamo") >= 2 },
-        { t: "Decora alrededor para que el zoo quede bonito.", done: () => false },
+        { t: "Los hipopótamos necesitan río. Acerca su corral a la orilla: lo azul claro es hasta donde llega el agua.", done: (S) => S.encs.some((e) => e.c0 < 4) },
+        { t: "Toca <b>Llamar al río</b> y mira por dónde entra.", done: (S) => !!S.tide?.n },
+        { t: "Haz un camino hasta ellos: el camino es alto y el agua no lo cruza.", done: () => false },
       ],
     },
     {
       key: "temporadadelluvias",
+      rev: 1,
+      fixed: [{ kind: "rio", at: [[0, -14, 2, 40]] }],
+      flood: [28],
       name: "Temporada de lluvias",
-      W: 16,
+      W: 14,
       H: 11,
-      money: 1500,
+      money: 1100,
       wx: "sol",
-      tools: ["camino", "c:piedra", "c:ladrillo", "c:madera", "d:puesto", "d:bebidas", "d:banos", "d:banco", "d:farol", "d:flores", "d:arbol", "d:fuente", "borrar"],
+      tools: ["recinto", "camino", "p:pasto", "p:tierra", "h:subir", "h:bajar", "o:agua", "o:comida", "d:puesto", "d:bebidas", "d:banos", "d:arbol", "d:flores", "d:banco", "borrar"],
       edit: true,
-      events: ["lluvia", "escuela"],
-      eventGap: 35,
-      news: "Con lluvia viene la mitad de la gente.",
+      events: ["escuela"],
+      eventGap: 45,
+      news: "Lo azul claro se va a mojar. Lo alto, no.",
       start: (S) => {
-        pen(S, 1, 3, 1, 4, 4, sided("agua", "pasto", 0.5));
-        care(S, 3, 1, 4, 4, ["comida"]);
+        pen(S, 1, 2, 4, 4, 3, sided("agua", "pasto", 0.5));
+        care(S, 2, 4, 4, 3, ["comida"]);
         herd(S, "hipopotamo", 2, 1);
-        pen(S, 2, 9, 1, 4, 4, grass);
-        care(S, 9, 1, 4, 4, ["agua", "comida"]);
+        pen(S, 2, 3, 0, 3, 3, grass);
+        care(S, 3, 0, 3, 3, ["agua", "comida"]);
         herd(S, "ciervo", 2, 2);
-        pen(S, 3, 3, 6, 4, 4, sided("pasto", "tierra", 0.6));
-        care(S, 3, 6, 4, 4, ["agua", "comida"]);
+        pen(S, 3, 3, 8, 3, 3, sided("pasto", "tierra", 0.6));
+        care(S, 3, 8, 3, 3, ["agua", "comida"]);
         herd(S, "burro", 2, 3);
-        avenue(S, 16, 11, 1);
+        avenue(S, 14, 11, 4);
+        for (const r of [2, 3]) lane(S, 6, 6, r);
       },
       goals: [
-        crowdGoal(38, game),
-        beautyGoal(60, game),
-        {
-          asks: "service",
-          svc: ["comida", "bebida", "bano"],
-          t: "Comida, bebidas y baños",
-          ok: () => game.svcHave("comida") && game.svcHave("bebida") && game.svcHave("bano"),
-        },
+        dryGoal(happyGoal("Ciervos y burros secos con el río arriba", { ciervo: 2, burro: 2 }, game)),
+        budgetGoal(480),
+        islandGoal("ciervo", 3, game),
       ],
       steps: [
-        {
-          t: "En el río llueve seguido, y con lluvia viene la mitad de la gente. Para que vengan igual: servicios, caminos bonitos y decoración.",
-          done: (S) => (S.deco || []).some((d) => game.DECO[d.t].svc),
-        },
-        { t: "Toca la <b>belleza</b> arriba para ver qué falta.", done: () => false },
+        { t: "Llega más agua que antes. Lo azul claro muestra quién se va a mojar.", done: (S) => !!S.tide?.n },
+        { t: "Puedes subir el suelo con <b>Subir</b> o mover el corral lejos. Una isla rodeada de agua vale una estrella.", done: () => false },
       ],
     },
     {
       key: "eloso",
-      rev: 1,
+      rev: 2,
+      fixed: [{ kind: "rio", at: [[0, -14, 2, 40]] }, { kind: "bosque", at: [[9, 6, 2, 2], [12, 7, 2, 2]] }],
+      flood: [20],
       name: "El oso",
-      W: 16,
+      W: 14,
       H: 11,
-      money: 2100,
+      money: 900,
       wx: "sol",
-      tools: ["recinto", "camino", "p:pasto", "p:roca", "p:agua", "p:tierra", "o:agua", "o:comida", "a:oso", "d:pino", "d:arbol", "d:arbusto", "d:piedra", "borrar"],
+      tools: ["recinto", "camino", "p:pasto", "p:roca", "p:tierra", "d:zanja", "o:agua", "o:comida", "d:pino", "d:arbol", "d:arbusto", "d:piedra", "borrar"],
       edit: true,
-      events: ["lluvia", "escuela", "cria"],
+      events: ["escuela", "cria"],
       eventGap: 60,
-      news: `Vive solo: ${room({ oso: 1 })}, pasto, roca y agua.`,
+      news: "Si levantas un lugar, el agua se va a otro.",
       start: (S) => {
-        avenue(S, 16, 11, 6);
+        pen(S, 1, 2, 3, 4, 4, sided("roca", "pasto", 0.4));
+        care(S, 2, 3, 4, 4, ["comida"]);
+        herd(S, "oso", 1, 1);
+        pen(S, 2, 3, 0, 3, 3, grass);
+        care(S, 3, 0, 3, 3, ["agua", "comida"]);
+        herd(S, "ciervo", 2, 2);
+        raise(S, 3, 0, 3, 3);
+        pen(S, 3, 3, 8, 3, 3, sided("pasto", "tierra", 0.6));
+        care(S, 3, 8, 3, 3, ["agua", "comida"]);
+        herd(S, "burro", 2, 3);
+        raise(S, 3, 8, 3, 3);
+        pen(S, 4, 9, 1, 5, 4, sided("pasto", "tierra", 0.6));
+        care(S, 9, 1, 5, 4, ["agua", "comida"]);
+        herd(S, "cebra", 3, 4);
+        avenue(S, 14, 11, 1);
+        lane(S, 8, 8, 3);
       },
       goals: [
-        happyGoal("Un oso feliz", { oso: 1 }, game),
-        budgetGoal(2000),
+        dryGoal(happyGoal("Oso, ciervos y burros secos con el río arriba", { oso: 1, ciervo: 2, burro: 2 }, game)),
+        ditchGoal(2, game),
         photoGoal("oso"),
       ],
       steps: [
-        {
-          t: `El oso es grande y caro: un error cuesta mucho. Necesita <b>${room({ oso: 1 })}</b> para él solo. Dibuja el corral antes de traerlo.`,
-          tool: "recinto",
-          done: (S) => S.encs.length > 0,
-        },
-        { t: "Trae el <b>oso</b>. Le gusta nadar: un poco de agua lo pone contento.", done: (S) => game.count(S, "oso") >= 1 },
-        { t: PEN_STEP, done: () => false },
+        { t: "Subiste a los ciervos y a los burros, y el agua buscó otro lugar: el oso.", done: (S) => !!S.tide?.n },
+        { t: "No queda tierra para subir al oso. Haz <b>zanjas</b> cerca de la orilla: cada una se traga 3 casillas de río.", done: () => false },
       ],
     },
     {
       key: "eltigre",
-      rev: 2,
+      rev: 3,
       fixed: [
-        { kind: "rio", at: [[3, -14, 2, 38]] },
-        { kind: "puente", at: [[3, 5, 2, 1]] },
-        { kind: "bosque", at: [[5, 0, 1, 4]] },
+        { kind: "rio", at: [[4, -14, 2, 40]] },
+        { kind: "puente", at: [[4, 5, 2, 1]] },
+        { kind: "bosque", at: [[0, 0, 4, 2], [0, 2, 1, 9], [1, 5, 2, 6], [3, 6, 1, 5]] },
       ],
+      flood: [14],
+      swim: { sp: "tigre", shore: 6 },
       name: "El tigre",
-      W: 14,
-      H: 10,
-      money: 1600,
+      W: 16,
+      H: 11,
+      money: 1100,
       wx: "sol",
-      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "o:agua", "o:comida", "a:tigre", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
+      tools: ["recinto", "camino", "p:pasto", "p:tierra", "d:zanja", "o:agua", "o:comida", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: true,
-      events: ["escape", "lluvia", "cria"],
-      eventGap: 45,
-      news: "Junto al río no hace falta bebedero.",
+      events: ["cria"],
+      eventGap: 60,
+      news: "Con el río arriba, el tigre cruza a nado.",
       start: (S) => {
-        lane(S, 3, 5, 5);
-        avenue(S, 14, 10, 5);
+        pen(S, 1, 1, 2, 3, 3, grass);
+        care(S, 1, 2, 3, 3, ["comida"]);
+        herd(S, "tigre", 1, 1);
+        pen(S, 2, 6, 1, 3, 3, grass);
+        care(S, 6, 1, 3, 3, ["agua", "comida"]);
+        herd(S, "ciervo", 3, 2);
+        lane(S, 3, 9, 5);
+        lane(S, 7, 7, 4);
+        avenue(S, 16, 11, 5);
       },
       goals: [
-        happyGoal("Un tigre feliz", { tigre: 1 }, game),
-        budgetGoal(1750),
-        beautyGoal(45, game),
+        happyGoal("Un tigre y 3 ciervos felices", { tigre: 1, ciervo: 3 }, game),
+        budgetGoal(620),
+        photoGoal("tigre"),
       ],
       steps: [
-        {
-          t: `El tigre vive solo: corral de ${room({ tigre: 1 })} con algo de <b>agua</b> para nadar.`,
-          tool: "recinto",
-          done: (S) => S.encs.length > 0,
-        },
-        { t: "Trae el <b>tigre</b>.", done: (S) => game.count(S, "tigre") >= 1 },
-        { t: "Si se escapa, toca el aviso y atrápalo antes de que asuste a la gente.", done: () => false },
+        { t: "Al tigre no le alcanza el corral, y del otro lado solo hay bosque. No cruza por el puente, pero sabe nadar.", done: (S) => S.encs.length > 2 },
+        { t: "Hazle un corral vacío en esta orilla y llama al río. Sale donde haya más agua.", done: () => false },
       ],
     },
     {
       key: "granrio",
-      rev: 1,
+      rev: 2,
+      fixed: [{ kind: "rio", at: [[0, -14, 2, 40]] }],
+      flood: [30, 65, 110],
       name: "El gran río",
       boss: true,
       starGate: 10,
       hard: true,
       W: 18,
       H: 12,
-      money: 6500,
+      money: 7000,
       wx: "sol",
-      tools: [
-        "recinto",
-        "camino",
-        "c:piedra",
-        "p:pasto",
-        "p:agua",
-        "p:tierra",
-        "p:roca",
-        "o:agua",
-        "o:comida",
-        "a:hipopotamo",
-        "a:oso",
-        "a:tigre",
-        "a:elefante",
-        "d:puesto",
-        "d:bebidas",
-        "d:banos",
-        "d:arbol",
-        "d:pino",
-        "d:arbusto",
-        "d:flores",
-        "d:banco",
-        "borrar",
-      ],
+      tools: ["recinto", "camino", "c:piedra", "p:pasto", "p:tierra", "p:roca", "h:subir", "h:bajar", "d:zanja", "o:agua", "o:comida", "a:oso", "a:tigre", "a:elefante", "d:puesto", "d:bebidas", "d:banos", "d:arbol", "d:pino", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: true,
-      events: ["lluvia", "escape", "hambre", "inspector"],
-      eventGap: 40,
-      news: "Un corral por especie y el dinero justo.",
+      events: ["escuela", "hambre", "inspector"],
+      eventGap: 45,
+      news: "Cada vez que llamas al río, trae más agua.",
       start: (S) => {
-        pen(S, 1, 4, 1, 4, 4, sided("agua", "pasto", 0.5));
-        care(S, 4, 1, 4, 4, ["comida"]);
+        pen(S, 1, 2, 1, 4, 4, sided("agua", "pasto", 0.5));
+        care(S, 2, 1, 4, 4, ["comida"]);
         herd(S, "hipopotamo", 2, 1);
-        avenue(S, 18, 12, 1);
+        avenue(S, 18, 12, 5);
+        lane(S, 5, 7, 5);
       },
       goals: [
-        happyGoal("2 hipopótamos, un oso, un tigre y 2 elefantes felices", { hipopotamo: 2, oso: 1, tigre: 1, elefante: 2 }, game),
-        feedingGoal(15),
+        dryGoal(happyGoal("2 hipopótamos, un oso, un tigre y 2 elefantes felices en la tercera crecida", { hipopotamo: 2, oso: 1, tigre: 1, elefante: 2 }, game), { ring: 3 }),
+        beautyGoal(70, game),
         crowdGoal(34, game),
       ],
       steps: [
-        {
-          t: "Nivel complejo del río: un oso, un tigre y dos elefantes, cada uno en su corral. Cuenta las casillas antes de dibujar: no sobra espacio ni dinero.",
-          done: (S) => S.encs.length > 1,
-        },
-        { t: "Cuando estén todos, mejora los corrales y agrega belleza para que venga más gente.", done: () => false },
+        { t: "Llegan un oso, un tigre y dos elefantes. El río crece tres veces: lo azul claro muestra la próxima.", done: (S) => S.encs.length > 1 },
+        { t: "No hace falta salvar todo el terreno: donde se inunda, después crecen flores y sube la belleza.", done: () => false },
       ],
     },
     {

@@ -61,7 +61,7 @@ test("cada nivel ofrece lo que sus animales piden para llegar al 10, salvo el 3,
   const missing = createLevels(animals, game).flatMap((level) => {
     const kinds = level.tools.filter((tool) => tool.startsWith("a:")).map((tool) => tool.slice(2));
     return kinds
-      .filter((kind) => outOfReach([{ kind: IDEALS[kind].kind }, { kind: IDEALS[kind].extra[0] }], (tool) => level.tools.includes(tool)))
+      .filter((kind) => outOfReach([{ kind: IDEALS[kind].kind }, { kind: IDEALS[kind].extra[0] }], (tool) => level.tools.includes(tool) || (tool === "p:agua" && !!level.flood)))
       .map((kind) => level.key + ":" + kind);
   });
   assert.deepEqual(missing, ["necesitanlugar:oveja", "abrirlaspuertas:oveja", "tupropiocorral:cerdo"]);

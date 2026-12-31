@@ -47,11 +47,11 @@ export const STORY = Object.fromEntries([
     reydelasabana: ["Lograste que convivan. Pero llega el calor del desierto.", "¡Aprobado! Ahora te necesitan en el río."],
   }),
   ...told("beto", {
-    elrio: ["Bajó el río y dos hipopótamos quedaron en un charco.", "Se metieron al agua y no han salido. Buena señal."],
-    temporadadelluvias: ["Vienen semanas de lluvia. Que valga la pena mojarse.", "Llovió todo el mes y vino gente todos los días."],
-    eloso: ["Un oso me roba el pescado. Nadie le enseñó a cazar.", "Pesca, duerme la siesta y vive mejor que yo."],
-    eltigre: ["Un tigre cruzó el río a nado. No hay valla que lo asuste.", "Ni un rasguño en la valla. Duerme junto al agua."],
-    granrio: ["Creció el río. Subí a mi barcaza a los más grandes.", "Barcaza vacía. Una periodista pregunta por ti."],
+    elrio: ["Bajó el río y dos hipopótamos quedaron en seco.", "El río los encontró. Solo se les ven las orejas."],
+    temporadadelluvias: ["El río crece. Ya no va a pasar solo por la orilla.", "Los ciervos tienen una isla. Eso no estaba en mis mapas."],
+    eloso: ["Salvaste a los ciervos. El agua se fue con el oso.", "Le diste un lugar al agua. El oso pesca en la orilla."],
+    eltigre: ["Del otro lado hay un tigre sin lugar. No usa puentes.", "Cruzó a nado y durmió de este lado. Yo no dormí."],
+    granrio: ["Viene la crecida grande: tres veces, cada vez más.", "Bajó el agua y todo floreció. Una periodista lo vio."],
   }),
   ...told("lina", {
     losbabuinos: ["Escribo sobre animales que nadie quiere: babuinos.", "Me robaron el bolígrafo. Mi mejor final."],

@@ -39,8 +39,11 @@ export const createLessons = (game) => [
   inLevel("hojas", "cuelloslargos", { t: "Las jirafas comen hojas.", hold: 8000 }, { t: "Del bosque, o de un árbol.", hold: 8000 }),
   inLevel("juntar", "masterreno", { t: "Comprar: fácil y caro.", hold: 8000 }, { t: "Juntar corrales: más barato.", hold: 8000 }),
   inLevel("mudanza", "elcazador", { t: "¿Quién bebe de la charca?", hold: 8000 }, { t: "Una mudanza trae otra.", hold: 8000 }),
-  inLevel("nadadores", "elrio", { t: "El hipopótamo vive en agua.", hold: 9000 }),
-  inLevel("solitario", "eloso", { t: "El oso vive solo.", tool: "recinto", box: [2, 1, 5, 4], done: (S) => S.encs.length > 0 }),
+  inLevel("nadadores", "elrio", { t: "Lo azul: ahí llega el río.", hold: 7000 }, { t: "Llámalo y mira.", point: "river", done: (S) => !!S.tide?.n }),
+  inLevel("crecida", "temporadadelluvias", { t: "Lo azul: se van a mojar.", hold: 7000 }, { t: "El agua no sube escalones.", hold: 7000 }),
+  inLevel("solitario", "eloso", { t: "Si subes uno, moja a otro.", hold: 7000 }, { t: "La zanja se traga el agua.", tool: "d:zanja", done: (S) => decor(S, "zanja") > 0 }),
+  inLevel("orilla", "eltigre", { t: "No cruza puentes, pero nada.", hold: 7000 }, { t: "Dale un corral en la orilla.", tool: "recinto", box: [6, 0, 4, 4], done: (S) => S.encs.length > 2 }),
+  inLevel("tercera", "granrio", { t: "El río crece tres veces.", hold: 7000 }),
   inLevel(
     "entrada",
     "loquedicelagente",

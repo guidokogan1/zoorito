@@ -49,9 +49,9 @@ export const lakeTick = (dt) => {
   if (filling) fullness.value = Math.min(1, fullness.value + dt / 3);
 };
 
-const waterMaterial = (texture, sand, middle) => {
+export const waterMaterial = (texture, sand, middle, flood = false) => {
   const material = new THREE.MeshPhongMaterial({ color: "#ffffff", specular: "#24343a", shininess: 60, transparent: true });
-  return patch(material, "fixed-water", (shader) => {
+  return patch(material, flood ? "flood-water" : "fixed-water", (shader) => {
     Object.assign(shader.uniforms, { windTime, fullness, wetness: { value: texture }, middle: { value: middle || texture }, sand: { value: new THREE.Color(sand) }, shallow: { value: new THREE.Color("#6cc7cb") }, deep: { value: new THREE.Color("#2a86ab") } });
     spot(shader, "vWet");
     shader.vertexShader = "varying vec2 vMask;\n" + shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvMask=uv;");
@@ -71,7 +71,7 @@ const waterMaterial = (texture, sand, middle) => {
       vec3 tone=mix(shallow,deep,smoothstep(.55,1.,wet+swell*.2-.1))*(.92+.16*swell);
       float foam=(1.-smoothstep(.02,.05,abs(wet-.56-(chop-.5)*.05)))*.8+smoothstep(.8,.86,chop)*.22;
       diffuseColor.rgb=mix(shore,mix(tone,vec3(.96,.99,1.),clamp(foam,0.,1.)),inside);
-      diffuseColor.a*=smoothstep(.2,.27,bed);`,
+      diffuseColor.a*=${flood ? "smoothstep(.45,.5,wet)*.94" : "smoothstep(.2,.27,bed)"};`,
     ).replace("#include <specularmap_fragment>", "float specularStrength=inside;");
   });
 };

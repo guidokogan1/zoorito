@@ -25,10 +25,10 @@ export const STAGES = {
   elcazador: [more({ gacela: 4 }, "Cuatro gacelas llegaron corriendo. Con los leones no.", { water: 2 })],
   reydelasabana: [well(0.6, "La inspección también mira si están bien.")],
 
-  elrio: [more({ carpincho: 3 }, "Traigo tres capibaras. También aman el agua."), people(24, "Arreglé la barca y ya puedo traer gente. ¿La recibes?")],
-  temporadadelluvias: [lovely(72, "Con tanta agua todo crece. Planta algo."), people(42, "Paró de llover un rato. Ahora sí, a llenarlo.")],
-  eloso: [more({ ciervo: 3 }, "Llegan tres ciervos. Con el oso no, por favor."), people(24, "En el puerto todos hablan del oso pescador.")],
-  eltigre: [more({ tapir: 1 }, "Detrás venía un tapir, muerto de miedo. Ponlo lejos."), people(22, "Nadie cree que haya un tigre.")],
+  elrio: [more({ carpincho: 3 }, "Traigo tres capibaras. También quieren río."), people(24, "Arreglé la barca y ya puedo traer gente. ¿La recibes?")],
+  temporadadelluvias: [lovely(50, "Baja el río: donde hubo agua salen flores."), people(30, "Volvió el sol. La gente quiere ver la isla.")],
+  eloso: [more({ ciervo: 4 }, "Bajaron dos ciervos más. Que tampoco se mojen."), people(24, "En el puerto todos hablan del oso pescador.")],
+  eltigre: [more({ tapir: 1 }, "Detrás nadó un tapir. Quiere orilla, pero sin tigre."), people(22, "Nadie cree que haya un tigre.")],
   granrio: [well(0.5, "Están a salvo. Ahora falta que olviden la crecida."), people(44, "Los vecinos quieren ver a sus animales.")],
   losbabuinos: [swap("oveja", { cabra: 4 }, "Las ovejas vuelven con Rosa. Llegan cuatro cabras."), people(36, "Salió el primer artículo. Mañana habrá fila.")],
   elrinoceronte: [more({ cebra: 3 }, "Está solo. Tres cebras le harán compañía a distancia."), swap("cebra", { gacela: 4 }, "Las cebras se van con Amara. Llegan cuatro gacelas."), people(26, "El artículo sale mañana y todos querrán verlo.")],
@@ -140,6 +140,6 @@ export function levelAt(level, stage) {
   const water = reached.reduce((sum, part) => sum + part.water, 0);
   const opened = reached.some((part) => part.tools.length);
   const shade = level.wx === "calor" && reached.some((part) => part.cast.some((sp) => SP[sp].heat)) ? ["o:sombra"] : [];
-  const tools = [...reached.flatMap((part) => part.tools), ...shade].filter((tool) => !(tool === "o:agua" && level.limits && !level.limits.agua && !water));
+  const tools = [...reached.flatMap((part) => part.tools), ...shade].filter((tool) => !(tool === "o:agua" && level.limits && !level.limits.agua && !water) && !(tool === "p:agua" && level.flood));
   return { ...level, edit: level.edit || opened, tools: [...new Set([...level.tools, ...tools])], limits: level.limits && { ...level.limits, agua: level.limits.agua + water } };
 }

@@ -62,6 +62,34 @@ export const lookedAtGoal = (n) => ({ asks: "met", n, t: n + " familias se paran
 export const everyoneFed = (n) => () => ({ asks: "feeding", every: n, t: "Las familias alimentan a " + n + " especies", ...upTo(n, fedKinds) });
 export const looseFed = (n) => () => ({ asks: "loose", n, t: "Los que pasean comen " + n + (n === 1 ? " vez" : " veces"), ...upTo(n, (S) => S.fed?.loose || 0) });
 
+const highWater = (S, ring) => !!S.tide?.up && S.tide.n >= ring;
+export const dryGoal = (goal, { ring = 1 } = {}) => ({
+  ...goal,
+  asks: "dry",
+  ring,
+  ok: (S) => highWater(S, ring) && goal.ok(S),
+  prog: (S) => (highWater(S, ring) ? goal.prog(S) : goal.prog(S).replace(/^\d+/, "0")),
+});
+export const ditchesIn = (S) => (S.deco || []).filter(({ t }) => t === "zanja").length;
+export const ditchGoal = (n, game) => ({
+  asks: "ditch",
+  n,
+  t: "Todos secos con " + n + " zanjas o menos",
+  ok: (S) => highWater(S, 1) && ditchesIn(S) <= n && game.allHappy(S),
+});
+export const islandGoal = (sp, sides, game) => ({
+  asks: "island",
+  sp,
+  t: capital(SP[sp].pl.toLowerCase()) + " secos y con río en " + sides + " lados",
+  ok: (S) => !!S.tide?.up && game.happy(S, sp) > 0 && game.wetSides(sp) >= sides,
+  prog: () => Math.min(sides, game.wetSides(sp)) + "/" + sides,
+});
+export const wharfGoal = (game) => ({
+  asks: "wharf",
+  t: "Un camino hasta un corral con río",
+  ok: (S) => !!S.tide?.up && game.riverSeen,
+});
+
 export const newPhoto = (sp) => () => ({
   ...photoGoal(sp),
   prog: (S) => (S.shots?.[sp] ? 1 : 0) + "/1",
