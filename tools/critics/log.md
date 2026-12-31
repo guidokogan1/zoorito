@@ -104,6 +104,7 @@ Ocho jugadores en el tutorial nuevo (niveles 1 a 10): mega novato, persona de 60
 - Nivel 3: quitar el único corral congelaba el juego. También estaba publicado y se corrigió ahí.
 - La mano, la ayuda y los visitantes pedían cosas distintas. La ayuda de «45 visitantes» ahora lee primero las quejas y manda a resolver la más repetida.
 - El botón verde del cartel de guía repetía lo que ya señala la mano, y quedaba donde estaba «Ya lo sé»: un toque rápido compraba algo. Ya no está.
+- Nivel 3: al agrandar el corral, el paso siguiente quedaba sin cartel ni mano. Pasaba en cualquier paso que cierra solo el panel del corral.
 - Nivel 3: deshacer podía dejar el corral bien hecho y el paso sin cumplir.
 - Nivel 4: ofrecía decorar sin tener decoración.
 - Nivel 5: la meta del camino no decía hasta dónde.

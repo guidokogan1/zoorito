@@ -47,3 +47,7 @@ Y los de oficio, que además leen el código cuando les toca:
 - **Como mucho ocho por ronda, del que más molesta al que menos.** Un gusto personal se marca como gusto.
 - **No arreglan.** Quien arregla repite cada hallazgo antes de tocar nada, y anota también los que descarta y por qué, en `log.md`.
 - **Antes de la ronda se lee `log.md`**, para no reportar lo ya resuelto o ya decidido.
+
+## La mano sola
+
+`node tools/critics/hand.cjs <host> <carpeta de capturas> <niveles> [segundos por nivel]` juega el tutorial tocando sólo lo que señala la mano y anota estrellas, paso y cartel. Se corre antes de cada ronda en los niveles 1 a 10: cada uno tiene que terminar en `111`, y una línea que se queda en `-` a mitad de un paso es una guía trabada. En la ronda 5 encontró en el nivel 3 un paso sin cartel ni mano que ninguno de los ocho jugadores reportó.
