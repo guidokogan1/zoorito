@@ -69,6 +69,10 @@ export function createPortrait({ scene, cine, beasts, sunOffset, mood, haze = [2
         let cost = Math.abs(Math.abs(turn) - 38) / 60 + rise / 60;
         if (best && cost >= best.cost) continue;
         for (const other of others) if (Math.hypot(other.root.position.x - eye.x, other.root.position.z - eye.z) < 3.6) cost += 2;
+        ray.set(look, goal.copy(eye).sub(look).normalize());
+        ray.near = dist * 0.45;
+        ray.far = dist;
+        if (ray.intersectObjects(things, false).length) cost += 5;
         for (const [u, v, weight] of CORNERS) {
           if (best && cost >= best.cost) break;
           goal.set(look.x + Math.cos(angle) * u * span, look.y + v * span, look.z - Math.sin(angle) * u * span).sub(eye);

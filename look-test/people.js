@@ -466,7 +466,8 @@ export function createPeople(scene, count) {
     meshes[name].setMatrixAt(n, world);
     meshes[name].setColorAt(n, p.tone[piece]);
   };
-  const place = (x, y, z, r, k) => base.compose(spot.set(x, y, z), turn.setFromAxisAngle(up, r), size.set(k, k, k));
+  let floorAt = () => 0;
+  const place = (x, y, z, r, k) => base.compose(spot.set(x, y + floorAt(x, z), z), turn.setFromAxisAngle(up, r), size.set(k, k, k));
   const upper = (p, i, y, z, lean, twist, nod) => {
     put("torso", p, 0, y + 0.5, z, lean, twist);
     const [, , hz] = down(0, 0, 0, -1.28, lean),
@@ -514,6 +515,9 @@ export function createPeople(scene, count) {
   return {
     meshes,
     festive: dressUp,
+    standOn(rule) {
+      floorAt = rule;
+    },
     rain(on, dt, has = () => true) {
       people.forEach((p, i) => {
         const late = -((i * 0.37) % 1) * 0.9;

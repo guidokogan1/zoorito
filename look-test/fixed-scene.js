@@ -222,16 +222,34 @@ const shoreline = (cells, inside, { at, tile, wildProp }) => {
   return group;
 };
 
+export const DECK_Y = 0.46;
+const STEP = 0.14;
+export const bridgeLift = (level, c, r, u, v) => {
+  if (!level?.fixed || !bridgeAt(level, c, r)) return 0;
+  const ends = SIDES.filter(([a, b]) => !bridgeAt(level, c + a, r + b) && !isWater(fixedAt(level, c + a, r + b)));
+  const near = Math.min(1, ...ends.map(([a, b]) => (a ? (a > 0 ? 1 - u : u) : b > 0 ? 1 - v : v)));
+  return DECK_Y * Math.min(1, near / (STEP * 2));
+};
 const bridge = (level, { at, tile }) => {
   const parts = [];
   for (const [c, r] of fixedCells(level).filter(([c, r]) => bridgeAt(level, c, r))) {
     const [x, z] = at(c, r);
-    parts.push({ x, y: 0.02, z, size: [tile, 0.16, tile], color: "#8a5f3a" });
+    const ends = SIDES.filter(([a, b]) => !bridgeAt(level, c + a, r + b) && !isWater(fixedAt(level, c + a, r + b)));
+    const cut = ends.length * STEP * 2 * tile;
+    const [ox, oz] = ends.reduce(([sx, sz], [a, b]) => [sx - a * STEP * tile, sz - b * STEP * tile], [0, 0]);
+    const along = ends.some(([a]) => a);
+    parts.push({ x: x + ox, y: DECK_Y, z: z + oz, size: [along ? tile - cut : tile, 0.12, along ? tile : tile - cut], color: "#8a5f3a" });
+    for (const [a, b] of ends)
+      for (const n of [0, 1]) {
+        const far = (0.5 - STEP * (n + 0.5)) * tile;
+        const high = (DECK_Y + 0.06) * ((n + 1) / 3);
+        parts.push({ x: x + a * far, y: high / 2, z: z + b * far, size: [a ? STEP * tile : tile, high, b ? STEP * tile : tile], color: n ? "#94683f" : "#9e7348" });
+      }
     for (const [a, b] of SIDES) {
       if (bridgeAt(level, c + a, r + b) || !isWater(fixedAt(level, c + a, r + b))) continue;
       const [px, pz] = [x + a * tile * 0.47, z + b * tile * 0.47];
-      for (const y of [0.42, 0.72]) parts.push({ x: px, y, z: pz, size: [a ? 0.09 : tile, 0.09, b ? 0.09 : tile], color: "#b98754" });
-      for (const s of [-1, 1]) parts.push({ x: px + (a ? 0 : s * tile * 0.46), y: 0.4, z: pz + (b ? 0 : s * tile * 0.46), size: [0.15, 0.9, 0.15], color: "#7a5232" });
+      for (const y of [DECK_Y + 0.36, DECK_Y + 0.66]) parts.push({ x: px, y, z: pz, size: [a ? 0.09 : tile, 0.09, b ? 0.09 : tile], color: "#b98754" });
+      for (const s of [-1, 1]) parts.push({ x: px + (a ? 0 : s * tile * 0.46), y: (DECK_Y + 0.8) / 2, z: pz + (b ? 0 : s * tile * 0.46), size: [0.15, DECK_Y + 0.8, 0.15], color: "#7a5232" });
     }
   }
   return parts.length ? stamp(new THREE.BoxGeometry(1, 1, 1), snowy(new THREE.MeshLambertMaterial({ color: "#ffffff" }), 0.6), parts) : null;

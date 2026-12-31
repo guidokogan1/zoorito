@@ -2,7 +2,7 @@ import { SP, GROUP_MIN, minAreaM2 } from "../animal-catalog.js";
 import { tilesFor } from "../scale.js";
 import { PEN_TILE_PRICE } from "./economy.js";
 import { strings } from "./strings.js";
-import { allCozy, everyoneFed, looseFed, nearlyPerfect, newPhoto, shownGoal } from "./goals.js";
+import { allCozy, bloomGoal, everyoneFed, looseFed, nearlyPerfect, newPhoto, shownGoal } from "./goals.js";
 
 const say = strings.stages;
 const more = (wants, beat, extra = {}) => ({ kind: "more", wants, beat, ...extra });
@@ -25,10 +25,10 @@ export const STAGES = {
   elcazador: [more({ gacela: 4 }, "Cuatro gacelas llegaron corriendo. Con los leones no.", { water: 2 })],
   reydelasabana: [well(0.6, "La inspección también mira si están bien.")],
 
-  elrio: [more({ carpincho: 3 }, "Traigo tres capibaras. También quieren río."), people(24, "Arreglé la barca y ya puedo traer gente. ¿La recibes?")],
-  temporadadelluvias: [lovely(50, "Baja el río: donde hubo agua salen flores."), people(30, "Volvió el sol. La gente quiere ver la isla.")],
-  eloso: [more({ ciervo: 4 }, "Bajaron dos ciervos más. Que tampoco se mojen."), people(24, "En el puerto todos hablan del oso pescador.")],
-  eltigre: [more({ tapir: 1 }, "Detrás nadó un tapir. Quiere orilla, pero sin tigre."), people(22, "Nadie cree que haya un tigre.")],
+  elrio: [more({ carpincho: 3 }, "Traigo tres capibaras. También quieren río."), people(34, "Arreglé la barca y ya puedo traer gente. ¿La recibes?")],
+  temporadadelluvias: [goal(bloomGoal(18), "Baja el río: donde hubo agua salen flores."), people(42, "Volvió el sol. La gente quiere ver la isla.")],
+  eloso: [more({ ciervo: 4 }, "Bajaron dos ciervos más. Que tampoco se mojen."), people(50, "En el puerto todos hablan del oso pescador.")],
+  eltigre: [more({ tapir: 3 }, "Detrás nadaron tres tapires. Quieren orilla, sin tigre."), people(70, "Nadie cree que haya un tigre.")],
   granrio: [well(0.5, "Están a salvo. Ahora falta que olviden la crecida."), people(44, "Los vecinos quieren ver a sus animales.")],
   losbabuinos: [people(30, "Uno robó un sombrero y salió en la tapa. ¡Viene gente!"), goal(newPhoto("mono"), "Me falta la foto del ladrón de sombreros.")],
   elrinoceronte: [more({ cebra: 3 }, "Llegan tres cebras. A ellas les encanta que las miren."), people(34, "El artículo sale mañana y todos querrán verlo.")],

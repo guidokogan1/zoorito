@@ -74,9 +74,10 @@ export const ditchesIn = (S) => (S.deco || []).filter(({ t }) => t === "zanja").
 export const ditchGoal = (n, game) => ({
   asks: "ditch",
   n,
-  t: "Todos secos con " + n + " zanjas o menos",
+  t: "Todos a salvo con " + n + " zanjas o menos",
   ok: (S) => highWater(S, 1) && ditchesIn(S) <= n && game.allHappy(S),
 });
+export const bloomGoal = (n) => (game) => ({ asks: "bloom", n, t: "Flores en " + n + " casillas donde hubo agua", ...upTo(n, () => game.bloomed) });
 export const islandGoal = (sp, sides, game) => ({
   asks: "island",
   sp,

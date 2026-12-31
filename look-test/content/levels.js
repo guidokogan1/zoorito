@@ -1079,7 +1079,7 @@ export function createLevels(ALL, game) {
         for (const r of [2, 3]) lane(S, 6, 6, r);
       },
       goals: [
-        dryGoal(happyGoal("Ciervos y burros secos con el río arriba", { ciervo: 2, burro: 2 }, game)),
+        dryGoal(happyGoal("Ciervos y burros a salvo con el río arriba", { ciervo: 2, burro: 2 }, game)),
         budgetGoal(480),
         islandGoal("ciervo", 3, game),
       ],
@@ -1122,7 +1122,7 @@ export function createLevels(ALL, game) {
         lane(S, 8, 8, 3);
       },
       goals: [
-        dryGoal(happyGoal("Oso, ciervos y burros secos con el río arriba", { oso: 1, ciervo: 2, burro: 2 }, game)),
+        dryGoal(happyGoal("Oso, ciervos y burros a salvo con el río arriba", { oso: 1, ciervo: 2, burro: 2 }, game)),
         ditchGoal(2, game),
         photoGoal("oso"),
       ],

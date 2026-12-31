@@ -130,7 +130,7 @@ const crowdFor = (world, line) => (world.crowd < 12 && world.hasTab("deco") ? de
 const helpers = {
   wants(goal, world) {
     const swimmer = world.flood?.crossing && goal.wants[world.flood.crossing];
-    if (swimmer) return world.flood.landing ? (world.flood.up ? { text: say.almost, move: null } : ringBell(say.riverReady)) : { text: say.swimHere, move: toolMove("recinto") };
+    if (swimmer) return world.flood.landing ? (world.flood.up ? { text: say.crossing, move: null } : ringBell(say.riverReady)) : { text: say.swimHere, move: { ...toolMove("recinto"), at: world.flood.bank } };
     const sad = unhappy(world, Object.keys(goal.wants));
     if (sad) return repair(sad, world);
     const lack = Object.entries(goal.wants).map(([sp, n]) => [sp, n - world.count(sp)]).filter(([, n]) => n > 0);
@@ -152,6 +152,10 @@ const helpers = {
     if (extra > 0) return { text: say.ditches(extra), move: world.canUse("borrar") ? toolMove("borrar") : null };
     const wants = Object.fromEntries(world.groups.map(({ k, cnt }) => [k, cnt]));
     return helpers.dry({ wants, ring: 1 }, world);
+  },
+  bloom(goal, world) {
+    if (world.flood.up) return { text: say.lower, move: { kind: "river", label: say.lowerNow } };
+    return { text: say.bloom, move: world.canUse("borrar") ? toolMove("borrar") : null, cells: null };
   },
   island(goal, world) {
     const help = helpers.dry({ wants: { [goal.sp]: 1 }, ring: 1 }, world);
@@ -374,7 +378,7 @@ export function moveLabel(move, toolName, line = "") {
   return label.length > LABEL_MAX || repeats(label, line) ? label.split(" ")[0] : label;
 }
 
-const GOAL_ICON = { crowd: "gente", people: "gente", beauty: "flores", light: "farol", staff: "escoba", service: "puesto", road: "camino", photo: "foto", budget: "coin", height: "subir", dry: "agua", ditch: "zanja", island: "agua", wharf: "camino", births: "heart", shelter: "arbusto", shore: "agua", fed: "comida", feeding: "zanahorias", hand: "zanahorias", loose: "zanahorias", strolling: "camino", met: "gente", well: "star", happy: "feliz", species: "catalogo" };
+const GOAL_ICON = { crowd: "gente", people: "gente", beauty: "flores", light: "farol", staff: "escoba", service: "puesto", road: "camino", photo: "foto", budget: "coin", height: "subir", dry: "agua", bloom: "flores", ditch: "zanja", island: "agua", wharf: "camino", births: "heart", shelter: "arbusto", shore: "agua", fed: "comida", feeding: "zanahorias", hand: "zanahorias", loose: "zanahorias", strolling: "camino", met: "gente", well: "star", happy: "feliz", species: "catalogo" };
 export function goalIcon(goal, count = () => 0) {
   const kind = helpKind(goal);
   if (goal.ticket) return "coin";

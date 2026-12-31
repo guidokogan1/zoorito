@@ -68,10 +68,12 @@ const built=await p.evaluate(async({spec})=>{
  }
  hush();};build([...auto,...(spec.pens||[])]);
  for(const [c,r,t] of spec.things||[])if(!P.obj(c,r,t))log.push('no pone '+t);
+ window.__clearShore=()=>{const i=S().encs.findIndex(e=>e.c0<6&&!(window.__raised||new Set()).has(e.id));for(let c=L.W-4;i>=0&&c>5;c--)for(let r=0;r<L.H-2;r++)if(P.move(i,c,r))return;};
  window.__bell=spec.bell||0;window.__relift=()=>{for(const id of window.__raised||[])raiseAll(S().encs.find(e=>e.id===id));log.length=0;};
  const fix=(min,all)=>S().encs.filter(e=>z.groups().some(g=>g.pen===e.id&&(g.mood!=='feliz'||all&&g.score<min))).map(e=>({use:e.id,animals:{},comfy:!!all,best:!!all}));
+ const roomy=await Promise.all([import('/animal-catalog.js'),import('/scale.js')]).then(([cat,scale])=>({tiles:(k,n)=>scale.tilesFor(cat.minAreaM2(k,n))}));
  window.__part=part=>{L=z.level();if(part.out){S().encs.forEach((e,i)=>{while(P.sell(i,part.out));});}
-  if(part.wants)for(const [k,n] of Object.entries(part.wants)){const empty=S().encs.find(e=>!S().anims.some(a=>a.enc===e.id));const home=S().encs.find(e=>S().anims.some(a=>a.enc===e.id&&a.sp===k));const lack=n-S().anims.filter(a=>a.sp===k).length;const lake=/laguna/.test(SP[k].d)||(SP[k].terr.agua||0)>0;if(lack>0)build([{...(home||empty?{use:(home||empty).id}:{}),animals:{[k]:lack},lake,trees:SP[k].shy?2:0}]);}
+  if(part.wants)for(const [k,n] of Object.entries(part.wants)){const empty=S().encs.find(e=>!S().anims.some(a=>a.enc===e.id)&&(!L.swim||e.w*e.h>=roomy.tiles(k,n)));const home=S().encs.find(e=>S().anims.some(a=>a.enc===e.id&&a.sp===k));const lack=n-S().anims.filter(a=>a.sp===k).length;const lake=/laguna/.test(SP[k].d)||(SP[k].terr.agua||0)>0;if(lack>0)build([{...(home||empty?{use:(home||empty).id}:{}),animals:{[k]:lack},lake,trees:SP[k].shy?2:0}]);}
   build(fix(part.min||0,part.kind==='well'||part.kind==='goal'&&!!part.kinds).filter(q=>!part.kinds||S().anims.some(a=>a.enc===q.use&&part.kinds.includes(a.sp))));return log.splice(0);};
  if(S().lv===3){for(const leg of [[5,5,5,8],[5,5,9,5],[9,4,9,4]])P.path(...leg);}
  for(const role of spec.hire||[])P.hire(role);
@@ -84,7 +86,7 @@ const built=await p.evaluate(async({spec})=>{
 await p.evaluate(()=>{const z=__zoo,L=z.level(),P0=z.play;P0.speed(24);window.__t=setInterval(()=>{const S=z.S();S.objs.forEach(o=>{if(o.f!=null&&o.f<.5)o.f=1;});if(S.dung?.length)S.dung=[];S.anims.forEach(a=>{if(a.sick)a.sick=0;});
  const fee=L.goals.findIndex(g=>g.ticket);const own=L.goals.findIndex(g=>g.own);if(own>=0&&!S.got[own]&&S.price==null)z.play.price(8);if(fee>=0)z.play.price(S.got[fee]?null:L.goals[fee].ticket);
  if(window.__later&&S.money>4000){const wants=__later;window.__later=null;(window.__parts=window.__parts||{}).later={gt:Math.round(S.gt),log:__part({wants})};}
-  if(L.flood&&!P0.rising()&&document.querySelector('.modal').style.display!=='grid'){const up=S.tide?.up,n=S.tide?.n||0,high=['dry','ditch','island','wharf'],left=[...L.goals.filter((g,j)=>!S.got[j]&&!g.budget),...(z.stage?.()?[z.stage()]:[])],needs=left.some(g=>high.includes(g.asks))||n<1||!!L.swim&&S.anims.some(a=>a.sp===L.swim.sp&&S.encs.find(e=>e.id===a.enc).c0<L.swim.shore)||z.groups().some(g=>g.P.some(t=>/que el río|falta agua/.test(t)));if(up&&(n<__bell||!needs)||!up&&(needs||n<__bell))P0.river();}
+  if(L.flood&&!P0.rising()&&document.querySelector('.modal').style.display!=='grid'){const up=S.tide?.up,n=S.tide?.n||0,high=['dry','ditch','island','wharf'],blooms=z.stage?.()?.asks==='bloom',left=[...L.goals.filter((g,j)=>!S.got[j]&&!g.budget),...(z.stage?.()?[z.stage()]:[])],needs=left.some(g=>high.includes(g.asks))||n<1||!!L.swim&&S.anims.some(a=>a.sp===L.swim.sp&&S.encs.find(e=>e.id===a.enc).c0<L.swim.shore)||z.groups().some(g=>g.P.some(t=>/que el río|falta agua/.test(t)));if(up&&(blooms||n<__bell||!needs)||!up&&(blooms?Object.keys(S.bloom||{}).length<18:needs||n<__bell)){if(blooms&&window.__clearShore)__clearShore();P0.river();}}
  if(L.flood&&S.money>300)__relift();
  const part=z.stage?.();const open=document.querySelector('.modal').style.display==='grid',go=open&&document.querySelector('#mStage,#cGo');if(go){go.click();return;}if(part&&!S.tell){const tag=S.stage+(part.kind==='crowd'||part.kind==='beauty'?'':'|'+Math.floor(S.gt/40));if(window.__tag!==tag){window.__tag=tag;(window.__parts=window.__parts||{})[S.stage+' '+part.t]={gt:Math.round(S.gt),log:__part(part).slice(0,4)};}}
  const cap=!S.stage&&L.goals.find(g=>g.budget);const room=Math.min(S.money-150,cap?(S.got[L.goals.indexOf(cap)]&&S.won?1e9:cap.budget-S.spent):1e9);

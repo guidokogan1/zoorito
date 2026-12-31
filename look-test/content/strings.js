@@ -665,7 +665,7 @@ export const strings = {
   },
   joy: {
     need: (kind, floor) =>
-      ({ space: "más espacio", compania: "compañía", solo: "un corral propio", mezcla: "un corral aparte", miedo: "no vivir con su cazador", bebedero: "agua", comida: "comida", sombra: "sombra", laguna: "una laguna honda", piso: "suelo de " + floor })[kind],
+      ({ space: "más espacio", compania: "compañía", solo: "un corral propio", mezcla: "un corral aparte", miedo: "no vivir con su cazador", bebedero: "agua", comida: "comida", sombra: "sombra", laguna: "una laguna honda", seco: "río", mojado: "suelo seco", ruido: "silencio", miradas: "menos miradas", aburrido: "jugar", escalera: "no poder trepar", piso: "suelo de " + floor })[kind],
     now: ({ sp, count }, needs) => {
       const feminine = sp.art === "una";
       const who = count === 1 ? (feminine ? "La " : "El ") + sp.name.toLowerCase() + " ya está feliz" : (feminine ? "Las " : "Los ") + sp.pl.toLowerCase() + " ya están felices";
@@ -753,6 +753,10 @@ export const strings = {
     riverReady: "Falta ver adónde llega",
     riverTo: "Acércalos al río",
     swimHere: "Falta un corral en la orilla",
+    crossing: "Está cruzando: míralo",
+    lower: "Falta bajar el río",
+    lowerNow: "Bajar el río",
+    bloom: "Pocas flores: libera orilla",
     ditches: (n) => "Te sobran " + n + (n === 1 ? " zanja" : " zanjas"),
     island: "Rodéalos de agua",
     wharf: "Une el camino y el agua",
