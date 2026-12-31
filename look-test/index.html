@@ -240,6 +240,7 @@ const feeding=createFeeding({
  find:(f,tried)=>{if(f.loose)return tried.has(f.loose)||!f.loose.out?null:f.loose;const [x,z]=guestAt(f),fresh=list=>list.filter(b=>!tried.has(b)),idle=fresh(eatersOf(f.stop?.pen));return (idle.length||f!==me?idle:fresh(wouldEat(f.stop?.pen))).sort((p,q)=>(f===me?0:((p.ate||0)-(q.ate||0))*.02)+Math.hypot(p.root.position.x-x,p.root.position.z-z)-Math.hypot(q.root.position.x-x,q.root.position.z-z))[0]||null;},
  call:(b,f)=>{const at=guestAt(f);if(b.out){b.out.treat(9,at,bowOf(b)+.62);return;}b.spot=null;b.rest=0;b.plan={to:muzzleSpot(b,at,f===me?raisedBow(b):bowOf(b)),look:at,act:'Nibble',dur:14,treat:true,from:f,...(f===me?{dur:90,run:!keepsCalm(b),stoop:stoopFor(headOf(b),RAISED_HAND)}:{})};},
  near:(b,f)=>{if(b.out)return b.out.tasting;const [x,z]=guestAt(f),p=b.root.position;return b.plan?.from===f&&!b.plan.to&&Math.hypot(p.x-x,p.z-z)<bowOf(b)+2.1&&b.cur===b.acts.Nibble;},
+ gap:(b,f)=>{const [x,z]=guestAt(f),p=b.root.position;return Math.hypot(p.x-x,p.z-z);},
  free:(b,f)=>{if(b.out)b.out.letGo();if(b.plan?.treat&&b.plan.from===f)b.plan=null;},
  bite:(b,f)=>{b.ate=activeMs/1000;if(f!==me){fedAt=activeMs;fedSp=b.sp;}countBite(b,f===me);if(f===me){myHand?.crumble(lipsOf(b));sCrunch();}heartOver(b);}});
 let fedAt=-1e9,fedSp='';
@@ -1581,7 +1582,7 @@ const me={treats:0,stays:true,stop:null,loose:null,me:()=>{const [a,d,u,v]=penRo
 const stopGiving=()=>{if(!me.stop)return;feeding.drop(me);Object.assign(me,{treats:0,stop:null});walk?.lookAt(null);if(walk?.active)showWalkBar();};
 const giveCarrot=()=>{const pen=walk?.watching;if(!walk?.active||!wouldEat(pen).length)return sMiss();if(!speed)setSpeed(1);tone(520+Math.min(me.treats,8)*40,.06,'triangle',.035);if(me.stop?.pen===pen)me.treats=Math.min(MY_QUEUE,me.treats+1);else{if(!walk.approach(pen))return sMiss();Object.assign(me,{treats:1,stop:{pen}});}myHand?.poke();showWalkBar();};
 $('pFeed').addEventListener('pointerdown',giveCarrot);$('pFeed').addEventListener('click',ev=>{if(!ev.detail)giveCarrot();});
-const giveTick=dt=>{if(me.stop){const pen=me.stop.pen;if(walk.watching!==pen||!S.encs.includes(pen))stopGiving();else if(!walk.moving&&speed){const served=feeding.step(me,dt),beast=feeding.of(me)?.beast;if(!served){stopGiving();}else if(beast){const at=GEN.mouthOf(beast.go,mouthSpot),close=feeding.of(me).phase!=='call';walk.lookAt([at.x,at.y-(close?.12:.1),at.z],close?Math.max(1.6,Math.min(2.4,sizeOf(beast)*.6)):0,!!beast.go.userData.trunk.length);}}}
+const giveTick=dt=>{if(me.stop){const pen=me.stop.pen;if(walk.watching!==pen||!S.encs.includes(pen))stopGiving();else if(!walk.moving&&speed){const served=feeding.step(me,dt),beast=feeding.of(me)?.beast;if(!served){if(me.treats>0)say(STR.walk.unreached,3600);stopGiving();}else if(beast){const at=GEN.mouthOf(beast.go,mouthSpot),close=feeding.of(me).phase!=='call';walk.lookAt([at.x,at.y-(close?.12:.1),at.z],close?Math.max(1.6,Math.min(2.4,sizeOf(beast)*.6)):0,!!beast.go.userData.trunk.length);}}}
 myHand??=createHand(scene);const feast=feeding.of(me),eating=feast?.phase==='eat';myHand.frame(dt,cine.camera,{on:me.treats>0&&!!me.stop&&cine.camera.position.y<4,left:eating?feast.left:1,at:eating?lipsOf(feast.beast):null});};
 let walk=null;
 const canStand=(c,r)=>!encAt(c,r)&&(onPath(c,r)||inPlot(c,r)&&!decoAt(c,r));

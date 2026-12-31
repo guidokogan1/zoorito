@@ -234,9 +234,9 @@ Arreglado:
 - "Nuevo" repetía cosas ya usadas en la parte 2 anterior; la campana traía avisos del nivel anterior; el final decía "Gastaste" sin aclarar que era la parte 1.
 - Historias, datos y guía ya no se contestan ni se repiten.
 - Cada nivel tiene un momento cuando los animales quedan felices: beben juntos, corre la manada, las jirafas comen del bosque, el león descansa. En el 15 termina la sequía y llueve.
+- Dar de comer en la mano a veces no contaba (visto en el 16): si el animal tardaba más de 2,4 segundos en llegar, se perdía el alimento sin aviso. Ahora se lo espera mientras se acerca, y si no llega lo dice.
 
 Queda:
-- 16: dar de comer en la mano a veces no cuenta y no dice por qué (visto una vez).
 - 17 y 18: la "foto de cerca" puede salir de lejos o con otros animales delante.
 - 20: la "Inspección sorpresa" sólo se puede aceptar y trae multa.
 - 11 y 13: aparece un molino en el corral de las cabras sin explicación.

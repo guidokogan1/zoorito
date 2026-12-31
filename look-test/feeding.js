@@ -6,6 +6,8 @@ export const MY_BITE = 0.95;
 export const HASTY_BITE = 0.32;
 export const MY_QUEUE = 20;
 const MY_CALL = 2.4;
+const MY_WALK = 12;
+const CLOSER = 0.15;
 const STAY = 3;
 const CALL = 9;
 const TOGETHER = 45;
@@ -25,15 +27,22 @@ export const handFor = (headHeight) => (headHeight < LOW_HEAD ? "feedLow" : "fee
 
 export const biteFor = (guest) => (!guest.stays ? BITE : guest.treats > 1 ? HASTY_BITE : MY_BITE);
 
-export function createFeeding({ find, call, near, free, bite }) {
+export function createFeeding({ find, call, near, free, bite, gap = () => Infinity }) {
   const feasts = new Map();
 
   const begin = (guest, feast) => {
     const beast = find(guest, feast.tried);
     if (!beast) return false;
-    Object.assign(feast, { beast, phase: "call", t: 0 });
+    Object.assign(feast, { beast, phase: "call", t: 0, walked: 0, gap: gap(beast, guest) });
     call(beast, guest);
     return true;
+  };
+
+  const comingCloser = (guest, feast, dt) => {
+    feast.walked += dt;
+    const now = gap(feast.beast, guest);
+    if (!(now < feast.gap - CLOSER) || feast.walked > MY_WALK) return;
+    Object.assign(feast, { gap: now, t: 0 });
   };
 
   return {
@@ -57,6 +66,7 @@ export function createFeeding({ find, call, near, free, bite }) {
       if (!feast.beast && !begin(guest, feast)) return this.drop(guest), false;
       feast.t += dt;
       if (feast.phase === "call") {
+        if (guest.stays) comingCloser(guest, feast, dt);
         if (near(feast.beast, guest)) Object.assign(feast, { phase: "eat", t: 0 });
         else if (feast.t > (guest.stays ? MY_CALL : CALL)) {
           feast.tried.add(feast.beast);

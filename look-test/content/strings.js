@@ -238,6 +238,7 @@ export const strings = {
     start: "Toca un animal",
     hint: "Toca para caminar, arrastra para mirar.",
     hintKeys: "Flechas para caminar, arrastra para mirar.",
+    unreached: "No llegó hasta ti. Acércate y prueba otra vez.",
     noRoom: "No hay lugar para caminar.",
   },
   photo: { cub: (name) => "Cría de " + name.toLowerCase(), near: "De cerca", above: "Arriba", hint: "Arrastra para girar alrededor." },

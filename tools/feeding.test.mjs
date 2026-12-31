@@ -94,3 +94,24 @@ test("a full queue from the player is never thrown away", () => {
   serve(feeding, guest, 60);
   assert.equal(guest.treats, 0);
 });
+
+test("mientras el animal se acerca a tu mano, se lo espera; si queda trabado, se prueba con otro", () => {
+  const walking = (speed) => {
+    let away = 8;
+    const eaten = [];
+    const feeding = createFeeding({
+      find: (guest, tried) => ["cebra"].find((one) => !tried.has(one)) ?? null,
+      call: () => {},
+      near: () => (away -= speed * 0.05) < 1,
+      free: () => {},
+      bite: (beast) => eaten.push(beast),
+      gap: () => away,
+    });
+    const guest = { treats: 1, stays: true };
+    return { took: serve(feeding, guest, 30), eaten, left: guest.treats };
+  };
+  assert.deepEqual(walking(1).eaten, ["cebra"]);
+  const stuck = walking(0);
+  assert.equal(stuck.left, 1);
+  assert.ok(stuck.took < 3, String(stuck.took));
+});
