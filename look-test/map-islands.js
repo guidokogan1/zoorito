@@ -16,6 +16,7 @@ const TILT_TALL = (62 * Math.PI) / 180;
 export const tiltFor = (aspect) => (aspect >= 1 ? TILT_WIDE : TILT_TALL + (TILT_WIDE - TILT_TALL) * Math.max(0, (aspect - 0.5) / 0.5));
 const SOIL_BUDGET = 6;
 const KEEP_NEAR = 2;
+const QUIET = 0.1;
 const CLAY = "#efe9dc";
 const CLAY_GROUND = "#f4efe5";
 const CLAY_DIRT = "#e2dace";
@@ -363,6 +364,7 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
   }
 
   function tillSoil() {
+    if (time < quietTill) return;
     const near = [world, world + 1, world - 1].map((w) => islands[w]).filter(Boolean);
     const flat = near.find(({ land }) => !land.raised);
     if (flat) flat.land.raise();
@@ -371,6 +373,7 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
 
   function show(w, instant = false) {
     pacer.rest();
+    quietTill = time + QUIET;
     world = Math.max(0, Math.min(islands.length - 1, w));
     focusGoal.set(islands[world].center.x, 0, 0);
     islands.forEach(({ land }, i) => Math.abs(i - world) > KEEP_NEAR && land.forget());
@@ -386,8 +389,9 @@ export function createIslandMap({ renderer, props, modelOf, worlds }) {
   }
 
   let settling = false;
+  let quietTill = 0;
   function settle() {
-    if (!arrivals.length || settling) return;
+    if (!arrivals.length || settling || time < quietTill) return;
     let next = 0;
     arrivals.forEach((a, i) => {
       if (Math.abs(a.world - world) < Math.abs(arrivals[next].world - world)) next = i;

@@ -105,3 +105,17 @@
     visibility: visible;
   }
 }
+.coach[data-fold] {
+  flex: none;
+  align-self: center;
+  width: fit-content;
+  min-width: 0;
+  backdrop-filter: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.coach[data-fold]::after {
+  content: none;
+}

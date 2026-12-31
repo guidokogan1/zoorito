@@ -41,7 +41,7 @@
     padding: 0 var(--right) var(--edge) var(--left);
     gap: 6px; grid-template-columns: minmax(0,1fr);
   }
-  .row,.coach {
+  .row,.coach:not([data-fold]) {
     width: 100% !important; max-width: 540px; min-width: 0;
   }
   .tray:has(.placing) {

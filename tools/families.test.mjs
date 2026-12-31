@@ -160,3 +160,18 @@ test("after two sights a family heads for a free bench", () => {
   assert.ok(sits >= visits.length / 6, `${sits} of ${visits.length}`);
   assert.ok(sits <= visits.length / 2, `${sits} of ${visits.length}`);
 });
+
+test("with food in hand a family goes first to the animals that still have not eaten", () => {
+  const people = Array.from({ length: 12 }, () => ({}));
+  const crowd = createFamilies(people, seeded(9));
+  crowd.clear();
+  const pens = stops.map((stop, i) => ({ ...stop, rail: stop.face, pen: i }));
+  const last = pens.length - 1;
+  crowd.rewire({ ...worldOf(ring, pens), feeds: () => true, craves: (stop) => stop.pen === last });
+  crowd.spawn(1, 200, 6);
+  const [family] = crowd.families;
+  Object.assign(family, { treats: 3, bought: true });
+  const visited = [];
+  for (let t = 0; t < 240 && !visited.length; t += 1 / 30) crowd.step(1 / 30, { onStop: (f) => visited.push(f.stop.pen) });
+  assert.equal(visited[0], last);
+});

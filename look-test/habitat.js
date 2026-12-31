@@ -1333,13 +1333,14 @@ const rims = {
     m.oval(snow[0], x, y + 0.08, z, 0.38, 0.3, 0.24, 0, turn, 0);
   },
 };
+const GREEN_LANDS = ["pradera", "zoo", "rio"];
 const biomes = {
   farm: {
     ground: { pasto: "#93cc58", tierra: "#c49a6a" },
     stripes: "#80bd4b",
     landmarks: [
-      { make: () => cached("barn", barn), per: 25, scale: 1.25, wide: true, corner: true },
-      { make: () => cached("windmill", windmill), per: 25, scale: 1, face: true },
+      { make: () => cached("barn", barn), per: 25, scale: 1.25, wide: true, corner: true, lands: GREEN_LANDS },
+      { make: () => cached("windmill", windmill), per: 25, scale: 1, face: true, lands: GREEN_LANDS },
       { make: () => cached("hay", hayBales), per: 14, scale: 1 },
     ],
     fill(m, tile) {
@@ -1512,7 +1513,7 @@ function signature(e, biome, world) {
   const cells = [];
   for (let c = e.c0; c < e.c0 + e.w; c++)
     for (let r = e.r0; r < e.r0 + e.h; r++) cells.push(world.ground(c, r) + (world.lift ? world.lift(c, r) : 0) + (world.busy(c, r) ? "x" : ""));
-  return [e.c0, e.r0, e.w, e.h, ...world.at(e.c0, e.r0), biome, ...cells].join();
+  return [e.c0, e.r0, e.w, e.h, ...world.at(e.c0, e.r0), biome, world.land, ...cells].join();
 }
 
 export function dress(group, corrals, world) {
@@ -1572,6 +1573,7 @@ export function dress(group, corrals, world) {
           inward: [c === e.c0 ? 1 : c === e.c0 + e.w - 1 ? -1 : 0, r === e.r0 ? 1 : r === e.r0 + e.h - 1 ? -1 : 0],
         });
       }
+    const landmarks = sheet.landmarks.filter((mark) => !mark.lands || mark.lands.includes(world.land));
     const placed = [];
     // En corrales chicos conservamos el suelo, flores y bordes, sin ocupar baldosas.
     const room = Math.min(e.w, e.h) < 4 ? 0 : Math.floor(tiles.length / (16 * AUTHORED_SCALE));
@@ -1587,10 +1589,10 @@ export function dress(group, corrals, world) {
       return cells.filter((f, i, all) => f && all.indexOf(f) === i);
     };
     const apart = (cells) => placed.every((p) => p.cells.every((a) => cells.every((b) => Math.abs(a.c - b.c) + Math.abs(a.r - b.r) >= 2)));
-    const wanted = sheet.landmarks.map((mark) =>
+    const wanted = landmarks.map((mark) =>
       mark.corner ? Number(Math.min(e.w, e.h) >= 5 * AUTHORED_SCALE) : Math.round(tiles.length / (mark.per * AUTHORED_SCALE)),
     );
-    const orders = sheet.landmarks.map((mark, kind) =>
+    const orders = landmarks.map((mark, kind) =>
       tiles
         .filter((t) => mark.corner ? t.c === e.c0 && t.r === e.r0 : t.back)
         .sort((a, b) => hash(a.c, a.r, e.id * 31 + kind) - hash(b.c, b.r, e.id * 31 + kind)),
@@ -1632,7 +1634,7 @@ export function dress(group, corrals, world) {
       return false;
     };
     for (let round = 0; placed.length < room && wanted.some((w) => w > round); round++)
-      sheet.landmarks.forEach((mark, kind) => {
+      landmarks.forEach((mark, kind) => {
         if (round < wanted[kind] && placed.length < room) place(mark, kind);
       });
     const fill = new Model();

@@ -163,3 +163,15 @@ test("si el corral no puede crecer, la ayuda manda a mover o a hacer otro", () =
   world.groups[0].alone = true;
   assert.equal(helpFor(level.goals[0], world).move.tool, "recinto");
 });
+
+test("hacer camino se ofrece sólo si el corral no se ve desde un camino", () => {
+  const goal = { asks: "feeding", every: 4, n: 4 };
+  const level = levels.find(({ key }) => key === "laszanahorias");
+  const animals = { conejo: {}, burro: {}, oveja: {}, pony: {} };
+  const fed = { n: 12, by: { conejo: 1, oveja: 1, pony: 1 } };
+  const far = helpFor(goal, worldOf(level, animals, { stands: 1, fed, crowd: 20, inSight: () => false }));
+  assert.equal(far.move.kind, "road");
+  const near = helpFor(goal, worldOf(level, animals, { stands: 1, fed, crowd: 20, inSight: () => true }));
+  assert.equal(near.move, null);
+  assert.match(near.text, /burros/);
+});

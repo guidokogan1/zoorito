@@ -3,7 +3,9 @@ import { photoOrder } from "./photo-order.js";
 
 const RAD = Math.PI / 180;
 const TURNS = [38, -38, 60, -60, 18, -18, 84, -84];
-const RISES = [9, 17];
+const RISES = [9, 17, 28];
+const CLEAR = 1.5;
+const TRIES = 4;
 const FLOOR_DETAIL = 20000;
 const CORNERS = [[0, 0, 2], [0, 0.4, 1.4], [-0.3, 0.1, 1], [0.3, 0.1, 1], [0, -0.4, 0.8], [-0.7, -0.2, 0.3], [0.7, -0.2, 0.3]];
 
@@ -78,7 +80,6 @@ export function createPortrait({ scene, cine, beasts, sunOffset, mood, haze = [2
         if (!best || cost < best.cost) best = { cost, angle, rise: rise * RAD, side: Math.sign(turn) || 1 };
       }
     view = { ...best, dist, tall, at: look.clone(), swing: 0, reach: 1 };
-    relight();
   };
 
   const relight = () => {
@@ -100,9 +101,16 @@ export function createPortrait({ scene, cine, beasts, sunOffset, mood, haze = [2
     get at() {
       return view?.at;
     },
-    show(beast) {
-      hero = beast;
-      compose();
+    show(beast, instead = []) {
+      let best = null;
+      for (const one of [beast, ...instead].slice(0, TRIES)) {
+        hero = one;
+        compose();
+        if (!best || view.cost < best.view.cost) best = { hero, view };
+        if (view.cost < CLEAR) break;
+      }
+      ({ hero, view } = best);
+      relight();
     },
     step(way) {
       const posing = photoOrder(beasts.filter((beast) => beast.root.visible));

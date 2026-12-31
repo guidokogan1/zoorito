@@ -172,7 +172,7 @@ const helpers = {
     if (!world.stands && world.canUse(STAND)) return { text: world.fed?.n ? say.standMore : say.stand, move: toolMove(STAND) };
     const unfed = goal.every && eaters.find(({ k }) => !world.fed?.by?.[k]);
     if (unfed && !world.inSight?.(unfed.e)) return { text: named(unfed.k, unfed.cnt, say.unfed), move: { kind: "road", only: unfed.e, label: say.tools.camino } };
-    return unfed ? { text: named(unfed.k, unfed.cnt, say.unfed), move: { kind: "pen", pen: unfed.e } } : crowdFor(world, say.buying);
+    return crowdFor(world, unfed ? named(unfed.k, unfed.cnt, say.fedSoon) : say.buying);
   },
   hand(goal, world) {
     const sad = unhappy(world);

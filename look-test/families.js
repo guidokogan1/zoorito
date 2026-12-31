@@ -118,7 +118,11 @@ export function createFamilies(people, random = Math.random, alike = () => false
   }
 
   function errand(family, stops) {
-    if (family.treats > 0) return stops.filter((s) => s.rail && net.feeds?.(s) && !family.seen.includes(s.about));
+    if (family.treats > 0) {
+      const eaters = stops.filter((s) => s.rail && net.feeds?.(s));
+      const craving = eaters.filter((s) => net.craves?.(s));
+      return craving.length ? craving : eaters.filter((s) => !family.seen.includes(s.about));
+    }
     const benches = family.sights >= SIGHTS_TILL_TIRED ? stops.filter((s) => s.seats) : [];
     if (benches.length && random() < SITS_DOWN) return benches;
     const stands = family.bought ? [] : stops.filter((s) => s.sells);

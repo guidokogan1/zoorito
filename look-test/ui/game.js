@@ -308,10 +308,10 @@ const talk = (who, badge, crown = false) =>
     ? ""
     : `<figure class="zu-talk"><figcaption><b>${text(who.name)}</b>${text(who.role)}</figcaption><span class="zu-intro-badge">${crown ? svgI("corona", 16) : ""}${text(badge)}</span><p>${prose(who.text)}</p></figure>`;
 const titleRibbon = (title, role) => `<div class="zk-ribbon zu-story-ribbon" data-role="${role}"><h2 class="zk-ribbon-title zu-1line">${text(title)}</h2></div>`;
-export function LevelStage({ who, level, part, parts, goal, out = null, grant, night = false, cast = [], crowd = [] }) {
+export function LevelStage({ who, level, part, parts, goal, out = null, grant, toBuy = false, night = false, cast = [], crowd = [] }) {
   const facts = [
     ...(out ? [{ sprite: out.sprite, label: strings.stages.goodbye(out.name, out.feminine), detail: strings.stages.goodbyeWhy }] : []),
-    { icon: "coin", label: strings.stages.grant(grant) },
+    { icon: "coin", label: strings.stages.grant(grant, toBuy) },
   ];
   return `<div class="zu-dialog zu-intro" data-tone="calm" data-size="m" data-step="1">
 ${storyScene({ who, cast, crowd, night })}
