@@ -60,7 +60,7 @@ test("pide conservar los datos sin molestar en Firefox", () => {
 });
 
 test("la foto se comparte como archivo y cerrar la hoja no es un error", async () => {
-  const file = photoFile("data:image/jpeg;base64,AAEC", "mi-zoo.jpg");
+  const file = photoFile(new Blob([new Uint8Array(3)]), "mi-zoo.jpg");
   assert.equal(file.size, 3);
   assert.equal(file.type, "image/jpeg");
   assert.ok(!canShare(file, {}));

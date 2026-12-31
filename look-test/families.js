@@ -12,6 +12,9 @@ const COMPANY = 2.2;
 const MEET = 3.4;
 const WATCHERS = 2;
 const TEMPTED = 0.45;
+const SIGHTS_TILL_TIRED = 2;
+const SITS_DOWN = 0.8;
+const ON_A_BENCH = [12, 22];
 const AT_RAIL = 0.52;
 const BODY = 0.28;
 const KID_BODY = 0.22;
@@ -116,6 +119,8 @@ export function createFamilies(people, random = Math.random, alike = () => false
 
   function errand(family, stops) {
     if (family.treats > 0) return stops.filter((s) => s.rail && net.feeds?.(s) && !family.seen.includes(s.about));
+    const benches = family.sights >= SIGHTS_TILL_TIRED ? stops.filter((s) => s.seats) : [];
+    if (benches.length && random() < SITS_DOWN) return benches;
     const stands = family.bought ? [] : stops.filter((s) => s.sells);
     return stands.length && random() < TEMPTED ? stands : [];
   }
@@ -141,6 +146,7 @@ export function createFamilies(people, random = Math.random, alike = () => false
     follow(family, wayBack(from, goal));
     if (!stop) return;
     family.stop = stop;
+    family.sights = stop.seats ? 0 : (family.sights || 0) + 1;
     family.seen = [...family.seen, stop.about].slice(-4);
   }
 
@@ -326,7 +332,7 @@ export function createFamilies(people, random = Math.random, alike = () => false
         family.stop = { ...family.stop, done: true };
         family.looked = true;
         onStop?.(family);
-        family.wait = between(...(family.stop.seats ? [8, 15] : [5.5, 11]));
+        family.wait = between(...(family.stop.seats ? ON_A_BENCH : [5.5, 11]));
       } else if (family.roaming) {
         family.roaming = false;
         family.glance = nearestSight(family);

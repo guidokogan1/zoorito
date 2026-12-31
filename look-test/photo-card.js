@@ -22,13 +22,21 @@ export function photoCard(photo, page = document) {
   ink.font = `700 ${Math.round(band * 0.36)}px Nunito`;
   ink.textAlign = "right";
   ink.fillText(SITE, width - edge, middle);
-  return card.toDataURL("image/jpeg", 0.9);
+  return card;
 }
 
-export function photoFile(url, name) {
-  const bytes = Uint8Array.from(atob(url.split(",")[1]), (char) => char.charCodeAt(0));
-  return new File([bytes], name, { type: "image/jpeg" });
-}
+export const photoBlob = (card) => new Promise((done) => card.toBlob(done, "image/jpeg", 0.9));
+
+export const photoUrl = (blob) =>
+  new Promise((done) => {
+    const reader = new FileReader();
+    reader.onload = () => done(reader.result);
+    reader.readAsDataURL(blob);
+  });
+
+export const afterPaint = () => new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
+
+export const photoFile = (blob, name) => new File([blob], name, { type: "image/jpeg" });
 
 export const canShare = (file, page = navigator) => !!page.share && !!page.canShare?.({ files: [file] });
 

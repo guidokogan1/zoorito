@@ -4,6 +4,7 @@ import { photoOrder } from "./photo-order.js";
 const RAD = Math.PI / 180;
 const TURNS = [38, -38, 60, -60, 18, -18, 84, -84];
 const RISES = [9, 17];
+const FLOOR_DETAIL = 20000;
 const CORNERS = [[0, 0, 2], [0, 0.4, 1.4], [-0.3, 0.1, 1], [0.3, 0.1, 1], [0, -0.4, 0.8], [-0.7, -0.2, 0.3], [0.7, -0.2, 0.3]];
 
 export function createPortrait({ scene, cine, beasts, sunOffset, mood, haze = [24, 190] }) {
@@ -12,6 +13,9 @@ export function createPortrait({ scene, cine, beasts, sunOffset, mood, haze = [2
   const size = new THREE.Vector3();
   const look = new THREE.Vector3();
   const goal = new THREE.Vector3();
+  const inward = new THREE.Matrix4();
+  const line = new THREE.Ray();
+  const touch = new THREE.Vector3();
   let hero = null;
   let view = null;
   let clock = 0;
@@ -26,11 +30,17 @@ export function createPortrait({ scene, cine, beasts, sunOffset, mood, haze = [2
   };
   const eyeFor = (at, angle, rise, dist) =>
     new THREE.Vector3(at.x + Math.sin(angle) * Math.cos(rise) * dist, Math.max(2.1, at.y + Math.sin(rise) * dist), at.z + Math.cos(angle) * Math.cos(rise) * dist);
+  const crosses = (body) => {
+    if (!body.boundingBox) body.computeBoundingBox();
+    line.copy(ray.ray).applyMatrix4(inward.copy(body.matrixWorld).invert());
+    if (!line.intersectBox(body.boundingBox, touch)) return false;
+    return touch.applyMatrix4(body.matrixWorld).distanceTo(ray.ray.origin) < ray.far;
+  };
   const blockers = () => {
     const found = [];
     const own = hero.root;
     scene.traverseVisible((node) => {
-      if (!node.isMesh || node.material?.fog === false) return;
+      if (!node.isMesh || node.material?.fog === false || node.geometry.attributes.position.count > FLOOR_DETAIL) return;
       for (let up = node; up; up = up.parent) if (up === own) return;
       if (node.isInstancedMesh) node.boundingSphere = null;
       found.push(node);
@@ -42,7 +52,9 @@ export function createPortrait({ scene, cine, beasts, sunOffset, mood, haze = [2
     const { long, tall } = bodyOf(hero);
     const wide = innerWidth / innerHeight;
     const dist = Math.max((long * 1.9) / Math.min(1.25, Math.max(0.55, wide)), tall * 2.3) + 0.8;
-    const things = blockers();
+    const all = blockers();
+    const things = all.filter((node) => !node.isSkinnedMesh);
+    const bodies = all.filter((node) => node.isSkinnedMesh);
     const others = beasts.filter((other) => other !== hero);
     aimAt(hero, tall, look);
     const front = hero.root.rotation.y;
@@ -61,7 +73,7 @@ export function createPortrait({ scene, cine, beasts, sunOffset, mood, haze = [2
           ray.set(eye, goal.normalize());
           ray.near = 0.2;
           ray.far = dist * 0.62;
-          if (ray.intersectObjects(things, false).length) cost += weight * 2;
+          if (bodies.some(crosses) || ray.intersectObjects(things, false).length) cost += weight * 2;
         }
         if (!best || cost < best.cost) best = { cost, angle, rise: rise * RAD, side: Math.sign(turn) || 1 };
       }

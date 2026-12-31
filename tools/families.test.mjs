@@ -143,3 +143,20 @@ test("a family buys one bag at the stand and then goes to a pen where it can fee
   assert.equal(bought.length, 1);
   assert.ok(fed.length && family.treats === 3);
 });
+
+test("after two sights a family heads for a free bench", () => {
+  const pens = Array.from({ length: 8 }, (_, i) => ({ id: "pen" + i, about: "pen" + i, c: i + 1, r: 0, face: [i * 2 + 2, -4] }));
+  const people = Array.from({ length: 4 }, () => ({}));
+  const crowd = createFamilies(people, seeded(5));
+  crowd.rewire(worldOf(ring, [...pens, stops[2]]));
+  const family = crowd.spawn(4, 1e5, 4);
+  const visits = [];
+  let last = null;
+  for (let t = 0; t < 900; t += 1 / 20) {
+    crowd.step(1 / 20, {});
+    if (family.stop && family.stop.id !== last) visits.push((last = family.stop.id));
+  }
+  const sits = visits.filter((id) => id === "banco").length;
+  assert.ok(sits >= visits.length / 6, `${sits} of ${visits.length}`);
+  assert.ok(sits <= visits.length / 2, `${sits} of ${visits.length}`);
+});

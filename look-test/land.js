@@ -108,20 +108,26 @@ export function lots(w, h, land, cells, side = land?.side || LOT_SIDE) {
   return out;
 }
 
-export const fitsRect = (...args) => !!rectSpot(...args);
+export const fitsRect = (...args) => !!rectNear(...args);
 
-export function rectSpot(cells, isFree, tiles, side = LOT_MIN_SIDE) {
+export function rectNear(cells, isFree, tiles, side = LOT_MIN_SIDE, [nc, nr] = [0, 0]) {
   const tall = new Map();
   for (const [c, r] of [...cells].sort((one, two) => one[1] - two[1])) {
     if (!isFree(c, r)) continue;
     tall.set(key(c, r), (tall.get(key(c, r - 1)) || 0) + 1);
   }
+  let best = null;
+  let least = Infinity;
   for (const [c, r] of cells) {
     let height = tall.get(key(c, r)) || 0;
-    for (let wide = 1; height >= side; wide++) {
-      if (wide >= side && wide * height >= tiles) return [c + (wide - 1) / 2, r - (height - 1) / 2];
-      height = Math.min(height, tall.get(key(c + wide, r)) || 0);
+    for (let w = 1; height >= side; w++) {
+      const h = Math.max(side, Math.ceil(tiles / w));
+      if (w >= side && h <= height) {
+        const away = Math.hypot(c + (w - 1) / 2 - nc, r - (h - 1) / 2 - nr) + Math.abs(w - h) + (w * h - tiles) * 0.5;
+        if (away < least) [least, best] = [away, { c0: c, r0: r - h + 1, w, h }];
+      }
+      height = Math.min(height, tall.get(key(c + w, r)) || 0);
     }
   }
-  return null;
+  return best;
 }
