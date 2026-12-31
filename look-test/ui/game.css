@@ -544,6 +544,11 @@ body.modal-on #needs,body.photoing #needs,body.loading #needs{display:none}
  @media(max-width:600px){.pen-bar{gap:5px;padding:4px 5px}.pen-bar button{padding:4px 7px}}
 .face-sick{color:var(--sick)}
 
+.moving .coach,
+.dock:has(.zk-place, .zk-cat.open) .coach {
+  position: absolute;
+  visibility: hidden;
+}
 .dest {
   position: absolute;
   transform: translate(-50%, -50%);

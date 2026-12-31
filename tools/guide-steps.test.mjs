@@ -99,6 +99,42 @@ test("los diez primeros niveles enseñan paso a paso", () => {
   for (const level of levels.slice(0, 10)) assert.ok(level.steps.length >= 3, level.key);
 });
 
+const TEACHES = {
+  fed: (tools) => tools.has("o:agua") && tools.has("o:comida"),
+  hand: (_, points) => points.has("walk"),
+  photo: (_, points) => points.has("camera"),
+  road: (tools) => tools.has("camino"),
+  feeding: (tools) => tools.has("d:zanahorias"),
+  crowd: (tools, points) => ["d:puesto", "d:bebidas"].some((one) => tools.has(one)) || points.has("keeper"),
+  shelter: (tools) => tools.has("d:arbusto"),
+  beauty: (tools) => tools.has("d:flores") && tools.has("d:arbol"),
+  shore: (tools) => tools.has("recinto"),
+  height: (tools) => tools.has("h:subir"),
+  service: (tools) => ["d:bebidas", "d:puesto", "d:banos"].every((one) => tools.has(one)),
+  people: (_, points) => points.has("price"),
+  staff: (_, points) => points.has("keeper") && points.has("cleaner"),
+};
+
+test("ninguna estrella de los diez primeros niveles queda sin un paso que la enseñe", () => {
+  const wrong = [];
+  let budgetsTaught = false;
+  for (const { key, steps, goals, boss } of levels.slice(0, 10)) {
+    const tools = new Set(steps.map((step) => step.tool));
+    const points = new Set(steps.map((step) => step.point));
+    budgetsTaught ||= points.has("goals");
+    for (const goal of goals) {
+      const kind = goal.asks || (goal.snap && "photo");
+      const taught = goal.budget
+        ? budgetsTaught
+        : goal.wants
+          ? Object.keys(goal.wants).some((sp) => steps.some((step) => step.fix && step.look === sp))
+          : TEACHES[kind]?.(tools, points) || (boss && kind === "happy");
+      if (!taught) wrong.push(key + ": " + goal.t);
+    }
+  }
+  assert.deepEqual(wrong, []);
+});
+
 test("cada línea de la guía es corta y todo paso termina o se puede hacer", () => {
   const wrong = guided.flatMap(({ where, steps }) => steps.filter((step) => !step.t || step.t.length > 28 || (step.desk || "").length > 28 || !(step.done || step.hold)).map((step) => where + ": " + step.t));
   assert.deepEqual(wrong, []);

@@ -181,7 +181,7 @@ export function createLevels(ALL, game) {
   const levels = keepLearned(guidedUntil(10, [
     {
       key: "primercorral",
-      rev: 4,
+      rev: 5,
       name: "Primer corral",
       W: 10,
       H: 8,
@@ -205,14 +205,14 @@ export function createLevels(ALL, game) {
         { t: "Tu caballo tiene sed.", tool: "o:agua", pen: 1, keep: true, done: (S) => game.objs(S, 1, "agua") >= 1 },
         { t: "También tiene hambre.", tool: "o:comida", pen: 1, keep: true, done: (S) => game.objs(S, 1, "comida") >= 1 },
         { t: "Le gusta pisar pasto.", tool: "p:pasto", pen: 1, keep: true, done: (S) => game.frac(S, 1, "pasto") >= 0.6 },
-        { t: "Sigue triste. Acércate.", point: "walk", done: (S) => handFed(S) > 0 },
-        { t: "Vuelve a tu zoo.", point: "out", mute: true, done: (S) => !!S.did?.back },
-        { t: "Le falta compañía.", tool: "a:caballo", pen: 1, keep: true, done: (S) => game.count(S, "caballo") >= 2 },
+        { t: "Está solo: trae otro.", tool: "a:caballo", pen: 1, keep: true, done: (S) => game.count(S, "caballo") >= 2 },
+        { t: "Mira qué les falta.", look: "caballo", fix: true, keep: true, done: (S) => game.happy(S, "caballo") >= 2 },
+        { t: "Dales una zanahoria.", point: "walk", done: (S) => handFed(S) > 0 },
       ],
     },
     {
       key: "alpacasdemontana",
-      rev: 3,
+      rev: 4,
       name: "Un suelo a su medida",
       W: 10,
       H: 8,
@@ -236,6 +236,7 @@ export function createLevels(ALL, game) {
       steps: [
         { t: "Comen, beben y algo falta.", look: 1, done: (S) => !!S.did?.sheet },
         { t: "Aquí dice qué necesitan.", hold: 3500 },
+        { t: "Mira cuánto puedes gastar.", point: "goals", done: (S) => !!S.did?.goals },
         { t: "Todo es roca: falta pasto.", tool: "p:pasto", pen: 1, rows: 2, keep: true, done: (S) => game.frac(S, 1, "pasto") >= 0.4 },
         { t: "Y aquí llega la cuarta.", tool: "a:alpaca", pen: 1, keep: true, done: (S) => game.count(S, "alpaca") >= 4 },
         { t: "Cuatro comen más que tres.", look: "alpaca", fix: true, keep: true, done: (S) => game.happy(S, "alpaca") >= 4 },
@@ -244,7 +245,7 @@ export function createLevels(ALL, game) {
     },
     {
       key: "necesitanlugar",
-      rev: 3,
+      rev: 4,
       name: "Les falta espacio",
       W: 12,
       H: 9,
@@ -270,7 +271,7 @@ export function createLevels(ALL, game) {
         { t: "Dales más espacio.", grow: 1, keep: true, done: (S) => areaOf(S) >= 7 },
         { t: "¿Muy grande? Deshazlo.", point: "undo", hold: 9000, done: (S) => !!S.did?.undo || areaOf(S) <= 16 },
         { t: "Mira qué les falta.", look: "oveja", fix: true, keep: true, done: (S) => game.happy(S, "oveja") >= 4 },
-        { t: "Todo se puede deshacer.", hold: 4500 },
+        { t: "Dales una zanahoria.", point: "walk", done: (S) => handFed(S) > 0 },
       ],
     },
     {
@@ -310,7 +311,7 @@ export function createLevels(ALL, game) {
     },
     {
       key: "tupropiocorral",
-      rev: 3,
+      rev: 4,
       name: "Tu propio corral",
       W: 12,
       H: 9,
@@ -324,7 +325,8 @@ export function createLevels(ALL, game) {
         pen(S, 1, 1, 1, 4, 3, grass);
         care(S, 1, 1, 4, 3, ["agua", "comida"]);
         herd(S, "caballo", 2, 1);
-        avenue(S, 12, 9, 1);
+        avenue(S, 12, 9, 5);
+        lane(S, 3, 5, 4);
         S.deco.push({ t: "puesto", c: 7, r: 2, design: "clasico" });
       },
       goals: [
@@ -336,11 +338,13 @@ export function createLevels(ALL, game) {
         { t: "Este puesto estorba.", tool: "borrar", cell: [7, 2], done: (S) => S.encs.length > 1 || !stands(S, "puesto") },
         { t: "De esquina a esquina.", tool: "recinto", box: [7, 1, 4, 3], keep: true, done: (S) => S.encs.length > 1 },
         { t: "Aquí vivirán 3 cerdos.", tool: "a:cerdo", pen: "new", keep: true, done: (S) => game.count(S, "cerdo") >= 3 },
+        { t: "Mira qué les falta.", look: "cerdo", fix: true, keep: true, done: (S) => game.happy(S, "cerdo") >= 3 },
+        { t: "Ahora, un camino hasta aquí.", tool: "camino", legs: [[[6, 5], [6, 4]], [[6, 4], [8, 4]]], keep: true, done: (S) => game.reachEnc(S) >= 2 },
       ],
     },
     {
       key: "burrosyciervos",
-      rev: 3,
+      rev: 4,
       name: "Cada uno en su casa",
       W: 12,
       H: 9,
@@ -365,13 +369,16 @@ export function createLevels(ALL, game) {
         { t: "Los ciervos van aparte.", tool: "recinto", box: [7, 5, 3, 3], keep: true, done: (S) => S.encs.length > 1 },
         { t: "Entran dos ciervos.", tool: "a:ciervo", pen: "new", keep: true, done: (S) => game.count(S, "ciervo") >= 2 },
         { t: "Son tímidos: un escondite.", tool: "d:arbusto", pen: "ciervo", keep: true, done: (S) => sheltered(S, "ciervo") },
+        { t: "Mira qué les falta.", look: "ciervo", fix: true, keep: true, done: (S) => game.happy(S, "ciervo") >= 2 },
         { t: "Mira desde otro lado.", point: "rotate", hold: 8000, done: (S) => !!S.did?.rotate },
         { t: "Un zoo bello atrae gente.", tool: "d:flores", keep: true, done: (S) => stands(S, "flores") },
+        { t: "Ahora, otro adorno: árboles.", tool: "d:arbol", keep: true, done: (S) => stands(S, "arbol") },
+        { t: "Más flores, hasta 50.", tool: "d:flores", done: () => game.belCache >= 50 },
       ],
     },
     {
       key: "ellobo",
-      rev: 3,
+      rev: 4,
       name: "El lobo",
       hard: true,
       alone: true,
@@ -411,12 +418,12 @@ export function createLevels(ALL, game) {
         { t: "El lobo necesita su casa.", tool: "recinto", box: lotBox, keep: true, done: (S) => S.encs.length > 4 },
         { t: "Llévalo a su corral.", point: "move", sp: "lobo", beast: "lobo", keep: true, done: (S) => !S.anims.some((a) => a.sp === "lobo" && a.enc === 1) },
         { t: "Ahora, cuida al lobo.", look: "lobo", fix: true, keep: true, done: (S) => game.happy(S, "lobo") >= 2 && game.happy(S, "caballo") >= 2 },
-        { t: "El lobo no come zanahorias.", hold: 5000 },
+        { t: "Una foto para la clase.", point: "camera", done: (S) => !!S.shots?.lobo },
       ],
     },
     {
       key: "lalaguna",
-      rev: 3,
+      rev: 4,
       name: "La laguna",
       W: 14,
       H: 10,
@@ -443,9 +450,10 @@ export function createLevels(ALL, game) {
         { t: "Se rompió el agua. Píntala.", tool: "p:agua", cells: [[1, 2], [2, 2]], keep: true, done: (S) => game.frac(S, 1, "agua") > 0 },
         { t: "Las cabras quieren trepar.", tool: "h:subir", pen: 1, cells: [[3, 3]], teaches: "subir", keep: true, done: (S) => game.stepsFor("cabra") >= 1 },
         { t: "Dos escalones más.", tool: "h:subir", pen: 1, cells: [[3, 3]], keep: true, done: (S) => game.peakFor("cabra") >= 3 },
+        { t: "Mira qué les falta.", look: "cabra", fix: true, keep: true, done: (S) => game.happy(S, "cabra") >= 4 },
         { t: "Los burros, en la orilla.", tool: "recinto", box: [9, 6, 4, 3], keep: true, done: (S) => S.encs.length > 1 },
         { t: "Entran dos burros.", tool: "a:burro", pen: "new", keep: true, done: (S) => game.count(S, "burro") >= 2 },
-        { t: "La laguna les da agua.", hold: 5000 },
+        { t: "Tienen agua. ¿Y comida?", look: "burro", fix: true, keep: true, done: (S) => game.happy(S, "burro") >= 2 },
       ],
     },
     {

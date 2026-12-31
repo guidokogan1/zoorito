@@ -1,5 +1,5 @@
 import { svgI } from "../icons.js";
-import { IconButton, Button, Chip } from "../kit/index.js";
+import { IconButton, CloseButton, Button, Chip } from "../kit/index.js";
 import { esc } from "../kit/html.js";
 
 export function PlaceBar({ icon, name, price = "", hint = "", canUndo = false, canSwap = true, cancel = false, extra = null, tools = [], choices = null }) {
@@ -7,8 +7,8 @@ export function PlaceBar({ icon, name, price = "", hint = "", canUndo = false, c
   const detail = [price, hint].filter(Boolean).map(esc).join(" · ");
   const label =
     '<div class="zk-place-label" role="status">' +
-    svgI(icon, 30) +
-    '<span class="zk-place-text"><b class="zu-1line">' +
+    svgI(icon, 36) +
+    '<span class="zk-place-text"><b>' +
     esc(name) +
     "</b>" +
     (detail ? '<small class="zu-1line">' + detail + "</small>" : "") +
@@ -21,11 +21,11 @@ export function PlaceBar({ icon, name, price = "", hint = "", canUndo = false, c
     (canSwap ? IconButton({ kind: "swap", id: "changeTool", role: "surface", label: "Elegir otro" }) : "") +
     tools.map((tool) => IconButton({ role: "surface", ...tool })).join("") +
     (cancel
-      ? IconButton({ kind: "close", id: "drop", role: "surface", size: "l", label: "Cancelar" })
+      ? CloseButton({ id: "drop", label: "Cancelar" })
       : IconButton({ kind: "done", id: "drop", role: "primary", size: "l", label: "Listo" })) +
     "</div>";
   const options = choices
     ? '<div class="zk-place-choices" role="group" aria-label="' + esc(choices.label) + '">' + choices.items.map((item) => Chip(item)).join("") + "</div>"
     : "";
-  return '<div class="zk-place" role="group" aria-label="' + esc(name) + '">' + options + label + actions + "</div>";
+  return '<div class="zk-place" role="group" aria-label="' + esc(name) + '">' + label + actions + options + "</div>";
 }
