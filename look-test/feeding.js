@@ -2,6 +2,11 @@ export const BAG_PRICE = 10;
 export const BAG_OF = 3;
 export const FROM_HOME = 0.3;
 export const BITE = 2.6;
+export const MY_BITE = 0.95;
+export const HASTY_BITE = 0.32;
+export const MY_QUEUE = 20;
+const MY_CALL = 2.4;
+const STAY = 3;
 const CALL = 9;
 const TOGETHER = 45;
 const HAND = 0.95;
@@ -18,6 +23,8 @@ export const likesCarrots = (sp) => HUNGRY_FOR_CARROTS.includes(sp);
 export const stoopFor = (headHeight, hand = HAND) => (headHeight > TOWERING ? 0.98 : Math.max(0.05, Math.min(0.85, 1 - hand / Math.max(hand, headHeight))));
 export const handFor = (headHeight) => (headHeight < LOW_HEAD ? "feedLow" : "feed");
 
+export const biteFor = (guest) => (!guest.stays ? BITE : guest.treats > 1 ? HASTY_BITE : MY_BITE);
+
 export function createFeeding({ find, call, near, free, bite }) {
   const feasts = new Map();
 
@@ -33,32 +40,43 @@ export function createFeeding({ find, call, near, free, bite }) {
     of: (guest) => feasts.get(guest) ?? null,
     drop(guest) {
       const feast = feasts.get(guest);
-      if (feast?.beast) free(feast.beast);
+      if (feast?.beast) free(feast.beast, guest);
       feasts.delete(guest);
     },
     step(guest, dt) {
       let feast = feasts.get(guest);
       if (!feast) feasts.set(guest, (feast = { tried: new Set(), beast: null, phase: "call", t: 0, all: 0, left: 1 }));
       feast.all += dt;
+      if (guest.stays && feast.phase === "thanks") {
+        feast.t += dt;
+        if (guest.treats > 0) Object.assign(feast, { phase: "eat", t: 0, left: 1 });
+        else if (feast.t > STAY) return this.drop(guest), false;
+        return true;
+      }
       if (feast.all > TOGETHER || guest.treats <= 0) return this.drop(guest), false;
       if (!feast.beast && !begin(guest, feast)) return this.drop(guest), false;
       feast.t += dt;
       if (feast.phase === "call") {
         if (near(feast.beast, guest)) Object.assign(feast, { phase: "eat", t: 0 });
-        else if (feast.t > CALL) {
+        else if (feast.t > (guest.stays ? MY_CALL : CALL)) {
           feast.tried.add(feast.beast);
-          free(feast.beast);
+          free(feast.beast, guest);
           feast.beast = null;
         }
         return true;
       }
-      feast.left = Math.max(0, 1 - feast.t / BITE);
-      if (feast.t < BITE) return true;
+      const bites = biteFor(guest);
+      feast.left = Math.max(0, 1 - feast.t / bites);
+      if (feast.t < bites) return true;
       guest.treats--;
       bite(feast.beast, guest);
+      if (guest.stays) {
+        Object.assign(feast, { phase: guest.treats > 0 ? "eat" : "thanks", t: 0, all: 0, left: guest.treats > 0 ? 1 : 0 });
+        return true;
+      }
       const ate = feast.beast;
       Object.assign(feast, { beast: null, left: 1, tried: new Set([...feast.tried]) });
-      free(ate);
+      free(ate, guest);
       return true;
     },
   };

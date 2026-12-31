@@ -3,7 +3,7 @@ import { Beast, luck } from "./anatomy.js";
 import { FAUNA } from "./fauna-index.js";
 import { pose } from "./clay.js";
 import { pelt } from "./pelt.js";
-import { animate, bowReach, rig } from "./gait.js";
+import { animate, bowReach, mouthOf, rig } from "./gait.js";
 
 const PRINT = { elefante: "hide", rinoceronte: "hide", hipopotamo: "hide", cocodrilo: "scales", komodo: "scales", tortuga: "scales", avestruz: "feathers", flamenco: "feathers", pinguino: "feathers", tigre: "tigre", jaguar: "jaguar", irbis: "irbis", guepardo: "guepardo", vaca: "vaca", jirafa: "jirafa", nu: "nu", cebra: "cebra", ciervo: "ciervo", nessie: "nessie", pony: "pinto", gallina: "feathers", pavoreal: "feathers", lobomarino: "hide", lince: "lince", okapi: "okapi" };
 const SMOOTH = new Set(["elefante", "rinoceronte", "hipopotamo", "cocodrilo", "komodo", "tortuga", "avestruz", "flamenco", "pinguino", "nessie", "gallina", "pavoreal", "lobomarino", "pangolin"]);
@@ -130,4 +130,4 @@ export function buildAnimal(sp, seed = 1, baby = false, fine = false) {
 export function release(root) {
   root.traverse((m) => m.isSkinnedMesh && m.skeleton.dispose());
 }
-export { animate, bowReach };
+export { animate, bowReach, mouthOf };

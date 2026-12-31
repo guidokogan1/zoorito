@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BAG_OF, createFeeding, handFor, likesCarrots, stoopFor } from "../look-test/feeding.js";
+import { BAG_OF, MY_QUEUE, createFeeding, handFor, likesCarrots, stoopFor } from "../look-test/feeding.js";
 
 const table = ({ herd = ["cabra", "oveja"], arrives = () => true } = {}) => {
   const log = [];
@@ -60,4 +60,37 @@ test("a tall animal bows more and a hand goes down for a small one", () => {
   assert.ok(stoopFor(4) > stoopFor(1.6));
   assert.equal(handFor(0.5), "feedLow");
   assert.equal(handFor(2), "feed");
+});
+
+test("every carrot the player taps is eaten by the same animal, and fast", () => {
+  const { feeding, log } = table();
+  const guest = { treats: 6, stays: true };
+  let t = 0;
+  while (guest.treats > 0 && t < 30) {
+    feeding.step(guest, 0.05);
+    t += 0.05;
+  }
+  assert.equal(log.filter((line) => line === "bite cabra").length, 6);
+  assert.equal(log.filter((line) => line.startsWith("call")).length, 1);
+  assert.ok(t < 4, `${t}`);
+});
+
+test("the animal waits for one more carrot before it leaves the player", () => {
+  const { feeding, log } = table();
+  const guest = { treats: 1, stays: true };
+  serve(feeding, guest, 2);
+  assert.equal(guest.treats, 0);
+  assert.ok(!log.includes("free cabra"));
+  guest.treats = 1;
+  serve(feeding, guest, 1.5);
+  assert.equal(log.filter((line) => line === "bite cabra").length, 2);
+  serve(feeding, guest, 6);
+  assert.ok(log.includes("free cabra"));
+});
+
+test("a full queue from the player is never thrown away", () => {
+  const { feeding } = table();
+  const guest = { treats: MY_QUEUE, stays: true };
+  serve(feeding, guest, 60);
+  assert.equal(guest.treats, 0);
 });

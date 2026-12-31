@@ -42,7 +42,6 @@ export function createGuide(view) {
   let target = null;
   let lookedAt = 0;
   let framed = "";
-  let warned = "";
   let framedAt = 0;
   let seenAt = 0;
 
@@ -257,16 +256,6 @@ export function createGuide(view) {
   };
 
   const sameShelf = (step, k) => !!step?.tab && step.tool.slice(0, 2) === k.slice(0, 2);
-  const gate = (k) => {
-    const now = read();
-    const wanted = now?.step.tool;
-    if (!wanted || wanted === k || wanted === "borrar" || k === "borrar" || sameShelf(now.step, k) || view.openPen()) return null;
-    const id = now.id + k;
-    if (warned === id) return null;
-    warned = id;
-    return wanted;
-  };
-
   const later = (k) => {
     const wanted = last?.step.tool;
     return !!stamp && !!wanted && wanted !== "borrar" && wanted !== k && k !== "borrar" && !sameShelf(last.step, k);
@@ -286,5 +275,5 @@ export function createGuide(view) {
     return { from, to: target.world.gesture === "drag" ? to : null };
   };
 
-  return { sync, pass, aim, frame, gate, later, hide, on: () => !!stamp || !!praise, step: () => read()?.step || null, due: () => !stamp && !praise && !!read(), reset: () => { stamp = ""; last = null; praise = null; target = null; hide(); } };
+  return { sync, pass, aim, frame, later, hide, on: () => !!stamp || !!praise, step: () => read()?.step || null, due: () => !stamp && !praise && !!read(), reset: () => { stamp = ""; last = null; praise = null; target = null; hide(); } };
 }

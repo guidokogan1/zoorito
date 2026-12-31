@@ -415,7 +415,6 @@ export const strings = {
   },
   guide: {
     skip: "Ya lo sé",
-    first: (name) => "Después. Primero, " + name + ".",
   },
   hint: {
     label: "Pista:",

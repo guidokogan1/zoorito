@@ -594,6 +594,14 @@ export function bowReach(model, nibble) {
   return at.x;
 }
 
+export function mouthOf(model, out) {
+  const a = model.userData;
+  const trunk = a.trunk.at(-1);
+  if (trunk) return trunk.getWorldPosition(out);
+  a.hg.updateWorldMatrix(true, false);
+  return a.hg.localToWorld(out.set(...a.mouth, 0));
+}
+
 export function animate(model, dt, walk = 0, eat = 0, rate = 1, { speed = null, low = 0, swim = 0, nibble = 0 } = {}) {
   const a = model.userData;
   a.t += dt;
@@ -609,5 +617,6 @@ export function animate(model, dt, walk = 0, eat = 0, rate = 1, { speed = null, 
   const cruise = a.top * (walk > 1 ? 3.1 : 1.25) * rate;
   const dist = walk ? (speed ?? cruise) * dt : a.amp * a.top * 0.4 * dt;
   life(a, dt, clamp(1 - a.amp * 1.6) * (1 - a.eat));
+  a.look *= 1 - a.munch;
   GAITS[a.kind](a, dt, dist);
 }

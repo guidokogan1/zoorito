@@ -53,3 +53,24 @@ body:has(#hub.open) .zk-view {
 [data-device="compact"] #rl {
   display: none;
 }
+
+#pFeed {
+  position: relative;
+  touch-action: manipulation;
+}
+
+#pFeed[data-waiting]:not([data-waiting=""])::after {
+  content: attr(data-waiting);
+  position: absolute;
+  top: calc(var(--space-2) * -1);
+  right: calc(var(--space-1) * -1);
+  padding: 0 var(--space-2);
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--cream);
+}
+
+.plus.close {
+  position: fixed;
+  z-index: 60;
+}

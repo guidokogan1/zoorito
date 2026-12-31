@@ -10,6 +10,10 @@ const LENS = { wide: 74, base: 60, tight: 24 };
 const ARRIVE = 0.3;
 const DROP_SECONDS = 2.1;
 const NICE_VIEW = 5.5;
+const CLOSE_LOW = 0.6;
+const LEAN = { back: -1.4, over: 2.9 };
+const OVER_RAIL = 0.2;
+const STEEP = -1.05;
 
 const ease = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 
@@ -26,6 +30,10 @@ export function createWalk({ cine, canStand, onPath, encAt, tileOf, toWorld, ris
   let steps = [];
   let facing = null;
   let gaze = null;
+  let room = 0;
+  let lean = 0;
+  let lift = 0;
+  const head = new THREE.Vector3();
   let bob = 0;
   let speed = 0;
   const push = { x: 0, z: 0, fast: false };
@@ -54,15 +62,16 @@ export function createWalk({ cine, canStand, onPath, encAt, tileOf, toWorld, ris
     const [c, r] = tileOf(eye.x, eye.z);
     const ground = rise(c, r);
     eye.y += (ground + EYE + Math.sin(bob) * 0.028 * Math.min(1, speed / PACE) - eye.y) * 0.35;
-    spot.set(eye.x + Math.sin(yaw) * Math.cos(tilt), eye.y + Math.sin(tilt), eye.z + Math.cos(yaw) * Math.cos(tilt));
+    head.set(eye.x + Math.sin(yaw) * lean, eye.y + lift, eye.z + Math.cos(yaw) * lean);
+    spot.set(head.x + Math.sin(yaw) * Math.cos(tilt), head.y + Math.sin(tilt), head.z + Math.cos(yaw) * Math.cos(tilt));
     if (drop.left > 0) {
       const t = ease(1 - drop.left / DROP_SECONDS);
-      const from = drop.from.clone().lerp(eye, t);
+      const from = drop.from.clone().lerp(head, t);
       const at = drop.at.clone().lerp(spot, Math.min(1, t * 1.15));
       cine.open({ eye: from.toArray(), at: at.toArray(), fov: fov - (1 - t) * 14, blur: 0, mood: mood(), haze: [34, 215], near: 0.2 });
       return;
     }
-    cine.open({ eye: eye.toArray(), at: spot.toArray(), fov, blur: 0, mood: mood(), haze: [34, 215], near: 0.2 });
+    cine.open({ eye: head.toArray(), at: spot.toArray(), fov, blur: 0, mood: mood(), haze: [34, 215], near: 0.2 });
   };
 
   return {
@@ -80,8 +89,9 @@ export function createWalk({ cine, canStand, onPath, encAt, tileOf, toWorld, ris
       facing = pen;
       return true;
     },
-    lookAt(at) {
+    lookAt(at, distance = 0) {
       gaze = at;
+      room = distance;
     },
     get moving() {
       return steps.length > 0 || speed > 0.2;
@@ -172,15 +182,23 @@ export function createWalk({ cine, canStand, onPath, encAt, tileOf, toWorld, ris
       } else if (facing) {
         const hero = heroOf(facing);
         const [x, z] = hero ? [hero.root.position.x, hero.root.position.z] : toWorld(facing.c0 + (facing.w - 1) / 2, facing.r0 + (facing.h - 1) / 2);
-        steer(dt, ...(gaze ? [gaze[0], gaze[2]] : [x, z]), 2.4);
+        steer(dt, ...(gaze ? [gaze[0], gaze[2]] : [x, z]), gaze ? 5 : 2.4);
       }
-      const level = gaze && !steps.length ? Math.max(TILT.low, Math.atan2(gaze[1] - eye.y, Math.hypot(gaze[0] - eye.x, gaze[2] - eye.z))) : -0.03;
-      if (facing || steps.length) tilt += (level - tilt) * (1 - Math.exp(-dt * 2));
+      const near = gaze && !steps.length;
+      const far = near ? Math.hypot(gaze[0] - eye.x, gaze[2] - eye.z) : 0;
+      const ease = 1 - Math.exp(-dt * 4);
+      const bent = near && room > 0;
+      const low = bent && gaze[1] - eye.y < -0.6;
+      lean += ((bent ? THREE.MathUtils.clamp(far - (low ? CLOSE_LOW : room), LEAN.back, LEAN.over) : 0) - lean) * ease;
+      lift += ((low ? OVER_RAIL : 0) - lift) * ease;
+      const level = near ? Math.max(bent ? STEEP : TILT.low, Math.atan2(gaze[1] - eye.y - lift, Math.max(0.5, far - lean))) : -0.03;
+      if (facing || steps.length) tilt += (level - tilt) * (1 - Math.exp(-dt * (near ? 4 : 2)));
       place();
     },
     close() {
       active = false;
       gaze = null;
+      lean = lift = 0;
       steps = [];
       facing = null;
       push.x = push.z = 0;

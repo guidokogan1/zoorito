@@ -20,7 +20,7 @@ const told = (who, levels) => Object.entries(levels).map(([key, [ask, end]]) => 
 export const STORY = Object.fromEntries([
   ...told("rosa", {
     primercorral: ["Esta granja fue mi vida y ahora es tuya. Mi caballo tiene sed, y está solo.", "Mira cómo comen juntos. Hacía años que no lo veía tan tranquilo."],
-    alpacasdemontana: ["Mi hermana vio feliz a tu caballo. Te confía sus alpacas: tres, y otra más.", "Hoy le mando una foto a mi hermana. Va a llorar, la conozco."],
+    alpacasdemontana: ["Mi hermana vio a tu caballo y te confía tres alpacas. Extrañan a la cuarta.", "Hoy le mando una foto a mi hermana. Va a llorar, la conozco."],
     necesitanlugar: ["Cuidaste a las alpacas, y mis ovejas crecieron: ya no caben en su corral.", "Ahora sí. Un corral pequeño entristece a cualquiera."],
     abrirlaspuertas: ["Tantas bocas cuestan dinero. Los vecinos pagarían por verlos: ¿abrimos?", "¡Vino medio pueblo! Esto ya no es una granja: es un zoo."],
     tupropiocorral: ["La gente pregunta por los cerdos. Esta vez el corral lo haces tú, desde cero.", "Ya sabes todo lo que yo sabía. Lo demás lo aprenderás tú."],
