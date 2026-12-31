@@ -61,7 +61,7 @@ export const STORY = Object.fromEntries([
     elpanda: ["Si cuidaste al ciervo, puedes cuidar un panda.", "Miró a la cámara, bostezó y se dio vuelta. Qué foto."],
   }),
   ...told("ramona", {
-    loscarpinchos: ["Aquí no viene gente: lo pagó el panda. Y no hay agua.", "Ya en el agua, con cara de no deberle nada a nadie."],
+    loscarpinchos: ["Esto lo pagó el panda. Agua hay, pero lejos.", "Ya en el agua, con cara de no deberle nada a nadie."],
     patasenelagua: ["Ayer había agua donde está ese ciervo. Se la llevaron.", "Metió una pata, después la otra. Ya no me mira mal."],
     eltapir: ["Quedó un rincón sin agua. Justo ahí se esconde un tapir.", "Hoy me miró. En un tapir, eso es un abrazo."],
     losquenosemojan: ["Vuelve la lluvia, y tus canales la llevan a todos lados.", "Cabras secas, capibaras mojados. Cada cual lo suyo."],

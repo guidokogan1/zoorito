@@ -72,10 +72,20 @@ function playMove(pen, world) {
 function shield(group, world) {
   const spot = world.gaze.screenFor(group.e);
   if (spot && world.canUse("d:arbusto")) return { text: say.screen, move: { ...toolMove("d:arbusto"), label: say.hide }, cells: [spot] };
+  if (world.gaze.shy?.(group.k)) return { text: say.hidden, move: { kind: "movePen", pen: group.e, label: strings.move.button } };
   if (world.canUse("borrar") && !world.gaze.roadStays) return { text: say.reroute, move: toolMove("borrar") };
   return { text: say.dearer, move: { kind: "money", label: say.lift } };
 }
+const shore = (group, world) => ({ text: tide(world).to, move: world.flood?.nearer(group.e) ? canGrow(group, world) : { kind: "movePen", pen: group.e, label: strings.move.button } });
+const rings = (group, world) => {
+  const { flood } = world;
+  if (flood?.soaks(group.e) && !flood.up) return ringBell(world);
+  if (flood?.later(group.e)) return flood.up ? onceMore(world) : ringBell(world);
+  return shore(group, world);
+};
+const bareIce = (group, world) => group.P.some(({ k, floor }) => k === "piso" && floor === "pasto") && world.flood?.onIce?.(group.e);
 export function repair(group, world) {
+  if (bareIce(group, world)) return { text: say.noGrass, move: { kind: "movePen", pen: group.e, label: strings.move.button } };
   const problem = group.P.find(({ k }) => CLASH.has(k)) || group.P[0];
   if (problem.hired && world.swamped?.(problem.k)) return { text: say.moreCrew[problem.k], move: { kind: "staff", role: CREW_FOR[problem.k] } };
   if (problem.hired) return { text: say.coming[problem.k], move: null };
@@ -83,8 +93,7 @@ export function repair(group, world) {
   if (dry(group, world)) return share(group, world);
   if (problem.k === "seco" && world.canUse("d:canal")) return digTo(group.e, world);
   if (problem.k === "seco" && world.canUse("p:agua")) return { text: say.pool, move: toolMove("p:agua") };
-  if (problem.k === "seco") return world.flood?.soaks(group.e) && !world.flood.up ? ringBell(world) : { text: tide(world).to, move: canGrow(group, world) };
-  if (problem.k === "piso" && problem.floor === "pasto" && world.flood?.onIce?.(group.e)) return { text: say.noGrass, move: { kind: "movePen", pen: group.e, label: strings.move.button } };
+  if (problem.k === "seco") return rings(group, world);
   if (problem.k === "piso" && problem.floor !== "agua" && world.flood?.up && world.flood.kind !== "rio" && world.flood.wetIn(group.e) && world.canUse("h:subir")) return { text: say.sunk, move: toolMove("h:subir", group.e) };
   if (problem.k === "piso" && world.flood?.up && world.flood.wetIn(group.e)) return { text: tide(world).first, move: { kind: "river", label: tide(world).backNow } };
   if (problem.k === "acecho") return { text: say.apart, move: { kind: "movePen", pen: group.e, label: strings.move.button } };
@@ -166,13 +175,11 @@ const helpers = {
     return flood.up ? { text: say.almost, move: null } : ringBell(world);
   },
   calm(goal, world) {
-    const help = helpers.wants(goal, world);
-    return world.flood.up && help.text === say.almost ? letItGo(world) : help;
+    return world.flood.up ? letItGo(world) : helpers.wants(goal, world);
   },
   both(goal, world) {
     if (!world.flood.proof) return helpers.dry({ ...goal, ring: 1 }, world);
-    const help = helpers.wants(goal, world);
-    return world.flood.up ? letItGo(world) : help;
+    return world.flood.up ? letItGo(world) : helpers.wants(goal, world);
   },
   reeds(goal, world) {
     const help = digTo(world.flood.reeds, world);
@@ -182,7 +189,7 @@ const helpers = {
     if (world.flood.up && world.flood.n < goal.ring) return onceMore(world);
     if (world.flood.iceLeft >= goal.n && world.flood.up) return { text: say.almost, move: null };
     const spot = !world.flood.up && world.canUse("d:toldo") && world.flood.shadeSpot();
-    if (spot && !(world.flood.n && world.flood.iceLeft >= goal.n)) return { text: say.shade, move: toolMove("d:toldo"), cells: [spot] };
+    if (spot && world.flood.iceAfter(goal.ring) < goal.n) return { text: say.shade, move: toolMove("d:toldo"), cells: [spot] };
     return world.flood.up ? letItGo(world) : ringBell(world);
   },
   ditch(goal, world) {

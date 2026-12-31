@@ -290,3 +290,28 @@ Queda:
 - 29: el suelo de tierra del corral nuevo se dibuja como bosque y parece otro suelo. La foto puede salir con el animal de espaldas.
 - 30: una valla de arbusto o de piedra no tapa las miradas y nada lo avisa.
 - 27: la tarjeta de la cría muestra una oveja adulta, y el rinoceronte «descansa» de pie.
+
+## Ronda 12 · niveles 31 a 40, tres críticos en teléfono (31/12)
+
+Arreglado:
+- 31: el canal no aparecía en Construir y el nivel no se podía ganar la primera vez. Tampoco aparecían la zanja (21 a 25) ni el toldo (36 a 40). Ahora están en Decoración.
+- 36 y 37: mover un corral se negaba siempre con «Hay agua en medio», aunque no hubiera. Ahora cruza el hielo.
+- «Cava lo marcado» no mostraba ninguna marca. Ahora se ven, y la cámara va hasta ellas.
+- 33: las casillas naranjas se ven, y la línea que las explica espera a que haya un tapir. El camino de entrada no se borra: hay que esconder el corral.
+- 32: «Tapar un canal la devuelve» sale mientras sirve, no después de ganar.
+- 34: la lluvia llega más lejos y sí moja a las cabras. Con lluvia, la ayuda de los capibaras pide que pare.
+- 35: el camino de canales marcado rodea los corrales.
+- 36: si falta hielo, la ayuda pide un toldo y ya no da vueltas entre calor y frío. Con el corral sobre el hielo, primero manda a mudarlo y después a comprar.
+- 38: «Llévalos a la orilla» agranda hacia el agua o manda a mover. La cuadrícula se dibuja también sobre el hielo.
+- 39: hay nieve con sol en lugar de arena.
+- 40: la meta de hielo dice «segundo deshielo» y no se llena antes.
+- El botón del agua baja si hay un aviso arriba y se esconde con un corral abierto. Después del primer deshielo dice «Otro deshielo».
+- La tarjeta de ayuda muestra al animal del que habla.
+
+Queda:
+- 31: la foto se rechaza si el corral se ensució, y el aviso no dice que es por eso.
+- 32: con el agua agotada, la ayuda no señala qué canal tapar.
+- 34: la segunda solución del robot no termina la parte de las ovejas.
+- 36: el agua y la comida que se compran para el corral del hielo quedan ahí si se mudan sólo los animales.
+- 37, parte 2: «Dibujar» puede llevar la cámara a la entrada.
+- 38 y 40: nadie los terminó a mano. El robot sí.

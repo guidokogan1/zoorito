@@ -12,7 +12,7 @@ export function createGuideCells({ THREE, size, spotOf, ink, light }) {
     return mesh;
   };
   const rim = sheet(ink, 0.5, 4);
-  const fill = sheet(light, 0.62, 5);
+  const fill = sheet(light, 0.82, 5);
   const group = new THREE.Group();
   group.add(rim, fill);
   const dummy = new THREE.Object3D();
@@ -31,7 +31,7 @@ export function createGuideCells({ THREE, size, spotOf, ink, light }) {
     if (next === drawn) return;
     drawn = next;
     fill.material.color.set(clearing ? CLEAR : light);
-    fill.material.opacity = clearing ? 0.85 : 0.62;
+    fill.material.opacity = clearing ? 0.85 : 0.82;
     spots.forEach(([x, y, z], i) => {
       dummy.position.set(x, y + 0.05, z);
       dummy.scale.set(size * 0.96 * grow, 1, size * 0.96 * grow);

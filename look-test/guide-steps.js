@@ -175,7 +175,7 @@ export function needOfStep(groups, step) {
   return null;
 }
 
-export const waitsForCalm = ({ when, steps }, i) => onlyTells(steps[i]) && (!!when || i > 0);
+export const waitsForCalm = ({ when, steps }, i) => onlyTells(steps[i]) && !steps[i].now && (!!when || i > 0);
 
 export function lessonDue(lessons, { learned, passed, key, state, game }) {
   const fits = ({ at }) => !at || (at === key && !passed(at));

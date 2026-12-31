@@ -97,9 +97,9 @@ export const iceGoal = (n, game, { ring = 1 } = {}) => ({
   asks: "ice",
   n,
   ring,
-  t: "Quedan " + n + " casillas de hielo tras el deshielo",
+  t: "Quedan " + n + " casillas de hielo tras el " + (ring > 1 ? "segundo " : "") + "deshielo",
   ok: (S) => highWater(S, ring) && game.iceLeft >= n,
-  prog: (S) => (S.tide?.up ? Math.min(n, game.iceLeft) : 0) + "/" + n,
+  prog: (S) => (highWater(S, ring) ? Math.min(n, game.iceLeft) : 0) + "/" + n,
 });
 export const ditchesIn = (S) => (S.deco || []).filter(({ t }) => t === "zanja").length;
 export const ditchGoal = (n, game) => ({

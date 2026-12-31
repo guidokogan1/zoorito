@@ -31,6 +31,10 @@ function lane(S, from, to, r, skin = "arena") {
   for (let c = from; c <= to; c++) S.paths[cell(c, r)] = skin;
 }
 
+function tapirRoad(S) {
+  avenue(S, 14, 10, 5);
+  lane(S, 4, 5, 5);
+}
 function rhinoRoad(S) {
   avenue(S, 14, 10, 1);
   lane(S, 8, 12, 6);
@@ -1463,12 +1467,12 @@ export function createLevels(ALL, game) {
       tools: ["recinto", "camino", "p:pasto", "p:tierra", "o:comida", "d:canal", "a:tapir", "d:arbol", "d:arbusto", "d:pino", "d:flores", "borrar"],
       edit: true,
       gaze: { tapir: 0 },
+      road: tapirRoad,
       fixed: [{ kind: "laguna", at: [[1, 7, 2, 2]] }],
       marsh: { dry: 18 },
       news: "No quiere que lo miren, y sin agua no vive.",
       start: (S) => {
-        avenue(S, 14, 10, 5);
-        lane(S, 4, 5, 5);
+        tapirRoad(S);
         pen(S, 1, 0, 3, 4, 3, grass);
         dig(S, [1, 6], [1, 4, 2, 5], [0, 4, 0, 5], [3, 5]);
         S.objs.push({ t: "comida", c: 3, r: 3 });
@@ -1479,7 +1483,7 @@ export function createLevels(ALL, game) {
     },
     {
       key: "losquenosemojan",
-      rev: 2,
+      rev: 3,
       name: "Los que no se mojan",
       W: 14,
       H: 10,
@@ -1490,7 +1494,7 @@ export function createLevels(ALL, game) {
       tools: ["recinto", "camino", "p:pasto", "p:roca", "p:tierra", "h:subir", "h:bajar", "o:agua", "o:comida", "d:canal", "a:cabra", "a:carpincho", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "borrar"],
       edit: true,
       fixed: [{ kind: "laguna", at: [[0, 0, 2, 2]] }],
-      marsh: { dry: 9, rain: 62 },
+      marsh: { dry: 9, rain: 78 },
       news: "Lo azul se inunda cuando llueve.",
       start: (S) => {
         avenue(S, 14, 10, 5);
