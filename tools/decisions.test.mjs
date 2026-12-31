@@ -64,12 +64,12 @@ test("una parte con meta propia trae plata, avance y una ayuda con botón", () =
   assert.ok(parts.length >= 3);
   for (const { level, part } of parts) {
     assert.ok(part.grant >= 500, level.key);
-    assert.match(part.prog({ shots: {} }), /^0\/\d$/, level.key);
+    assert.match(part.prog({ shots: {} }), /^0\/\d+$/, level.key);
     assert.ok(part.cast.every((sp) => SP[sp]), level.key);
     const sad = part.cast.map((k, i) => ({ e: { id: i }, k, cnt: 2, P: [], score: 6, next: [] }));
     const { text, move } = helpFor(part, {
       groups: sad, pens: 1, total: 4, kinds: 2, count: () => 2, canUse: () => true, fits: () => true, hasTab: () => true,
-      lit: 0, night: false, beauty: 20, price: 10, fair: 15, complaints: [], served: () => false, born: () => 0,
+      lit: 0, night: false, beauty: 20, price: 10, fair: 15, complaints: [], served: () => false, born: () => 0, gaze: { looks: () => 0, screenFor: () => [0, 0], unseen: () => false, earning: 0 }, ladders: () => [[0, 0]], funLeft: () => ({ found: [], kinds: 0 }),
     });
     assert.ok(text.length > 8 && move, level.key + ": " + text);
   }

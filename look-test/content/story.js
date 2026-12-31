@@ -54,11 +54,11 @@ export const STORY = Object.fromEntries([
     granrio: ["Viene la crecida grande: tres veces, cada vez más.", "Bajó el agua y todo floreció. Una periodista lo vio."],
   }),
   ...told("lina", {
-    losbabuinos: ["Escribo sobre animales que nadie quiere: babuinos.", "Me robaron el bolígrafo. Mi mejor final."],
-    elrinoceronte: ["Quedan pocos rinocerontes. Quiero contar cómo vive uno.", "Salió hoy. Hay quien llora al ver la foto."],
-    loquedicelagente: ["Dicen que eres muy bueno. Lo preguntaré a la salida.", "Siete de diez volverían. Tres seguían con las cabras."],
-    elciervoreal: ["El ciervo real solo vive en lugares muy bonitos.", "Tengo la portada. El ciervo ni se movió: posó."],
-    elpanda: ["Muy pocos zoos cuidan un panda. Les hablé del tuyo.", "El panda se queda. Ya te conocen hasta en el pantano."],
+    losbabuinos: ["Fui a ver a los babuinos y me robaron el sombrero.", "Ya no se escapan. Me devolvieron el sombrero."],
+    elrinoceronte: ["Por mi nota, todos vienen a mirar al rinoceronte.", "Con menos ojos encima, por fin se echó a dormir."],
+    loquedicelagente: ["Vienen tantos que nadie la pasa bien. ¿Qué dirán?", "Subiste la entrada y descansaron los dos: él y ellos."],
+    elciervoreal: ["Todos pagan por ver al ciervo real, y ya no puede más.", "Nadie lo vio. Y nadie pidió que le devolvieran nada."],
+    elpanda: ["Si cuidaste al ciervo, puedes cuidar un panda.", "Miró a la cámara, bostezó y se dio vuelta. Qué foto."],
   }),
   ...told("ramona", {
     loscarpinchos: ["Cuatro capibaras andan por la carretera. Sin casa.", "Ya en el agua, con cara de no deberle nada a nadie."],

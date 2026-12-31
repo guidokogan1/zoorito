@@ -97,3 +97,21 @@ export const newPhoto = (sp) => () => ({
     if (S.shots) delete S.shots[sp];
   },
 });
+
+export const shownGoal = (sp, game, n = 0) => ({
+  asks: "shown",
+  sp,
+  n,
+  kinds: [sp],
+  t: capital(SP[sp].name) + " feliz " + (n ? "con " + n + " visitantes" : "y a la vista"),
+  ok: (S) => game.happy(S, sp) > 0 && game.looksAt(sp) > 0 && game.crowd >= n,
+  prog: (S) => (n ? Math.min(n, game.happy(S, sp) ? game.crowd : 0) + "/" + n : +(game.happy(S, sp) > 0 && game.looksAt(sp) > 0) + "/1"),
+});
+export const hiddenGoal = (sp, n, game) => ({
+  asks: "hidden",
+  sp,
+  n,
+  t: "Gana $" + n + " por segundo sin mostrarlo",
+  ok: (S) => S.anims.some((one) => one.sp === sp) && !game.looksAt(sp) && game.earning >= n,
+  prog: () => Math.min(n, Math.floor(game.earning)) + "/" + n,
+});

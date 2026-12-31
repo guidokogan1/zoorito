@@ -2,7 +2,7 @@ import { SP, GROUP_MIN, minAreaM2 } from "../animal-catalog.js";
 import { tilesFor } from "../scale.js";
 import { PEN_TILE_PRICE } from "./economy.js";
 import { strings } from "./strings.js";
-import { allCozy, everyoneFed, looseFed, nearlyPerfect, newPhoto } from "./goals.js";
+import { allCozy, everyoneFed, looseFed, nearlyPerfect, newPhoto, shownGoal } from "./goals.js";
 
 const say = strings.stages;
 const more = (wants, beat, extra = {}) => ({ kind: "more", wants, beat, ...extra });
@@ -30,10 +30,10 @@ export const STAGES = {
   eloso: [more({ ciervo: 4 }, "Bajaron dos ciervos más. Que tampoco se mojen."), people(24, "En el puerto todos hablan del oso pescador.")],
   eltigre: [more({ tapir: 1 }, "Detrás nadó un tapir. Quiere orilla, pero sin tigre."), people(22, "Nadie cree que haya un tigre.")],
   granrio: [well(0.5, "Están a salvo. Ahora falta que olviden la crecida."), people(44, "Los vecinos quieren ver a sus animales.")],
-  losbabuinos: [swap("oveja", { cabra: 4 }, "Las ovejas vuelven con Rosa. Llegan cuatro cabras."), people(36, "Salió el primer artículo. Mañana habrá fila.")],
-  elrinoceronte: [more({ cebra: 3 }, "Está solo. Tres cebras le harán compañía a distancia."), swap("cebra", { gacela: 4 }, "Las cebras se van con Amara. Llegan cuatro gacelas."), people(26, "El artículo sale mañana y todos querrán verlo.")],
-  loquedicelagente: [lovely(72, "Un señor me dijo: «Le falta verde». Anotado."), people(56, "Ahora quiero preguntar a mucha más gente.")],
-  elciervoreal: [swap("alpaca", { llama: 3 }, "Las alpacas se van con Rosa. Llegan tres llamas."), people(38, "La portada ya está en la calle. Prepara la entrada.")],
+  losbabuinos: [people(30, "Uno robó un sombrero y salió en la tapa. ¡Viene gente!"), goal(newPhoto("mono"), "Me falta la foto del ladrón de sombreros.")],
+  elrinoceronte: [more({ cebra: 3 }, "Llegan tres cebras. A ellas les encanta que las miren."), people(34, "El artículo sale mañana y todos querrán verlo.")],
+  loquedicelagente: [lovely(72, "Un señor me dijo: «Le falta verde». Anotado."), goal((game) => shownGoal("rinoceronte", game, 45), "Zoo lleno y rinoceronte en paz. ¿Se puede?")],
+  elciervoreal: [people(44, "Preguntan por él. Muéstrales a los demás."), lovely(70, "La portada será tu zoo, no el ciervo.")],
   elpanda: [well(0.5, "También miran a los demás. Que estén igual de bien.")],
 
   loscarpinchos: [more({ ciervopantano: 2 }, "Con ellos venían dos ciervos. Se conocen de siempre."), people(30, "En el pueblo todos quieren ver a los capibaras.")],

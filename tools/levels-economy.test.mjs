@@ -17,7 +17,7 @@ const zero = () => 0;
 const game = new Proxy({ groupsCache: [], fmt: String, DECO: {} }, { get: (t, k) => (k in t ? t[k] : zero) });
 const levels = createLevels(["a:panda"], game);
 const PATH_COST = PATH_PRICES.arena;
-const DECO_COST = { puesto: 200, bebidas: 180, banos: 250, arbol: 40, arbusto: 20, flores: 20, banco: 30, fuente: 300, farol: 40, zanahorias: 120, zanja: 40 };
+const DECO_COST = { piedra: 30, puesto: 200, bebidas: 180, banos: 250, arbol: 40, arbusto: 20, flores: 20, banco: 30, fuente: 300, farol: 40, zanahorias: 120, zanja: 40 };
 
 const builds = createRequire(import.meta.url)("./robot/builds.js");
 
@@ -77,7 +77,7 @@ function costOf(level, build) {
   const state = initial(level);
   for (const [id, c0, r0, w, h] of build.resize || []) Object.assign(state.encs.find((e) => e.id === id), { c0, r0, w, h });
   const raised = (build.lift || []).reduce((sum, id) => sum + ((pen) => pen.w * pen.h)(state.encs.find((e) => e.id === id)), 0) + (build.pens || []).filter((spec) => spec.raise).reduce((sum, { at }) => sum + at[2] * at[3], 0);
-  let manual = raised * STEP_PRICE + (build.ditch || []).length * DECO_COST.zanja + (build.things || []).reduce((sum, [, , t]) => sum + care[t].price, 0);
+  let manual = raised * STEP_PRICE + (build.ditch || []).length * DECO_COST.zanja + (build.things || []).reduce((sum, [, , t]) => sum + care[t].price, 0) + (build.plant || []).reduce((sum, [, , t]) => sum + DECO_COST[t], 0) + (build.hill || []).length * STEP_PRICE + floorPrice("agua", (build.pool || []).length);
   let drawn = 0;
   const water = { added: 0, lake: 0 };
   for (const spec of build.pens || []) {
@@ -143,9 +143,9 @@ test("cada nivel tiene una forma de ganar que la plata inicial paga", () => {
   });
 });
 
-test("del 11 al 20 hay dos respuestas distintas y la plata alcanza para las dos", () => {
+test("del 11 al 30 hay dos respuestas distintas y la plata alcanza para las dos", () => {
   const second = createRequire(import.meta.url)("./robot/other-way.js");
-  const twoWays = levels.filter((level, i) => (i >= 10 && i < 20) || level.fixed);
+  const twoWays = levels.filter((level, i) => (i >= 10 && i < 30) || level.fixed);
   assert.deepEqual(Object.keys(second), twoWays.map((level) => level.key));
   for (const level of twoWays) {
     assert.notDeepEqual(second[level.key], builds[level.key], level.key);

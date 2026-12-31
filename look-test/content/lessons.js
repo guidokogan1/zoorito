@@ -44,6 +44,9 @@ export const createLessons = (game) => [
   inLevel("solitario", "eloso", { t: "Si subes uno, moja a otro.", hold: 7000 }, { t: "La zanja se traga el agua.", tool: "d:zanja", done: (S) => decor(S, "zanja") > 0 }),
   inLevel("orilla", "eltigre", { t: "No cruza puentes, pero nada.", hold: 7000 }, { t: "Dale un corral en la orilla.", tool: "recinto", box: [6, 0, 4, 4], done: (S) => S.encs.length > 2 }),
   inLevel("tercera", "granrio", { t: "El río crece tres veces.", hold: 7000 }),
+  inLevel("aburridos", "losbabuinos", { t: "Quieren 3 juegos distintos.", hold: 7000, done: (S) => !!S.got?.[0] }, { t: "Junto a la valla, trepan.", hold: 7000, done: (S) => !!S.got?.[0] }),
+  inLevel("miradas", "elrinoceronte", { t: "Lo naranja: desde ahí miran.", hold: 7000, done: (S) => !!S.got?.[0] }, { t: "Miran lo que está más cerca.", hold: 7000, done: (S) => !!S.got?.[0] }),
+  inLevel("escondido", "elciervoreal", { t: "Que nadie lo vea.", hold: 7000, done: (S) => !!S.got?.[0] }, { t: "Los demás traen el dinero.", hold: 7000 }),
   inLevel(
     "entrada",
     "loquedicelagente",

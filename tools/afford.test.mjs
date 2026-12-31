@@ -31,7 +31,7 @@ function worldOf(level, groups, change = {}) {
     count: (sp) => groups.filter(({ k }) => k === sp).reduce((sum, { cnt }) => sum + cnt, 0), canUse, fits: () => false,
     hasTab: (tab) => level.tools.some((tool) => (tab === "deco" ? /^d:(arbol|flores|banco|arbusto)$/ : /^a:/).test(tool)),
     penOf: () => ({ id: 1 }), stepsFor: () => 0, inside: 3, adorned: 0, crowd: 4, lit: 0.4, night: !!level.night, beauty: 20,
-    price: 10, fair: 15, complaints: [], served: () => false, born: () => 0, spent: 0, cap: Infinity, money: String, flood: level.flood ? { up: false, n: 0, ditches: 0, landing: false, crossing: null, swamps: () => false, soaks: () => false } : null, ...change,
+    price: 10, fair: 15, complaints: [], served: () => false, born: () => 0, gaze: { looks: () => 0, screenFor: () => [0, 0], unseen: () => false, earning: 0 }, ladders: () => [[0, 0]], funLeft: () => ({ found: [], kinds: 0 }), spent: 0, cap: Infinity, money: String, flood: level.flood ? { up: false, n: 0, ditches: 0, landing: false, crossing: null, swamps: () => false, soaks: () => false } : null, ...change,
   };
 }
 

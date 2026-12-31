@@ -45,6 +45,9 @@ export function fixFor(group, canUse) {
   if (problem.k === "space" && canUse("grow")) return { kind: "grow", pen };
   if (problem.k === "mojado") return canUse("d:zanja") ? toolMove("d:zanja") : canUse("h:subir") ? toolMove("h:subir", pen) : { kind: "movePen", pen };
   if (problem.k === "seco") return { kind: "movePen", pen };
+  if (problem.k === "miradas") return canUse("d:arbusto") ? { ...toolMove("d:arbusto"), label: say.hide } : canUse("borrar") ? toolMove("borrar") : { kind: "money", label: say.lift };
+  if (problem.k === "escalera") return toolMove("borrar", pen);
+  if (problem.k === "aburrido") return canUse("o:juguete") ? toolMove("o:juguete", pen) : { kind: "pen", pen };
   if (problem.k === "ruido" && canUse("borrar")) return { ...toolMove("borrar", pen), label: say.hush };
   if (CREW_FOR[problem.k]) return { kind: "staff", role: CREW_FOR[problem.k] };
   if (BRING.has(problem.k) && canUse("a:" + group.k)) return toolMove("a:" + group.k, pen);
@@ -59,6 +62,18 @@ const share = (group, world) => (world.lakeside ? { text: say.toLake, move: { ki
 const stateOf = (sp, problem) => (problem.k === "piso" ? say.floor[problem.floor] : say.state[problem.k === "miedo" && SP[sp].predator ? "solo" : problem.k]);
 const part = (pen, { sp, build }, canUse) => (sp ? { kind: "move", pen, sp, label: strings.move.button } : build && canUse("recinto") ? toolMove("recinto") : null);
 const sendBack = (pen, sp, n) => ({ text: named(sp, n, (name) => say.stray(n, name)), move: { kind: "sellAnimal", sp, pen, label: strings.afford.move } });
+const PLAY = [["juguete", "o:juguete"], ["arbol", "d:arbol"], ["piedra", "d:piedra"], ["loma", "h:subir"]];
+function playMove(pen, world) {
+  const { found } = world.funLeft(pen);
+  const next = PLAY.find(([kind, tool]) => !found.includes(kind) && world.canUse(tool));
+  return next ? toolMove(next[1], pen) : { kind: "pen", pen };
+}
+function shield(group, world) {
+  const spot = world.gaze.screenFor(group.e);
+  if (spot && world.canUse("d:arbusto")) return { text: say.screen, move: { ...toolMove("d:arbusto"), label: say.hide }, cells: [spot] };
+  if (world.canUse("borrar")) return { text: say.reroute, move: toolMove("borrar") };
+  return { text: say.dearer, move: { kind: "money", label: say.lift } };
+}
 export function repair(group, world) {
   const problem = group.P.find(({ k }) => CLASH.has(k)) || group.P[0];
   if (problem.hired && world.swamped?.(problem.k)) return { text: say.moreCrew[problem.k], move: { kind: "staff", role: CREW_FOR[problem.k] } };
@@ -66,6 +81,9 @@ export function repair(group, world) {
   if (problem.k === "bebedero" && world.bowlFor?.(group.e)) return { text: say.bowlSpare, move: { kind: "care", item: "agua", pen: group.e, moved: true, label: say.bring } };
   if (dry(group, world)) return share(group, world);
   if (problem.k === "seco") return world.flood?.soaks(group.e) ? ringBell(say.riverReady) : { text: say.riverTo, move: canGrow(group, world) };
+  if (problem.k === "miradas") return shield(group, world);
+  if (problem.k === "escalera") return { text: say.ladder, move: toolMove("borrar", group.e), cells: world.ladders(group.e) };
+  if (problem.k === "aburrido") return { text: say.fun(problem.left || 1), move: playMove(group.e, world) };
   const stray = CLASH.has(problem.k) && world.stray?.(group.e);
   if (stray) return sendBack(group.e, stray, world.count(stray));
   if (group.full && CARE[problem.k] && world.canUse("borrar")) return { text: say.full, move: { ...toolMove("borrar", group.e), label: say.clearFence } };
@@ -195,6 +213,8 @@ const helpers = {
     if (sad) return repair(sad, world);
     if (world.night && world.lit < 0.9) return lamps(world);
     if (world.price > world.fair) return { text: say.dear(world.price), move: { kind: "money", label: say.lower } };
+    const unseen = world.gaze && world.groups.find((group) => world.gaze.unseen(group) && !group.star);
+    if (unseen) return { text: named(unseen.k, unseen.cnt, say.unseen), move: { kind: "road", only: unseen.e, label: say.tools.camino } };
     const loud = world.complaints?.find(({ tip, act }) => tip && answers(act, world));
     if (loud) return { text: loud.tip, move: { kind: "go", act: loud.act } };
     if (world.beauty < 60 && world.hasTab("deco")) return decorate(world, say.crowdDecor);
@@ -260,6 +280,22 @@ const helpers = {
     const lack = goal.svc.filter((kind) => !world.served(kind));
     const tool = lack.map((kind) => SVC_TOOL[kind]).find(world.canUse);
     return { text: say.svc[lack.find((kind) => world.canUse(SVC_TOOL[kind])) || lack[0]] || say.almost, move: tool ? toolMove(tool) : null };
+  },
+  shown(goal, world) {
+    const sad = unhappy(world, [goal.sp]);
+    if (sad) return repair(sad, world);
+    if (!world.gaze?.looks(goal.sp)) return { text: say.show, move: toolMove("camino") };
+    return goal.n ? helpers.crowd({ n: goal.n }, world) : { text: say.almost, move: null };
+  },
+  hidden(goal, world) {
+    const home = world.groups.find((group) => group.k === goal.sp);
+    if (!home) return bring(world, [[goal.sp, 1]]);
+    if (world.gaze?.looks(goal.sp)) return { ...shield(home, world), text: say.hidden };
+    const sad = unhappy(world);
+    if (sad) return repair(sad, world);
+    const unseen = world.groups.find((group) => group.k !== goal.sp && world.gaze?.unseen(group));
+    if (unseen) return { text: named(unseen.k, unseen.cnt, say.unseen), move: { kind: "road", only: unseen.e, label: say.tools.camino } };
+    return moreAnimals(world, say.earn);
   },
   shelter(goal, world) {
     const sad = unhappy(world);

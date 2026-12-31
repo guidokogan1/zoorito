@@ -1,6 +1,6 @@
 import { strings } from "./strings.js";
 import { stagesOf } from "./stages.js";
-import { photoGoal, comfyGoal, cozyGoal, feedingGoal, handGoal, strollingGoal, lookedAtGoal, shelterGoal, sheltered, dryGoal, ditchGoal, islandGoal, wharfGoal } from "./goals.js";
+import { photoGoal, comfyGoal, cozyGoal, feedingGoal, handGoal, strollingGoal, lookedAtGoal, shelterGoal, sheltered, dryGoal, ditchGoal, islandGoal, wharfGoal, shownGoal, hiddenGoal } from "./goals.js";
 import { SP, goodAreaM2, needM2 } from "../animal-catalog.js";
 import { tilesFor } from "../scale.js";
 import { gives } from "../fixed-cells.js";
@@ -1209,97 +1209,95 @@ export function createLevels(ALL, game) {
     },
     {
       key: "losbabuinos",
+      rev: 1,
       name: "Los babuinos",
       W: 14,
       H: 10,
-      money: 2200,
+      money: 900,
       wx: "sol",
-      events: ["escape", "viral", "influencer", "cria"],
-      eventGap: 60,
-      tools: ["recinto", "p:pasto", "p:roca", "p:arena", "o:agua", "o:comida", "o:juguete", "a:mono", "d:arbol", "d:piedra", "d:flores", "borrar"],
+      events: ["escape"],
+      eventGap: 35,
+      restless: "mono",
+      tools: ["recinto", "p:pasto", "p:roca", "p:arena", "p:agua", "h:subir", "h:bajar", "o:agua", "o:comida", "o:juguete", "d:arbol", "d:piedra", "d:flores", "d:banco", "borrar"],
       edit: true,
-      news: "Corral propio con roca, arena y un juguete.",
+      news: "Se escapan porque se aburren.",
       start: (S) => {
         avenue(S, 14, 10, 1);
-        pen(S, 1, 3, 1, 3, 3, grass);
-        care(S, 3, 1, 3, 3, ["agua", "comida"]);
-        herd(S, "oveja", 2, 1);
+        pen(S, 1, 2, 3, 4, 3, sided("roca", "arena", 0.5));
+        care(S, 2, 3, 4, 3, ["agua", "comida", "agua", "comida"]);
+        garden(S, [["arbol", 5, 4]]);
+        herd(S, "mono", 4, 1);
       },
-      goals: [
-        happyGoal("4 babuinos felices", { mono: 4 }, game),
-        budgetGoal(2150),
-        beautyGoal(45, game),
-      ],
+      moment: { act: "run", sp: ["mono"] },
+      goals: [happyGoal("4 babuinos felices", { mono: 4 }, game), budgetGoal(480), beautyGoal(55, game)],
       steps: [
-        {
-          t: "Los babuinos no conviven con nadie: dibújales un corral propio. El más pequeño alcanza.",
-          tool: "recinto",
-          done: (S) => S.encs.length > 1,
-        },
-        {
-          t: "Trae <b>4 babuinos</b>. Quieren rocas, arena y un <b>juguete</b>.",
-          done: (S) => game.count(S, "mono") >= 4,
-        },
-        { t: PEN_STEP, done: () => false },
+        { t: "Los babuinos se aburren. Quieren <b>tres cosas distintas</b>: un juguete, un árbol, una piedra, una loma o un charco.", done: () => false },
+        { t: "Lo que está pegado a la valla les sirve de escalera. Ponlo en el medio.", done: () => false },
       ],
     },
     {
       key: "elrinoceronte",
-      rev: 1,
+      rev: 2,
       name: "El rinoceronte",
       W: 14,
       H: 10,
-      money: 2000,
+      money: 1100,
       wx: "sol",
-      tools: ["recinto", "camino", "p:tierra", "p:pasto", "p:agua", "o:agua", "o:comida", "a:rinoceronte", "d:arbol", "d:arbusto", "d:piedra", "borrar"],
+      gaze: { rinoceronte: 4 },
+      tools: ["recinto", "camino", "p:tierra", "p:pasto", "p:agua", "o:agua", "o:comida", "a:rinoceronte", "d:arbol", "d:arbusto", "d:piedra", "d:zanahorias", "borrar"],
       edit: true,
-      events: ["escape", "viral", "influencer", "cria"],
+      events: ["viral", "influencer", "cria"],
       eventGap: 60,
-      news: `${room({ rinoceronte: 1 })} y mucha tierra.`,
+      news: "Cada casilla de camino es una mirada.",
       start: (S) => {
-        avenue(S, 14, 10, 5);
+        pen(S, 1, 8, 1, 5, 5, sided("tierra", "pasto", 0.6));
+        care(S, 8, 1, 5, 5, ["agua", "comida"]);
+        herd(S, "rinoceronte", 1, 1);
+        pen(S, 2, 3, 6, 3, 3, grass);
+        care(S, 3, 6, 3, 3, ["agua", "comida"]);
+        herd(S, "oveja", 3, 2);
+        avenue(S, 14, 10, 1);
+        lane(S, 8, 12, 6);
       },
-      goals: [
-        happyGoal("Un rinoceronte feliz", { rinoceronte: 1 }, game),
-        budgetGoal(2000),
-        feedingGoal(6),
-      ],
+      moment: { act: "rest", sp: ["rinoceronte"] },
+      goals: [shownGoal("rinoceronte", game), budgetGoal(420), feedingGoal(5)],
       steps: [
-        {
-          t: `El rinoceronte necesita <b>${room({ rinoceronte: 1 })}</b> y mucha <b>tierra</b>. Cuesta mucho: planea el corral antes de comprar.`,
-          tool: "recinto",
-          done: (S) => S.encs.length > 0,
-        },
-        { t: "Trae el <b>rinoceronte</b>.", done: (S) => game.count(S, "rinoceronte") >= 1 },
-        { t: PEN_STEP, done: () => false },
+        { t: "El rinoceronte tiene lugar, agua y comida. Lo que lo cansa es <b>tanta gente mirando</b>.", done: () => false },
+        { t: "La gente mira lo que tiene más cerca. Un arbusto en medio también tapa.", done: () => false },
       ],
     },
     {
       key: "loquedicelagente",
+      rev: 1,
       name: "Lo que dice la gente",
       W: 14,
       H: 10,
       money: 1400,
       wx: "sol",
-      events: ["escape", "viral", "influencer", "inspector", "cria"],
+      events: ["viral", "influencer", "inspector", "cria"],
       eventGap: 60,
       tix: true,
-      tools: ["camino", "c:piedra", "c:ladrillo", "d:puesto", "d:bebidas", "d:banos", "d:banco", "d:farol", "d:flores", "d:arbol", "d:fuente", "borrar"],
+      gaze: { rinoceronte: 4 },
+      tools: ["camino", "c:piedra", "c:ladrillo", "d:puesto", "d:bebidas", "d:banos", "d:banco", "d:farol", "d:flores", "d:arbusto", "d:arbol", "d:fuente", "borrar"],
       edit: true,
-      cast: ["oveja", "caballo", "cabra"],
-      news: "La gente paga entrada, y opina.",
+      cast: ["oveja", "caballo", "rinoceronte"],
+      news: "Más cara la entrada, menos miradas.",
       start: (S) => {
         pen(S, 1, 2, 1, 4, 3, grass);
-        pen(S, 2, 8, 1, 3, 3, grass);
+        pen(S, 2, 8, 0, 3, 3, grass);
         pen(S, 3, 3, 5, 3, 3, sided("roca", "pasto", 0.4));
+        pen(S, 4, 8, 4, 5, 5, sided("tierra", "pasto", 0.6));
         care(S, 2, 1, 4, 3, ["agua", "comida"]);
-        care(S, 8, 1, 3, 3, ["agua", "comida", "comida"]);
+        care(S, 8, 0, 3, 3, ["agua", "comida", "comida"]);
         care(S, 3, 5, 3, 3, ["agua", "comida", "comida"]);
+        care(S, 8, 4, 5, 5, ["agua", "comida"]);
         herd(S, "caballo", 2, 1);
         herd(S, "oveja", 3, 2);
         herd(S, "cabra", 3, 3);
+        herd(S, "rinoceronte", 1, 4);
         avenue(S, 14, 10, 1);
       },
+      moment: { act: "rest", sp: ["rinoceronte"] },
       goals: [
         { asks: "people", t: "70% de visitantes contentos", ok: () => game.satCache >= 70, prog: () => game.satCache + "%/70%" },
         salesGoal(8, 20),
@@ -1311,22 +1309,24 @@ export function createLevels(ALL, game) {
           done: (S) => !!S.sawPeople,
         },
         { t: "Resuelve lo que más se repite en las quejas.", done: () => game.satCache >= 70 },
-        { t: "Toca tu dinero, arriba, y prueba subir la entrada.", done: () => false },
+        { t: "Toca tu dinero, arriba, y prueba subir la entrada: con menos gente, el rinoceronte descansa.", done: () => false },
       ],
     },
     {
       key: "elciervoreal",
+      rev: 1,
       name: "El ciervo real",
       W: 14,
       H: 10,
       money: 2200,
       wx: "sol",
       tix: true,
-      tools: ["recinto", "camino", "c:piedra", "p:roca", "p:pasto", "o:agua", "o:comida", "o:juguete", "a:real", "d:arbol", "d:pino", "d:arbusto", "d:flores", "d:banco", "d:farol", "d:fuente", "borrar"],
+      gaze: { real: 0 },
+      tools: ["recinto", "camino", "c:piedra", "p:roca", "p:pasto", "o:agua", "o:comida", "o:juguete", "a:real", "a:alpaca", "a:ciervo", "d:arbol", "d:pino", "d:arbusto", "d:flores", "d:banco", "d:farol", "d:fuente", "borrar"],
       edit: true,
-      events: ["escape", "viral", "influencer", "inspector"],
+      events: ["viral", "influencer", "inspector"],
       eventGap: 60,
-      news: `${room({ real: 1 })} para él solo y belleza 70.`,
+      news: "Al que nadie ve, nadie le paga.",
       start: (S) => {
         pen(S, 1, 2, 1, 4, 3, grass);
         care(S, 2, 1, 4, 3, ["agua", "comida"]);
@@ -1335,24 +1335,22 @@ export function createLevels(ALL, game) {
         care(S, 8, 1, 4, 3, ["agua", "comida"]);
         herd(S, "alpaca", 3, 2);
         avenue(S, 14, 10, 1);
+        lane(S, 0, 13, 5);
         S.gift = "real";
       },
-      goals: [
-        happyGoal("El ciervo real feliz", { real: 1 }, game),
-        beautyGoal(70, game),
-        photoGoal("real"),
-      ],
+      moment: { act: "rest", sp: ["real"] },
+      goals: [comfyGoal("Ciervo real con nota 9 y sin miradas", ["real"], 1, game, 9), hiddenGoal("real", 25, game), photoGoal("real")],
       steps: [
         {
-          t: `El <b>ciervo real</b> está esperando. Vive solo y quiere ${room({ real: 1 })} de pasto: toca <b>Ubicar</b> y hazle un corral nuevo.`,
+          t: "El <b>ciervo real</b> llega agotado: no quiere que lo mire nadie. Toca <b>Ubicar</b> y hazle un corral de pasto.",
           done: (S) => S.anims.some((a) => a.sp === "real"),
         },
-        { t: "Es exigente: sube la <b>belleza</b> del zoo.", done: () => game.belCache >= 70 },
-        { t: "Toca cada corral y mira qué le falta para estar mejor.", done: () => false },
+        { t: "Escondido no trae dinero: que los demás sí se vean.", done: () => false },
       ],
     },
     {
       key: "elpanda",
+      rev: 1,
       name: "El panda",
       boss: true,
       upkeep: 0.16,
@@ -1366,24 +1364,26 @@ export function createLevels(ALL, game) {
       wx: "sol",
       eventGap: 40,
       tix: true,
+      gaze: { panda: 3 },
       tools: ALL.filter((k) => k !== "a:real" && mainland(k)),
       edit: true,
       cast: ["panda", "elefante", "leon"],
-      news: "Un corral grande cuesta más por segundo.",
+      news: "Que lo vean poco, y a los demás mucho.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
+      moment: { act: "rest", sp: ["panda"] },
       goals: [
-        comfyGoal("Panda con nota 10: pasto, 12 casillas y 4 árboles", ["panda"], 1, game, 10),
+        comfyGoal("Panda con nota 10: 4 árboles y pocas miradas", ["panda"], 1, game, 10),
         { asks: "happy", n: 20, t: "20 animales felices", ok: () => game.happyAll() >= 20, prog: () => Math.min(20, game.happyAll()) + "/20" },
         crowdGoal(130, game),
       ],
       steps: [
         {
-          t: "Nivel complejo: el panda es tímido, caro y quiere árboles cerca. Planea antes de gastar, y haz un zoo grande alrededor.",
+          t: "El panda es tímido, caro y quiere árboles cerca. Decide primero dónde va el camino.",
           done: (S) => S.encs.length > 0,
         },
-        { t: "Llega a veinte animales felices: ya puede pasar de todo.", done: () => false },
+        { t: "La gente viene por lo que ve: junto al camino, los demás.", done: () => false },
       ],
     },
     {
