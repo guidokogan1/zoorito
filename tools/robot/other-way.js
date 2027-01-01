@@ -67,7 +67,7 @@ module.exports = {
     path: [[6, 2, 4, 2], [9, 2, 11, 2], [9, 7, 11, 7]],
     pens: [
       { at: [9, 4, 5, 3], animals: { gorila: 3 }, trees: 5 },
-      { at: [3, 4, 4, 3], animals: { jaguar: 1 }, lake: true },
+      { at: [3, 3, 4, 4], animals: { jaguar: 1 }, lake: true },
       { at: [3, 7, 4, 3], animals: { tigre: 1 }, lake: true },
       { animals: { tapir: 1 }, lake: true, trees: 1 },
       { animals: { mono: 4 } },
@@ -77,7 +77,7 @@ module.exports = {
   todoslosmundos: { pens: [{ animals: { oveja: 2 } }, { animals: { burro: 2 } }, { animals: { carpincho: 3 }, lake: true }, { animals: { gacela: 3 } }, { animals: { ciervopantano: 2 }, lake: true }, { animals: { camello: 2 } }], deco: { flores: 10 } },
   laentradacara: { plant: [[8, 1, "arbusto"]], pens: [{ at: [12, 6, 4, 4], animals: {}, keep: { reno: 4 } }], deco: { puesto: 1, bebidas: 1, banos: 1 } },
   findesemanalargo: { path: [[13, 5, 13, 9], [8, 5, 12, 5], [8, 9, 12, 9]], pens: [] },
-  lagranapertura: { pens: [{ at: [13, 9, 5, 3], animals: {}, keep: { bisonte: 3 } }, { at: [0, 2, 4, 4], animals: {}, keep: { alpaca: 3 } }], deco: { puesto: 1, bebidas: 1, banos: 1, flores: 10, fuente: 2 } },
+  lagranapertura: { pens: [{ at: [15, 1, 3, 7], animals: {}, guest: 0, keep: { alpaca: 2 } }, { at: [0, 1, 4, 5], animals: {}, guest: 1, keep: { bisonte: 2 } }], deco: { puesto: 1, bebidas: 1, banos: 1, flores: 10, fuente: 2 } },
   elzoomasgrande: {
     lots: 2,
     pens: [

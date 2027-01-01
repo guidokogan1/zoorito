@@ -81,7 +81,7 @@ const shadeFor = (group, world) => {
   const spot = world.jungle.spot(group.e);
   const taken = !spot && world.jungle.inTheWay(group.e);
   if (taken) return { text: say.clearCentre, move: { ...toolMove("borrar"), label: say.clearOut }, cells: [taken], clearing: true };
-  return spot ? { text: say.cooler, move: { ...toolMove("d:ceiba"), label: say.plant }, cells: [spot] } : { text: named(group.k, group.cnt, (name) => capital(name) + " " + say.state.sombra), move: { kind: "movePen", pen: group.e, label: strings.move.button } };
+  return spot ? { text: say.cooler, move: { ...toolMove("d:ceiba"), label: say.plant }, cells: [spot] } : { text: say.toShade, move: { kind: "movePen", pen: group.e, label: strings.move.button } };
 };
 const shore = (group, world) => ({ text: tide(world).to, move: world.flood?.nearer(group.e) ? canGrow(group, world) : { kind: "movePen", pen: group.e, label: strings.move.button } });
 const rings = (group, world) => {
@@ -106,6 +106,7 @@ export function repair(group, world) {
   if (problem.k === "acecho") return { text: say.apart, move: { kind: "movePen", pen: group.e, label: strings.move.button } };
   if (problem.k === "miradas") return shield(group, world);
   if (problem.k === "escalera") return { text: say.ladder, move: toolMove("borrar", group.e), cells: world.ladders(group.e) };
+  if (problem.k === "ramas" && world.jungle && world.jungle.big - world.jungle.branches(group.e).length < world.jungle.keeps) return { text: say.branchesNear, move: { kind: "movePen", pen: group.e, label: strings.move.button } };
   if (problem.k === "ramas" && world.jungle) return { text: say.branches, move: { ...toolMove("borrar"), label: say.prune }, cells: world.jungle.branches(group.e), clearing: true };
   if (problem.k === "sombra" && world.jungle) return shadeFor(group, world);
   if (problem.k === "hojas") return { text: say.leaves(problem.left || 1), move: { ...toolMove("d:ceiba", group.e), label: say.plant } };
@@ -198,6 +199,9 @@ const helpers = {
     return next ? { ...shield(next, world), text: say.quiet } : moreAnimals(world, say.pleaseAnimals);
   },
   guests(goal, world) {
+    const waiting = world.groups.find(({ k, e }) => world.guests?.[k] && goal.doorPens.includes(e.id));
+    if (waiting && !world.welcome?.(waiting.k)) return { text: named(waiting.k, waiting.cnt, (name) => say.homeless(capital(name))), move: toolMove("recinto"), next: [[waiting.k, waiting.cnt]] };
+    if (waiting) return { text: named(waiting.k, waiting.cnt, (name) => say.homeless(capital(name))), move: { kind: "move", pen: waiting.e, sp: waiting.k, label: strings.move.button } };
     const sad = unhappy(world);
     if (sad && !world.guests?.[sad.k]) return repair(sad, world);
     return helpers.wants({ wants: world.guests || {} }, world);
@@ -211,7 +215,9 @@ const helpers = {
   },
   machines(goal, world) {
     if (world.total && world.jungle.unseen) return { text: say.machine, move: { kind: "road", only: world.jungle.unseen, label: say.tools.camino } };
-    return { ...helpers.crowd({ n: Infinity }, world), ...(world.groups.some(({ P }) => P.length) || !world.total ? {} : { text: say.machines }) };
+    const sad = unhappy(world);
+    if (sad) return repair(sad, world);
+    return (world.beauty < 60 ? decorate : moreAnimals)(world, say.machines(world.jungle.nextCrowd));
   },
   reeds(goal, world) {
     const help = digTo(world.flood.reeds, world);
@@ -270,6 +276,7 @@ const helpers = {
     if (!groups.length) return goal.kinds ? bring(world, [[goal.kinds[0], goal.n]]) : moreAnimals(world, say.firstAnimals);
     if (goal.seen && !groups[0].P.length && groups[0].score >= goal.min && !world.gaze?.looks(goal.kinds[0])) return showOff(world, goal.kinds[0]);
     const near = closestTo(groups, goal.min, world.canUse);
+    if (goal.each < goal.n && !near) return moreAnimals(world, say.newKinds(1), "kinds");
     const lack = goal.kinds ? goal.n - world.count(goal.kinds[0]) : goal.n - world.total;
     if (!near) return goal.kinds && lack > 0 ? bring(world, [[goal.kinds[0], lack]]) : moreAnimals(world, say.moreWell(goal.min));
     const { group, advice } = near;
@@ -430,7 +437,7 @@ export function helpFor(goal, world) {
   const kind = helpKind(goal);
   const hurt = SCENERY.has(kind) && world.groups.find((group) => !group.P[0]?.hired && URGENT.has(group.P[0]?.k));
   const rescue = hurt && repair(hurt, world);
-  if (world.jam && (kind === "people" || kind === "crowd")) return { text: world.jam.length ? say.jam : say.jamLoop, move: { ...toolMove("camino"), label: say.widen }, ...(world.jam.length && { cells: world.jam }) };
+  if (world.jam && (kind === "people" || kind === "crowd")) return { text: world.jam.length ? say.jam : say.jamLoop, move: { ...toolMove("camino"), label: world.jam.length ? say.widen : say.drawRoad }, ...(world.jam.length && { cells: world.jam }) };
   if (rescue && (rescue.move.kind !== "pen" || CLASH.has(hurt.P[0].k))) return rescue;
   if (ABOUT_CARE.has(kind) && world.soiled && !world.groups.some((group) => group.P.length)) return { text: say.soiled, move: { kind: "staff", role: "cleaner" } };
   return helpers[kind] ? helpers[kind](goal, world) : null;

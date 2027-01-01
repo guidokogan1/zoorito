@@ -84,9 +84,13 @@ function fedGoal(t, game) {
   return { asks: "fed", t, ok: (S) => served(S) >= 2, prog: (S) => served(S) + "/2" };
 }
 
-function wellGoal(n, game, min = 7) {
-  const count = () => game.groupsCache.filter((g) => g.mood === "feliz" && g.score >= min).reduce((t, g) => t + g.cnt, 0);
-  return { asks: "well", n, min, t: n + " animales con nota " + min + " o más", ok: () => count() >= n, prog: () => Math.min(n, count()) + "/" + n };
+function wellGoal(n, game, min = 7, each = Infinity) {
+  const count = () => {
+    const bySpecies = {};
+    for (const g of game.groupsCache) if (g.mood === "feliz" && g.score >= min) bySpecies[g.k] = Math.min(each, (bySpecies[g.k] || 0) + g.cnt);
+    return Object.values(bySpecies).reduce((t, cnt) => t + cnt, 0);
+  };
+  return { asks: "well", n, min, each, t: each < n ? n + " animales nota " + min + ", hasta " + each + " por especie" : n + " animales con nota " + min + " o más", ok: () => count() >= n, prog: () => Math.min(n, count()) + "/" + n };
 }
 
 function happyGoal(t, wants, game) {
@@ -1982,7 +1986,7 @@ export function createLevels(ALL, game) {
     },
     {
       key: "lagranapertura",
-      rev: 1,
+      rev: 2,
       name: "La gran inauguración",
       W: 18,
       H: 12,
@@ -2014,15 +2018,15 @@ export function createLevels(ALL, game) {
         avenue(S, 18, 12, 1);
       },
       goals: [
-        guestsGoal(game),
-        budgetGoal(2500),
-        crowdGoal(140, game),
+        guestsGoal(game, [5, 6]),
+        budgetGoal(3500),
+        crowdGoal(125, game),
       ],
       steps: [{ t: "Hay dos especies en la puerta. Busca con quién pueden vivir.", done: () => false }],
     },
     {
       key: "elzoomasgrande",
-      rev: 2,
+      rev: 3,
       name: "El zoo más grande",
       boss: true,
       upkeep: 0.4,
@@ -2046,7 +2050,7 @@ export function createLevels(ALL, game) {
         avenue(S, 16, 11, 1);
       },
       goals: [
-        wellGoal(30, game),
+        wellGoal(30, game, 7, 5),
         ownPriceGoal(85, game),
         crowdGoal(190, game),
       ],

@@ -315,3 +315,31 @@ Queda:
 - 36: el agua y la comida que se compran para el corral del hielo quedan ahí si se mudan sólo los animales.
 - 37, parte 2: «Dibujar» puede llevar la cámara a la entrada.
 - 38 y 40: nadie los terminó a mano. El robot sí.
+
+## Ronda 13 · niveles 41 a 50, tres críticos en teléfono (01/01)
+
+Tres críticos a mano: 41 a 44, 45 a 47 y 48 a 50. Ganaron con tres estrellas 41, 42, 43, 44, 46, 48 y 49. Cortaron por tiempo 47 (2 de 3), 45 (0) y 50 (1).
+
+Arreglado:
+- 41, 43 y 45: los arbolitos nunca crecían, porque dos funciones se llamaban igual. Ahora crecen y hay una prueba.
+- 45: la ayuda dice con cuántos visitantes se va la máquina, y ya no manda a hacer caminos que existen.
+- 43: si cortar el árbol rompe la meta de árboles, la ayuda propone alejar el corral. El aviso de fuga dice que salió por una rama.
+- 43: cuando no hay dónde plantar sombra, la ayuda dice «Llévalos bajo los árboles».
+- 44: no se hace de noche, para que la sombra siempre se vea.
+- «marca verde» señalaba una marca blanca.
+- 46: las frases de los personajes esperan a que pase el primer aviso, y la tienda solo ofrece las diez especies que se ofrecen.
+- 48: «Rodea el camino rojo», con el botón «Dibujar».
+- 49: los de la puerta tienen que vivir en otro corral. Presupuesto 3500 y 125 visitantes.
+- 50: cuentan hasta 5 animales por especie, porque 31 cerdos ganaban la estrella.
+- 50: en la escena final el animal gira y la cámara se acerca más.
+- Quitar un corral con animales dice que recuperas parte del dinero.
+
+Queda:
+- 42: la foto del gorila vale de noche y casi a oscuras; la ayuda no dice cuántos árboles faltan por gorila.
+- 44: los avisos de evento tapan la mitad del botón del sol.
+- 47: se gana moviendo el corral, sin arbustos; «Taparlo» no dice qué corral; subir la entrada pide 15 toques.
+- 48: el límite de $500 no aprieta. 49: la parte 2 se gana con un toque.
+- 49: «Pon baños junto al camino» cuando no hay lugar junto al camino.
+- 50: «Deshacer» tapa el corral donde se toca; agua y comida de a una en corrales grandes.
+- El resumen del día suma sueldos sin explicarlo. La influencer se repite.
+- Sin jugar a mano: el final del 50, la sombra de los árboles grandes en el 45.

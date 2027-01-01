@@ -8,4 +8,4 @@ export const waterOf = (level, change = {}) =>
   };
 
 export const jungleOf = (level, change = {}) =>
-  level.jungle ? { spot: () => [1, 1], inTheWay: () => null, branches: () => [[0, 1]], trees: 0, big: 0, unseen: null, ...change } : null;
+  level.jungle ? { spot: () => [1, 1], inTheWay: () => null, branches: () => [[0, 1]], trees: 0, big: 0, unseen: null, nextCrowd: 18, ...change } : null;

@@ -83,10 +83,11 @@ export const kindsGoal = (n, game) => {
   return { asks: "species", n, t: n + " especies felices", ok: (S) => count(S) >= n, prog: (S) => Math.min(n, count(S)) + "/" + n };
 };
 export const quietGoal = (n, game) => ({ asks: "quiet", n, t: n + " animales felices sin que nadie los mire", ...upTo(n, () => game.quietNow()) });
-export const guestsGoal = (game) => {
-  const happy = (S) => Object.entries(S.guests || {}).reduce((sum, [sp, n]) => sum + Math.min(n, game.happy(S, sp)), 0);
+export const guestsGoal = (game, doorPens) => {
+  const settled = (S, sp) => S.anims.filter((a) => a.sp === sp && !doorPens.includes(a.enc)).length;
+  const happy = (S) => Object.entries(S.guests || {}).reduce((sum, [sp, n]) => sum + Math.min(n, settled(S, sp), game.happy(S, sp)), 0);
   const all = (S) => Object.values(S.guests || {}).reduce((sum, n) => sum + n, 0);
-  return { asks: "guests", t: "Los que esperan en la puerta, felices", ok: (S) => all(S) > 0 && happy(S) >= all(S), prog: (S) => happy(S) + "/" + all(S) };
+  return { asks: "guests", doorPens, t: "Los de la puerta, felices en otro corral", ok: (S) => all(S) > 0 && happy(S) >= all(S), prog: (S) => happy(S) + "/" + all(S) };
 };
 
 const highWater = (S, ring) => !!S.tide?.up && S.tide.n >= ring;

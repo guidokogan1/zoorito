@@ -86,7 +86,7 @@ module.exports = {
   todoslosmundos: { pens: [{ animals: { oveja: 2, burro: 2 } }, { animals: { carpincho: 3, ciervopantano: 2 }, lake: true }, { animals: { gacela: 3 } }, { animals: { camello: 2 } }], deco: { flores: 8, arbusto: 4 } },
   laentradacara: { move: [[2, 12, 1]], deco: { puesto: 1, bebidas: 1, banos: 1 } },
   findesemanalargo: { path: [[8, 5, 8, 8]], pens: [] },
-  lagranapertura: { pens: [{ use: 1, animals: {} }, { use: 2, animals: {} }], deco: { puesto: 1, bebidas: 1, banos: 1, flores: 10, fuente: 2 } },
+  lagranapertura: { pens: [{ at: [0, 2, 4, 5], animals: {}, guest: 0, keep: { alpaca: 2 } }, { at: [15, 2, 3, 6], animals: {}, guest: 1, keep: { bisonte: 2 } }], deco: { puesto: 1, bebidas: 1, banos: 1, flores: 10, fuente: 2 } },
   latortugacentenaria: { pens: [{ animals: { tortuga: 3 }, comfy: true }] },
   pataslargas: { pens: [{ animals: { flamenco: 6 }, lake: true, comfy: true }, { animals: { avestruz: 2 } }] },
   lacolonia: { pens: [{ animals: { pinguino: 4 }, lake: true, comfy: true }] },

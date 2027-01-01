@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { bestShade, branchesOn, eatenTrees, grow, machineSeen, parkedAt, shadeIn, shadeMap, shadeNeed, touchesFence } from "../look-test/jungle-rules.js";
@@ -58,4 +59,10 @@ test("una máquina se va con su parte o cuando la echan", () => {
   assert.ok(machineSeen(machines[1], { paths: [[6, 2]], views: [] }));
   assert.ok(!machineSeen(machines[1], { paths: [[7, 2]], views: [] }));
   assert.ok(machineSeen(machines[1], { paths: [], views: [[7, 5]] }));
+});
+
+test("el juego hace crecer los arbolitos con la regla de la selva y no con la de agrandar corrales", () => {
+  const game = readFileSync(new URL("../look-test/index.html", import.meta.url), "utf8");
+  assert.match(game, /grow as ripen/);
+  assert.match(game, /growTrees=\(\)=>\{if\(!L\?\.jungle\|\|!ripen\(S\.deco\)\)/);
 });
