@@ -139,7 +139,7 @@ export function createGuide(view) {
       if (handle) return { el: handle, pull: step.shrink ? -1 : 1 };
       return view.openPen() ? null : { world: worldTarget({ look: sized }, view.state(), view) };
     }
-    const need = !tool && view.openPen() && view.sheetAnswers(step) && shown(".zk-pen-issue button");
+    const need = !step.point && !tool && view.openPen() && view.sheetAnswers(step) && shown(".zk-pen-issue button");
     if (need && reach(need)) return { el: need };
     const button = deepest(pathOf(step, view.groupOf).filter((one) => shown(one)), (one) => reach(shown(one)));
     if (button) return { el: shown(button) };
@@ -191,7 +191,7 @@ export function createGuide(view) {
   };
 
   const penWorld = (id) => {
-    const { c0, r0, w, h } = view.state().encs.find((pen) => pen.id === id) || { c0: 0, r0: 0, w: 1, h: 1 };
+    const { c0, r0, w, h } = view.state().encs.find((pen) => pen.id === id) || (id.w ? id : { c0: 0, r0: 0, w: 1, h: 1 });
     const cells = [[c0, r0], [c0 + w - 1, r0], [c0, r0 + h - 1], [c0 + w - 1, r0 + h - 1]];
     return { cells, from: cells[0] };
   };

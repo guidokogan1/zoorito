@@ -118,13 +118,13 @@ export function PenStrolls(rows) {
     '<div class="zk-pen-rows">' +
     rows
       .map(
-        ({ id, src, label, name, on }) =>
+        ({ id, src, label, on }) =>
           '<div class="zk-pen-row" data-passive><img class="zk-pen-row-art" src="' +
           esc(src) +
           '" alt=""><span class="zk-pen-row-text"><b>' +
           esc(label) +
           "</b></span><button" +
-          attrs({ type: "button", class: "zu-switch", role: "switch", "aria-checked": String(!!on), "aria-label": name + ": " + label, "data-stroll": id }) +
+          attrs({ type: "button", class: "zu-switch", role: "switch", "aria-checked": String(!!on), "aria-label": label, "data-stroll": id }) +
           "></button></div>",
       )
       .join("") +

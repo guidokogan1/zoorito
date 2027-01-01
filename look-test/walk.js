@@ -62,6 +62,12 @@ export function createWalk({ cine, canStand, onPath, encAt, tileOf, toWorld, ris
     }
     return best?.beast ?? null;
   };
+  const beside = ([c, r]) => {
+    const [x, z] = toWorld(c, r);
+    const far = (cell) => { const [a, b] = toWorld(...cell); return Math.hypot(a - x, b - z) + Math.hypot(a - eye.x, b - eye.z) * 0.2; };
+    const ring = Array.from({ length: 49 }, (_, i) => [c - 3 + (i % 7), r - 3 + Math.floor(i / 7)]);
+    return ring.filter((cell) => canStand(...cell)).sort((p, q) => far(p) - far(q))[0];
+  };
   const steer = (dt, x, z, pull) => {
     yaw += turnTo(yaw, Math.atan2(x - eye.x, z - eye.z)) * (1 - Math.exp(-dt * pull));
   };
@@ -81,9 +87,9 @@ export function createWalk({ cine, canStand, onPath, encAt, tileOf, toWorld, ris
       return;
     }
     if (back) {
-      const away = Math.atan2(head.x - back.at[0], head.z - back.at[1]);
+      const away = back.from ?? Math.atan2(head.x - back.at[0], head.z - back.at[1]);
       const up = ease(Math.min(1, (back.all - back.left) / CRANE.swing, back.left / CRANE.swing));
-      head.lerp(crane.set(back.at[0] + Math.sin(away) * CRANE.away, head.y - lift + CRANE.up, back.at[1] + Math.cos(away) * CRANE.away), up);
+      head.lerp(crane.set(back.at[0] + Math.sin(away) * CRANE.away * back.wide, head.y - lift + CRANE.up * back.wide, back.at[1] + Math.cos(away) * CRANE.away * back.wide), up);
       spot.lerp(crane.set(back.at[0], 0.4, back.at[1]), up);
     }
     cine.open({ eye: head.toArray(), at: spot.toArray(), fov, blur: 0, mood: mood(), haze: [34, 215], near: 0.2 });
@@ -109,10 +115,13 @@ export function createWalk({ cine, canStand, onPath, encAt, tileOf, toWorld, ris
       trunked = trunk;
       room = distance;
     },
-    glance(at, seconds) {
-      back = { at, left: seconds, all: seconds };
+    glance(at, seconds, { from = null, wide = 1 } = {}) {
+      back = { at, left: seconds, all: seconds, from, wide };
       steps = [];
       facing = null;
+    },
+    get glancing() {
+      return !!back;
     },
     get moving() {
       return steps.length > 0 || speed > 0.2;
@@ -148,16 +157,17 @@ export function createWalk({ cine, canStand, onPath, encAt, tileOf, toWorld, ris
     },
     go(cell) {
       facing = null;
-      return canStand(...cell) && goTo([cell]);
+      const near = canStand(...cell) ? cell : beside(cell);
+      return !!near && goTo([near]);
     },
-    tap(nx, ny) {
+    tap(nx, ny, leads = false) {
       ray.setFromCamera(point.set(nx, ny), cine.camera);
       const { origin, direction } = ray.ray;
       if (direction.y > -0.02) return false;
       const far = Math.min(26, -origin.y / direction.y);
       const reach = tileOf(origin.x + direction.x * far, origin.z + direction.z * far);
       const pen = encAt(...reach);
-      return pen ? this.visit(pen) : this.go(reach);
+      return pen && !leads ? this.visit(pen) : this.go(reach);
     },
     turn(dx, dy) {
       const grip = (fov / LENS.base) * 0.0042;

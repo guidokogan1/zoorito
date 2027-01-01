@@ -200,9 +200,10 @@ const crowdFor = (world, line) => (world.crowd < 12 && world.hasTab("deco") ? de
 
 function aimStand(hungry, goal, world) {
   if (!hungry) return goal.sp ? bring(world, [[goal.sp, 1]]) : crowdFor(world, say.buying);
-  if (!world.inSight?.(hungry.e)) return { text: named(hungry.k, hungry.cnt, say.unfed), move: { kind: "road", only: hungry.e, label: say.tools.camino } };
-  if (world.oneStand.feeds === hungry.e) return crowdFor(world, say.buying);
-  return { text: world.stands ? named(hungry.k, hungry.cnt, say.standNear) : say.stand, move: toolMove(STAND), cells: world.oneStand.spots(hungry.e).slice(0, SPOTS_SHOWN) };
+  if (world.oneStand.feeds === hungry.e) return crowdFor(world, named(hungry.k, hungry.cnt, say.fedSoon));
+  const spots = world.oneStand.spots(hungry.e);
+  if (!spots.length) return { text: named(hungry.k, hungry.cnt, say.farFromRoad), move: { kind: "road", only: hungry.e, label: say.tools.camino } };
+  return { text: world.stands ? named(hungry.k, hungry.cnt, say.standNear) : say.stand, move: toolMove(STAND), ...(goal.sp ? { cells: spots.slice(0, SPOTS_SHOWN) } : {}) };
 }
 
 const helpers = {
@@ -389,9 +390,9 @@ const helpers = {
     return decorate(world, say.crowdDecor);
   },
   feeding(goal, world) {
-    const sad = unhappy(world);
-    if (sad) return repair(sad, world);
     const eaters = world.groups.filter(({ k }) => likesCarrots(k));
+    const sad = unhappy(world, world.oneStand && eaters.filter(({ k }) => (goal.sp ? k === goal.sp : !world.fed?.by?.[k])).map(({ k }) => k));
+    if (sad) return repair(sad, world);
     if (eaters.length < (goal.every || 1)) return moreAnimals(world, say.eaters);
     if (world.oneStand) return aimStand(goal.sp ? eaters.find(({ k }) => k === goal.sp) : eaters.find(({ k }) => !world.fed?.by?.[k]), goal, world);
     if (!world.stands && world.canUse(STAND)) return { text: world.fed?.n ? say.standMore : say.stand, move: toolMove(STAND) };
@@ -413,7 +414,7 @@ const helpers = {
     if (sad) return repair(sad, world);
     if (herds.reduce((sum, { cnt }) => sum + Math.min(PER_HERD, cnt), 0) < (goal.n || 1)) return moreAnimals(world, say.strollers);
     const inside = herds.find((herd) => !herd.P.length && !world.strolls?.(herd));
-    if (inside) return { text: named(inside.k, inside.cnt, say.letOut), move: { kind: "pen", pen: inside.e } };
+    if (inside) return { text: named(inside.k, inside.cnt, say.letOut), move: { kind: "pen", pen: inside.e, stroll: inside.k } };
     return { text: world.raining ? say.drying : say.leaving, move: null };
   },
   orchard(goal, world) {
@@ -421,19 +422,18 @@ const helpers = {
     const sad = unhappy(world, herds.map(({ k }) => k));
     if (sad) return repair(sad, world);
     if (!herds.length) return moreAnimals(world, say.strollers);
-    if (!herds.some((herd) => world.strolls?.(herd))) return { text: named(herds[0].k, herds[0].cnt, say.letOut), move: { kind: "pen", pen: herds[0].e } };
+    if (!herds.some((herd) => world.strolls?.(herd))) return { text: named(herds[0].k, herds[0].cnt, say.letOut), move: { kind: "pen", pen: herds[0].e, stroll: herds[0].k } };
     const gaps = world.gaps?.() || [];
     return { text: say.gaps(gaps.length), move: toolMove("d:arbusto"), cells: gaps };
   },
   parade(goal, world) {
     return world.strolling >= goal.n ? { text: say.parade, move: { kind: "walk" } } : helpers.strolling(goal, world);
   },
+  brought(goal, world) {
+    return world.strolling >= goal.n ? { text: say.rosa, move: { kind: "walk" } } : helpers.strolling(goal, world);
+  },
   met(goal, world) {
     return world.strolling ? crowdFor(world, say.watching) : helpers.strolling({ n: 1 }, world);
-  },
-  loose(goal, world) {
-    if (!world.stands && world.canUse(STAND)) return { text: say.stand, move: toolMove(STAND) };
-    return world.strolling ? crowdFor(world, say.buying) : helpers.strolling({ n: 1 }, world);
   },
   staff: () => ({ text: say.team, move: { kind: "staff" } }),
   beauty: (goal, world) => goal.kinds > world.adorned ? { text: say.adorn(goal.kinds - world.adorned), move: world.newDeco?.() ? toolMove(world.newDeco()) : decorate(world, "").move } : decorate(world, say.beauty),
@@ -566,7 +566,7 @@ export function moveLabel(move, toolName, line = "") {
   return label.length > LABEL_MAX || repeats(label, line) ? label.split(" ")[0] : label;
 }
 
-const GOAL_ICON = { crowd: "gente", people: "gente", beauty: "flores", light: "farol", staff: "escoba", service: "puesto", road: "camino", photo: "foto", budget: "coin", height: "subir", dry: "agua", bloom: "flores", ditch: "zanja", calm: "agua", both: "agua", reeds: "agua", ice: "sombra", trees: "arbol", machines: "gente", quiet: "arbusto", unlit: "farol", guests: "heart", island: "agua", wharf: "camino", births: "heart", open: "heart", wild: "arbol", climb: "camino", top: "subir", shelter: "arbusto", shore: "agua", fed: "comida", feeding: "zanahorias", hand: "zanahorias", loose: "zanahorias", strolling: "camino", orchard: "arbusto", parade: "heart", met: "gente", well: "star", happy: "feliz", species: "catalogo" };
+const GOAL_ICON = { crowd: "gente", people: "gente", beauty: "flores", light: "farol", staff: "escoba", service: "puesto", road: "camino", photo: "foto", budget: "coin", height: "subir", dry: "agua", bloom: "flores", ditch: "zanja", calm: "agua", both: "agua", reeds: "agua", ice: "sombra", trees: "arbol", machines: "gente", quiet: "arbusto", unlit: "farol", guests: "heart", island: "agua", wharf: "camino", births: "heart", open: "heart", wild: "arbol", climb: "camino", top: "subir", shelter: "arbusto", shore: "agua", fed: "comida", feeding: "zanahorias", hand: "zanahorias", brought: "heart", strolling: "camino", orchard: "arbusto", parade: "heart", met: "gente", well: "star", happy: "feliz", species: "catalogo" };
 export function goalIcon(goal, count = () => 0) {
   const kind = helpKind(goal);
   if (goal.ticket) return "coin";

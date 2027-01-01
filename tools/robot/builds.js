@@ -140,5 +140,5 @@ module.exports = {
   silencio: { pens: [{ use: 1, animals: {} }, { use: 2, animals: {} }, { use: 3, animals: {} }], deco: { bebidas: 1 } },
   elrefugio: { pens: [{ animals: { okapi: 2 }, comfy: true, best: true, trees: 4 }, { animals: { pangolin: 2 }, comfy: true, best: true, trees: 1 }, { animals: { lince: 2 }, comfy: true, best: true, trees: 4, paint: { roca: 0.35 } }, { animals: { gorila: 3 }, trees: 2 }], deco: { puesto: 1, bebidas: 1, banos: 1, flores: 4 }, lots: 2 },
   laszanahorias: { plant: [[5, 3, "zanahorias"]], pens: [{ at: [9, 1, 3, 3], animals: { conejo: 4 } }], deco: { flores: 3, arbol: 3 } },
-  losquepasean: { plant: [[0, 3, "arbusto"], [1, 3, "arbusto"], [2, 3, "arbusto"], [3, 3, "arbusto"], [4, 0, "arbusto"], [4, 1, "arbusto"], [4, 2, "arbusto"]], pens: [{ use: 1, animals: {} }, { at: [3, 6, 3, 3], animals: { conejo: 4 } }], deco: { zanahorias: 1, flores: 4 } },
+  losquepasean: { plant: [[0, 3, "arbusto"], [1, 3, "arbusto"], [2, 3, "arbusto"], [3, 3, "arbusto"], [4, 0, "arbusto"], [4, 1, "arbusto"], [4, 2, "arbusto"]], pens: [{ use: 1, animals: {} }, { at: [3, 6, 3, 3], animals: { conejo: 4 } }], deco: { flores: 4 } },
 };

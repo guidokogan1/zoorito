@@ -376,3 +376,20 @@ Queda:
 - 69: al quitar baños o puestos nada avisa que la gente los va a extrañar.
 - 70: los fuegos artificiales tapan a los caballos. 61: «Deshacer» después de mover un corral falló 1 de 3 veces y no se pudo repetir.
 - Sin jugar a mano: los arreglos de esta ronda y la escena final del 65.
+
+## Ronda 16 · La huerta (niveles 71 y 72), tres críticos en teléfono (01/01)
+
+Arreglado:
+- **72:** la última parte se ganaba sola; ahora hay que llevarle tres animales a Rosa, que espera junto a las lechugas, y el final es la ronda alrededor de ella. El paseo dice a quién buscar, los marca con un cono amarillo y las flechas llevan hasta ellos; nadie vuelve al corral mientras los buscas.
+- **72:** la lección muestra la huerta y el interruptor, no «Poner árbol»; la estrella se ve también a pie; la fila no se encima; el cielo no salta a día.
+- **71:** se ve a quién alimenta el puesto. Las marcas ya no resuelven la última parte. La ayuda mira primero a los que tienen que comer.
+- **71:** con el camino entre dos corrales, el puesto alimentaba siempre al más viejo y el otro no comía nunca: el nivel se podía trabar sin aviso. Ahora gana el que toca el puesto, y si ningún lugar sirve, la ayuda manda a hacer camino.
+- **71:** en un corral compartido comen primero los que pide la meta.
+- **Todos, desde el 11:** durante una lección, lo que no pedía se veía apagado aunque funcionaba. Pepo tocó los caminos en Huerta 1 y creyó que no andaban.
+- **Otros:** un evento ya no tapa la tarjeta de una estrella recién ganada.
+
+Queda:
+- 71: juntar todas las especies en un corral resuelve la última parte; se acepta como solución. Sobra dinero al final.
+- 71: los burros no muestran hambre; la ficha final cuenta los felices de ese momento.
+- «belleza −12» sale en verde. Al vender el puesto en plena lección queda el texto anterior.
+- La gente puede tapar la cámara al caminar cerca de un corral lleno.

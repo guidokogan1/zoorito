@@ -157,6 +157,9 @@ export function createStroll({ x, z, heading, pace, tile, toWorld, cellAt, route
     get led() {
       return !!leader;
     },
+    linger(seconds) {
+      if (state.phase === "about") state.left = Math.max(state.left, seconds);
+    },
     recall() {
       if (state.phase !== "home") goHome();
     },

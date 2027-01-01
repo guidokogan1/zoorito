@@ -615,6 +615,7 @@ export function createPeople(scene, count) {
 const ROLE = {
   keeper: { shirt: "#2f7d3a", trim: "#25632e", pants: "#6b5a3c", bag: "#e3b347" },
   cleaner: { shirt: "#3a6ea5", trim: "#2c5680", pants: "#33435c", bag: "#8a949c" },
+  rosa: { shirt: "#b8608f", trim: "#efe8da", pants: "#6f4f86", bag: "#e3b347", skin: "#f1c8a5", hair: "#e6e1d8", glasses: "#5a3a1e" },
   vet: { shirt: "#f3f5f2", trim: "#d8543f", pants: "#4b7f87", bag: "#d8543f" },
 };
 let hires = 0;
@@ -623,10 +624,11 @@ export function createCrew(role) {
     n = hires++,
     skin = SKINS[(n * 5 + 1) % SKINS.length],
     hair = HAIRS[(n * 3) % HAIRS.length];
+  const dressed = !!look.skin;
   const paint = (hex, roughness = 0.86) => new THREE.MeshStandardMaterial({ color: hex, roughness });
   const cloth = paint(look.shirt),
     legs = paint(look.pants),
-    flesh = paint(skin),
+    flesh = paint(look.skin || skin),
     trim = paint(look.trim),
     boot = paint("#3a2a22", 0.6);
   const root = new THREE.Group(),
@@ -650,12 +652,17 @@ export function createCrew(role) {
   add(FORMS.head, flesh, head);
   add(FACE.eyes, paint("#2a1a18", 0.3), head);
   add(FACE.smile, paint("#9c4a3c"), head, 0, -0.012, 0.024);
-  add(FORMS[role !== "vet" ? "tuck" : n % 2 ? "long" : "short"], paint(hair), head, 0, 0.02, 0);
-  if (role !== "vet") add(FORMS.visor, trim, head, 0, 0.05, 0).scale.setScalar(1.03);
+  add(FORMS[dressed ? "bun" : role !== "vet" ? "tuck" : n % 2 ? "long" : "short"], paint(look.hair || hair), head, 0, 0.02, 0);
+  if (role !== "vet" && !dressed) add(FORMS.visor, trim, head, 0, 0.05, 0).scale.setScalar(1.03);
   add(shape([{ y: 0, x: 0.333, d: 0.25 }, { y: 0.075, x: 0.344, d: 0.258 }], 14), boot, body, 0, -0.02, 0);
   if (role === "vet") {
     add(FORMS.skirt, cloth, body, 0, 0.02, 0).scale.set(0.86, 0.8, 0.86);
     add(new THREE.TorusGeometry(0.13, 0.016, 5, 14).rotateX(1.25), boot, body, 0, 0.86, 0.09);
+  }
+  if (dressed) {
+    add(FORMS.skirt, legs, body, 0, 0.02, 0).scale.set(0.9, 1.05, 0.95);
+    add(new THREE.TorusGeometry(0.17, 0.06, 8, 18).rotateX(Math.PI / 2), trim, body, 0, 0.97, 0.02);
+    for (const side of [-1, 1]) add(new THREE.TorusGeometry(0.078, 0.013, 6, 18), paint(look.glasses, 0.5), head, side * 0.112, 0.03, 0.315);
   }
   const limbs = [-1, 1].map((side) => {
     const hip = joint(body, side * 0.135, 0, 0),

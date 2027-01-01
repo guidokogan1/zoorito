@@ -2,7 +2,7 @@ import { SP, GROUP_MIN, minAreaM2 } from "../animal-catalog.js";
 import { tilesFor } from "../scale.js";
 import { PEN_TILE_PRICE } from "./economy.js";
 import { strings } from "./strings.js";
-import { allCozy, bloomGoal, bothGoal, dryGoal, everyoneFed, kindsGoal, looseFed, nearlyPerfect, newPhoto, shownGoal } from "./goals.js";
+import { allCozy, bloomGoal, bothGoal, broughtGoal, dryGoal, everyoneFed, kindsGoal, nearlyPerfect, newPhoto, shownGoal } from "./goals.js";
 
 const say = strings.stages;
 const more = (wants, beat, extra = {}) => ({ kind: "more", wants, beat, ...extra });
@@ -80,13 +80,13 @@ export const STAGES = {
   elrefugio: [more({ carpincho: 4 }, "Quedó lugar. Llegan cuatro capibaras sin laguna.")],
 
   laszanahorias: [more({ pony: 2 }, "Dos ponis olieron el alimento desde el camino."), goal(everyoneFed(4), "Un puesto y cuatro especies. Que coman todas.")],
-  losquepasean: [goal(looseFed(3), "La gente quiere darles de comer a los que pasean.")],
+  losquepasean: [goal(broughtGoal(3), "¿Me los traes hasta la huerta? Ven caminando.")],
 };
 
 const CARE = ["o:agua", "o:comida", "p:pasto", "p:tierra", "p:arena", "p:roca", "recinto", "d:arbusto", "d:arbol", "borrar"];
 const GRANT = { well: 700, crowd: 500, beauty: 500, photo: 500, comfy: 700 };
 const NOT_IN_JUNGLE = new Set(["o:sombra", "d:arbol", "d:pino"]);
-const CARROTS = new Set(["feeding", "loose"]);
+const CARROTS = new Set(["feeding"]);
 const nameOf = (sp, n) => (n === 1 ? SP[sp].name : SP[sp].pl).toLowerCase();
 const listed = (wants) => {
   const names = Object.entries(wants).map(([sp, n]) => n + " " + nameOf(sp, n));

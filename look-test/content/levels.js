@@ -2814,7 +2814,7 @@ export function createLevels(ALL, game) {
     },
     {
       key: "losquepasean",
-      rev: 2,
+      rev: 3,
       after: "laszanahorias",
       place: "Huerta 2",
       pin: 2,
@@ -2824,7 +2824,7 @@ export function createLevels(ALL, game) {
       money: 2400,
       wx: "sol",
       fixed: [{ kind: "huerta", at: [[0, 0, 4, 3]] }],
-      tools: ["recinto", "camino", "c:piedra", "p:pasto", "p:tierra", "o:agua", "o:comida", "o:juguete", "a:gallina", "a:conejo", "a:oveja", "d:zanahorias", "d:arbol", "d:arbusto", "d:flores", "d:banco", "d:fuente", "borrar"],
+      tools: ["recinto", "camino", "c:piedra", "p:pasto", "p:tierra", "o:agua", "o:comida", "o:juguete", "a:gallina", "a:conejo", "a:oveja", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: true,
       cast: ["gallina", "conejo"],
       events: ["escuela", "donacion"],

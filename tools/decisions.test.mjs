@@ -10,7 +10,7 @@ import { SP, needM2 } from "../look-test/animal-catalog.js";
 import { PEN_MIN_SIDE, tilesFor } from "../look-test/scale.js";
 
 const zero = () => 0;
-const game = new Proxy({ groupsCache: [], bloomed: 0, fmt: String, DECO: {} }, { get: (t, k) => (k in t ? t[k] : zero) });
+const game = new Proxy({ groupsCache: [], bloomed: 0, trailing: 0, fmt: String, DECO: {} }, { get: (t, k) => (k in t ? t[k] : zero) });
 const all = createLevels(["a:panda"], game);
 const levels = all.slice(10, 20);
 const require = createRequire(import.meta.url);

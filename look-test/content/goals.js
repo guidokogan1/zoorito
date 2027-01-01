@@ -77,7 +77,7 @@ export const orchardGoal = (game) => {
 export const paradeGoal = (n, game) => ({ asks: "parade", n, t: "Camina con " + n + " animales detrás de ti", ok: (S) => (S.parade || 0) >= n, prog: (S) => Math.min(n, Math.max(S.parade || 0, game.trailing || 0)) + "/" + n });
 export const lookedAtGoal = (n) => ({ asks: "met", n, t: n + " familias se paran a mirarlos", ...upTo(n, (S) => S.met || 0) });
 export const everyoneFed = (n) => () => ({ asks: "feeding", every: n, t: "Las familias alimentan a " + n + " especies", ...upTo(n, fedKinds) });
-export const looseFed = (n) => () => ({ asks: "loose", n, t: "Los que pasean comen " + n + (n === 1 ? " vez" : " veces"), ...upTo(n, (S) => S.fed?.loose || 0) });
+export const broughtGoal = (n) => (game) => ({ asks: "brought", n, t: "Llévale " + n + " animales a Rosa", ok: (S) => (S.brought || 0) >= n, prog: (S) => Math.min(n, Math.max(S.brought || 0, game.trailing || 0)) + "/" + n });
 
 export const treesGoal = (n, { big = false, alongside = null, game } = {}) => {
   const count = (S) => (S.deco || []).filter(({ t }) => t === "ceiba" || (!big && t === "brote")).length;

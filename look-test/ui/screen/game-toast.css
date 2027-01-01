@@ -38,7 +38,7 @@
   color: var(--toy-ink-2);
 }
 body.modal-on #toast.zk-toast:not([data-status="error"]),
-body.photoing #toast.zk-toast {
+body.photoing:not(.walking) #toast.zk-toast {
   opacity: 0;
 }
 @media (prefers-reduced-motion: reduce) {
