@@ -96,8 +96,9 @@ export const createLessons = (game) => [
   inLevel(
     "zanahorias",
     "laszanahorias",
-    { t: "El puesto va en el camino.", tool: "d:zanahorias", done: (S) => decor(S, "zanahorias") >= 1 },
+    { t: "Las ovejas comen todo.", look: "oveja", hold: 7000 },
+    { t: "Lleva el puesto al fondo.", tool: "d:zanahorias", done: (S) => decor(S, "zanahorias") >= 1 && S.deco.some((d) => d.t === "zanahorias" && d.c !== 10) },
     { t: "Dales tú una, a pie.", point: "walk", done: (S) => Object.keys(S.fed?.mine || {}).length > 0 },
   ),
-  inLevel("paseo", "losquepasean", { t: "Déjalas salir a pasear.", point: "stroll", sp: "gallina", look: "gallina", done: (S) => S.encs.some((pen) => Object.values(pen.stroll || {}).some(Boolean)) }),
+  inLevel("paseo", "losquepasean", { t: "Déjalas salir a pasear.", point: "stroll", sp: "gallina", look: "gallina", done: (S) => S.encs.some((pen) => Object.values(pen.stroll || {}).some(Boolean)) }, { t: "Van derecho a las lechugas.", hold: 9000 }, { t: "Tapa los huecos.", tool: "d:arbusto", done: (S) => !!S.got?.[0] }),
 ];

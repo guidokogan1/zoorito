@@ -18,6 +18,8 @@ const STEEP = -1.05;
 
 const ease = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 
+const CRANE = { up: 4.6, away: 6.2, swing: 1.3 };
+
 export function createWalk({ cine, canStand, onPath, encAt, tileOf, toWorld, rise, beastsIn, mood, still = false }) {
   const eye = new THREE.Vector3();
   const ray = new THREE.Raycaster();
@@ -38,6 +40,8 @@ export function createWalk({ cine, canStand, onPath, encAt, tileOf, toWorld, ris
   let aside = 0;
   let twist = 0;
   const head = new THREE.Vector3();
+  const crane = new THREE.Vector3();
+  let back = null;
   let bob = 0;
   let speed = 0;
   const push = { x: 0, z: 0, fast: false };
@@ -76,6 +80,12 @@ export function createWalk({ cine, canStand, onPath, encAt, tileOf, toWorld, ris
       cine.open({ eye: from.toArray(), at: at.toArray(), fov: fov - (1 - t) * 14, blur: 0, mood: mood(), haze: [34, 215], near: 0.2 });
       return;
     }
+    if (back) {
+      const away = Math.atan2(head.x - back.at[0], head.z - back.at[1]);
+      const up = ease(Math.min(1, (back.all - back.left) / CRANE.swing, back.left / CRANE.swing));
+      head.lerp(crane.set(back.at[0] + Math.sin(away) * CRANE.away, head.y - lift + CRANE.up, back.at[1] + Math.cos(away) * CRANE.away), up);
+      spot.lerp(crane.set(back.at[0], 0.4, back.at[1]), up);
+    }
     cine.open({ eye: head.toArray(), at: spot.toArray(), fov, blur: 0, mood: mood(), haze: [34, 215], near: 0.2 });
   };
 
@@ -98,6 +108,11 @@ export function createWalk({ cine, canStand, onPath, encAt, tileOf, toWorld, ris
       gaze = at;
       trunked = trunk;
       room = distance;
+    },
+    glance(at, seconds) {
+      back = { at, left: seconds, all: seconds };
+      steps = [];
+      facing = null;
     },
     get moving() {
       return steps.length > 0 || speed > 0.2;
@@ -131,6 +146,10 @@ export function createWalk({ cine, canStand, onPath, encAt, tileOf, toWorld, ris
       facing = pen;
       return true;
     },
+    go(cell) {
+      facing = null;
+      return canStand(...cell) && goTo([cell]);
+    },
     tap(nx, ny) {
       ray.setFromCamera(point.set(nx, ny), cine.camera);
       const { origin, direction } = ray.ray;
@@ -138,14 +157,13 @@ export function createWalk({ cine, canStand, onPath, encAt, tileOf, toWorld, ris
       const far = Math.min(26, -origin.y / direction.y);
       const reach = tileOf(origin.x + direction.x * far, origin.z + direction.z * far);
       const pen = encAt(...reach);
-      if (pen) return this.visit(pen);
-      facing = null;
-      return canStand(...reach) && goTo([reach]);
+      return pen ? this.visit(pen) : this.go(reach);
     },
     turn(dx, dy) {
       const grip = (fov / LENS.base) * 0.0042;
       yaw += dx * grip;
       tilt = THREE.MathUtils.clamp(tilt + dy * grip, TILT.low, TILT.high);
+      back = null;
       facing = null;
     },
     zoom(factor) {
@@ -180,7 +198,10 @@ export function createWalk({ cine, canStand, onPath, encAt, tileOf, toWorld, ris
         eye.z = z;
         bob += stride * 2.7;
       }
-      if (steps.length) {
+      if (back) {
+        back.left -= dt;
+        if (back.left <= 0) back = null;
+      } else if (steps.length) {
         const [x, z] = steps[0];
         if (Math.hypot(x - eye.x, z - eye.z) < (steps.length > 1 ? 0.9 : ARRIVE)) steps.shift();
         const ahead = steps[Math.min(1, steps.length - 1)];
@@ -201,7 +222,7 @@ export function createWalk({ cine, canStand, onPath, encAt, tileOf, toWorld, ris
       twist = bent || Math.abs(aside) > 0.02 ? -Math.atan2(aside, Math.max(0.5, near ? far - lean : reach || 1)) : 0;
       lift += ((low ? OVER_RAIL : 0) - lift) * ease;
       const level = near ? Math.max(bent ? STEEP : TILT.low, Math.atan2(gaze[1] - eye.y - lift, Math.max(0.5, far - lean))) : -0.03;
-      if (facing || steps.length) tilt += (level - tilt) * (1 - Math.exp(-dt * (near ? 4 : 2)));
+      if (!back && (facing || steps.length)) tilt += (level - tilt) * (1 - Math.exp(-dt * (near ? 4 : 2)));
       place();
     },
     close() {

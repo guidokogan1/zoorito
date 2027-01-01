@@ -117,7 +117,7 @@ export const STORY = Object.fromEntries([
     elrefugio: ["Cuando nazcan sus crías, ya no nos van a necesitar.", "Se fueron caminando. Tus dos caballos siguen aquí."],
   }),
   ...told("rosa", {
-    laszanahorias: ["Molí alimento con la cosecha. Que la gente se lo dé.", "Ahora vienen corriendo apenas ven una bolsa."],
-    losquepasean: ["En mi granja las gallinas andaban sueltas. ¿Y aquí?", "Una gallina me siguió hasta la puerta. Como antes."],
+    laszanahorias: ["Molí la cosecha. A los burros del fondo no les llega.", "Hoy los burros comieron primero. Nunca les pasa."],
+    losquepasean: ["Ya comen de la mano. ¿Y si les abrimos la puerta?", "Una gallina me siguió hasta mi casa. Como antes."],
   }),
 ]);

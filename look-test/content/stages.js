@@ -79,8 +79,8 @@ export const STAGES = {
   silencio: [people(52, "Les pedí que vinieran de puntillas. Vinieron.")],
   elrefugio: [more({ carpincho: 4 }, "Quedó lugar. Llegan cuatro capibaras sin laguna.")],
 
-  laszanahorias: [more({ pony: 2 }, "Dos ponis olieron el alimento desde el camino."), goal(everyoneFed(4), "Hay quien todavía no probó nada. Que coman todos.")],
-  losquepasean: [goal(looseFed(3), "La gente quiere darles de comer a los que andan sueltos."), lovely(55, "Tanto paseo merece un lugar más bonito.")],
+  laszanahorias: [more({ pony: 2 }, "Dos ponis olieron el alimento desde el camino."), goal(everyoneFed(4), "Un puesto y cuatro especies. Que coman todas.")],
+  losquepasean: [goal(looseFed(3), "La gente quiere darles de comer a los que pasean.")],
 };
 
 const CARE = ["o:agua", "o:comida", "p:pasto", "p:tierra", "p:arena", "p:roca", "recinto", "d:arbusto", "d:arbol", "borrar"];

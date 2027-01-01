@@ -124,6 +124,7 @@ export const strings = {
         : "El pozo da para " + (n === 1 ? "un bebedero" : n + " bebederos") + ". Mueve uno.",
     lagoon: (n) =>
       n === 0 ? "Aquí no se puede hacer laguna." : "Alcanza para " + n + " casillas de agua.",
+    moves: "Mover gratis",
     used: "Ya no quedan",
     waterLeft: (n) => (n === 1 ? "Queda 1" : "Quedan " + n),
   },
@@ -220,6 +221,8 @@ export const strings = {
     did: (name) => "¡Le di de comer a " + name + "!",
     give: "Dar alimento",
     ate: (name) => "Comió " + name + ".",
+    feeds: (names) => "Desde aquí comen: " + names + ".",
+    feedsNone: "Desde aquí nadie llega a comer.",
   },
   moments: { drink: ". Mira cómo beben.", run: ". Mira cómo corren.", browse: ". Mira cómo alcanzan las hojas.", rest: ". Mira cómo descansan." },
   stroll: {
@@ -230,6 +233,7 @@ export const strings = {
     sad: (count) => (count > 1 ? "Saldrán cuando estén felices." : "Saldrá cuando esté feliz."),
     off: (count) => (count > 1 ? "Vuelven" : "Vuelve") + " al corral.",
     seen: (name) => "¡Me crucé con " + name + "!",
+    raid: (names) => names + " en la huerta: se comen las lechugas.",
   },
   pen: {
     mood: (mood, count) => (count > 1 ? "Están " : "Está ") + (mood === "feliz" ? (count > 1 ? "felices" : "feliz") : count > 1 ? "tristes" : "triste"),
@@ -340,6 +344,8 @@ export const strings = {
   walk: {
     feed: (count) => (count ? "Dar alimento " + count : "Dar alimento"),
     start: "Toca un animal",
+    trail: (n, go) => (n > 1 ? "Te siguen " + n : "Te sigue uno") + (go ? ". ¡Camina!" : ""),
+    hintParade: "Pasa cerca de los que pasean: te van a seguir.",
     hint: "Toca para caminar, arrastra para mirar.",
     hintKeys: "Flechas para caminar, arrastra para mirar.",
     unreached: "No llegó hasta ti. Acércate y prueba otra vez.",
@@ -981,6 +987,9 @@ export const strings = {
     pleaseAnimals: "Quieren ver más animales",
     stand: "Falta el puesto en el camino",
     standMore: "Con un puesto darán más",
+    standNear: (name) => "Acerca el puesto a: " + name,
+    gaps: (n) => (n > 1 ? "Tapa los " + n + " huecos" : "Tapa el último hueco"),
+    parade: "Ve con los que pasean",
     eaters: "Falta quien coma de la mano",
     buying: "Ya van a comprar alimento",
     unfed: (name) => "Sin probar: " + name,
@@ -1101,6 +1110,7 @@ export const strings = {
       risco: "Toca el risco: ya tiene sombra.",
       bosque: "Toca el bosque: ya tiene sombra.",
       juncal: "El juncal también quiere agua.",
+      huerta: "Toca la huerta: por ahí nadie entra.",
     },
     blocked: {
       land: "Tiene que ser dentro del terreno del zoo.",

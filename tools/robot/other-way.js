@@ -130,4 +130,6 @@ module.exports = {
   ellince: { move: [[1, 1, 1]], hide: [1], pens: [{ use: 1, animals: {}, comfy: true, trees: 4 }, { use: 2, animals: {} }], deco: { puesto: 1, bebidas: 1, banos: 1 } },
   silencio: { clear: [[0, 1], [0, 2], [0, 3], [0, 4], [5, 6], [5, 7], [5, 8], [5, 9], [11, 1], [11, 2], [11, 3], [11, 4], [9, 0], [12, 2]], pens: [{ use: 1, animals: {} }, { use: 2, animals: {} }, { use: 3, animals: {} }], deco: { banos: 1, bebidas: 1 } },
   elrefugio: { pens: [{ at: [1, 0, 5, 4], animals: { okapi: 2 }, comfy: true, best: true, trees: 4 }, { at: [1, 5, 4, 3], animals: { pangolin: 2 }, comfy: true, best: true, trees: 1 }, { at: [11, 0, 4, 4], animals: { lince: 2 }, comfy: true, best: true, trees: 4, paint: { roca: 0.35 } }, { animals: { conejo: 4 }, comfy: true }, { animals: { gorila: 3 }, trees: 2 }], deco: { puesto: 1, bebidas: 1, banos: 1 }, lots: 2 },
+  laszanahorias: { send: [[2, "oveja", 3]], plant: [[6, 3, "zanahorias"]], pens: [{ use: 3, animals: {} }, { at: [11, 1, 3, 3], animals: { conejo: 4 } }] },
+  losquepasean: { pens: [{ at: [0, 3, 3, 3], animals: { conejo: 4 } }, { use: 1, animals: {} }], plant: [[3, 3, "arbusto"], [4, 0, "arbusto"], [4, 1, "arbusto"], [4, 2, "arbusto"]], deco: { zanahorias: 1 } },
 };

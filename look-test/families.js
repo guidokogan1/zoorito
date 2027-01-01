@@ -120,6 +120,8 @@ export function createFamilies(people, random = Math.random, alike = () => false
   function errand(family, stops) {
     if (family.treats > 0) {
       const eaters = stops.filter((s) => s.rail && net.feeds?.(s));
+      const meant = net.meant?.(family);
+      if (meant) return eaters.filter((s) => s.pen === meant);
       const craving = eaters.filter((s) => net.craves?.(s));
       return craving.length ? craving : eaters.filter((s) => !family.seen.includes(s.about));
     }

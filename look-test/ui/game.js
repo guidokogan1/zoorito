@@ -237,7 +237,9 @@ function goalList(goals, intro = false, past = false, missing = null) {
   );
 }
 const GOAL_ICON = [
-  [/de tu mano|^Dale tú/i, "mano"],
+  [/de tu mano|en la mano|^Dale tú/i, "mano"],
+  [/lechugas/i, "pasto"],
+  [/detrás de ti/i, "heart"],
   [/de comer|puñado|alimenta/i, "zanahorias"],
   [/mirarlos/i, "gente"],
   [/de paseo/i, "camino"],

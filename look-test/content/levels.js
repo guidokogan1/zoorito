@@ -1,6 +1,6 @@
 import { strings } from "./strings.js";
 import { stagesOf } from "./stages.js";
-import { calmGoal, bothGoal, reedsGoal, iceGoal, photoGoal, comfyGoal, cozyGoal, topGoal, feedingGoal, handGoal, strollingGoal, lookedAtGoal, shelterGoal, sheltered, dryGoal, ditchGoal, islandGoal, wharfGoal, shownGoal, hiddenGoal, seenGoal, treesGoal, machinesGoal, besideGoal, quietGoal, guestsGoal, tripsGoal, unseenGoal, unlitGoal , climbGoal, wildGoal, openGoal } from "./goals.js";
+import { besideGoal, bothGoal, calmGoal, climbGoal, comfyGoal, cozyGoal, ditchGoal, dryGoal, feedKindGoal, feedingGoal, guestsGoal, handGoal, hiddenGoal, iceGoal, islandGoal, machinesGoal, openGoal, orchardGoal, paradeGoal, photoGoal, quietGoal, reedsGoal, seenGoal, shelterGoal, sheltered, shownGoal, strollingGoal, topGoal, treesGoal, tripsGoal, unlitGoal, unseenGoal, wharfGoal, wildGoal } from "./goals.js";
 import { SP, goodAreaM2, needM2 } from "../animal-catalog.js";
 import { tilesFor } from "../scale.js";
 import { gives } from "../fixed-cells.js";
@@ -2774,6 +2774,7 @@ export function createLevels(ALL, game) {
     },
     {
       key: "laszanahorias",
+      rev: 2,
       after: "granapertura",
       place: "Huerta 1",
       pin: 1,
@@ -2782,31 +2783,38 @@ export function createLevels(ALL, game) {
       H: 11,
       money: 2600,
       wx: "sol",
+      oneStand: true,
+      fixed: [{ kind: "huerta", at: [[14, 0, 4, 2]] }],
       tools: ["recinto", "camino", "c:piedra", "p:pasto", "p:tierra", "o:agua", "o:comida", "o:juguete", "a:conejo", "a:burro", "a:oveja", "d:zanahorias", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: true,
-      cast: ["conejo", "burro"],
+      cast: ["burro", "conejo"],
       events: ["escuela", "donacion"],
       eventGap: 60,
-      news: "Al lobo nadie le da en la mano. A los demás, sí.",
+      news: "La gente le da al corral más cerca del puesto.",
       start: (S) => {
-        pen(S, 1, 2, 6, 4, 4, sided("tierra", "pasto", 0.5));
-        care(S, 2, 6, 4, 4, ["agua", "comida"]);
+        pen(S, 1, 4, 5, 4, 4, sided("tierra", "pasto", 0.5));
+        care(S, 4, 5, 4, 4, ["agua", "comida"]);
         herd(S, "lobo", 2, 1);
-        pen(S, 2, 11, 6, 4, 4, grass);
-        care(S, 11, 6, 4, 4, ["agua", "comida"]);
+        pen(S, 2, 10, 5, 4, 3, grass);
+        care(S, 10, 5, 4, 3, ["agua", "comida"]);
         herd(S, "oveja", 3, 2);
-        avenue(S, 18, 11, 5);
-        lane(S, 3, 13, 5);
+        pen(S, 3, 0, 0, 4, 4, sided("pasto", "tierra", 0.5));
+        care(S, 0, 0, 4, 4, ["agua", "comida"]);
+        herd(S, "burro", 2, 3);
+        avenue(S, 18, 11, 4);
+        lane(S, 0, 14, 4);
+        garden(S, [["zanahorias", 10, 8]]);
       },
       goals: [
-        happyGoal("4 conejos y 2 burros felices", { conejo: 4, burro: 2 }, game),
-        feedingGoal(12),
+        feedKindGoal("burro", 6),
+        happyGoal("4 conejos felices", { conejo: 4 }, game),
         handGoal(3),
       ],
       steps: [],
     },
     {
       key: "losquepasean",
+      rev: 2,
       after: "laszanahorias",
       place: "Huerta 2",
       pin: 2,
@@ -2815,23 +2823,24 @@ export function createLevels(ALL, game) {
       H: 11,
       money: 2400,
       wx: "sol",
+      fixed: [{ kind: "huerta", at: [[0, 0, 4, 3]] }],
       tools: ["recinto", "camino", "c:piedra", "p:pasto", "p:tierra", "o:agua", "o:comida", "o:juguete", "a:gallina", "a:conejo", "a:oveja", "d:zanahorias", "d:arbol", "d:arbusto", "d:flores", "d:banco", "d:fuente", "borrar"],
       edit: true,
       cast: ["gallina", "conejo"],
       events: ["escuela", "donacion"],
       eventGap: 60,
-      news: "Solo salen a pasear los que están felices.",
+      news: "Salen hasta 3 de cada especie, si están felices.",
       start: (S) => {
-        pen(S, 1, 8, 7, 3, 3, sided("tierra", "pasto", 0.34));
-        care(S, 8, 7, 3, 3, ["agua", "comida"]);
+        pen(S, 1, 8, 6, 4, 3, sided("tierra", "pasto", 0.34));
+        care(S, 8, 6, 4, 3, ["agua", "comida"]);
         herd(S, "gallina", 3, 1);
-        avenue(S, 14, 11, 3);
-        lane(S, 2, 11, 5);
+        avenue(S, 14, 11, 5);
+        lane(S, 3, 11, 5);
       },
       goals: [
-        happyGoal("6 gallinas y 4 conejos felices", { gallina: 6, conejo: 4 }, game),
+        orchardGoal(game),
         strollingGoal(4, game),
-        lookedAtGoal(20),
+        paradeGoal(3, game),
       ],
       steps: [],
     },

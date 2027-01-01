@@ -63,12 +63,18 @@ const givenKinds = (S) => Object.keys(S.fed?.mine || {}).length;
 const upTo = (n, count) => ({ ok: (S) => count(S) >= n, prog: (S) => Math.min(n, count(S)) + "/" + n });
 
 export const feedingGoal = (n) => ({ asks: "feeding", n, t: "Las familias dan de comer " + n + " veces", ...upTo(n, (S) => S.fed?.n || 0) });
+export const feedKindGoal = (sp, n) => ({ asks: "feeding", sp, n, t: "Las familias alimentan " + n + " veces a " + (SP[sp].art === "una" ? "las " : "los ") + SP[sp].pl.toLowerCase(), ...upTo(n, (S) => S.fed?.by?.[sp] || 0) });
 export const handGoal = (n) => ({ asks: "hand", n, t: n === 1 ? "Dale de comer en la mano" : "Dales de comer en la mano a " + n + " especies", ...upTo(n, givenKinds) });
 const homesOf = (S, sp) => S.encs.filter((pen) => S.anims.some((one) => one.enc === pen.id && one.sp === sp));
 const inside = (pen, { c, r }) => c >= pen.c0 && c < pen.c0 + pen.w && r >= pen.r0 && r < pen.r0 + pen.h;
 export const sheltered = (S, sp) => homesOf(S, sp).some((pen) => (S.deco || []).some((one) => /^arb(ol|usto)/.test(one.t) && inside(pen, one)));
 export const shelterGoal = (sp) => ({ asks: "shelter", sp, t: "Un escondite para los " + SP[sp].pl.toLowerCase(), ok: (S) => sheltered(S, sp) });
 export const strollingGoal = (n, game) => ({ asks: "strolling", n, t: n + " animales de paseo a la vez", ...upTo(n, () => game.strolling) });
+export const orchardGoal = (game) => {
+  const shut = () => game.rim - game.gaps;
+  return { asks: "orchard", holds: true, t: "Pasean sin comerse las lechugas", ok: () => game.rim > 0 && game.outings && !game.gaps, prog: () => (game.outings ? shut() : 0) + "/" + game.rim };
+};
+export const paradeGoal = (n, game) => ({ asks: "parade", n, t: "Camina con " + n + " animales detrás de ti", ok: (S) => (S.parade || 0) >= n, prog: (S) => Math.min(n, Math.max(S.parade || 0, game.trailing || 0)) + "/" + n });
 export const lookedAtGoal = (n) => ({ asks: "met", n, t: n + " familias se paran a mirarlos", ...upTo(n, (S) => S.met || 0) });
 export const everyoneFed = (n) => () => ({ asks: "feeding", every: n, t: "Las familias alimentan a " + n + " especies", ...upTo(n, fedKinds) });
 export const looseFed = (n) => () => ({ asks: "loose", n, t: "Los que pasean comen " + n + (n === 1 ? " vez" : " veces"), ...upTo(n, (S) => S.fed?.loose || 0) });

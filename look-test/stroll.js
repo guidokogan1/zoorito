@@ -13,6 +13,10 @@ const TURN = 4.2;
 const DOOR_REACH = 2.6;
 const WANTED = [3, 8];
 const POSES_EVERY = 14;
+const HEEL = 5.2;
+const AT_HEEL = 0.28;
+const REROUTE = 0.6;
+const STRAIGHT = 2.4;
 
 export const canStroll = (sp) => STROLLERS.includes(sp);
 
@@ -45,6 +49,8 @@ export function createStroll({ x, z, heading, pace, tile, toWorld, cellAt, route
   let legs = [];
   let doors = [];
   let offer = null;
+  let leader = null;
+  let reroute = 0;
 
   const follow = (steps) => {
     doors = [];
@@ -64,6 +70,7 @@ export function createStroll({ x, z, heading, pace, tile, toWorld, cellAt, route
 
   const goHome = () => {
     state.phase = "home";
+    leader = null;
     offer = null;
     state.facing = null;
     state.goal = null;
@@ -109,8 +116,47 @@ export function createStroll({ x, z, heading, pace, tile, toWorld, cellAt, route
     state.door = close?.outside ?? null;
   };
 
+  const heel = (dt) => {
+    const far = Math.hypot(leader[0] - state.x, leader[1] - state.z);
+    state.wait = 0;
+    state.posed = POSES_EVERY;
+    doors = [];
+    reroute -= dt;
+    if (far < AT_HEEL) {
+      legs = [];
+      state.speed = 0;
+      state.moving = false;
+      state.act = "Idle";
+      turnTo(Math.atan2(leader[2] - state.x, leader[3] - state.z), dt);
+      return false;
+    }
+    if (far < STRAIGHT && isOpen(...cellAt(leader[0], leader[1]))) legs = [{ cell: cellAt(leader[0], leader[1]), x: leader[0], z: leader[1] }];
+    else if (reroute <= 0 || !legs.length) {
+      reroute = REROUTE;
+      const way = route(cellAt(state.x, state.z), [cellAt(leader[0], leader[1])]);
+      if (way) follow(way);
+    }
+    if (!legs.length) {
+      state.speed = 0;
+      state.moving = false;
+      state.act = "Idle";
+    }
+    return legs.length > 0;
+  };
+
   return {
     state,
+    lead(spot) {
+      if (!spot && leader) {
+        legs = [];
+        state.goal = null;
+      }
+      leader = spot && state.phase === "about" ? spot : null;
+      return !!leader;
+    },
+    get led() {
+      return !!leader;
+    },
     recall() {
       if (state.phase !== "home") goHome();
     },
@@ -126,7 +172,7 @@ export function createStroll({ x, z, heading, pace, tile, toWorld, cellAt, route
       return state.wait > 0 && state.act === "Nibble";
     },
     treat(seconds, hand, gap) {
-      if (state.phase !== "about") return false;
+      if (state.phase !== "about" || leader) return false;
       const [dx, dz] = [state.x - hand[0], state.z - hand[1]];
       const far = Math.hypot(dx, dz) || 1;
       const [x, z] = [hand[0] + (dx / far) * gap, hand[1] + (dz / far) * gap];
@@ -145,6 +191,7 @@ export function createStroll({ x, z, heading, pace, tile, toWorld, cellAt, route
       if (state.done || state.lost) return state;
       state.posed -= dt;
       nearDoor();
+      if (leader && !heel(dt)) return state;
       if (state.wait > 0) {
         state.wait -= dt;
         state.speed = 0;
@@ -159,7 +206,7 @@ export function createStroll({ x, z, heading, pace, tile, toWorld, cellAt, route
         else goSomewhere();
         return state;
       }
-      if (state.phase === "about") state.left -= dt;
+      if (state.phase === "about" && !leader) state.left -= dt;
       const next = legs[0];
       if (!isOpen(...next.cell)) {
         legs = [];
@@ -171,7 +218,7 @@ export function createStroll({ x, z, heading, pace, tile, toWorld, cellAt, route
       const [dx, dz] = [next.x - state.x, next.z - state.z];
       const far = Math.hypot(dx, dz);
       const off = turnTo(Math.atan2(dx, dz), dt);
-      const wish = pace * slow * (Math.abs(off) > 1.2 ? 0.25 : 1);
+      const wish = (leader ? Math.min(HEEL, Math.max(pace, Math.hypot(leader[0] - state.x, leader[1] - state.z) * 2.4)) : pace * slow) * (Math.abs(off) > 1.2 ? 0.25 : 1);
       state.speed += (wish - state.speed) * Math.min(1, dt * 5);
       state.moving = state.speed > 0.05;
       state.act = "Walk";
@@ -185,7 +232,7 @@ export function createStroll({ x, z, heading, pace, tile, toWorld, cellAt, route
         legs.shift();
         if (next.gate && state.phase === "out") state.phase = "about";
       }
-      if (!legs.length && state.phase !== "home") rest();
+      if (!legs.length && state.phase !== "home" && !leader) rest();
       return state;
     },
   };
