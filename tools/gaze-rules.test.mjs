@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bestScreen, looksOf, playIn, watchCells, watchCellsIf } from "../look-test/gaze-rules.js";
+import { bestScreen, looksOf, playIn, rimSeen, watchCells, watchCellsIf } from "../look-test/gaze-rules.js";
 
 const star = { id: 1, c0: 5, r0: 1, w: 3, h: 3 };
 const plain = { id: 2, c0: 0, r0: 1, w: 3, h: 3 };
@@ -52,4 +52,8 @@ test("un corral que crece hacia el camino recibe más miradas que uno que crece 
   const lot = zoo([[1, 1], [1, 2], [1, 3]]);
   assert.equal(watchCellsIf(star, { c0: 4, w: 4 }, lot).length, 3);
   assert.equal(watchCellsIf(star, { w: 4 }, lot).length, 0);
+});
+
+test("el borde que se ve desde el camino sale una vez por casilla", () => {
+  assert.deepEqual(rimSeen(star, zoo([[4, 2], [3, 2], [2, 2]])), [[5, 2]]);
 });

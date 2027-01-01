@@ -33,6 +33,8 @@ export function bestScreen(pen, zoo, free) {
   return [...votes.values()].sort((a, b) => b.n - a.n)[0]?.spot || null;
 }
 
+export const rimSeen = (pen, zoo) => [...new Map(watchCells(pen, zoo).map(([c, r]) => nearestOf(c, r, pen)).map((cell) => [cell.join(), cell])).values()];
+
 export const FUN_KINDS = 3;
 const onEdge = (c, r, { c0, r0, w, h }) => c === c0 || r === r0 || c === c0 + w - 1 || r === r0 + h - 1;
 const cellsOf = ({ c0, r0, w, h }) => Array.from({ length: w * h }, (_, i) => [c0 + (i % w), r0 + Math.floor(i / w)]);

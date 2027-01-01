@@ -74,10 +74,12 @@ function playMove(pen, world) {
   return next ? toolMove(next[1], pen) : { kind: "pen", pen };
 }
 function shield(group, world) {
+  const rim = world.gaze.rimFor?.(group.e) || [];
+  if (rim.length) return { text: say.rim, move: toolMove("h:subir", group.e), cells: rim };
   const spot = world.gaze.screenFor(group.e);
   if (spot && world.canUse("d:arbusto")) return { text: say.screen, move: { ...toolMove("d:arbusto"), label: say.hide }, cells: [spot] };
   if (world.gaze.shy?.(group.k)) return { text: say.hidden, move: { kind: "movePen", pen: group.e, label: strings.move.button } };
-  if (world.canUse("borrar") && !world.gaze.roadStays) return { text: say.reroute, move: toolMove("borrar") };
+  if (world.canUse("borrar") && !world.gaze.roadStays) return { text: say.reroute, move: toolMove("borrar"), cells: world.gaze.lookers?.(group.e), clearing: true };
   return { text: say.dearer, move: { kind: "money", label: say.lift } };
 }
 const shadeFor = (group, world) => {
@@ -318,6 +320,11 @@ const helpers = {
     const spot = advice?.tool === "d:arbol" && world.light?.plant?.(group);
     return { text: advice ? lackLine(group, advice.lack) : say.moreWell(goal.min), move, ...(spot && { cells: [spot] }) };
   },
+  top(goal, world) {
+    if (!goal.snug()) return helpers.well(goal, world);
+    const rival = world.rival(goal.sp);
+    return rival ? { text: named(rival.k, rival.cnt, say.asHigh), move: { kind: "movePen", pen: rival.e, label: strings.move.button } } : { text: say.almost, move: null };
+  },
   climb(goal, world) {
     if (!world.climb.joined) return { text: say.trail, move: { ...toolMove("camino"), label: say.drawRoad }, cells: world.trail?.() };
     if (!world.climb.tired) return { text: say.almost, move: null };
@@ -476,7 +483,7 @@ const helpers = {
 };
 
 const URGENT = new Set(["comida", "bebedero", "enfermo", "miedo", "mezcla"]);
-const ABOUT_CARE = new Set(["wants", "happy", "well"]);
+const ABOUT_CARE = new Set(["wants", "happy", "well", "top"]);
 const SCENERY = new Set(["trees", "machines", "beauty", "light", "service", "road", "staff", "reeds", "ice", "climb"]);
 
 export function firstZoo(world) {
@@ -520,7 +527,7 @@ function fullLabel(move, toolName) {
   if (move.label) return move.label;
   if (move.kind === "care") return say.put(say.care[move.item]);
   if (move.kind === "tool") return move.tool.startsWith("a:") ? say.fetch(nameOf(move.tool.slice(2), 1)) : putLabel(move.tool, toolName);
-  if (move.kind === "go" && move.act === "road") return say.tools.camino;
+  if (move.kind === "go" && move.act.startsWith("road")) return say.tools.camino;
   if (move.kind === "go") return move.act.startsWith("enc:") ? say.pen : move.act.startsWith("tab:") ? say.tab[move.act.slice(4)] || say.go : putLabel(move.act.slice(2), toolName);
   if (move.kind === "tab") return say.tab[move.tab];
   if (move.kind === "movePen") return strings.move.button;
@@ -532,7 +539,7 @@ export function moveLabel(move, toolName, line = "") {
   return label.length > LABEL_MAX || repeats(label, line) ? label.split(" ")[0] : label;
 }
 
-const GOAL_ICON = { crowd: "gente", people: "gente", beauty: "flores", light: "farol", staff: "escoba", service: "puesto", road: "camino", photo: "foto", budget: "coin", height: "subir", dry: "agua", bloom: "flores", ditch: "zanja", calm: "agua", both: "agua", reeds: "agua", ice: "sombra", trees: "arbol", machines: "gente", quiet: "arbusto", unlit: "farol", guests: "heart", island: "agua", wharf: "camino", births: "heart", open: "heart", wild: "arbol", climb: "camino", shelter: "arbusto", shore: "agua", fed: "comida", feeding: "zanahorias", hand: "zanahorias", loose: "zanahorias", strolling: "camino", met: "gente", well: "star", happy: "feliz", species: "catalogo" };
+const GOAL_ICON = { crowd: "gente", people: "gente", beauty: "flores", light: "farol", staff: "escoba", service: "puesto", road: "camino", photo: "foto", budget: "coin", height: "subir", dry: "agua", bloom: "flores", ditch: "zanja", calm: "agua", both: "agua", reeds: "agua", ice: "sombra", trees: "arbol", machines: "gente", quiet: "arbusto", unlit: "farol", guests: "heart", island: "agua", wharf: "camino", births: "heart", open: "heart", wild: "arbol", climb: "camino", top: "subir", shelter: "arbusto", shore: "agua", fed: "comida", feeding: "zanahorias", hand: "zanahorias", loose: "zanahorias", strolling: "camino", met: "gente", well: "star", happy: "feliz", species: "catalogo" };
 export function goalIcon(goal, count = () => 0) {
   const kind = helpKind(goal);
   if (goal.ticket) return "coin";

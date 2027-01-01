@@ -193,6 +193,7 @@ test("las especies llegan en orden: ninguna aparece antes del nivel que la prese
   const firstAt = {};
   levels.forEach((level, i) => {
     for (const k of level.tools) if (k.startsWith("a:") && !(k.slice(2) in firstAt)) firstAt[k.slice(2)] = i;
+    for (const sp of level.cast || []) firstAt[sp] ??= i;
     for (const a of initial(level).anims) seen.add(a.sp);
   });
   for (const sp of seen) assert.ok(sp in firstAt, sp);

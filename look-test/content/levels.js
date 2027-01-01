@@ -1,6 +1,6 @@
 import { strings } from "./strings.js";
 import { stagesOf } from "./stages.js";
-import { calmGoal, bothGoal, reedsGoal, iceGoal, photoGoal, comfyGoal, cozyGoal, feedingGoal, handGoal, strollingGoal, lookedAtGoal, shelterGoal, sheltered, dryGoal, ditchGoal, islandGoal, wharfGoal, shownGoal, hiddenGoal, seenGoal, treesGoal, machinesGoal, besideGoal, quietGoal, guestsGoal, tripsGoal, unseenGoal, unlitGoal , climbGoal, wildGoal, openGoal } from "./goals.js";
+import { calmGoal, bothGoal, reedsGoal, iceGoal, photoGoal, comfyGoal, cozyGoal, topGoal, feedingGoal, handGoal, strollingGoal, lookedAtGoal, shelterGoal, sheltered, dryGoal, ditchGoal, islandGoal, wharfGoal, shownGoal, hiddenGoal, seenGoal, treesGoal, machinesGoal, besideGoal, quietGoal, guestsGoal, tripsGoal, unseenGoal, unlitGoal , climbGoal, wildGoal, openGoal } from "./goals.js";
 import { SP, goodAreaM2, needM2 } from "../animal-catalog.js";
 import { tilesFor } from "../scale.js";
 import { gives } from "../fixed-cells.js";
@@ -2466,12 +2466,12 @@ export function createLevels(ALL, game) {
         herd(S, "ibice", 3, 1);
       },
       goals: [
-        cozyGoal("irbis", 1, game),
+        topGoal("irbis", "El leopardo, cómodo y más alto que nadie", game),
         happyGoal("3 íbices felices", { ibice: 3 }, game),
         beautyGoal(50, game),
       ],
       steps: [
-        { t: "Solo hay una cima y la tienen los íbices. Múdalos, o levanta otra para el <b>leopardo</b>.", tool: "recinto", done: (S) => game.count(S, "irbis") >= 1 },
+        { t: "Solo hay una cima y la tienen los íbices. Múdalos, o baja su roca y levanta otra para el <b>leopardo</b>.", tool: "recinto", done: (S) => game.count(S, "irbis") >= 1 },
         { t: "3 escalones valen una casilla más.", tool: "h:subir", done: () => false },
       ],
     },
@@ -2479,6 +2479,7 @@ export function createLevels(ALL, game) {
       key: "vecinosapretados",
       rev: 2,
       name: "Vecinos apretados",
+      packed: true,
       W: 12,
       H: 9,
       fixed: [{ kind: "risco", at: [[0, 0, 12, 1], [0, 1, 1, 8], [11, 1, 1, 8], [1, 4, 4, 1], [7, 4, 4, 1], [1, 5, 1, 4], [2, 8, 3, 1], [7, 7, 4, 2]] }],
@@ -2506,7 +2507,7 @@ export function createLevels(ALL, game) {
       goals: [
         happyGoal("3 alpacas, 3 llamas y 5 cabras felices", { alpaca: 3, llama: 3, cabra: 5 }, game),
         budgetGoal(500),
-        crowdGoal(60, game),
+        beautyGoal(90, game),
       ],
       steps: [
         { t: "Nadie se va y alrededor todo es roca. <b>Sube</b>: 3 escalones valen una casilla.", tool: "h:subir", done: () => game.stepsUp >= 9 },
@@ -2529,9 +2530,9 @@ export function createLevels(ALL, game) {
       tix: true,
       events: ["escuela", "viral", "inspector", "escape"],
       eventGap: 45,
-      tools: ["recinto", "camino", "c:piedra", "c:madera", "p:pasto", "p:roca", "p:agua", "h:subir", "h:bajar", "o:agua", "o:comida", "o:juguete", "a:ibice", "a:irbis", "a:llama", "d:puesto", "d:bebidas", "d:banos", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "borrar"],
+      tools: ["recinto", "camino", "c:piedra", "c:madera", "p:pasto", "p:roca", "p:agua", "h:subir", "h:bajar", "o:agua", "o:comida", "o:juguete", "a:ibice", "a:irbis", "d:puesto", "d:bebidas", "d:banos", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "borrar"],
       edit: true,
-      cast: ["ibice", "irbis", "llama"],
+      cast: ["ibice", "irbis"],
       news: "Un borde de 2 escalones tapa las miradas.",
       start: (S) => {
         lookoutRoad(S);
@@ -2677,7 +2678,7 @@ export function createLevels(ALL, game) {
         care(S, 8, 1, 4, 3, ["agua", "comida"]);
         herd(S, "lince", 2, 1);
         pen(S, 2, 8, 5, 4, 3, grass);
-        care(S, 8, 5, 4, 3, ["agua", "comida", "agua"]);
+        care(S, 8, 5, 4, 3, ["agua", "agua"]);
         herd(S, "conejo", 4, 2);
       },
       goals: [

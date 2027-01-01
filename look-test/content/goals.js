@@ -44,6 +44,12 @@ export function cozyGoal(sp, n, game) {
   return { ...comfyGoal(who + ": " + listed(asks), [sp], n, game), cozy: sp };
 }
 
+export function topGoal(sp, t, game) {
+  const snug = comfyGoal(t, [sp], 1, game);
+  const above = () => game.peakFor(sp) > game.peakBesides(sp);
+  return { ...snug, asks: "top", sp, cozy: sp, snug: snug.ok, ok: () => snug.ok() && above(), prog: () => +snug.ok() + +(snug.ok() && above()) + "/2" };
+}
+
 export const nearlyPerfect = (sp, n) => (game) => comfyGoal(n + " " + SP[sp].pl.toLowerCase() + " con nota 9 o más", [sp], n, game, 9);
 
 export const allCozy = (wants) => (game) => {

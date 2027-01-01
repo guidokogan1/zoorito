@@ -105,7 +105,7 @@ export const STORY = Object.fromEntries([
   ...told("inti", {
     paraarriba: ["Buscabas silencio. Aquí solo hay roca y tres íbices.", "Mira hasta dónde subió. Está feliz."],
     lacima: ["Hiciste una cima. Anoche alguien dejó huellas en ella.", "Diez años buscándolo, y hoy me miró él a mí."],
-    vecinosapretados: ["Los que bajaron se amontonan en el valle. Nadie se va.", "Ahora caben todos. Hacia arriba, claro."],
+    vecinosapretados: ["Los que bajaron se amontonan en el valle. Nadie se va.", "Ahora caben todos. En la montaña nadie sobra."],
     elmirador: ["Tu montaña se ve de lejos. Ahora todos quieren subir.", "Suben cansados y bajan callados. Lo entendieron."],
     lacumbre: ["Tu abuela Rosa quiere subir a verlo. Va despacio.", "Rosa miró y dijo: «Yo te dejé dos caballos»."],
   }),
@@ -114,7 +114,7 @@ export const STORY = Object.fromEntries([
     elokapi: ["Con calma se curaron. Que aprendan a comer solos.", "Me sacó la lengua. Es azul."],
     ellince: ["Quedaban menos de cien linces. No los ayudes de más.", "Nació de noche. Pesa menos que un pan."],
     silencio: ["La cría trajo visitas, y las visitas, puestos.", "Escucha. No se oye nada. Están bien."],
-    elrefugio: ["Cuando nazcan sus crías, ya no nos van a necesitar.", "Se fueron. Tus dos caballos se quedaron contigo."],
+    elrefugio: ["Cuando nazcan sus crías, ya no nos van a necesitar.", "Se fueron caminando. Tus dos caballos siguen aquí."],
   }),
   ...told("rosa", {
     laszanahorias: ["Molí alimento con la cosecha. Que la gente se lo dé.", "Ahora vienen corriendo apenas ven una bolsa."],

@@ -199,3 +199,24 @@ test("si algo no deja agrandar, la guía dice cuántas cosas son y las marca", (
 test("el botón de una queja que pide camino dice que hace el camino", () => {
   assert.equal(moveLabel({ kind: "go", act: "road" }, () => "Cosa", "Nadie llega hasta el fondo."), "Hacer camino");
 });
+
+test("el botón de una queja que nombra un corral también dice que hace el camino", () => {
+  assert.equal(moveLabel({ kind: "go", act: "road:3" }, () => "Cosa", "Falta camino: íbices"), "Hacer");
+});
+
+test("si otro vive igual de alto que el leopardo, la ayuda manda a mudarlo", () => {
+  const level = levels.find(({ key }) => key === "lacima");
+  const goal = { ...level.goals[0], snug: () => true };
+  const world = worldOf(level, { irbis: { n: 1 }, ibice: { n: 3 } });
+  const { text, move } = helpFor(goal, { ...world, rival: () => world.groups[1] });
+  assert.equal(text, "Igual de alto: íbices");
+  assert.equal(move.kind, "movePen");
+});
+
+test("donde un borde alto tapa las miradas, la ayuda marca el borde antes que los arbustos", () => {
+  const level = levels.find(({ key }) => key === "elmirador");
+  const world = worldOf(level, { irbis: { n: 1, P: [{ k: "miradas", left: 3 }] } });
+  const { move, cells } = helpFor(level.goals[0], { ...world, gaze: { ...world.gaze, rimFor: () => [[8, 3], [9, 3]] } });
+  assert.equal(move.tool, "h:subir");
+  assert.equal(cells.length, 2);
+});

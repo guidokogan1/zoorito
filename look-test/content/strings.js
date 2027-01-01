@@ -204,6 +204,7 @@ export const strings = {
     jamHint: "Haz más ancho el camino rojo.",
     farPens: "¿Cómo llego al otro corral?",
     farPensHint: "Hay un corral sin camino.",
+    farPen: (name) => "Falta camino: " + name,
   },
   escape: {
     title: (art, name) => "¡Se escapó " + art + " " + name + "!",
@@ -951,6 +952,8 @@ export const strings = {
     rest: "Rosa se cansa: pon un banco",
     bowls: "Ya no les hace falta",
     clearBowl: "Quitar",
+    rim: "Borde más alto: 2 escalones",
+    asHigh: (name) => "Igual de alto: " + name,
     fewTrees: "Falta comida: más árboles",
     pond: "Falta agua en el suelo",
     ready: (name) => "Listos: " + name,

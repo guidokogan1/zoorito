@@ -180,8 +180,8 @@ Hay poco terreno. A los animales que trepan, levantarles el piso les suma lugar:
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
 | 61 | Hacia arriba | corto | La montaña ya trae escalones: llevar el corral a la roca alta, o levantar el suelo donde está. | 15 escalones en el corral de los íbices · 3 íbices felices · foto de cerca de un íbice feliz |
-| 62 | El dueño de la cima | medio | Una sola cima y ya tiene dueño: mudar a los íbices o construir otra para el leopardo. | leopardo de las nieves cómodo: roca, un arbusto, una loma de 3 y 16 casillas · 3 íbices felices · belleza 50 |
-| 63 | Vecinos apretados | medio | Tres corrales encerrados entre roca: subir, o quitar los árboles y perder belleza. | 3 alpacas, 3 llamas y 5 cabras felices · gasta $500 o menos · 60 visitantes a la vez |
+| 62 | El dueño de la cima | medio | Una sola cima y ya tiene dueño: mudar a los íbices o construir otra para el leopardo. | el leopardo, cómodo y más alto que nadie · 3 íbices felices · belleza 50 |
+| 63 | Vecinos apretados | medio | Tres corrales encerrados entre roca: subir, o quitar los árboles y perder belleza. | 3 alpacas, 3 llamas y 5 cabras felices · gasta $500 o menos · belleza 90 |
 | 64 | El mirador | medio | Uno quiere que no lo miren y los otros que sí. Un borde de 2 escalones tapa las miradas desde el camino. | el leopardo feliz, sin que lo miren · los íbices con nota 9, a la vista de todos · 75% de visitantes contentos |
 | 65 | **Nivel complejo: La cumbre** | muy largo | Seis especies y un camino hasta el mirador, entre los picos, con bancos para que Rosa descanse. | 3 íbices, 1 leopardo de las nieves, 3 alpacas, 5 cabras, 1 puma y 2 pandas rojos felices · rosa llega al mirador sin cansarse · 120 visitantes a la vez |
 
