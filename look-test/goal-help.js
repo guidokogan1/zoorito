@@ -77,7 +77,9 @@ function shield(group, world) {
   const rim = world.gaze.rimFor?.(group.e) || [];
   if (rim.length) return { text: say.rim, move: toolMove("h:subir", group.e), cells: rim };
   const spot = world.gaze.screenFor(group.e);
-  if (spot && world.canUse("d:arbusto")) return { text: say.screen, move: { ...toolMove("d:arbusto"), label: say.hide }, cells: [spot] };
+  const lack = spot && world.gaze.screensFor?.(group.e);
+  const hides = lack ? [...[say.screens, say.screensShort].flatMap((line) => [nameOf(group.k, group.cnt), nickOf(group.k, group.cnt)].map((name) => line(lack, name))), named(group.k, group.cnt, say.screenOf)] : [named(group.k, group.cnt, say.screenOf)];
+  if (spot && world.canUse("d:arbusto")) return { text: fit(...hides), move: { ...toolMove("d:arbusto"), label: say.hide }, cells: [spot] };
   if (world.gaze.shy?.(group.k)) return { text: say.hidden, move: { kind: "movePen", pen: group.e, label: strings.move.button } };
   if (world.canUse("borrar") && !world.gaze.roadStays) return { text: say.reroute, move: toolMove("borrar"), cells: world.gaze.lookers?.(group.e), clearing: true };
   return { text: say.dearer, move: { kind: "money", label: say.lift } };
@@ -98,7 +100,9 @@ const darken = (pen, world) => {
 };
 const lighten = (pen, world) => {
   const spot = world.light.toLight(pen);
-  return spot && world.canUse("d:farol") ? { text: say.lampFor, move: toolMove("d:farol"), cells: [spot] } : { text: say.lampFor, move: { kind: "movePen", pen, label: strings.move.button } };
+  const who = world.groups.find(({ e }) => e === pen);
+  const text = who ? named(who.k, who.cnt, say.lampOf) : say.lampFor;
+  return spot && world.canUse("d:farol") ? { text, move: toolMove("d:farol"), cells: [spot] } : { text, move: { kind: "movePen", pen, label: strings.move.button } };
 };
 const shore = (group, world) => ({ text: tide(world).to, move: world.flood?.nearer(group.e) ? canGrow(group, world) : { kind: "movePen", pen: group.e, label: strings.move.button } });
 const rings = (group, world) => {
@@ -161,7 +165,8 @@ const onceMore = (world) => ({ ...letItGo(world), text: tide(world).more });
 function digTo(pen, world) {
   const cells = world.flood.digFor(pen);
   if (cells.length && world.flood.free > 0) return { text: say.dig, move: { ...toolMove("d:canal"), label: say.digHere }, cells };
-  return { text: say.noWater, move: world.canUse("borrar") ? { ...toolMove("borrar"), label: say.fill } : null };
+  const spare = world.flood.spareDitch?.(pen);
+  return { text: spare ? say.spareDitch : say.noWater, ...(spare && { cells: [spare] }), move: world.canUse("borrar") ? { ...toolMove("borrar"), label: say.fill } : null };
 }
 const canGrow = (group, world) => (world.canUse("grow") ? { kind: "grow", pen: group.e } : { kind: "movePen", pen: group.e });
 
@@ -462,6 +467,7 @@ const helpers = {
   service(goal, world) {
     const lack = goal.svc.filter((kind) => !world.served(kind));
     const tool = lack.map((kind) => SVC_TOOL[kind]).find(world.canUse);
+    if (tool && world.standRoom?.() === false) return { text: say.noStandRoom, move: world.canUse("camino") ? toolMove("camino") : null };
     return { text: say.svc[lack.find((kind) => world.canUse(SVC_TOOL[kind])) || lack[0]] || say.almost, move: tool ? toolMove(tool) : null };
   },
   shown(goal, world) {

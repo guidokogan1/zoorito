@@ -63,3 +63,10 @@
 [data-device="compact"] .deckB:not(.ready) {
   display: none;
 }
+.zk-draw-side img[data-cub] {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-3);
+  width: 42%;
+  transform: scaleX(-1);
+}

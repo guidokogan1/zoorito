@@ -11,7 +11,7 @@ export function planShow(random = Math.random) {
     return {
       at: finale ? 2.05 + (i - SHELLS + 4) * 0.12 : i * 0.27 + random() * 0.08,
       x: (turn - 0.5) * 1.5,
-      y: 0.12 + random() * 0.56,
+      y: 0.36 + random() * 0.36,
       size: (finale ? 0.72 : 0.54) * (0.85 + random() * 0.3),
       color: COLORS[i % COLORS.length],
       ring: i % 4 === 2,

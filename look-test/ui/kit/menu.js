@@ -21,6 +21,7 @@ export function Menu({ label, items = [] }) {
           "<span>" +
           esc(item.label) +
           "</span>" +
+          (item.loss ? '<small class="zk-menu-loss">' + esc(item.loss) + "</small>" : "") +
           (item.price
             ? '<span class="zk-menu-price">' + (String(item.price).startsWith("+") ? "" : svgI("coin", 16)) + '<b class="zu-num">' + esc(item.price) + "</b></span>"
             : "") +

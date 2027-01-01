@@ -175,3 +175,22 @@ test("with food in hand a family goes first to the animals that still have not e
   for (let t = 0; t < 240 && !visited.length; t += 1 / 30) crowd.step(1 / 30, { onStop: (f) => visited.push(f.stop.pen) });
   assert.equal(visited[0], last);
 });
+
+test("cutting the road sends home whoever was left on the far side", () => {
+  const people = Array.from({ length: 40 }, () => ({}));
+  const crowd = createFamilies(people, seeded(9));
+  crowd.clear();
+  crowd.rewire(worldOf(ring, stops));
+  for (let i = 0; i < 90 * 30; i++) {
+    if (i % 180 === 0) crowd.spawn(4, 400, 30);
+    crowd.step(1 / 30);
+  }
+  const whole = worldOf(ring, stops);
+  const [dc, dr] = whole.door;
+  const near = ring.filter(([c, r]) => Math.abs(c - dc) + Math.abs(r - dr) <= 2);
+  const far = ring.filter(([c, r]) => Math.abs(c - dc) + Math.abs(r - dr) >= 5);
+  const away = crowd.families.filter((f) => f.state === "zoo" && f.cell && far.some(([c, r]) => c === f.cell[0] && r === f.cell[1]));
+  assert.ok(away.length > 0);
+  crowd.rewire(worldOf([...near, ...far], stops));
+  assert.ok(away.every((f) => f.state === "leave"));
+});

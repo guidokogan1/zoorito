@@ -33,6 +33,19 @@ export function bestScreen(pen, zoo, free) {
   return [...votes.values()].sort((a, b) => b.n - a.n)[0]?.spot || null;
 }
 
+export function bushesNeeded(pen, zoo, free, { most, crowd = 1, tries = 9 }) {
+  const placed = new Set();
+  const now = { ...zoo, blocks: (c, r) => placed.has(c + "," + r) || zoo.blocks(c, r) };
+  const open = (c, r) => free(c, r) && !placed.has(c + "," + r);
+  while (placed.size <= tries) {
+    if (looksOf(watchCells(pen, now), crowd) <= most) return placed.size;
+    const spot = bestScreen(pen, now, open);
+    if (!spot) return 0;
+    placed.add(spot.join());
+  }
+  return 0;
+}
+
 export const rimSeen = (pen, zoo) => [...new Map(watchCells(pen, zoo).map(([c, r]) => nearestOf(c, r, pen)).map((cell) => [cell.join(), cell])).values()];
 
 export const FUN_KINDS = 3;

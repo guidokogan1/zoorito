@@ -475,6 +475,7 @@ export function createFamilies(people, random = Math.random, alike = () => false
     count: (...states) => families.reduce((n, f) => n + (states.includes(f.state) ? f.members.length : 0), 0),
     rewire(next) {
       net = next;
+      const linked = net.door && net.has(...net.door) ? reachable(net, net.door).from : null;
       for (const family of families) {
         if (family.state === "in") {
           family.route = [{ to: net.gate, enter: true }];
@@ -482,6 +483,11 @@ export function createFamilies(people, random = Math.random, alike = () => false
         }
         if (family.state === "exit") continue;
         const blocked = family.route.some((leg) => leg.cell && !net.has(...leg.cell)) || (family.cell && !net.has(...family.cell));
+        const here = linked && standing(family);
+        if (here && !linked.has(cellKey(...here)) && family.state === "zoo") {
+          goHome(family);
+          continue;
+        }
         if (family.state === "leave") {
           if (!blocked) continue;
           family.state = "zoo";

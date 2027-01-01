@@ -15,6 +15,13 @@ export function spareWater(pen, encs, terr, animals) {
   return { pen: spare.pen, cells: spare.lived && spare.cells.length > 1 ? spare.cells.slice(1) : spare.cells };
 }
 
+export function spareCanal(dug, without) {
+  return dug
+    .map((at) => ({ at, ...without(at) }))
+    .filter(({ free, ok }) => ok && free > 0)
+    .sort((a, b) => b.free - a.free)[0]?.at;
+}
+
 export function idleBowl(pen, encs, objs, animals, needFor) {
   const inside = (e) => ({ c, r }) => c >= e.c0 && c < e.c0 + e.w && r >= e.r0 && r < e.r0 + e.h;
   const spare = encs

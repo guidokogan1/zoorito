@@ -35,7 +35,7 @@ test("sólo nacen crías de parejas adultas y felices, y la carta dice de quién
   const groups = [1, 2, 3].map((id) => ({ e: { id }, k: anims.find((a) => a.enc === id).sp, mood: mood[anims.find((a) => a.enc === id).sp] }));
   assert.deepEqual(proudPairs(anims, groups, SP).map(({ sp }) => sp), ["llama"]);
   assert.equal(cubTitle("llama"), "¡Nació una cría de llama!");
-  assert.match(index, /sprite:drawn\.pair\?\.sp,title:t/);
+  assert.match(index, /sprite:drawn\.pair\?\.sp,cub:/);
 });
 
 test("los escalones cuentan sólo en el corral de los íbices", () => {

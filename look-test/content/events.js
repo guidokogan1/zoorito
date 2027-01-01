@@ -101,7 +101,8 @@ export const eventCards = {
     h: "Desafío",
     t: "Inspección sorpresa",
     d: "Un minuto. Todos felices: +$300. Si no, multa de $150.",
-    go: "Entendido",
+    go: "Que pase",
+    no: "Hoy no",
   },
 };
 

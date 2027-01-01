@@ -51,6 +51,12 @@
 .zk-menu-item[data-tone="danger"] .zk-menu-price {
   color: var(--text-good);
 }
+.zk-menu-loss {
+  flex: none;
+  color: var(--text-bad);
+  font: var(--font-body-s);
+  font-weight: 800;
+}
 .zk-menu-sep {
   height: var(--mat-outline);
   margin: var(--space-1) var(--space-2);

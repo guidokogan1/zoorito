@@ -98,6 +98,7 @@ export const strings = {
     count: (n, most) => "Lo miran desde " + n + (n === 1 ? " casilla" : " casillas") + ". " + (most ? "Aguanta " + most + "." : "No quiere ninguna."),
     tired: (n, most) => "Lo cansan las miradas: " + n + " casillas" + (most ? ", y aguanta " + most + "." : "."),
     fun: "Diversión",
+    fence: "La valla no tapa las miradas: eso lo hacen los arbustos.",
     roadStays: "Este camino es de todos: no se puede quitar.",
     looks: (n, most) => n + (n === 1 ? " mirada" : " miradas") + (most ? " · aguanta " + most : " · no quiere"),
     funCount: (n, need) => "Cosas distintas para jugar: " + Math.min(n, need) + "/" + need,
@@ -238,7 +239,7 @@ export const strings = {
   pen: {
     mood: (mood, count) => (count > 1 ? "Están " : "Está ") + (mood === "feliz" ? (count > 1 ? "felices" : "feliz") : count > 1 ? "tristes" : "triste"),
     from: "desde",
-    putFor: (price) => "Poner por $" + price,
+    putFor: (price, n = 1) => (n > 1 ? "Poner " + n : "Poner") + " por $" + price,
     careCount: { agua: (have, need) => have + "/" + need + "\u00a0bebederos", comida: (have, need) => have + "/" + need + "\u00a0comederos" },
     made: "Corral nuevo.",
     cleared: "Listo: hay lugar.",
@@ -492,8 +493,9 @@ export const strings = {
     allPens: "Corrales",
     photo: "¡Buena foto!",
     photoGoal: "¡Meta cumplida!",
-    photoSad: "Buena foto, pero no cuenta",
-    photoWhy: (animal) => animal + " tiene que estar feliz.",
+    photoSad: "Esta foto no cuenta",
+    photoWhy: (animal, lack) => animal + " tiene que estar feliz." + (lack ? " " + lack + "." : ""),
+    photoFlaw: { dark: "Está muy oscuro. Prueba con luz de día.", hidden: "Algo tapa al animal. Gira para verlo bien.", far: "Está muy lejos. Acércate.", behind: "Está de espaldas. Gira para verle la cara." },
     photoGo: "Seguir",
     photoAlt: "Foto de tu zoo",
     photoSave: "Descargar",
@@ -688,8 +690,8 @@ export const strings = {
   },
   day: {
     title: (day) => "Terminó el día " + day,
-    detail: (earned, spent, sad) =>
-      "Ganaste $" + earned + " y gastaste $" + spent + "." +
+    detail: (earned, bought, upkeep, sad) =>
+      "Ganaste $" + earned + ". Gastaste $" + bought + " en compras" + (upkeep === "0" ? "." : " y $" + upkeep + " en mantener el zoo.") +
       (sad ? (sad === 1 ? " Un animal no está bien." : " " + sad + " animales no están bien.") : ""),
   },
   map: {
@@ -839,7 +841,9 @@ export const strings = {
     },
     tired: "Demasiadas miradas",
     hide: "Taparlo",
-    screen: "Un arbusto corta miradas",
+    screens: (n, name) => (n === 1 ? "Falta 1 arbusto: " : "Faltan " + n + " arbustos: ") + name,
+    screensShort: (n, name) => n + (n === 1 ? " arbusto: " : " arbustos: ") + name,
+    screenOf: (name) => "Menos miradas: " + name,
     reroute: "Aleja el camino",
     dearer: "Más cara: menos miradas",
     show: "Nadie lo ve: acerca gente",
@@ -859,6 +863,7 @@ export const strings = {
     lampOff: "Ese farol los despierta",
     toDark: "Llévalos a lo oscuro",
     lampFor: "Falta luz en su corral",
+    lampOf: (name) => "Falta luz: " + name,
     lampRoad: "Falta luz en el camino",
     unlit: "Falta un corral a oscuras",
     offRoad: "La gente trae linternas",
@@ -891,6 +896,8 @@ export const strings = {
     dig: "Cava lo marcado",
     digHere: "Cavar",
     noWater: "Tapa un canal que sobre",
+    spareDitch: "Este canal sobra",
+    noStandRoom: "Falta lugar por el camino",
     fill: "Tapar",
     reeds: "Lleva agua al juncal",
     shade: "Un toldo aquí salva hielo",
@@ -1182,6 +1189,7 @@ export const strings = {
   },
   shop: {
     inZoo: (n) => n + " en tu zoo",
+    missed: { comida: "Ya no hay dónde comer: la gente lo va a notar.", bebida: "Ya no hay bebidas: la gente lo va a notar.", bano: "Ya no hay baños: la gente lo va a notar." },
     pathBeauty: (much) => (much < 0.5 ? "Algo de belleza" : much < 0.7 ? "Más belleza" : "Mucha belleza"),
     asked: "Pedido especial",
     wanted: (fem) => "Muy " + (fem ? "pedida" : "pedido"),

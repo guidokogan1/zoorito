@@ -403,7 +403,7 @@ export function LevelFail({ level, title, out, income, tip }) {
     ],
   });
 }
-export function EventCard({ type, heading, icon, sprite = "", title, detail, tickets = 0, action = "Entendido" }) {
+export function EventCard({ type, heading, icon, sprite = "", cub = false, title, detail, tickets = 0, action = "Entendido", decline = "" }) {
   const reward =
     tickets > 0
       ? `<p class="zu-event-reward">${svgI("ticket", 22)}<span>+<b class="zu-num" data-tickets>${text(tickets)}</b> tickets</span>${type === "reto" ? " · si lo logras, +15" : ""}</p>`
@@ -414,8 +414,8 @@ export function EventCard({ type, heading, icon, sprite = "", title, detail, tic
     tone: "calm",
     size: "s",
     closable: false,
-    body: `<div class="zu-event zk-draw" data-type="${text(type)}"><div class="zk-draw-card" aria-hidden="true"><span class="zk-draw-side" data-side="back">${svgI("star", 60)}</span><span class="zk-draw-side" data-side="face">${sprite ? `<img src="sprites/${text(sprite)}.webp" alt="">` : svgI(icon, 60)}</span></div><p>${prose(detail)}</p>${reward}</div>`,
-    actions: [{ id: "cGo", label: action, tone: "primary" }],
+    body: `<div class="zu-event zk-draw" data-type="${text(type)}"><div class="zk-draw-card" aria-hidden="true"><span class="zk-draw-side" data-side="back">${svgI("star", 60)}</span><span class="zk-draw-side" data-side="face">${sprite ? `<img src="sprites/${text(sprite)}.webp" alt="">${cub ? `<img data-cub src="sprites/${text(sprite)}.webp" alt="">` : ""}` : svgI(icon, 60)}</span></div><p>${prose(detail)}</p>${reward}</div>`,
+    actions: [decline && { id: "cNo", label: decline }, { id: "cGo", label: action, tone: "primary" }].filter(Boolean),
   });
 }
 export function AvatarPicker({ choices }) {

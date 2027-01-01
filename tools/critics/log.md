@@ -393,3 +393,32 @@ Queda:
 - 71: los burros no muestran hambre; la ficha final cuenta los felices de ese momento.
 - «belleza −12» sale en verde. Al vender el puesto en plena lección queda el texto anterior.
 - La gente puede tapar la cámara al caminar cerca de un corral lleno.
+
+## Ronda 17 · Pendientes de los niveles 21 al 72 (01/01)
+
+Arreglado:
+- **Foto pedida:** ya no cuenta a oscuras, con el animal tapado, de espaldas o muy lejos, y dice cuál de las cuatro fue. Si el animal no está feliz, dice qué le falta.
+- **Cría:** la carta muestra al adulto con su cría.
+- **Arbustos:** la ayuda dice cuántos faltan y para quién. Cambiar la valla avisa que no tapa las miradas.
+- **Luz:** «Falta luz» dice de qué animal.
+- **Agua y comida:** un solo toque pone todo lo que falta («Poner 3 por $180»), desde el 11. «Escasea la comida» no sale si no hay lugar para otro comedero.
+- **32:** con el agua agotada, marca el canal que se puede tapar sin secar a nadie.
+- **49:** si no hay lugar junto al camino para el baño, pide camino. **69:** al quitar el último baño o puesto, avisa que la gente lo va a notar.
+- **22 y 65:** quien queda del otro lado de un camino cortado se va a su casa.
+- **44:** el botón del sol baja cuando hay un aviso. **50:** el cartel de «Deshacer» deja tocar lo que tiene debajo, salvo el botón. **58:** el corral dormido ya no ofrece «Mover».
+- **47:** mantener apretado sube o baja el precio de corrido.
+- **19:** la lluvia y el apagón no salen cuando falta poco para la meta de visitantes. La influencer viene una vez por nivel. **20:** la inspección se puede rechazar.
+- **70:** los fuegos artificiales suben y no tapan a los caballos. «belleza −12» sale en rojo, aparte de lo que te devuelven. El resumen del día separa compras de sueldos.
+- **Tamaño del corral:** si la meta es una nota, el tamaño sugerido ya alcanza para esa nota.
+- **Finales:** 49 pide 80% con nota 8; 51, 3 tortugas con nota 9; 56, mapaches y lémures con nota 8; 57, 2 pandas rojos con nota 9; 59, zorros y lémures con nota 8; 63, una foto. Ninguno es esperar gente.
+
+Probado: el robot gana con tres estrellas 22, 28, 32, 36, 42, 47, 49, 50, 51, 54, 56, 57, 59, 63, 65 y 69; con el plan B, 51, 57, 59 y 63. Nadie jugó a mano los finales nuevos.
+
+Queda:
+- 28: dos arbustos todavía resuelven al rinoceronte; 47: mover el corral también. Se aceptan como soluciones.
+- 18, 48 y 66: el límite de gasto no aprieta. No se baja para no romper partidas empezadas. 60, 65 y 71: sobra dinero al final.
+- 36: lo comprado para el corral del hielo queda ahí si se mudan sólo los animales. 37: «Dibujar» puede llevar la cámara a la entrada.
+- 29: la tierra del corral nuevo parece bosque. 27: el rinoceronte «descansa» de pie. 64: el bebedero queda en alto. 11 y 13: un molino sin explicar.
+- 60: «Para nota 7» tapado por la X, sin reproducir. 61: «Deshacer» después de mover un corral, sin reproducir.
+- 71: los burros no muestran hambre; al vender el puesto en plena lección queda el texto anterior.
+- Sin ver a mano: 24 con el río alto, final de 50 y 65, sombra de los árboles grandes en 45.
