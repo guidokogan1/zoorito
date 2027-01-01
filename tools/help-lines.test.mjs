@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { jungleOf, waterOf } from "./water-stub.mjs";
+import { boatStub, jungleOf, lightOf, waterOf } from "./water-stub.mjs";
 import { readFileSync } from "node:fs";
 import { createLevels } from "../look-test/content/levels.js";
 import { createLessons } from "../look-test/content/lessons.js";
@@ -31,7 +31,7 @@ function worldOf(level, animals = {}, change = {}) {
     groups, pens: groups.length, total: groups.reduce((sum, { cnt }) => sum + cnt, 0), kinds: groups.length,
     count: (sp) => animals[sp]?.n ?? 0, canUse: (tool) => (tool === "grow" ? !!level.edit : level.tools.includes(tool)), fits: () => true,
     hasTab: (tab) => level.tools.some((tool) => tabs[tab]?.test(tool)), penOf: () => pen, stepsFor: () => 0, inside: 3, adorned: 0, crowd: 4,
-    lit: 0.4, night: !!level.night, beauty: 20, price: 10, fair: 15, complaints: [], served: () => false, born: () => 0, gaze: { looks: () => 0, screenFor: () => [0, 0], unseen: () => false, earning: 0 }, ladders: () => [[0, 0]], funLeft: () => ({ found: [], kinds: 0 }), spent: 0, cap: Infinity, money: (value) => value.toLocaleString("es-AR"), flood: waterOf(level), jungle: jungleOf(level), ...change,
+    lit: 0.4, night: !!level.night, beauty: 20, price: 10, fair: 15, complaints: [], served: () => false, born: () => 0, gaze: { looks: () => 0, screenFor: () => [0, 0], unseen: () => false, earning: 0 }, ladders: () => [[0, 0]], funLeft: () => ({ found: [], kinds: 0 }), spent: 0, cap: Infinity, money: (value) => value.toLocaleString("es-AR"), flood: waterOf(level), jungle: jungleOf(level), boat: boatStub(level), light: lightOf(level), ...change,
   };
 }
 

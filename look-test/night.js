@@ -50,13 +50,14 @@ export function createNight({ scene, tile, toWorld }) {
     if (!on) for (const { light } of torches.splice(0)) scene.remove(light);
   };
   return {
-    light(on, deco) {
+    light(on, deco, drawn = false) {
       const lamps = on ? lampsOf(deco).slice(0, 64) : [];
-      const now = lamps.map((l) => l.c + "," + l.r).join("|");
-      pools.visible = halos.visible = lamps.length > 0;
+      const now = (drawn ? "drawn|" : "") + lamps.map((l) => l.c + "," + l.r).join("|");
+      halos.visible = lamps.length > 0;
+      pools.visible = halos.visible && !drawn;
       if (now === key) return;
       key = now;
-      lightUp(lamps.length > 0);
+      lightUp(lamps.length > 0 && !drawn);
       spots = lamps.map((l) => toWorld(l.c, l.r));
       const wide = LAMP_REACH * tile * 2.1;
       const heads = [];

@@ -50,7 +50,7 @@ export const lakeTick = (dt) => {
 };
 
 export const waterMaterial = (texture, sand, middle, flood = false) => {
-  const material = new THREE.MeshPhongMaterial({ color: "#ffffff", specular: "#24343a", shininess: 60, transparent: true });
+  const material = new THREE.MeshPhongMaterial({ color: "#ffffff", specular: "#24343a", shininess: 60, transparent: true, alphaTest: 0.02 });
   return patch(material, flood ? "flood-water" : "fixed-water", (shader) => {
     Object.assign(shader.uniforms, { windTime, fullness, wetness: { value: texture }, middle: { value: middle || texture }, sand: { value: new THREE.Color(sand) }, shallow: { value: new THREE.Color("#6cc7cb") }, deep: { value: new THREE.Color("#2a86ab") } });
     spot(shader, "vWet");
@@ -87,6 +87,7 @@ const blanket = (cells, { at, tile }) => {
   const mesh = new THREE.Mesh(geometry);
   mesh.position.set(x0 + w / 2, GROUND_Y, z0 + h / 2);
   mesh.receiveShadow = true;
+  mesh.renderOrder = 1;
   return { texture, mesh };
 };
 
@@ -172,9 +173,9 @@ const cliffs = (cells, inside, { at, tile, biome }) => {
   return group;
 };
 
-const undergrowth = (cells, world) => {
+const undergrowth = (cells, world, color = "#5f7f35") => {
   const { texture, mesh } = blanket(cells, world);
-  mesh.material = patch(mottled(new THREE.MeshLambertMaterial({ color: "#5f7f35", transparent: true }), 1), "undergrowth", (shader) => {
+  mesh.material = patch(mottled(new THREE.MeshLambertMaterial({ color, transparent: true, alphaTest: 0.02 }), 1), "undergrowth", (shader) => {
     shader.uniforms.shape = { value: texture };
     spot(shader, "vLeaf");
     shader.vertexShader = "varying vec2 vShape;\n" + shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvShape=uv;");
@@ -198,6 +199,23 @@ const grove = (cells, level, { at, tile, biome, wildProp }) => {
   group.add(undergrowth(cells, { at, tile }));
   group.add(stamp(wildProp(level.tree || TREES[biome] || "gigante").geometry.clone(), paint(), trees));
   group.add(stamp(wildProp(BRUSH[biome] || "mata").geometry.clone(), paint(), brush));
+  return group;
+};
+
+const SOIL_COLOR = { arena: "#e6c98b", roca: "#a5a08f", pasto: "#6fae3c" };
+const soilPatch = ({ t, at }, world) => {
+  const cells = at.flatMap(([c0, r0, w, h]) => Array.from({ length: w * h }, (_, i) => [c0 + (i % w), r0 + Math.floor(i / w)]));
+  const group = new THREE.Group();
+  const patchMesh = undergrowth(cells, world, SOIL_COLOR[t]);
+  patchMesh.position.y += 0.01;
+  group.add(patchMesh);
+  if (t !== "roca") return group;
+  const stones = cells.map(([c, r]) => {
+    const random = rng((c + 9) * 3571 + (r + 5) * 911);
+    const [x, z] = world.at(c, r);
+    return { x: x + (random() - 0.5) * world.tile * 0.7, z: z + (random() - 0.5) * world.tile * 0.7, turn: random() * 6.28, size: 0.26 + random() * 0.2 };
+  });
+  group.add(stamp(world.wildProp("roca").geometry.clone(), new THREE.MeshLambertMaterial({ vertexColors: true }), stones));
   return group;
 };
 
@@ -274,6 +292,7 @@ export function fixedScene(level, world) {
   if (of(isWater).length) group.add(waterBody(of(isWater), world, level.parched), shoreline(of(isWater), inside((kind) => !!kind), world));
   if (of(cliff).length) group.add(cliffs(of(cliff), inside(cliff), world));
   if (of(wood).length) group.add(grove(of(wood), level, world));
+  for (const patchOf of level.soil || []) group.add(soilPatch(patchOf, world));
   const reeds = of((kind) => kind === "juncal");
   if (reeds.length) group.add(reedBed(reeds, world));
   const deck = bridge(level, world);

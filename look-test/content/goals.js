@@ -83,6 +83,9 @@ export const kindsGoal = (n, game) => {
   return { asks: "species", n, t: n + " especies felices", ok: (S) => count(S) >= n, prog: (S) => Math.min(n, count(S)) + "/" + n };
 };
 export const quietGoal = (n, game) => ({ asks: "quiet", n, t: n + " animales felices sin que nadie los mire", ...upTo(n, () => game.quietNow()) });
+export const unseenGoal = (kinds, n, t, game) => ({ asks: "quiet", kinds, n, t, ...upTo(n, () => kinds.reduce((sum, sp) => sum + game.quietOf(sp), 0)) });
+export const unlitGoal = (n, game) => ({ asks: "unlit", n, t: n + " corrales felices a oscuras", ...upTo(n, () => game.unlitNow()) });
+export const tripsGoal = (n, game) => ({ budget: n, trips: true, t: "Máximo " + n + (n === 1 ? " viaje" : " viajes") + " del barco", ok: () => game.tripsUsed <= n });
 export const guestsGoal = (game, doorPens) => {
   const settled = (S, sp) => S.anims.filter((a) => a.sp === sp && !doorPens.includes(a.enc)).length;
   const happy = (S) => Object.entries(S.guests || {}).reduce((sum, [sp, n]) => sum + Math.min(n, settled(S, sp), game.happy(S, sp)), 0);

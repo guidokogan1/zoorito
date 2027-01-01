@@ -7,5 +7,9 @@ export const waterOf = (level, change = {}) =>
     digFor: () => [[0, 0]], free: 3, reeds: { c0: 0, r0: 0, w: 1, h: 1 }, iceLeft: 0, shadeSpot: () => [0, 0], proof: false, ...change, ...(kindOf(level) === "canal" && { up: false }),
   };
 
+export const boatStub = (level, change = {}) => (level.boat ? { free: 3, canSail: true, over: false, ...change } : null);
+export const lightOf = (level, change = {}) =>
+  level.dim ? { lampOn: () => ({ c: 0, r: 0 }), screen: () => [1, 1], toLight: () => [1, 1], toRoad: () => [1, 1], brightest: () => null, ...change } : null;
+
 export const jungleOf = (level, change = {}) =>
   level.jungle ? { spot: () => [1, 1], inTheWay: () => null, branches: () => [[0, 1]], trees: 0, big: 0, unseen: null, nextCrowd: 18, ...change } : null;

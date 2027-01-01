@@ -1,6 +1,6 @@
 import { strings } from "./strings.js";
 import { stagesOf } from "./stages.js";
-import { calmGoal, bothGoal, reedsGoal, iceGoal, photoGoal, comfyGoal, cozyGoal, feedingGoal, handGoal, strollingGoal, lookedAtGoal, shelterGoal, sheltered, dryGoal, ditchGoal, islandGoal, wharfGoal, shownGoal, hiddenGoal, seenGoal, treesGoal, machinesGoal, besideGoal, quietGoal, guestsGoal } from "./goals.js";
+import { calmGoal, bothGoal, reedsGoal, iceGoal, photoGoal, comfyGoal, cozyGoal, feedingGoal, handGoal, strollingGoal, lookedAtGoal, shelterGoal, sheltered, dryGoal, ditchGoal, islandGoal, wharfGoal, shownGoal, hiddenGoal, seenGoal, treesGoal, machinesGoal, besideGoal, quietGoal, guestsGoal, tripsGoal, unseenGoal, unlitGoal } from "./goals.js";
 import { SP, goodAreaM2, needM2 } from "../animal-catalog.js";
 import { tilesFor } from "../scale.js";
 import { gives } from "../fixed-cells.js";
@@ -164,6 +164,18 @@ const areaOf = ({ encs: [pen] }) => (pen ? pen.w * pen.h : 0);
 const handFed = (S) => Object.keys(S.fed?.mine || {}).length;
 const carrotsGiven = (S) => Object.values(S.fed?.mine || {}).reduce((sum, n) => sum + n, 0);
 const carrotsGoal = (n) => ({ asks: "hand", carrots: n, n: 1, t: "Dales de comer en la mano " + n + " veces", ok: (S) => carrotsGiven(S) >= n, prog: (S) => Math.min(n, carrotsGiven(S)) + "/" + n });
+const sea = (w, h, door, shore = 1) => [
+  { kind: "laguna", at: [[-16, -14, 46, 14 - shore], [-16, h + shore, 46, 14], [-16, -shore, 16 - shore, h + 2 * shore], [w + shore, -shore, 14, h + 2 * shore]] },
+  { kind: "puente", at: [[door, h, 2, 14]] },
+];
+const islandRoad = (S) => {
+  avenue(S, 16, 11, 1);
+  lane(S, 0, 15, 5);
+};
+const koalaRoad = (S) => {
+  avenue(S, 16, 11, 2);
+  lane(S, 0, 15, 7);
+};
 const LAGOON = [{ kind: "laguna", at: [[9, 3, 4, 3]] }];
 
 const lotBox = (S) => {
@@ -2061,79 +2073,95 @@ export function createLevels(ALL, game) {
     },
     {
       key: "latortugacentenaria",
-      rev: 1,
+      rev: 2,
       name: "Tortugas centenarias",
       W: 16,
       H: 11,
+      fixed: [...sea(16, 11, 7), { kind: "laguna", at: [[11, 4, 3, 3]] }, { kind: "bosque", at: [[1, 1, 2, 2], [14, 9, 2, 2]] }],
+      boat: { room: 5 },
+      soil: [{ t: "arena", at: [[10, 3, 1, 5], [11, 7, 3, 1], [3, 7, 2, 3]] }, { t: "pasto", at: [[8, 2, 2, 4], [11, 8, 3, 2]] }],
       money: 3000,
       wx: "sol",
       events: ["escuela", "viral"],
       eventGap: 60,
-      tools: ["recinto", "camino", "p:pasto", "p:arena", "p:roca", "o:agua", "o:comida", "o:sombra", "a:tortuga", "d:arbol", "d:arbusto", "d:piedra", "d:banco", "borrar"],
+      tools: ["recinto", "camino", "p:pasto", "p:arena", "p:roca", "o:agua", "o:comida", "o:sombra", "a:tortuga", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:banco", "borrar"],
       edit: true,
-      news: "Quieren pasto, arena y espacio.",
+      news: "Cada animal o cosa gasta una caja del barco.",
       start: (S) => {
         avenue(S, 16, 11, 6);
       },
       goals: [
         happyGoal("3 tortugas gigantes felices", { tortuga: 3 }, game),
-        budgetGoal(3100),
-        handGoal(1),
+        tripsGoal(2, game),
+        beautyGoal(30, game),
       ],
       steps: [
-        { t: "Un corral con <b>pasto</b> y algo de <b>arena</b>. Trae <b>3 tortugas</b>.", tool: "recinto", done: (S) => game.count(S, "tortuga") >= 3 },
+        { t: "Trae <b>3 tortugas</b>. Lo que la isla ya tiene no gasta cajas.", tool: "recinto", done: (S) => game.count(S, "tortuga") >= 3 },
         { t: PEN_STEP, done: () => false },
       ],
     },
     {
       key: "pataslargas",
-      rev: 1,
+      rev: 2,
       name: "Patas largas",
       W: 16,
       H: 11,
+      boat: { room: 3 },
+      fixed: [...sea(16, 11, 7), { kind: "laguna", at: [[5, 0, 2, 11]] }, { kind: "puente", at: [[5, 6, 2, 1]] }],
+      soil: [{ t: "arena", at: [[0, 2, 2, 4], [0, 8, 2, 3]] }, { t: "pasto", at: [[2, 2, 3, 4], [2, 8, 3, 3]] }],
       money: 5600,
       wx: "sol",
-      events: ["escuela", "viral", "cria"],
+      events: ["escuela", "viral"],
       eventGap: 55,
       tools: ["recinto", "camino", "p:pasto", "p:arena", "p:agua", "o:agua", "o:comida", "a:flamenco", "a:avestruz", "a:tortuga", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: true,
-      news: "Flamencos con laguna; avestruces, aparte.",
+      news: "Los flamencos vuelan: no gastan cajas.",
       start: (S) => {
         avenue(S, 16, 11, 6);
+        lane(S, 0, 6, 6);
+        pen(S, 1, 0, 2, 4, 4, sided("arena", "pasto", 0.5));
+        care(S, 0, 2, 4, 4, ["agua", "comida"]);
+        herd(S, "tortuga", 2, 1);
       },
       goals: [
         happyGoal("6 flamencos y 2 avestruces felices", { flamenco: 6, avestruz: 2 }, game),
-        budgetGoal(6200),
+        tripsGoal(3, game),
         photoGoal("flamenco"),
       ],
       steps: [
-        { t: "Los flamencos van en grupos de <b>6</b>, con laguna. Los avestruces, en un corral grande aparte.", done: (S) => S.encs.length > 1 },
+        { t: "Los avestruces corren en arena y pasto. ¿Quién está en ese lugar?", done: (S) => S.encs.length > 1 },
         { t: PEN_STEP, done: () => false },
       ],
     },
     {
       key: "lacolonia",
-      rev: 1,
+      rev: 2,
       name: "La colonia",
       W: 16,
       H: 11,
+      boat: { room: 5 },
+      fixed: [...sea(16, 11, 7), { kind: "bosque", at: [[12, 1, 3, 4]] }],
+      soil: [{ t: "roca", at: [[9, 1, 3, 4]] }, { t: "pasto", at: [[1, 6, 3, 4]] }, { t: "arena", at: [[4, 6, 1, 4]] }],
       money: 3200,
       wx: "calor",
-      events: ["calor", "escuela", "viral", "cria"],
+      events: ["calor", "escuela", "viral"],
       eventGap: 45,
       tools: ["recinto", "camino", "p:agua", "p:roca", "p:arena", "o:agua", "o:comida", "o:sombra", "a:pinguino", "a:flamenco", "d:piedra", "d:arbusto", "d:fuente", "borrar"],
       edit: true,
-      news: "Hace calor: agua, roca y sombra.",
+      news: "Algo que se va también deja una caja libre.",
       start: (S) => {
-        avenue(S, 16, 11, 6);
+        avenue(S, 16, 11, 3);
+        pen(S, 1, 9, 1, 3, 4, sided("pasto", "arena", 0.6));
+        care(S, 9, 1, 3, 4, ["agua", "comida", "sombra"]);
+        herd(S, "tortuga", 2, 1);
       },
       goals: [
         happyGoal("4 pingüinos felices", { pinguino: 4 }, game),
-        strollingGoal(2, game),
+        tripsGoal(1, game),
         crowdGoal(26, game),
       ],
       steps: [
-        { t: "Una colonia de <b>4 pingüinos</b>: agua para nadar, rocas y sombra contra el calor.", tool: "recinto", done: (S) => game.count(S, "pinguino") >= 4 },
+        { t: "Hace calor y hay cinco cajas para <b>4 pingüinos</b>. La roca junto a los árboles da sombra.", done: (S) => game.count(S, "pinguino") >= 4 },
         { t: PEN_STEP, done: () => false },
       ],
     },
@@ -2142,51 +2170,60 @@ export function createLevels(ALL, game) {
       name: "Sol y escamas",
       W: 16,
       H: 11,
+      rev: 2,
+      boat: { room: 5 },
+      gaze: {},
+      road: islandRoad,
+      fixed: [...sea(16, 11, 7), { kind: "bosque", at: [[9, 0, 1, 4], [10, 3, 5, 1]] }],
+      soil: [{ t: "arena", at: [[10, 0, 5, 3], [12, 8, 4, 3]] }],
       money: 4000,
       wx: "sol",
       events: ["escape", "escuela", "viral", "inspector"],
       eventGap: 45,
       tools: ["recinto", "camino", "p:agua", "p:arena", "p:tierra", "p:pasto", "o:agua", "o:comida", "a:cocodrilo", "a:komodo", "a:tortuga", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:banco", "borrar"],
       edit: true,
-      news: "Cazan: un corral para cada uno.",
+      news: "Cazan mejor si nadie los mira.",
       start: (S) => {
-        avenue(S, 16, 11, 1);
-        pen(S, 1, 3, 1, 4, 4, sided("pasto", "arena", 0.6));
-        care(S, 3, 1, 4, 4, ["agua", "comida"]);
+        islandRoad(S);
+        pen(S, 1, 10, 0, 4, 3, sided("pasto", "arena", 0.6));
+        care(S, 10, 0, 4, 3, ["agua", "comida"]);
         herd(S, "tortuga", 2, 1);
       },
       goals: [
         happyGoal("Un cocodrilo y un dragón de Komodo felices", { cocodrilo: 1, komodo: 1 }, game),
-        budgetGoal(4150),
-        beautyGoal(50, game),
+        tripsGoal(2, game),
+        unseenGoal(["cocodrilo", "komodo"], 2, "Nadie mira al cocodrilo ni al dragón", game),
       ],
       steps: [
-        { t: "Cada cazador en su corral, sin las tortugas: el cocodrilo con laguna, el Komodo con tierra.", done: (S) => S.encs.length > 2 },
+        { t: "El cocodrilo quiere agua y arena; el dragón, tierra y arena. Aparte de las tortugas.", done: (S) => S.encs.length > 2 },
         { t: PEN_STEP, done: () => false },
       ],
     },
     {
       key: "elfaro",
-      rev: 1,
+      rev: 2,
       name: "El faro",
       boss: true,
       upkeep: 0.16,
       starGate: 10,
       hard: true,
-      W: 16,
-      H: 11,
-      land: { mw: 24, mh: 17 },
-      outerPath: "arena",
+      W: 20,
+      H: 14,
+      boat: { room: 10, last: 4 },
+      fixed: [...sea(20, 14, 9), { kind: "laguna", at: [[3, 5, 4, 3]] }, { kind: "bosque", at: [[13, 1, 2, 4], [1, 12, 3, 2]] }],
+      soil: [{ t: "arena", at: [[1, 1, 3, 4], [12, 8, 3, 5], [3, 8, 4, 1]] }, { t: "pasto", at: [[4, 1, 3, 4], [15, 8, 3, 5], [3, 9, 4, 2]] }, { t: "roca", at: [[15, 1, 3, 4]] }],
       money: 17500,
       wx: "calor",
       tix: true,
-      events: ["calor", "escape", "escuela", "cria", "viral", "inspector"],
+      events: ["calor", "escape", "escuela", "viral", "inspector"],
       eventGap: 40,
-      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:arena", "p:roca", "p:tierra", "o:agua", "o:comida", "o:sombra", "a:tortuga", "a:flamenco", "a:avestruz", "a:pinguino", "a:cocodrilo", "a:komodo", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "d:farol", "d:puesto", "d:bebidas", "d:banos", "borrar"],
+      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:arena", "p:roca", "p:tierra", "o:agua", "o:comida", "o:sombra", "a:tortuga", "a:flamenco", "a:avestruz", "a:pinguino", "a:cocodrilo", "a:komodo", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "d:farol", "d:zanahorias", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
-      news: "Seis corrales, con calor y fugas.",
+      news: "Diez cajas por viaje. Lo de la isla no gasta.",
       start: (S) => {
-        avenue(S, 16, 11, 1);
+        avenue(S, 20, 14, 6);
+        lane(S, 7, 18, 6);
+        lane(S, 1, 8, 11);
       },
       goals: [
         happyGoal("3 tortugas, 6 flamencos, 2 avestruces, 4 pingüinos, un cocodrilo y un Komodo felices", { tortuga: 3, flamenco: 6, avestruz: 2, pinguino: 4, cocodrilo: 1, komodo: 1 }, game),
@@ -2194,7 +2231,7 @@ export function createLevels(ALL, game) {
         crowdGoal(88, game),
       ],
       steps: [
-        { t: "Nivel complejo de las islas: seis corrales, agua para los que nadan y sombra para todos. Planea antes de gastar.", done: (S) => S.encs.length > 0 },
+        { t: "Son seis corrales y solo cuarenta cajas. Mira qué tiene cada rincón de la isla.", done: (S) => S.encs.length > 0 },
         { t: "Toca cada corral y mira qué le falta para estar mejor.", done: () => false },
       ],
     },
@@ -2204,15 +2241,21 @@ export function createLevels(ALL, game) {
       night: true,
       W: 16,
       H: 11,
+      rev: 2,
+      dim: { dark: ["mapache", "zorro"], bright: ["lemur"] },
       money: 2600,
       wx: "sol",
       events: ["escuela", "viral"],
       eventGap: 60,
-      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "o:agua", "o:comida", "a:mapache", "d:farol", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
+      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "o:agua", "o:comida", "a:mapache", "d:farol", "d:arbol", "o:juguete", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: true,
-      news: "Sin luz, la gente no camina.",
+      news: "Comen de noche: quieren medio corral a oscuras.",
       start: (S) => {
-        avenue(S, 16, 11, 6);
+        avenue(S, 16, 11, 4);
+        lane(S, 9, 13, 4);
+        lane(S, 9, 13, 8);
+        pen(S, 1, 9, 5, 4, 3);
+        herd(S, "mapache", 3, 1);
       },
       goals: [
         happyGoal("3 mapaches felices", { mapache: 3 }, game),
@@ -2220,8 +2263,8 @@ export function createLevels(ALL, game) {
         photoGoal("mapache"),
       ],
       steps: [
-        { t: "Está oscuro. Pon <b>faroles</b> al lado del camino, separados: cada uno ilumina 3 casillas por lado.", tool: "d:farol", done: () => game.litShare >= 0.8 },
-        { t: "Los <b>mapaches</b> se despiertan de noche: árboles y un poco de agua.", done: (S) => game.count(S, "mapache") >= 3 },
+        { t: "Son ellos: tres <b>mapaches</b>. Dales de comer a oscuras.", done: (S) => game.happy(S, "mapache") >= 3 },
+        { t: "Ahora <b>faroles</b> para la gente. Un árbol tapa la luz.", tool: "d:farol", done: () => game.litShare >= 0.8 },
         { t: PEN_STEP, done: () => false },
       ],
     },
@@ -2231,51 +2274,64 @@ export function createLevels(ALL, game) {
       night: true,
       W: 16,
       H: 11,
+      rev: 2,
+      dim: { dark: ["pandarojo", "mapache", "koala"], bright: ["lemur"] },
       money: 3600,
       wx: "sol",
       events: ["escuela", "viral", "inspector"],
       eventGap: 55,
-      tools: ["recinto", "camino", "p:pasto", "p:roca", "p:agua", "o:agua", "o:comida", "o:juguete", "a:pandarojo", "a:mapache", "d:farol", "d:faroColor", "d:arbol", "d:arbusto", "d:flores", "d:fuente", "d:banco", "borrar"],
+      tools: ["recinto", "camino", "p:pasto", "p:roca", "p:agua", "o:agua", "o:comida", "o:juguete", "a:pandarojo", "a:mapache", "d:farol", "d:faroColor", "d:arbol", "d:arbusto", "h:subir", "h:bajar", "d:flores", "d:fuente", "d:banco", "borrar"],
       edit: true,
-      news: "Es tímido: árbol, arbusto y un juguete.",
+      news: "La luz no pasa por un árbol ni por una loma.",
       start: (S) => {
-        avenue(S, 16, 11, 6);
+        avenue(S, 16, 11, 3);
+        lane(S, 9, 14, 6);
+        pen(S, 1, 9, 3, 4, 3);
+        herd(S, "pandarojo", 2, 1);
+        S.deco = [{ c: 9, r: 2, t: "faroColor" }, { c: 12, r: 2, t: "faroColor" }, { c: 13, r: 5, t: "faroColor" }];
       },
       goals: [
         happyGoal("2 pandas rojos felices", { pandarojo: 2 }, game),
-        budgetGoal(2700),
+        lightGoal(90, game),
         beautyGoal(60, game),
       ],
       steps: [
-        { t: "Un corral con pasto, roca, árbol y arbusto para <b>2 pandas rojos</b>.", tool: "recinto", done: (S) => game.count(S, "pandarojo") >= 2 },
-        { t: "Sin luz no viene nadie: guarda dinero para los faroles.", done: () => false },
+        { t: "Tanta fiesta no los deja dormir. Dales medio corral a oscuras.", done: (S) => game.happy(S, "pandarojo") >= 2 },
+        { t: "Sin luz no viene nadie: el camino también cuenta.", done: () => false },
       ],
     },
     {
       key: "lasiestadelkoala",
-      rev: 1,
+      rev: 2,
       name: "La siesta del koala",
       night: true,
       W: 16,
       H: 11,
+      dim: { dark: ["koala", "mapache", "zorro"] },
+      gaze: {},
+      asleep: ["koala"],
+      road: koalaRoad,
       money: 4300,
       wx: "sol",
-      events: ["escuela", "viral", "cria", "hambre"],
+      events: ["escuela", "viral", "hambre"],
       eventGap: 45,
-      tools: ["recinto", "camino", "p:pasto", "p:tierra", "p:agua", "p:roca", "o:agua", "o:comida", "o:juguete", "a:koala", "a:mapache", "d:farol", "d:faroColor", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
+      tools: ["recinto", "camino", "p:pasto", "p:tierra", "p:agua", "p:roca", "o:agua", "o:comida", "o:juguete", "a:mapache", "d:farol", "d:faroColor", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: true,
-      news: "Koalas y mapaches viven aparte.",
+      news: "Dormidos no se mueven. Lo demás, sí.",
       start: (S) => {
-        avenue(S, 16, 11, 6);
+        koalaRoad(S);
+        pen(S, 1, 10, 2, 3, 4, grass);
+        care(S, 10, 2, 3, 4, ["agua", "comida"]);
+        herd(S, "koala", 3, 1);
       },
       goals: [
         happyGoal("3 koalas y 3 mapaches felices", { koala: 3, mapache: 3 }, game),
-        photoGoal("koala"),
-        crowdGoal(44, game),
+        unseenGoal(["koala"], 3, "3 koalas sin que nadie los mire", game),
+        crowdGoal(36, game),
       ],
       steps: [
-        { t: "Koalas y mapaches viven aparte: un corral para cada uno, con árboles.", done: (S) => S.encs.length > 1 },
-        { t: "Dales árboles, suelo y comida para que estén cómodos, y luz para que venga la gente.", done: () => false },
+        { t: "Duermen al lado del único camino. Que nadie los mire, y sin mucha luz.", done: () => game.quietOf("koala") >= 3 },
+        { t: "Los mapaches van aparte, también a oscuras.", done: (S) => game.count(S, "mapache") >= 3 },
       ],
     },
     {
@@ -2284,6 +2340,8 @@ export function createLevels(ALL, game) {
       night: true,
       W: 16,
       H: 11,
+      rev: 2,
+      dim: { dark: ["zorro", "mapache", "koala"], bright: ["lemur"] },
       money: 5200,
       wx: "sol",
       tix: true,
@@ -2291,23 +2349,27 @@ export function createLevels(ALL, game) {
       eventGap: 45,
       tools: ["recinto", "camino", "c:piedra", "c:ladrillo", "p:pasto", "p:roca", "p:tierra", "p:agua", "o:agua", "o:comida", "o:juguete", "a:lemur", "a:zorro", "a:mapache", "d:farol", "d:faroColor", "d:puesto", "d:bebidas", "d:banos", "d:banco", "d:arbol", "d:arbusto", "d:flores", "d:fuente", "borrar"],
       edit: true,
-      news: "Luz en casi todo el camino.",
+      news: "Un árbol entre los dos separa luz y sombra.",
       start: (S) => {
         avenue(S, 16, 11, 1);
+        lane(S, 0, 15, 5);
+        pen(S, 1, 9, 2, 3, 3, grass);
+        care(S, 9, 2, 3, 3, ["agua", "comida"]);
+        herd(S, "zorro", 2, 1);
       },
       goals: [
-        happyGoal("5 lémures felices", { lemur: 5 }, game),
+        happyGoal("5 lémures y 2 zorros felices", { lemur: 5, zorro: 2 }, game),
         lightGoal(95, game),
         { asks: "people", t: "75% de visitantes contentos", ok: () => game.satCache >= 75, prog: () => game.satCache + "%/75%" },
       ],
       steps: [
-        { t: "Los lémures van en grupos de cinco, con pasto y algo de roca.", done: (S) => game.count(S, "lemur") >= 5 },
-        { t: "Casi todo el camino tiene que quedar con luz, y la gente pide comida, bebida y baño.", done: () => false },
+        { t: "Cinco <b>lémures</b> con luz, y los zorros a oscuras.", done: (S) => game.count(S, "lemur") >= 5 },
+        { t: "La gente pide luz en el camino, comida, bebida y baño.", done: () => false },
       ],
     },
     {
       key: "lagrannoche",
-      rev: 1,
+      rev: 2,
       name: "La gran noche",
       night: true,
       boss: true,
@@ -2318,25 +2380,28 @@ export function createLevels(ALL, game) {
       H: 11,
       land: { mw: 24, mh: 17 },
       outerPath: "arena",
+      dim: { dark: ["mapache", "pandarojo", "koala", "zorro"], bright: ["lemur"] },
+      torches: true,
+      finale: "faroles",
       money: 13000,
       wx: "sol",
       tix: true,
-      events: ["escape", "escuela", "cria", "viral", "inspector", "hambre"],
+      events: ["escape", "escuela", "viral", "inspector", "hambre"],
       eventGap: 40,
       tools: ["recinto", "camino", "c:piedra", "c:ladrillo", "p:pasto", "p:agua", "p:tierra", "p:roca", "o:agua", "o:comida", "o:juguete", "a:mapache", "a:pandarojo", "a:koala", "a:lemur", "a:zorro", "a:lobo", "d:farol", "d:faroColor", "d:arbol", "d:arbusto", "d:piedra", "d:flores", "d:fuente", "d:banco", "d:puesto", "d:bebidas", "d:banos", "borrar"],
       edit: true,
       cast: ["pandarojo", "koala", "lobo"],
-      news: "Seis corrales, y luz en cada camino.",
+      news: "La gente trae linternas: cada camino alumbra.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
       goals: [
         happyGoal("3 mapaches, 2 pandas rojos, 3 koalas, 5 lémures, 2 zorros y 3 lobos felices", { mapache: 3, pandarojo: 2, koala: 3, lemur: 5, zorro: 2, lobo: 3 }, game),
-        lightGoal(95, game),
+        unlitGoal(3, game),
         crowdGoal(140, game),
       ],
       steps: [
-        { t: "Nivel complejo de la noche: seis corrales y faroles en cada camino nuevo. Planea antes de gastar.", done: (S) => S.encs.length > 0 },
+        { t: "Seis corrales. El camino alumbra a los de al lado: piensa quién va cerca y quién lejos.", done: (S) => S.encs.length > 0 },
         { t: "Toca cada corral y mira qué le falta para estar mejor.", done: () => false },
       ],
     },

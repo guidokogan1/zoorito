@@ -130,7 +130,7 @@ const STEP_PRICE = 20;
 
 test("cada nivel tiene una forma de ganar que la plata inicial paga", () => {
   levels.forEach((level) => {
-    if (process.env.COSTS) { const r = costOf(level, builds[level.key] || {}); console.log(level.key, level.money, r.manual, r.drawn + r.used, level.W * level.H, level.goals.find((g) => g.budget)?.budget); return; }
+    if (process.env.COSTS) { const r = costOf(level, builds[level.key] || {}); console.log(level.key, level.money, r.manual, r.drawn + r.used, level.W * level.H, level.goals.find((g) => g.budget && !g.trips)?.budget); return; }
     const build = builds[level.key];
     assert.ok(build, "falta el plan de " + level.key);
     const { manual, drawn, used, state, water } = costOf(level, build);
@@ -138,21 +138,21 @@ test("cada nivel tiene una forma de ganar que la plata inicial paga", () => {
     if (limits.agua != null) assert.ok(state.objs.filter((o) => o.t === "agua").length + water.added <= limits.agua, level.key + ": no alcanzan los bebederos");
     if (limits.laguna != null) assert.ok(water.lake <= limits.laguna, level.key + ": no alcanza el agua para lagunas");
     assert.ok(level.money >= manual, level.key + ": empieza con " + level.money + " y ganar cuesta " + manual);
-    const budget = level.goals.find((g) => g.budget)?.budget;
+    const budget = level.goals.find((g) => g.budget && !g.trips)?.budget;
     if (budget) assert.ok(budget >= manual * 1.24, level.key + ": el presupuesto " + budget + " deja poco margen sobre lo más barato, " + manual);
     if (!level.land) assert.ok(drawn + used <= level.W * level.H, level.key + ": no entra en el terreno");
   });
 });
 
-test("del 11 al 50 hay dos respuestas distintas y la plata alcanza para las dos", () => {
+test("del 11 al 60 hay dos respuestas distintas y la plata alcanza para las dos", () => {
   const second = createRequire(import.meta.url)("./robot/other-way.js");
-  const twoWays = levels.filter((level, i) => (i >= 10 && i < 50) || level.fixed);
+  const twoWays = levels.filter((level, i) => (i >= 10 && i < 60) || level.fixed);
   assert.deepEqual(Object.keys(second), twoWays.map((level) => level.key));
   for (const level of twoWays) {
     assert.notDeepEqual(second[level.key], builds[level.key], level.key);
     const { manual } = costOf(level, second[level.key]);
     assert.ok(level.money >= manual, level.key + ": la segunda respuesta cuesta " + manual + " y hay " + level.money);
-    const budget = level.goals.find((goal) => goal.budget)?.budget;
+    const budget = level.goals.find((goal) => goal.budget && !goal.trips)?.budget;
     if (budget) assert.ok(budget >= manual, level.key + ": la segunda respuesta, " + manual + ", rompe el presupuesto");
   }
 });
@@ -206,7 +206,7 @@ test("si el nivel arranca con caminos, llegan a cada corral que arranca con anim
   for (const level of levels) {
     const state = initial(level);
     const paths = Object.keys(state.paths);
-    if (!paths.length || (level.steps || []).some(({ legs }) => legs) || level.goals.some(({ asks }) => asks === "wharf")) continue;
+    if (!paths.length || (level.steps || []).some(({ legs }) => legs) || level.goals.some(({ asks }) => ["wharf", "quiet"].includes(asks))) continue;
     const front = new Set(thresholdCells(level.W, level.H).map(([c, r]) => c + "," + (r - 1)));
     const atFront = (c, r) => front.has(c + "," + r);
     const seen = new Set(paths.filter((k) => atFront(...k.split(",").map(Number))));

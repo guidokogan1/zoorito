@@ -65,7 +65,7 @@ export const STAGES = {
   elfaro: [well(0.5, "Falta un día. Que no le falte nada a nadie."), people(94, "Es la noche. Enciende todo.")],
   lunallena: [more({ zorro: 2 }, "Dos zorros miran desde la oscuridad. Diles que pasen."), swap("zorro", { lemur: 5 }, "Los zorros vuelven con Samir. Llegan cinco lémures."), people(34, "Ahora que hay luz, la gente se anima.")],
   elpandarojo: [more({ koala: 3 }, "Llegan tres koalas en ambulancia. Vienen cansados."), swap("koala", { lemur: 5 }, "Los koalas pasan a la clínica. Llegan cinco lémures."), people(36, "Vienen en voz baja, para no asustarlo.")],
-  lasiestadelkoala: [more({ zorro: 2 }, "Dos zorros huyeron del incendio. No harán ruido."), well(0.6, "Comer no basta para curarse. Hay que dormir tranquilo."), people(46, "La gente dona eucaliptos para ellos.")],
+  lasiestadelkoala: [more({ zorro: 2 }, "Dos zorros huyeron del incendio. No harán ruido."), well(0.6, "Comer no basta para curarse. Hay que dormir tranquilo."), people(42, "La gente dona eucaliptos para ellos.")],
   nochedefaroles: [more({ mapache: 3 }, "Tres mapaches vienen por las sobras de la fiesta."), swap("mapache", { koala: 3 }, "Los mapaches ya cenaron. Llegan tres koalas."), people(44, "Los faroles se ven desde la ciudad.")],
   lagrannoche: [well(0.5, "Falta una hora. Mira uno por uno que estén bien."), people(146, "La ciudad viene caminando con linternas.")],
   paraarriba: [more({ cabra: 3 }, "Tres cabras quieren ver quién sube más."), swap("cabra", { llama: 3 }, "Bajan las cabras. Suben tres llamas cargadas."), people(30, "Las llamas conocen el camino y traen gente.")],

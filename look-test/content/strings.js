@@ -55,6 +55,25 @@ export const strings = {
     drove: "¡La gente la vio y la máquina se fue!",
     parked: "Ahí hay una máquina.",
   },
+  boat: {
+    room: (n) => (n < 0 ? "Sobran " + -n + (n === -1 ? " caja" : " cajas") : n === 1 ? "Queda 1 caja" : "Quedan " + n + " cajas"),
+    full: "No quedan cajas en el barco.",
+    gone: "El último barco ya zarpó. Quita algo.",
+    none: "No hay más viajes",
+    again: "Otro viaje",
+    coming: "El barco ya vuelve.",
+    left: (n) => (n === 1 ? "Queda 1 caja" : "Quedan " + n + " cajas") + ". Úsalas antes de otro viaje.",
+    back: (n) => "El barco vuelve con " + n + " cajas.",
+    lastOne: (n) => "Último viaje: " + n + " cajas.",
+    used: (n, most) => (n > most ? "Usas " + n + " viajes de " + most : "Viaje " + n + " de " + most),
+    over: (most) => "Ya son más de " + most + (most === 1 ? " viaje" : " viajes") + ". Quita algo.",
+    onlyTrips: "Gana las otras metas sin otro viaje.",
+  },
+  light: {
+    bright: (n, lit, most) => (n === 1 ? "Le molesta" : "Les molesta") + " la luz: " + lit + " casillas, y aguanta" + (n === 1 ? " " : "n ") + most + ".",
+    dark: (n, lit, need) => (n === 1 ? "Le falta" : "Les falta") + " luz: " + lit + " de " + need + " casillas.",
+    asleep: "Están dormidos: no se pueden mover.",
+  },
   canal: {
     about: "El agua del manantial corre por aquí.",
     blocked: "Aquí no se puede cavar.",
@@ -721,7 +740,7 @@ export const strings = {
   },
   joy: {
     need: (kind, floor) =>
-      ({ space: "más espacio", compania: "compañía", solo: "un corral propio", mezcla: "un corral aparte", miedo: "no vivir con su cazador", bebedero: "agua", comida: "comida", sombra: "sombra", laguna: "una laguna honda", seco: "agua", mojado: "suelo seco", acecho: "estar lejos del lobo", ruido: "silencio", miradas: "menos miradas", aburrido: "jugar", escalera: "no poder trepar", hojas: "árboles para comer", ramas: "ramas lejos de la valla", piso: "suelo de " + floor })[kind],
+      ({ space: "más espacio", compania: "compañía", solo: "un corral propio", mezcla: "un corral aparte", miedo: "no vivir con su cazador", bebedero: "agua", comida: "comida", sombra: "sombra", laguna: "una laguna honda", seco: "agua", mojado: "suelo seco", acecho: "estar lejos del lobo", ruido: "silencio", miradas: "menos miradas", aburrido: "jugar", escalera: "no poder trepar", hojas: "árboles para comer", ramas: "ramas lejos de la valla", claro: "un rincón oscuro", oscuro: "más luz", piso: "suelo de " + floor })[kind],
     now: ({ sp, count }, needs) => {
       const feminine = sp.art === "una";
       const who = count === 1 ? (feminine ? "La " : "El ") + sp.name.toLowerCase() + " ya está feliz" : (feminine ? "Las " : "Los ") + sp.pl.toLowerCase() + " ya están felices";
@@ -796,6 +815,8 @@ export const strings = {
       escalera: "con una escalera",
       hojas: "sin hojas",
       ramas: "con ramas cerca",
+      claro: "con tanta luz",
+      oscuro: "a oscuras",
     },
     tired: "Demasiadas miradas",
     hide: "Taparlo",
@@ -815,6 +836,15 @@ export const strings = {
       canal: { call: "", ready: "", to: "Falta un canal hasta ahí", back: "", backNow: "", first: "", more: "" },
       calor: { call: "Ver el deshielo", ready: "Falta probar con menos hielo", to: "Llévalos a la orilla", back: "Falta verlo con hielo", backNow: "Volver al frío", first: "Con hielo se puede pintar", more: "Falta un deshielo mayor" },
     },
+    trees4light: "Tapa la luz desde ahí",
+    lampOff: "Ese farol los despierta",
+    toDark: "Llévalos a lo oscuro",
+    lampFor: "Falta luz en su corral",
+    lampRoad: "Falta luz en el camino",
+    unlit: "Falta un corral a oscuras",
+    offRoad: "La gente trae linternas",
+    boatEmpty: "No quedan cajas",
+    overload: "Sobra carga",
     pool: "Falta un tercio de agua",
     cooler: "Falta sombra en lo marcado",
     leaves: (n) => (n === 1 ? "Falta un árbol para comer" : "Faltan " + n + " árboles para comer"),

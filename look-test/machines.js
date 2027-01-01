@@ -65,19 +65,24 @@ function excavator() {
   return group;
 }
 
-const coverMaterial = (texture) =>
+const TONES = {
+  shade: { look: "gl_FragColor=vec4(.03,.14,.13,smoothstep(.3,.62,body)*.42);", blending: THREE.NormalBlending },
+  glow: { look: "gl_FragColor=vec4(1.,.56,.2,smoothstep(.12,.85,body)*.4);", blending: THREE.AdditiveBlending },
+};
+const coverMaterial = (texture, { look, blending }) =>
   new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
+    blending,
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2,
     uniforms: { cool: { value: texture } },
     vertexShader: "varying vec2 vAt;void main(){vAt=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-    fragmentShader: "varying vec2 vAt;uniform sampler2D cool;void main(){float body=texture2D(cool,vAt).r;gl_FragColor=vec4(.03,.14,.13,smoothstep(.3,.62,body)*.42);}",
+    fragmentShader: "varying vec2 vAt;uniform sampler2D cool;void main(){float body=texture2D(cool,vAt).r;" + look + "}",
   });
 
-export function createShade(scene) {
+export function createShade(scene, tone = "shade") {
   let cover = null;
   let now = new Map();
   let goal = new Set();
@@ -97,7 +102,7 @@ export function createShade(scene) {
       busy = false;
       if (!on) return;
       cover = sheet({ c0: -1, r0: -1, c1: w + 1, r1: h + 1 }, world);
-      cover.mesh.material = coverMaterial(cover.texture);
+      cover.mesh.material = coverMaterial(cover.texture, TONES[tone]);
       cover.mesh.position.y = COVER_Y;
       cover.mesh.renderOrder = 2;
       scene.add(cover.mesh);

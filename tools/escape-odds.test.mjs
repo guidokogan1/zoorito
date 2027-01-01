@@ -28,7 +28,7 @@ test("un zoo cómodo tiene muchas menos fugas y uno vacío ninguna", () => {
 
 test("la multa de una fuga no toca la estrella de gastar poco y deja con qué seguir", () => {
   const game = new Proxy({ DECO: {} }, { get: (known, key) => known[key] ?? (() => 0) });
-  const budgets = createLevels(["a:panda"], game).flatMap((level) => level.goals.filter((goal) => goal.budget));
+  const budgets = createLevels(["a:panda"], game).flatMap((level) => level.goals.filter((goal) => goal.budget && !goal.trips));
   assert.ok(budgets.length > 0);
   for (const goal of budgets) assert.equal(goal.ok({ spent: goal.budget, fined: 200, money: 0 }), true);
   for (const money of [1, 40, 200, 399, 2000]) assert.ok(money - fineFor(200, money) >= money / 2);
