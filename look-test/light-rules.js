@@ -77,6 +77,18 @@ export function screensNeeded(pen, { deco, hgt, torches, free }, most = 2) {
   return Infinity;
 }
 
+export function plantSpot(pen, { deco, hgt, torches, free, dark = false, bright = false }) {
+  const spoilt = (trees) => {
+    const glow = glowMap({ deco: trees, hgt, torches });
+    return (dark ? tooBright(pen, glow) : 0) + (bright ? tooDark(pen, glow) : 0);
+  };
+  const ranked = cellsOf(pen)
+    .filter(([c, r]) => free(c, r))
+    .map(([c, r]) => ({ spot: [c, r], harm: spoilt([...deco, { t: "arbol", c, r }]) }))
+    .sort((a, b) => a.harm - b.harm);
+  return ranked[0]?.spot || null;
+}
+
 export function lampSpot({ goal, deco, hgt, torches, free, area, keepDark = [], want = null }) {
   const blocked = blocksLight({ deco, hgt });
   const glow = glowMap({ deco, hgt, torches });

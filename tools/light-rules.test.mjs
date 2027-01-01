@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { glowIn, glowMap, lampOn, lampSpot, screenSpot, tooBright, tooDark } from "../look-test/light-rules.js";
+import { glowIn, glowMap, lampOn, lampSpot, plantSpot, screenSpot, screensNeeded, tooBright, tooDark } from "../look-test/light-rules.js";
 
 const lamp = { t: "farol", c: 0, r: 0 };
 const pen = { c0: 1, r0: -1, w: 3, h: 3 };
@@ -38,4 +38,13 @@ test("la ayuda encuentra el farol que molesta, dónde taparlo y dónde poner otr
   const next = lampSpot({ goal: road, deco, hgt: {}, free: all, area: { c0: -4, r0: 0, w: 12, h: 10 }, keepDark: [{ c0: 0, r0: 2, w: 4, h: 3 }] });
   assert.ok(next);
   assert.equal(tooBright({ c0: 0, r0: 2, w: 4, h: 3 }, glowMap({ deco: [{ t: "farol", c: next[0], r: next[1] }] })), 0);
+});
+
+test("si harían falta muchos árboles se saca el farol, y un árbol dentro no apaga el corral", () => {
+  const room = { c0: 2, r0: -1, w: 2, h: 3 };
+  assert.ok(screensNeeded(room, { deco: [lamp], hgt: {}, free: all }) <= 2);
+  const ring = [[1, -3], [4, 2], [1, 2], [4, -3], [5, 0]].map(([c, r]) => ({ t: "farol", c, r }));
+  assert.equal(screensNeeded(room, { deco: ring, hgt: {}, free: all }), Infinity);
+  const spot = plantSpot(pen, { deco: [lamp], hgt: {}, free: all, bright: true });
+  assert.equal(tooDark(pen, glowMap({ deco: [lamp, { t: "arbol", c: spot[0], r: spot[1] }] })), 0);
 });

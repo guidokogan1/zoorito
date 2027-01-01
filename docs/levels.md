@@ -165,11 +165,11 @@ Siempre es de noche. La gente sólo camina tranquila donde hay luz: cada farol i
 
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
-| 56 | Luna llena | corto | Enseña la luz con un camino solo y los mapaches. | 3 mapaches felices · 80% del camino iluminado · foto de cerca de un mapache feliz |
+| 56 | Luna llena | corto | Enseña la luz con un camino solo y los mapaches. | 3 mapaches felices · 80% iluminado sin molestar a nadie · foto de cerca de un mapache feliz |
 | 57 | El panda rojo | medio | Un animal caro, tímido y trepador, sin olvidarse de los faroles. | 2 pandas rojos felices · gasta $2.700 o menos · belleza 60 |
 | 58 | La siesta del koala | medio | Dos especies que viven aparte y hambre de noche. | 3 koalas y 3 mapaches felices · foto de cerca de un koala feliz · 44 visitantes a la vez |
-| 59 | Noche de faroles | medio | La gente manda: luz en todo el camino y servicios. | 5 lémures felices · 95% del camino iluminado · 75% de visitantes contentos |
-| 60 | **Nivel complejo: La gran noche** | muy largo | Seis especies nocturnas, cada una en su corral. | 3 mapaches, 2 pandas rojos, 3 koalas, 5 lémures, 2 zorros y 3 lobos felices · 95% del camino iluminado · 140 visitantes a la vez |
+| 59 | Noche de faroles | medio | La gente manda: luz en todo el camino y servicios. | 5 lémures felices · 95% iluminado sin molestar a nadie · 75% de visitantes contentos |
+| 60 | **Nivel complejo: La gran noche** | muy largo | Seis especies nocturnas, cada una en su corral. | 3 mapaches, 2 pandas rojos, 3 koalas, 5 lémures, 2 zorros y 3 lobos felices · 95% iluminado sin molestar a nadie · 140 visitantes a la vez |
 
 Los mínimos del panda rojo y del koala son valores de juego sin norma verificada, y la ficha lo dice.
 

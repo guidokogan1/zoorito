@@ -315,7 +315,8 @@ const helpers = {
     const { group, advice } = near;
     if (group.P.length) return repair(group, world);
     const move = !advice?.tool ? { kind: "pen", pen: group.e } : advice.tool === "grow" ? { kind: "grow", pen: group.e } : { ...toolMove(advice.tool, group.e), ...(advice.tool === "borrar" ? { label: say.hush } : {}) };
-    return { text: advice ? lackLine(group, advice.lack) : say.moreWell(goal.min), move };
+    const spot = advice?.tool === "d:arbol" && world.light?.plant?.(group);
+    return { text: advice ? lackLine(group, advice.lack) : say.moreWell(goal.min), move, ...(spot && { cells: [spot] }) };
   },
   births(goal, world) {
     const sp = goal.kinds.find((kind) => !world.born(kind));
@@ -333,7 +334,7 @@ const helpers = {
     if (world.crowd >= goal.n) return { text: say.crowdComing(world.inside, goal.n), move: null };
     const sad = unhappy(world);
     if (sad) return repair(sad, world);
-    if (world.night && world.lit < 0.9) return lamps(world);
+    if (world.night && world.lit < 0.9 && (!world.light || world.light.toRoad())) return lamps(world);
     if (world.price > world.fair) return { text: say.dear(world.price), move: { kind: "money", label: say.lower } };
     const unseen = world.gaze && world.groups.find((group) => world.gaze.unseen(group));
     if (unseen) return { text: named(unseen.k, unseen.cnt, say.unseen), move: { kind: "road", only: unseen.e, label: say.tools.camino } };
@@ -380,7 +381,10 @@ const helpers = {
   },
   staff: () => ({ text: say.team, move: { kind: "staff" } }),
   beauty: (goal, world) => goal.kinds > world.adorned ? { text: say.adorn(goal.kinds - world.adorned), move: world.newDeco?.() ? toolMove(world.newDeco()) : decorate(world, "").move } : decorate(world, say.beauty),
-  light: (goal, world) => lamps(world),
+  light(goal, world) {
+    const dazzled = world.light && world.groups.find(({ P }) => P.some(({ k }) => k === "claro"));
+    return dazzled ? darken(dazzled.e, world) : lamps(world);
+  },
   height(goal, world) {
     const home = world.groups.find((group) => group.k === goal.sp);
     if (!home) return bring(world, [[goal.sp, GROUP_MIN[goal.sp] || 1]]);

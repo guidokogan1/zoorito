@@ -343,3 +343,19 @@ Queda:
 - 50: «Deshacer» tapa el corral donde se toca; agua y comida de a una en corrales grandes.
 - El resumen del día suma sueldos sin explicarlo. La influencer se repite.
 - Sin jugar a mano: el final del 50, la sombra de los árboles grandes en el 45.
+
+## Ronda 14 · niveles 51 a 60, tres críticos en teléfono (01/01)
+
+Arreglado:
+- **Barco:** cada tarjeta dice "1 caja" o "Sin caja"; la ayuda ofrece primero lo que no gasta (pintar agua, la sombra del bosque); sin cajas ni viajes dice que liberes alguna; "Otro viaje" ya no ofrece un Deshacer que no deshacía; en la parte 2 quitar cosas devuelve la estrella de los viajes; el cartel de cajas pasa arriba cuando el barco no se ve o lo tapa un aviso; falta de espacio se dice antes que la sed.
+- **Luz:** si harían falta más de dos árboles, la ayuda manda a sacar el farol; el farol muestra hasta dónde alumbra antes de confirmar; la estrella de luz pide también no molestar a nadie; el panel del corral tiene botón para la luz; si no hay lugar seguro para otro farol, no lo pide; el árbol para la nota marca una casilla que no apaga el corral; el farol tiene dibujo propio en la tienda.
+- **58:** un corral de animales dormidos tampoco se puede quitar ni vaciar.
+- **60:** el final cierra la ventana abierta y siempre se ve; la hoja final cuenta los felices con la luz ya repuesta.
+- **Otros:** "Confirmar" se apaga sobre algo ocupado; no se ofrece quitar el camino principal; la cámara va al animal que se escapa; "4 casillas o más" en vez de 2; el haz del faro es tenue; 53 y 54 cambian la parte 2, que repetía flamencos; un animal que no quiere miradas ya no se hace viral.
+
+Queda:
+- 51, 56 y 57: las partes finales son rutina; 59 sale siguiendo las marcas, sin conflicto entre luz y oscuridad.
+- 54: "Taparlo" va de a un arbusto, sin decir cuántos faltan.
+- 58: "Mover" sigue visible en el corral dormido. 60: "Para nota 7" queda tapado por la X; sobra dinero al final.
+- "Falta luz en su corral" muestra la cara de otro animal; "Escasea la comida" con un corral lleno pide quitar algo; la foto vale con el animal casi tapado.
+- El tamaño que pide el corral para lobos (6) no alcanza para la nota (9).
