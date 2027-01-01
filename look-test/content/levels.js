@@ -139,7 +139,7 @@ function birthGoal(kinds, game) {
 
 function lightGoal(share, game) {
   const lit = () => Math.round(game.litShare * 100);
-  return { asks: "light", t: share + "% del camino iluminado", ok: () => lit() >= share, prog: () => lit() + "%/" + share + "%" };
+  return { asks: "light", t: share + "% iluminado sin molestar a nadie", ok: () => lit() >= share && !game.dazzled, prog: () => lit() + "%/" + share + "%" };
 }
 
 function speciesGoal(n, game) {

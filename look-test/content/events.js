@@ -85,6 +85,7 @@ export const eventCards = {
     h: "Qué risa",
     t: "¡Se hizo viral!",
     d: "Ganas el doble por 30 segundos.",
+    over: "Ya pasó la moda. Vuelves a ganar lo normal.",
   },
   influencer: {
     ty: "reto",

@@ -66,6 +66,17 @@ export function screenSpot(pen, { deco, hgt, torches, free }) {
   return best?.spot || null;
 }
 
+export function screensNeeded(pen, { deco, hgt, torches, free }, most = 2) {
+  const trees = [...deco];
+  for (let n = 0; n <= most; n++) {
+    if (!tooBright(pen, glowMap({ deco: trees, hgt, torches }))) return n;
+    const spot = n < most && screenSpot(pen, { deco: trees, hgt, torches, free: (c, r) => free(c, r) && !trees.some((d) => d.c === c && d.r === r) });
+    if (!spot) return Infinity;
+    trees.push({ t: "arbol", c: spot[0], r: spot[1] });
+  }
+  return Infinity;
+}
+
 export function lampSpot({ goal, deco, hgt, torches, free, area, keepDark = [], want = null }) {
   const blocked = blocksLight({ deco, hgt });
   const glow = glowMap({ deco, hgt, torches });

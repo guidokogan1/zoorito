@@ -27,6 +27,7 @@ export const LINE_MAX = 28;
 export const LABEL_MAX = 16;
 const fit = (...lines) => lines.find((line) => [...line].length <= LINE_MAX) || lines.at(-1);
 const capital = (word) => word[0].toUpperCase() + word.slice(1);
+const holds = ([c0, r0, w, h], pen) => pen.c0 < c0 + w + 1 && pen.r0 < r0 + h + 1 && c0 - 1 < pen.c0 + pen.w && r0 - 1 < pen.r0 + pen.h;
 const nameOf = (sp, n) => (n > 1 ? SP[sp].pl : SP[sp].name).replace(/^./, (letter) => letter.toLowerCase());
 const nickOf = (sp, n) => nameOf(sp, n).split(" ")[0];
 const named = (sp, n, line) => fit(line(nameOf(sp, n)), line(nickOf(sp, n)));
@@ -87,7 +88,8 @@ const shadeFor = (group, world) => {
 };
 const darken = (pen, world) => {
   const spot = world.light.screen(pen);
-  if (spot && world.canUse("d:arbol")) return { text: say.trees4light, move: { ...toolMove("d:arbol"), label: say.plant }, cells: [spot] };
+  const lampFirst = world.canUse("borrar") && world.light.lampFirst?.(pen);
+  if (spot && !lampFirst && world.canUse("d:arbol")) return { text: say.trees4light, move: { ...toolMove("d:arbol"), label: say.plant }, cells: [spot] };
   const lamp = world.light.lampOn(pen);
   if (lamp && world.canUse("borrar")) return { text: say.lampOff, move: toolMove("borrar"), cells: [[lamp.c, lamp.r]], clearing: true };
   return { text: lamp ? say.toDark : say.offRoad, move: { kind: "movePen", pen, label: strings.move.button } };
@@ -106,9 +108,13 @@ const rings = (group, world) => {
 const bareIce = (group, world) => group.P.some(({ k, floor }) => k === "piso" && floor === "pasto") && world.flood?.onIce?.(group.e);
 export function repair(group, world) {
   if (bareIce(group, world)) return { text: say.noGrass, move: { kind: "movePen", pen: group.e, label: strings.move.button } };
+  const tight = world.boat && !group.P.some(({ k }) => CLASH.has(k)) && group.P.findIndex(({ k }) => k === "space");
+  if (tight > 0) return repair({ ...group, P: [group.P[tight], ...group.P.filter((_, i) => i !== tight)] }, world);
   const problem = group.P.find(({ k }) => CLASH.has(k)) || group.P[0];
+  if (problem.k === "sombra" && world.boat && world.woods?.length && !world.woods.some((at) => holds(at, group.e))) return { text: say.underTrees, move: { kind: "movePen", pen: group.e, label: strings.move.button } };
   if (problem.hired && world.swamped?.(problem.k)) return { text: say.moreCrew[problem.k], move: { kind: "staff", role: CREW_FOR[problem.k] } };
   if (problem.hired) return { text: say.coming[problem.k], move: null };
+  if (problem.k === "bebedero" && world.boat && world.canUse("p:agua")) return { text: say.freePool, move: toolMove("p:agua", group.e) };
   if (problem.k === "bebedero" && world.bowlFor?.(group.e)) return { text: say.bowlSpare, move: { kind: "care", item: "agua", pen: group.e, moved: true, label: say.bring } };
   if (dry(group, world)) return share(group, world);
   if (problem.k === "seco" && world.canUse("d:canal")) return digTo(group.e, world);
@@ -464,7 +470,8 @@ export const helpKind = (goal) => (goal.budget ? "budget" : goal.asks || (goal.w
 const needsBox = (move) => move?.kind === "care" || (move?.kind === "tool" && /^(a:|o:|d:|p:(?!agua|tierra))/.test(move.tool));
 export function helpFor(goal, world) {
   const help = helpWith(goal, world);
-  if (!world.boat || world.boat.free > 0 || !world.boat.canSail || !needsBox(help?.move) || world.boat.flies?.some((sp) => help.move.tool === "a:" + sp)) return help;
+  if (!world.boat || world.boat.free > 0 || !needsBox(help?.move) || world.boat.flies?.some((sp) => help.move.tool === "a:" + sp)) return help;
+  if (!world.boat.canSail) return { text: say.boatGone, move: world.canUse("borrar") ? toolMove("borrar") : null };
   return { text: say.boatEmpty, move: { kind: "boat", label: strings.boat.again } };
 }
 function helpWith(goal, world) {

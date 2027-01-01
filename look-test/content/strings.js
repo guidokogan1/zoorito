@@ -58,7 +58,7 @@ export const strings = {
   boat: {
     room: (n) => (n < 0 ? "Sobran " + -n + (n === -1 ? " caja" : " cajas") : n === 1 ? "Queda 1 caja" : "Quedan " + n + " cajas"),
     full: "No quedan cajas en el barco.",
-    gone: "El último barco ya zarpó. Quita algo.",
+    gone: "El último barco ya zarpó. Quita algo y vuelve su caja.",
     none: "No hay más viajes",
     again: "Otro viaje",
     coming: "El barco ya vuelve.",
@@ -67,6 +67,9 @@ export const strings = {
     lastOne: (n) => "Último viaje: " + n + " cajas.",
     used: (n, most) => (n > most ? "Usas " + n + " viajes de " + most : "Viaje " + n + " de " + most),
     over: (most) => "Ya son más de " + most + (most === 1 ? " viaje" : " viajes") + ". Quita algo.",
+    backFrom: (n) => (n === 1 ? "Vuelve una caja al barco." : "Vuelven " + n + " cajas al barco."),
+    card: "1 caja",
+    cardFree: "Sin caja",
     onlyTrips: "Gana las otras metas sin otro viaje.",
   },
   light: {
@@ -844,6 +847,9 @@ export const strings = {
     unlit: "Falta un corral a oscuras",
     offRoad: "La gente trae linternas",
     boatEmpty: "No quedan cajas",
+    boatGone: "Sin cajas: libera alguna",
+    underTrees: "Hay sombra junto al bosque",
+    freePool: "El agua no gasta cajas",
     overload: "Sobra carga",
     pool: "Falta un tercio de agua",
     cooler: "Falta sombra en lo marcado",
@@ -1154,7 +1160,7 @@ export const strings = {
     allOfThem: "¡Los tienes todos!",
     outOfReach: (money, someLocked, allLocked) =>
       allLocked ? "Todavía están bloqueados." : someLocked ? "Bloqueados, o cuestan más de $" + money + "." : "Aquí todo cuesta más de $" + money + ".",
-    penSize: (key, n, sp, tiles) => "Para " + n + " " + (n === 1 ? sp.name : sp.pl).toLowerCase() + ": " + tiles + " casillas o más",
+    penSize: (key, n, sp, tiles) => "Para " + n + " " + (n === 1 ? sp.name : sp.pl).toLowerCase() + ": " + Math.max(4, tiles) + " casillas o más",
     noRoom: (side) => "No cabe un corral de " + side + "\u00a0×\u00a0" + side + ".",
     enough: (n, sp) => "Ya tienes " + (n === 1 ? (sp.art === "una" ? "la " : "el ") + sp.name.toLowerCase() : (sp.art === "una" ? "las " : "los ") + n + " " + sp.pl.toLowerCase()) + ".",
     asks: (names) => "El nivel pide " + names,

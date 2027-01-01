@@ -71,9 +71,12 @@ function lighthouse() {
   part(group, new THREE.ConeGeometry(0.72, 0.8, 28), PAINTS.roof, [0, 8.75, 0]);
   const beam = new THREE.Group();
   beam.position.y = 7.95;
-  const ray = new THREE.MeshBasicMaterial({ color: "#fff0b0", transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+  const ray = new THREE.MeshBasicMaterial({ color: "#ffe9a8", vertexColors: true, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
   for (const way of [1, -1]) {
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(2.6, 26, 24, 1, true).rotateZ((way * Math.PI) / 2), ray);
+    const shape = new THREE.ConeGeometry(2.2, 26, 32, 20, true).rotateZ((way * Math.PI) / 2);
+    const fade = Array.from({ length: shape.attributes.position.count }, (_, i) => Math.max(0, 1 - Math.abs(shape.attributes.position.getX(i) + way * 13) / 26) ** 2);
+    shape.setAttribute("color", new THREE.Float32BufferAttribute(fade.flatMap((lit) => [lit, lit, lit]), 3));
+    const cone = new THREE.Mesh(shape, ray);
     cone.position.x = way * 13;
     beam.add(cone);
   }
@@ -132,7 +135,7 @@ export function createBoat(scene) {
       boat.visible = true;
       shown += ((shining ? 1 : 0) - shown) * Math.min(1, dt * 0.8);
       light.lamp.material.color.set(shown > 0.5 ? "#fff3b8" : "#5d6a6e");
-      light.ray.opacity = shown * 0.2;
+      light.ray.opacity = shown * 0.09;
       light.beam.visible = shown > 0.02;
       light.beam.rotation.y = clock * 0.5;
     },
