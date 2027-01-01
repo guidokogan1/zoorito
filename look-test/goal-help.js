@@ -47,7 +47,8 @@ export function fixFor(group, canUse) {
   if (problem.k === "seco") return canUse("d:canal") ? toolMove("d:canal") : canUse("p:agua") ? toolMove("p:agua") : { kind: "movePen", pen };
   if (problem.k === "acecho") return { kind: "movePen", pen };
   if (problem.k === "miradas") return canUse("d:arbusto") ? { ...toolMove("d:arbusto"), label: say.hide } : canUse("borrar") ? toolMove("borrar") : { kind: "money", label: say.lift };
-  if (problem.k === "escalera") return toolMove("borrar", pen);
+  if (problem.k === "escalera" || problem.k === "ramas") return toolMove("borrar", pen);
+  if ((problem.k === "sombra" || problem.k === "hojas") && canUse("d:ceiba")) return { ...toolMove("d:ceiba"), label: say.plant };
   if (problem.k === "aburrido") return canUse("o:juguete") ? toolMove("o:juguete", pen) : { kind: "pen", pen };
   if (problem.k === "ruido" && canUse("borrar")) return { ...toolMove("borrar", pen), label: say.hush };
   if (CREW_FOR[problem.k]) return { kind: "staff", role: CREW_FOR[problem.k] };
@@ -76,6 +77,12 @@ function shield(group, world) {
   if (world.canUse("borrar") && !world.gaze.roadStays) return { text: say.reroute, move: toolMove("borrar") };
   return { text: say.dearer, move: { kind: "money", label: say.lift } };
 }
+const shadeFor = (group, world) => {
+  const spot = world.jungle.spot(group.e);
+  const taken = !spot && world.jungle.inTheWay(group.e);
+  if (taken) return { text: say.clearCentre, move: { ...toolMove("borrar"), label: say.clearOut }, cells: [taken], clearing: true };
+  return spot ? { text: say.cooler, move: { ...toolMove("d:ceiba"), label: say.plant }, cells: [spot] } : { text: named(group.k, group.cnt, (name) => capital(name) + " " + say.state.sombra), move: { kind: "movePen", pen: group.e, label: strings.move.button } };
+};
 const shore = (group, world) => ({ text: tide(world).to, move: world.flood?.nearer(group.e) ? canGrow(group, world) : { kind: "movePen", pen: group.e, label: strings.move.button } });
 const rings = (group, world) => {
   const { flood } = world;
@@ -95,10 +102,13 @@ export function repair(group, world) {
   if (problem.k === "seco" && world.canUse("p:agua")) return { text: say.pool, move: toolMove("p:agua") };
   if (problem.k === "seco") return rings(group, world);
   if (problem.k === "piso" && problem.floor !== "agua" && world.flood?.up && world.flood.kind !== "rio" && world.flood.wetIn(group.e) && world.canUse("h:subir")) return { text: say.sunk, move: toolMove("h:subir", group.e) };
-  if (problem.k === "piso" && world.flood?.up && world.flood.wetIn(group.e)) return { text: tide(world).first, move: { kind: "river", label: tide(world).backNow } };
+  if (problem.k === "piso" && world.flood?.up && world.flood.wetIn(group.e) && tide(world).first) return { text: tide(world).first, move: { kind: "river", label: tide(world).backNow } };
   if (problem.k === "acecho") return { text: say.apart, move: { kind: "movePen", pen: group.e, label: strings.move.button } };
   if (problem.k === "miradas") return shield(group, world);
   if (problem.k === "escalera") return { text: say.ladder, move: toolMove("borrar", group.e), cells: world.ladders(group.e) };
+  if (problem.k === "ramas" && world.jungle) return { text: say.branches, move: { ...toolMove("borrar"), label: say.prune }, cells: world.jungle.branches(group.e), clearing: true };
+  if (problem.k === "sombra" && world.jungle) return shadeFor(group, world);
+  if (problem.k === "hojas") return { text: say.leaves(problem.left || 1), move: { ...toolMove("d:ceiba", group.e), label: say.plant } };
   if (problem.k === "aburrido") return { text: say.fun(problem.left || 1), move: playMove(group.e, world) };
   const stray = CLASH.has(problem.k) && world.stray?.(group.e);
   if (stray) return sendBack(group.e, stray, world.count(stray));
@@ -180,6 +190,28 @@ const helpers = {
   both(goal, world) {
     if (!world.flood.proof) return helpers.dry({ ...goal, ring: 1 }, world);
     return world.flood.up ? letItGo(world) : helpers.wants(goal, world);
+  },
+  quiet(goal, world) {
+    const sad = unhappy(world);
+    if (sad) return repair(sad, world);
+    const next = world.leastSeen?.();
+    return next ? { ...shield(next, world), text: say.quiet } : moreAnimals(world, say.pleaseAnimals);
+  },
+  guests(goal, world) {
+    const sad = unhappy(world);
+    if (sad && !world.guests?.[sad.k]) return repair(sad, world);
+    return helpers.wants({ wants: world.guests || {} }, world);
+  },
+  trees(goal, world) {
+    const sad = goal.with && unhappy(world, Object.keys(goal.with));
+    if (sad) return repair(sad, world);
+    const lack = goal.n - (goal.big ? world.jungle.big : world.jungle.trees);
+    if (lack > 0) return { text: goal.big ? say.bigTrees(lack) : say.trees(lack), move: { ...toolMove(goal.big ? "d:ceiba" : "d:brote"), label: say.plant } };
+    return goal.with ? helpers.wants({ wants: goal.with }, world) : { text: say.almost, move: null };
+  },
+  machines(goal, world) {
+    if (world.total && world.jungle.unseen) return { text: say.machine, move: { kind: "road", only: world.jungle.unseen, label: say.tools.camino } };
+    return { ...helpers.crowd({ n: Infinity }, world), ...(world.groups.some(({ P }) => P.length) || !world.total ? {} : { text: say.machines }) };
   },
   reeds(goal, world) {
     const help = digTo(world.flood.reeds, world);
@@ -378,7 +410,7 @@ const helpers = {
 
 const URGENT = new Set(["comida", "bebedero", "enfermo", "miedo", "mezcla"]);
 const ABOUT_CARE = new Set(["wants", "happy", "well"]);
-const SCENERY = new Set(["beauty", "light", "service", "road", "staff", "reeds", "ice"]);
+const SCENERY = new Set(["trees", "machines", "beauty", "light", "service", "road", "staff", "reeds", "ice"]);
 
 export function firstZoo(world) {
   if (!world.pens) return { text: strings.coach.freePen, move: toolMove("recinto"), next: "any" };
@@ -398,6 +430,7 @@ export function helpFor(goal, world) {
   const kind = helpKind(goal);
   const hurt = SCENERY.has(kind) && world.groups.find((group) => !group.P[0]?.hired && URGENT.has(group.P[0]?.k));
   const rescue = hurt && repair(hurt, world);
+  if (world.jam && (kind === "people" || kind === "crowd")) return { text: world.jam.length ? say.jam : say.jamLoop, move: { ...toolMove("camino"), label: say.widen }, ...(world.jam.length && { cells: world.jam }) };
   if (rescue && (rescue.move.kind !== "pen" || CLASH.has(hurt.P[0].k))) return rescue;
   if (ABOUT_CARE.has(kind) && world.soiled && !world.groups.some((group) => group.P.length)) return { text: say.soiled, move: { kind: "staff", role: "cleaner" } };
   return helpers[kind] ? helpers[kind](goal, world) : null;
@@ -425,7 +458,7 @@ export function moveLabel(move, toolName, line = "") {
   return label.length > LABEL_MAX || repeats(label, line) ? label.split(" ")[0] : label;
 }
 
-const GOAL_ICON = { crowd: "gente", people: "gente", beauty: "flores", light: "farol", staff: "escoba", service: "puesto", road: "camino", photo: "foto", budget: "coin", height: "subir", dry: "agua", bloom: "flores", ditch: "zanja", calm: "agua", both: "agua", reeds: "agua", ice: "sombra", island: "agua", wharf: "camino", births: "heart", shelter: "arbusto", shore: "agua", fed: "comida", feeding: "zanahorias", hand: "zanahorias", loose: "zanahorias", strolling: "camino", met: "gente", well: "star", happy: "feliz", species: "catalogo" };
+const GOAL_ICON = { crowd: "gente", people: "gente", beauty: "flores", light: "farol", staff: "escoba", service: "puesto", road: "camino", photo: "foto", budget: "coin", height: "subir", dry: "agua", bloom: "flores", ditch: "zanja", calm: "agua", both: "agua", reeds: "agua", ice: "sombra", trees: "arbol", machines: "gente", quiet: "arbusto", guests: "heart", island: "agua", wharf: "camino", births: "heart", shelter: "arbusto", shore: "agua", fed: "comida", feeding: "zanahorias", hand: "zanahorias", loose: "zanahorias", strolling: "camino", met: "gente", well: "star", happy: "feliz", species: "catalogo" };
 export function goalIcon(goal, count = () => 0) {
   const kind = helpKind(goal);
   if (goal.ticket) return "coin";

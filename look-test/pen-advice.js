@@ -5,9 +5,9 @@ import { TILE_M2 } from "./scale.js";
 const say = strings.advice;
 const FLOORS = ["pasto", "arena", "agua", "roca", "tierra"];
 const TOOLS_FOR = {
-  trees: ["d:arbol", "d:pino"],
-  browse: ["d:arbol", "d:pino"],
-  cover: ["d:arbusto", "d:arbol", "d:pino"],
+  trees: ["d:arbol", "d:pino", "d:ceiba"],
+  browse: ["d:arbol", "d:pino", "d:ceiba"],
+  cover: ["d:arbusto", "d:arbol", "d:pino", "d:ceiba"],
   toys: ["o:juguete"],
   toy: ["o:juguete"],
   shore: ["p:agua"],

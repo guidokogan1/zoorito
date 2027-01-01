@@ -1,4 +1,4 @@
-const kindOf = (level) => (level.flood ? "rio" : level.marsh ? (level.marsh.rain ? "lluvia" : "canal") : level.thaw ? "calor" : null);
+const kindOf = (level) => (level.flood ? "rio" : level.marsh ? (level.marsh.rain ? "lluvia" : "canal") : level.thaw ? "calor" : level.sun ? "sol" : null);
 const none = () => false;
 
 export const waterOf = (level, change = {}) =>
@@ -6,3 +6,6 @@ export const waterOf = (level, change = {}) =>
     kind: kindOf(level), up: false, n: 0, ditches: 0, landing: false, crossing: null, swamps: none, soaks: none, later: none, nearer: none, iceAfter: () => 0, wetIn: none, onIce: none,
     digFor: () => [[0, 0]], free: 3, reeds: { c0: 0, r0: 0, w: 1, h: 1 }, iceLeft: 0, shadeSpot: () => [0, 0], proof: false, ...change, ...(kindOf(level) === "canal" && { up: false }),
   };
+
+export const jungleOf = (level, change = {}) =>
+  level.jungle ? { spot: () => [1, 1], inTheWay: () => null, branches: () => [[0, 1]], trees: 0, big: 0, unseen: null, ...change } : null;

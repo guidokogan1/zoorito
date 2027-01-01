@@ -2,14 +2,14 @@ import { SP, GROUP_MIN, minAreaM2 } from "../animal-catalog.js";
 import { tilesFor } from "../scale.js";
 import { PEN_TILE_PRICE } from "./economy.js";
 import { strings } from "./strings.js";
-import { allCozy, bloomGoal, dryGoal, everyoneFed, looseFed, nearlyPerfect, newPhoto, shownGoal } from "./goals.js";
+import { allCozy, bloomGoal, bothGoal, dryGoal, everyoneFed, kindsGoal, looseFed, nearlyPerfect, newPhoto, shownGoal } from "./goals.js";
 
 const say = strings.stages;
 const more = (wants, beat, extra = {}) => ({ kind: "more", wants, beat, ...extra });
 const swap = (out, wants, beat) => ({ kind: "renew", out, wants, beat });
 const people = (n, beat) => ({ kind: "crowd", n, beat });
 const lovely = (n, beat) => ({ kind: "beauty", n, beat });
-const goal = (make, beat) => ({ kind: "goal", make, beat });
+const goal = (make, beat, extra = {}) => ({ kind: "goal", make, beat, ...extra });
 const well = (share, beat, min = 8) => ({ kind: "well", share, min, beat });
 
 export const STAGES = {
@@ -47,16 +47,16 @@ export const STAGES = {
   oladecalor: [more({ pinguino: 5 }, "Cinco pingüinos acalorados. Con el oso no.")],
   laexpedicion: [well(0.6, "La expedición lo mide todo. Que esté perfecto."), people(76, "La noticia ya salió. Vienen a ver el polo.")],
 
-  eljaguar: [more({ mono: 4 }, "Llegan cuatro babuinos de África. No con el jaguar."), swap("mono", { lemur: 5 }, "Los babuinos ya tienen reserva. Llegan cinco lémures."), people(32, "Que la gente vea lo que está a punto de perder.")],
-  losgorilas: [more({ tapir: 1 }, "Un tapir perdido llegó hasta la puerta."), well(0.6, "Los gorilas comen, pero no juegan. Algo les falta."), people(28, "Ahora sí: que vengan a conocer a la familia.")],
-  escapistas: [swap("jaguar", { lemur: 5 }, "El jaguar vuelve a su selva. Llegan cinco lémures."), well(0.6, "Una noche sin fugas. Vamos por más."), people(38, "Hay gente esperando a ver quién se escapa.")],
-  lasombradelaselva: [more({ mono: 4 }, "Cuatro babuinos también buscan sombra."), swap("mono", { gorila: 2 }, "Los babuinos vuelven a su sabana. Llegan dos gorilas."), people(26, "Bajo los árboles se está tan bien que nadie se va.")],
-  corazondelaselva: [well(0.5, "Vienen los de la empresa. Que vean una selva sana."), people(70, "Cuanta más gente la quiera, mejor.")],
-  todoslosmundos: [well(0.5, "Mi hija dice que algunos están «más o menos»."), people(48, "Abrimos las puertas del parque.")],
-  laentradacara: [lovely(72, "Si van a pagar más, que cada rincón valga la pena."), swap("cebra", { gacela: 4 }, "Las cebras vuelven con Amara. Llegan cuatro gacelas."), people(60, "Empieza la temporada. A ver cuántos vienen.")],
-  findesemanalargo: [swap("cebra", { gacela: 4 }, "Segundo día: se van las cebras, llegan cuatro gacelas."), well(0.5, "Segunda noche. Tanta gente cansa a los animales."), people(54, "Tercer y último día, el más lleno de todos.")],
-  lagranapertura: [well(0.5, "Llegó la prensa y mira de cerca."), people(152, "Ahora sí: se abren todas las puertas.")],
-  elzoomasgrande: [well(0.5, "El más grande, listo. Falta lo difícil: el más feliz."), people(196, "Que venga el mundo.")],
+  eljaguar: [more({ mono: 4 }, "Se fue la máquina con su sombra. Crecieron tus árboles.", { keep: { jaguar: 1 } }), people(32, "Que la gente vea lo que está a punto de perder.")],
+  losgorilas: [more({ tapir: 1 }, "Un tapir vio tu bosque desde lejos. Que le toque sombra.", { keep: { jaguar: 1 } }), people(28, "Ahora sí: que vengan a conocer a la familia.")],
+  escapistas: [more({ lemur: 5 }, "Llegan cinco lémures. Y los arbolitos crecieron: ¡ojo!", { keep: { mono: 5 } }), people(38, "Hay gente esperando a ver quién se escapa.")],
+  lasombradelaselva: [goal((game) => bothGoal({ wants: { mono: 4 }, kinds: ["mono"], t: "4 babuinos con sombra todo el día", ok: (S) => game.happy(S, "mono") >= 4 }), "Cuatro babuinos no duermen siesta: sombra todo el día.", { grant: { mono: 4 } }), people(26, "Bajo los árboles se está tan bien que nadie se va.")],
+  corazondelaselva: [well(0.5, "Se fueron. Ahora la selva tiene que crecer sola."), people(70, "Cuanta más gente la quiera, mejor.")],
+  todoslosmundos: [well(0.5, "Mi hija los visita a todos. Dice quién está mejor."), people(48, "Abrimos las puertas del parque.")],
+  laentradacara: [more({ gacela: 4 }, "Llegan cuatro gacelas. Son tímidas hasta con los ricos.", { keep: { reno: 4 } }), people(60, "Empieza la temporada. A ver cuántos vienen.")],
+  findesemanalargo: [more({ gacela: 4 }, "Segundo día: cuatro gacelas más. ¿Por dónde pasa la gente?"), people(58, "Tercer y último día, el más lleno de todos.")],
+  lagranapertura: [well(0.5, "Llegó la prensa y mira de cerca."), people(160, "Ahora sí: se abren todas las puertas.")],
+  elzoomasgrande: [goal((game) => kindsGoal(10, game), "Que no falte nadie: diez especies, todas felices."), people(230, "Que venga el mundo.")],
 
   latortugacentenaria: [more({ flamenco: 6 }, "Seis flamencos bajaron a descansar y no quieren irse."), swap("flamenco", { pinguino: 4 }, "Se van los flamencos. Llegan cuatro pingüinos."), people(48, "Llegó el barco de los paseos.")],
   pataslargas: [more({ pinguino: 5 }, "Cinco pingüinos en la playa. Tampoco preguntes."), well(0.6, "Un flamenco sano es más rosa. Que se note desde lejos."), people(54, "Los colores se ven desde el barco.")],
@@ -85,6 +85,7 @@ export const STAGES = {
 
 const CARE = ["o:agua", "o:comida", "p:pasto", "p:tierra", "p:arena", "p:roca", "recinto", "d:arbusto", "d:arbol", "borrar"];
 const GRANT = { well: 700, crowd: 500, beauty: 500, photo: 500, comfy: 700 };
+const NOT_IN_JUNGLE = new Set(["o:sombra", "d:arbol", "d:pino"]);
 const CARROTS = new Set(["feeding", "loose"]);
 const nameOf = (sp, n) => (n === 1 ? SP[sp].name : SP[sp].pl).toLowerCase();
 const listed = (wants) => {
@@ -101,13 +102,14 @@ export function grantOf(wants) {
 }
 
 export function buildStage(spec, game) {
-  const { kind, beat, wants = null, out = null, water = 0, watched = 0 } = spec;
-  if (wants) {
+  const { kind, beat, wants: fresh = null, keep = {}, out = null, water = 0, watched = 0 } = spec;
+  if (fresh) {
+    const wants = { ...fresh, ...keep };
     const total = Object.values(wants).reduce((a, b) => a + b, 0);
     const have = (S) => Object.entries(wants).reduce((sum, [sp, n]) => sum + Math.min(n, game.happy(S, sp)), 0);
     const left = (S) => (out ? S.anims.filter((a) => a.sp === out).length : 0);
     return {
-      kind, beat, wants, out, water, watched, grant: grantOf(wants), cast: Object.keys(wants),
+      kind, beat, wants, out, water, watched, grant: grantOf(fresh), cast: Object.keys(fresh),
       asks: out ? "renew" : undefined,
       t: listed(wants) + (total === 1 ? " feliz" : " felices") + (watched ? " con " + watched + " miradas" : ""),
       leaves: out ? { sprite: out, name: nameOf(out, 2), feminine: SP[out].art === "una" } : null,
@@ -120,7 +122,7 @@ export function buildStage(spec, game) {
     const wanted = spec.make(game);
     const cast = wanted.snap ? [wanted.snap] : wanted.kinds || [];
     const floors = cast.flatMap((sp) => Object.keys(SP[sp].terr)).map((floor) => "p:" + floor);
-    return { ...wanted, kind, beat, water, cast, tools: [...CARE, ...new Set(floors), ...cast.map((sp) => "a:" + sp)], grant: GRANT[wanted.snap ? "photo" : "comfy"], ...(CARROTS.has(wanted.asks) ? { tools: [...CARE, "d:zanahorias"] } : {}) };
+    return { ...wanted, kind, beat, water, cast, tools: [...CARE, ...new Set(floors), ...cast.map((sp) => "a:" + sp)], grant: spec.grant ? grantOf(spec.grant) : GRANT[wanted.snap ? "photo" : "comfy"], ...(wanted.asks === "both" ? { begin: (S) => delete S.proof } : {}), ...(CARROTS.has(wanted.asks) ? { tools: [...CARE, "d:zanahorias"] } : {}) };
   }
   const base = { kind, beat, water, cast: [], tools: kind === "well" ? CARE : [], grant: GRANT[kind], note: "" };
   if (kind === "crowd") return { ...base, asks: "crowd", n: spec.n, t: say.crowd(spec.n), ok: () => game.crowd >= spec.n, prog: () => Math.min(spec.n, game.crowd) + "/" + spec.n };
@@ -140,6 +142,6 @@ export function levelAt(level, stage) {
   const water = reached.reduce((sum, part) => sum + part.water, 0);
   const opened = reached.some((part) => part.tools.length);
   const shade = level.wx === "calor" && reached.some((part) => part.cast.some((sp) => SP[sp].heat)) ? ["o:sombra"] : [];
-  const tools = [...reached.flatMap((part) => part.tools), ...shade].filter((tool) => !(tool === "o:agua" && level.limits && !level.limits.agua && !water) && !(tool === "p:agua" && (level.flood || level.marsh || level.thaw)));
+  const tools = [...reached.flatMap((part) => part.tools), ...shade].filter((tool) => !(level.jungle && NOT_IN_JUNGLE.has(tool)) && !(tool === "o:agua" && level.limits && !level.limits.agua && !water) && !(tool === "p:agua" && (level.flood || level.marsh || level.thaw)));
   return { ...level, edit: level.edit || opened, tools: [...new Set([...level.tools, ...tools])], limits: level.limits && { ...level.limits, agua: level.limits.agua + water } };
 }

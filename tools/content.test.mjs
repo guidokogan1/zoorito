@@ -14,7 +14,7 @@ const sprite = (id) => existsSync(at(`sprites/${id}.webp`));
 
 test("cada árbol del catálogo cuenta como árbol y tiene su plural", () => {
   const sold = Object.entries(gardenExtras).filter(([, item]) => item.s === "arboles").map(([id]) => id);
-  assert.deepEqual([...TREES].sort(), ["arbol", "pino", ...sold].sort());
+  assert.deepEqual([...TREES].sort(), ["arbol", "ceiba", "pino", ...sold].sort());
   for (const id of TREES) assert.ok(COVER.has(id) && sprite(id), id);
   for (const [id, item] of Object.entries(gardenExtras)) assert.ok(item.plural, id);
 });

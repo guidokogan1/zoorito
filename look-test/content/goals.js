@@ -67,6 +67,28 @@ export const lookedAtGoal = (n) => ({ asks: "met", n, t: n + " familias se paran
 export const everyoneFed = (n) => () => ({ asks: "feeding", every: n, t: "Las familias alimentan a " + n + " especies", ...upTo(n, fedKinds) });
 export const looseFed = (n) => () => ({ asks: "loose", n, t: "Los que pasean comen " + n + (n === 1 ? " vez" : " veces"), ...upTo(n, (S) => S.fed?.loose || 0) });
 
+export const treesGoal = (n, { big = false, alongside = null, game } = {}) => {
+  const count = (S) => (S.deco || []).filter(({ t }) => t === "ceiba" || (!big && t === "brote")).length;
+  const calm = (S) => !alongside || Object.entries(alongside).every(([sp, many]) => game.happy(S, sp) >= many);
+  return { asks: "trees", n, big, with: alongside, t: big ? n + " árboles grandes siguen en pie" : n + " árboles, grandes o pequeños", ok: (S) => count(S) >= n && calm(S), prog: (S) => Math.min(calm(S) ? n : n - 1, count(S)) + "/" + n };
+};
+export const machinesGoal = (n) => ({ asks: "machines", n, t: "Las " + n + " máquinas se van", ...upTo(n, (S) => (S.drove || []).length) });
+export const besideGoal = (sp, others, t, game) => {
+  const ok = (S) => game.happy(S, sp) >= 1 && Object.entries(others).every(([one, n]) => game.happy(S, one) >= n);
+  return { wants: { ...others, [sp]: 1 }, beside: sp, t, ok, prog: (S) => +ok(S) + "/1" };
+};
+
+export const kindsGoal = (n, game) => {
+  const count = (S) => [...new Set((S.anims || []).map(({ sp }) => sp))].filter((sp) => game.happy(S, sp) >= 1).length;
+  return { asks: "species", n, t: n + " especies felices", ok: (S) => count(S) >= n, prog: (S) => Math.min(n, count(S)) + "/" + n };
+};
+export const quietGoal = (n, game) => ({ asks: "quiet", n, t: n + " animales felices sin que nadie los mire", ...upTo(n, () => game.quietNow()) });
+export const guestsGoal = (game) => {
+  const happy = (S) => Object.entries(S.guests || {}).reduce((sum, [sp, n]) => sum + Math.min(n, game.happy(S, sp)), 0);
+  const all = (S) => Object.values(S.guests || {}).reduce((sum, n) => sum + n, 0);
+  return { asks: "guests", t: "Los que esperan en la puerta, felices", ok: (S) => all(S) > 0 && happy(S) >= all(S), prog: (S) => happy(S) + "/" + all(S) };
+};
+
 const highWater = (S, ring) => !!S.tide?.up && S.tide.n >= ring;
 export const dryGoal = (goal, { ring = 1 } = {}) => ({
   ...goal,

@@ -57,7 +57,7 @@ test("con calor, quien sufre el sol siempre tiene sombrilla en su nivel", () => 
     for (let stage = 0; stage <= level.stages.length; stage++) {
       const { tools } = levelAt(level, stage);
       const hot = tools.filter((tool) => tool.startsWith("a:") && SP[tool.slice(2)].heat);
-      if (hot.length) assert.ok(tools.includes("o:sombra"), level.key + ", parte " + (stage + 1) + ": " + hot);
+      if (hot.length) assert.ok(tools.includes(level.jungle ? "d:ceiba" : "o:sombra"), level.key + ", parte " + (stage + 1) + ": " + hot);
     }
   }
 });
@@ -67,7 +67,7 @@ test("ningún nivel pide dos veces lo mismo en sus tres estrellas", () => {
   for (const level of levels) {
     const herds = level.goals.filter(({ asks, wants }) => wants || ["happy", "species", "well"].includes(asks));
     const single = ({ asks, kinds }) => asks === "well" && kinds?.length > 0;
-    const opposite = (one, other) => one.wants && other.wants && one.asks !== other.asks && !Object.keys(one.wants).some((sp) => sp in other.wants);
+    const opposite = (one, other) => one.beside !== other.beside || one.wants && other.wants && one.asks !== other.asks && !Object.keys(one.wants).some((sp) => sp in other.wants);
     const overlap = (one, other) => !opposite(one, other) && (one.wants && single(other) ? other.kinds.some((sp) => one.wants[sp]) : !single(one) && !single(other));
     const sameHerd = herds.some((one, i) => herds.slice(i + 1).some((other) => overlap(one, other) || overlap(other, one)));
     const plain = level.goals.map(({ asks, budget, wants }) => (budget ? "presupuesto" : wants ? "felices" : asks)).filter((kind) => kind !== "people" && kind !== "felices" && kind !== "well");

@@ -376,6 +376,16 @@ export const props = {
       for (let i = 0; i < 6; i++)
         m.oval("#629739", Math.cos(i) * 0.31, 0.093, Math.sin(i) * 0.29, 0.19, 0.16, 0.135);
     }),
+  sinHojas: () =>
+    cached("eaten", (m) => {
+      m.add(new THREE.CylinderGeometry(0.1, 0.27, 3.1, 9), bark, 0, 1.55, 0);
+      for (const s of sides) {
+        m.pole(bark, s * 0.42, 2.46, s * 0.15, 0.09, 1.6, 0.09, 0, 0, -s * 0.61);
+        m.pole(bark, s * 0.2, 3.3, -s * 0.24, 0.07, 1.1, 0.07, s * 0.5, 0, -s * 0.3);
+        m.pole(bark, s * 1.02, 3.22, s * 0.3, 0.05, 0.8, 0.05, s * 0.3, 0, -s * 0.15);
+      }
+      for (let i = 0; i < 9; i++) m.oval(i % 2 ? "#8fae45" : "#6f9a3a", Math.cos(i * 2.4) * (0.5 + 0.09 * i), 2.9 + 0.16 * (i % 5), Math.sin(i * 2.4) * 0.5, 0.15, 0.07, 0.1, i);
+    }),
   pino: () =>
     cached("pine", (m) => {
       m.pole(bark, 0, 0.83, 0, 0.185, 1.66, 0.185);

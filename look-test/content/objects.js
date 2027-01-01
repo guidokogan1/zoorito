@@ -101,6 +101,8 @@ export const objects = {
   ...Object.fromEntries(Object.entries(care).map(([k, v]) => [k, v.name])),
   arbol: "Árbol",
   arbusto: "Arbusto",
+  brote: "Arbolito",
+  ceiba: "Árbol grande",
   banco: "Banco",
   flores: "Flores",
   fuente: "Fuente",

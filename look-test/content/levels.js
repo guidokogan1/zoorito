@@ -1,6 +1,6 @@
 import { strings } from "./strings.js";
 import { stagesOf } from "./stages.js";
-import { calmGoal, bothGoal, reedsGoal, iceGoal, photoGoal, comfyGoal, cozyGoal, feedingGoal, handGoal, strollingGoal, lookedAtGoal, shelterGoal, sheltered, dryGoal, ditchGoal, islandGoal, wharfGoal, shownGoal, hiddenGoal, seenGoal } from "./goals.js";
+import { calmGoal, bothGoal, reedsGoal, iceGoal, photoGoal, comfyGoal, cozyGoal, feedingGoal, handGoal, strollingGoal, lookedAtGoal, shelterGoal, sheltered, dryGoal, ditchGoal, islandGoal, wharfGoal, shownGoal, hiddenGoal, seenGoal, treesGoal, machinesGoal, besideGoal, quietGoal, guestsGoal } from "./goals.js";
 import { SP, goodAreaM2, needM2 } from "../animal-catalog.js";
 import { tilesFor } from "../scale.js";
 import { gives } from "../fixed-cells.js";
@@ -53,6 +53,11 @@ function dig(S, ...legs) {
 const garden = (S, items) => {
   S.deco ??= [];
   for (const [t, c, r] of items) S.deco.push({ t, c, r });
+};
+
+const grove = (S, t, ...spots) => {
+  S.deco ??= [];
+  for (const [c, r] of spots) S.deco.push({ t, c, r, wild: true });
 };
 
 const sided = (left, right, share) => (c, r, w) => (c < Math.round(w * share) ? left : right);
@@ -196,6 +201,7 @@ const raise = (S, c0, r0, w, h) => {
 const PEN_STEP = "Toca su burbuja para ver qué les falta.";
 
 const ISLANDERS = ["a:cocodrilo", "a:tortuga", "a:komodo", "a:avestruz", "a:flamenco", "a:pinguino", "a:pony", "a:llama", "a:canguro", "a:lemur", "a:mapache", "a:nessie", "a:pandarojo", "a:koala", "a:gallina", "a:conejo", "a:puma", "a:suricata", "a:hormiguero", "a:puercoespin", "a:pavoreal", "a:lobomarino", "a:ibice", "a:irbis", "a:okapi", "a:pangolin", "a:lince"];
+const WORLD_GIFTS = new Set(["oveja", "burro", "camello", "cebra", "gacela", "carpincho", "ciervopantano", "reno", "bisonte", "jaguar"]);
 const mainland = (k) => !ISLANDERS.includes(k);
 
 // El orden identifica las partidas guardadas. Consultar el estado al jugar, nunca al registrar.
@@ -1699,110 +1705,134 @@ export function createLevels(ALL, game) {
     },
     {
       key: "eljaguar",
+      rev: 1,
       name: "El jaguar",
       W: 14,
       H: 10,
-      money: 2000,
+      money: 2800,
       wx: "calor",
-      events: ["escape", "escuela", "viral"],
+      jungle: {},
+      machines: [{ id: 0, at: [3, 0, 3, 2], turn: 0, shade: [2, 2, 3, 3], leaves: { part: 1 } }],
+      events: ["escuela", "viral"],
       eventGap: 55,
-      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "o:agua", "o:comida", "o:sombra", "a:jaguar", "d:arbol", "d:arbusto", "d:flores", "d:banco", "borrar"],
+      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "o:agua", "o:comida", "a:jaguar", "d:brote", "d:ceiba", "d:arbusto", "d:flores", "d:banco", "borrar"],
       edit: true,
-      news: "Vive solo, con agua para nadar y sombra.",
+      news: "La única sombra que queda es de una máquina.",
       start: (S) => {
         avenue(S, 14, 10, 5);
+        lane(S, 2, 5, 5);
+        grove(S, "tronco", [0, 7], [9, 1], [12, 3], [4, 8], [11, 8]);
       },
       goals: [
-        happyGoal("Un jaguar feliz", { jaguar: 1 }, game),
-        budgetGoal(1850),
-        beautyGoal(50, game),
+        happyGoal("Un jaguar feliz a la sombra", { jaguar: 1 }, game),
+        budgetGoal(2650),
+        treesGoal(6),
       ],
       steps: [
-        { t: "Un corral para él solo, con <b>agua</b> para nadar y <b>sombra</b>: en la selva hace calor.", tool: "recinto", done: (S) => S.encs.length > 0 },
+        { t: "El jaguar necesita sombra en la mitad de su corral.", tool: "recinto", done: (S) => S.encs.length > 0 },
         { t: PEN_STEP, done: () => false },
       ],
     },
     {
       key: "losgorilas",
+      rev: 1,
       name: "Los gorilas",
       W: 14,
       H: 10,
-      money: 5300,
+      money: 6200,
       wx: "calor",
-      events: ["escape", "escuela", "viral", "influencer"],
+      jungle: { eats: ["gorila"] },
+      events: ["escuela", "viral", "influencer"],
       eventGap: 55,
-      tools: ["recinto", "camino", "p:pasto", "p:tierra", "o:agua", "o:comida", "o:sombra", "o:juguete", "a:gorila", "d:arbol", "d:arbusto", "d:flores", "borrar"],
+      tools: ["recinto", "camino", "p:pasto", "p:tierra", "o:agua", "o:comida", "o:juguete", "a:gorila", "d:brote", "d:ceiba", "d:arbusto", "d:flores", "borrar"],
       edit: true,
-      news: "Quieren árboles y un juguete.",
+      news: "Cada gorila deja un árbol sin hojas.",
       start: (S) => {
-        avenue(S, 14, 10, 5);
+        pen(S, 1, 1, 1, 4, 3, sided("pasto", "agua", 0.75));
+        care(S, 1, 1, 4, 3, ["comida"]);
+        herd(S, "jaguar", 1, 1);
+        grove(S, "ceiba", [1, 2], [5, 1], [5, 2], [5, 3], [7, 2], [9, 3], [11, 2], [11, 4]);
+        avenue(S, 14, 10, 4);
+        lane(S, 3, 5, 4);
       },
       goals: [
         happyGoal("3 gorilas felices", { gorila: 3 }, game),
-        budgetGoal(5750),
+        besideGoal("jaguar", { gorila: 3 }, "El jaguar no pierde su sombra", game),
         photoGoal("gorila"),
       ],
       steps: [
-        { t: "Corral propio con <b>árboles</b> y un <b>juguete</b>. Trae <b>3 gorilas</b>.", tool: "recinto", done: (S) => game.count(S, "gorila") >= 3 },
+        { t: "Los gorilas comen hojas: uno por árbol, dentro del corral.", tool: "recinto", done: (S) => game.count(S, "gorila") >= 3 },
         { t: PEN_STEP, done: () => false },
       ],
     },
     {
       key: "escapistas",
-      rev: 1,
+      rev: 2,
       name: "Escapistas",
       W: 16,
       H: 11,
-      money: 2600,
+      money: 1800,
       wx: "calor",
-      events: ["escape", "escape", "escuela", "viral"],
+      jungle: { climbs: ["mono", "lemur"] },
+      events: ["escape", "escuela", "escape", "viral"],
       eventGap: 35,
-      tools: ["recinto", "camino", "p:pasto", "p:roca", "p:arena", "p:agua", "o:agua", "o:comida", "o:sombra", "o:juguete", "a:mono", "a:jaguar", "d:arbol", "d:arbusto", "d:piedra", "borrar"],
+      tools: ["recinto", "camino", "p:pasto", "p:roca", "p:arena", "p:agua", "o:agua", "o:comida", "o:juguete", "a:mono", "d:brote", "d:ceiba", "d:arbusto", "d:piedra", "borrar"],
       edit: true,
-      news: "Quien está cómodo se escapa menos.",
+      news: "Se escapan por las ramas que tocan la valla.",
       start: (S) => {
-        avenue(S, 16, 11, 1);
-        pen(S, 1, 3, 1, 4, 4, sided("pasto", "agua", 0.7));
-        care(S, 3, 1, 4, 4, ["comida", "sombra"]);
+        pen(S, 1, 2, 1, 4, 4, sided("pasto", "agua", 0.75));
+        care(S, 2, 1, 4, 4, ["comida"]);
         herd(S, "jaguar", 1, 1);
+        pen(S, 2, 7, 1, 3, 3, sided("roca", "arena", 0.67));
+        care(S, 7, 1, 3, 3, ["comida", "comida", "agua", "juguete"]);
+        herd(S, "mono", 5, 2);
+        grove(S, "ceiba", [6, 1], [6, 2], [6, 3], [3, 2], [10, 2], [13, 3], [4, 8]);
+        grove(S, "brote", [12, 6], [10, 9], [5, 7], [14, 8]);
+        avenue(S, 16, 11, 4);
+        lane(S, 3, 6, 5);
       },
       goals: [
         happyGoal("5 babuinos felices", { mono: 5 }, game),
-        photoGoal("mono"),
-        crowdGoal(33, game),
+        besideGoal("jaguar", { mono: 5 }, "El jaguar no pierde su sombra", game),
+        treesGoal(7, { big: true, alongside: { mono: 5 }, game }),
       ],
       steps: [
-        { t: "Habrá muchas fugas. Los animales cómodos se escapan menos: mejora cada corral.", done: () => false },
+        { t: "Un árbol en el centro del corral da sombra y no toca la valla.", done: () => false },
       ],
     },
     {
       key: "lasombradelaselva",
+      rev: 1,
       name: "La sombra de la selva",
       W: 16,
       H: 11,
-      money: 2600,
+      money: 3300,
       wx: "calor",
-      events: ["calor", "escape", "escuela", "cria"],
+      jungle: {},
+      sun: { tapir: "morning", tigre: "afternoon" },
+      events: ["escuela", "viral"],
       eventGap: 45,
-      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "o:agua", "o:comida", "o:sombra", "a:tigre", "a:tapir", "d:arbol", "d:arbusto", "d:flores", "d:fuente", "borrar"],
+      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "o:agua", "o:comida", "a:tigre", "a:tapir", "d:brote", "d:ceiba", "d:arbusto", "d:flores", "d:fuente", "borrar"],
       edit: true,
-      news: "El tigre caza tapires: sepáralos bien.",
+      news: "La sombra gira: a la izquierda y a la derecha.",
       start: (S) => {
-        avenue(S, 16, 11, 6);
+        grove(S, "ceiba", [7, 1], [7, 4]);
+        avenue(S, 16, 11, 5);
+        lane(S, 4, 6, 5);
       },
       goals: [
-        happyGoal("Un tigre y un tapir felices", { tigre: 1, tapir: 1 }, game),
-        budgetGoal(2950),
+        bothGoal(happyGoal("Un tigre y un tapir con su sombra", { tigre: 1, tapir: 1 }, game)),
+        budgetGoal(3250),
         beautyGoal(60, game),
       ],
       steps: [
-        { t: "Dos corrales, uno a cada lado del camino: el tigre caza tapires.", done: (S) => S.encs.length > 1 },
+        { t: "El tapir sale de mañana y el tigre, de tarde. Quien duerme no necesita sombra.", done: (S) => S.encs.length > 1 },
         { t: PEN_STEP, done: () => false },
       ],
     },
     {
       key: "corazondelaselva",
-      rev: 1,
+      rev: 2,
       name: "Corazón de la selva",
       boss: true,
       upkeep: 0.09,
@@ -1812,63 +1842,87 @@ export function createLevels(ALL, game) {
       H: 11,
       land: { mw: 24, mh: 17 },
       outerPath: "arena",
-      money: 11800,
+      money: 13500,
       wx: "calor",
-      events: ["calor", "escape", "escuela", "cria", "viral", "inspector"],
+      jungle: { eats: ["gorila"], climbs: ["mono"] },
+      machines: [
+        { id: 0, at: [1, 1, 3, 2], turn: Math.PI, shade: [0, 3, 3, 2], leaves: { crowd: 18 } },
+        { id: 1, at: [12, 1, 3, 2], turn: Math.PI, shade: [11, 3, 3, 2], leaves: { crowd: 34 } },
+        { id: 2, at: [12, 7, 3, 2], turn: Math.PI, shade: [11, 9, 3, 2], leaves: { crowd: 50 } },
+      ],
+      events: ["escape", "escuela", "cria", "viral", "inspector"],
       eventGap: 40,
-      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "p:roca", "p:arena", "o:agua", "o:comida", "o:sombra", "o:juguete", "a:jaguar", "a:tigre", "a:gorila", "a:tapir", "a:mono", "d:arbol", "d:arbusto", "d:flores", "d:fuente", "d:banco", "d:farol", "d:puesto", "d:bebidas", "d:banos", "borrar"],
+      tools: ["recinto", "camino", "p:pasto", "p:agua", "p:tierra", "p:roca", "p:arena", "o:agua", "o:comida", "o:juguete", "a:jaguar", "a:tigre", "a:gorila", "a:tapir", "a:mono", "d:brote", "d:ceiba", "d:arbusto", "d:flores", "d:fuente", "d:banco", "d:farol", "d:puesto", "d:bebidas", "d:banos", "d:mirador", "borrar"],
       edit: true,
-      news: "Ninguna especie comparte corral.",
+      news: "Si la gente las ve, las máquinas se van.",
       start: (S) => {
+        grove(S, "ceiba", [4, 5], [6, 3], [9, 3], [10, 6], [3, 8]);
         avenue(S, 16, 11, 1);
       },
       goals: [
         happyGoal("Un jaguar, un tigre, 3 gorilas, un tapir y 4 babuinos felices", { jaguar: 1, tigre: 1, gorila: 3, tapir: 1, mono: 4 }, game),
-        feedingGoal(20),
+        machinesGoal(3),
         crowdGoal(62, game),
       ],
       steps: [
-        { t: "Nivel complejo de la selva: cada especie en su corral, con sombra y agua. Planea antes de gastar.", done: (S) => S.encs.length > 0 },
+        { t: "Cada especie en su corral, con media sombra. Planea antes de gastar.", done: (S) => S.encs.length > 0 },
         { t: "Toca cada corral y mira qué le falta para estar mejor.", done: () => false },
       ],
     },
     {
       key: "todoslosmundos",
+      rev: 1,
       name: "Todos los mundos",
       W: 16,
       H: 11,
-      money: 5300,
+      money: 7600,
       wx: "sol",
       tix: true,
+      gifts: {
+        oveja: ["rosa", "Estas comían de tu mano, ¿te acuerdas?"],
+        burro: ["tomas", "Mis alumnos eligieron el nombre de cada uno."],
+        camello: ["samir", "Ya no tienen sed. Ahora quieren viajar."],
+        cebra: ["amara", "Crecieron en tu sabana. Te conocen."],
+        gacela: ["amara", "Todavía corren cuando ven un león."],
+        carpincho: ["ramona", "Vienen con las patas secas, por fin."],
+        ciervopantano: ["ramona", "Este salió del barro gracias a ti."],
+        reno: ["nils", "Cruzaron medio mundo para verte."],
+        bisonte: ["nils", "Son grandes. Buenos, pero grandes."],
+        jaguar: ["iara", "Es el que dormía bajo tu árbol."],
+      },
       events: ["escape", "escuela", "viral", "influencer", "cria"],
       eventGap: 50,
-      tools: ALL.filter((k) => k !== "a:real" && k !== "a:panda" && mainland(k)),
+      tools: ALL.filter((k) => mainland(k) && (!k.startsWith("a:") || WORLD_GIFTS.has(k.slice(2)))),
       edit: true,
+      news: "Diez especies quieren venir y entran seis.",
       cast: ["carpincho", "reno", "jaguar"],
       start: (S) => {
         avenue(S, 16, 11, 6);
       },
       goals: [
         speciesGoal(6, game),
-        budgetGoal(5000),
+        budgetGoal(7000),
         beautyGoal(60, game),
       ],
-      steps: [{ t: "Seis especies felices: elige las que mejor entran en el terreno.", done: () => false }],
+      steps: [{ t: "Elige seis. Las que no entren te esperan más adelante.", done: () => false }],
     },
     {
       key: "laentradacara",
+      rev: 1,
       name: "La entrada cara",
       W: 16,
       H: 11,
-      money: 1600,
+      money: 1900,
       wx: "sol",
       tix: true,
+      quiet: true,
+      gaze: {},
       events: ["escuela", "viral", "influencer", "inspector"],
       eventGap: 50,
-      tools: ["camino", "c:piedra", "c:ladrillo", "c:madera", "d:puesto", "d:bebidas", "d:banos", "d:banco", "d:farol", "d:flores", "d:arbol", "d:fuente", "borrar"],
+      tools: ["recinto", "camino", "c:piedra", "c:ladrillo", "c:madera", "p:pasto", "p:roca", "p:arena", "o:agua", "o:comida", "a:cebra", "d:arbusto", "d:puesto", "d:bebidas", "d:banos", "d:banco", "d:farol", "d:flores", "d:arbol", "d:fuente", "borrar"],
       edit: true,
       cast: ["reno", "carpincho", "cebra"],
-      news: "Sube la entrada poco a poco.",
+      news: "Quien paga caro quiere ver todo.",
       start: (S) => {
         pen(S, 1, 3, 1, 4, 4, sided("agua", "pasto", 0.4));
         care(S, 3, 1, 4, 4, ["comida", "comida"]);
@@ -1883,96 +1937,121 @@ export function createLevels(ALL, game) {
       },
       goals: [
         salesGoal(10, 30),
-        { asks: "people", t: "80% de visitantes contentos", ok: () => game.satCache >= 80, prog: () => game.satCache + "%/80%" },
+        quietGoal(4, game),
         crowdGoal(55, game),
       ],
-      steps: [{ t: "Sube la entrada poco a poco y resuelve lo que más se repite en las quejas.", done: () => false }],
+      steps: [{ t: "Sube la entrada poco a poco y deja un corral donde nadie mire.", done: () => false }],
     },
     {
       key: "findesemanalargo",
+      rev: 1,
       name: "Fin de semana largo",
       W: 16,
       H: 11,
-      money: 3000,
+      money: 1500,
       wx: "sol",
       tix: true,
-      events: ["escuela", "escuela", "viral", "influencer", "apagon"],
-      eventGap: 30,
-      tools: ["recinto", "camino", "c:piedra", "c:ladrillo", "p:pasto", "p:agua", "p:roca", "o:agua", "o:comida", "a:carpincho", "a:reno", "a:cebra", "d:puesto", "d:bebidas", "d:banos", "d:banco", "d:farol", "d:flores", "d:arbol", "d:fuente", "borrar"],
+      jam: true,
+      events: ["escuela", "viral", "influencer"],
+      eventGap: 45,
+      tools: ["recinto", "camino", "c:piedra", "c:ladrillo", "p:pasto", "p:agua", "p:arena", "o:agua", "o:comida", "a:cebra", "d:puesto", "d:bebidas", "d:banos", "d:banco", "d:farol", "d:flores", "d:arbol", "d:fuente", "borrar"],
       edit: true,
-      cast: ["cebra", "carpincho", "reno"],
-      news: "Si ves filas, pon más puestos y baños.",
+      cast: ["cebra", "carpincho", "burro"],
+      news: "Por un camino angosto no pasa tanta gente.",
       start: (S) => {
         pen(S, 1, 3, 1, 4, 4, sided("agua", "pasto", 0.4));
         care(S, 3, 1, 4, 4, ["comida", "comida"]);
         herd(S, "carpincho", 4, 1);
-        pen(S, 2, 9, 1, 4, 4, grass);
-        care(S, 9, 1, 4, 4, ["agua", "comida"]);
+        pen(S, 2, 8, 1, 4, 4, sided("pasto", "arena", 0.6));
+        care(S, 8, 1, 4, 4, ["agua", "comida"]);
         herd(S, "cebra", 3, 2);
-        avenue(S, 16, 11, 1);
+        pen(S, 3, 9, 6, 3, 3, grass);
+        care(S, 9, 6, 3, 3, ["agua", "comida"]);
+        herd(S, "burro", 2, 3);
+        for (let r = 1; r < 9; r++) S.paths[cell(7, r)] = "arena";
+        S.paths[cell(8, 6)] = "arena";
+        avenue(S, 16, 11, 9);
+        garden(S, [["puesto", 6, 6], ["bebidas", 6, 5], ["banos", 6, 7], ["banco", 6, 9]]);
       },
       goals: [
         { asks: "people", t: "75% de visitantes contentos", ok: () => game.satCache >= 75, prog: () => game.satCache + "%/75%" },
-        beautyGoal(70, game),
-        crowdGoal(48, game),
+        budgetGoal(500),
+        crowdGoal(44, game),
       ],
-      steps: [{ t: "Mira qué dice la gente: si hay fila, faltan servicios.", done: () => false }],
+      steps: [{ t: "Todos se quejan por lo mismo. Busca la causa antes de gastar.", done: () => false }],
     },
     {
       key: "lagranapertura",
+      rev: 1,
       name: "La gran inauguración",
-      W: 16,
-      H: 11,
-      land: { mw: 22, mh: 15 },
-      outerPath: "arena",
-      money: 9500,
+      W: 18,
+      H: 12,
+      money: 5000,
       wx: "sol",
       tix: true,
+      guests: { pens: [5, 6], from: ["alpaca", "bisonte", "camello", "gacela", "ciervopantano", "jaguar"] },
       events: ["escape", "escuela", "viral", "influencer", "cria", "inspector"],
       eventGap: 45,
       tools: ALL.filter((k) => k !== "a:real" && mainland(k)),
       edit: true,
-      cast: ["jirafa", "elefante", "panda"],
+      cast: ["cebra", "carpincho", "reno"],
+      news: "Volvieron dos de las que no eligiste.",
       start: (S) => {
-        avenue(S, 16, 11, 1);
+        pen(S, 1, 4, 1, 4, 4, sided("agua", "pasto", 0.4));
+        care(S, 4, 1, 4, 4, ["comida", "comida"]);
+        herd(S, "carpincho", 4, 1);
+        pen(S, 2, 10, 1, 5, 4, sided("pasto", "arena", 0.6));
+        care(S, 10, 1, 5, 4, ["agua", "agua", "comida"]);
+        herd(S, "cebra", 3, 2);
+        pen(S, 3, 4, 5, 4, 3, grass);
+        care(S, 4, 5, 4, 3, ["agua", "agua", "comida"]);
+        herd(S, "oveja", 4, 3);
+        pen(S, 4, 10, 5, 4, 4, sided("pasto", "roca", 0.6));
+        care(S, 10, 5, 4, 4, ["agua", "agua", "comida", "comida"]);
+        herd(S, "reno", 4, 4);
+        pen(S, 5, 5, 9, 3, 3);
+        pen(S, 6, 10, 9, 3, 3);
+        avenue(S, 18, 12, 1);
       },
       goals: [
-        { asks: "happy", n: 20, t: "20 animales felices", ok: () => game.happyAll() >= 20, prog: () => Math.min(20, game.happyAll()) + "/20" },
-        beautyGoal(85, game),
-        crowdGoal(145, game),
+        guestsGoal(game),
+        budgetGoal(2500),
+        crowdGoal(140, game),
       ],
-      steps: [{ t: "Veinte animales felices y un zoo de belleza 85.", done: () => false }],
+      steps: [{ t: "Hay dos especies en la puerta. Busca con quién pueden vivir.", done: () => false }],
     },
     {
       key: "elzoomasgrande",
-      rev: 1,
+      rev: 2,
       name: "El zoo más grande",
       boss: true,
       upkeep: 0.4,
       starGate: 10,
       hard: true,
+      attention: 7,
+      finale: "afuera",
       W: 16,
       H: 11,
       land: { mw: 26, mh: 19 },
       outerPath: "arena",
-      money: 13000,
+      money: 15000,
       wx: "sol",
       eventGap: 35,
       tix: true,
       tools: ALL.filter((k) => k !== "a:real" && mainland(k)),
       edit: true,
       cast: ["elefante", "panda", "jaguar"],
-      news: "Un corral grande cuesta más por segundo.",
+      news: "Con más de 7 corrales, todos bajan de nota.",
       start: (S) => {
         avenue(S, 16, 11, 1);
       },
       goals: [
-        speciesGoal(10, game),
-        { asks: "people", t: "75% de visitantes contentos", ok: () => game.satCache >= 75, prog: () => game.satCache + "%/75%" },
+        wellGoal(30, game),
+        ownPriceGoal(85, game),
         crowdGoal(190, game),
       ],
       steps: [
-        { t: "Nivel complejo: diez especies felices, treinta animales y mucha gente. Planea el terreno antes de gastar.", done: (S) => S.encs.length > 0 },
+        { t: "Siete corrales rinden mejor que diez. Piensa quién puede vivir con quién.", done: (S) => S.encs.length > 0 },
         { t: "Ya puede pasar de todo.", done: () => false },
       ],
     },

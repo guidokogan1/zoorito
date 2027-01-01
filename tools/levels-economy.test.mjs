@@ -17,7 +17,7 @@ const zero = () => 0;
 const game = new Proxy({ groupsCache: [], fmt: String, DECO: {} }, { get: (t, k) => (k in t ? t[k] : zero) });
 const levels = createLevels(["a:panda"], game);
 const PATH_COST = PATH_PRICES.arena;
-const DECO_COST = { piedra: 30, puesto: 200, bebidas: 180, banos: 250, arbol: 40, arbusto: 20, flores: 20, banco: 30, fuente: 300, farol: 40, zanahorias: 120, zanja: 40 };
+const DECO_COST = { piedra: 30, puesto: 200, bebidas: 180, banos: 250, arbol: 40, arbusto: 20, flores: 20, banco: 30, fuente: 300, farol: 40, zanahorias: 120, zanja: 40, brote: 40, ceiba: 220, mirador: 250 };
 
 const builds = createRequire(import.meta.url)("./robot/builds.js");
 
@@ -39,7 +39,7 @@ function careItems(counts, have, level, lake, water, near) {
   const want = {
     agua: lake || near.water ? 0 : waterNeed(counts),
     comida: species.reduce((t, [sp, n]) => t + Math.ceil(n / SP[sp].food), 0),
-    sombra: level.wx === "calor" && !near.shade ? species.reduce((t, [sp, n]) => t + (SP[sp].heat ? Math.ceil(n / SP[sp].heat) : 0), 0) : 0,
+    sombra: level.wx === "calor" && !level.jungle && !near.shade ? species.reduce((t, [sp, n]) => t + (SP[sp].heat ? Math.ceil(n / SP[sp].heat) : 0), 0) : 0,
     juguete: species.some(([sp]) => SP[sp].toy) ? 1 : 0,
   };
   water.added += Math.max(0, want.agua - (have.agua || 0));
@@ -120,6 +120,7 @@ function costOf(level, build) {
   }
   let extras = (build.paths || 0) * PATH_COST + (build.path || []).reduce((t, [a, b, c, d]) => t + (Math.abs(c - a) + 1) * (Math.abs(d - b) + 1), 0) * PATH_COST;
   for (const [t, n] of Object.entries(build.deco || {})) extras += DECO_COST[t] * n;
+  if (level.jungle) for (const [, , t] of build.plant || []) extras += DECO_COST[t];
   for (let i = 0; i < (build.lots || 0); i++) extras += lotPrice(LOT_SIDE * LOT_SIDE * TILE_M2, i * LOT_SIDE * LOT_SIDE * TILE_M2);
   const used = state.encs.reduce((t, e) => t + e.w * e.h, 0) + Object.keys(state.paths).length + fixedCells(level).filter(([c, r]) => c >= 0 && r >= 0 && c < level.W && r < level.H && !state.paths[c + "," + r]).length;
   return { manual: manual + extras, drawn, used, state, water };
@@ -143,9 +144,9 @@ test("cada nivel tiene una forma de ganar que la plata inicial paga", () => {
   });
 });
 
-test("del 11 al 30 hay dos respuestas distintas y la plata alcanza para las dos", () => {
+test("del 11 al 50 hay dos respuestas distintas y la plata alcanza para las dos", () => {
   const second = createRequire(import.meta.url)("./robot/other-way.js");
-  const twoWays = levels.filter((level, i) => (i >= 10 && i < 30) || level.fixed);
+  const twoWays = levels.filter((level, i) => (i >= 10 && i < 50) || level.fixed);
   assert.deepEqual(Object.keys(second), twoWays.map((level) => level.key));
   for (const level of twoWays) {
     assert.notDeepEqual(second[level.key], builds[level.key], level.key);
@@ -310,7 +311,7 @@ test("los corrales que el robot dibuja en un lugar fijo entran ahí", () => {
         const where = `${name} ${level.key} ${at}`;
         assert.ok(c0 >= 0 && r0 >= 0 && c0 + w <= level.W && r0 + h <= level.H, where);
         assert.equal(blocksRect(level, c0, r0, w, h), null, where);
-        const blocker = state.deco.find((d) => !["arbol", "arbusto"].includes(d.t) && !gone.has(d.c + "," + d.r) && inPen({ c0, r0, w, h }, d));
+        const blocker = state.deco.find((d) => !["arbol", "arbusto", "ceiba", "brote"].includes(d.t) && !gone.has(d.c + "," + d.r) && inPen({ c0, r0, w, h }, d));
         assert.equal(blocker, undefined, where);
         assert.ok(drawn.every((e) => e.c0 + e.w <= c0 || c0 + w <= e.c0 || e.r0 + e.h <= r0 || r0 + h <= e.r0), where);
         drawn.push({ c0, r0, w, h });
