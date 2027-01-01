@@ -126,6 +126,7 @@ export const bothGoal = (goal) => ({
 });
 export const climbGoal = (game) => ({
   asks: "climb",
+  holds: true,
   t: "Rosa llega al mirador sin cansarse",
   ok: () => game.climb.joined && !game.climb.tired,
   prog: () => +!!game.climb.joined + +(!!game.climb.joined && !game.climb.tired) + "/2",

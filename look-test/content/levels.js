@@ -2649,7 +2649,7 @@ export function createLevels(ALL, game) {
       goals: [
         wildGoal("okapi", 2, game),
         budgetGoal(350),
-        crowdGoal(20, game),
+        photoGoal("okapi"),
       ],
       steps: [
         { t: "Los <b>okapis</b> comen hojas. Dales árboles y quita el comedero.", tool: "d:arbol", done: (S) => game.fedWild("okapi") >= 2 },

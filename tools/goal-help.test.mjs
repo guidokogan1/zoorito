@@ -43,7 +43,7 @@ test("si un animal tiene un problema, lo primero es ese problema", () => {
     const sp = goal.snap || (goal.wants && Object.keys(goal.wants)[0]) || goal.kinds?.[0] || speciesOf(level)[0];
     if (!sp) continue;
     const { text, move } = helpFor(goal, worldOf(level, { [sp]: { P: [{ k: "comida", txt: "Tienen hambre." }] } }));
-    assert.match(text, goal.asks === "wild" ? /^Falta comida/ : /con hambre$/, where);
+    assert.match(text, goal.asks === "wild" ? /^Para comer: / : /con hambre$/, where);
     assert.ok(move, where);
   }
 });

@@ -954,7 +954,7 @@ export const strings = {
     clearBowl: "Quitar",
     rim: "Borde más alto: 2 escalones",
     asHigh: (name) => "Igual de alto: " + name,
-    fewTrees: "Falta comida: más árboles",
+    fewTrees: (n) => "Para comer: " + n + (n === 1 ? " árbol más" : " árboles más"),
     pond: "Falta agua en el suelo",
     ready: (name) => "Listos: " + name,
     openDoor: "Abrir la puerta",

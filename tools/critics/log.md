@@ -359,3 +359,20 @@ Queda:
 - 58: "Mover" sigue visible en el corral dormido. 60: "Para nota 7" queda tapado por la X; sobra dinero al final.
 - "Falta luz en su corral" muestra la cara de otro animal; "Escasea la comida" con un corral lleno pide quitar algo; la foto vale con el animal casi tapado.
 - El tamaño que pide el corral para lobos (6) no alcanza para la nota (9).
+
+## Ronda 15 · niveles 61 a 70, tres críticos en teléfono (01/01)
+
+Arreglado:
+- **62:** se ganaba sin elegir; ahora el leopardo tiene que vivir más alto que todos. **63:** agrandar era casi gratis; ahora chocan los árboles y el camino, y quitar árboles baja la belleza que pide el nivel.
+- **64:** la ayuda marca el borde que hay que subir; la gente ya no se para frente a un corral que no puede ver; sale la llama, que no se usaba.
+- **65:** la ayuda marca las casillas hasta el mirador y la del banco; la estrella de Rosa se pierde si se corta su camino durante la primera parte.
+- **66 y 67:** primero se nombra el ruido y después la limpieza; quitar antes el comedero ya no manda a comprarlo de nuevo; dice cuántos árboles faltan; en el 67 una foto reemplaza a los 20 visitantes, que llegaban solos.
+- **68:** los conejos empiezan con hambre, sin estrella regalada; la ayuda marca el camino que sobra. **70:** la despedida se ve entera antes de la parte siguiente; llegan capibaras que piden agua; una familia que ya se fue no vuelve a ofrecer la puerta.
+- **Otros:** «Falta camino» dice de quién es el corral y no cuenta los vacíos; al elegir una meta, la ayuda de abajo sigue esa meta; el gasto no se muestra en negativo; «Necesitaban más espacio» ya no sale en metas de gente o belleza; partes finales que se cumplían solas, afuera (66, 67, 68 y 70).
+
+Queda:
+- 64: el bebedero sube con la tierra y queda en un pedestal. 65: en la última parte sobra el dinero y la gente sigue en el mirador con el camino cortado.
+- 66: el límite de $300 no aprieta. 63: la última parte es esperar visitantes.
+- 69: al quitar baños o puestos nada avisa que la gente los va a extrañar.
+- 70: los fuegos artificiales tapan a los caballos. 61: «Deshacer» después de mover un corral falló 1 de 3 veces y no se pudo repetir.
+- Sin jugar a mano: los arreglos de esta ronda y la escena final del 65.

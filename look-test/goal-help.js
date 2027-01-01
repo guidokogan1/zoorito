@@ -108,7 +108,14 @@ const rings = (group, world) => {
   return shore(group, world);
 };
 const bareIce = (group, world) => group.P.some(({ k, floor }) => k === "piso" && floor === "pasto") && world.flood?.onIce?.(group.e);
+function feedWild(group, world) {
+  const lack = world.wildLack(group);
+  if (lack === "trees") return { text: say.fewTrees(world.treesShort(group)), move: { ...toolMove("d:arbol"), label: say.plant } };
+  return lack === "pond" ? { text: say.pond, move: toolMove("p:agua", group.e) } : null;
+}
 export function repair(group, world) {
+  const alone = world.wild && SP[group.k].browse && HUNGER.includes(group.P[0].k) && feedWild(group, world);
+  if (alone) return alone;
   if (bareIce(group, world)) return { text: say.noGrass, move: { kind: "movePen", pen: group.e, label: strings.move.button } };
   const tight = world.boat && !group.P.some(({ k }) => CLASH.has(k)) && group.P.findIndex(({ k }) => k === "space");
   if (tight > 0) return repair({ ...group, P: [group.P[tight], ...group.P.filter((_, i) => i !== tight)] }, world);
@@ -336,9 +343,8 @@ const helpers = {
     if (!home) return bring(world, [[goal.sp, goal.n]]);
     const sick = home.P.filter(({ k }) => !HUNGER.includes(k));
     if (sick.length) return repair({ ...home, P: sick }, world);
-    const lack = world.wildLack(home);
-    if (lack === "trees") return { text: say.fewTrees, move: { ...toolMove("d:arbol"), label: say.plant } };
-    if (lack === "pond") return { text: say.pond, move: toolMove("p:agua", home.e) };
+    const need = feedWild(home, world);
+    if (need) return need;
     if (world.bowlsIn(home.e)) return { text: say.bowls, move: { ...toolMove("borrar"), label: say.clearBowl } };
     return { text: say.almost, move: null };
   },
@@ -513,7 +519,7 @@ function helpWith(goal, world) {
   const rescue = hurt && repair(hurt, world);
   if (world.jam && (kind === "people" || kind === "crowd")) return { text: world.jam.length ? say.jam : say.jamLoop, move: { ...toolMove("camino"), label: world.jam.length ? say.widen : say.drawRoad }, ...(world.jam.length && { cells: world.jam }) };
   if (rescue && (rescue.move.kind !== "pen" || CLASH.has(hurt.P[0].k))) return rescue;
-  if (ABOUT_CARE.has(kind) && world.soiled && !world.groups.some((group) => group.P.length)) return { text: say.soiled, move: { kind: "staff", role: "cleaner" } };
+  if (ABOUT_CARE.has(kind) && world.soiled && !world.groups.some((group) => group.P.length || group.next?.some((step) => step.kind === "calm" && !step.ok))) return { text: say.soiled, move: { kind: "staff", role: "cleaner" } };
   return helpers[kind] ? helpers[kind](goal, world) : null;
 }
 

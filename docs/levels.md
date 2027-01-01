@@ -194,7 +194,7 @@ La regla vive en `look-test/height-rules.js` y vale en todo el juego, sólo si *
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
 | 66 | Hecho una bola | corto | No falta nada, sobra ruido: quitar el paseo o mudar el corral, sin quedarse sin visitas. | pangolines cómodos: tierra, pasto, un arbusto, silencio y 5 casillas · gasta $300 o menos · 20 visitantes a la vez |
-| 67 | El caballo rayado | medio | Que aprendan a vivir solos: árboles y agua del suelo, y después quitar el comedero. | 2 okapis felices sin comedero ni bebedero · gasta $350 o menos · 20 visitantes a la vez |
+| 67 | El caballo rayado | medio | Que aprendan a vivir solos: árboles y agua del suelo, y después quitar el comedero. | 2 okapis felices sin comedero ni bebedero · gasta $350 o menos · foto de cerca de un okapi feliz |
 | 68 | El lince vuelve | medio | Dejarlos solos: sin que nadie los mire, dos linces con nota 10 tienen una cría. | 4 conejos felices · una cría de lince ibérico · nadie mira a los linces |
 | 69 | Silencio, por favor | medio | Se gana quitando: caminos y puestos de más, sin dejar a la gente sin servicios ni paso. | 6 animales con nota 9 o más · 75% de visitantes contentos · 40 visitantes a la vez |
 | 70 | **Nivel complejo: La nueva vida** | muy largo | Tres familias tienen crías, las conoce la gente y después se les abre la puerta. Quedan los dos caballos de Rosa. | crías de okapi, pangolín y lince ibérico · 60 visitantes a la vez · abre la puerta a las 3 familias |

@@ -14,4 +14,4 @@ export const lightOf = (level, change = {}) =>
 export const jungleOf = (level, change = {}) =>
   level.jungle ? { spot: () => [1, 1], inTheWay: () => null, branches: () => [[0, 1]], trees: 0, big: 0, unseen: null, nextCrowd: 18, ...change } : null;
 
-export const wildOf = (change = {}) => ({ rival: () => undefined, climb: { joined: false, tired: null }, benchSpot: () => [1, 1], bowlsIn: () => true, wildLack: () => "trees", freed: () => false, ...change });
+export const wildOf = (change = {}) => ({ rival: () => undefined, treesShort: () => 2, trail: () => [[3, 1]], climb: { joined: false, tired: null }, benchSpot: () => [1, 1], bowlsIn: () => true, wildLack: () => "trees", freed: () => false, ...change });
