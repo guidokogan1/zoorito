@@ -105,6 +105,13 @@ export function PenRows(rows) {
   );
 }
 
+export function PenDoor(rows) {
+  if (!rows.length) return "";
+  const row = ({ id, src, label, action }) =>
+    '<div class="zk-pen-row" data-passive><img class="zk-pen-row-art" src="' + esc(src) + '" alt=""><span class="zk-pen-row-text"><b>' + esc(label) + "</b></span>" + Button({ label: action, size: "s", data: { free: id } }) + "</div>";
+  return '<div class="zk-pen-rows">' + rows.map(row).join("") + "</div>";
+}
+
 export function PenStrolls(rows) {
   if (!rows.length) return "";
   return (

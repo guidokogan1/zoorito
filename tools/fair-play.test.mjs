@@ -44,20 +44,22 @@ test("los escalones cuentan sólo en el corral de los íbices", () => {
   assert.equal(stepsFor("ibice", { encs, anims: [{ sp: "ibice", enc: 2 }] }, () => 3), 12);
   const goal = level("paraarriba").goals[0];
   assert.equal(goal.ok(), false);
-  steps.ibice = 12;
+  steps.ibice = 15;
   assert.equal(goal.ok(), true);
   steps.ibice = 0;
   const world = { groups: [], pens: 0, canUse: () => true, count: () => 0, fits: () => false, hasTab: () => true, stepsFor: () => 4 };
   assert.match(helpFor(goal, world).text, /íbice/);
-  assert.equal(helpFor(goal, { ...world, groups: [{ k: "ibice", P: [], e: {} }] }).text, "Faltan 8 escalones");
+  assert.equal(helpFor(goal, { ...world, groups: [{ k: "ibice", P: [], e: {} }] }).text, "Faltan 11 escalones");
 });
 
-test("el ruido molesta sólo en el nivel que lo enseña, y ahí empieza molestando a todos", () => {
-  assert.deepEqual(levels.filter(({ loud }) => loud).map(({ key }) => key), ["silencio"]);
+test("el ruido molesta sólo en los dos niveles que lo usan, y ahí empieza molestando a todos", () => {
+  assert.deepEqual(levels.filter(({ loud }) => loud).map(({ key }) => key), ["elpangolin", "silencio"]);
   assert.doesNotMatch(index, /FREE=\{[^}]*loud/);
-  const state = started("silencio");
-  const zoo = { paved: (c, r) => !!state.paths[c + "," + r], stand: (c, r) => state.deco.some((d) => d.c === c && d.r === r && ["puesto", "bebidas"].includes(d.t)) };
-  for (const pen of state.encs) assert.ok(noisySides(pen, zoo).length >= LOUD_SIDES, String(pen.id));
+  for (const key of ["elpangolin", "silencio"]) {
+    const state = started(key);
+    const zoo = { paved: (c, r) => !!state.paths[c + "," + r], stand: (c, r) => state.deco.some((d) => d.c === c && d.r === r && ["puesto", "bebidas"].includes(d.t)) };
+    for (const pen of state.encs) assert.ok(noisySides(pen, zoo).length >= LOUD_SIDES, key + " " + pen.id);
+  }
 });
 
 test("el juego espera mientras una carta tapa el zoo", () => {

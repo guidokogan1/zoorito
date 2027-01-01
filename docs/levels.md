@@ -179,13 +179,25 @@ Hay poco terreno. A los animales que trepan, levantarles el piso les suma lugar:
 
 | # | Nivel | Duración | Por qué | Estrellas |
 |---|---|---|---|---|
-| 61 | Para arriba | corto | Enseña a subir el piso con un solo corral. | 12 escalones en el corral de los íbices · 3 íbices felices · foto de cerca de un íbice feliz |
-| 62 | La cima | medio | Un animal que vive solo y quiere una loma de 3. | leopardo de las nieves cómodo: roca, un arbusto, una loma de 3 y 16 casillas · gasta $2.700 o menos · belleza 55 |
-| 63 | Vecinos apretados | medio | Tres corrales que no pueden crecer: la única salida es para arriba. | 3 alpacas, 3 llamas y 5 cabras felices · 9 escalones en el corral de las cabras · gasta $1.500 o menos |
-| 64 | El mirador | medio | Un corral perfecto y una visita bien atendida. | 3 íbices con nota 10: 14 casillas, roca, pasto y 15 escalones · 1 leopardo de las nieves feliz · 75% de visitantes contentos |
-| 65 | **Nivel complejo: La cumbre** | muy largo | Seis especies que trepan, terreno por comprar y corrales que cuestan. | 3 íbices, 1 leopardo de las nieves, 3 alpacas, 5 cabras, 1 puma y 2 pandas rojos felices · las familias dan 20 puñados · 130 visitantes a la vez |
+| 61 | Hacia arriba | corto | La montaña ya trae escalones: llevar el corral a la roca alta, o levantar el suelo donde está. | 15 escalones en el corral de los íbices · 3 íbices felices · foto de cerca de un íbice feliz |
+| 62 | El dueño de la cima | medio | Una sola cima y ya tiene dueño: mudar a los íbices o construir otra para el leopardo. | leopardo de las nieves cómodo: roca, un arbusto, una loma de 3 y 16 casillas · 3 íbices felices · belleza 50 |
+| 63 | Vecinos apretados | medio | Tres corrales encerrados entre roca: subir, o quitar los árboles y perder belleza. | 3 alpacas, 3 llamas y 5 cabras felices · gasta $500 o menos · 60 visitantes a la vez |
+| 64 | El mirador | medio | Uno quiere que no lo miren y los otros que sí. Un borde de 2 escalones tapa las miradas desde el camino. | el leopardo feliz, sin que lo miren · los íbices con nota 9, a la vista de todos · 75% de visitantes contentos |
+| 65 | **Nivel complejo: La cumbre** | muy largo | Seis especies y un camino hasta el mirador, entre los picos, con bancos para que Rosa descanse. | 3 íbices, 1 leopardo de las nieves, 3 alpacas, 5 cabras, 1 puma y 2 pandas rojos felices · rosa llega al mirador sin cansarse · 120 visitantes a la vez |
+
+Desde el 01/01 los niveles pueden traer altura propia (`relief`): un corral que la cubre la recibe gratis, los caminos no pasan por ahí y al mover el corral la montaña se queda. En el 64 (`ledge`) un borde de 2 escalones o más corta las miradas. En el 65 (`summit`) el camino llega al mirador con un banco cada 6 casillas. Todo vive en `look-test/mountain-rules.js`.
 
 La regla vive en `look-test/height-rules.js` y vale en todo el juego, sólo si **todos** los animales del corral trepan. Los mínimos del íbice salen de la norma de la cabra montés y los del leopardo de las nieves de la de felinos grandes, y la ficha lo dice.
+
+## Mundo 14 · El refugio (66–70) · lo que sobra molesta
+
+| # | Nivel | Duración | Por qué | Estrellas |
+|---|---|---|---|---|
+| 66 | Hecho una bola | corto | No falta nada, sobra ruido: quitar el paseo o mudar el corral, sin quedarse sin visitas. | pangolines cómodos: tierra, pasto, un arbusto, silencio y 5 casillas · gasta $300 o menos · 20 visitantes a la vez |
+| 67 | El caballo rayado | medio | Que aprendan a vivir solos: árboles y agua del suelo, y después quitar el comedero. | 2 okapis felices sin comedero ni bebedero · gasta $350 o menos · 20 visitantes a la vez |
+| 68 | El lince vuelve | medio | Dejarlos solos: sin que nadie los mire, dos linces con nota 10 tienen una cría. | 4 conejos felices · una cría de lince ibérico · nadie mira a los linces |
+| 69 | Silencio, por favor | medio | Se gana quitando: caminos y puestos de más, sin dejar a la gente sin servicios ni paso. | 6 animales con nota 9 o más · 75% de visitantes contentos · 40 visitantes a la vez |
+| 70 | **Nivel complejo: La nueva vida** | muy largo | Tres familias tienen crías, las conoce la gente y después se les abre la puerta. Quedan los dos caballos de Rosa. | crías de okapi, pangolín y lince ibérico · 60 visitantes a la vez · abre la puerta a las 3 familias |
 
 ## La guía que enseña (29/12)
 
@@ -210,7 +222,7 @@ Los niveles 1 a 10 enseñan jugando: una línea corta, una mano que señala el b
 | 9 | qué dice la gente, los tres servicios, el precio de la entrada |
 | 10 | cuidador, limpiador y sumar una especie de cero |
 
-**Lecciones.** Lo que se estrena más adelante usa el mismo mecanismo (`content/lessons.js`) y sale una sola vez por jugador: la nota y los juguetes (20), la primera fuga (los demás eventos ya se explican en su carta), el pozo (11), la sombra (12), las lagunas (14), la manada (16), las hojas (17), los nadadores (21), el solitario (23), la entrada (28), la noche (56), el relieve (61, 62, 63), el silencio (66) y las crías (68). Quien ya pasó ese nivel no la ve.
+**Lecciones.** Lo que se estrena más adelante usa el mismo mecanismo (`content/lessons.js`) y sale una sola vez por jugador: la nota y los juguetes (20), la primera fuga (los demás eventos ya se explican en su carta), el pozo (11), la sombra (12), las lagunas (14), la manada (16), las hojas (17), los nadadores (21), el solitario (23), la entrada (28), la noche (56), el relieve (61, 62, 63), el borde que tapa (64), la subida con bancos (65), el silencio (66), comer hojas (67), las crías (68), quitar (69) y abrir la puerta (70). Quien ya pasó ese nivel no la ve.
 
 **Partidas viejas.** Un nivel rehecho lleva `rev`. Una partida a medias con otra `rev` empieza de nuevo; las estrellas ganadas no bajan nunca.
 
@@ -360,6 +372,8 @@ Desde el nivel 11, al juntar las estrellas de una parte la historia sigue y el n
 - **Silencio.** Okapi, pangolín y lince llevan `calm: true` en el catálogo. Un lado del corral tiene ruido si lo toca un camino o si hay un puesto a dos cuadraditos o menos. Con tres lados callados están tranquilos. La regla vive en `look-test/calm-rules.js`.
 - **Cómo se ve.** Con el corral abierto, o con caminos, puestos o Quitar en la mano, los lados con ruido se pintan de rojo y los callados de verde.
 - **Crías.** Nacen solas cuando hay dos adultos en el mismo corral con 10/10. Una por especie y por nivel, en niveles, no en Mi zoo.
+- **Comer del bosque (67).** Con `wild: 2`, dos árboles en el corral valen un comedero, y el bosque o la laguna pegados también ayudan.
+- **Abrir la puerta (70).** Con `release`, una familia que ya tuvo su cría muestra "Abrir la puerta" en su corral, sale caminando y no vuelve. Las estrellas ganadas quedan.
 - **Lo difícil.** La gente necesita caminos y puestos, y estos animales no los quieren cerca. El 69 no deja mover corrales: se gana sacando ruido sin cortar el paso.
 - **Robot.** `tools/robot/play.cjs` elige lugares callados, saca los puestos y caminos que molestan y revisa que la gente siga llegando a todos los corrales.
 - **Cuadraditos.** Los tamaños de estas tres especies son valores de juego, sin norma verificada (`juego`).

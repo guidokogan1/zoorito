@@ -118,6 +118,14 @@ export const bothGoal = (goal) => ({
   prog: (S) => (S.proof ? "1/2" : "0/2"),
   parts: null,
 });
+export const climbGoal = (game) => ({
+  asks: "climb",
+  t: "Rosa llega al mirador sin cansarse",
+  ok: () => game.climb.joined && !game.climb.tired,
+  prog: () => +!!game.climb.joined + +(!!game.climb.joined && !game.climb.tired) + "/2",
+});
+export const wildGoal = (sp, n, game) => ({ asks: "wild", sp, n, kinds: [sp], t: n + " " + SP[sp].pl.toLowerCase() + " felices sin comedero ni bebedero", ...upTo(n, () => game.fedWild(sp)) });
+export const openGoal = (kinds) => ({ asks: "open", kinds, n: kinds.length, t: "Abre la puerta a las " + kinds.length + " familias", ...upTo(kinds.length, (S) => kinds.filter((sp) => S.freed?.[sp]).length) });
 export const reedsGoal = (game) => ({ asks: "reeds", t: "El agua llega al juncal", ok: () => game.reedsWet });
 export const iceGoal = (n, game, { ring = 1 } = {}) => ({
   asks: "ice",

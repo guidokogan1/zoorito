@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { boatStub, jungleOf, lightOf, waterOf } from "./water-stub.mjs";
+import { boatStub, jungleOf, lightOf, waterOf, wildOf } from "./water-stub.mjs";
 import { createLevels } from "../look-test/content/levels.js";
 import { strings } from "../look-test/content/strings.js";
 import { penCost } from "../look-test/content/economy.js";
@@ -32,7 +32,7 @@ function worldOf(level, groups, change = {}) {
     count: (sp) => groups.filter(({ k }) => k === sp).reduce((sum, { cnt }) => sum + cnt, 0), canUse, fits: () => false,
     hasTab: (tab) => level.tools.some((tool) => (tab === "deco" ? /^d:(arbol|flores|banco|arbusto)$/ : /^a:/).test(tool)),
     penOf: () => ({ id: 1 }), stepsFor: () => 0, inside: 3, adorned: 0, crowd: 4, lit: 0.4, night: !!level.night, beauty: 20,
-    price: 10, fair: 15, complaints: [], served: () => false, born: () => 0, gaze: { looks: () => 0, screenFor: () => [0, 0], unseen: () => false, earning: 0 }, ladders: () => [[0, 0]], funLeft: () => ({ found: [], kinds: 0 }), spent: 0, cap: Infinity, money: String, flood: waterOf(level), jungle: jungleOf(level), boat: boatStub(level), light: lightOf(level), ...change,
+    price: 10, fair: 15, complaints: [], served: () => false, born: () => 0, ...wildOf(), gaze: { looks: () => 0, screenFor: () => [0, 0], unseen: () => false, earning: 0 }, ladders: () => [[0, 0]], funLeft: () => ({ found: [], kinds: 0 }), spent: 0, cap: Infinity, money: String, flood: waterOf(level), jungle: jungleOf(level), boat: boatStub(level), light: lightOf(level), ...change,
   };
 }
 

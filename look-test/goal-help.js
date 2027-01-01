@@ -318,6 +318,28 @@ const helpers = {
     const spot = advice?.tool === "d:arbol" && world.light?.plant?.(group);
     return { text: advice ? lackLine(group, advice.lack) : say.moreWell(goal.min), move, ...(spot && { cells: [spot] }) };
   },
+  climb(goal, world) {
+    if (!world.climb.joined) return { text: say.trail, move: { ...toolMove("camino"), label: say.drawRoad }, cells: world.trail?.() };
+    if (!world.climb.tired) return { text: say.almost, move: null };
+    const spot = world.benchSpot(world.climb.tired);
+    return { text: say.rest, move: { ...toolMove("d:banco"), label: say.put("banco") }, ...(spot && { cells: [spot] }) };
+  },
+  wild(goal, world) {
+    const home = world.groups.find(({ k }) => k === goal.sp);
+    if (!home) return bring(world, [[goal.sp, goal.n]]);
+    const sick = home.P.filter(({ k }) => !HUNGER.includes(k));
+    if (sick.length) return repair({ ...home, P: sick }, world);
+    const lack = world.wildLack(home);
+    if (lack === "trees") return { text: say.fewTrees, move: { ...toolMove("d:arbol"), label: say.plant } };
+    if (lack === "pond") return { text: say.pond, move: toolMove("p:agua", home.e) };
+    if (world.bowlsIn(home.e)) return { text: say.bowls, move: { ...toolMove("borrar"), label: say.clearBowl } };
+    return { text: say.almost, move: null };
+  },
+  open(goal, world) {
+    const next = goal.kinds.find((sp) => world.born(sp) && !world.freed(sp));
+    if (!next) return helpers.births(goal, world);
+    return { text: named(next, 2, say.ready), move: { kind: "pen", pen: world.groups.find(({ k }) => k === next)?.e, label: say.openDoor } };
+  },
   births(goal, world) {
     const sp = goal.kinds.find((kind) => !world.born(kind));
     if (!sp) return { text: say.almost, move: null };
@@ -455,7 +477,7 @@ const helpers = {
 
 const URGENT = new Set(["comida", "bebedero", "enfermo", "miedo", "mezcla"]);
 const ABOUT_CARE = new Set(["wants", "happy", "well"]);
-const SCENERY = new Set(["trees", "machines", "beauty", "light", "service", "road", "staff", "reeds", "ice"]);
+const SCENERY = new Set(["trees", "machines", "beauty", "light", "service", "road", "staff", "reeds", "ice", "climb"]);
 
 export function firstZoo(world) {
   if (!world.pens) return { text: strings.coach.freePen, move: toolMove("recinto"), next: "any" };
@@ -510,7 +532,7 @@ export function moveLabel(move, toolName, line = "") {
   return label.length > LABEL_MAX || repeats(label, line) ? label.split(" ")[0] : label;
 }
 
-const GOAL_ICON = { crowd: "gente", people: "gente", beauty: "flores", light: "farol", staff: "escoba", service: "puesto", road: "camino", photo: "foto", budget: "coin", height: "subir", dry: "agua", bloom: "flores", ditch: "zanja", calm: "agua", both: "agua", reeds: "agua", ice: "sombra", trees: "arbol", machines: "gente", quiet: "arbusto", unlit: "farol", guests: "heart", island: "agua", wharf: "camino", births: "heart", shelter: "arbusto", shore: "agua", fed: "comida", feeding: "zanahorias", hand: "zanahorias", loose: "zanahorias", strolling: "camino", met: "gente", well: "star", happy: "feliz", species: "catalogo" };
+const GOAL_ICON = { crowd: "gente", people: "gente", beauty: "flores", light: "farol", staff: "escoba", service: "puesto", road: "camino", photo: "foto", budget: "coin", height: "subir", dry: "agua", bloom: "flores", ditch: "zanja", calm: "agua", both: "agua", reeds: "agua", ice: "sombra", trees: "arbol", machines: "gente", quiet: "arbusto", unlit: "farol", guests: "heart", island: "agua", wharf: "camino", births: "heart", open: "heart", wild: "arbol", climb: "camino", shelter: "arbusto", shore: "agua", fed: "comida", feeding: "zanahorias", hand: "zanahorias", loose: "zanahorias", strolling: "camino", met: "gente", well: "star", happy: "feliz", species: "catalogo" };
 export function goalIcon(goal, count = () => 0) {
   const kind = helpKind(goal);
   if (goal.ticket) return "coin";

@@ -144,9 +144,9 @@ test("cada nivel tiene una forma de ganar que la plata inicial paga", () => {
   });
 });
 
-test("del 11 al 60 hay dos respuestas distintas y la plata alcanza para las dos", () => {
+test("del 11 al 70 hay dos respuestas distintas y la plata alcanza para las dos", () => {
   const second = createRequire(import.meta.url)("./robot/other-way.js");
-  const twoWays = levels.filter((level, i) => (i >= 10 && i < 60) || level.fixed);
+  const twoWays = levels.filter((level, i) => (i >= 10 && i < 70) || level.fixed);
   assert.deepEqual(Object.keys(second), twoWays.map((level) => level.key));
   for (const level of twoWays) {
     assert.notDeepEqual(second[level.key], builds[level.key], level.key);

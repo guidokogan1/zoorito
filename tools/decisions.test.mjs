@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import test from "node:test";
 import assert from "node:assert/strict";
+import { wildOf } from "./water-stub.mjs";
 import { createLevels } from "../look-test/content/levels.js";
 import { helpFor } from "../look-test/goal-help.js";
 import { fixedCells } from "../look-test/fixed-cells.js";
@@ -69,7 +70,7 @@ test("una parte con meta propia trae plata, avance y una ayuda con botón", () =
     const sad = part.cast.map((k, i) => ({ e: { id: i }, k, cnt: 2, P: [], score: 6, next: [] }));
     const { text, move } = helpFor(part, {
       groups: sad, pens: 1, total: 4, kinds: 2, count: () => 2, canUse: () => true, fits: () => true, hasTab: () => true,
-      lit: 0, night: false, beauty: 20, price: 10, fair: 15, complaints: [], served: () => false, born: () => 0, penOf: () => ({ id: 1 }), gaze: { looks: () => 0, screenFor: () => [0, 0], unseen: () => false, earning: 0 }, flood: { up: true }, ladders: () => [[0, 0]], funLeft: () => ({ found: [], kinds: 0 }),
+      lit: 0, night: false, beauty: 20, price: 10, fair: 15, complaints: [], served: () => false, born: () => 0, ...wildOf(), penOf: () => ({ id: 1 }), gaze: { looks: () => 0, screenFor: () => [0, 0], unseen: () => false, earning: 0 }, flood: { up: true }, ladders: () => [[0, 0]], funLeft: () => ({ found: [], kinds: 0 }),
     });
     assert.ok(text.length > 8 && move, level.key + ": " + text);
   }
