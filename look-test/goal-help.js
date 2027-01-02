@@ -1,6 +1,7 @@
 import { strings } from "./content/strings.js";
 import { careFixes } from "./content/care.js";
 import { GROUP_MIN, SP } from "./animal-catalog.js";
+import { waitingPen } from "./content/goals.js";
 import { closestTo } from "./pen-advice.js";
 import { likesCarrots } from "./feeding.js";
 import { canStroll, PER_HERD } from "./stroll.js";
@@ -261,7 +262,7 @@ const helpers = {
     return next ? { ...darken(next.e, world), text: say.unlit } : moreAnimals(world, say.pleaseAnimals);
   },
   guests(goal, world) {
-    const waiting = world.groups.find(({ k, e }) => world.guests?.[k] && goal.doorPens.includes(e.id));
+    const waiting = world.groups.find(({ k, e }) => world.guests?.[k] && waitingPen(world.guests, goal.doorPens, k) === e.id);
     if (waiting && !world.welcome?.(waiting.k)) return { text: named(waiting.k, waiting.cnt, (name) => say.homeless(capital(name))), move: toolMove("recinto"), next: [[waiting.k, waiting.cnt]] };
     if (waiting) return { text: named(waiting.k, waiting.cnt, (name) => say.homeless(capital(name))), move: { kind: "move", pen: waiting.e, sp: waiting.k, label: strings.move.button } };
     const sad = unhappy(world);
@@ -441,7 +442,10 @@ const helpers = {
   },
   neighbours(goal, world) {
     const apart = Object.entries(goal.wants).every(([sp, n]) => world.count(sp) >= n) && !goal.near();
-    return apart ? { text: say.neighbours, move: { kind: "movePen", pen: world.penOf(goal.pair[1]), label: strings.move.button } } : helpers.wants(goal, world);
+    if (!apart) return helpers.wants(goal, world);
+    const [near, pen] = goal.pair.map(world.penOf);
+    const cells = world.spotBeside?.(pen, near);
+    return { text: say.neighbours, move: { kind: "movePen", pen, near: cells && near, label: strings.move.button }, ...(cells && { cells }) };
   },
   parade(goal, world) {
     return world.strolling >= goal.n ? { text: say.parade, move: { kind: "walk" } } : helpers.strolling(goal, world);
@@ -546,8 +550,8 @@ export function firstZoo(world) {
 
 export const helpKind = (goal) => (goal.budget ? "budget" : goal.asks || (goal.wants ? "wants" : null));
 const needsBox = (move) => move?.kind === "care" || (move?.kind === "tab" && move.tab === "deco") || (move?.kind === "tool" && /^(a:|o:|d:|p:(?!agua|tierra))/.test(move.tool));
-export function helpFor(goal, world) {
-  const help = helpWith(goal, world);
+export const helpFor = (goal, world) => byBoat(helpWith(goal, world), world);
+export function byBoat(help, world) {
   if (!world.boat || world.boat.free > 0 || !needsBox(help?.move) || world.boat.flies?.some((sp) => help.move.tool === "a:" + sp)) return help;
   if (!world.boat.canSail) return { text: say.boatGone, move: world.canUse("borrar") ? toolMove("borrar") : null };
   return { text: say.boatEmpty, move: { kind: "boat", label: strings.boat.again } };

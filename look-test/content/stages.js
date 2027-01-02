@@ -2,7 +2,7 @@ import { SP, GROUP_MIN, minAreaM2 } from "../animal-catalog.js";
 import { tilesFor } from "../scale.js";
 import { PEN_TILE_PRICE } from "./economy.js";
 import { strings } from "./strings.js";
-import { allCozy, bloomGoal, bothGoal, broughtGoal, dryGoal, everyoneFed, kindsGoal, nearlyPerfect, neighbourGoal, newPhoto, shownGoal } from "./goals.js";
+import { allCozy, betterHome, bloomGoal, bothGoal, broughtGoal, dryGoal, everyoneFed, kindsGoal, nearlyPerfect, neighbourGoal, newPhoto, shownGoal } from "./goals.js";
 
 const say = strings.stages;
 const more = (wants, beat, extra = {}) => ({ kind: "more", wants, beat, ...extra });
@@ -64,9 +64,9 @@ export const STAGES = {
   solyescamas: [more({ avestruz: 2 }, "Llegan dos avestruces. Lejos del cocodrilo, por favor."), well(0.5, "También quien da miedo merece estar cómodo."), people(48, "Vienen por el miedo y se van con ternura.")],
   elfaro: [well(0.5, "Falta un día. Que no le falte nada a nadie."), people(94, "Es el último día del faro. Que vengan todos.")],
   lunallena: [more({ zorro: 2 }, "Dos zorros miran desde la oscuridad. Diles que pasen."), swap("zorro", { lemur: 5 }, "Los zorros se van a cazar lejos. Llegan cinco lémures."), goal(allCozy({ mapache: 3, lemur: 5 }), "Ya se sienten en casa. Que ninguno quiera irse.")],
-  elpandarojo: [more({ koala: 3 }, "Llegan tres koalas en ambulancia. Vienen cansados."), swap("koala", { lemur: 5 }, "Los koalas pasan a la clínica. Llegan cinco lémures."), goal(nearlyPerfect("pandarojo", 3), "Apareció la mamá. Tráela y hazles la casa que soñaban.", { grant: { pandarojo: 3 } })],
+  elpandarojo: [more({ koala: 3 }, "Llegan tres koalas en ambulancia. Vienen cansados."), swap("koala", { lemur: 5 }, "Los koalas pasan a la clínica. Llegan cinco lémures."), goal(betterHome("pandarojo", 3), "Llegó la mamá. Hazles la casa que soñaban.", { grant: { pandarojo: 3 }, arrives: "pandarojo" })],
   lasiestadelkoala: [more({ zorro: 2 }, "Dos zorros huyeron del incendio. No harán ruido."), well(0.6, "Comer no basta para curarse. Hay que dormir tranquilo."), people(42, "La gente dona eucaliptos para ellos.")],
-  nochedefaroles: [more({ mapache: 3 }, "Tres mapaches vienen por las sobras de la fiesta."), swap("mapache", { koala: 3 }, "Los mapaches ya cenaron. Llegan tres koalas."), goal(neighbourGoal("zorro", "lemur", { zorro: 2, lemur: 5 }), "Zorros y lémures se hicieron amigos. Que vivan pegados.")],
+  nochedefaroles: [more({ mapache: 3 }, "Tres mapaches vienen por las sobras de la fiesta."), swap("mapache", { koala: 3 }, "Los mapaches ya cenaron. Llegan tres koalas."), goal(neighbourGoal("zorro", "lemur", { zorro: 2, lemur: 5 }), "Ya son amigos: que vivan pegados, y los zorros sin luz.", { pitch: ["zorro"] })],
   lagrannoche: [well(0.5, "Falta una hora. Mira uno por uno que estén bien."), people(146, "La ciudad viene caminando con linternas.")],
   paraarriba: [more({ cabra: 3 }, "Tres cabras quieren ver quién sube más."), people(34, "Las cabras conocen el camino y traen gente.")],
   lacima: [more({ alpaca: 3 }, "Tres alpacas sin pastor. Aparte del leopardo."), people(40, "Suben a ver si aparece el leopardo. Paciencia.")],
@@ -82,6 +82,15 @@ export const STAGES = {
   laszanahorias: [more({ pony: 2 }, "Dos ponis olieron el alimento desde el camino."), goal(everyoneFed(4), "Un puesto y cuatro especies. Que coman todas.")],
   losquepasean: [goal(broughtGoal(3), "¿Me los traes hasta la huerta? Ven caminando.")],
 };
+
+const homeFor = (S, sp) => {
+  const living = (pen) => S.anims.filter((a) => a.enc === pen.id && a.sp === sp).length;
+  return S.encs.filter(living).sort((a, b) => living(b) - living(a))[0];
+};
+export function arrive(S, sp) {
+  const home = homeFor(S, sp);
+  if (home) S.anims.push({ id: ++S.nid, sp, enc: home.id });
+}
 
 const CARE = ["o:agua", "o:comida", "p:pasto", "p:tierra", "p:arena", "p:roca", "recinto", "d:arbusto", "d:arbol", "borrar"];
 const GRANT = { well: 700, crowd: 500, beauty: 500, photo: 500, comfy: 700 };
@@ -120,9 +129,10 @@ export function buildStage(spec, game) {
   }
   if (kind === "goal") {
     const wanted = spec.make(game);
-    const cast = wanted.snap ? [wanted.snap] : wanted.kinds || [];
+    const cast = wanted.snap ? [wanted.snap] : wanted.kinds || wanted.pair || [];
     const floors = cast.flatMap((sp) => Object.keys(SP[sp].terr)).map((floor) => "p:" + floor);
-    return { ...wanted, kind, beat, water, cast, tools: [...CARE, ...new Set(floors), ...cast.map((sp) => "a:" + sp)], grant: spec.grant ? grantOf(spec.grant) : GRANT[wanted.snap ? "photo" : "comfy"], ...(wanted.asks === "both" ? { begin: (S) => delete S.proof } : {}), ...(CARROTS.has(wanted.asks) ? { tools: [...CARE, "d:zanahorias"] } : {}) };
+    const part = { kind, beat, water, cast, tools: [...CARE, ...new Set(floors), ...cast.map((sp) => "a:" + sp)], grant: spec.grant ? grantOf(spec.grant) : GRANT[wanted.snap ? "photo" : "comfy"], ...(wanted.asks === "both" ? { begin: (S) => delete S.proof } : {}), ...(spec.arrives ? { begin: (S) => (wanted.begin?.(S), arrive(S, spec.arrives)) } : {}), ...(spec.pitch ? { pitch: spec.pitch } : {}), ...(CARROTS.has(wanted.asks) ? { tools: [...CARE, "d:zanahorias"] } : {}) };
+    return Object.defineProperties(Object.defineProperties({}, Object.getOwnPropertyDescriptors(wanted)), Object.getOwnPropertyDescriptors(part));
   }
   const base = { kind, beat, water, cast: [], tools: kind === "well" ? CARE : [], grant: GRANT[kind], note: "" };
   if (kind === "crowd") return { ...base, asks: "crowd", n: spec.n, t: say.crowd(spec.n), ok: () => game.crowd >= spec.n, prog: () => Math.min(spec.n, game.crowd) + "/" + spec.n };
@@ -143,5 +153,6 @@ export function levelAt(level, stage) {
   const opened = reached.some((part) => part.tools.length);
   const shade = level.wx === "calor" && reached.some((part) => part.cast.some((sp) => SP[sp].heat)) ? ["o:sombra"] : [];
   const tools = [...reached.flatMap((part) => part.tools), ...shade].filter((tool) => !(level.jungle && NOT_IN_JUNGLE.has(tool)) && !(tool === "o:agua" && level.limits && !level.limits.agua && !water) && !(tool === "p:agua" && (level.flood || level.marsh || level.thaw)));
-  return { ...level, edit: level.edit || opened, tools: [...new Set([...level.tools, ...tools])], limits: level.limits && { ...level.limits, agua: level.limits.agua + water } };
+  const pitch = reached.flatMap((part) => part.pitch || []);
+  return { ...level, ...(pitch.length && { dim: { ...level.dim, pitch } }), edit: level.edit || opened, tools: [...new Set([...level.tools, ...tools])], limits: level.limits && { ...level.limits, agua: level.limits.agua + water } };
 }

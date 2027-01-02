@@ -95,25 +95,39 @@ test("a full queue from the player is never thrown away", () => {
   assert.equal(guest.treats, 0);
 });
 
-test("mientras el animal se acerca a tu mano, se lo espera; si queda trabado, se prueba con otro", () => {
-  const walking = (speed) => {
-    let away = 8;
-    const eaten = [];
-    const feeding = createFeeding({
-      find: (guest, tried) => ["cebra"].find((one) => !tried.has(one)) ?? null,
-      call: () => {},
-      near: () => (away -= speed * 0.05) < 1,
-      free: () => {},
-      bite: (beast) => eaten.push(beast),
-      gap: () => away,
-    });
-    const guest = { treats: 1, stays: true };
-    return { took: serve(feeding, guest, 30), eaten, left: guest.treats };
-  };
-  assert.deepEqual(walking(1).eaten, ["cebra"]);
-  const stuck = walking(0);
-  assert.equal(stuck.left, 1);
-  assert.ok(stuck.took < 3, String(stuck.took));
+const walking = (speed, treats) => {
+  let away = 8;
+  const log = [];
+  const feeding = createFeeding({
+    find: (guest, tried) => ["cebra"].find((one) => !tried.has(one)) ?? null,
+    call: () => {},
+    near: () => (away -= speed * 0.05) < 1,
+    free: () => {},
+    bite: () => log.push("bite"),
+    toss: () => log.push("toss"),
+  });
+  const guest = { treats, stays: true };
+  let t = 0;
+  while (guest.treats > 0 && t < 30) {
+    feeding.step(guest, 0.05);
+    t += 0.05;
+  }
+  return { t, log };
+};
+
+test("one tap waits for the animal to come to the hand, and a stuck one still gets its food", () => {
+  assert.deepEqual(walking(4, 1).log, ["bite"]);
+  const stuck = walking(0, 1);
+  assert.deepEqual(stuck.log, ["toss"]);
+  assert.ok(stuck.t < 3, String(stuck.t));
+});
+
+test("eight taps in a row are eight meals in under two seconds, near or far", () => {
+  for (const speed of [0, 4, 200]) {
+    const { t, log } = walking(speed, 8);
+    assert.equal(log.length, 8);
+    assert.ok(t < 2, speed + ": " + t);
+  }
 });
 
 test("by hand, once a kind has eaten the next carrot goes to the one still waiting", () => {

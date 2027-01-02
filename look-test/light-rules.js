@@ -39,7 +39,7 @@ export function glowMap({ deco = [], hgt = {}, torches = [] }) {
 
 export const glowIn = (pen, glow) => cellsOf(pen).filter(([c, r]) => glow.has(key(c, r))).length;
 export const halfOf = ({ w, h }) => Math.floor((w * h) / 2);
-export const tooBright = (pen, glow) => Math.max(0, glowIn(pen, glow) - halfOf(pen));
+export const tooBright = (pen, glow, most = halfOf) => Math.max(0, glowIn(pen, glow) - most(pen));
 export const tooDark = (pen, glow) => Math.max(0, Math.ceil((pen.w * pen.h) / 2) - glowIn(pen, glow));
 
 export function lampOn(pen, { deco, hgt }) {
@@ -66,10 +66,10 @@ export function screenSpot(pen, { deco, hgt, torches, free }) {
   return best?.spot || null;
 }
 
-export function screensNeeded(pen, { deco, hgt, torches, free }, most = 2) {
+export function screensNeeded(pen, { deco, hgt, torches, free, mostLit }, most = 2) {
   const trees = [...deco];
   for (let n = 0; n <= most; n++) {
-    if (!tooBright(pen, glowMap({ deco: trees, hgt, torches }))) return n;
+    if (!tooBright(pen, glowMap({ deco: trees, hgt, torches }), mostLit)) return n;
     const spot = n < most && screenSpot(pen, { deco: trees, hgt, torches, free: (c, r) => free(c, r) && !trees.some((d) => d.c === c && d.r === r) });
     if (!spot) return Infinity;
     trees.push({ t: "arbol", c: spot[0], r: spot[1] });
@@ -77,10 +77,10 @@ export function screensNeeded(pen, { deco, hgt, torches, free }, most = 2) {
   return Infinity;
 }
 
-export function plantSpot(pen, { deco, hgt, torches, free, dark = false, bright = false }) {
+export function plantSpot(pen, { deco, hgt, torches, free, mostLit, dark = false, bright = false }) {
   const spoilt = (trees) => {
     const glow = glowMap({ deco: trees, hgt, torches });
-    return (dark ? tooBright(pen, glow) : 0) + (bright ? tooDark(pen, glow) : 0);
+    return (dark ? tooBright(pen, glow, mostLit) : 0) + (bright ? tooDark(pen, glow) : 0);
   };
   const ranked = cellsOf(pen)
     .filter(([c, r]) => free(c, r))
@@ -89,7 +89,7 @@ export function plantSpot(pen, { deco, hgt, torches, free, dark = false, bright 
   return ranked[0]?.spot || null;
 }
 
-export function lampSpot({ goal, deco, hgt, torches, free, area, keepDark = [], want = null }) {
+export function lampSpot({ goal, deco, hgt, torches, free, area, mostLit, keepDark = [], want = null }) {
   const blocked = blocksLight({ deco, hgt });
   const glow = glowMap({ deco, hgt, torches });
   let best = null;
@@ -98,7 +98,7 @@ export function lampSpot({ goal, deco, hgt, torches, free, area, keepDark = [], 
     const reach = reachOf({ c, r }, blocked).filter((cell) => !glow.has(key(...cell)));
     const good = reach.filter(([a, b]) => (want ? holds(want, a, b) : goal(a, b))).length;
     const after = new Set([...glow, ...reach.map((cell) => key(...cell))]);
-    const harm = keepDark.filter((pen) => tooBright(pen, after) > tooBright(pen, glow)).length;
+    const harm = keepDark.filter((pen) => tooBright(pen, after, mostLit) > tooBright(pen, glow, mostLit)).length;
     const worth = good - harm * 50;
     if (good && worth > 0 && (!best || worth > best.worth)) best = { worth, spot: [c, r] };
   }

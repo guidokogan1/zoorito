@@ -448,3 +448,20 @@ Queda:
 - La inspección puede repetirse en un mismo nivel. 63: belleza 95 son dos toques.
 - La ayuda nunca sugiere quitar un árbol. «Agrandar» a veces pide un segundo toque sin decir por qué.
 - 49: un reno escapó de un corral recién aprobado con nota 8, visto una vez. 51: el reloj de flores solo resuelve la belleza.
+
+## Ronda 19 · Los finales de 49, 51, 57 y 59 jugados a mano, y dar de comer (02/01)
+
+Arreglado:
+- **Dar de comer (pedido de Guido):** ocho toques rápidos tardaban 4,4 s de juego y el primer bocado 1,35 s; a veces se perdían con «No llegó hasta ti». Ahora son 1,7 s y 0,6 s. Con apuro, el alimento sale volando hasta la boca; con un solo toque, el animal viene a comer de la mano y, si no llega, igual se lo tira. El cartel ya no existe.
+- **La mano (pedido de Guido):** era de cilindros sueltos. Ahora es una sola pieza con palma, dedos, pulgar, pliegues y manga con caída. Se genera con `tools/hand/make-hand.py` (Blender, numpy y scikit-image) y vive en `look-test/hand-shape.js`.
+- **49 y 51:** el que ya vive en el otro corral de la entrada cuenta como instalado. El suelo que falta se marca en el piso también desde la ficha. «Agrandar» marca en rojo lo que estorba. El barco dice «Barco en camino».
+- **57:** se ganaba solo si ya había tres pandas. Ahora llega la mamá y se pide más nota de la que el corral ya tiene.
+- **59:** se ganaba solo y no había conflicto de luz. Ahora los zorros no toleran ni una casilla con luz.
+- **Mover un corral:** marca un lugar que sirve y después ofrece «Deshacer».
+
+Probado: el robot gana con tres estrellas 1, 49, 51, 56, 57 y 59 (51, 57 y 59 también con el segundo plan). La mano se miró con caballo, jirafa y lémur de noche.
+
+Queda:
+- Los animales bajos quedan tapados en parte por la valla al darles de comer.
+- Unos segundos con visitantes adentro de un corral recién movido.
+- 49: dónde poner al tigre casi no se decide. 51: la última parte es corta.

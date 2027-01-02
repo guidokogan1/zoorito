@@ -3,11 +3,13 @@ export const BAG_OF = 3;
 export const FROM_HOME = 0.3;
 export const BITE = 2.6;
 export const MY_BITE = 0.95;
-export const HASTY_BITE = 0.32;
+export const HASTY_BITE = 0.3;
+const RUSHED_BITE = 0.15;
+const RUSH = 2;
+const SOON = 0.12;
+const PATIENT = 2.6;
+const BETWEEN = 0.12;
 export const MY_QUEUE = 20;
-const MY_CALL = 2.4;
-const MY_WALK = 12;
-const CLOSER = 0.15;
 const STAY = 3;
 const CALL = 9;
 const TOGETHER = 45;
@@ -25,15 +27,15 @@ export const likesCarrots = (sp) => HUNGRY_FOR_CARROTS.includes(sp);
 export const stoopFor = (headHeight, hand = HAND) => (headHeight > TOWERING ? 0.98 : Math.max(0.05, Math.min(0.85, 1 - hand / Math.max(hand, headHeight))));
 export const handFor = (headHeight) => (headHeight < LOW_HEAD ? "feedLow" : "feed");
 
-export const biteFor = (guest) => (!guest.stays ? BITE : guest.treats > 1 ? HASTY_BITE : MY_BITE);
+export const biteFor = (guest, hurried = false) => (!guest.stays ? BITE : guest.treats > RUSH ? RUSHED_BITE : guest.treats > 1 || hurried ? HASTY_BITE : MY_BITE);
 
-export function createFeeding({ find, call, near, free, bite, gap = () => Infinity, passOn = () => false }) {
+export function createFeeding({ find, call, near, free, bite, toss = bite, passOn = () => false }) {
   const feasts = new Map();
 
   const begin = (guest, feast) => {
     const beast = find(guest, feast.tried);
     if (!beast) return false;
-    Object.assign(feast, { beast, phase: "call", t: 0, walked: 0, gap: gap(beast, guest) });
+    Object.assign(feast, { beast, phase: "call", t: 0, wait: 0 });
     call(beast, guest);
     return true;
   };
@@ -45,15 +47,20 @@ export function createFeeding({ find, call, near, free, bite, gap = () => Infini
     return true;
   };
 
-  const comingCloser = (guest, feast, dt) => {
-    feast.walked += dt;
-    const now = gap(feast.beast, guest);
-    if (!(now < feast.gap - CLOSER) || feast.walked > MY_WALK) return;
-    Object.assign(feast, { gap: now, t: 0 });
+  const tossing = (guest, feast, dt) => {
+    feast.wait += dt;
+    if (feast.wait < (guest.treats > 1 || feast.hurried ? SOON : PATIENT)) return;
+    guest.treats--;
+    toss(feast.beast, guest);
+    feast.wait = SOON - BETWEEN;
+    feast.all = 0;
+    if (guest.treats > 0) letNextCome(guest, feast);
+    else Object.assign(feast, { phase: "thanks", t: 0, left: 0 });
   };
 
   return {
     of: (guest) => feasts.get(guest) ?? null,
+    taste: bite,
     drop(guest) {
       const feast = feasts.get(guest);
       if (feast?.beast) free(feast.beast, guest);
@@ -65,24 +72,26 @@ export function createFeeding({ find, call, near, free, bite, gap = () => Infini
       feast.all += dt;
       if (guest.stays && feast.phase === "thanks") {
         feast.t += dt;
-        if (guest.treats > 0) letNextCome(guest, feast) || Object.assign(feast, { phase: "eat", t: 0, left: 1 });
+        feast.hurried = guest.treats > 1;
+        if (guest.treats > 0) letNextCome(guest, feast) || Object.assign(feast, { phase: near(feast.beast, guest) ? "eat" : "call", t: 0, wait: 0, left: 1 });
         else if (feast.t > STAY) return this.drop(guest), false;
         return true;
       }
       if (feast.all > TOGETHER || guest.treats <= 0) return this.drop(guest), false;
       if (!feast.beast && !begin(guest, feast)) return this.drop(guest), false;
       feast.t += dt;
+      if (guest.treats > 1) feast.hurried = true;
       if (feast.phase === "call") {
-        if (guest.stays) comingCloser(guest, feast, dt);
         if (near(feast.beast, guest)) Object.assign(feast, { phase: "eat", t: 0 });
-        else if (feast.t > (guest.stays ? MY_CALL : CALL)) {
+        else if (guest.stays) tossing(guest, feast, dt);
+        else if (feast.t > CALL) {
           feast.tried.add(feast.beast);
           free(feast.beast, guest);
           feast.beast = null;
         }
         return true;
       }
-      const bites = biteFor(guest);
+      const bites = biteFor(guest, feast.hurried);
       feast.left = Math.max(0, 1 - feast.t / bites);
       if (feast.t < bites) return true;
       guest.treats--;

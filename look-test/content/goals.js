@@ -52,6 +52,24 @@ export function topGoal(sp, t, game) {
 
 export const nearlyPerfect = (sp, n) => (game) => comfyGoal(n + " " + SP[sp].pl.toLowerCase() + " con nota 9 o más", [sp], n, game, 9);
 
+const bestScore = (game, sp) => Math.max(0, ...game.groupsCache.filter(({ k }) => k === sp).map(({ score }) => score));
+export const betterHome = (sp, n) => (game) => {
+  const aim = () => game.S?.aim || 9;
+  const now = () => comfyGoal(n + " " + SP[sp].pl.toLowerCase() + " con nota " + aim() + (aim() < 10 ? " o más" : ""), [sp], n, game, aim());
+  return {
+    asks: "well",
+    n,
+    kinds: [sp],
+    get min() { return aim(); },
+    get t() { return now().t; },
+    ok: () => now().ok(),
+    prog: () => now().prog(),
+    begin: (S) => {
+      S.aim = Math.min(10, Math.max(9, bestScore(game, sp) + 1));
+    },
+  };
+};
+
 export const allCozy = (wants) => (game) => {
   const kinds = Object.keys(wants);
   const total = Object.values(wants).reduce((sum, n) => sum + n, 0);
@@ -98,8 +116,9 @@ export const quietGoal = (n, game) => ({ asks: "quiet", n, t: n + " animales fel
 export const unseenGoal = (kinds, n, t, game) => ({ asks: "quiet", kinds, n, t, ...upTo(n, () => kinds.reduce((sum, sp) => sum + game.quietOf(sp), 0)) });
 export const unlitGoal = (n, game) => ({ asks: "unlit", n, t: n + " corrales felices a oscuras", ...upTo(n, () => game.unlitNow()) });
 export const tripsGoal = (n, game) => ({ budget: n, trips: true, t: "Máximo " + n + (n === 1 ? " viaje" : " viajes") + " del barco", ok: () => game.tripsUsed <= n });
+export const waitingPen = (guests, doorPens, sp) => doorPens[Object.keys(guests || {}).indexOf(sp)];
 export const guestsGoal = (game, doorPens) => {
-  const settled = (S, sp) => S.anims.filter((a) => a.sp === sp && !doorPens.includes(a.enc)).length;
+  const settled = (S, sp) => S.anims.filter((a) => a.sp === sp && a.enc !== waitingPen(S.guests, doorPens, sp)).length;
   const happy = (S) => Object.entries(S.guests || {}).reduce((sum, [sp, n]) => sum + Math.min(n, settled(S, sp), game.happy(S, sp)), 0);
   const all = (S) => Object.values(S.guests || {}).reduce((sum, n) => sum + n, 0);
   return { asks: "guests", doorPens, t: "Los de la puerta, felices en otro corral", ok: (S) => all(S) > 0 && happy(S) >= all(S), prog: (S) => happy(S) + "/" + all(S) };
