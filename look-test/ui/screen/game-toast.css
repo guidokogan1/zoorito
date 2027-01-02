@@ -23,7 +23,7 @@
   opacity: 1;
   transform: translate(-50%, 0);
 }
-#toast.zk-toast[data-open="true"][data-action="true"] .zk-btn {
+#toast.zk-toast[data-open="true"][data-action="true"] button {
   pointer-events: auto;
 }
 #toast.zk-toast[data-rich="true"][data-tone="reward"] {

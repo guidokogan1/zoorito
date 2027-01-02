@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bushesNeeded, looksOf, watchCells } from "../look-test/gaze-rules.js";
+import { readFileSync } from "node:fs";
 import { strings } from "../look-test/content/strings.js";
 import { flawOf } from "../look-test/photo-flaw.js";
 import { spareCanal } from "../look-test/spare-water.js";
@@ -33,4 +34,9 @@ test("con el manantial agotado se señala el canal que no le sirve a nadie", () 
   const dug = Object.keys(facts).map((at) => at.split(",").map(Number));
   assert.deepEqual(spareCanal(dug, (at) => facts[at.join()]), [3, 1]);
   assert.equal(spareCanal([[2, 1]], (at) => facts[at.join()]), undefined);
+});
+
+test("el botón de un cartel recibe el toque, sea cual sea su clase", () => {
+  const css = readFileSync(new URL("../look-test/ui/screen/game-toast.css", import.meta.url), "utf8");
+  assert.match(css, /\[data-action="true"\] button \{\s*pointer-events: auto;/);
 });
