@@ -410,7 +410,7 @@ Arreglado:
 - **19:** la lluvia y el apagón no salen cuando falta poco para la meta de visitantes. La influencer viene una vez por nivel. **20:** la inspección se puede rechazar.
 - **70:** los fuegos artificiales suben y no tapan a los caballos. «belleza −12» sale en rojo, aparte de lo que te devuelven. El resumen del día separa compras de sueldos.
 - **Tamaño del corral:** si la meta es una nota, el tamaño sugerido ya alcanza para esa nota.
-- **Finales:** 49 pide 80% con nota 8; 51, 3 tortugas con nota 9; 56, mapaches y lémures con nota 8; 57, 2 pandas rojos con nota 9; 59, zorros y lémures con nota 8; 63, una foto. Ninguno es esperar gente.
+- **Finales:** 49 pide 80% con nota 8; 51, 3 tortugas con nota 9; 56, mapaches y lémures con nota 8; 57, 2 pandas rojos con nota 9; 59, zorros y lémures con nota 8; 63, una foto. (Corrección: el 49 seguía terminando en 160 visitantes; se cambió en la ronda 18.)
 
 Probado: el robot gana con tres estrellas 22, 28, 32, 36, 42, 47, 49, 50, 51, 54, 56, 57, 59, 63, 65 y 69; con el plan B, 51, 57, 59 y 63. Nadie jugó a mano los finales nuevos.
 
@@ -422,3 +422,29 @@ Queda:
 - 60: «Para nota 7» tapado por la X, sin reproducir. 61: «Deshacer» después de mover un corral, sin reproducir.
 - 71: los burros no muestran hambre; al vender el puesto en plena lección queda el texto anterior.
 - Sin ver a mano: 24 con el río alto, final de 50 y 65, sombra de los árboles grandes en 45.
+
+## Ronda 18 · Los finales nuevos (49, 51, 56, 57, 59 y 63), tres críticos en teléfono (01/01)
+
+Arreglado:
+- **Todos, grave, de la ronda 17:** «Deshacer», «Otro viaje» y «Poner comida» en los carteles no recibían el toque, que pasaba al mapa. Salió solo y primero (`e0c9b38`). Hay una prueba que lo cuida.
+- **49:** terminaba esperando 160 visitantes. Ahora llega un tigre y hay que hacerle lugar.
+- **51:** la última parte podía ganarse sola. Ahora falta traer a la tortuga más vieja y que las 4 tengan nota 9. Los textos ya no se contradicen con la edad ni con los flamencos. Sin cajas, la ayuda de belleza ofrece otro viaje.
+- **56:** el texto prometía un conflicto de luz que no llegaba; se cambió el texto, la meta sigue.
+- **57:** llega un tercer panda rojo y los 3 tienen que tener nota 9.
+- **59:** zorros y lémures tienen que vivir a una casilla o menos, felices: unos quieren luz y otros no.
+- **63:** el texto habla de una cabra, que es lo que pide la meta.
+- **Foto pedida:** desde arriba o con otra especie dice por qué no cuenta; con la cabeza tapada o casi de espaldas, tampoco cuenta. Al abrir la cámara de noche en un nivel de día, se pone de día.
+- **Nota:** «Para nota N» dice la nota que de verdad se alcanza con ese paso.
+- **Suelo:** la ayuda marca qué casillas pintar.
+- **Eventos:** no llegan justo después de empezar una parte. **Cuidadores:** caminan sobre la loma, no adentro.
+- **24:** la última parte pedía 70 visitantes y el robot no pasaba de 68; ahora son 60.
+
+Probado: el robot gana con tres estrellas 49, 51, 56, 57, 59 y 63 (57 y 59 con los dos planes, 49 y 51 también) y los niveles con foto 7, 17, 18, 24, 26, 29, 31, 33, 38, 42, 52, 61 y 67. Nadie jugó a mano los finales cambiados en esta ronda.
+
+Queda:
+- Sin ver en pantalla: las casillas marcadas para pintar, los cuidadores sobre la loma y la pausa de los eventos (probado sólo por código).
+- La cámara de fotos puede quedar dentro de un árbol.
+- «3/8» al lado de «nota 8» se puede leer como una nota. «3 escalones valen una casilla» cuesta entenderlo.
+- La inspección puede repetirse en un mismo nivel. 63: belleza 95 son dos toques.
+- La ayuda nunca sugiere quitar un árbol. «Agrandar» a veces pide un segundo toque sin decir por qué.
+- 49: un reno escapó de un corral recién aprobado con nota 8, visto una vez. 51: el reloj de flores solo resuelve la belleza.

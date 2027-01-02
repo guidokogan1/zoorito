@@ -118,6 +118,12 @@ function feedWild(group, world) {
   return lack === "pond" ? { text: say.pond, move: toolMove("p:agua", group.e) } : null;
 }
 export function repair(group, world) {
+  const help = mend(group, world);
+  const floor = group.P[0]?.k === "piso" && help?.move?.tool?.startsWith("p:") && !help.cells && help.move.tool.slice(2);
+  const cells = floor && world.paintSpots?.(group, floor, Math.max(1, Math.ceil(group.P[0].left || 1)));
+  return cells?.length ? { ...help, cells } : help;
+}
+function mend(group, world) {
   const alone = world.wild && SP[group.k].browse && HUNGER.includes(group.P[0].k) && feedWild(group, world);
   if (alone) return alone;
   if (bareIce(group, world)) return { text: say.noGrass, move: { kind: "movePen", pen: group.e, label: strings.move.button } };
@@ -339,7 +345,9 @@ const helpers = {
     if (group.P.length) return repair(group, world);
     const move = !advice?.tool ? { kind: "pen", pen: group.e } : advice.tool === "grow" ? { kind: "grow", pen: group.e } : { ...toolMove(advice.tool, group.e), ...(advice.tool === "borrar" ? { label: say.hush } : {}) };
     const spot = advice?.tool === "d:arbol" && world.light?.plant?.(group);
-    return { text: advice ? lackLine(group, advice.lack) : say.moreWell(goal.min), move, ...(spot && { cells: [spot] }) };
+    const painted = advice?.tool?.startsWith("p:") && world.paintSpots?.(group, advice.tool.slice(2), advice.lack.n);
+    const cells = spot ? [spot] : painted || null;
+    return { text: advice ? lackLine(group, advice.lack) : say.moreWell(goal.min), move, ...(cells?.length && { cells }) };
   },
   top(goal, world) {
     if (!goal.snug()) return helpers.well(goal, world);
@@ -430,6 +438,10 @@ const helpers = {
     if (!herds.some((herd) => world.strolls?.(herd))) return { text: named(herds[0].k, herds[0].cnt, say.letOut), move: { kind: "pen", pen: herds[0].e, stroll: herds[0].k } };
     const gaps = world.gaps?.() || [];
     return { text: say.gaps(gaps.length), move: toolMove("d:arbusto"), cells: gaps };
+  },
+  neighbours(goal, world) {
+    const apart = Object.entries(goal.wants).every(([sp, n]) => world.count(sp) >= n) && !goal.near();
+    return apart ? { text: say.neighbours, move: { kind: "movePen", pen: world.penOf(goal.pair[1]), label: strings.move.button } } : helpers.wants(goal, world);
   },
   parade(goal, world) {
     return world.strolling >= goal.n ? { text: say.parade, move: { kind: "walk" } } : helpers.strolling(goal, world);
@@ -533,7 +545,7 @@ export function firstZoo(world) {
 }
 
 export const helpKind = (goal) => (goal.budget ? "budget" : goal.asks || (goal.wants ? "wants" : null));
-const needsBox = (move) => move?.kind === "care" || (move?.kind === "tool" && /^(a:|o:|d:|p:(?!agua|tierra))/.test(move.tool));
+const needsBox = (move) => move?.kind === "care" || (move?.kind === "tab" && move.tab === "deco") || (move?.kind === "tool" && /^(a:|o:|d:|p:(?!agua|tierra))/.test(move.tool));
 export function helpFor(goal, world) {
   const help = helpWith(goal, world);
   if (!world.boat || world.boat.free > 0 || !needsBox(help?.move) || world.boat.flies?.some((sp) => help.move.tool === "a:" + sp)) return help;
@@ -572,7 +584,7 @@ export function moveLabel(move, toolName, line = "") {
   return label.length > LABEL_MAX || repeats(label, line) ? label.split(" ")[0] : label;
 }
 
-const GOAL_ICON = { crowd: "gente", people: "gente", beauty: "flores", light: "farol", staff: "escoba", service: "puesto", road: "camino", photo: "foto", budget: "coin", height: "subir", dry: "agua", bloom: "flores", ditch: "zanja", calm: "agua", both: "agua", reeds: "agua", ice: "sombra", trees: "arbol", machines: "gente", quiet: "arbusto", unlit: "farol", guests: "heart", island: "agua", wharf: "camino", births: "heart", open: "heart", wild: "arbol", climb: "camino", top: "subir", shelter: "arbusto", shore: "agua", fed: "comida", feeding: "zanahorias", hand: "zanahorias", brought: "heart", strolling: "camino", orchard: "arbusto", parade: "heart", met: "gente", well: "star", happy: "feliz", species: "catalogo" };
+const GOAL_ICON = { crowd: "gente", people: "gente", beauty: "flores", light: "farol", staff: "escoba", service: "puesto", road: "camino", photo: "foto", budget: "coin", height: "subir", dry: "agua", bloom: "flores", ditch: "zanja", calm: "agua", both: "agua", reeds: "agua", ice: "sombra", trees: "arbol", machines: "gente", quiet: "arbusto", unlit: "farol", guests: "heart", neighbours: "heart", island: "agua", wharf: "camino", births: "heart", open: "heart", wild: "arbol", climb: "camino", top: "subir", shelter: "arbusto", shore: "agua", fed: "comida", feeding: "zanahorias", hand: "zanahorias", brought: "heart", strolling: "camino", orchard: "arbusto", parade: "heart", met: "gente", well: "star", happy: "feliz", species: "catalogo" };
 export function goalIcon(goal, count = () => 0) {
   const kind = helpKind(goal);
   if (goal.ticket) return "coin";

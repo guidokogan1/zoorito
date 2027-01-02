@@ -134,5 +134,6 @@ export function assessWelfare({key,e,need,critical,comfort,tile,blocked,trees,to
  ];
  if(critical.length)return {score:Math.max(0,6-2*critical.length),stages,next:critical.map(p=>({label:p.txt,ok:false,text:p.txt})),runway:null};
  let score=6;for(const stage of stages){if(stage.every(g=>g.ok))score++;else break;}
- return {score,stages,next:score===10?[]:stages[score-6].filter(g=>!g.ok),runway:cfg.kind==='run'&&score>=9?runwayOf(e,tile,blocked):null};
+ const after=stages.findIndex((stage,i)=>i>score-6&&!stage.every(g=>g.ok)),reach=6+(after<0?stages.length:after);
+ return {score,reach,stages,next:score===10?[]:stages[score-6].filter(g=>!g.ok),runway:cfg.kind==='run'&&score>=9?runwayOf(e,tile,blocked):null};
 }

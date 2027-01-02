@@ -37,6 +37,7 @@
   color: var(--surface-ink);
 }
 .zk-goal-text {
+  text-wrap: balance;
   font: var(--font-body-m);
   color: var(--toy-ink-2);
 }

@@ -1,6 +1,6 @@
 import { strings } from "./strings.js";
 import { stagesOf } from "./stages.js";
-import { besideGoal, bothGoal, calmGoal, climbGoal, comfyGoal, cozyGoal, ditchGoal, dryGoal, feedKindGoal, feedingGoal, guestsGoal, handGoal, hiddenGoal, iceGoal, islandGoal, machinesGoal, openGoal, orchardGoal, paradeGoal, photoGoal, quietGoal, reedsGoal, seenGoal, shelterGoal, sheltered, shownGoal, strollingGoal, topGoal, treesGoal, tripsGoal, unlitGoal, unseenGoal, wharfGoal, wildGoal } from "./goals.js";
+import { lightGoal, besideGoal, bothGoal, calmGoal, climbGoal, comfyGoal, cozyGoal, ditchGoal, dryGoal, feedKindGoal, feedingGoal, guestsGoal, handGoal, hiddenGoal, iceGoal, islandGoal, machinesGoal, openGoal, orchardGoal, paradeGoal, photoGoal, quietGoal, reedsGoal, seenGoal, shelterGoal, sheltered, shownGoal, strollingGoal, topGoal, treesGoal, tripsGoal, unlitGoal, unseenGoal, wharfGoal, wildGoal } from "./goals.js";
 import { SP, goodAreaM2, needM2 } from "../animal-catalog.js";
 import { tilesFor } from "../scale.js";
 import { gives } from "../fixed-cells.js";
@@ -140,11 +140,6 @@ function heightGoal(n, sp, game) {
 function birthGoal(kinds, game) {
   const born = () => kinds.filter((sp) => game.births[sp]).length;
   return { asks: "births", kinds, n: kinds.length, t: (kinds.length > 1 ? "Crías de " : "Una cría de ") + listed(kinds.map((sp) => SP[sp].name.toLowerCase())), ok: () => born() >= kinds.length, prog: () => born() + "/" + kinds.length };
-}
-
-function lightGoal(share, game) {
-  const lit = () => Math.round(game.litShare * 100);
-  return { asks: "light", t: share + "% iluminado sin molestar a nadie", ok: () => lit() >= share && !game.dazzled, prog: () => lit() + "%/" + share + "%" };
 }
 
 function speciesGoal(n, game) {

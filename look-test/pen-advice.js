@@ -73,7 +73,7 @@ export function adviceOf(group, canUse) {
   const tool = lacks.flatMap(({ kind }) => toolsFor(kind, group)).find(canUse) || null;
   const steps = upwards(lacks, group, canUse);
   const lack = steps.find(({ kind }) => (kind === "climb" ? tool === "h:subir" : toolsFor(kind, group).includes(tool))) || steps[0];
-  return { to: group.score + 1, text: listed(steps.map(lackText)), lack, tool, doable: lacks.every(({ kind }) => !toolsFor(kind, group).length || toolsFor(kind, group).some(canUse)) };
+  return { to: group.reach || group.score + 1, text: listed(steps.map(lackText)), lack, tool, doable: lacks.every(({ kind }) => !toolsFor(kind, group).length || toolsFor(kind, group).some(canUse)) };
 }
 
 export function closestTo(groups, min, canUse) {

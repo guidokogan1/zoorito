@@ -41,7 +41,7 @@ export function createPhotoSight(scene) {
     });
     const edge = (up) => flat.set(position.x, position.y + up, position.z).project(camera).y;
     const tall = Math.abs(edge(size.y) - edge(0)) / 2;
-    const away = (eye.x - position.x) * sin + (eye.z - position.z) * cos < -0.75 * Math.hypot(eye.x - position.x, eye.z - position.z);
-    return { seen: shown.length / POINTS.length, tall, away };
+    const away = (eye.x - position.x) * sin + (eye.z - position.z) * cos < -0.6 * Math.hypot(eye.x - position.x, eye.z - position.z);
+    return { seen: shown.length / POINTS.length, face: shown.includes(POINTS[0]), tall, away };
   };
 }

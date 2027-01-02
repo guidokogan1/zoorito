@@ -2,7 +2,7 @@ import { SP, GROUP_MIN, minAreaM2 } from "../animal-catalog.js";
 import { tilesFor } from "../scale.js";
 import { PEN_TILE_PRICE } from "./economy.js";
 import { strings } from "./strings.js";
-import { allCozy, bloomGoal, bothGoal, broughtGoal, dryGoal, everyoneFed, kindsGoal, nearlyPerfect, newPhoto, shownGoal } from "./goals.js";
+import { allCozy, bloomGoal, bothGoal, broughtGoal, dryGoal, everyoneFed, kindsGoal, nearlyPerfect, neighbourGoal, newPhoto, shownGoal } from "./goals.js";
 
 const say = strings.stages;
 const more = (wants, beat, extra = {}) => ({ kind: "more", wants, beat, ...extra });
@@ -28,7 +28,7 @@ export const STAGES = {
   elrio: [more({ carpincho: 3 }, "Traigo tres capibaras. También quieren río."), people(34, "Arreglé la barca y ya puedo traer gente. ¿La recibes?")],
   temporadadelluvias: [goal(bloomGoal(18), "Baja el río: donde hubo agua salen flores."), people(42, "Volvió el sol. La gente quiere ver la isla.")],
   eloso: [more({ ciervo: 4 }, "Bajaron dos ciervos más. Que tampoco se mojen."), people(50, "En el puerto todos hablan del oso pescador.")],
-  eltigre: [more({ tapir: 3 }, "Detrás nadaron tres tapires. Quieren orilla, sin tigre."), people(70, "Nadie cree que haya un tigre.")],
+  eltigre: [more({ tapir: 3 }, "Detrás nadaron tres tapires. Quieren orilla, sin tigre."), people(60, "Nadie cree que haya un tigre.")],
   granrio: [well(0.5, "Están a salvo. Ahora falta que olviden la crecida."), people(44, "Los vecinos quieren ver a sus animales.")],
   losbabuinos: [people(36, "Uno robó un sombrero y salió en la tapa. ¡Viene gente!"), goal(newPhoto("mono"), "Me falta la foto del ladrón de sombreros.")],
   elrinoceronte: [more({ cebra: 3 }, "Llegan tres cebras. A ellas les encanta que las miren.", { watched: 5 }), people(34, "El artículo sale mañana y todos querrán verlo.")],
@@ -55,22 +55,22 @@ export const STAGES = {
   todoslosmundos: [well(0.5, "Mi hija los visita a todos. Dice quién está mejor."), people(48, "Abrimos las puertas del parque.")],
   laentradacara: [more({ gacela: 4 }, "Llegan cuatro gacelas. Son tímidas hasta con los ricos.", { keep: { reno: 4 } }), people(60, "Empieza la temporada. A ver cuántos vienen.")],
   findesemanalargo: [more({ gacela: 4 }, "Segundo día: cuatro gacelas más. ¿Por dónde pasa la gente?"), people(58, "Tercer y último día, el más lleno de todos.")],
-  lagranapertura: [well(0.8, "Llegó la prensa y mira de cerca."), people(160, "Ahora sí: se abren todas las puertas.")],
+  lagranapertura: [well(0.8, "Llegó la prensa y mira de cerca."), more({ tigre: 1 }, "La sorpresa del día es un tigre. ¿Dónde lo pones?")],
   elzoomasgrande: [goal((game) => kindsGoal(10, game), "Que no falte nadie: diez especies, todas felices."), people(230, "Que venga el mundo.")],
 
-  latortugacentenaria: [more({ flamenco: 6 }, "Seis flamencos bajaron a descansar y no quieren irse."), swap("flamenco", { pinguino: 4 }, "Se van los flamencos. Llegan cuatro pingüinos."), goal(nearlyPerfect("tortuga", 3), "Hoy cumplen cien años. Que no les falte nada.")],
+  latortugacentenaria: [more({ flamenco: 6 }, "Seis flamencos piden quedarse. Tráelos y hazles casa."), swap("flamenco", { pinguino: 4 }, "Se van los flamencos. Llegan cuatro pingüinos."), goal(nearlyPerfect("tortuga", 4), "Falta la más vieja de todas. Que no les falte nada.", { grant: { tortuga: 4 } })],
   pataslargas: [more({ pinguino: 5 }, "Cinco pingüinos en la playa. Tampoco preguntes."), well(0.6, "Un flamenco sano es más rosa. Que se note desde lejos."), people(54, "Los colores se ven desde el barco.")],
   lacolonia: [more({ tortuga: 3 }, "Tres tortugas viejas quieren ver a los pingüinos."), well(0.5, "Un pingüino cómodo desfila mejor."), people(36, "La fila de pingüinos ya es famosa.")],
   solyescamas: [more({ avestruz: 2 }, "Llegan dos avestruces. Lejos del cocodrilo, por favor."), well(0.5, "También quien da miedo merece estar cómodo."), people(48, "Vienen por el miedo y se van con ternura.")],
   elfaro: [well(0.5, "Falta un día. Que no le falte nada a nadie."), people(94, "Es el último día del faro. Que vengan todos.")],
-  lunallena: [more({ zorro: 2 }, "Dos zorros miran desde la oscuridad. Diles que pasen."), swap("zorro", { lemur: 5 }, "Los zorros se van a cazar lejos. Llegan cinco lémures."), goal(allCozy({ mapache: 3, lemur: 5 }), "Unos con luz y otros a oscuras. Que todos estén a gusto.")],
-  elpandarojo: [more({ koala: 3 }, "Llegan tres koalas en ambulancia. Vienen cansados."), swap("koala", { lemur: 5 }, "Los koalas pasan a la clínica. Llegan cinco lémures."), goal(nearlyPerfect("pandarojo", 2), "Ya no tienen miedo. Hazles la casa que soñaban.")],
+  lunallena: [more({ zorro: 2 }, "Dos zorros miran desde la oscuridad. Diles que pasen."), swap("zorro", { lemur: 5 }, "Los zorros se van a cazar lejos. Llegan cinco lémures."), goal(allCozy({ mapache: 3, lemur: 5 }), "Ya se sienten en casa. Que ninguno quiera irse.")],
+  elpandarojo: [more({ koala: 3 }, "Llegan tres koalas en ambulancia. Vienen cansados."), swap("koala", { lemur: 5 }, "Los koalas pasan a la clínica. Llegan cinco lémures."), goal(nearlyPerfect("pandarojo", 3), "Apareció la mamá. Tráela y hazles la casa que soñaban.", { grant: { pandarojo: 3 } })],
   lasiestadelkoala: [more({ zorro: 2 }, "Dos zorros huyeron del incendio. No harán ruido."), well(0.6, "Comer no basta para curarse. Hay que dormir tranquilo."), people(42, "La gente dona eucaliptos para ellos.")],
-  nochedefaroles: [more({ mapache: 3 }, "Tres mapaches vienen por las sobras de la fiesta."), swap("mapache", { koala: 3 }, "Los mapaches ya cenaron. Llegan tres koalas."), goal(allCozy({ zorro: 2, lemur: 5 }), "La fiesta dura toda la noche. Que nadie la pase mal.")],
+  nochedefaroles: [more({ mapache: 3 }, "Tres mapaches vienen por las sobras de la fiesta."), swap("mapache", { koala: 3 }, "Los mapaches ya cenaron. Llegan tres koalas."), goal(neighbourGoal("zorro", "lemur", { zorro: 2, lemur: 5 }), "Zorros y lémures se hicieron amigos. Que vivan pegados.")],
   lagrannoche: [well(0.5, "Falta una hora. Mira uno por uno que estén bien."), people(146, "La ciudad viene caminando con linternas.")],
   paraarriba: [more({ cabra: 3 }, "Tres cabras quieren ver quién sube más."), people(34, "Las cabras conocen el camino y traen gente.")],
   lacima: [more({ alpaca: 3 }, "Tres alpacas sin pastor. Aparte del leopardo."), people(40, "Suben a ver si aparece el leopardo. Paciencia.")],
-  vecinosapretados: [lovely(95, "Caber no es todo. Que dé gusto quedarse."), goal(newPhoto("cabra"), "Nadie cree que quepan todos. Sácales una foto.")],
+  vecinosapretados: [lovely(95, "Caber no es todo. Que dé gusto quedarse."), goal(newPhoto("cabra"), "Nadie cree que una cabra viva feliz aquí. ¿Y una foto?")],
   elmirador: [more({ cabra: 3 }, "Tres cabras subieron detrás de la gente. Hazles lugar."), people(40, "El sendero está listo. Que suban.")],
   lacumbre: [well(0.6, "Rosa descansa arriba. Quiere verlos felices."), people(140, "Rosa invitó a todos los que ayudaste.")],
   elpangolin: [more({ conejo: 4 }, "Cuatro conejos los siguieron sin hacer ruido.")],

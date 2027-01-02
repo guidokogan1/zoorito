@@ -65,7 +65,7 @@ const upTo = (n, count) => ({ ok: (S) => count(S) >= n, prog: (S) => Math.min(n,
 export const feedingGoal = (n) => ({ asks: "feeding", n, t: "Las familias dan de comer " + n + " veces", ...upTo(n, (S) => S.fed?.n || 0) });
 export const feedKindGoal = (sp, n) => ({ asks: "feeding", sp, n, t: "Las familias alimentan " + n + " veces a " + (SP[sp].art === "una" ? "las " : "los ") + SP[sp].pl.toLowerCase(), ...upTo(n, (S) => S.fed?.by?.[sp] || 0) });
 export const handGoal = (n) => ({ asks: "hand", n, t: n === 1 ? "Dale de comer en la mano" : "Dales de comer en la mano a " + n + " especies", ...upTo(n, givenKinds) });
-const homesOf = (S, sp) => S.encs.filter((pen) => S.anims.some((one) => one.enc === pen.id && one.sp === sp));
+const homesOf = (S, sp) => (S?.encs || []).filter((pen) => S.anims.some((one) => one.enc === pen.id && one.sp === sp));
 const inside = (pen, { c, r }) => c >= pen.c0 && c < pen.c0 + pen.w && r >= pen.r0 && r < pen.r0 + pen.h;
 export const sheltered = (S, sp) => homesOf(S, sp).some((pen) => (S.deco || []).some((one) => /^arb(ol|usto)/.test(one.t) && inside(pen, one)));
 export const shelterGoal = (sp) => ({ asks: "shelter", sp, t: "Un escondite para los " + SP[sp].pl.toLowerCase(), ok: (S) => sheltered(S, sp) });
@@ -168,6 +168,18 @@ export const wharfGoal = (game) => ({
   t: "Un camino hasta un corral con río",
   ok: (S) => !!S.tide?.up && game.riverSeen,
 });
+
+export function lightGoal(share, game) {
+  const lit = () => Math.round(game.litShare * 100);
+  return { asks: "light", t: share + "% iluminado sin molestar a nadie", ok: () => lit() >= share && !game.dazzled, prog: () => lit() + "%/" + share + "%" };
+}
+
+const gapOf = (a, b) => Math.max(a.c0 - b.c0 - b.w, b.c0 - a.c0 - a.w, a.r0 - b.r0 - b.h, b.r0 - a.r0 - a.h);
+export const neighbours = (S, one, other) => homesOf(S, one).some((a) => homesOf(S, other).some((b) => a !== b && gapOf(a, b) <= 1));
+export const neighbourGoal = (one, other, wants) => (game) => {
+  const calm = (S) => Object.entries(wants).every(([sp, n]) => game.happy(S, sp) >= n);
+  return { asks: "neighbours", pair: [one, other], near: () => neighbours(game.S, one, other), wants, t: capital(SP[one].pl.toLowerCase()) + " y " + SP[other].pl.toLowerCase() + " vecinos y felices", ok: (S) => calm(S) && neighbours(S, one, other), prog: (S) => +neighbours(S, one, other) + +(neighbours(S, one, other) && calm(S)) + "/2" };
+};
 
 export const newPhoto = (sp) => () => ({
   ...photoGoal(sp),
